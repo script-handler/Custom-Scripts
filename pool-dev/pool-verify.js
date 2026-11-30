@@ -1500,15 +1500,17 @@ head('Sound');
 
 head('The Eye view and peeks');
 {
-    // A frame's peeks: Easy 4 · Normal 3 · Hard 2 · Pro 1 (else 3), plus the cue's rarity (0–3); the CPU none.
+    // A frame's peeks by the cue's rarity alone (the user, 2026-11-30): Common 1 · Rare 2 · Epic 3 · Legendary 4; the CPU none.
     const G = L.game({ seed: 81 }), S = G.poolS, U = G.host.userPreferences;
-    G.host.userXP.achievements.push('streak7', 'snookerMaximum');
+    G.host.userXP.achievements.push('streak7', 'snookerMaximum', 'calledIt');
     const start = (tier, cue) => { U.poolDifficulty = tier; U.poolCue = cue; G.poolNewFrame(1); return [S.peeks[1], S.peeks[2]].join(); };
-    ok('peeks at the break: Easy + Legendary 7, Normal + Rare 4, Pro + Common 1; the CPU 0',
-        start('easy', 'crown') === '7,0' && start('normal', 'ember') === '4,0' && start('pro', 'standard') === '1,0', [start('easy', 'crown'), start('normal', 'ember'), start('pro', 'standard')]);
+    const got = [start('easy', 'standard'), start('pro', 'ember'), start('normal', 'malachite'), start('hard', 'crown')];
+    ok('peeks at the break: Common 1, Rare 2, Epic 3, Legendary 4; the CPU 0', got.join('|') === '1,0|2,0|3,0|4,0', got);
+    ok('…whatever the CPU\'s tier', start('easy', 'crown') === start('pro', 'crown') && start('easy', 'standard') === '1,0');
     U.poolCue = 'ember'; G.poolSetMode('pvp'); G.poolNewFrame(1);
-    ok('2 Players: Normal\'s 3 for each seat, plus each one\'s cue', S.peeks[1] === 4 && S.peeks[2] === 4, [S.peeks[1], S.peeks[2]]);
-    G.poolSetMode('cpu'); U.poolDifficulty = 'normal'; U.poolCue = 'standard';
+    ok('2 Players: each seat by its own cue (Rare 2)', S.peeks[1] === 2 && S.peeks[2] === 2, [S.peeks[1], S.peeks[2]]);
+    // The rest plays an Epic cue: 3 a frame.
+    G.poolSetMode('cpu'); U.poolDifficulty = 'normal'; U.poolCue = 'malachite';
 
     // Aiming at the rack from behind the head string, in 3D.
     const aimAt = (game, angle) => {

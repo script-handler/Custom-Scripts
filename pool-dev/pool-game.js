@@ -904,14 +904,12 @@
 
     // ── The Eye view (peeks) ──────────────────────────────────────────
     // Behind the target ball along its line, bought with a peek and refunded by a pot.
-    // A frame's peeks: by the CPU's tier (else Normal's 3), plus the seat's cue rarity.
-    const POOL_PEEK_BASE = { easy: 4, normal: 3, hard: 2, pro: 1 };
+    // A frame's peeks: by the seat's cue rarity alone, any tier or mode.
     const POOL_PEEK_RUN = 5;                 // pots in a row without a peek that earn one back
     const POOL_LAND_MS = 90;                 // landing preview: at most one run-ahead per this while power moves
     function poolPeekStart(seat) {
         if (poolMode === 'cpu' && seat === 2) return 0;
-        const base = poolMode === 'cpu' ? (POOL_PEEK_BASE[poolCpuTier] || 3) : 3;
-        return base + (PQ_PEEK[pqById(poolSeatCueId(seat)).rarity] || 0);
+        return PQ_PEEK[pqById(poolSeatCueId(seat)).rarity] || 1;
     }
     // Can the shooter look now: aiming (2D or 3D), theirs to play, a target ball on the line.
     function poolEyeCan() {

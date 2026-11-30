@@ -3093,9 +3093,11 @@ behind the target ball, looking down its guideline.
 - The Eye view shows the target's line even under Guide None. That is what the peek buys.
 
 ### Peeks
-- A frame starts with the CPU tier's base, Easy 4 / Normal 3 / Hard 2 / Pro 1, plus the seat's cue rarity
-  (`PQ_PEEK`: Common 0, Rare 1, Epic 2, Legendary 3).
-- 2 Players, online and tournaments use 3 per seat plus that seat's cue. The CPU's seat gets none.
+- A frame starts with the seat's cue rarity alone (`PQ_PEEK`): Common 1, Rare 2, Epic 3, Legendary 4. This is the
+  same at every CPU tier and in 2 Players, online and tournaments. The CPU's seat gets none.
+  - Nerfed on 2026-11-30 (the user). Before, it was a tier base (Easy 4 / Normal 3 / Hard 2 / Pro 1, else 3) plus
+    the rarity's 0–3, so a Common cue at Normal had 3.
+  - Five pots in a row still earn one back, up to this count.
 - Turning the Eye view on spends one, once per shot: off and on again in the same shot is free. It switches off
   after every shot.
 - A peeked shot that pots gets the peek back: no foul, and the shooter keeps the table (no pending choice) or
@@ -3413,6 +3415,39 @@ onto Z; the user rejected it and it was reverted. The wheel leans as before.)
 - The Controls panel lists Z under Camera. pool-table.html takes `zoom=1`.
 - pool-verify (13): the key, release and blur; the same eye at 2.2×; the target centred and drawn bigger; easing
   in, holding and back out; 2D unchanged; the Eye view centring the pocket; the slower mouse; the middle press.
+
+## Landing preview: Epic and Legendary cues (2026-11-30)
+
+The user: a passive skill that shows roughly where the cue ball will stop while power is drawn, for Epic and
+Legendary cues only. In 3D a 2D mini-map shows it; in 2D a dark shadow on the cloth does. Both are blurred wider
+than the ball, so you know where the ball lands but not exactly.
+
+- `poolLanding` (pool-game.js) runs the shot ahead: `ppCloneWorld`, `ppStrike` with `poolHumanShot(S.power)`,
+  `ppSimulate`. Same physics, same shot, so the stop is exact. Only the blur hides it.
+  - On while the power drag is on, power > 0, `phase` aim and `poolCanAct`: never on the CPU's or the other
+    online player's turn.
+  - Cached by aim, power, tip, `world.t` and cue. While the power moves it reruns at most every
+    `POOL_LAND_MS` 90 ms (a full rack is about 10 ms to run, an open table about 2 ms).
+  - A cue ball that goes down shows its blur over the pocket.
+- `PQ_LAND` (pool-cues.js): the blur's radius in ball radii, Epic 8.1 and Legendary 6.48. The user first asked
+  for 3 times the first pass (3 and 2.4), then trimmed it to 2.7 times.
+- The renderer (`pgRender`'s `scene.landing`):
+  - 2D: `pgLandBlur` on the cloth, under the guides and balls. It is a radial gradient: 0.8 dark at the stop,
+    0.55 at 0.4 r, gone at r.
+  - 3D: `pgLandMap`, the table from above as 2D shows it (x right, y up).
+    - It sits left of the cue, behind the cue ball (the 3D power ring's mirror), clamped clear of the bottom
+      pills.
+    - Its cloth is 30% of the view's width (120 to 200 px).
+    - It shows dark glass, the rail in the accent, the cloth in the felt's colour, the pockets, the blur, the aim
+      to the ghost ball, every ball and the cue ball.
+    - 3D puts no shadow on the table itself.
+- The cue collection: Epic and Legendary cards carry a "Landing preview" line (`ph-cue-perk`).
+- pool-table.html takes `qcue=<id>` to equip a cue (with `power=60` for a snapshot).
+- Tests:
+  - pool-verify (10): none for Common or Rare; Legendary and Epic radii; run on a copy; nothing at power 0; the
+    throttle; exact against the shot played; never on the CPU's turn; the cards.
+  - render-verify (6): the 2D shadow, wider than the ball, only while aiming; the 3D map's place, its frame and
+    blur; no 3D shadow on the cloth.
 
 ## Decision log
 

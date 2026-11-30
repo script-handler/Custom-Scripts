@@ -99,7 +99,7 @@
     // mastered cue totals, the lowest bar it keeps]. Its Legendary cues max at 37–40 of 40 (Inferno
     // 10/10/9/8, Excalibur 10/10/10/10), Epic at about 34 (Gengis Khan 9/8/9/8), Rare at about 30.
     const PQ_RARITY = { common: ['Common', 20, 24, 5], rare: ['Rare', 28, 30, 6], epic: ['Epic', 32, 34, 7], legendary: ['Legendary', 36, 40, 8] };
-    const PQ_PEEK = { common: 0, rare: 1, epic: 2, legendary: 3 };    // extra Eye-view peeks a frame
+    const PQ_PEEK = { common: 1, rare: 2, epic: 3, legendary: 4 };    // Eye-view peeks a frame
     const PQ_LAND = { epic: 8.1, legendary: 6.48 };                     // landing preview: its blur's radius, in ball radii
     const pqById = id => PQ_SET.find(q => q.id === id) || PQ_SET[0];
     // [length, tip, butt] in ball diameters, and the ball in mm.

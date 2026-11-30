@@ -5467,7 +5467,7 @@
     // mastered cue totals, the lowest bar it keeps]. Its Legendary cues max at 37–40 of 40 (Inferno
     // 10/10/9/8, Excalibur 10/10/10/10), Epic at about 34 (Gengis Khan 9/8/9/8), Rare at about 30.
     const PQ_RARITY = { common: ['Common', 20, 24, 5], rare: ['Rare', 28, 30, 6], epic: ['Epic', 32, 34, 7], legendary: ['Legendary', 36, 40, 8] };
-    const PQ_PEEK = { common: 0, rare: 1, epic: 2, legendary: 3 };    // extra Eye-view peeks a frame
+    const PQ_PEEK = { common: 1, rare: 2, epic: 3, legendary: 4 };    // Eye-view peeks a frame
     const PQ_LAND = { epic: 8.1, legendary: 6.48 };                     // landing preview: its blur's radius, in ball radii
     const pqById = id => PQ_SET.find(q => q.id === id) || PQ_SET[0];
     // [length, tip, butt] in ball diameters, and the ball in mm.
@@ -11122,14 +11122,12 @@
 
     // ── The Eye view (peeks) ──────────────────────────────────────────
     // Behind the target ball along its line, bought with a peek and refunded by a pot.
-    // A frame's peeks: by the CPU's tier (else Normal's 3), plus the seat's cue rarity.
-    const POOL_PEEK_BASE = { easy: 4, normal: 3, hard: 2, pro: 1 };
+    // A frame's peeks: by the seat's cue rarity alone, any tier or mode.
     const POOL_PEEK_RUN = 5;                 // pots in a row without a peek that earn one back
     const POOL_LAND_MS = 90;                 // landing preview: at most one run-ahead per this while power moves
     function poolPeekStart(seat) {
         if (poolMode === 'cpu' && seat === 2) return 0;
-        const base = poolMode === 'cpu' ? (POOL_PEEK_BASE[poolCpuTier] || 3) : 3;
-        return base + (PQ_PEEK[pqById(poolSeatCueId(seat)).rarity] || 0);
+        return PQ_PEEK[pqById(poolSeatCueId(seat)).rarity] || 1;
     }
     // Can the shooter look now: aiming (2D or 3D), theirs to play, a target ball on the line.
     function poolEyeCan() {
