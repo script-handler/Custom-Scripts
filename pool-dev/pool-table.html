@@ -223,6 +223,8 @@ function toggleGameMaxModal(cfg) {
     if (Q.get('shape')) userPreferences.cyberPanelShape = Q.get('shape');
     if (Q.get('palette') && CYBER_PALETTES[Q.get('palette')]) Object.assign(userPreferences, CYBER_PALETTES[Q.get('palette')]);
     if (Q.has('camera')) userPreferences.poolCamera = Q.get('camera') === '2d' ? '2d' : '3d';
+    // qcue=id: your equipped cue (crown, malachite …: Epic and Legendary show the landing preview).
+    if (Q.has('qcue')) userPreferences.poolCue = Q.get('qcue');
     else if (still) userPreferences.poolCamera = '3d';
     if (Q.has('lean')) userPreferences.poolLean = +Q.get('lean'); else if (still) userPreferences.poolLean = 0;
     if (Q.has('shotcam')) userPreferences.poolShotCam = Q.get('shotcam'); else if (still) userPreferences.poolShotCam = 'overhead';

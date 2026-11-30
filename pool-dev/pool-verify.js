@@ -1792,5 +1792,49 @@ head('Hold Z to zoom (the user, 2026-11-30)');
     ok('a middle press over the table starts no autoscroll; a left press is left alone', mid === 1);
 }
 
+head('Landing preview: Epic and Legendary (the user, 2026-11-30)');
+{
+    const K = L.game({ seed: 87 }), S = K.poolS, U = K.host.userPreferences;
+    K.host.userXP.achievements.push('snookerMaximum', 'calledIt', 'streak7');
+    K.poolNewFrame(1); S.awaitStart = null; S.handoff = 0; S.attached = true;
+    K.prPlaceCue(S.world, S.world.table.headX - 60, 0); S.placed = true; S.phase = 'aim'; S.aim = 0.05;
+    K.poolRefreshGuide();
+    const R = S.cfg.ballR, draw = p => { S.power = p; S.drag = p > 0 ? { kind: 'power', x: 0, y: 0, ax: [0, -1], reach: 140 } : null; S.landAt = -Infinity; return K.poolLanding(); };
+    U.poolCue = 'standard';
+    ok('a Common cue sees nothing while drawing power', draw(60) === null);
+    U.poolCue = 'ember';
+    ok('…nor a Rare one', draw(60) === null);
+    U.poolCue = 'crown';
+    const before = JSON.stringify(S.world.balls), t0 = S.world.t, land = draw(60);
+    ok('a Legendary cue sees where the cue ball stops, blurred 6.48 balls wide (well past the ball)', !!land && land.r === 6.48 * R && land.r > R, land);
+    ok('…run on a copy: the table itself does not move', JSON.stringify(S.world.balls) === before && S.world.t === t0);
+    U.poolCue = 'malachite';
+    const epic = draw(60);
+    ok('an Epic cue sees it too, blurrier (8.1 balls)', !!epic && epic.r === 8.1 * R && epic.r > land.r);
+    S.drag = { kind: 'power' }; S.power = 0;
+    const zero = K.poolLanding();
+    ok('nothing before power is drawn, or with the drag at 0', draw(0) === null && zero === null);
+    // Throttled while the power moves: the last stop holds until the next run (the host's clock is stubbed: pin "just ran").
+    const a = draw(40); S.power = 80; S.landAt = 9e15;
+    const held = K.poolLanding(); S.landAt = -Infinity;
+    const fresh = K.poolLanding();
+    ok('while power moves it reruns at most every 90 ms', held === a && fresh !== a && (fresh.x !== a.x || fresh.y !== a.y), [a.x, fresh.x]);
+    // The preview is the shot: played at that power, the cue ball stops right there (the blur is all that hides it).
+    const want = draw(70);
+    K.poolStrikeNow(); K.ppSimulate(S.world, 60);
+    const c = K.poolCueBall();
+    ok('…and it is exact: the shot played stops the cue ball where it said', Math.abs(c.x - want.x) < 1e-9 && Math.abs(c.y - want.y) < 1e-9, [c.x, want.x, c.y, want.y]);
+    // Never on the CPU's turn (it draws power too).
+    const K2 = L.game({ seed: 88 }), S2 = K2.poolS;
+    K2.host.userXP.achievements.push('snookerMaximum'); K2.host.userPreferences.poolCue = 'crown';
+    K2.poolNewFrame(1); S2.awaitStart = null; S2.handoff = 0; S2.phase = 'aim'; S2.frame = Object.assign({}, S2.frame, { turn: 2 });
+    S2.power = 60; S2.drag = { kind: 'power' };
+    ok('never on the CPU\'s turn', K2.poolCpuTurn() && K2.poolLanding() === null);
+    // The collection says which cues have it.
+    const html = K.phCuesHTML(Object.assign(K.poolCueModel(), { filter: 'all' }));
+    const cards = html.split('class="ph-cue-card').slice(1), has = id => cards.filter(x => x.indexOf('data-cue="' + id + '"') >= 0).some(x => x.indexOf('ph-cue-perk') >= 0);
+    ok('the cue cards name it on Epic and Legendary cues only', has('crown') && has('malachite') && has('collector') && !has('standard') && !has('ember'));
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

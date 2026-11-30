@@ -5468,6 +5468,7 @@
     // 10/10/9/8, Excalibur 10/10/10/10), Epic at about 34 (Gengis Khan 9/8/9/8), Rare at about 30.
     const PQ_RARITY = { common: ['Common', 20, 24, 5], rare: ['Rare', 28, 30, 6], epic: ['Epic', 32, 34, 7], legendary: ['Legendary', 36, 40, 8] };
     const PQ_PEEK = { common: 0, rare: 1, epic: 2, legendary: 3 };    // extra Eye-view peeks a frame
+    const PQ_LAND = { epic: 8.1, legendary: 6.48 };                     // landing preview: its blur's radius, in ball radii
     const pqById = id => PQ_SET.find(q => q.id === id) || PQ_SET[0];
     // [length, tip, butt] in ball diameters, and the ball in mm.
     const PQ_GAME = { pool: [25.7, 0.23, 0.52, 57], snooker: [27.6, 0.19, 0.55, 52.5] };
@@ -6944,6 +6945,9 @@
         // 6. Shadows, then guides and the rings on the felt.
         const live = w.balls.filter(b => b.state !== 'pocketed' && !(scene.bih && b.id === 0));
         pgFill(ctx, live.map(b => pcPoly(view, pgCirc(b.x + 4 * K, b.y - 5 * K, R * 1.08, 0.3, 20))), '#000000', 0.38);
+        // Landing preview (Epic, Legendary): 2D on the cloth; 3D has its mini-map (layer 8).
+        const land = scene.aim ? scene.landing : null, ls = land && view.ortho ? pcProject(view, [land.x, land.y, 0.3]) : null;
+        if (ls) pgLandBlur(ctx, ls[0], ls[1], land.r * ls[2]);
         // 'off' (a tournament's) is ⚙️ Guideline None: the corridor and the ghost ball, nothing past the contact.
         const g = scene.aim && scene.guide ? scene.guide : null;
         let ghost = null;
@@ -7035,6 +7039,7 @@
                 ctx.fillStyle = pgRgba(PG_GUIDE, 0.85); ctx.fill();
             }
         }
+        if (land && !view.ortho && cue && cue.state !== 'pocketed' && !scene.bih) pgLandMap(ctx, view, w, scene, theme);
         if (scene.ring) {
             // Snooker's nominated ball: a see-through accent ring at r + max(3 px, 0.4 r).
             const b = w.balls.find(o => o.id === scene.ring && o.state !== 'pocketed');
@@ -7087,6 +7092,47 @@
             }
         }
         ctx.restore();
+    }
+
+    // The landing blur: dark at the stop, gone by r (wider than the ball, so only roughly where).
+    function pgLandBlur(ctx, x, y, r) {
+        const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, 'rgba(0, 0, 0, 0.8)'); gr.addColorStop(0.4, 'rgba(0, 0, 0, 0.55)'); gr.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = gr; ctx.fill();
+    }
+    // 3D's landing mini-map: the table from above as 2D shows it (x right, y up), left of the cue behind the cue ball.
+    function pgLandMap(ctx, view, w, scene, theme) {
+        const cfg = w.cfg, R = cfg.ballR, HL = cfg.halfLength, HW = cfg.halfWidth, land = scene.landing;
+        const cue = w.balls.find(b => b.id === 0), cs = pcProject(view, [cue.x, cue.y, R]);
+        if (!cs) return null;
+        const cw = Math.max(120, Math.min(200, view.W * 0.3)), k = cw / (2 * HL), ch = 2 * HW * k, pad = 6, bw = cw + 2 * pad, bh = ch + 2 * pad;
+        const x0 = Math.round(Math.max(8, Math.min(view.W - bw - 8, cs[0] - Math.max(0.9 * R * cs[2], 16) - 12 - bw)));
+        const y0 = Math.round(Math.max(8, Math.min(view.H - bh - 56, cs[1] + 0.6 * R * cs[2])));
+        const mx = x => x0 + pad + (x + HL) * k, my = y => y0 + pad + (HW - y) * k, br = Math.max(1.6, R * k);
+        const dot = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(mx(x), my(y), r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
+        const F = typeof scene.felt === 'string' ? PG_FELTS[scene.felt] || PG_FELTS.green : scene.felt || PG_FELTS.green;
+        ctx.save();
+        // Glass and rail, then the cloth and its pockets.
+        const r = 7;
+        ctx.beginPath();
+        ctx.arc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5); ctx.arc(x0 + bw - r, y0 + r, r, Math.PI * 1.5, Math.PI * 2);
+        ctx.arc(x0 + bw - r, y0 + bh - r, r, 0, Math.PI / 2); ctx.arc(x0 + r, y0 + bh - r, r, Math.PI / 2, Math.PI); ctx.closePath();
+        ctx.fillStyle = 'rgba(8, 10, 11, 0.72)'; ctx.fill();
+        ctx.strokeStyle = pgRgba(theme.accent, 0.45); ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = F.felt[1]; ctx.fillRect(x0 + pad, y0 + pad, cw, ch);
+        w.table.pockets.forEach(p => dot(p.x, p.y, Math.max(2.2, p.r * k), '#050607'));
+        // The blur under the balls, the aim to the ghost ball, the balls, the cue ball on top.
+        if (land) pgLandBlur(ctx, mx(land.x), my(land.y), Math.max(3, land.r * k));
+        const g = scene.guide;
+        if (g && g.contact) {
+            ctx.beginPath(); ctx.moveTo(mx(cue.x), my(cue.y)); ctx.lineTo(mx(g.contact[0]), my(g.contact[1]));
+            ctx.strokeStyle = pgRgba(PG_GUIDE, 0.6); ctx.lineWidth = 1; ctx.stroke();
+        }
+        w.balls.forEach(b => { if (b.id && b.state !== 'pocketed') dot(b.x, b.y, br, pgBallLook(theme.game, b.id).colour || PG_IVORY); });
+        dot(cue.x, cue.y, br + 0.8, 'rgba(0, 0, 0, 0.6)');
+        dot(cue.x, cue.y, br, PG_IVORY);
+        ctx.restore();
+        return [x0, y0, bw, bh];
     }
 
     // The part of a ring (centre x, y, radius r) left clear of a circle (gx, gy, gr), as the arc
@@ -7623,6 +7669,8 @@
         const level = c => '<span class="ph-cue-lv">' + (c.level >= 5 ? 'Level 5 · mastered · ' + c.wins + ' wins' : 'Level ' + c.level + ' · ' + c.have + ' of ' + c.need + ' ' + c.counts + ' to level ' + (c.level + 1)) + '</span>' +
             (c.next ? '<span class="ph-cue-next">Level ' + (c.level + 1) + ': ' + c.next + '</span>' : '');
         const rarity = c => '<span class="ph-cue-rar ph-label" data-rarity="' + c.rarity + '">' + c.rarityName + '</span>';
+        // Epic and Legendary's landing preview.
+        const perk = c => (PQ_LAND[c.rarity] ? '<span class="ph-cue-perk">Landing preview · drawing power shows roughly where the cue ball stops</span>' : '');
         const card = c => '<div class="ph-cue-card' + (c.eq ? ' is-eq' : '') + (c.open ? '' : ' is-locked') + '" role="listitem" aria-label="' + c.name + ', ' + c.rarityName + ', ' +
             (c.eq ? 'equipped' : c.open ? 'unlocked' : 'locked. ' + c.cond) + '">' +
             '<canvas class="ph-cue-cv" data-cue="' + c.id + '" aria-hidden="true"></canvas>' +
@@ -7632,7 +7680,7 @@
             (c.eq ? '<span class="ph-cue-tag ph-label">' + tick + 'EQUIPPED</span>'
                 : c.open ? '<button type="button" class="ph-btn ph-cue-eq" data-ph-equip="' + c.id + '" aria-label="Equip ' + c.name + '">Equip</button>'
                     : '<span class="ph-cue-tag is-lock ph-label">' + phSvg(PH_CUE_ICON.lock, 14, 2) + 'LOCKED</span>') + '</div>' +
-            bars(c) + (c.open && c.id !== eq.id ? level(c) : '') + '</div>';
+            bars(c) + perk(c) + (c.open && c.id !== eq.id ? level(c) : '') + '</div>';
         // All, Owned or Locked: the equipped cue heads the first two.
         const f = m.filter || 'all', shown = m.list.filter(c => f === 'all' || (f === 'owned') === c.open);
         const chip = (k, t, n) => '<button type="button" class="ph-btn" data-ph-cuef="' + k + '" aria-pressed="' + (f === k) + '">' + t + ' · ' + n + '</button>';
@@ -7644,7 +7692,7 @@
             '<div class="ph-cue-card is-hero' + (m.just === eq.id ? ' is-just' : '') + '"><div class="ph-cue-row is-head"><span class="ph-cue-t"><span class="ph-cue-n">' + eq.name + rarity(eq) + '</span>' +
             '<span class="ph-cue-d">' + eq.blurb + '</span></span><span class="ph-cue-tag ph-label">' + tick + 'EQUIPPED</span></div>' +
             '<div class="ph-cue-show"><canvas class="ph-cue-cv is-detail" data-cue="' + eq.id + '" data-span="0.48,0.77" aria-hidden="true"></canvas>' +
-            '<canvas class="ph-cue-cv is-full" data-cue="' + eq.id + '" aria-hidden="true"></canvas></div>' + bars(eq) + level(eq) +
+            '<canvas class="ph-cue-cv is-full" data-cue="' + eq.id + '" aria-hidden="true"></canvas></div>' + bars(eq) + perk(eq) + level(eq) +
             (m.just === eq.id ? '<span class="ph-cue-just" role="status">' + tick + eq.name + ' equipped · ' + (m.who ? m.who + '’s' : 'your') + ' next shot uses it</span>' : '') + '</div>') +
             (shown.map(card).join('') || '<div class="ph-cues-foot">Every cue is yours.</div>') +
             '<div class="ph-cues-foot">The CPU plays a cue for its level: Easy Standard, Normal Tulipwood, Hard Malachite (Century Ash at snooker), Pro Black Crown.</div></div>';
@@ -10474,6 +10522,8 @@
         pots: { 1: [], 2: [] },
         // The Eye view: peeks left per seat, on for this shot, this shot's peek spent, pots in a row without one.
         peeks: { 1: 0, 2: 0 }, eye: false, eyePaid: false, peekRun: { 1: 0, 2: 0 }, peekFx: null,
+        // Landing preview (Epic, Legendary): the cue ball's rest, its inputs, when it was run.
+        land: null, landKey: '', landAt: -Infinity,
         toast: null, toastMs: 0, fouled: 0, handoff: 0, result: null, placed: false, clockLeft: POOL_CLOCK_S,
         cpu: null, wins: 0,
         // Cues: the picker open, the wins per cue (cached), a cue just unlocked or equipped, the frame card's line.
@@ -11075,6 +11125,7 @@
     // A frame's peeks: by the CPU's tier (else Normal's 3), plus the seat's cue rarity.
     const POOL_PEEK_BASE = { easy: 4, normal: 3, hard: 2, pro: 1 };
     const POOL_PEEK_RUN = 5;                 // pots in a row without a peek that earn one back
+    const POOL_LAND_MS = 90;                 // landing preview: at most one run-ahead per this while power moves
     function poolPeekStart(seat) {
         if (poolMode === 'cpu' && seat === 2) return 0;
         const base = poolMode === 'cpu' ? (POOL_PEEK_BASE[poolCpuTier] || 3) : 3;
@@ -11103,6 +11154,21 @@
             S.peeks[seat]--; S.eyePaid = true;
         }
         S.eye = true;
+    }
+    // Epic and Legendary cues: roughly where the cue ball stops, while power is drawn (the shot run on a copy).
+    function poolLanding() {
+        const S = poolS;
+        if (S.phase !== 'aim' || !(S.drag && S.drag.kind === 'power') || !(S.power > 0) || !poolCanAct()) return (S.land = null);
+        const id = poolSeatCueId(poolPickSeat()), k = PQ_LAND[pqById(id).rarity];
+        if (!k) return (S.land = null);
+        const t = poolTip(), key = [S.aim.toFixed(5), S.power.toFixed(1), t.x, t.y, S.world.t, id].join(), now = Date.now();
+        if (key === S.landKey || (S.land && now - S.landAt < POOL_LAND_MS)) return S.land;
+        const w = ppCloneWorld(S.world);
+        ppStrike(w, poolHumanShot(S.power));
+        ppSimulate(w, 60);
+        const c = w.balls.find(b => b.id === 0);
+        S.landKey = key; S.landAt = now;
+        return (S.land = { x: c.x, y: c.y, r: k * S.cfg.ballR, down: c.state === 'pocketed' });
     }
     const poolLean = () => { const v = Number(userPreferences.poolLean); return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0; };
 
@@ -11260,7 +11326,8 @@
         // Nothing on the table moved and the camera is still: keep last frame's pixels.
         // The 3D power ring: your drag, or the CPU drawing back.
         const dragging = !!(S.drag && S.drag.kind === 'power') || (poolCpuTurn() && S.power > 0);
-        const key = JSON.stringify([pose, S.world.t, c.x, c.y, S.aim, S.power, gap, dragging, S.phase, S.called, S.handoff, felt, theme, S.drops.length, S.guideKey, S.guideMode, S.W, S.H, S.nom, userPreferences.poolGuideLen, userPreferences[R.ringPref], cue.id, cueT, pgSignVersion()]);
+        const land = aiming ? poolLanding() : null;
+        const key = JSON.stringify([land && [land.x, land.y], pose, S.world.t, c.x, c.y, S.aim, S.power, gap, dragging, S.phase, S.called, S.handoff, felt, theme, S.drops.length, S.guideKey, S.guideMode, S.W, S.H, S.nom, userPreferences.poolGuideLen, userPreferences[R.ringPref], cue.id, cueT, pgSignVersion()]);
         if (key !== S.drawKey || S.drops.length) {
             S.drawKey = key;
             // Hawkeye: full paths; never 0, which reads as Guideline None and hides the cue ball's path.
@@ -11275,7 +11342,7 @@
                 zone: S.phase === 'bih' ? S.frame.ballInHand : null,
                 call: aiming && st.callRequired ? { called: S.called } : null,
                 ring: aiming && S.nom >= 0 && userPreferences[R.ringPref] !== 'off' ? S.nom : null,
-                drops: S.drops,
+                drops: S.drops, landing: land,
             });
         }
         const gs = S.phase === 'bih' ? pcProject(v, [c.x, c.y, S.cfg.ballR]) : null;
@@ -24186,6 +24253,7 @@
             .pool-hud .ph-cue-just { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--pool-accent-lite); }
             /* What the next level adds, under the progress line. */
             .pool-hud .ph-cue-next { display: block; font-size: 11px; font-weight: 600; color: var(--pool-accent-lite); }
+            .pool-hud .ph-cue-perk { display: block; font-size: 11px; font-weight: 600; line-height: 15px; color: var(--pool-accent-lite); }
             /* Cyberpunk's panel colour is see-through: the collection sits on its screen instead. */
             .retro-theme .pool-hud .ph-cues { background: var(--pool-screen); }
             .retro-theme .pool-hud .ph-cues, .retro-theme .pool-hud .ph-cue-card, .retro-theme .pool-hud .ph-cue-cv, .retro-theme .pool-hud .ph-cue-show,

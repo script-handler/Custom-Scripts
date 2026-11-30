@@ -304,6 +304,8 @@
         pots: { 1: [], 2: [] },
         // The Eye view: peeks left per seat, on for this shot, this shot's peek spent, pots in a row without one.
         peeks: { 1: 0, 2: 0 }, eye: false, eyePaid: false, peekRun: { 1: 0, 2: 0 }, peekFx: null,
+        // Landing preview (Epic, Legendary): the cue ball's rest, its inputs, when it was run.
+        land: null, landKey: '', landAt: -Infinity,
         toast: null, toastMs: 0, fouled: 0, handoff: 0, result: null, placed: false, clockLeft: POOL_CLOCK_S,
         cpu: null, wins: 0,
         // Cues: the picker open, the wins per cue (cached), a cue just unlocked or equipped, the frame card's line.
@@ -905,6 +907,7 @@
     // A frame's peeks: by the CPU's tier (else Normal's 3), plus the seat's cue rarity.
     const POOL_PEEK_BASE = { easy: 4, normal: 3, hard: 2, pro: 1 };
     const POOL_PEEK_RUN = 5;                 // pots in a row without a peek that earn one back
+    const POOL_LAND_MS = 90;                 // landing preview: at most one run-ahead per this while power moves
     function poolPeekStart(seat) {
         if (poolMode === 'cpu' && seat === 2) return 0;
         const base = poolMode === 'cpu' ? (POOL_PEEK_BASE[poolCpuTier] || 3) : 3;
@@ -933,6 +936,21 @@
             S.peeks[seat]--; S.eyePaid = true;
         }
         S.eye = true;
+    }
+    // Epic and Legendary cues: roughly where the cue ball stops, while power is drawn (the shot run on a copy).
+    function poolLanding() {
+        const S = poolS;
+        if (S.phase !== 'aim' || !(S.drag && S.drag.kind === 'power') || !(S.power > 0) || !poolCanAct()) return (S.land = null);
+        const id = poolSeatCueId(poolPickSeat()), k = PQ_LAND[pqById(id).rarity];
+        if (!k) return (S.land = null);
+        const t = poolTip(), key = [S.aim.toFixed(5), S.power.toFixed(1), t.x, t.y, S.world.t, id].join(), now = Date.now();
+        if (key === S.landKey || (S.land && now - S.landAt < POOL_LAND_MS)) return S.land;
+        const w = ppCloneWorld(S.world);
+        ppStrike(w, poolHumanShot(S.power));
+        ppSimulate(w, 60);
+        const c = w.balls.find(b => b.id === 0);
+        S.landKey = key; S.landAt = now;
+        return (S.land = { x: c.x, y: c.y, r: k * S.cfg.ballR, down: c.state === 'pocketed' });
     }
     const poolLean = () => { const v = Number(userPreferences.poolLean); return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0; };
 
@@ -1090,7 +1108,8 @@
         // Nothing on the table moved and the camera is still: keep last frame's pixels.
         // The 3D power ring: your drag, or the CPU drawing back.
         const dragging = !!(S.drag && S.drag.kind === 'power') || (poolCpuTurn() && S.power > 0);
-        const key = JSON.stringify([pose, S.world.t, c.x, c.y, S.aim, S.power, gap, dragging, S.phase, S.called, S.handoff, felt, theme, S.drops.length, S.guideKey, S.guideMode, S.W, S.H, S.nom, userPreferences.poolGuideLen, userPreferences[R.ringPref], cue.id, cueT, pgSignVersion()]);
+        const land = aiming ? poolLanding() : null;
+        const key = JSON.stringify([land && [land.x, land.y], pose, S.world.t, c.x, c.y, S.aim, S.power, gap, dragging, S.phase, S.called, S.handoff, felt, theme, S.drops.length, S.guideKey, S.guideMode, S.W, S.H, S.nom, userPreferences.poolGuideLen, userPreferences[R.ringPref], cue.id, cueT, pgSignVersion()]);
         if (key !== S.drawKey || S.drops.length) {
             S.drawKey = key;
             // Hawkeye: full paths; never 0, which reads as Guideline None and hides the cue ball's path.
@@ -1105,7 +1124,7 @@
                 zone: S.phase === 'bih' ? S.frame.ballInHand : null,
                 call: aiming && st.callRequired ? { called: S.called } : null,
                 ring: aiming && S.nom >= 0 && userPreferences[R.ringPref] !== 'off' ? S.nom : null,
-                drops: S.drops,
+                drops: S.drops, landing: land,
             });
         }
         const gs = S.phase === 'bih' ? pcProject(v, [c.x, c.y, S.cfg.ballR]) : null;

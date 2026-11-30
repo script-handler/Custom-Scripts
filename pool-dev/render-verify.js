@@ -574,5 +574,29 @@ head('Table cloth');
     ok('a custom cloth that is not two #rrggbb colours draws green', P.pgFeltCustom({ centre: 'red', edge: '#601010' }) === 'green' && P.pgFeltCustom(null) === 'green');
 }
 
+head('Landing preview (Epic, Legendary)');
+{
+    const rack = P.ppRack(P.ppCreateWorld(), P.ppRandom(5)), R = cfg.ballR;
+    const ortho = P.pcView(P.pcOrtho(W, H, cfg)), chase = P.pcView(P.pcChase([rack.table.headX, 0], 0, 35, W, H, cfg));
+    const aim = { angle: 0, power: 50, gap: 10, dragging: true }, landing = { x: -250, y: 120, r: 6.48 * R };
+    const scene = o => Object.assign({ world: rack, felt: 'green', aim }, o);
+    const s = P.pcProject(ortho, [landing.x, landing.y, 0.3]), off = Math.round(5 * R * s[2]);
+    const dark = (img, x, y, base) => { const p = img.px(x, y), q = base.px(x, y); return p.every((v, i) => v < q[i] - 8); };
+    const plain2 = frame(scene({ view: ortho })), blur2 = frame(scene({ view: ortho, landing }));
+    ok('2D: a dark shadow on the cloth where the cue ball stops', dark(blur2, s[0], s[1], plain2));
+    ok('…far wider than the ball (5 R out is dark too)', dark(blur2, s[0] + off, s[1], plain2));
+    const idle = frame(scene({ view: ortho, landing, aim: null }));
+    ok('…only while aiming', !dark(idle, s[0], s[1], plain2));
+    // 3D: no shadow on the cloth; a top-down map left of the cue, behind the cue ball.
+    const r = new Raster(W, H), ctx = new Ctx(r, 1), box = P.pgLandMap(ctx, chase, rack, { landing, felt: 'green', guide: null }, { accent: '#f093fb', game: 'pool' });
+    const cs = P.pcProject(chase, [rack.balls[0].x, rack.balls[0].y, R]);
+    ok('3D: the map sits left of the cue ball and below its centre, inside the view', !!box && box[0] + box[2] < cs[0] && box[1] > cs[1] && box[0] >= 8 && box[1] + box[3] <= H - 56, [box, cs.map(v => v.toFixed(0))]);
+    const plain3 = frame(scene({ view: chase })), map3 = frame(scene({ view: chase, landing }));
+    const k = (box[2] - 12) / (2 * cfg.halfLength), mx = box[0] + 6 + (landing.x + cfg.halfLength) * k, my = box[1] + 6 + (cfg.halfWidth - landing.y) * k;
+    const cloth = map3.px(box[0] + box[2] - 14, box[1] + box[3] / 2), stop = map3.px(mx, my);
+    ok('…its glass frame is drawn, and the blur on its cloth is darker than the cloth', dark(map3, box[0] + 3, box[1] + box[3] / 2, plain3) && stop.every((v, i) => v < cloth[i] - 8), [cloth, stop]);
+    ok('…and 3D puts no shadow on the table itself', !dark(map3, ...P.pcProject(chase, [landing.x, landing.y, 0.3]).slice(0, 2), plain3));
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;

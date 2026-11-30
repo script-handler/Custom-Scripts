@@ -1454,6 +1454,7 @@
             .pool-hud .ph-cue-just { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--pool-accent-lite); }
             /* What the next level adds, under the progress line. */
             .pool-hud .ph-cue-next { display: block; font-size: 11px; font-weight: 600; color: var(--pool-accent-lite); }
+            .pool-hud .ph-cue-perk { display: block; font-size: 11px; font-weight: 600; line-height: 15px; color: var(--pool-accent-lite); }
             /* Cyberpunk's panel colour is see-through: the collection sits on its screen instead. */
             .retro-theme .pool-hud .ph-cues { background: var(--pool-screen); }
             .retro-theme .pool-hud .ph-cues, .retro-theme .pool-hud .ph-cue-card, .retro-theme .pool-hud .ph-cue-cv, .retro-theme .pool-hud .ph-cue-show,

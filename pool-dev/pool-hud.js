@@ -513,6 +513,8 @@
         const level = c => '<span class="ph-cue-lv">' + (c.level >= 5 ? 'Level 5 · mastered · ' + c.wins + ' wins' : 'Level ' + c.level + ' · ' + c.have + ' of ' + c.need + ' ' + c.counts + ' to level ' + (c.level + 1)) + '</span>' +
             (c.next ? '<span class="ph-cue-next">Level ' + (c.level + 1) + ': ' + c.next + '</span>' : '');
         const rarity = c => '<span class="ph-cue-rar ph-label" data-rarity="' + c.rarity + '">' + c.rarityName + '</span>';
+        // Epic and Legendary's landing preview.
+        const perk = c => (PQ_LAND[c.rarity] ? '<span class="ph-cue-perk">Landing preview · drawing power shows roughly where the cue ball stops</span>' : '');
         const card = c => '<div class="ph-cue-card' + (c.eq ? ' is-eq' : '') + (c.open ? '' : ' is-locked') + '" role="listitem" aria-label="' + c.name + ', ' + c.rarityName + ', ' +
             (c.eq ? 'equipped' : c.open ? 'unlocked' : 'locked. ' + c.cond) + '">' +
             '<canvas class="ph-cue-cv" data-cue="' + c.id + '" aria-hidden="true"></canvas>' +
@@ -522,7 +524,7 @@
             (c.eq ? '<span class="ph-cue-tag ph-label">' + tick + 'EQUIPPED</span>'
                 : c.open ? '<button type="button" class="ph-btn ph-cue-eq" data-ph-equip="' + c.id + '" aria-label="Equip ' + c.name + '">Equip</button>'
                     : '<span class="ph-cue-tag is-lock ph-label">' + phSvg(PH_CUE_ICON.lock, 14, 2) + 'LOCKED</span>') + '</div>' +
-            bars(c) + (c.open && c.id !== eq.id ? level(c) : '') + '</div>';
+            bars(c) + perk(c) + (c.open && c.id !== eq.id ? level(c) : '') + '</div>';
         // All, Owned or Locked: the equipped cue heads the first two.
         const f = m.filter || 'all', shown = m.list.filter(c => f === 'all' || (f === 'owned') === c.open);
         const chip = (k, t, n) => '<button type="button" class="ph-btn" data-ph-cuef="' + k + '" aria-pressed="' + (f === k) + '">' + t + ' · ' + n + '</button>';
@@ -534,7 +536,7 @@
             '<div class="ph-cue-card is-hero' + (m.just === eq.id ? ' is-just' : '') + '"><div class="ph-cue-row is-head"><span class="ph-cue-t"><span class="ph-cue-n">' + eq.name + rarity(eq) + '</span>' +
             '<span class="ph-cue-d">' + eq.blurb + '</span></span><span class="ph-cue-tag ph-label">' + tick + 'EQUIPPED</span></div>' +
             '<div class="ph-cue-show"><canvas class="ph-cue-cv is-detail" data-cue="' + eq.id + '" data-span="0.48,0.77" aria-hidden="true"></canvas>' +
-            '<canvas class="ph-cue-cv is-full" data-cue="' + eq.id + '" aria-hidden="true"></canvas></div>' + bars(eq) + level(eq) +
+            '<canvas class="ph-cue-cv is-full" data-cue="' + eq.id + '" aria-hidden="true"></canvas></div>' + bars(eq) + perk(eq) + level(eq) +
             (m.just === eq.id ? '<span class="ph-cue-just" role="status">' + tick + eq.name + ' equipped · ' + (m.who ? m.who + '’s' : 'your') + ' next shot uses it</span>' : '') + '</div>') +
             (shown.map(card).join('') || '<div class="ph-cues-foot">Every cue is yours.</div>') +
             '<div class="ph-cues-foot">The CPU plays a cue for its level: Easy Standard, Normal Tulipwood, Hard Malachite (Century Ash at snooker), Pro Black Crown.</div></div>';
