@@ -622,6 +622,10 @@ function toggleGameMaxModal(cfg) {
     if (Q.has('eye')) { S.awaitStart = null; S.handoff = 0; poolRefreshGuide(); poolEyeToggle(); }
     // chips=1: snooker's colour selector open; aim=… with no colour on the line shows the folded "?".
     if (Q.has('chips')) S.chipsOpen = true;
+    // help=1: the controls panel open, as if "?" were pressed.
+    if (Q.has('help')) S.help = true;
+    // zoom=1: Z held (the long lens on the target).
+    if (Q.has('zoom')) S.zoom = true;
     // run=N: N pots in a row without a peek (the Eye ring's lit segments).
     if (Q.has('run')) S.peekRun[1] = +Q.get('run') || 0;
     if (still) {

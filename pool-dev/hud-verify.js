@@ -315,6 +315,17 @@ head("Snooker's in-match states");
     ok('chip ink passes: dark on yellow and pink, light on the rest', ['#101214', '#ffffff', '#ffffff', '#ffffff', '#101214', '#ffffff'].every((ink, i) => P.phInkOn(P.pgBallLook('snooker', i + 2).colour) === ink));
 }
 
+head('Controls help');
+{
+    ok('help: shut by default, open when the controller says', vm({}).help === false && vm({ help: true }).help === true);
+    const h = P.phHelpHTML('pool'), hs = P.phHelpHTML('snooker');
+    ok('help: titled Controls, a close button, four sections', /ph-cues-title">Controls</.test(h) && /data-ph-helpx/.test(h) && (h.match(/class="ph-ctrl-sec"/g) || []).length === 4);
+    ok('help: every key the controller reads has a keycap', ['C', 'V', 'X', 'Z', 'L', 'Esc', 'Shift', '←', '→'].every(k => h.indexOf('<kbd class="ph-kbd">' + k + '</kbd>') >= 0));
+    ok('help: mouse actions are drawn, not typed (click, drag, wheel, move)', ['Click', 'Press and drag', 'Scroll wheel', 'Move the mouse'].every(t => h.indexOf('aria-label="' + t) >= 0) && /ph-kbd is-mouse"><svg/.test(h));
+    ok('help: Z is the zoom', /aria-label="Z: Hold to zoom in on the target ball/.test(h));
+    ok('help: pool calls a pocket, snooker nominates a colour', /Call a pocket/.test(h) && !/Nominate/.test(h) && /Nominate a colour/.test(hs) && !/Call a pocket/.test(hs));
+}
+
 // ── 2. The theme contract ─────────────────────────────────────────────
 head('Theme contract');
 {

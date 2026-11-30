@@ -279,10 +279,24 @@
     const PC_TWEEN_MS = { moving: 650, aim: 500, survey: 900, back: 750, eye: 750 };
     const PC_SURVEY_DWELL_MS = 450;
     const PC_FOCUS_MS = 250;           // the zoom's low-pass, so sweeping near and far balls doesn't pump
+    // Hold Z: a long lens from the same eye (focal ×2.2, ~44° → ~20° tall), turned onto the target.
+    const PC_HOLD_ZOOM = 2.2, PC_HOLD_MS = 110;
 
     function pcDirector(W, H, cfg) {
-        return { W, H, cfg, key: null, from: null, t: 1, ms: 1, pose: null, survey: null, focus: 0, far: null, farKey: 'chase', peekAngle: 0 };
+        return { W, H, cfg, key: null, from: null, t: 1, ms: 1, pose: null, base: null, survey: null, focus: 0, far: null, farKey: 'chase', peekAngle: 0, zoom: 0 };
     }
+
+    // The lens at k (0–1): focal up to PC_HOLD_ZOOM, the centre ray swung onto `at` (none: straight ahead). Eye unmoved.
+    function pcHoldZoom(pose, at, k) {
+        if (!(k > 0) || !pose || pose.kind !== 'persp') return pose;
+        const e = pose.eye, f0 = pcNorm(pcSub(pose.target, e));
+        const f = at ? pcNorm(pcLerp3(f0, pcNorm(pcSub(at, e)), k)) : f0;
+        // The target stays on the felt, as chase poses keep it.
+        const t = f[2] < -1e-6 ? -e[2] / f[2] : Math.hypot(...pcSub(pose.target, e));
+        return Object.assign({}, pose, { target: [e[0] + f[0] * t, e[1] + f[1] * t, e[2] + f[2] * t], F: pose.F * (1 + (PC_HOLD_ZOOM - 1) * k) });
+    }
+    // The focal scale now: 1, up to PC_HOLD_ZOOM while Z is held.
+    const pcZoomNow = dir => 1 + (PC_HOLD_ZOOM - 1) * pcEase((dir && dir.zoom) || 0);
 
     // The Eye view applies: aiming in 3D with a peek handed in.
     const pcPeekOn = input => !!input.peek && input.phase === 'aim';
@@ -310,7 +324,10 @@
     function pcTarget(dir, input) {
         const two = input.camera === '2d' || input.phase === 'bih';
         // The Eye view comes first: in 2D too it swings into 3D behind the target ball.
-        if (pcPeekOn(input)) return { key: 'peek', pose: pcChase(input.peek.at, dir.peekAngle, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
+        // Z's zoom centres the target: the contact (the Eye view: the pocket), else the rail ahead.
+        const R = dir.cfg ? dir.cfg.ballR : 14;
+        const ahead = (o, a) => { const s = dir.focus > 0 ? dir.focus : dir.far && dir.far[0] ? dir.far[0][0] : 0; return s > 0 ? [o[0] + Math.cos(a) * s, o[1] + Math.sin(a) * s, R] : null; };
+        if (pcPeekOn(input)) return { key: 'peek', zoomAt: ahead(input.peek.at, dir.peekAngle), pose: pcChase(input.peek.at, dir.peekAngle, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
         if (two) return { key: 'ortho', pose: pcOrtho(dir.W, dir.H, dir.cfg) };
         if (input.phase === 'moving') {
             if (input.shotCam !== '3d') return { key: 'broadcast', pose: pcBroadcast(dir.W, dir.H, dir.cfg) };
@@ -318,7 +335,7 @@
             if (dir.key !== 'survey') dir.survey = pcSurvey(input.aim, dir.W, dir.H, dir.cfg);
             return { key: 'survey', pose: dir.survey };
         }
-        return { key: 'chase', pose: pcChase(input.cue, input.aim, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
+        return { key: 'chase', zoomAt: ahead(input.cue, input.aim), pose: pcChase(input.cue, input.aim, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
     }
 
     // Advances by dtMs. A chase target is live (follows aim, lean and focus), so the
@@ -333,7 +350,7 @@
             const fromSurvey = dir.key === 'survey';
             // A soft shot barely stood up, so it gets a shorter beat back.
             const risen = fromSurvey ? pcEase(dir.t) : 0;
-            dir.from = viaTop && dir.key === 'ortho' ? pcBroadcast(dir.W, dir.H, dir.cfg) : dir.pose;
+            dir.from = viaTop && dir.key === 'ortho' ? pcBroadcast(dir.W, dir.H, dir.cfg) : dir.base || dir.pose;
             dir.down = viaTop && tg.key === 'ortho';
             dir.key = tg.key;
             dir.ms = viaTop ? PC_TWEEN_MS.eye : tg.key === 'broadcast' ? PC_TWEEN_MS.moving : tg.key === 'survey' ? PC_TWEEN_MS.survey
@@ -345,10 +362,16 @@
         }
         // Back down into 2D: blend to the broadcast, and cut to 2D when it lands.
         const to = dir.down && dir.t < 1 ? pcBroadcast(dir.W, dir.H, dir.cfg) : tg.pose;
-        dir.pose = dir.t >= 1 ? tg.pose : pcBlend(dir.from, to, pcEase(dir.t));
+        dir.base = dir.t >= 1 ? tg.pose : pcBlend(dir.from, to, pcEase(dir.t));
+        // Z's zoom eases in and out over the unzoomed pose, so blends never start from a long lens.
+        const want = input.zoom && (tg.key === 'chase' || tg.key === 'peek') ? 1 : 0;
+        const zk = typeof dtMs === 'number' ? 1 - Math.exp(-dtMs / PC_HOLD_MS) : 1;
+        const z0 = dir.zoom || 0;
+        dir.zoom = Math.abs(want - z0) < 1e-3 ? want : z0 + (want - z0) * zk;
+        dir.pose = pcHoldZoom(dir.base, tg.zoomAt, pcEase(dir.zoom));
         return dir.pose;
     }
 
     function pcResize(dir, W, H) {
-        dir.W = W; dir.H = H; dir.key = null; dir.pose = null;
+        dir.W = W; dir.H = H; dir.key = null; dir.pose = null; dir.base = null;
     }

@@ -1714,5 +1714,83 @@ head('Snooker: nominating by aim (the user, 2026-11-26)');
     ok('pool is untouched', Q.nom === -1 && Q.guide.hit > 0);
 }
 
+head('Controls help (the user, 2026-11-30)');
+{
+    const K = L.game({ seed: 85 }), S = K.poolS;
+    K.poolNewFrame(1); S.awaitStart = null; S.attached = true;
+    const key = (k, code) => K.poolOnKey({ key: k, code: code || '', target: {}, preventDefault() {}, stopImmediatePropagation() {} });
+    K.poolOn.help();
+    ok('the "?" button opens it', S.help);
+    K.poolOn.help();
+    ok('…and pressed again, shuts it', !S.help);
+    key('?');
+    ok('the ? key opens it', S.help);
+    const was = K.host.userPreferences.poolCamera;
+    key('c', 'KeyC');
+    ok('while open, game keys are held back (C does not flip the camera)', S.help && K.host.userPreferences.poolCamera === was);
+    key('Escape');
+    ok('Esc shuts it', !S.help);
+    K.poolOn.help(); K.poolOn.cues();
+    ok('opening the cue collection shuts it', S.cues && !S.help);
+    K.poolOn.help();
+    ok('…and opening it shuts the collection, the sheet and the spin picker', S.help && !S.cues && !S.sheet.open && !S.spinOpen);
+    K.poolOnDown({ button: 0, clientX: 0, clientY: 0 });
+    ok('a press on the table shuts it, and does nothing else', !S.help && !S.drag);
+}
+
+head('Hold Z to zoom (the user, 2026-11-30)');
+{
+    const K = L.game({ seed: 86 }), S = K.poolS, U = K.host.userPreferences;
+    K.poolNewFrame(1); S.awaitStart = null; S.handoff = 0; S.attached = true;
+    K.prPlaceCue(S.world, S.world.table.headX - 60, 0); S.placed = true; S.phase = 'aim'; S.aim = 0.05; U.poolCamera = '3d';
+    K.poolRefreshGuide();
+    const ev = o => Object.assign({ key: '', code: '', target: {}, preventDefault() {}, stopImmediatePropagation() {} }, o);
+    K.poolOnKey(ev({ key: 'z', code: 'KeyZ' }));
+    ok('Z down holds the zoom; the camera is told', S.zoom && K.poolCamInput().zoom === true);
+    K.poolOnKeyUp(ev({ key: 'z', code: 'KeyZ' }));
+    ok('…and Z up lets it go', !S.zoom && K.poolCamInput().zoom === false);
+    K.poolOnKey(ev({ key: 'z', code: 'KeyZ' })); K.poolDisarm();
+    ok('leaving the window drops a held Z', !S.zoom);
+
+    // The lens: same eye, focal ×2.2, the contact (the ghost ball) in the middle of the view.
+    const W = 368, H = 412, d0 = K.pcDirector(W, H, S.cfg), d1 = K.pcDirector(W, H, S.cfg);
+    const base = K.pcDirect(d0, Object.assign(K.poolCamInput(), { zoom: false }));
+    const zoomed = K.pcDirect(d1, Object.assign(K.poolCamInput(), { zoom: true }));
+    const c = K.poolCueBall(), g = S.guide.contact, R = S.cfg.ballR;
+    const at = K.pcProject(K.pcView(zoomed), [g[0], g[1], R]);
+    ok('zoomed: the eye stays put, the focal length is 2.2×', base.eye.every((v, i) => Math.abs(v - zoomed.eye[i]) < 1e-9) && Math.abs(zoomed.F / base.F - 2.2) < 1e-9, [zoomed.F / base.F]);
+    ok('…and the target sits in the middle of the view', at && Math.abs(at[0] - W / 2) < 0.5 && Math.abs(at[1] - H / 2) < 0.5, at && [at[0].toFixed(1), at[1].toFixed(1)]);
+    const ballPx = v => K.pcProject(K.pcView(v), [g[0], g[1], R])[2];
+    ok('…drawn bigger: the target ball\'s px per unit grows', ballPx(zoomed) > 2 * ballPx(base), [ballPx(base).toFixed(2), ballPx(zoomed).toFixed(2)]);
+    // Eased in and out, never a cut.
+    const d2 = K.pcDirector(W, H, S.cfg), inZ = Object.assign(K.poolCamInput(), { zoom: true }), outZ = Object.assign(K.poolCamInput(), { zoom: false });
+    K.pcDirect(d2, outZ, 16);
+    const F1 = K.pcDirect(d2, inZ, 16).F;
+    ok('it eases in (one frame is part way)', F1 > base.F * 1.01 && F1 < base.F * 2.1, (F1 / base.F).toFixed(3));
+    for (let i = 0; i < 60; i++) K.pcDirect(d2, inZ, 16);
+    ok('…reaches 2.2× while held', Math.abs(d2.pose.F / base.F - 2.2) < 1e-6);
+    for (let i = 0; i < 60; i++) K.pcDirect(d2, outZ, 16);
+    ok('…and eases back to the plain view on release', Math.abs(d2.pose.F - base.F) < 1e-6 && d2.zoom === 0);
+    // 2D has no lens to change.
+    const d3 = K.pcDirector(W, H, S.cfg), flat = Object.assign(K.poolCamInput(), { camera: '2d', zoom: true });
+    ok('in 2D, Z does nothing', K.pcDirect(d3, flat).kind === 'ortho' && d3.zoom === 0);
+    // The Eye view: the pocket (the object ball's line end) comes to the middle.
+    K.poolEyeToggle();
+    const d4 = K.pcDirector(W, H, S.cfg), pk = K.poolCamInput().peek;
+    const eyeZ = K.pcDirect(d4, Object.assign(K.poolCamInput(), { zoom: true }));
+    const end = [pk.at[0] + Math.cos(pk.angle) * pk.focus, pk.at[1] + Math.sin(pk.angle) * pk.focus, R];
+    const pe = K.pcProject(K.pcView(eyeZ), end);
+    ok('in the Eye view it centres the pocket', S.eye && d4.key === 'peek' && pe && Math.abs(pe[0] - W / 2) < 0.5 && Math.abs(pe[1] - H / 2) < 0.5, pe && [pe[0].toFixed(1), pe[1].toFixed(1)]);
+    K.poolEyeToggle();
+    // The mouse turns 2.2× slower while zoomed, so the aim stays as steady on screen.
+    S.W = W; S.H = H; S.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: W, height: H }) };
+    S.armed = true; S.director = d1;
+    const turn = () => { S.lastX = 100; const a = S.aim; K.poolOnMove({ clientX: 110, clientY: 200, target: {}, shiftKey: false }); return a - S.aim; };
+    const zt = turn(); d1.zoom = 0; const pt = turn();
+    ok('zoomed, the mouse turns the aim 2.2× slower', Math.abs(pt / zt - 2.2) < 1e-6, (pt / zt).toFixed(3));
+    let mid = 0; K.poolOnMiddle({ button: 1, preventDefault() { mid++; } }); K.poolOnMiddle({ button: 0, preventDefault() { mid++; } });
+    ok('a middle press over the table starts no autoscroll; a left press is left alone', mid === 1);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

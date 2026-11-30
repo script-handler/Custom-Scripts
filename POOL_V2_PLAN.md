@@ -3359,6 +3359,61 @@ real snooker corner at about 3.5 in, roughly 1.7 balls):
 - **render-verify:** the cushion trace check is rewritten.
 - **pool-harness.html:** the sliders are now hole width and shelf.
 
+## Controls help (built 2026-11-30)
+
+The user's request: a tiny round "?" in the frames column that opens every keyboard and mouse control, drawn
+as keycaps, working like the cue collection.
+
+### The button
+- An 18 px circle under FRAMES (`.ph-helpq`), compact and Max, pool and snooker. Its hit area reaches 28 px.
+- Tooltip "Help (?)", label "Help: controls". It is lit while the panel is open (`aria-expanded`).
+- The ? key does the same, the common shortcut for a shortcuts list (GitHub, Gmail).
+
+### The panel (`phHelpHTML`)
+- It is the cue collection's panel (`.ph-cues.ph-ctrls`): the same glass, head, ✕ and scrolling list. Compact
+  covers the HUD; Max centres a column.
+- Four sections: Aim, Shoot, Camera, Table. Each row has keycaps (`phKey`) and what they do.
+- Mouse actions are drawn glyphs in the same caps (`PH_MOUSE`: move, click, press-and-drag, wheel), not words.
+- Keys pressed together join with "+", alternatives with "/". The spin picker's arrows sit as one cluster.
+- Table's last row is per game: pool calls a pocket, snooker nominates a colour.
+- It lists only what `poolOnKey`, `poolOnMove`, `poolOnDown` and `poolOnWheel` really do. The hidden hawk word is
+  left out.
+
+### State (`S.help`)
+- Controller state, as `S.cues` is. Opening it shuts the collection, the Game mode sheet, the spin picker and
+  the snooker selector. Opening the collection or the sheet shuts it.
+- While it is open, `poolOnKey` holds back every game key. Esc shuts it.
+- A press on the table shuts it and does nothing else.
+- It resets with the match. Closing with focus inside hands focus back to the "?".
+- pool-table.html takes `help=1`.
+
+### Tests
+- pool-verify (8): the button both ways, the ? key, keys held back, Esc, each panel shutting the other, the
+  table press.
+- hud-verify (6): the model flag, the head and sections, a keycap for every key read, drawn mouse glyphs, the
+  per-game row, Z as the zoom.
+
+## Hold Z to zoom (2026-11-30)
+
+The user: hold Z for a low-FOV zoom, so the target ball and the pockets look closer. (A first take moved the lean
+onto Z; the user rejected it and it was reverted. The wheel leans as before.)
+
+- `pcHoldZoom` (pool-camera.js) is a long lens from the **same eye**. The focal length goes up to
+  `PC_HOLD_ZOOM` 2.2× (about 44° → 20° tall). The centre ray swings onto the target, so it lands mid-view:
+  - aiming: the contact (the ghost ball), else the rail ahead;
+  - the Eye view: the object ball's line end (its pocket).
+- The director keeps `dir.base` (the unzoomed pose) beside `dir.pose`. Blends start from `base`, so a switch
+  never starts from a long lens. `dir.zoom` eases in and out (`PC_HOLD_MS` 110). It applies to the chase and
+  Eye poses only, so 2D, the broadcast and the survey are untouched.
+- The controller: Z down sets `S.zoom`, Z up, a blur or the pointer leaving (`poolDisarm`) clears it.
+  `poolCamInput().zoom` hands it over. The draw key already holds the pose, so the zoom animates on its own.
+- Mouse aim turns slower by the lens's magnification (`pcZoomNow`), so the aim stays as steady on screen.
+- A middle press on the canvas (`poolOnMiddle`) is cancelled, so it starts no autoscroll. That was the user's
+  original complaint against the wheel.
+- The Controls panel lists Z under Camera. pool-table.html takes `zoom=1`.
+- pool-verify (13): the key, release and blur; the same eye at 2.2×; the target centred and drawn bigger; easing
+  in, holding and back out; 2D unchanged; the Eye view centring the pocket; the slower mouse; the middle press.
+
 ## Decision log
 
 | Date | Decision | Reason |

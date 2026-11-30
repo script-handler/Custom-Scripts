@@ -297,7 +297,7 @@
             // 2D: the cloth's edges on screen (px from each side) and the corner pocket's size.
             rails: g.rails || null,
             said: [1, 2].map(seat => (g.net && g.net.inRoom && g.net.said && g.net.said[seat]) || ''),
-            cueName: g.cueName || 'Standard', cues: g.cues || null,
+            cueName: g.cueName || 'Standard', cues: g.cues || null, help: !!g.help,
             cueNew: g.cueNew && !sheetOpen && !toast && !phInvite(g.net, sheetOpen).show ? g.cueNew : null,
             // Snooker's parts; hidden for pool.
             track: { show: false }, chips: { show: false }, concede: { show: false },
@@ -574,6 +574,57 @@
     }
 
     const PH_CUES_ROOT = '<div class="ph-cues" role="dialog" aria-label="Cue collection" data-ph="cues" hidden></div>';
+    // ── Controls help ─────────────────────────────────────────────────
+    const PH_HELP_ROOT = '<div class="ph-cues ph-ctrls" role="dialog" aria-label="Controls" data-ph="ctrls" hidden></div>';
+    // Mouse glyphs: the body, plus the part in use (button, wheel, or movement).
+    const PH_MOUSE = {
+        click: '<path d="M7 9h10M12 3v6"></path><path d="M12 3a5 5 0 0 0-5 5v1h5z" fill="currentColor" stroke="none"></path>',
+        drag: '<path d="M7 9h10M12 3v6"></path><path d="M12 3a5 5 0 0 0-5 5v1h5z" fill="currentColor" stroke="none"></path><path d="M20.5 9v8M18.5 15l2 2 2-2"></path>',
+        wheel: '<path d="M12 6.5v4" stroke-width="3"></path>',
+        move: '<path d="M12 7v3M4.5 12H1.5M3 10.5L1.5 12 3 13.5M19.5 12h3M21 10.5l1.5 1.5-1.5 1.5"></path>',
+    };
+    const phKey = k => '<kbd class="ph-kbd' + (PH_MOUSE[k] ? ' is-mouse' : '') + '">' + (PH_MOUSE[k]
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="17" rx="5"></rect>' + PH_MOUSE[k] + '</svg>'
+        : k) + '</kbd>';
+    // game: 'pool' or 'snooker'. Each row: its keys (joined by +, or / between alternatives), what it does.
+    function phHelpHTML(game) {
+        const mouseName = { click: 'Click', drag: 'Press and drag', wheel: 'Scroll wheel', move: 'Move the mouse' };
+        const keys = (ks, cl) => ks.map(g => g.map(k => phKey(k)).join(cl ? '' : '<span class="ph-kbd-j">+</span>')).join('<span class="ph-kbd-j">/</span>');
+        const said = (ks, cl) => ks.map(g => g.map(k => mouseName[k] || k).join(cl ? ' ' : ' + ')).join(' or ');
+        // cl: a cluster (the arrows), any one of them, so no "+".
+        const row = (ks, t, cl) => '<div class="ph-ctrl-row" role="listitem" aria-label="' + said(ks, cl) + ': ' + t.replace(/<[^>]+>/g, '') + '"><span class="ph-ctrl-k" aria-hidden="true">' + keys(ks, cl) + '</span><span class="ph-ctrl-t">' + t + '</span></div>';
+        const sec = (t, rows) => '<div class="ph-ctrl-sec"><div class="ph-ctrl-h ph-label">' + t + '</div><div role="list">' + rows.join('') + '</div></div>';
+        return '<div class="ph-cues-head"><span class="ph-cues-t"><span class="ph-cues-title">Controls</span>' +
+            '<span class="ph-cues-sub">Keyboard and mouse · press ? any time</span></span>' +
+            '<button type="button" class="ph-btn" data-ph-helpx aria-label="Close the controls">' + PH_ICON.close + '</button></div>' +
+            '<div class="ph-cues-list">' +
+            sec('AIM', [
+                row([['move']], 'Turn the cue. In 2D it points at the cursor'),
+                row([['Shift', 'move']], 'Fine aim'),
+                row([['←'], ['→']], 'Fine-tune the guideline: tap for one step, hold to sweep'),
+            ]) +
+            sec('SHOOT', [
+                row([['drag']], 'Pull back for power, let go to shoot'),
+                row([['Esc']], 'While pulling: cancel the stroke'),
+                row([['click']], 'SPIN: open the picker, or drag its dot'),
+                row([['↑', '↓', '←', '→']], 'In the spin picker: move the tip. <b>Enter</b> confirms', true),
+            ]) +
+            sec('CAMERA', [
+                row([['C']], 'Switch between 2D and 3D'),
+                row([['V']], '3D view: Cue → Stand → High'),
+                row([['wheel']], 'Lean the 3D view (Max, or mouse locked)'),
+                row([['Z']], 'Hold to zoom in on the target ball (Eye view: its pocket)'),
+                row([['X']], 'Target view: behind the object ball (uses a peek)'),
+                row([['L']], 'Lock the mouse to the table. L or Esc lets it go'),
+            ]) +
+            sec('TABLE', [
+                row([['drag']], 'Ball in hand: place the cue ball'),
+                game === 'snooker'
+                    ? row([['click']], 'Nominate a colour: click it on the table, or pick a chip')
+                    : row([['click']], 'Call a pocket: click it when the shot needs a call'),
+                row([['Esc']], 'Close this panel, the spin picker or the Game mode sheet'),
+            ]) + '</div>';
+    }
     function phViewHTML(max) {
         // The six pocket targets on a 52 × 26 table: the call card's, and the folded chips'.
         const pad = attr => [[0, 0], [26, 0], [52, 0], [0, 26], [26, 26], [52, 26]]
@@ -707,7 +758,8 @@
     // on: the controller's handlers by name (poolOn in pool-game.js); a missing one is a no-op.
     function phBuild(root, opts) {
         const o = opts || {}, max = o.layout === 'max', on = o.on || {};
-        const cards = phCardHTML(1, max) + '<div class="ph-frames"><span class="ph-frames-n" data-ph="frames">0–0</span><span class="ph-frames-l ph-label">FRAMES</span></div>' + phCardHTML(2, max);
+        const cards = phCardHTML(1, max) + '<div class="ph-frames"><span class="ph-frames-n" data-ph="frames">0–0</span><span class="ph-frames-l ph-label">FRAMES</span>' +
+            '<button type="button" class="ph-helpq" data-ph="helpq" aria-haspopup="dialog" aria-expanded="false" aria-label="Help: controls" title="Help (?)">?</button></div>' + phCardHTML(2, max);
         let html;
         if (max) {
             // The cue button rides beside the title (or a tournament's head), where there is room.
@@ -720,7 +772,7 @@
                 '<button type="button" class="ph-btn" data-ph="bracket" hidden>' + PH_ICON.bracket + '<span>Bracket</span></button>' +
                 '<button type="button" class="ph-btn is-icon" data-ph="pause" aria-label="Pause" title="Pause" hidden>' + PH_ICON.pause + '</button>' +
                 '<button type="button" class="ph-btn is-icon" data-ph="max" aria-label="Exit full view" title="Exit full view">' + PH_ICON.exit + '</button></div></div>' +
-                phTrackHTML() + phViewHTML(true) + phHandoffHTML() + phSheetHTML() + PH_CUES_ROOT;
+                phTrackHTML() + phViewHTML(true) + phHandoffHTML() + phSheetHTML() + PH_CUES_ROOT + PH_HELP_ROOT;
         } else {
             html = phTourHeadHTML() + '<div class="ph-cards">' + cards + '</div>' + phTrackHTML() + phViewHTML(false) +
                 '<div class="ph-foot" data-ph="foot">' +
@@ -730,7 +782,7 @@
                 '<button type="button" class="ph-btn" data-ph="bracket" hidden>' + PH_ICON.bracket + '<span>Bracket</span></button>' +
                 '<button type="button" class="ph-btn" data-ph="pause" hidden>' + PH_ICON.pause + '<span>Pause</span></button>' +
                 '<button type="button" class="ph-btn" data-ph="max">' + PH_ICON.max + '<span>Max</span></button></div>' +
-                phHandoffHTML() + phSheetHTML() + PH_CUES_ROOT;
+                phHandoffHTML() + phSheetHTML() + PH_CUES_ROOT + PH_HELP_ROOT;
         }
         const el = document.createElement('div');
         el.className = 'pool-hud';
@@ -749,7 +801,7 @@
             'sheet', 'sheetscrim', 'sheetx', 'sheetchip', 'sheetcpu', 'sheetpvp', 'sheetnote', 'sheetstart', 'sheetp1', 'sheetp2', 'sheetrules', 'sheethelp', 'sheetpop',
             'sheettour', 'sheettourgo', 'sheettourcta', 'sheettoursub', 'sheetcab', 'sheetabandon', 'bracket', 'pause', 'tourhead', 'tourk', 'tourn', 'tourf', 'title', 'trophy',
             'toastacts', 'track', 'trred', 'trreds', 'trdots', 'trsnk', 'trconcede', 'trrem', 'trlive', 'chips', 'chipgrid', 'chipQ', 'chipcap', 'chippad', 'dlgstats', 'cscrim', 'cdlg', 'cdlgt', 'cdlgy', 'cdlgn',
-            'cue', 'cues', 'cuenew', 'cuenewn', 'cuenewgo', 'cuenewx',
+            'cue', 'cues', 'cuenew', 'cuenewn', 'cuenewgo', 'cuenewx', 'helpq', 'ctrls',
             'sheetnet', 'sheetnetsrv', 'sheetnetgo', 'sheetnetst', 'sheetnetbody', 'invite', 'invitek', 'invitet', 'invitego', 'invitex',
             'bubble1', 'bubble2', 'react', 'reactform', 'reacti', 'reactbtn', 'start', 'startgo', 'startl', 'startsub'].forEach(n => { hud[n] = ref(n); });
         if (o.canvas) { hud.canvas.replaceWith(o.canvas); o.canvas.classList.add('ph-canvas'); hud.canvas = o.canvas; }
@@ -879,6 +931,10 @@
             else fire('cueEquip', t.getAttribute('data-ph-equip'));
         });
         hud.cues.addEventListener('keydown', e => { if (e.key === 'Escape') { fire('cuesClose'); e.preventDefault(); e.stopPropagation(); } });
+        // Controls help: the frames column's "?", closed by its ✕, Esc or the button again.
+        hud.helpq.addEventListener('click', () => fire('help'));
+        hud.ctrls.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-ph-helpx]')) fire('helpClose'); });
+        hud.ctrls.addEventListener('keydown', e => { if (e.key === 'Escape') { fire('helpClose'); e.preventDefault(); e.stopPropagation(); } });
         hud.cuenewgo.addEventListener('click', () => fire('cueEquip', hud.cueNewId));
         hud.cuenewx.addEventListener('click', () => fire('cueNewX'));
         // Online: the server field (Enter connects), Connect / Disconnect, the list's buttons, the invite.
@@ -948,6 +1004,14 @@
             phCuesDraw(hud.cues, m.game);
             if (fk) hud.cues.querySelector('[data-ph-cuef="' + fk + '"]').focus();
             if (was) hud.cues.querySelector('.ph-cues-list').scrollTop = y; else hud.cues.querySelector('[data-ph-cuesx]').focus();
+        });
+        s('help', vm.help ? vm.game : '', g => {
+            // Closing with focus inside hands it back to the "?".
+            if (!g && hud.ctrls.contains(document.activeElement)) hud.helpq.focus();
+            phShow(hud.ctrls, !!g);
+            hud.helpq.setAttribute('aria-expanded', g ? 'true' : 'false');
+            hud.ctrls.innerHTML = g ? phHelpHTML(g) : '';
+            if (g) hud.ctrls.querySelector('[data-ph-helpx]').focus();
         });
         vm.cards.forEach((c, i) => {
             const r = hud.cards[i], k = 'c' + i + '.';

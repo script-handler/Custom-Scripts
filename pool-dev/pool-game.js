@@ -308,7 +308,7 @@
         cpu: null, wins: 0,
         // Cues: the picker open, the wins per cue (cached), a cue just unlocked or equipped, the frame card's line.
         // p2Cue: 2 Players' second seat's pick; pill: the header pill's last label.
-        cues: false, cueRec: null, cueNew: null, cueJust: null, cueView: null, cueLine: '', p2Cue: null, pill: '', cueShots: {},
+        cues: false, help: false, zoom: false, cueRec: null, cueNew: null, cueJust: null, cueView: null, cueLine: '', p2Cue: null, pill: '', cueShots: {},
         // Your record against the CPU (adaptive difficulty reads it), and the Game mode sheet.
         cpuRec: null, sheet: { open: false, mode: 'cpu' },
         // Table settings (guide full | short | off, call rules, clock): tournaments and tiers set them.
@@ -879,6 +879,7 @@
             focus: g ? Math.hypot(g[0] - c.x, g[1] - c.y) : 0,
             far: poolShotFar(c, S.aim, poolObjShown() ? poolObjTail() : null),
             peek: poolPeekInput(),
+            zoom: !!S.zoom,
         };
     }
     const poolObjShown = () => poolHawk() || !(poolS.guideMode === 'off' || (!poolGuideLen() && poolS.guideMode === 'full'));
@@ -1142,7 +1143,7 @@
             pots: S.pots,
             // The cue collection (open, else null), its pill's name, and a "New cue" notice.
             cueName: pqById(poolSeatCueId(poolPickSeat())).name,
-            cues: S.cues ? poolCueView() : null,
+            cues: S.cues ? poolCueView() : null, help: S.help,
             cueNew: S.cueNew && !S.cues ? S.cueNew : null,
             nom: S.nom, confirm: S.confirm, chipsOpen: S.chipsOpen,
             shot: aiming ? poolShotPath(v) : null,
@@ -1198,7 +1199,7 @@
     }
     const poolClamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const poolIsControl = el => !!(el && el.closest && el.closest('button, input, select, label, a, textarea'));
-    function poolDisarm() { poolS.armed = false; poolS.lastX = null; poolS.aimHold = null; }
+    function poolDisarm() { poolS.armed = false; poolS.lastX = null; poolS.aimHold = null; poolS.zoom = false; }
     const poolTyping = e => { const t = e.target; return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !!t.isContentEditable); };
     // Mouse lock (L), as an FPS aims: the cursor hides, held at the table's centre, and movement only
     // turns the aim, in 2D too. An unseen pointer from there serves the power pull, and from the cue
@@ -1261,7 +1262,7 @@
         const S = poolS;
         S.spinOpen = false;
         // The clock runs while the collection is open; a press on the table (Max) closes it.
-        if (S.cues) { S.cues = false; return; }
+        if (S.cues || S.help) { S.cues = S.help = false; return; }
         if (!poolCanAct() || !S.W) return;
         // Locked, a press starts from the centre, or (placing) from the ball, which then moves relatively.
         if (S.lock) S.lock = poolLockAt(S.phase === 'bih');
@@ -1329,7 +1330,8 @@
         if (S.phase !== 'aim' || !poolCanAct()) return;
         // 3D, the Eye view (and any view, locked) turn with the mouse; 2D points at the target, or with Shift turns finely from there.
         const g = poolRules().aimMouse;
-        if (S.lock || userPreferences.poolCamera !== '2d' || poolEyeLive()) S.aim -= poolAimSign() * dx * g[e.shiftKey ? 0 : 1] * POOL_DEG;
+        // Zoomed (Z), the turn slows by the lens's magnification, as a scope does.
+        if (S.lock || userPreferences.poolCamera !== '2d' || poolEyeLive()) S.aim -= poolAimSign() * dx * g[e.shiftKey ? 0 : 1] * POOL_DEG / pcZoomNow(S.director);
         else if (e.shiftKey) S.aim -= dx * g[0] * POOL_DEG;
         else {
             const p = poolView().unproject(sx, sy, S.cfg.ballR), c = poolCueBall();
@@ -1366,6 +1368,9 @@
         // The spin picker takes its own keys (arrows move the tip, Esc closes it).
         if (e.target && e.target.closest && e.target.closest('.ph-spinpop')) return;
         poolHawkKey(e);
+        // ? opens or closes the controls; while open, only Esc gets past it.
+        if (e.key === '?' && !e.ctrlKey && !e.altKey && !e.metaKey && !poolTyping(e)) { poolOn.help(); e.preventDefault(); return; }
+        if (S.help) { if (e.key === 'Escape') { S.help = false; e.preventDefault(); e.stopImmediatePropagation(); } return; }
         // Esc closes the React tray (online), and nothing else sees it.
         if (e.key === 'Escape' && S.reactOpen) { S.reactOpen = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
         // Esc closes the Game mode sheet first, and nothing else sees it.
@@ -1398,6 +1403,10 @@
         if (e.code === 'KeyX' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !poolTyping(e)) {
             poolEyeToggle(); e.preventDefault(); return;
         }
+        // Z held: zoom in on the target (a long lens; the camera decides where it applies).
+        if (e.code === 'KeyZ' && !e.ctrlKey && !e.altKey && !e.metaKey && !poolTyping(e)) {
+            S.zoom = true; e.preventDefault(); return;
+        }
         if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.phase === 'aim' && poolCanAct() && (S.armed || poolMaximized)) {
             if (poolTyping(e)) return;
             e.preventDefault();
@@ -1415,7 +1424,12 @@
         e.preventDefault();
         poolOn.lean(Math.max(0, Math.min(100, Math.round(poolLean() - Math.sign(e.deltaY) * 5))));
     }
-    function poolOnKeyUp(e) { if (poolS.aimHold && e.key === poolS.aimHold.key) poolS.aimHold = null; }
+    // A middle press over the table starts no autoscroll (it fought the wheel lean).
+    function poolOnMiddle(e) { if (e.button === 1) e.preventDefault(); }
+    function poolOnKeyUp(e) {
+        if (poolS.aimHold && e.key === poolS.aimHold.key) poolS.aimHold = null;
+        if (e.code === 'KeyZ') poolS.zoom = false;
+    }
     // A held ←/→: after a beat, the aim turns at a rate that eases up from a crawl to a sweep,
     // in aim steps a second (pool's step 0.05°: 1°/s to 30°/s; snooker's a quarter of that).
     const POOL_HOLD_DELAY = 260, POOL_HOLD_RAMP = 1500, POOL_HOLD_RATE = [20, 600];
@@ -1459,13 +1473,16 @@
         spinToggle: () => { poolS.spinOpen = !poolS.spinOpen && poolCanAct(); },
         spinClose: () => { poolS.spinOpen = false; },
         // The cue collection, from the header's cue pill (Max: its own button) or a "New cue" notice.
-        cues: () => { const S = poolS; S.cues = !S.cues; S.cueRec = null; S.cueView = null; S.cueJust = null; S.sheet.open = false; S.spinOpen = false; },
+        cues: () => { const S = poolS; S.cues = !S.cues; S.cueRec = null; S.cueView = null; S.cueJust = null; S.sheet.open = false; S.spinOpen = false; S.help = false; },
         cuesClose: () => { poolS.cues = false; },
+        // Controls help, from the frames column's "?" or the ? key.
+        help: () => { const S = poolS; S.help = !S.help; S.cues = false; S.sheet.open = false; S.spinOpen = false; S.chipsOpen = false; },
+        helpClose: () => { poolS.help = false; },
         cueEquip: id => poolCueEquip(id),
         cueNewX: () => { poolS.cueNew = null; poolS.cueView = null; },
         cueFilter: f => { poolS.cueFilter = f === 'owned' || f === 'locked' ? f : 'all'; poolS.cueView = null; },
         // The footer's mode button and the frame-over dialog's second button open the Game mode sheet.
-        mode: () => { const S = poolS; S.sheet = { open: !S.sheet.open, mode: poolMode }; S.spinOpen = false; },
+        mode: () => { const S = poolS; S.sheet = { open: !S.sheet.open, mode: poolMode }; S.spinOpen = false; S.help = false; },
         sheetTab: m => { poolS.sheet.mode = m === 'pvp' || m === 'tour' || m === 'net' ? m : 'cpu'; },
         sheetClose: () => { poolS.sheet.open = false; },
         // A difficulty: remembered (the same setting as ⚙️), in force now if nothing has
@@ -1618,6 +1635,7 @@
         c.addEventListener('pointerup', poolOnUp);
         c.addEventListener('pointercancel', poolOnCancel);
         c.addEventListener('wheel', poolOnWheel, { passive: false });
+        c.addEventListener('mousedown', poolOnMiddle);
         window.addEventListener('pointermove', poolOnMove);
         window.addEventListener('pointerdown', poolOnWindowDown, true);
         window.addEventListener('keydown', poolOnKey, true);
@@ -1649,6 +1667,7 @@
         c.removeEventListener('pointerup', poolOnUp);
         c.removeEventListener('pointercancel', poolOnCancel);
         c.removeEventListener('wheel', poolOnWheel);
+        c.removeEventListener('mousedown', poolOnMiddle);
         window.removeEventListener('pointermove', poolOnMove);
         window.removeEventListener('pointerdown', poolOnWindowDown, true);
         window.removeEventListener('keydown', poolOnKey, true);
@@ -2165,7 +2184,7 @@
         poolMode = 'net';
         S.netRoom = { id: room.id, seed: room.seed, game: room.game, bestOf: room.bestOf, seat: room.seat, names: room.names.slice(), reds: room.reds,
             rules: room.rules || { call: false, guides: true }, closed: false };
-        S.frames = [0, 0]; S.result = null; S.sheet.open = false; S.cues = false; S.spinOpen = false; S.drag = null; S.power = 0; S.netResyncs = 0;
+        S.frames = [0, 0]; S.result = null; S.sheet.open = false; S.cues = false; S.help = false; S.spinOpen = false; S.drag = null; S.power = 0; S.netResyncs = 0;
         poolNetBeginFrame(0);
         // Both tables say what the challenger set.
         poolShowToast({ kind: 'notice', title: 'Match rules', sub: phRulesText(room.game, S.netRoom.rules) });

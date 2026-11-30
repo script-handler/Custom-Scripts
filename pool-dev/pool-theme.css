@@ -205,6 +205,10 @@
             .pool-hud .ph-frames { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
             .pool-hud .ph-frames-n { font-family: var(--pool-num); font-weight: 700; white-space: nowrap; font-size: 22px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
             .pool-hud .ph-frames-l { font-size: 9px; color: var(--pool-muted); letter-spacing: 0.14em; }
+            /* Controls help: a small "?" under FRAMES; its hit area reaches 28px. */
+            .pool-hud .ph-helpq { position: relative; width: 18px; height: 18px; margin-top: 4px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--pool-control-line); background: var(--pool-control); color: var(--pool-muted); font: 700 11px/1 var(--pool-num); cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+            .pool-hud .ph-helpq::after { content: ''; position: absolute; inset: -5px; }
+            .pool-hud .ph-helpq:hover, .pool-hud .ph-helpq[aria-expanded="true"] { color: var(--pool-accent); border-color: var(--pool-accent); background: var(--pool-hover); }
 
             /* The table viewport */
             .pool-hud .ph-view {
@@ -1454,6 +1458,20 @@
             .retro-theme .pool-hud .ph-cues { background: var(--pool-screen); }
             .retro-theme .pool-hud .ph-cues, .retro-theme .pool-hud .ph-cue-card, .retro-theme .pool-hud .ph-cue-cv, .retro-theme .pool-hud .ph-cue-show,
             .retro-theme .pool-hud .ph-cue-tag, .retro-theme .pool-hud .ph-cue-segs i { border-radius: 0; }
+            /* ── Controls help: the cue collection's panel, rows of keycaps ── */
+            .pool-hud .ph-ctrls .ph-cues-list { gap: 12px; padding-bottom: 4px; }
+            .pool-hud .ph-ctrl-sec { flex-shrink: 0; padding: 8px 10px; border-radius: var(--pool-radius); border: 1px solid var(--pool-overlay-line); background: rgba(255, 255, 255, 0.04); }
+            .pool-hud .ph-ctrl-h { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-accent-lite); margin-bottom: 4px; }
+            .pool-hud .ph-ctrl-row { min-height: 32px; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 10px; }
+            .pool-hud .ph-ctrl-row + .ph-ctrl-row { border-top: 1px solid var(--pool-overlay-line); }
+            .pool-hud .ph-ctrl-k { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+            .pool-hud .ph-ctrl-t { font-size: 12px; line-height: 1.35; color: var(--pool-overlay-text); padding: 4px 0; }
+            .pool-hud .ph-ctrl-t b { font-weight: 600; }
+            .pool-hud .ph-kbd { min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--pool-overlay-line); border-bottom-width: 2px; background: rgba(255, 255, 255, 0.07); color: var(--pool-overlay-text); font: 600 11px/1 var(--pool-num); white-space: nowrap; }
+            .pool-hud .ph-kbd.is-mouse { padding: 0 3px; color: var(--pool-accent-lite); }
+            .pool-hud .ph-kbd-j { font-size: 10px; color: var(--pool-overlay-muted); }
+            .retro-theme .pool-hud .ph-ctrls { background: var(--pool-screen); }
+            .retro-theme .pool-hud .ph-ctrl-sec, .retro-theme .pool-hud .ph-kbd, .retro-theme .pool-hud .ph-helpq { border-radius: 0; }
             /* "New cue": over the table, below the camera toggle, until equipped or dismissed. */
             .pool-hud .ph-cuenew { left: 10px; right: 10px; top: 50px; box-sizing: border-box; padding: 6px 6px 6px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border-color: rgba(var(--pool-accent-rgb), 0.6); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); pointer-events: auto; z-index: 3; }
             .pool-hud[data-layout="max"] .ph-cuenew { left: 16px; right: auto; top: 16px; width: 420px; }

@@ -5269,10 +5269,24 @@
     const PC_TWEEN_MS = { moving: 650, aim: 500, survey: 900, back: 750, eye: 750 };
     const PC_SURVEY_DWELL_MS = 450;
     const PC_FOCUS_MS = 250;           // the zoom's low-pass, so sweeping near and far balls doesn't pump
+    // Hold Z: a long lens from the same eye (focal ×2.2, ~44° → ~20° tall), turned onto the target.
+    const PC_HOLD_ZOOM = 2.2, PC_HOLD_MS = 110;
 
     function pcDirector(W, H, cfg) {
-        return { W, H, cfg, key: null, from: null, t: 1, ms: 1, pose: null, survey: null, focus: 0, far: null, farKey: 'chase', peekAngle: 0 };
+        return { W, H, cfg, key: null, from: null, t: 1, ms: 1, pose: null, base: null, survey: null, focus: 0, far: null, farKey: 'chase', peekAngle: 0, zoom: 0 };
     }
+
+    // The lens at k (0–1): focal up to PC_HOLD_ZOOM, the centre ray swung onto `at` (none: straight ahead). Eye unmoved.
+    function pcHoldZoom(pose, at, k) {
+        if (!(k > 0) || !pose || pose.kind !== 'persp') return pose;
+        const e = pose.eye, f0 = pcNorm(pcSub(pose.target, e));
+        const f = at ? pcNorm(pcLerp3(f0, pcNorm(pcSub(at, e)), k)) : f0;
+        // The target stays on the felt, as chase poses keep it.
+        const t = f[2] < -1e-6 ? -e[2] / f[2] : Math.hypot(...pcSub(pose.target, e));
+        return Object.assign({}, pose, { target: [e[0] + f[0] * t, e[1] + f[1] * t, e[2] + f[2] * t], F: pose.F * (1 + (PC_HOLD_ZOOM - 1) * k) });
+    }
+    // The focal scale now: 1, up to PC_HOLD_ZOOM while Z is held.
+    const pcZoomNow = dir => 1 + (PC_HOLD_ZOOM - 1) * pcEase((dir && dir.zoom) || 0);
 
     // The Eye view applies: aiming in 3D with a peek handed in.
     const pcPeekOn = input => !!input.peek && input.phase === 'aim';
@@ -5300,7 +5314,10 @@
     function pcTarget(dir, input) {
         const two = input.camera === '2d' || input.phase === 'bih';
         // The Eye view comes first: in 2D too it swings into 3D behind the target ball.
-        if (pcPeekOn(input)) return { key: 'peek', pose: pcChase(input.peek.at, dir.peekAngle, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
+        // Z's zoom centres the target: the contact (the Eye view: the pocket), else the rail ahead.
+        const R = dir.cfg ? dir.cfg.ballR : 14;
+        const ahead = (o, a) => { const s = dir.focus > 0 ? dir.focus : dir.far && dir.far[0] ? dir.far[0][0] : 0; return s > 0 ? [o[0] + Math.cos(a) * s, o[1] + Math.sin(a) * s, R] : null; };
+        if (pcPeekOn(input)) return { key: 'peek', zoomAt: ahead(input.peek.at, dir.peekAngle), pose: pcChase(input.peek.at, dir.peekAngle, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
         if (two) return { key: 'ortho', pose: pcOrtho(dir.W, dir.H, dir.cfg) };
         if (input.phase === 'moving') {
             if (input.shotCam !== '3d') return { key: 'broadcast', pose: pcBroadcast(dir.W, dir.H, dir.cfg) };
@@ -5308,7 +5325,7 @@
             if (dir.key !== 'survey') dir.survey = pcSurvey(input.aim, dir.W, dir.H, dir.cfg);
             return { key: 'survey', pose: dir.survey };
         }
-        return { key: 'chase', pose: pcChase(input.cue, input.aim, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
+        return { key: 'chase', zoomAt: ahead(input.cue, input.aim), pose: pcChase(input.cue, input.aim, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
     }
 
     // Advances by dtMs. A chase target is live (follows aim, lean and focus), so the
@@ -5323,7 +5340,7 @@
             const fromSurvey = dir.key === 'survey';
             // A soft shot barely stood up, so it gets a shorter beat back.
             const risen = fromSurvey ? pcEase(dir.t) : 0;
-            dir.from = viaTop && dir.key === 'ortho' ? pcBroadcast(dir.W, dir.H, dir.cfg) : dir.pose;
+            dir.from = viaTop && dir.key === 'ortho' ? pcBroadcast(dir.W, dir.H, dir.cfg) : dir.base || dir.pose;
             dir.down = viaTop && tg.key === 'ortho';
             dir.key = tg.key;
             dir.ms = viaTop ? PC_TWEEN_MS.eye : tg.key === 'broadcast' ? PC_TWEEN_MS.moving : tg.key === 'survey' ? PC_TWEEN_MS.survey
@@ -5335,12 +5352,18 @@
         }
         // Back down into 2D: blend to the broadcast, and cut to 2D when it lands.
         const to = dir.down && dir.t < 1 ? pcBroadcast(dir.W, dir.H, dir.cfg) : tg.pose;
-        dir.pose = dir.t >= 1 ? tg.pose : pcBlend(dir.from, to, pcEase(dir.t));
+        dir.base = dir.t >= 1 ? tg.pose : pcBlend(dir.from, to, pcEase(dir.t));
+        // Z's zoom eases in and out over the unzoomed pose, so blends never start from a long lens.
+        const want = input.zoom && (tg.key === 'chase' || tg.key === 'peek') ? 1 : 0;
+        const zk = typeof dtMs === 'number' ? 1 - Math.exp(-dtMs / PC_HOLD_MS) : 1;
+        const z0 = dir.zoom || 0;
+        dir.zoom = Math.abs(want - z0) < 1e-3 ? want : z0 + (want - z0) * zk;
+        dir.pose = pcHoldZoom(dir.base, tg.zoomAt, pcEase(dir.zoom));
         return dir.pose;
     }
 
     function pcResize(dir, W, H) {
-        dir.W = W; dir.H = H; dir.key = null; dir.pose = null;
+        dir.W = W; dir.H = H; dir.key = null; dir.pose = null; dir.base = null;
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -7384,7 +7407,7 @@
             // 2D: the cloth's edges on screen (px from each side) and the corner pocket's size.
             rails: g.rails || null,
             said: [1, 2].map(seat => (g.net && g.net.inRoom && g.net.said && g.net.said[seat]) || ''),
-            cueName: g.cueName || 'Standard', cues: g.cues || null,
+            cueName: g.cueName || 'Standard', cues: g.cues || null, help: !!g.help,
             cueNew: g.cueNew && !sheetOpen && !toast && !phInvite(g.net, sheetOpen).show ? g.cueNew : null,
             // Snooker's parts; hidden for pool.
             track: { show: false }, chips: { show: false }, concede: { show: false },
@@ -7661,6 +7684,57 @@
     }
 
     const PH_CUES_ROOT = '<div class="ph-cues" role="dialog" aria-label="Cue collection" data-ph="cues" hidden></div>';
+    // ── Controls help ─────────────────────────────────────────────────
+    const PH_HELP_ROOT = '<div class="ph-cues ph-ctrls" role="dialog" aria-label="Controls" data-ph="ctrls" hidden></div>';
+    // Mouse glyphs: the body, plus the part in use (button, wheel, or movement).
+    const PH_MOUSE = {
+        click: '<path d="M7 9h10M12 3v6"></path><path d="M12 3a5 5 0 0 0-5 5v1h5z" fill="currentColor" stroke="none"></path>',
+        drag: '<path d="M7 9h10M12 3v6"></path><path d="M12 3a5 5 0 0 0-5 5v1h5z" fill="currentColor" stroke="none"></path><path d="M20.5 9v8M18.5 15l2 2 2-2"></path>',
+        wheel: '<path d="M12 6.5v4" stroke-width="3"></path>',
+        move: '<path d="M12 7v3M4.5 12H1.5M3 10.5L1.5 12 3 13.5M19.5 12h3M21 10.5l1.5 1.5-1.5 1.5"></path>',
+    };
+    const phKey = k => '<kbd class="ph-kbd' + (PH_MOUSE[k] ? ' is-mouse' : '') + '">' + (PH_MOUSE[k]
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="17" rx="5"></rect>' + PH_MOUSE[k] + '</svg>'
+        : k) + '</kbd>';
+    // game: 'pool' or 'snooker'. Each row: its keys (joined by +, or / between alternatives), what it does.
+    function phHelpHTML(game) {
+        const mouseName = { click: 'Click', drag: 'Press and drag', wheel: 'Scroll wheel', move: 'Move the mouse' };
+        const keys = (ks, cl) => ks.map(g => g.map(k => phKey(k)).join(cl ? '' : '<span class="ph-kbd-j">+</span>')).join('<span class="ph-kbd-j">/</span>');
+        const said = (ks, cl) => ks.map(g => g.map(k => mouseName[k] || k).join(cl ? ' ' : ' + ')).join(' or ');
+        // cl: a cluster (the arrows), any one of them, so no "+".
+        const row = (ks, t, cl) => '<div class="ph-ctrl-row" role="listitem" aria-label="' + said(ks, cl) + ': ' + t.replace(/<[^>]+>/g, '') + '"><span class="ph-ctrl-k" aria-hidden="true">' + keys(ks, cl) + '</span><span class="ph-ctrl-t">' + t + '</span></div>';
+        const sec = (t, rows) => '<div class="ph-ctrl-sec"><div class="ph-ctrl-h ph-label">' + t + '</div><div role="list">' + rows.join('') + '</div></div>';
+        return '<div class="ph-cues-head"><span class="ph-cues-t"><span class="ph-cues-title">Controls</span>' +
+            '<span class="ph-cues-sub">Keyboard and mouse · press ? any time</span></span>' +
+            '<button type="button" class="ph-btn" data-ph-helpx aria-label="Close the controls">' + PH_ICON.close + '</button></div>' +
+            '<div class="ph-cues-list">' +
+            sec('AIM', [
+                row([['move']], 'Turn the cue. In 2D it points at the cursor'),
+                row([['Shift', 'move']], 'Fine aim'),
+                row([['←'], ['→']], 'Fine-tune the guideline: tap for one step, hold to sweep'),
+            ]) +
+            sec('SHOOT', [
+                row([['drag']], 'Pull back for power, let go to shoot'),
+                row([['Esc']], 'While pulling: cancel the stroke'),
+                row([['click']], 'SPIN: open the picker, or drag its dot'),
+                row([['↑', '↓', '←', '→']], 'In the spin picker: move the tip. <b>Enter</b> confirms', true),
+            ]) +
+            sec('CAMERA', [
+                row([['C']], 'Switch between 2D and 3D'),
+                row([['V']], '3D view: Cue → Stand → High'),
+                row([['wheel']], 'Lean the 3D view (Max, or mouse locked)'),
+                row([['Z']], 'Hold to zoom in on the target ball (Eye view: its pocket)'),
+                row([['X']], 'Target view: behind the object ball (uses a peek)'),
+                row([['L']], 'Lock the mouse to the table. L or Esc lets it go'),
+            ]) +
+            sec('TABLE', [
+                row([['drag']], 'Ball in hand: place the cue ball'),
+                game === 'snooker'
+                    ? row([['click']], 'Nominate a colour: click it on the table, or pick a chip')
+                    : row([['click']], 'Call a pocket: click it when the shot needs a call'),
+                row([['Esc']], 'Close this panel, the spin picker or the Game mode sheet'),
+            ]) + '</div>';
+    }
     function phViewHTML(max) {
         // The six pocket targets on a 52 × 26 table: the call card's, and the folded chips'.
         const pad = attr => [[0, 0], [26, 0], [52, 0], [0, 26], [26, 26], [52, 26]]
@@ -7794,7 +7868,8 @@
     // on: the controller's handlers by name (poolOn in pool-game.js); a missing one is a no-op.
     function phBuild(root, opts) {
         const o = opts || {}, max = o.layout === 'max', on = o.on || {};
-        const cards = phCardHTML(1, max) + '<div class="ph-frames"><span class="ph-frames-n" data-ph="frames">0–0</span><span class="ph-frames-l ph-label">FRAMES</span></div>' + phCardHTML(2, max);
+        const cards = phCardHTML(1, max) + '<div class="ph-frames"><span class="ph-frames-n" data-ph="frames">0–0</span><span class="ph-frames-l ph-label">FRAMES</span>' +
+            '<button type="button" class="ph-helpq" data-ph="helpq" aria-haspopup="dialog" aria-expanded="false" aria-label="Help: controls" title="Help (?)">?</button></div>' + phCardHTML(2, max);
         let html;
         if (max) {
             // The cue button rides beside the title (or a tournament's head), where there is room.
@@ -7807,7 +7882,7 @@
                 '<button type="button" class="ph-btn" data-ph="bracket" hidden>' + PH_ICON.bracket + '<span>Bracket</span></button>' +
                 '<button type="button" class="ph-btn is-icon" data-ph="pause" aria-label="Pause" title="Pause" hidden>' + PH_ICON.pause + '</button>' +
                 '<button type="button" class="ph-btn is-icon" data-ph="max" aria-label="Exit full view" title="Exit full view">' + PH_ICON.exit + '</button></div></div>' +
-                phTrackHTML() + phViewHTML(true) + phHandoffHTML() + phSheetHTML() + PH_CUES_ROOT;
+                phTrackHTML() + phViewHTML(true) + phHandoffHTML() + phSheetHTML() + PH_CUES_ROOT + PH_HELP_ROOT;
         } else {
             html = phTourHeadHTML() + '<div class="ph-cards">' + cards + '</div>' + phTrackHTML() + phViewHTML(false) +
                 '<div class="ph-foot" data-ph="foot">' +
@@ -7817,7 +7892,7 @@
                 '<button type="button" class="ph-btn" data-ph="bracket" hidden>' + PH_ICON.bracket + '<span>Bracket</span></button>' +
                 '<button type="button" class="ph-btn" data-ph="pause" hidden>' + PH_ICON.pause + '<span>Pause</span></button>' +
                 '<button type="button" class="ph-btn" data-ph="max">' + PH_ICON.max + '<span>Max</span></button></div>' +
-                phHandoffHTML() + phSheetHTML() + PH_CUES_ROOT;
+                phHandoffHTML() + phSheetHTML() + PH_CUES_ROOT + PH_HELP_ROOT;
         }
         const el = document.createElement('div');
         el.className = 'pool-hud';
@@ -7836,7 +7911,7 @@
             'sheet', 'sheetscrim', 'sheetx', 'sheetchip', 'sheetcpu', 'sheetpvp', 'sheetnote', 'sheetstart', 'sheetp1', 'sheetp2', 'sheetrules', 'sheethelp', 'sheetpop',
             'sheettour', 'sheettourgo', 'sheettourcta', 'sheettoursub', 'sheetcab', 'sheetabandon', 'bracket', 'pause', 'tourhead', 'tourk', 'tourn', 'tourf', 'title', 'trophy',
             'toastacts', 'track', 'trred', 'trreds', 'trdots', 'trsnk', 'trconcede', 'trrem', 'trlive', 'chips', 'chipgrid', 'chipQ', 'chipcap', 'chippad', 'dlgstats', 'cscrim', 'cdlg', 'cdlgt', 'cdlgy', 'cdlgn',
-            'cue', 'cues', 'cuenew', 'cuenewn', 'cuenewgo', 'cuenewx',
+            'cue', 'cues', 'cuenew', 'cuenewn', 'cuenewgo', 'cuenewx', 'helpq', 'ctrls',
             'sheetnet', 'sheetnetsrv', 'sheetnetgo', 'sheetnetst', 'sheetnetbody', 'invite', 'invitek', 'invitet', 'invitego', 'invitex',
             'bubble1', 'bubble2', 'react', 'reactform', 'reacti', 'reactbtn', 'start', 'startgo', 'startl', 'startsub'].forEach(n => { hud[n] = ref(n); });
         if (o.canvas) { hud.canvas.replaceWith(o.canvas); o.canvas.classList.add('ph-canvas'); hud.canvas = o.canvas; }
@@ -7966,6 +8041,10 @@
             else fire('cueEquip', t.getAttribute('data-ph-equip'));
         });
         hud.cues.addEventListener('keydown', e => { if (e.key === 'Escape') { fire('cuesClose'); e.preventDefault(); e.stopPropagation(); } });
+        // Controls help: the frames column's "?", closed by its ✕, Esc or the button again.
+        hud.helpq.addEventListener('click', () => fire('help'));
+        hud.ctrls.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-ph-helpx]')) fire('helpClose'); });
+        hud.ctrls.addEventListener('keydown', e => { if (e.key === 'Escape') { fire('helpClose'); e.preventDefault(); e.stopPropagation(); } });
         hud.cuenewgo.addEventListener('click', () => fire('cueEquip', hud.cueNewId));
         hud.cuenewx.addEventListener('click', () => fire('cueNewX'));
         // Online: the server field (Enter connects), Connect / Disconnect, the list's buttons, the invite.
@@ -8035,6 +8114,14 @@
             phCuesDraw(hud.cues, m.game);
             if (fk) hud.cues.querySelector('[data-ph-cuef="' + fk + '"]').focus();
             if (was) hud.cues.querySelector('.ph-cues-list').scrollTop = y; else hud.cues.querySelector('[data-ph-cuesx]').focus();
+        });
+        s('help', vm.help ? vm.game : '', g => {
+            // Closing with focus inside hands it back to the "?".
+            if (!g && hud.ctrls.contains(document.activeElement)) hud.helpq.focus();
+            phShow(hud.ctrls, !!g);
+            hud.helpq.setAttribute('aria-expanded', g ? 'true' : 'false');
+            hud.ctrls.innerHTML = g ? phHelpHTML(g) : '';
+            if (g) hud.ctrls.querySelector('[data-ph-helpx]').focus();
         });
         vm.cards.forEach((c, i) => {
             const r = hud.cards[i], k = 'c' + i + '.';
@@ -10391,7 +10478,7 @@
         cpu: null, wins: 0,
         // Cues: the picker open, the wins per cue (cached), a cue just unlocked or equipped, the frame card's line.
         // p2Cue: 2 Players' second seat's pick; pill: the header pill's last label.
-        cues: false, cueRec: null, cueNew: null, cueJust: null, cueView: null, cueLine: '', p2Cue: null, pill: '', cueShots: {},
+        cues: false, help: false, zoom: false, cueRec: null, cueNew: null, cueJust: null, cueView: null, cueLine: '', p2Cue: null, pill: '', cueShots: {},
         // Your record against the CPU (adaptive difficulty reads it), and the Game mode sheet.
         cpuRec: null, sheet: { open: false, mode: 'cpu' },
         // Table settings (guide full | short | off, call rules, clock): tournaments and tiers set them.
@@ -10962,6 +11049,7 @@
             focus: g ? Math.hypot(g[0] - c.x, g[1] - c.y) : 0,
             far: poolShotFar(c, S.aim, poolObjShown() ? poolObjTail() : null),
             peek: poolPeekInput(),
+            zoom: !!S.zoom,
         };
     }
     const poolObjShown = () => poolHawk() || !(poolS.guideMode === 'off' || (!poolGuideLen() && poolS.guideMode === 'full'));
@@ -11225,7 +11313,7 @@
             pots: S.pots,
             // The cue collection (open, else null), its pill's name, and a "New cue" notice.
             cueName: pqById(poolSeatCueId(poolPickSeat())).name,
-            cues: S.cues ? poolCueView() : null,
+            cues: S.cues ? poolCueView() : null, help: S.help,
             cueNew: S.cueNew && !S.cues ? S.cueNew : null,
             nom: S.nom, confirm: S.confirm, chipsOpen: S.chipsOpen,
             shot: aiming ? poolShotPath(v) : null,
@@ -11281,7 +11369,7 @@
     }
     const poolClamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const poolIsControl = el => !!(el && el.closest && el.closest('button, input, select, label, a, textarea'));
-    function poolDisarm() { poolS.armed = false; poolS.lastX = null; poolS.aimHold = null; }
+    function poolDisarm() { poolS.armed = false; poolS.lastX = null; poolS.aimHold = null; poolS.zoom = false; }
     const poolTyping = e => { const t = e.target; return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !!t.isContentEditable); };
     // Mouse lock (L), as an FPS aims: the cursor hides, held at the table's centre, and movement only
     // turns the aim, in 2D too. An unseen pointer from there serves the power pull, and from the cue
@@ -11344,7 +11432,7 @@
         const S = poolS;
         S.spinOpen = false;
         // The clock runs while the collection is open; a press on the table (Max) closes it.
-        if (S.cues) { S.cues = false; return; }
+        if (S.cues || S.help) { S.cues = S.help = false; return; }
         if (!poolCanAct() || !S.W) return;
         // Locked, a press starts from the centre, or (placing) from the ball, which then moves relatively.
         if (S.lock) S.lock = poolLockAt(S.phase === 'bih');
@@ -11412,7 +11500,8 @@
         if (S.phase !== 'aim' || !poolCanAct()) return;
         // 3D, the Eye view (and any view, locked) turn with the mouse; 2D points at the target, or with Shift turns finely from there.
         const g = poolRules().aimMouse;
-        if (S.lock || userPreferences.poolCamera !== '2d' || poolEyeLive()) S.aim -= poolAimSign() * dx * g[e.shiftKey ? 0 : 1] * POOL_DEG;
+        // Zoomed (Z), the turn slows by the lens's magnification, as a scope does.
+        if (S.lock || userPreferences.poolCamera !== '2d' || poolEyeLive()) S.aim -= poolAimSign() * dx * g[e.shiftKey ? 0 : 1] * POOL_DEG / pcZoomNow(S.director);
         else if (e.shiftKey) S.aim -= dx * g[0] * POOL_DEG;
         else {
             const p = poolView().unproject(sx, sy, S.cfg.ballR), c = poolCueBall();
@@ -11449,6 +11538,9 @@
         // The spin picker takes its own keys (arrows move the tip, Esc closes it).
         if (e.target && e.target.closest && e.target.closest('.ph-spinpop')) return;
         poolHawkKey(e);
+        // ? opens or closes the controls; while open, only Esc gets past it.
+        if (e.key === '?' && !e.ctrlKey && !e.altKey && !e.metaKey && !poolTyping(e)) { poolOn.help(); e.preventDefault(); return; }
+        if (S.help) { if (e.key === 'Escape') { S.help = false; e.preventDefault(); e.stopImmediatePropagation(); } return; }
         // Esc closes the React tray (online), and nothing else sees it.
         if (e.key === 'Escape' && S.reactOpen) { S.reactOpen = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
         // Esc closes the Game mode sheet first, and nothing else sees it.
@@ -11481,6 +11573,10 @@
         if (e.code === 'KeyX' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !poolTyping(e)) {
             poolEyeToggle(); e.preventDefault(); return;
         }
+        // Z held: zoom in on the target (a long lens; the camera decides where it applies).
+        if (e.code === 'KeyZ' && !e.ctrlKey && !e.altKey && !e.metaKey && !poolTyping(e)) {
+            S.zoom = true; e.preventDefault(); return;
+        }
         if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.phase === 'aim' && poolCanAct() && (S.armed || poolMaximized)) {
             if (poolTyping(e)) return;
             e.preventDefault();
@@ -11498,7 +11594,12 @@
         e.preventDefault();
         poolOn.lean(Math.max(0, Math.min(100, Math.round(poolLean() - Math.sign(e.deltaY) * 5))));
     }
-    function poolOnKeyUp(e) { if (poolS.aimHold && e.key === poolS.aimHold.key) poolS.aimHold = null; }
+    // A middle press over the table starts no autoscroll (it fought the wheel lean).
+    function poolOnMiddle(e) { if (e.button === 1) e.preventDefault(); }
+    function poolOnKeyUp(e) {
+        if (poolS.aimHold && e.key === poolS.aimHold.key) poolS.aimHold = null;
+        if (e.code === 'KeyZ') poolS.zoom = false;
+    }
     // A held ←/→: after a beat, the aim turns at a rate that eases up from a crawl to a sweep,
     // in aim steps a second (pool's step 0.05°: 1°/s to 30°/s; snooker's a quarter of that).
     const POOL_HOLD_DELAY = 260, POOL_HOLD_RAMP = 1500, POOL_HOLD_RATE = [20, 600];
@@ -11542,13 +11643,16 @@
         spinToggle: () => { poolS.spinOpen = !poolS.spinOpen && poolCanAct(); },
         spinClose: () => { poolS.spinOpen = false; },
         // The cue collection, from the header's cue pill (Max: its own button) or a "New cue" notice.
-        cues: () => { const S = poolS; S.cues = !S.cues; S.cueRec = null; S.cueView = null; S.cueJust = null; S.sheet.open = false; S.spinOpen = false; },
+        cues: () => { const S = poolS; S.cues = !S.cues; S.cueRec = null; S.cueView = null; S.cueJust = null; S.sheet.open = false; S.spinOpen = false; S.help = false; },
         cuesClose: () => { poolS.cues = false; },
+        // Controls help, from the frames column's "?" or the ? key.
+        help: () => { const S = poolS; S.help = !S.help; S.cues = false; S.sheet.open = false; S.spinOpen = false; S.chipsOpen = false; },
+        helpClose: () => { poolS.help = false; },
         cueEquip: id => poolCueEquip(id),
         cueNewX: () => { poolS.cueNew = null; poolS.cueView = null; },
         cueFilter: f => { poolS.cueFilter = f === 'owned' || f === 'locked' ? f : 'all'; poolS.cueView = null; },
         // The footer's mode button and the frame-over dialog's second button open the Game mode sheet.
-        mode: () => { const S = poolS; S.sheet = { open: !S.sheet.open, mode: poolMode }; S.spinOpen = false; },
+        mode: () => { const S = poolS; S.sheet = { open: !S.sheet.open, mode: poolMode }; S.spinOpen = false; S.help = false; },
         sheetTab: m => { poolS.sheet.mode = m === 'pvp' || m === 'tour' || m === 'net' ? m : 'cpu'; },
         sheetClose: () => { poolS.sheet.open = false; },
         // A difficulty: remembered (the same setting as ⚙️), in force now if nothing has
@@ -11701,6 +11805,7 @@
         c.addEventListener('pointerup', poolOnUp);
         c.addEventListener('pointercancel', poolOnCancel);
         c.addEventListener('wheel', poolOnWheel, { passive: false });
+        c.addEventListener('mousedown', poolOnMiddle);
         window.addEventListener('pointermove', poolOnMove);
         window.addEventListener('pointerdown', poolOnWindowDown, true);
         window.addEventListener('keydown', poolOnKey, true);
@@ -11732,6 +11837,7 @@
         c.removeEventListener('pointerup', poolOnUp);
         c.removeEventListener('pointercancel', poolOnCancel);
         c.removeEventListener('wheel', poolOnWheel);
+        c.removeEventListener('mousedown', poolOnMiddle);
         window.removeEventListener('pointermove', poolOnMove);
         window.removeEventListener('pointerdown', poolOnWindowDown, true);
         window.removeEventListener('keydown', poolOnKey, true);
@@ -12248,7 +12354,7 @@
         poolMode = 'net';
         S.netRoom = { id: room.id, seed: room.seed, game: room.game, bestOf: room.bestOf, seat: room.seat, names: room.names.slice(), reds: room.reds,
             rules: room.rules || { call: false, guides: true }, closed: false };
-        S.frames = [0, 0]; S.result = null; S.sheet.open = false; S.cues = false; S.spinOpen = false; S.drag = null; S.power = 0; S.netResyncs = 0;
+        S.frames = [0, 0]; S.result = null; S.sheet.open = false; S.cues = false; S.help = false; S.spinOpen = false; S.drag = null; S.power = 0; S.netResyncs = 0;
         poolNetBeginFrame(0);
         // Both tables say what the challenger set.
         poolShowToast({ kind: 'notice', title: 'Match rules', sub: phRulesText(room.game, S.netRoom.rules) });
@@ -22831,6 +22937,10 @@
             .pool-hud .ph-frames { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
             .pool-hud .ph-frames-n { font-family: var(--pool-num); font-weight: 700; white-space: nowrap; font-size: 22px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
             .pool-hud .ph-frames-l { font-size: 9px; color: var(--pool-muted); letter-spacing: 0.14em; }
+            /* Controls help: a small "?" under FRAMES; its hit area reaches 28px. */
+            .pool-hud .ph-helpq { position: relative; width: 18px; height: 18px; margin-top: 4px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--pool-control-line); background: var(--pool-control); color: var(--pool-muted); font: 700 11px/1 var(--pool-num); cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+            .pool-hud .ph-helpq::after { content: ''; position: absolute; inset: -5px; }
+            .pool-hud .ph-helpq:hover, .pool-hud .ph-helpq[aria-expanded="true"] { color: var(--pool-accent); border-color: var(--pool-accent); background: var(--pool-hover); }
 
             /* The table viewport */
             .pool-hud .ph-view {
@@ -24080,6 +24190,20 @@
             .retro-theme .pool-hud .ph-cues { background: var(--pool-screen); }
             .retro-theme .pool-hud .ph-cues, .retro-theme .pool-hud .ph-cue-card, .retro-theme .pool-hud .ph-cue-cv, .retro-theme .pool-hud .ph-cue-show,
             .retro-theme .pool-hud .ph-cue-tag, .retro-theme .pool-hud .ph-cue-segs i { border-radius: 0; }
+            /* ── Controls help: the cue collection's panel, rows of keycaps ── */
+            .pool-hud .ph-ctrls .ph-cues-list { gap: 12px; padding-bottom: 4px; }
+            .pool-hud .ph-ctrl-sec { flex-shrink: 0; padding: 8px 10px; border-radius: var(--pool-radius); border: 1px solid var(--pool-overlay-line); background: rgba(255, 255, 255, 0.04); }
+            .pool-hud .ph-ctrl-h { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-accent-lite); margin-bottom: 4px; }
+            .pool-hud .ph-ctrl-row { min-height: 32px; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 10px; }
+            .pool-hud .ph-ctrl-row + .ph-ctrl-row { border-top: 1px solid var(--pool-overlay-line); }
+            .pool-hud .ph-ctrl-k { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+            .pool-hud .ph-ctrl-t { font-size: 12px; line-height: 1.35; color: var(--pool-overlay-text); padding: 4px 0; }
+            .pool-hud .ph-ctrl-t b { font-weight: 600; }
+            .pool-hud .ph-kbd { min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--pool-overlay-line); border-bottom-width: 2px; background: rgba(255, 255, 255, 0.07); color: var(--pool-overlay-text); font: 600 11px/1 var(--pool-num); white-space: nowrap; }
+            .pool-hud .ph-kbd.is-mouse { padding: 0 3px; color: var(--pool-accent-lite); }
+            .pool-hud .ph-kbd-j { font-size: 10px; color: var(--pool-overlay-muted); }
+            .retro-theme .pool-hud .ph-ctrls { background: var(--pool-screen); }
+            .retro-theme .pool-hud .ph-ctrl-sec, .retro-theme .pool-hud .ph-kbd, .retro-theme .pool-hud .ph-helpq { border-radius: 0; }
             /* "New cue": over the table, below the camera toggle, until equipped or dismissed. */
             .pool-hud .ph-cuenew { left: 10px; right: 10px; top: 50px; box-sizing: border-box; padding: 6px 6px 6px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border-color: rgba(var(--pool-accent-rgb), 0.6); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); pointer-events: auto; z-index: 3; }
             .pool-hud[data-layout="max"] .ph-cuenew { left: 16px; right: auto; top: 16px; width: 420px; }
