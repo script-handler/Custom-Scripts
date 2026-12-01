@@ -1233,9 +1233,9 @@
                 poly: pts => pcPoly(view, pts), light: [pcDot(lit, e1), pcDot(lit, side(mid))], t: scene.cueT, mk: scene.makeCanvas,
             });
             // The pull-back ring beside the cue ball while power is dragged (3D; 2D has the gauge alone).
-            const cs = a.dragging && !view.ortho ? pcProject(view, [cue.x, cue.y, R]) : null;
+            const cs = a.dragging && !view.ortho ? pgAnchor(view, w, scene) : null;
             if (cs) {
-                const rad = R * cs[2], rr = Math.max(14, 0.55 * rad), p = Math.max(0, Math.min(100, a.power || 0)) / 100;
+                const rad = cs[2], rr = Math.max(14, 0.55 * rad), p = Math.max(0, Math.min(100, a.power || 0)) / 100;
                 const x = Math.min(view.W - rr - 30, cs[0] + 1.9 * rad), y = Math.max(rr + 8, Math.min(view.H - rr - 8, cs[1] - 0.2 * rad));
                 ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2);
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.28)'; ctx.fill();
@@ -1303,6 +1303,15 @@
         ctx.restore();
     }
 
+    // What the 3D power ring and landing map sit beside, [x, y, radius px]: the cue ball, else (the Eye view) the target ball, else low centre.
+    function pgAnchor(view, w, scene) {
+        const R = w.cfg.ballR, g = scene.guide;
+        const at = b => {
+            const s = b && b.state !== 'pocketed' ? pcProject(view, [b.x, b.y, R]) : null;
+            return s && s[3] > PC_NEAR + R && s[0] >= 0 && s[0] <= view.W && s[1] >= 0 && s[1] <= view.H ? [s[0], s[1], R * s[2]] : null;
+        };
+        return at(w.balls.find(b => b.id === 0)) || at(g && g.hit > 0 ? w.balls.find(b => b.id === g.hit) : null) || [view.W / 2, view.H * 0.72, Math.min(view.W, view.H) * 0.06];
+    }
     // The landing blur: dark at the stop, gone by r (wider than the ball, so only roughly where).
     function pgLandBlur(ctx, x, y, r) {
         const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -1312,11 +1321,10 @@
     // 3D's landing mini-map: the table from above as 2D shows it (x right, y up), left of the cue behind the cue ball.
     function pgLandMap(ctx, view, w, scene, theme) {
         const cfg = w.cfg, R = cfg.ballR, HL = cfg.halfLength, HW = cfg.halfWidth, land = scene.landing;
-        const cue = w.balls.find(b => b.id === 0), cs = pcProject(view, [cue.x, cue.y, R]);
-        if (!cs) return null;
+        const cue = w.balls.find(b => b.id === 0), cs = pgAnchor(view, w, scene);
         const cw = Math.max(120, Math.min(200, view.W * 0.3)), k = cw / (2 * HL), ch = 2 * HW * k, pad = 6, bw = cw + 2 * pad, bh = ch + 2 * pad;
-        const x0 = Math.round(Math.max(8, Math.min(view.W - bw - 8, cs[0] - Math.max(0.9 * R * cs[2], 16) - 12 - bw)));
-        const y0 = Math.round(Math.max(8, Math.min(view.H - bh - 56, cs[1] + 0.6 * R * cs[2])));
+        const x0 = Math.round(Math.max(8, Math.min(view.W - bw - 8, cs[0] - Math.max(0.9 * cs[2], 16) - 12 - bw)));
+        const y0 = Math.round(Math.max(8, Math.min(view.H - bh - 56, cs[1] + 0.6 * cs[2])));
         const mx = x => x0 + pad + (x + HL) * k, my = y => y0 + pad + (HW - y) * k, br = Math.max(1.6, R * k);
         const dot = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(mx(x), my(y), r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
         const F = typeof scene.felt === 'string' ? PG_FELTS[scene.felt] || PG_FELTS.green : scene.felt || PG_FELTS.green;

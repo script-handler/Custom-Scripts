@@ -916,8 +916,8 @@
         const S = poolS;
         return S.phase === 'aim' && poolCanAct() && !!(S.guide && S.guide.obj);
     }
-    // The Eye view is on screen: on, a target on the line, no power being drawn.
-    const poolEyeLive = () => poolS.eye && poolS.phase === 'aim' && !!(poolS.guide && poolS.guide.obj) && !(poolS.drag && poolS.drag.kind === 'power');
+    // The Eye view is on screen: on, a target on the line, aiming or striking (power drawn keeps it; the landing map shows the cue ball).
+    const poolEyeLive = () => poolS.eye && (poolS.phase === 'aim' || poolS.phase === 'strike') && !!(poolS.guide && poolS.guide.obj);
     function poolPeekInput() {
         const S = poolS;
         if (!poolEyeLive()) return null;

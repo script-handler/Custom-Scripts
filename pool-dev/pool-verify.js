@@ -1532,12 +1532,20 @@ head('The Eye view and peeks');
     G.pcDirect(d, inp, 0);
     ok('…which the director plays as the Eye view', d.key === 'peek');
     ok('the mouse and arrows turn inverted in the Eye view, scaled to the target\'s line', G.poolAimSign() < 0 && G.poolAimSign() > -1);
-    S.drag = { kind: 'power', x: 0, y: 0, ax: [0, -1], reach: 100 };
+    // Drawing power keeps the Eye view (the user, 2026-12-01): the landing map shows the cue ball's side.
+    S.drag = { kind: 'power', x: 0, y: 0, ax: [0, -1], reach: 100 }; S.power = 40;
     G.pcDirect(d, G.poolCamInput(), 16);
-    ok('drawing power goes back behind the cue ball', d.key === 'chase' && !G.poolCamInput().peek && G.poolAimSign() === 1);
-    S.drag = null;
+    ok('drawing power stays in the Eye view', d.key === 'peek' && !!G.poolCamInput().peek);
+    const spent = S.peeks[1];
+    G.poolEyeToggle(); G.pcDirect(d, G.poolCamInput(), 16);
+    const outKey = d.key;
+    G.poolEyeToggle(); G.pcDirect(d, G.poolCamInput(), 16);
+    ok('…and it toggles off and on while power is held (no second peek)', outKey === 'chase' && d.key === 'peek' && S.eye && S.peeks[1] === spent);
+    S.phase = 'strike';
+    ok('…and holds through the strike', !!G.poolCamInput().peek);
+    S.phase = 'aim'; S.drag = null; S.power = 0;
     G.pcDirect(d, G.poolCamInput(), 16);
-    ok('…and cancelling returns to the Eye view', d.key === 'peek');
+    ok('…and letting go at 0 leaves it on', d.key === 'peek');
     // X toggles it.
     const x = () => G.poolOnKey({ code: 'KeyX', key: 'x', target: {}, preventDefault() {}, stopImmediatePropagation() {} });
     S.attached = true;                          // keys only count while the panel is up
@@ -1600,10 +1608,14 @@ head('The Eye view and peeks');
         ok('…and the view swings up from 2D\'s top-down look, not a cut', d2.key === 'peek' && first.kind === 'persp' && first.eye[2] > 1000, Math.round(first.eye[2]));
         for (let i = 0; i < 60; i++) G.pcDirect(d2, G.poolCamInput(), 16);
         ok('…landing behind the target ball', d2.pose.kind === 'persp' && Math.abs(Math.atan2(S.guide.obj.y - d2.pose.eye[1], S.guide.obj.x - d2.pose.eye[0]) - Math.atan2(S.guide.obj.dy, S.guide.obj.dx)) < 0.01);
-        S.drag = { kind: 'power', x: 0, y: 0, ax: [0, -1], reach: 100 };
+        S.drag = { kind: 'power', x: 0, y: 0, ax: [0, -1], reach: 100 }; S.power = 40;
+        for (let i = 0; i < 60; i++) G.pcDirect(d2, G.poolCamInput(), 16);
+        ok('drawing power stays in the Eye view (2D too)', d2.key === 'peek' && d2.pose.kind === 'persp');
+        G.poolEyeToggle();
         const mid = G.pcDirect(d2, G.poolCamInput(), 16);
         for (let i = 0; i < 60; i++) G.pcDirect(d2, G.poolCamInput(), 16);
-        ok('drawing power swings back down to 2D', mid.kind === 'persp' && d2.key === 'ortho' && d2.pose.kind === 'ortho');
+        ok('…and turned off, it swings back down to 2D', mid.kind === 'persp' && d2.key === 'ortho' && d2.pose.kind === 'ortho');
+        S.power = 0;
         S.drag = null; S.eye = false; S.peeks[1] = 3; U.poolCamera = '3d';
     }
     // Blocked: ball in hand, the CPU's turn, no target, no peeks.
@@ -1652,7 +1664,7 @@ head('The Eye view and peeks');
     const K = L.game({ seed: 82 }), Z = K.poolS;
     K.poolSetVariant('snooker');
     // One red at (x, y), the cue ball 120 u behind it on the line `dir`; struck with a peek bought.
-    const play = (x, y, dir) => {
+    const play = (x, y, dir, off) => {
         K.poolNewFrame(1); Z.awaitStart = null; Z.handoff = 0; Z.attached = true;
         const red = Z.world.balls.find(b => b.id >= 8);
         Z.world.balls.forEach(b => { if (b.id >= 8 && b !== red) b.state = 'pocketed'; });
@@ -1661,6 +1673,7 @@ head('The Eye view and peeks');
         const cue = Z.world.balls[0]; cue.x = x - Math.cos(dir) * 120; cue.y = y - Math.sin(dir) * 120;
         Z.phase = 'aim'; Z.placed = true; Z.aim = dir; K.host.userPreferences.poolCamera = '3d';
         K.poolRefreshGuide(); K.poolEyeToggle();
+        if (off) K.poolEyeToggle();
         const bought = Z.eyePaid && Z.peeks[1] === K.poolPeekStart(1) - 1;
         Z.power = 40; Z.phase = 'strike'; Z.strikeT = 999; K.poolTick(16);
         for (let i = 0; i < 4000 && (Z.phase === 'moving' || Z.phase === 'strike'); i++) K.poolStepMoving();
@@ -1673,6 +1686,9 @@ head('The Eye view and peeks');
         [pot.bought, pot.red.state, Z.frame.turn, Z.peeks[1]]);
     const miss = play(0, 0, Math.atan2(0.3, 1));
     ok('snooker: a red missed on a peek does not', miss.bought && miss.red.state !== 'pocketed' && Z.peeks[1] === K.poolPeekStart(1) - 1, [miss.red.state, Z.peeks[1]]);
+    // The user's flow (2026-12-01): peek, turn it off, play from behind the cue ball, pot: still given back.
+    const back = play(at[0], at[1], line, true);
+    ok('snooker: a red potted after the Eye view was turned off still gives the peek back', back.bought && !Z.eye && back.red.state === 'pocketed' && Z.peeks[1] === K.poolPeekStart(1), [back.red.state, Z.peeks[1]]);
 }
 
 head('Snooker: nominating by aim (the user, 2026-11-26)');

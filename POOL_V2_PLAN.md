@@ -3077,14 +3077,20 @@ behind the target ball, looking down its guideline.
     aim back on, so it flicked between the two.
   - Now aiming off the target switches the Eye view **off** (still paid, so on again is free this shot), once.
   - pool-verify sweeps one way to the edge: one switch, the line at about 1× the input.
-- Drawing power cuts back behind the cue ball. Cancelling (power 0 or Esc) returns to the Eye view if it is still
-  on.
+- Drawing power keeps the Eye view (the user, 2026-12-01), and so does the strike, until the shot camera takes
+  over. Before this change it cut back behind the cue ball.
+  - X still turns the view off and on mid-drag; it was paid for once this shot, so that is free.
+  - The 3D power ring and the landing map (Epic, Legendary) anchor on the target ball when the cue ball is off
+    screen (`pgAnchor`). If neither ball is on screen, they sit low in the middle.
+- A peek bought then turned off before the shot is still given back on a pot. The user reported otherwise on
+  2026-12-01. It could not be reproduced in Node or in Chrome with real X presses and a real power drag, so a
+  snooker regression test now pins it.
 - With no ball on the line, the button greys out.
 - In 2D too (the user, 2026-11-27): the Eye button rides in the 2D / 3D switch as a third segment (`eye2`),
   sharing state with the 3D one, and X works there.
   - Pressed, the view swings up into 3D behind the target. `pcTarget` checks the peek before 2D, and `pcDirect`
     blends from the broadcast pose (2D's look in perspective) over `PC_TWEEN_MS.eye`, 750 ms.
-  - When the Eye view ends (power drawn, toggled off, the shot), it blends back to the broadcast pose and cuts to
+  - When the Eye view ends (toggled off, or the shot), it blends back to the broadcast pose and cuts to
     2D as it lands.
   - In 2D's Eye view the mouse turns the target's line as in 3D, not 2D's point-at-the-pointer.
   - The pill under the rail was tried first and overlapped the switch in 2D's band layouts, so it moved into the
