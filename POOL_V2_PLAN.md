@@ -3447,6 +3447,14 @@ than the ball, so you know where the ball lands but not exactly.
     - It shows dark glass, the rail in the accent, the cloth in the felt's colour, the pockets, the blur, the aim
       to the ghost ball, every ball and the cue ball.
     - 3D puts no shadow on the table itself.
+    - Its balls (the user, 2026-12-03). They used to be bare colour dots: stripes read as solids, and blue balls
+      vanished on blue cloth.
+      - Each ball is now 1.5 R·k across, at least 3 px, rimmed dark for any cloth.
+      - A stripe is ivory with its colour as a band, 0.8 of the radius tall.
+      - The shooter's legal targets (`scene.legal`, from `poolLegalTarget`) carry an accent ring and the
+        rest drop to 60%. In practice: your group, an open table's all-but-the-8, snooker's reds or the
+        nominated colour.
+      - render-verify (3) checks a stripe against a solid, the ring and the dimming.
 - The cue collection: Epic and Legendary cards carry a "Landing preview" line (`ph-cue-perk`).
 - pool-table.html takes `qcue=<id>` to equip a cue (with `power=60` for a snapshot).
 - Tests:

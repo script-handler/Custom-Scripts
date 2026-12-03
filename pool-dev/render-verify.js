@@ -598,5 +598,29 @@ head('Landing preview (Epic, Legendary)');
     ok('…and 3D puts no shadow on the table itself', !dark(map3, ...P.pcProject(chase, [landing.x, landing.y, 0.3]).slice(0, 2), plain3));
 }
 
+head('Landing map: stripes, solids and the legal balls (the user, 2026-12-03)');
+{
+    const w = P.ppCreateWorld(), R = cfg.ballR, MW = 800, MH = 600;
+    w.balls = [P.ppMakeBall(0, -300, 0), P.ppMakeBall(1, 0, 100), P.ppMakeBall(9, 0, -100)];
+    const view = P.pcView(P.pcChase([-300, 0], 0, 35, MW, MH, cfg));
+    const draw = legal => {
+        const r = new Raster(MW, MH), ctx = new Ctx(r, 1);
+        const box = P.pgLandMap(ctx, view, w, { landing: null, felt: 'green', guide: null, legal }, { accent: '#f093fb', game: 'pool' });
+        const k = (box[2] - 12) / (2 * cfg.halfLength), br = Math.max(3, 1.5 * R * k);
+        const at = (x, y) => [box[0] + 6 + (x + cfg.halfLength) * k, box[1] + 6 + (cfg.halfWidth - y) * k];
+        const px = (x, y) => { const i = ((Math.round(y) * r.w) + Math.round(x)) * 4; return [r.buf[i], r.buf[i + 1], r.buf[i + 2]]; };
+        // The brightest accent-blue round a ball's ring line.
+        const ring = (x, y) => Math.max(...[-1, 0, 1].map(d => px(x + br + 2.2 + d, y)[2]));
+        return { at, px, br, ring };
+    };
+    const m = draw([1]), [sx, sy] = m.at(0, 100), [tx, ty] = m.at(0, -100);
+    const solidCap = m.px(sx, sy - 0.75 * m.br), stripeCap = m.px(tx, ty - 0.75 * m.br), stripeMid = m.px(tx, ty);
+    ok('a solid is its colour to the edge; a stripe is white with its colour across the middle',
+        solidCap[2] < 90 && stripeCap[2] > 120 && stripeMid[2] < stripeCap[2] - 40, [solidCap, stripeCap, stripeMid]);
+    ok('the legal ball is ringed in the accent, the other is not', m.ring(sx, sy) > 180 && m.ring(tx, ty) < 150, [m.ring(sx, sy), m.ring(tx, ty)]);
+    const all = draw(null), dim = m.px(tx, ty - 0.75 * m.br), full = all.px(tx, ty - 0.75 * all.br);
+    ok('…which is dimmed (no legal list: nothing dimmed, nothing ringed)', dim[0] < full[0] - 20 && all.ring(sx, sy) < 150, [dim, full]);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;

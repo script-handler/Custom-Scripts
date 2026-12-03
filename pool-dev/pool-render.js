@@ -1325,7 +1325,7 @@
         const cw = Math.max(120, Math.min(200, view.W * 0.3)), k = cw / (2 * HL), ch = 2 * HW * k, pad = 6, bw = cw + 2 * pad, bh = ch + 2 * pad;
         const x0 = Math.round(Math.max(8, Math.min(view.W - bw - 8, cs[0] - Math.max(0.9 * cs[2], 16) - 12 - bw)));
         const y0 = Math.round(Math.max(8, Math.min(view.H - bh - 56, cs[1] + 0.6 * cs[2])));
-        const mx = x => x0 + pad + (x + HL) * k, my = y => y0 + pad + (HW - y) * k, br = Math.max(1.6, R * k);
+        const mx = x => x0 + pad + (x + HL) * k, my = y => y0 + pad + (HW - y) * k, br = Math.max(3, 1.5 * R * k);
         const dot = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(mx(x), my(y), r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
         const F = typeof scene.felt === 'string' ? PG_FELTS[scene.felt] || PG_FELTS.green : scene.felt || PG_FELTS.green;
         ctx.save();
@@ -1345,7 +1345,18 @@
             ctx.beginPath(); ctx.moveTo(mx(cue.x), my(cue.y)); ctx.lineTo(mx(g.contact[0]), my(g.contact[1]));
             ctx.strokeStyle = pgRgba(PG_GUIDE, 0.6); ctx.lineWidth = 1; ctx.stroke();
         }
-        w.balls.forEach(b => { if (b.id && b.state !== 'pocketed') dot(b.x, b.y, br, pgBallLook(theme.game, b.id).colour || PG_IVORY); });
+        // Balls rimmed for any cloth; stripes white with a band; the shooter's legal targets ringed, the rest dimmed.
+        const legal = scene.legal || null;
+        w.balls.forEach(b => {
+            if (!b.id || b.state === 'pocketed') return;
+            const look = pgBallLook(theme.game, b.id), on = !legal || legal.indexOf(b.id) >= 0, x = mx(b.x), y = my(b.y);
+            ctx.globalAlpha = on ? 1 : 0.6;
+            dot(b.x, b.y, br + 0.9, 'rgba(0, 0, 0, 0.6)');
+            dot(b.x, b.y, br, look.stripe ? PG_IVORY : look.colour || PG_IVORY);
+            if (look.stripe) { ctx.fillStyle = look.colour; ctx.fillRect(x - 0.92 * br, y - 0.4 * br, 1.84 * br, 0.8 * br); }
+            ctx.globalAlpha = 1;
+            if (legal && on) { ctx.beginPath(); ctx.arc(x, y, br + 2.2, 0, Math.PI * 2); ctx.strokeStyle = theme.accent; ctx.lineWidth = 1.25; ctx.stroke(); }
+        });
         dot(cue.x, cue.y, br + 0.8, 'rgba(0, 0, 0, 0.6)');
         dot(cue.x, cue.y, br, PG_IVORY);
         ctx.restore();

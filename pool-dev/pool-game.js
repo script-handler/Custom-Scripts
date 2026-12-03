@@ -1123,6 +1123,7 @@
                 call: aiming && st.callRequired ? { called: S.called } : null,
                 ring: aiming && S.nom >= 0 && userPreferences[R.ringPref] !== 'off' ? S.nom : null,
                 drops: S.drops, landing: land,
+                legal: land ? S.world.balls.filter(b => b.id && b.state !== 'pocketed' && poolLegalTarget(b.id)).map(b => b.id) : null,
             });
         }
         const gs = S.phase === 'bih' ? pcProject(v, [c.x, c.y, S.cfg.ballR]) : null;
