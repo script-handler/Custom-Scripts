@@ -1590,7 +1590,12 @@
         const was = gamesUnlocked;
         gamesUnlocked = gamesGranted = !!on;
         try { if (on) localStorage.setItem(GAMES_OK_KEY, String(Date.now() + GAMES_OK_MS)); else localStorage.removeItem(GAMES_OK_KEY); } catch (_) {}
-        if (was !== gamesUnlocked) applyGameMode();
+        if (was !== gamesUnlocked) {
+            applyGameMode();
+            // ⚙️ is built once: show or hide its Plus tabs now.
+            const sm = document.getElementById('attendance-settings-modal');
+            if (sm) showSettingsTab(sm, settingsTab);
+        }
     }
     // Game Mode is open but neither the stored grant nor the gist opened it: the script was edited
     // to skip the lock. Close it, and have the bot ban this browser (games-tamper): no key or login
@@ -20856,6 +20861,7 @@
             .game-lb-tab:hover { color: rgba(255, 255, 255, 0.9); }
             .settings-tab.is-active, .game-lb-tab.is-active { background: rgba(108, 92, 231, 0.35); border-color: rgba(162, 155, 254, 0.7); color: #fff; }
             .settings-tab:focus-visible { outline: 2px solid rgba(162, 155, 254, 0.9); outline-offset: 2px; }
+            .settings-tab[hidden] { display: none !important; }
             /* Inside a group: which game the rows below it set. */
             .settings-subhead {
                 margin: 18px 2px 8px;
@@ -26977,12 +26983,15 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         container.appendChild(settingsButton);
     }
 
-    // The ⚙️ modal's open group: 'general' | 'theme' | 'cue' | 'ludo'.
+    // The ⚙️ modal's open group: 'general' | 'theme' | 'cue' | 'ludo'. The game tabs are Plus only.
     let settingsTab = 'general';
+    const SETTINGS_PLUS_TABS = ['cue', 'ludo'];
     function showSettingsTab(modal, key) {
-        if (!modal.querySelector('[data-settings-group="' + key + '"]')) key = 'general';
+        const plus = gamesOpen();
+        if (!modal.querySelector('[data-settings-group="' + key + '"]') || (!plus && SETTINGS_PLUS_TABS.includes(key))) key = 'general';
         settingsTab = key;
         modal.querySelectorAll('.settings-tab').forEach(t => {
+            t.hidden = !plus && SETTINGS_PLUS_TABS.includes(t.getAttribute('data-settings-tab'));
             const on = t.getAttribute('data-settings-tab') === key;
             t.classList.toggle('is-active', on);
             t.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -27259,7 +27268,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         // ←/→ walk the strip, as a tablist does.
         modal.querySelector('.settings-tabs').addEventListener('keydown', e => {
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-            const tabs = Array.prototype.slice.call(modal.querySelectorAll('.settings-tab'));
+            const tabs = Array.prototype.slice.call(modal.querySelectorAll('.settings-tab:not([hidden])'));
             const i = tabs.indexOf(document.activeElement);
             if (i < 0) return;
             const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];

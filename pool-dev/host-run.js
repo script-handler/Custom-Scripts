@@ -808,6 +808,11 @@ async function main() {
     // The registry stops listing this browser: the next check locks it.
     GAMES.open = false;
     ok('a browser the registry does not list is locked', (await ev('window.__probe.checkGamesUnlock()')) === false && !(await ev('window.__probe.gamesUnlocked')));
+    const plusTabs = () => ev(`(() => { const m = document.getElementById('attendance-settings-modal'); if (!m) return null;
+        return { shown: [...m.querySelectorAll('.settings-tab')].filter(t => getComputedStyle(t).display !== 'none').map(t => t.dataset.settingsTab).join(),
+                 open: [...m.querySelectorAll('.settings-group')].filter(g => !g.hidden).map(g => g.dataset.settingsGroup).join() }; })()`);
+    const tabsLocked = await plusTabs();
+    ok('…⚙️ hides its Cue Games and Ludo tabs, and the open one falls back to General', !tabsLocked || (tabsLocked.shown === 'general,theme' && tabsLocked.open === 'general'), tabsLocked);
     const lockState = () => ev(`(() => { const c = document.getElementById('total-time-summary'); return {
         hidden: c.querySelector('.left-panel').classList.contains('game-mode-hidden'), off: c.classList.contains('game-mode-off'),
         pref: window.__probe.prefs.gameModeHidden, game: window.__probe.currentGame,
@@ -901,6 +906,8 @@ async function main() {
         await click('#acct-modal .rcv-go');
         ok('the right password: "Welcome back, Rina R.!"', await waitFor("/Welcome back, Rina R\\.!/.test(document.getElementById('acct-modal').textContent)", 8000), await status());
         ok('…Game Mode opens on this computer', (await ev('window.__probe.gamesUnlocked')) === true && !(await lockState()).hidden);
+        const tabsBack = await plusTabs();
+        ok('…and ⚙️ shows Cue Games and Ludo again', !tabsBack || tabsBack.shown === 'general,theme,cue,ludo', tabsBack);
         ok('…and this computer is now Rina, with her progress', (await ev('window.__probe.lbClientId')) === 'acct-1' && (await ev('window.__probe.lbRegistered')) === true &&
             // Her XP, plus any achievement her level earns on the next tick (unsynced, so in the ledger).
             (await ev('(() => { const l = window.__probe.syncLedger(); return window.__probe.xp.totalXP - l.xp - Object.values(l.ach).reduce((a, b) => a + b, 0); })()')) === 54321, await ev('JSON.stringify({ xp: window.__probe.xp.totalXP, ach: window.__probe.xp.achievements, ledger: window.__probe.syncLedger() })'));
