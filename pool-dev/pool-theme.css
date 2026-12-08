@@ -191,6 +191,8 @@
             .pool-hud .ph-group { display: flex; gap: 4px; }
             .pool-hud .ph-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; transition: opacity 0.25s ease; }
             .pool-hud .ph-dot.is-down { opacity: 0.2; }
+            .pool-hud[data-game="nine"][data-layout="compact"] .ph-group { gap: 3px; }
+            .pool-hud[data-game="nine"][data-layout="compact"] .ph-dot { width: 10px; height: 10px; }
             .pool-hud .ph-open { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11px; font-weight: 500; color: var(--pool-muted); white-space: nowrap; }
             .pool-hud .ph-card[data-seat="2"] .ph-open { flex-direction: row-reverse; }
             .pool-hud .ph-open-balls { display: flex; gap: 3px; }
@@ -255,6 +257,11 @@
             }
             .pool-hud .ph-cam button[aria-pressed="true"] { background: var(--pool-primary); color: var(--pool-primary-text); }
             .pool-hud .ph-pill { right: 10px; top: 10px; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+            .pool-hud .ph-pill.has-spots .ph-pill-dot { display: none; }
+            .pool-hud .ph-pill.has-spots [data-ph="pillt"] { display: flex; gap: 5px; }
+            .pool-hud .ph-spot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); transition: background 0.2s; }
+            .pool-hud .ph-spot.is-full { background: #F2EEE4; box-shadow: none; }
+            .pool-hud[data-layout="max"] .ph-spot { width: 18px; height: 18px; }
             .pool-hud .ph-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pool-accent); box-shadow: 0 0 8px var(--pool-accent); }
 
             .pool-hud .ph-toast {
@@ -315,6 +322,11 @@
             .pool-hud .ph-cam .ph-cam-eye .ph-eye-n { top: -6px; right: -6px; }
             .pool-hud .ph-eye.is-on { background: var(--pool-accent); border-color: var(--pool-accent); color: var(--pool-primary-text); }
             .pool-hud .ph-eye.is-off { opacity: 0.38; cursor: default; }
+            /* Quick Fire: the ring is the multiplier streak, so it stays bright while the eye itself is off. */
+            .pool-hud .ph-eye.is-streak.is-off, .pool-hud .ph-cam .ph-cam-eye.is-streak.is-off { opacity: 1; }
+            .pool-hud .ph-eye.is-streak.is-off > :not(.ph-eye-ring, .ph-eye-plus), .pool-hud .ph-cam .ph-cam-eye.is-streak.is-off > :not(.ph-eye-ring, .ph-eye-plus) { opacity: 0.38; }
+            .pool-hud .is-streak .ph-seg { stroke: rgba(255, 255, 255, 0.45); stroke-width: 3.2; }
+            .pool-hud .is-streak .ph-seg.is-lit { stroke: var(--pool-accent); }
             .pool-hud .ph-eye:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
             .pool-hud .ph-eye-n {
                 position: absolute; top: -5px; right: -6px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 8px;
@@ -769,6 +781,8 @@
                 .pool-hud .ph-sheet-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
                 .pool-hud .ph-sheet-mode { height: 44px; flex-direction: row; gap: 8px; font-size: 12px; }
             }
+            .pool-hud .ph-sheet-games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+            .pool-hud .ph-sheet-games .ph-sheet-mode { height: 40px; }
             .pool-hud .ph-net-srv { display: flex; align-items: flex-end; gap: 8px; }
             .pool-hud .ph-net-srv .ph-sheet-name { flex: 1 1 auto; }
             .pool-hud .ph-net-go, .pool-hud .ph-net-row .ph-btn, .pool-hud .ph-net-bo .ph-btn {
@@ -1209,23 +1223,23 @@
             /* ── Snooker ────────────────────────────────────────────────── */
             /* data-game="snooker": a tighter rhythm for the tracker row, scored cards, colour
                chips, frame stats and concede. Ball colours are set inline from the renderer's. */
-            .pool-hud:not([data-game="snooker"]) .ph-l3, .pool-hud:not([data-game="snooker"]) .ph-score { display: none; }
-            .pool-hud[data-game="snooker"] .ph-tag, .pool-hud[data-game="snooker"] .ph-group, .pool-hud[data-game="snooker"] .ph-open { display: none !important; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] { gap: 8px; }
-            .pool-hud[data-game="snooker"] .ph-cards { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 6px; }
-            .pool-hud[data-game="snooker"] .ph-frames-n { font-size: 20px; }
-            .pool-hud[data-game="snooker"] .ph-foot, .pool-hud[data-game="snooker"] .ph-handoff { height: 48px; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card {
+            .pool-hud:not([data-game="snooker"]):not([data-game="quick"]) .ph-l3, .pool-hud:not([data-game="snooker"]):not([data-game="quick"]) .ph-score { display: none; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-tag, .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-group, .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-open { display: none !important; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] { gap: 8px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-cards { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 6px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-frames-n { font-size: 20px; }
+            .pool-hud[data-game="snooker"] .ph-foot, .pool-hud[data-game="snooker"] .ph-handoff, .pool-hud[data-game="quick"][data-layout="max"] :is(.ph-foot, .ph-handoff) { height: 48px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card {
                 display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto;
                 column-gap: 8px; row-gap: 3px; align-content: center; justify-items: start;
             }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card[data-seat="2"] { grid-template-columns: auto minmax(0, 1fr); justify-items: end; text-align: right; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card-top { grid-column: 1; grid-row: 1; min-width: 0; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-rec { grid-column: 1; grid-row: 2; font-size: 10px; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-l3 { grid-column: 1; grid-row: 3; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card[data-seat="2"] :is(.ph-card-top, .ph-rec, .ph-l3) { grid-column: 2; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-score { grid-column: 2; grid-row: 1 / 4; align-self: center; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card[data-seat="2"] .ph-score { grid-column: 1; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card[data-seat="2"] { grid-template-columns: auto minmax(0, 1fr); justify-items: end; text-align: right; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card-top { grid-column: 1; grid-row: 1; min-width: 0; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-rec { grid-column: 1; grid-row: 2; font-size: 10px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-l3 { grid-column: 1; grid-row: 3; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card[data-seat="2"] :is(.ph-card-top, .ph-rec, .ph-l3) { grid-column: 2; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-score { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card[data-seat="2"] .ph-score { grid-column: 1; }
             .pool-hud .ph-l3 { min-height: 11px; font-size: 9px; color: var(--pool-accent-ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-l3.is-hot { color: var(--pool-hot-ink); }
             .pool-hud .ph-l3-short { display: none; }
@@ -1316,7 +1330,7 @@
             .pool-hud[data-layout="compact"] .ph-view.is-nominating .ph-replace { right: auto; left: 10px; bottom: 62px; }
 
             /* The frame-over dialog: tighter, with SCORE and HIGH BREAK two up. */
-            .pool-hud[data-game="snooker"] .ph-dialog { padding: 16px; gap: 10px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-dialog { padding: 16px; gap: 10px; }
             .pool-hud .ph-dialog-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
             .pool-hud .ph-dialog-stat { padding: 8px 12px; border-radius: var(--pool-radius-sm); background: rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
             .pool-hud .ph-dialog-stat-l { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
@@ -1333,15 +1347,16 @@
 
             /* Max. */
             .pool-max-frame.is-snooker { padding: 12px 24px 16px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] { gap: 8px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-frames { width: 80px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-frames-n { font-size: 28px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-card { width: 250px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-card-top { flex-direction: column; align-items: flex-start; gap: 3px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-card[data-seat="2"] .ph-card-top { flex-direction: column; align-items: flex-end; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-card-body { gap: 3px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-l3 { font-size: 10px; min-height: 12px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-score { font-size: 34px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] { gap: 8px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-frames { width: 80px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-frames-n { font-size: 28px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-card { width: 250px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-card-top { flex-direction: column; align-items: flex-start; gap: 3px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-card[data-seat="2"] .ph-card-top { flex-direction: column; align-items: flex-end; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-card-body { gap: 3px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-l3 { font-size: 10px; min-height: 12px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-score { font-size: 34px; }
+            .pool-hud[data-game="quick"][data-layout="max"] .ph-view { margin-top: 28px; }
             .pool-hud[data-layout="max"] .ph-track { justify-content: center; gap: 16px; }
             .pool-hud[data-layout="max"] .ph-track-gap { display: none; }
             .pool-hud[data-layout="max"] .ph-track-reds, .pool-hud[data-layout="max"] .ph-track-rem { font-size: 11px; }

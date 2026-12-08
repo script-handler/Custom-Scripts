@@ -20,11 +20,11 @@ const path = require('path');
 
 // Splice order: each file only uses names from the ones before it at call time,
 // but keeping the dependency order makes the block read top-down.
-const FILES = ['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-tour.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-hud.js', 'pool-tour-ui.js', 'pool-ai.js', 'pool-snooker-ai.js', 'pool-net.js', 'pool-game.js'];
+const FILES = ['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-modes.js', 'pool-tour.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-hud.js', 'pool-tour-ui.js', 'pool-ai.js', 'pool-snooker-ai.js', 'pool-net.js', 'pool-game.js'];
 const TARGET = path.join(__dirname, '..', 'AttendanceTimeCheckerPlus.js');
 // Module prefixes, plus the host-facing names pool-game.js keeps from v1. ps / PS_ is
 // snooker's (pool-snooker.js, from Phase S1): the userscript has no ps* names of its own.
-const PREFIX = /^    (?:function|const)\s+((?:pp|PP_|pr|PR_|ps(?=[A-Z])|PS_|pt|PT_|pc|PC_|pg|PG_|ph|PH_|pu|PU_|pa|PA_|pq|PQ_|pool|POOL_|initPool|resetPool|togglePool)[\w$]*)/gm;
+const PREFIX = /^    (?:function|const)\s+((?:pp|PP_|pr|PR_|ps(?=[A-Z])|PS_|pn(?=[A-Z])|pt|PT_|pc|PC_|pg|PG_|ph|PH_|pu|PU_|pa|PA_|pq|PQ_|pool|POOL_|initPool|resetPool|togglePool)[\w$]*)/gm;
 
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 
@@ -46,7 +46,7 @@ function render() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-snooker
 // called, so the pure view model (phModel) loads and runs in Node.
 function hud() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-hud.js']); }
 // The rules plus the CPU.
-function ai() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-ai.js']); }
+function ai() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-modes.js', 'pool-ai.js']); }
 // Snooker's rules and CPU (it borrows pool's geometry and aim helpers).
 function snookerAi() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-ai.js', 'pool-snooker-ai.js']); }
 // The tournament model (it only needs the physics' seeded rng).

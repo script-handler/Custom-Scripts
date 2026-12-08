@@ -78,6 +78,7 @@
     // The balls the shooter may legally hit first, and the ones that count when potted.
     function paTargets(world, frame, seat) {
         const on = world.balls.filter(b => b.id !== 0 && b.state !== 'pocketed');
+        if (frame.game === 'nine') return on.filter(b => b.id === pnLowest(world));
         const st = prStatusFrom(frame, seat, on.map(b => b.id));
         if (st.onThe8) return on.filter(b => b.id === 8);
         return on.filter(b => b.id !== 8 && (!st.group || prGroupOf(b.id) === st.group));
@@ -153,6 +154,26 @@
             return { x: hx, y: hy, m };
         };
 
+        // Cue ball → a → b into the pocket. The first ball hit is a, so a must be legal (it is).
+        const comboTry = (a, b, p, pi) => {
+            if (a === b) return;
+            const ap = paAimPoint(p);
+            const tx = ap.x - b.x, ty = ap.y - b.y, tl = Math.hypot(tx, ty);
+            const gbx = b.x - tx / tl * 2 * R, gby = b.y - ty / tl * 2 * R;       // where a must hit b
+            const ux = gbx - a.x, uy = gby - a.y, ul = Math.hypot(ux, uy);
+            if (ul < 1 || ul > 350) return;
+            const cutB = Math.acos(Math.max(-1, Math.min(1, (ux * tx + uy * ty) / (ul * tl))));
+            if (cutB > 35 * PA_DEG) return;
+            const gx = a.x - ux / ul * 2 * R, gy = a.y - uy / ul * 2 * R;
+            const ax = gx - cx, ay = gy - cy, al = Math.hypot(ax, ay);
+            const cutA = Math.acos(Math.max(-1, Math.min(1, (ax * ux + ay * uy) / (al * ul))));
+            if (cutA > 45 * PA_DEG) return;
+            if (!paClear(world.balls, cx, cy, gx, gy, [0, a.id], gap) || !paClear(world.balls, a.x, a.y, gbx, gby, [0, a.id, b.id], gap) ||
+                !paClear(world.balls, b.x, b.y, ap.x, ap.y, [0, a.id, b.id], gap)) return;
+            const oB = odds(ul, cutB, tl, paPocketTol(p, tx, ty), sigmaAlt, 1), oA = odds(al, cutA, ul, 2 * R * 0.35, sigmaAlt, 1);
+            push({ kind: 'combo', ball: a.id, pots: b.id, pocket: pi, angle: Math.atan2(ay, ax), gx, gy, dcg: al, cut: cutA, lop: ul, want: Math.atan2(uy, ux),
+                tol: 2 * R * 0.35, p: 0.8 * oA.p * oB.p, rank: 0.8 * oA.rank * oB.rank, speed: paBaseSpeed(cfg, al, cutA, (ul + tl) / Math.max(0.3, Math.cos(cutB))) });
+        };
         for (const b of targets) {
             t.pockets.forEach((p, pi) => {
                 const d = direct(b, p, pi, cx, cy);
@@ -187,28 +208,11 @@
                     push({ kind: 'kick', ball: b.id, pocket: pi, angle: Math.atan2(h.y - cy, h.x - cx), gx, gy, dcg, cut, lop: tl, want: Math.atan2(ty, tx),
                         tol: paPocketTol(p, tx, ty), ...odds(dcg, cut, tl, paPocketTol(p, tx, ty), sigmaAlt, 0.55), speed: paBaseSpeed(cfg, dcg / 0.8, cut, tl) });
                 });
-                if (T.combo) targets.forEach(a => {
-                    // Cue ball → a → b into the pocket. The first ball hit is a, so a must be legal (it is).
-                    if (a === b) return;
-                    const ap = paAimPoint(p);
-                    const tx = ap.x - b.x, ty = ap.y - b.y, tl = Math.hypot(tx, ty);
-                    const gbx = b.x - tx / tl * 2 * R, gby = b.y - ty / tl * 2 * R;       // where a must hit b
-                    const ux = gbx - a.x, uy = gby - a.y, ul = Math.hypot(ux, uy);
-                    if (ul < 1 || ul > 350) return;
-                    const cutB = Math.acos(Math.max(-1, Math.min(1, (ux * tx + uy * ty) / (ul * tl))));
-                    if (cutB > 35 * PA_DEG) return;
-                    const gx = a.x - ux / ul * 2 * R, gy = a.y - uy / ul * 2 * R;
-                    const ax = gx - cx, ay = gy - cy, al = Math.hypot(ax, ay);
-                    const cutA = Math.acos(Math.max(-1, Math.min(1, (ax * ux + ay * uy) / (al * ul))));
-                    if (cutA > 45 * PA_DEG) return;
-                    if (!paClear(world.balls, cx, cy, gx, gy, [0, a.id], gap) || !paClear(world.balls, a.x, a.y, gbx, gby, [0, a.id, b.id], gap) ||
-                        !paClear(world.balls, b.x, b.y, ap.x, ap.y, [0, a.id, b.id], gap)) return;
-                    const oB = odds(ul, cutB, tl, paPocketTol(p, tx, ty), sigmaAlt, 1), oA = odds(al, cutA, ul, 2 * R * 0.35, sigmaAlt, 1);
-                    push({ kind: 'combo', ball: a.id, pots: b.id, pocket: pi, angle: Math.atan2(ay, ax), gx, gy, dcg: al, cut: cutA, lop: ul, want: Math.atan2(uy, ux),
-                        tol: 2 * R * 0.35, p: 0.8 * oA.p * oB.p, rank: 0.8 * oA.rank * oB.rank, speed: paBaseSpeed(cfg, al, cutA, (ul + tl) / Math.max(0.3, Math.cos(cutB))) });
-                });
+                if (T.combo) targets.forEach(a => comboTry(a, b, p, pi));
             });
         }
+        // 9-ball: the lowest ball into any other, the 9 above all; normal tier up
+        if (frame.game === 'nine' && !directOnly && tier !== 'easy') world.balls.forEach(b => b.id && b.state !== 'pocketed' && t.pockets.forEach((p, pi) => targets.forEach(a => comboTry(a, b, p, pi))));
         return out.sort((a, b) => b.rank - a.rank);
     }
 
@@ -271,7 +275,7 @@
         const w = ppCloneWorld(world);
         ppStrike(w, shot);
         ppSimulate(w);
-        return { w, v: prJudge(frame, w, shot.call) };
+        return { w, v: (frame.game === 'nine' ? pnJudge : prJudge)(frame, w, shot.call) };
     }
     // `p` is the aimed line's make probability; position is the next shot's.
     function paScore(r, seat, tier, p) {
@@ -478,7 +482,7 @@
                 } else {
                     // Nothing pots and no legal safety: sweeping tiers look for an escape first.
                     const settled = (bestPot && bestPot.score > 0) || (bestSafe && bestSafe.score > 0) || good.length;
-                    if (!settled && T.sweep && !swept) { swept = true; stage = 'K'; continue; }
+                    if (!settled && (T.sweep || frame.game === 'nine') && !swept) { swept = true; stage = 'K'; continue; }
                     // A likely pot; else a safety that leaves little; else the best pot; else a
                     // stage A survivor; else an escape; else a roll.
                     const potOk = bestPot && bestPot.score > 0;

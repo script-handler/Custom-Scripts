@@ -36,7 +36,7 @@ BLOCKS.forEach(b => {
     ok(b.name + ': sentinels appear exactly once each', host.split(b.open).length === 2 && host.split(b.close).length === 2);
     ok(b.name + ': the userscript copy is byte-identical to pool-dev/', trim(hostBlock(host, b)) === trim(devBlock(b, '\n')));
 });
-ok('the engine is spliced in dependency order', FILES.join() === 'pool-physics.js,pool-rules.js,pool-snooker.js,pool-tour.js,pool-camera.js,pool-cues.js,pool-render.js,pool-hud.js,pool-tour-ui.js,pool-ai.js,pool-snooker-ai.js,pool-net.js,pool-game.js');
+ok('the engine is spliced in dependency order', FILES.join() === 'pool-physics.js,pool-rules.js,pool-snooker.js,pool-modes.js,pool-tour.js,pool-camera.js,pool-cues.js,pool-render.js,pool-hud.js,pool-tour-ui.js,pool-ai.js,pool-snooker-ai.js,pool-net.js,pool-game.js');
 ok('userscript has one line ending throughout', eolOf(host) === '\n' ? host.indexOf('\r') === -1 : host.split('\r\n').length === host.split('\n').length);
 ok('the theme CSS is safe inside the template literal', templateProblem(devBlock(BLOCKS[1], '\n')) === null);
 ok('the pool theme follows the Cyberpunk theme, as pool-table.html loads them',
@@ -120,7 +120,7 @@ head('Game seam');
     const gameSrc = noComments(rd('pool-game.js'));
     const a = gameSrc.indexOf('    const POOL_GAMES = {'), b = gameSrc.indexOf('    const poolRules = ');
     const outside = a > 0 && b > a ? gameSrc.slice(0, a) + gameSrc.slice(b) : gameSrc;
-    const named = (outside.match(/\b(?:pr|pa|ps)[A-Z]\w*|\bP[AS]_\w*|\bPG_BALL_COLOURS\b|\bppRack\b|\bPOOL_(?:TOUR|CAB)_KEY\b|'(?:pool|snooker)(?:WinsByTier|CpuRecord|Frame|Record|WinsByMode)'|userPreferences\.(?:poolDifficulty|snooker\w+)/g) || []);
+    const named = (outside.match(/\b(?:pr|pa|ps|pn|PN_)[A-Z]\w*|\bP[AS]_\w*|\bPG_BALL_COLOURS\b|\bppRack\b|\bPOOL_(?:TOUR|CAB)_KEY\b|'(?:pool|snooker|nine)(?:WinsByTier|CpuRecord|Frame|Record|WinsByMode)'|userPreferences\.(?:poolDifficulty|snooker\w+)/g) || []);
     ok('pool-game.js: POOL_GAMES is the one place a game\'s rules, CPU, rack and storage are named', a > 0 && b > a && !named.length, [...new Set(named)].join(', '));
     const hudSrc = noComments(rd('pool-hud.js'));
     const rulesCalls = hudSrc.match(/\bp[rs][A-Z]\w*\(/g) || [];
@@ -1852,6 +1852,227 @@ head('Landing preview: Epic and Legendary (the user, 2026-11-30)');
     const html = K.phCuesHTML(Object.assign(K.poolCueModel(), { filter: 'all' }));
     const cards = html.split('class="ph-cue-card').slice(1), has = id => cards.filter(x => x.indexOf('data-cue="' + id + '"') >= 0).some(x => x.indexOf('ph-cue-perk') >= 0);
     ok('the cue cards name it on Epic and Legendary cues only', has('crown') && has('malachite') && has('collector') && !has('standard') && !has('ember'));
+}
+
+head('9-Ball (pool-modes.js, pool-game.js)');
+{
+    const P = L.game({ seed: 41 });
+    const rack = P.pnRack(P.ppCreateWorld(), P.ppRandom(5)), obj = rack.balls.filter(b => b.id), t = rack.table;
+    const apex = obj.reduce((m, b) => (b.x < m.x ? b : m)), mid = obj.find(b => b.id === 9);
+    ok('the rack is a diamond of nine: the 1 at the apex, the 9 in the middle, the cue ball in the kitchen',
+       rack.balls.length === 10 && apex.id === 1 && Math.abs(apex.x - t.footX) < 0.01 && Math.abs(mid.y) < 0.01 && Math.abs(mid.x - apex.x - 2 * (2 * 14 + 0.02) * Math.sqrt(3) / 2) < 0.02 &&
+       obj.map(b => b.id).sort().join() === '1,2,3,4,5,6,7,8,9' && rack.balls[0].id === 0 && rack.balls[0].x === t.headX);
+    ok('a nine-ball frame is its own: game, breaker, no groups called', P.pnNewFrame({ breaker: 2 }).game === 'nine' && P.pnNewFrame({ breaker: 2 }).turn === 2 && !P.pnNewFrame({}).callEvery);
+    // A judged shot from a synthetic log: first ball hit, balls railed after, balls potted (the cue ball is 0).
+    const shot = (o, first, pots, rails, brk) => {
+        const w = P.pnRack(P.ppCreateWorld(), P.ppRandom(7));
+        (o.gone || []).forEach(id => { w.balls.find(b => b.id === id).state = 'pocketed'; });
+        pots.forEach(id => { w.balls.find(b => b.id === id).state = 'pocketed'; });
+        w.log = [{ type: 'strike' }].concat(first >= 0 ? [{ type: 'ball', a: 0, b: first }] : [], (rails || []).map(ball => ({ type: 'cushion', ball, kind: 'cushion' })), pots.map(ball => ({ type: 'pocket', ball, pocket: 0 })));
+        const f = Object.assign(P.pnNewFrame({ breaker: 1 }), { isBreak: !!brk });
+        return P.pnJudge(f, w);
+    };
+    let v = shot({}, 1, [3], [], true);
+    ok('a legal break: the 1 first and a ball down, the shooter plays on, and it counts', !v.foul && v.continues && v.nextTurn === 1 && v.counted.join() === '3');
+    v = shot({}, 1, [], [2, 3, 4, 5], true);
+    ok('…or four balls to a rail with none down', !v.foul && !v.continues && v.nextTurn === 2);
+    v = shot({}, 1, [], [2, 3], true);
+    ok('…but not fewer: an illegal break, ball in hand anywhere', v.foul === 'illegalBreak' && v.ballInHand === 'anywhere' && v.nextTurn === 2);
+    v = shot({}, 3, [], [3]);
+    ok('hitting anything but the lowest ball first is a foul', v.foul === 'lowest' && v.ballInHand === 'anywhere' && v.nextTurn === 2);
+    v = shot({ gone: [1] }, 2, [], [2]);
+    ok('…and the lowest moves up as balls go down: the 2 is right once the 1 is gone', !v.foul && v.nextTurn === 2 && P.pnLowest(P.pnRack(P.ppCreateWorld(), P.ppRandom(1))) === 1);
+    v = shot({}, 1, [], []);
+    ok('no ball down and no rail after contact is a foul', v.foul === 'noRail');
+    v = shot({}, -1, [], []);
+    ok('no ball hit is a foul', v.foul === 'noContact');
+    v = shot({}, 1, [0], []);
+    ok('a scratch is a foul, whatever else went down', v.foul === 'scratch' && v.ballInHand === 'anywhere');
+    v = shot({ gone: [1, 2, 3, 4, 5, 6, 7] }, 8, [9], []);
+    ok('potting the 9 wins, a combination included, and the frame is over', v.frameOver && v.winner === 1 && !v.foul && v.next.over && v.next.winner === 1 && /Potted the 9/.test(P.pnText(v, { 1: 'You', 2: 'CPU' }).sub));
+    v = shot({}, 1, [9], [], true);
+    ok('…on the break too', v.frameOver && v.winner === 1);
+    v = shot({ gone: [1] }, 4, [9], [2]);
+    ok('the 9 down on a foul is re-spotted, not a win: ball in hand to the other seat',
+       !v.frameOver && v.foul === 'lowest' && v.respot9 && v.nextTurn === 2 && /re-spotted/.test(P.pnText(v, { 1: 'You', 2: 'CPU' }).sub));
+    const rw = P.pnRack(P.ppCreateWorld(), P.ppRandom(3)); rw.balls.find(b => b.id === 9).state = 'pocketed';
+    P.POOL_GAMES.nine.apply(rw, { respot9: true });
+    const nine = rw.balls.find(b => b.id === 9);
+    ok('the apply puts the 9 back on the table, on the foot spot or as near behind it as is free (the 1 sits on it)', nine.state !== 'pocketed' && nine.x >= rw.table.footX - 1e-6 &&
+       rw.balls.every(b => b === nine || b.state === 'pocketed' || Math.hypot(b.x - nine.x, b.y - nine.y) >= 2 * 14 - 1e-6));
+
+    // The profile in the controller.
+    const G = P.POOL_GAMES.nine, need = ['id', 'title', 'icon', 'lb', 'xpType', 'diffPref', 'diffs', 'keys', 'world', 'rack', 'cueHome', 'newFrame', 'status', 'judge', 'apply', 'timeout', 'text',
+        'legal', 'canPlace', 'clampPlace', 'placeCue', 'tracksPot', 'ballCount', 'validFrame', 'tourDefaults', 'cpu', 'frameXP', 'fileResult', 'wins'];
+    ok('the nine profile has every part the controller asks for, and its own storage keys', need.every(k => G[k] !== undefined) && G.keys.frame === 'nineFrame' && G.keys.byTier === 'nineWinsByTier' && G.xpType === 'nineball' && G.lb === 'nine');
+    ok('pool\'s profile is untouched by it', P.POOL_GAMES.pool.keys.frame === 'poolFrame' && P.POOL_GAMES.pool.title === '8-Ball Pool' && P.POOL_GAMES.pool.ballCount() === 16);
+    P.poolNewFrame(1);
+    P.poolSetVariant('nine');
+    const S = P.poolS;
+    ok('the cue game → nine: 10 balls, the break from the kitchen, the 30 s clock, its title', S.game === 'nine' && S.world.balls.length === 10 && S.phase === 'bih' && S.frame.ballInHand === 'kitchen' && S.clockTotal === 30 && P.poolRules().title === '9-Ball');
+    S.phase = 'aim'; S.frame.isBreak = true;
+    ok('the break may only be at the 1; after that only the lowest ball is a legal target', P.poolLegalTarget(1) && !P.poolLegalTarget(5));
+    // The HUD: the nine balls on each card, the pill names the ball on, no call, a ball in the tracker goes dark when it drops.
+    const g = Object.assign({ layout: 'compact', game: 'nine', title: '9-Ball', status: P.pnStatus(S.frame, S.world), frame: Object.assign({}, S.frame, { isBreak: false }), world: S.world, phase: 'aim', names: { 1: 'You', 2: 'CPU' }, records: { 1: '', 2: '' },
+        frames: [0, 0], mode: 'cpu', trophies: 0, camera: '3d', pots: { 1: [], 2: [] }, diffs: [], tip: { x: 0, y: 0 }, sheet: { open: false } });
+    const vm = P.phModel(g);
+    ok('the HUD: nine dots per card, "On the 1", no "Open table"', vm.cards[0].group.length === 9 && !vm.cards[0].open && vm.pill.text === 'On the 1');
+    ok('9-Ball has no call rules in the help or the rules text', P.phRulesText('nine', {}) === 'No calls · Guidelines on' && !/Call a pocket/.test(P.phHelpHTML('nine')) && P.phGameName('nine') === '9-Ball');
+    ok('tournaments and online know the game', P.ptGameOf({ game: 'nine' }) === 'nine' && P.ptGameOf({ game: 'x' }) === 'pool' && P.poolNetGame('nine') === 'nine' && P.poolNetGame('quick') === 'pool');
+    // Records are its own.
+    const st = L.game({ seed: 3 }); st.poolSetVariant('nine'); st.poolMode = 'cpu';
+    st.POOL_GAMES.nine.fileResult(1, true, 'hard'); st.POOL_GAMES.nine.fileResult(2, true, 'hard');
+    ok('a nine-ball win files by mode and tier under its own keys, and pool\'s records do not move',
+       JSON.parse(st.store.nineWinsByTier).hard === 1 && JSON.parse(st.store.nineWinsByMode).cpu === 1 && JSON.parse(st.store.nineRecord).p1Wins === 1 && JSON.parse(st.store.nineRecord).p1Losses === 1 && !st.store.poolRecord && !st.store.poolWinsByTier);
+    // Whole frames, the CPU on both seats' worth of play: they end by the 9, and the CPU does not foul the lowest ball away.
+    let done = 0, over = 0, lowest = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+        const Q = L.game({ seed }), Z = Q.poolS;
+        Q.poolSetVariant('nine'); Q.poolNewFrame(1);
+        let n = 0, seenToast = null;
+        while (Z.phase !== 'over' && n++ < 60000) {
+            if (Z.handoff) Q.poolOn.ready();
+            if (Z.frame.turn === 1) {
+                if (Z.phase === 'bih') { const p = Q.paPlace(Z.world, Z.frame, Z.rng); Q.prPlaceCue(Z.world, p[0], p[1]); Z.placed = true; Z.phase = 'aim'; }
+                if (Z.phase === 'aim') { const job = Q.paPlan(Z.world, Z.frame, { rng: Z.rng }); job.step(); Z.called = job.shot.call; Z.shot = job.shot; Z.phase = 'strike'; Z.strikeT = 0; }
+            }
+            Q.poolTick(16);
+            if (Z.toast && Z.toast !== seenToast && /lowest/.test(Z.toast.title)) lowest++;
+            seenToast = Z.toast;
+        }
+        done++; if (Z.phase === 'over' && /Potted the 9/.test(Z.result.reason)) over++;
+    }
+    ok('whole 9-Ball frames, planner against CPU, all end on the 9', over === done, over + '/' + done);
+    ok('…and the planner sweeps for a gap when the lowest ball is hidden, so wrong-ball fouls stay rare (a few in six frames)', lowest <= 6, lowest);
+}
+
+// A 9-Ball tournament end to end: its own save, its rack, no calls, a 9 down records the frame.
+{
+    const P = L.game({ seed: 41, name: 'Ayesha' }), S = P.poolS, O = P.poolTourOn;
+    P.poolNewFrame(1); P.poolSetVariant('nine');
+    P.poolOn.tourGo(); const T = S.tour;
+    ['Bilal', 'Hamza', 'Sana'].forEach((n, i) => O.edit('name:' + (i + 1), n));
+    O.set('call:every'); O.start();
+    ok('a 9-Ball tournament saves under its own key, never under 8-Ball', T.t && T.t.game === 'nine' && JSON.parse(P.store.nineTournament || 'null') && !P.store.poolTournament);
+    const m1 = P.ptNext(T.t); O.play(); O.ready();
+    ok('its match racks 9-Ball in tour mode, and a call setting never asks for a call', P.poolMode === 'tour' && S.game === 'nine' && S.world.balls.length === 10 && !P.POOL_GAMES.nine.status(S.frame, S.world, S.frame.turn).callRequired);
+    const seat = S.frame.turn;
+    S.world.balls.forEach(b => { if (b.id && b.id !== 9) b.state = 'pocketed'; });
+    S.world.log = [{ type: 'strike' }, { type: 'ball', a: 0, b: 9 }, { type: 'pocket', ball: 9, pocket: 0 }];
+    S.world.balls.find(b => b.id === 9).state = 'pocketed';
+    S.frame.isBreak = false; S.down = new Set(S.world.balls.filter(b => b.id && b.id !== 9).map(b => b.id)); S.phase = 'moving';
+    P.poolSettle();
+    const mm = P.ptById(T.t, m1.id), slot = seat === 1 ? (T.t.slots[m1.a].you ? m1.a : m1.b) : (T.t.slots[m1.a].you ? m1.b : m1.a);
+    ok('the 9 down wins the frame, and the bracket records it for that seat', mm.frames.length === 1 && [m1.a, m1.b].includes(mm.frames[0]), JSON.stringify(mm.frames) + ' seat ' + seat + ' slot ' + slot);
+}
+
+head('Quick Fire (pool-modes.js, pool-game.js)');
+{
+    const P = L.game({ seed: 52 }), S = P.poolS;
+    const f = P.pnQuickFrame();
+    ok('a run starts at 2:00, ×1.0, no streak, and the first shot is free', f.qf.left === 120 && f.qf.mult === 1 && f.qf.streak === 0 && f.qf.score === 0 && f.qf.fresh && f.game === 'quick');
+    let r = P.pnQuickDrop(f);
+    ok('a pot scores 100, adds 10 s and 1 to the streak', r.gain === 100 && f.qf.score === 100 && f.qf.left === 130 && f.qf.streak === 1 && f.qf.pots === 1 && !r.up);
+    for (let i = 0; i < 3; i++) P.pnQuickDrop(f);
+    r = P.pnQuickDrop(f);
+    ok('five in a row add 0.5 to the multiplier and restart the streak', r.up && f.qf.mult === 1.5 && f.qf.streak === 0 && f.qf.score === 500 && f.qf.left === 170 && f.qf.top === 1.5);
+    r = P.pnQuickDrop(f);
+    ok('the next pot is worth 150', r.gain === 150 && f.qf.score === 650);
+    const w = P.POOL_GAMES.quick.rack(P.POOL_GAMES.quick.world(), P.ppRandom(2));
+    const judge = (fr, pots, scratch) => {
+        const ww = P.ppCloneWorld(w);
+        ww.log = [{ type: 'strike' }, { type: 'ball', a: 0, b: 1 }].concat(pots.map(ball => ({ type: 'pocket', ball, pocket: 0 })), scratch ? [{ type: 'pocket', ball: 0, pocket: 1 }] : []);
+        return { v: P.pnQuickJudge(fr, ww), w: ww };
+    };
+    f.qf.fresh = false; f.qf.streak = 3; f.qf.shotPots = 0;
+    let j = judge(f, [], false);
+    ok('a shot that pots nothing takes 0.5 off the multiplier and the streak with it', f.qf.mult === 1 && f.qf.streak === 0 && j.v.qBroke === 3 && !j.v.pot && !j.v.foul && j.v.nextTurn === 1);
+    j = judge(f, [], false);
+    ok('…never below ×1.0', f.qf.mult === 1);
+    f.qf.mult = 2; f.qf.left = 100; f.qf.shotPots = 1;
+    j = judge(f, [], true);
+    ok('a scratch takes 30 s and gives ball in hand anywhere; with a ball down it is not a miss', f.qf.left === 70 && j.v.foul === 'scratch' && j.v.ballInHand === 'anywhere' && f.qf.mult === 2 && !j.v.pot);
+    f.qf.fresh = true; f.qf.mult = 2;
+    j = judge(f, [], false);
+    ok('the first shot of a rack costs nothing, a miss included', f.qf.mult === 2 && !f.qf.fresh);
+    const clear = P.ppCloneWorld(w); clear.balls.forEach(b => { if (b.id) b.state = 'pocketed'; }); clear.log = [{ type: 'strike' }, { type: 'ball', a: 0, b: 1 }];
+    f.qf.shotPots = 1;
+    const vc = P.pnQuickJudge(f, clear); P.POOL_GAMES.quick.apply(clear, vc);
+    const cx = clear.balls[0].x, cy = clear.balls[0].y;
+    ok('a cleared table racks again, the cue ball stays where it was, no ball in hand, and the next shot is free', vc.rerack && !vc.ballInHand && clear.balls.length === 16 && clear.balls.every(b => b.state !== 'pocketed') && clear.balls[0].x === cx && clear.balls[0].y === cy && f.qf.fresh);
+    const under = P.ppCloneWorld(w); under.balls.forEach(b => { if (b.id) b.state = 'pocketed'; }); under.balls[0].x = under.table.footX; under.balls[0].y = 0;
+    P.POOL_GAMES.quick.apply(under, vc);
+    ok('a rack landing on the cue ball sends it to the middle of the kitchen', Math.abs(under.balls[0].x - (under.table.headX - under.table.halfLength) / 2) < 1e-9 && under.balls[0].y === 0 && under.balls.every(b => !b.id || Math.hypot(b.x - under.balls[0].x, b.y) > 1));
+    ok('the profile is solo with no CPU turn, no shot clock and its own storage', P.POOL_GAMES.quick.solo && P.POOL_GAMES.quick.clock === 0 && P.POOL_GAMES.quick.keys.frame === 'quickFrame' && P.POOL_GAMES.quick.xpType === 'quickfire' && !P.POOL_GAMES.pool.solo);
+
+    // In the controller: a run on the clock.
+    P.poolNewFrame(1); P.poolSetVariant('quick');
+    ok('the cue game → quick: pool\'s 16 balls, ball in hand, one seat, the shot clock off', S.game === 'quick' && S.world.balls.length === 16 && S.phase === 'bih' && S.clockTotal === 0 && P.poolMode === 'cpu' && S.frame.qf.left === 120);
+    S.awaitStart = 'play';
+    for (let i = 0; i < 100; i++) P.poolTick(100);
+    ok('the clock waits for PLAY', S.frame.qf.left === 120);
+    S.awaitStart = null; S.sheet.open = true;
+    for (let i = 0; i < 50; i++) P.poolTick(100);
+    ok('…and for the Game mode sheet', S.frame.qf.left === 120);
+    S.sheet.open = false;
+    for (let i = 0; i < 100; i++) P.poolTick(100);
+    ok('it runs on from there, through ball in hand too', Math.abs(S.frame.qf.left - 110) < 1e-6, S.frame.qf.left);
+    // Five balls down in a flight: the ring lights, the multiplier rises, the peeks are not paid.
+    const peeks0 = S.peeks[1];
+    S.frame.qf.score = 0; S.frame.qf.streak = 0; S.frame.qf.mult = 1; S.frame.qf.left = 110;
+    for (let i = 0; i < 5; i++) P.poolQuickPot();
+    ok('five pots lift ×1.5 and fire the ring\'s flash; the Eye view\'s own five-pot peek is not given', S.frame.qf.mult === 1.5 && S.peekFx && S.peekFx.kind === 'grant' && S.peeks[1] === peeks0 && S.frame.qf.score === 500);
+    const eyeRun = P.phModel(Object.assign({}, { layout: 'compact', game: 'quick', title: 'Quick Fire', status: P.POOL_GAMES.quick.status(), frame: S.frame, world: S.world, phase: 'aim', names: { 1: 'You', 2: 'CPU' }, records: { 1: '', 2: '' },
+        frames: [0, 0], mode: 'cpu', trophies: 900, camera: '3d', pots: { 1: [], 2: [] }, diffs: [], tip: { x: 0, y: 0 }, sheet: { open: false }, eye: { run: S.frame.qf.streak } }));
+    ok('the HUD: your score and ×1.5 on your card, the TIME card with the clock, the centre cell reads the multiplier',
+       eyeRun.cards[0].score === '500' && eyeRun.cards[1].name === 'TIME' && eyeRun.cards[1].score === '2:40' && eyeRun.frames === '×1.5' && eyeRun.framesLabel === 'MULT' && eyeRun.cards[0].tag === 'RUN 0/5' && eyeRun.cards[0].rec === 'Best 900');
+    const fq = P.pnQuickFrame(); P.pnQuickDrop(fq, 3); P.pnQuickDrop(fq, 12);
+    const spots = P.phModel({ layout: 'compact', game: 'quick', title: 'Quick Fire', status: P.POOL_GAMES.quick.status(), frame: fq, world: S.world, phase: 'aim', names: { 1: 'You', 2: 'CPU' }, records: { 1: '', 2: '' },
+        frames: [0, 0], mode: 'cpu', trophies: 0, camera: '3d', pots: { 1: [], 2: [] }, diffs: [], tip: { x: 0, y: 0 }, sheet: { open: false }, eye: {} }).pill.spots;
+    ok('the pill shows the streak as five spots, the balls of the run in them', spots && spots.join() === '3,12,-1,-1,-1', spots);
+    // To the end: the run stops at zero once the shot in flight is judged, once, and pays by the score.
+    S.frame.qf.left = 4; S.frame.qf.score = 1250; S.frame.qf.pots = 9; S.frame.qf.top = 2;
+    let n = 0;
+    while (S.phase !== 'over' && n++ < 400) P.poolTick(100);
+    ok('at zero the run is over: Time!, the stats, a new best saved', S.phase === 'over' && S.result.title === 'Time!' && S.result.stats.map(x => x.label).join() === 'SCORE,BEST,POTS,TOP MULTIPLIER' &&
+       S.result.stats[0].value === 1250 && /New best/.test(S.result.reason) && P.store.poolQuickBest === '1250');
+    ok('…paid once, 1 XP per 100 points, no CPU record and no wins counted', P.log.xp.length === 1 && P.log.xp[0].type === 'quickfire' && P.log.xp[0].perf.xp === 13 && !P.store.quickCpuRecord);
+    ok('…and a new best is flagged as a high score, so the leaderboard syncs', P.log.xp[0].perf.isHighScore === true);
+    const after = P.log.xp.length;
+    for (let i = 0; i < 20; i++) P.poolTick(100);
+    ok('a finished run cannot pay again', P.log.xp.length === after);
+    // A shot in flight at zero is judged first.
+    const Q = L.game({ seed: 8 }), Z = Q.poolS;
+    Q.poolNewFrame(1); Q.poolSetVariant('quick'); Z.awaitStart = null; Z.placed = true; Z.phase = 'aim'; Q.poolAimAtNearest();
+    Z.frame.qf.left = 0.05; Z.shot = { angle: Z.aim, speed: 900, tipX: 0, tipY: 0, call: -1 }; Z.phase = 'strike'; Z.strikeT = 0;
+    let m = 0, sawMoving = false;
+    while (Z.phase !== 'over' && m++ < 4000) { Q.poolTick(16); if (Z.phase === 'moving') sawMoving = true; }
+    ok('a shot in flight at zero plays out and is judged before the run ends', sawMoving && Z.phase === 'over' && Z.frame.qf.left <= 0.05 + 10 * Z.frame.qf.pots);
+    // The sheet and header: the game row switches, and the header's switch returns to the last ball game.
+    const H = L.game({ seed: 9 }), HS = H.poolS;
+    H.poolNewFrame(1);
+    H.poolOn.sheetGame('nine');
+    ok('the sheet\'s game row picks 9-Ball and stays open for its mode and difficulty', HS.game === 'nine' && HS.sheet.open && H.host.userPreferences.poolVariant === 'nine');
+    H.poolToggleVariant();
+    ok('the header\'s switch goes to snooker…', HS.game === 'snooker');
+    H.poolToggleVariant();
+    ok('…and back to the 🎱 game it left (9-Ball)', HS.game === 'nine' && H.host.userPreferences.poolVariant === 'nine');
+    H.poolOn.sheetGame('quick');
+    ok('Quick Fire from the sheet forces the solo mode', HS.game === 'quick' && H.poolMode === 'cpu');
+    H.poolOn.sheetGame('pool');
+    ok('…and 8-Ball comes back with its own frame', HS.game === 'pool' && HS.world.balls.length === 16 && HS.frame.game === undefined);
+    // Switching away mid-shot: the fast-forward still scores what drops.
+    H.poolOn.sheetGame('quick'); HS.awaitStart = null;
+    Object.assign(HS.frame.qf, { score: 0, pots: 0, mult: 1, streak: 0, run: [], fresh: false });
+    const qb = HS.world.balls[5]; qb.state = 'pocketed';
+    HS.world.log = [{ type: 'strike' }, { type: 'ball', a: 0, b: qb.id }, { type: 'pocket', ball: qb.id, pocket: 0 }];
+    HS.down = new Set(); HS.phase = 'moving';
+    H.poolSetVariant('pool'); H.poolSetVariant('quick');
+    ok('a ball that drops while the game is switched mid-shot still scores, and the shot is no miss', HS.frame.qf.score === 100 && HS.frame.qf.pots === 1 && HS.frame.qf.mult === 1, JSON.stringify(HS.frame.qf));
+    H.poolOn.sheetGame('nine'); H.host.userPreferences.poolMatchCall = true;
+    ok('9-Ball never calls, whatever the 8-Ball call switch says', H.poolPrefRules().call === false);
+    H.poolOn.sheetGame('pool');
+    ok('…while 8-Ball keeps it', H.poolPrefRules().call === true);
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

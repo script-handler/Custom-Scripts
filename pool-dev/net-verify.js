@@ -182,6 +182,21 @@ ok('…and no tab needed a resync, the quick player included', A.poolS.netResync
     ok('…the same final score on both', scA && scB && scA[1] === scB[1] && scA[2] === scB[2], JSON.stringify([scA, scB]));
     ok('…snooker online wins go to snookerWinsByMode.online', (JSON.parse(A.store.snookerWinsByMode || '{}').online || 0) + (JSON.parse(B2.store.snookerWinsByMode || '{}').online || 0) === 1);
 
+    head('9-Ball');
+    [A, B2].forEach(P => P.poolOn.netLeave());
+    ok('both leave the finished snooker room', await until(() => A.poolMode === 'cpu' && B2.poolMode === 'cpu' && B2.poolNet.lobby.some(p => p.name === 'Ali'), 3000, [A, B2]), JSON.stringify([A.poolMode, B2.poolMode, A.poolS.phase, B2.poolS.phase, A.poolNetPrimaryLabel(), B2.poolNetPrimaryLabel(), B2.poolNet.lobby.map(p => p.name)]));
+    B2.poolSetVariant('nine');
+    B2.poolOn.netChallenge(B2.poolNet.lobby.find(p => p.name === 'Ali').id);
+    ok('a 9-ball challenge is carried', await until(() => A.poolNet.invites.length === 1 && A.poolNet.invites[0].game === 'nine', 2000, [A, B2]));
+    ok('…and read as 9-Ball, with no call rule', A.phInvite(A.poolNetModel(), false).text === '9-Ball · one frame · No calls · Guidelines on', A.phInvite(A.poolNetModel(), false).text);
+    A.poolOn.netAccept(A.poolNet.invites[0].id);
+    ok('both tabs switch to 9-Ball in the room', await until(() => A.poolMode === 'net' && A.poolS.game === 'nine' && B2.poolS.game === 'nine', 2000, [A, B2]));
+    ok('…ten balls on both tables, the same rack', A.poolS.world.balls.length === 10 && A.poolNetHash() === B2.poolNetHash());
+    const nn = await playFrame(A, B2, 400000);
+    ok('a whole 9-Ball frame, every settled table the same', nn.done && nn.mismatches === 0 && A.poolS.netResyncs === 0, JSON.stringify(nn));
+    ok('…9-Ball online wins go to nineWinsByMode.online, and its net record is its own',
+       (JSON.parse(A.store.nineWinsByMode || '{}').online || 0) + (JSON.parse(B2.store.nineWinsByMode || '{}').online || 0) === 1 && !!A.store.nineNetRecord);
+
     [A, B2].forEach(P => P.poolNetDisconnect());
 
     head('Match rules');

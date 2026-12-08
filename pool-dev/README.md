@@ -26,7 +26,7 @@ node pool-dev/tour-verify.js              # the tournament model: brackets, seed
 node pool-dev/snooker-verify.js           # snooker; first, pool's fingerprints from main (pool unchanged)
 node pool-dev/pool-fingerprint.js         # print pool's fingerprints: table, breaks, shots, verdicts, CPU, draw calls, frames
 node pool-dev/sync-verify.js              # the sync bot's script from github-actions-bot/, run headless
-node pool-dev/net-verify.js               # online: two whole engines through mp-server/, best of 3 pool, a reload, a forfeit, snooker
+node pool-dev/net-verify.js               # online: two whole engines through mp-server/, best of 3 pool, a reload, a forfeit, snooker, 9-Ball
 node pool-dev/net-browser.js [dir]        # online in two real Chromes: Online tab, challenge, invite, the break by mouse
 node pool-dev/snapshot.js [dir] [scene]   # real-Chrome PNGs of the prototype, every scene by default
 node pool-dev/snapshot.js --check [dir]   # …plus an in-browser layout and theme audit per scene
@@ -35,6 +35,7 @@ node pool-dev/perf-check.js               # frame cost (3D and 2D, the 316 px co
 start pool-dev/pool-table.html            # the widget's own controller on host stand-ins, plus design scenes
 start pool-dev/pool-harness.html          # shoot and tune the v2 physics live (?preset=snooker for snooker's table)
 start "" "pool-dev/pool-table.html?game=snooker"   # snooker in the widget's own controller and HUD (Vs CPU or 2 Players)
+start "" "pool-dev/pool-table.html?game=nine"      # 9-Ball (game=quick: Quick Fire; run=N lights N streak spots)
 start "" "pool-dev/pool-table.html?look=snooker"   # snooker's table alone, the design's stills (S1)
 node pool-dev/balance-check.js 40         # the v2 CPU tiers vs scripted humans, beside v1's numbers
 node pool-dev/snooker-balance.js 20       # snooker's CPU tiers vs scripted humans, against the plan's bands (15 reds)
@@ -54,13 +55,14 @@ default `node` here is 10, so use a newer one:
 
 ## Files
 
-The engine block is these thirteen, in this order (`load.js` `FILES`):
+The engine block is these fourteen, in this order (`load.js` `FILES`):
 
 | file | what it is |
 |---|---|
 | `pool-physics.js` | the physics: table geometry, sliding/rolling ball model, cue strike, collisions, stepping. Pure and deterministic |
 | `pool-rules.js` | WPA 8-ball judged from the physics event log, seat-aware copy, cue-ball placement and the ball-in-hand clamp. Pure except the table helpers |
 | `pool-snooker.js` | snooker's table (POOL_V2_PLAN.md, *Snooker*): `PS_TABLE` at true scale on the design's pockets (`ppBuildRoundedTable`: straight noses, a rounded nose of radius 6 as an arc collider and a straight jaw at every end, the design's revision 1790749498-5862), the ball ids and values, the spots and markings, `psCreateWorld`, `psRack` for 15 / 10 / 6 reds. **The rules** (S2), pure as pool's are: `psNewFrame`, `psJudge` (a verdict and the next frame from the physics log), `psApplySpots`, `psChoose` (play / put back / free ball), `psTimeout`, `psConcede`, `psStatus` (the ball on, nominations, points remaining, snookers required), `psSnookered`, `psSpotPositions`, and the copy (`psText`, `psChoiceText`, `psChoiceNotice`) |
+| `pool-modes.js` | 9-Ball and Quick Fire (POOL_V2_PLAN.md, *9-Ball and Quick Fire*). 9-Ball: `pnRack` (the diamond, 1 on the foot spot, 9 in the centre), `pnNewFrame`, `pnLowest`, `pnStatus`, `pnJudge` (lowest ball first, a ball down or a rail after contact, the 9 wins, a 9 on a foul re-spots), `pnText`. Quick Fire: `PN_QF`, `pnQuickFrame`, `pnQuickDrop` (each ball scores as it drops), `pnQuickJudge` (a miss, a scratch, a cleared table), `pnQuickApply` (the re-rack), `pnQuickEnd`, `pnQuickText`. Pure |
 | `pool-tour.js` | the tournament model: brackets for 3–16 players (byes to the top seeds, the standard seeding order, a reproducible shuffle), advancement, who breaks, frame recording, save validation and the trophy cabinet. Pure; per game (`t.game`, settings normalised by `ptSettings`, a save resumed only by its own game), snooker keeping each frame's points and the match's high break, and `ptRaceText` (race to N, or best of 2N − 1 in snooker) |
 | `pool-camera.js` | chase, broadcast, survey and 2D poses, projection, near-plane clipping, unprojection, and the director that eases between them. Pure |
 | `pool-render.js` | the table, 3D pocket shafts, rolling balls, shadows, cue, physics-true guides, rings, ball in hand, pocket drops. Canvas only |

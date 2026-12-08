@@ -11,7 +11,7 @@
     //             (pool-dev/sync-verify.js fails until the two match)
     const BUILD_SEED  = 'd7c94e21b8a05f36e1c8d94a70b25f3c';
     // Seed UNCHANGED on purpose: rotating it without BUILD_TOKEN_CURRENT breaks every sync.
-    const BUILD_LABEL = 'v15';
+    const BUILD_LABEL = 'v16';
 
     // Ordinal of a 'v<N>' label; null if malformed (callers then assume behind).
     function _buildOrdinal(label) {
@@ -726,10 +726,11 @@
     const syncLedger = () => Object.assign({ xp: 0, sessions: 0, ach: {}, cue: {}, sent: [] }, lsJSON(SYNC_LEDGER_KEY, {}));
     function syncNote(f) { const l = syncLedger(); f(l); localStorage.setItem(SYNC_LEDGER_KEY, JSON.stringify(l)); }
     // Everything the cloud record restores: what a logout clears, so the next login brings it all back.
+    const QF_CAP = 500000;   // Quick Fire's best run, the most the sync takes (the bot caps it too)
     const ACCOUNT_KEYS = ['userXP', '_xpSig', 'atc_lb_profile', SYNC_LEDGER_KEY, 'snakeHighScore', 'snakeHighScores', 'snakeLevelsBest', 'flappyHighScore', 'tetrisHighScore',
         'breakoutHighScore', 'aimChaosHighScore', 'reflexHighScores', 'prayerCount', 'customQuotes', 'poolGamesWon', 'poolWinsByMode', 'poolWinsByTier', 'poolRecord',
         'poolCueRecord', 'poolCpuRecord', 'poolNetRecord', 'snookerRecord', 'snookerWinsByMode', 'snookerWinsByTier', 'snookerHighBreak', 'snookerCpuRecord',
-        'snookerNetRecord', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord'];
+        'snookerNetRecord', 'nineRecord', 'nineWinsByMode', 'nineWinsByTier', 'nineCpuRecord', 'nineNetRecord', 'poolQuickBest', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord'];
 
     let lbClientId = null;
     let lbDisplayName = '';
@@ -906,6 +907,10 @@
         putAll('snooker:', 'snookerWinsByMode', ['cpu', 'pvp', 'online']);
         putAll('snooker:', 'snookerWinsByTier', ['easy', 'normal', 'hard', 'pro']);
         put('snooker:highBreak', Math.min(155, lsInt('snookerHighBreak')));
+        // 9-Ball as pool's (wins by mode and tier) and Quick Fire's best run (points).
+        putAll('nine:', 'nineWinsByMode', ['cpu', 'pvp', 'online']);
+        putAll('nine:', 'nineWinsByTier', ['easy', 'normal', 'hard', 'pro']);
+        put('quick:best', Math.min(QF_CAP, lsInt('poolQuickBest')));
 
         // Ludo is CPU-only by construction (ludoSaveWins runs under 'if (vsCPU)'). 'ludo:cpu' is
         // the flat all-time total: old clients read it, and it is the only home for pre-split wins.
@@ -1343,6 +1348,10 @@
         raise('poolWinsByTier', 'pool:', ['easy', 'normal', 'hard', 'pro']);
         raise('snookerWinsByMode', 'snooker:', ['cpu', 'pvp', 'online']);
         raise('snookerWinsByTier', 'snooker:', ['easy', 'normal', 'hard', 'pro']);
+        raise('nineWinsByMode', 'nine:', ['cpu', 'pvp', 'online']);
+        raise('nineWinsByTier', 'nine:', ['easy', 'normal', 'hard', 'pro']);
+        const qfBest = Math.min(QF_CAP, parseInt(gmb['quick:best'], 10) || 0);
+        if (qfBest > lsInt('poolQuickBest')) localStorage.setItem('poolQuickBest', String(qfBest));
         raise('ludoWinsByTier', 'ludo:', ['easy', 'normal', 'hard']);
         // Snooker's high break too, never past 155.
         const snkHigh = Math.min(155, parseInt(gmb['snooker:highBreak'], 10) || 0);
@@ -2132,6 +2141,11 @@
                     modes: { pro: 'Pro', hard: 'Hard', normal: 'Normal', easy: 'Easy',
                              cpu: 'All-time', pvp: 'Hot-seat', online: 'Online', highBreak: 'High break' },
                     notes: { cpu: 'every CPU win, all tiers', online: 'frames won against colleagues online', highBreak: 'best break in one visit, against the CPU' } },
+        // 9-Ball ranks as pool does; Quick Fire is one board, the best run in points.
+        nine:     { icon: 'g-pool', label: '9-Ball',   unit: 'wins',
+                    modes: { pro: 'Pro', hard: 'Hard', normal: 'Normal', easy: 'Easy', cpu: 'All-time', pvp: 'Hot-seat', online: 'Online' },
+                    notes: { cpu: 'every CPU win, all tiers', online: 'frames won against colleagues online' } },
+        quick:    { icon: 'f-shifts', label: 'Quick Fire', unit: 'pts', modes: { best: 'Best run' }, notes: { best: 'a 2:00 run: 100 a pot × the multiplier' } },
         // Ludo ranks by CPU tier, not game mode (hot-seat wins are never recorded: ludoSaveWins runs
         // only under 'if (vsCPU)'). 'cpu' is the pre-split total — real wins whose difficulty was never
         // recorded, so they rank on their own board rather than an unmeasured tier.
@@ -2246,8 +2260,8 @@
             // so the board shown is always the one being played for.
             if (game === 'ludo')   return LB_BOARDS.ludo.modes[ludoCpuTier] ? ludoCpuTier : 'normal';
             // Snooker shares pool's panel, mode and tier lock.
-            if (game === 'snooker') return poolMode === 'pvp' ? 'pvp' : poolMode === 'net' ? 'online'
-                : poolMode === 'cpu' && LB_BOARDS.snooker.modes[poolCpuTier] ? poolCpuTier : 'cpu';
+            if (game === 'snooker' || game === 'nine') return poolMode === 'pvp' ? 'pvp' : poolMode === 'net' ? 'online'
+                : poolMode === 'cpu' && LB_BOARDS[game].modes[poolCpuTier] ? poolCpuTier : 'cpu';
         } catch (_) {}
         return Object.keys(cfg.modes)[0];
     }
@@ -3921,6 +3935,7 @@
         scratch: 'Scratch',
         noContact: 'No ball hit',
         wrongBall: "Hit opponent's ball first",
+        lowest: 'Hit the lowest ball first',
         eightFirst: 'Hit the 8 first',
         notEight: 'Must hit the 8 first',
         noRail: 'No rail after contact',
@@ -4756,6 +4771,99 @@
     }
 
     // ═══════════════════════════════════════════════════════════════════
+    // 9-BALL AND QUICK FIRE — RULES
+    // ═══════════════════════════════════════════════════════════════════
+    // Diamond rack (1 apex, 9 centre); break from the kitchen, the 1 first, a pot or 4 rails.
+    // A foul gives ball in hand anywhere and a 9 potted on it is re-spotted. Pure, on pool-rules.js.
+
+    const pnLowest = w => w.balls.reduce((m, b) => (b.id && b.state !== 'pocketed' && b.id < m ? b.id : m), 99);
+
+    function pnRack(w, rng) {
+        const R = w.cfg.ballR, t = w.table, d = 2 * R + 0.02, ids = [2, 3, 4, 5, 6, 7, 8];
+        for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+        const order = [1, ids[0], ids[1], ids[2], 9, ids[3], ids[4], ids[5], ids[6]];
+        w.balls = [ppMakeBall(0, t.headX, 0)];
+        let i = 0;
+        [1, 2, 3, 2, 1].forEach((n, row) => {
+            for (let col = 0; col < n; col++) w.balls.push(ppMakeBall(order[i++], t.footX + row * d * Math.sqrt(3) / 2 + (rng() - 0.5) * 0.008, (col - (n - 1) / 2) * d + (rng() - 0.5) * 0.008));
+        });
+        w.t = 0; w.log = []; w.escapes = 0;
+        return w;
+    }
+
+    const pnNewFrame = o => Object.assign(prNewFrame({ breaker: o.breaker }), { game: 'nine' });
+    const pnStatus = (f, w) => ({ group: null, open: false, left: w.balls.filter(b => b.id && b.state !== 'pocketed').length, onThe8: false, callRequired: false, lowest: pnLowest(w) });
+
+    function pnJudge(state, world) {
+        const s = prSummarize(world.log), me = state.turn, them = 3 - me;
+        const potted = new Set(s.pots.map(p => p.ball));
+        const before = world.balls.filter(b => b.id !== 0 && (b.state !== 'pocketed' || potted.has(b.id))).map(b => b.id);
+        const objectPots = s.pots.filter(p => p.ball !== 0);
+        let foul = null;
+        if (s.scratch) foul = 'scratch';
+        else if (s.first === -1) foul = state.isBreak ? 'illegalBreak' : 'noContact';
+        else if (s.first !== Math.min(...before)) foul = 'lowest';
+        else if (state.isBreak ? !objectPots.length && s.objectRails < 4 : !objectPots.length && !s.railAfterFirst) foul = state.isBreak ? 'illegalBreak' : 'noRail';
+        const win = !foul && potted.has(9);
+        const continues = !foul && !win && objectPots.length > 0;
+        const v = {
+            shooter: me, foul, reason: win ? 'ninePotted' : foul, frameOver: win, winner: win ? me : 0,
+            continues, nextTurn: win ? 0 : continues ? me : them, ballInHand: foul ? 'anywhere' : null,
+            respot8: false, respot9: !!foul && potted.has(9), assigned: null, counted: foul ? [] : objectPots.map(p => p.ball), notice: null,
+            callRequired: false, call: -1, onThe8: false, wasBreak: state.isBreak, legalBreak: state.isBreak ? foul !== 'illegalBreak' : null, summary: s,
+        };
+        v.next = Object.assign({}, state, { turn: v.nextTurn, isBreak: false, shots: state.shots + 1, ballInHand: v.ballInHand, over: win, winner: v.winner });
+        return v;
+    }
+
+    function pnText(v, names) {
+        if (v.frameOver) return { kind: 'frame', title: names[v.winner] === 'You' ? 'You win' : names[v.winner] + ' wins', sub: 'Potted the 9.' };
+        const t = prText(v, names);
+        return t && v.respot9 ? Object.assign(t, { sub: t.sub + ' · 9 re-spotted' }) : t;
+    }
+
+    // Quick Fire: a solo 2:00 run on the 8-ball rack, every ball counts. A pot scores 100 × the multiplier,
+    // +10 s and a streak step; 5 in a row add 0.5. A shot that pots nothing costs 0.5 (floor 1) and the
+    // streak, a scratch 30 s. The qf record rides in the frame (drops mutate it, the judge settles the shot).
+    const PN_QF = { time: 120, bonus: 10, scratch: 30, run: 5, step: 0.5, pot: 100 };
+    const pnQuickFrame = () => Object.assign(prNewFrame({ breaker: 1 }), { game: 'quick', qf: { left: PN_QF.time, mult: 1, streak: 0, score: 0, pots: 0, top: 1, shotPots: 0, fresh: true, run: [] } });
+    function pnQuickDrop(f, id) {
+        const q = f.qf, gain = Math.round(PN_QF.pot * q.mult);
+        q.score += gain; q.left += PN_QF.bonus; q.pots++; q.shotPots++;
+        const up = ++q.streak >= PN_QF.run;
+        q.run.push(id || 0);
+        if (up) { q.streak = 0; q.run = []; q.mult += PN_QF.step; q.top = Math.max(q.top, q.mult); }
+        return { gain, up, bonus: PN_QF.bonus };
+    }
+    function pnQuickJudge(f, w) {
+        const s = prSummarize(w.log), q = f.qf, scratch = s.scratch, miss = !q.shotPots && !q.fresh;
+        const broke = miss ? q.streak : 0, pot = q.shotPots > 0 && !scratch, cleared = !w.balls.some(b => b.id && b.state !== 'pocketed');
+        if (scratch) q.left -= PN_QF.scratch;
+        if (miss) { q.mult = Math.max(1, q.mult - PN_QF.step); q.streak = 0; q.run = []; }
+        q.shotPots = 0; q.fresh = cleared;
+        const bih = scratch ? 'anywhere' : null;
+        const v = {
+            shooter: 1, foul: scratch ? 'scratch' : null, reason: null, frameOver: false, winner: 0, continues: true, nextTurn: 1, ballInHand: bih,
+            respot8: false, respot9: false, assigned: null, counted: [], notice: null, callRequired: false, call: -1, onThe8: false,
+            wasBreak: f.isBreak, legalBreak: null, summary: s, pot, qBroke: broke, rerack: cleared,
+        };
+        v.next = Object.assign({}, f, { turn: 1, isBreak: false, shots: f.shots + 1, ballInHand: bih });
+        return v;
+    }
+    // A cleared table racks again; the cue ball stays put unless the rack lands on it, then the kitchen's centre.
+    function pnQuickApply(w, v) {
+        if (!v.rerack) return;
+        const c = w.balls[0], keep = c.state !== 'pocketed', x = c.x, y = c.y, d = 2 * w.cfg.ballR + 0.02;
+        ppRack(w, ppRandom((v.next.shots * 2654435761) >>> 0));
+        const q = w.balls[0];
+        if (!keep) return;
+        q.x = x; q.y = y;
+        if (w.balls.some(b => b.id && Math.hypot(b.x - x, b.y - y) < d)) { q.x = (w.table.headX - w.table.halfLength) / 2; q.y = 0; }
+    }
+    const pnQuickEnd = f => ({ shooter: 1, foul: null, reason: 'time', frameOver: true, winner: 1, continues: false, nextTurn: 0, ballInHand: null, counted: [], notice: null, pot: false, next: Object.assign({}, f, { over: true, winner: 1 }) });
+    const pnQuickText = v => (v.frameOver ? { kind: 'frame', title: 'Time!', sub: '' } : v.foul ? { kind: 'foul', title: 'Scratch · −' + PN_QF.scratch + 's', sub: 'Ball in hand' } : null);
+
+    // ═══════════════════════════════════════════════════════════════════
     // 8-BALL POOL — TOURNAMENT MODEL (v2)
     // ═══════════════════════════════════════════════════════════════════
     // A single-elimination bracket for 3–16 humans on one computer. Pure plain
@@ -4777,7 +4885,7 @@
     const PT_RACE_DEFAULT = { 4: [2, 3], 8: [1, 2, 3], 16: [1, 1, 2, 3] };
 
     const ptSizeFor = n => (n <= 4 ? 4 : n <= 8 ? 8 : 16);
-    const ptGameOf = x => (x && x.game === 'snooker' ? 'snooker' : 'pool');
+    const ptGameOf = x => (x && (x.game === 'snooker' || x.game === 'nine') ? x.game : 'pool');
     const ptRaceText = (t, n) => (ptGameOf(t) === 'snooker' ? 'Best of ' + (2 * n - 1) : 'Race to ' + n);
     // Settings normalised for the game: race 1–5 per round, clock 0/30/45 (/60 snooker),
     // guideline, pool's call (8 or every), snooker's reds and call pocket.
@@ -4950,7 +5058,7 @@
     function ptValidate(x, game) {
         try {
             if (!x || typeof x !== 'object' || x.v !== PT_VERSION) return null;
-            if (game && ptGameOf(x) !== (game === 'snooker' ? 'snooker' : 'pool')) return null;
+            if (game && ptGameOf(x) !== ptGameOf({ game })) return null;
             if (!Array.isArray(x.slots) || x.slots.length < PT_MIN || x.slots.length > PT_MAX) return null;
             if ([4, 8, 16].indexOf(x.size) === -1 || x.rounds !== ptRoundsFor(x.size) || x.slots.length > x.size) return null;
             if (!Array.isArray(x.matches) || x.matches.length !== x.size - 1) return null;
@@ -7330,14 +7438,14 @@
                 else if (active) tag = 'TO SHOOT';
             }
             const group = g.frame.groups ? g.frame.groups[seat] : null;
-            const ids = group === 'solids' ? [1, 2, 3, 4, 5, 6, 7] : group === 'stripes' ? [9, 10, 11, 12, 13, 14, 15] : [];
+            const ids = group === 'solids' ? [1, 2, 3, 4, 5, 6, 7] : group === 'stripes' ? [9, 10, 11, 12, 13, 14, 15] : g.game === 'nine' ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : [];
             return {
                 seat, name: g.names[seat], rec: g.records[seat] || '',
                 active, hot, tag, tagHot: g.fouled === seat || hot, tagPulse: hot,
                 // The short form, for when the name would not fit beside the long one.
                 tagShort: { 'BALL IN HAND': 'IN HAND', 'TO BREAK': 'BREAK', 'TO SHOOT': 'SHOOT' }[tag] || '',
                 clock: clockLeft !== null && g.clock.total > 0 ? Math.max(0, Math.min(100, clockLeft / g.clock.total * 100)) : 0,
-                open: !group, group: ids.map(id => ({ id, down: !onTable.has(id) })),
+                open: !group && g.game !== 'nine', group: ids.map(id => ({ id, down: !onTable.has(id) })),
                 // On an open table the card shows what this player has potted, so the break's
                 // balls are known before the groups are. Beyond three the balls carry it alone.
                 potted: !group && g.pots ? (g.pots[seat] || []).filter(id => !onTable.has(id)) : [],
@@ -7352,6 +7460,7 @@
         let pill;
         if (bih) pill = g.frame.ballInHand === 'kitchen' ? 'Break · kitchen only' : 'Ball in hand';
         else if (g.frame.isBreak) pill = 'Break';
+        else if (g.game === 'nine') pill = 'On the ' + st.lowest;
         else if (st.onThe8) pill = 'On the 8';
         else pill = shooterGroup ? shooterGroup[0].toUpperCase() + shooterGroup.slice(1) : 'Open table';
         if (max && !bih && !g.frame.isBreak) {
@@ -7456,7 +7565,7 @@
             shot: g.shot || null,
             maxBars: max && !!g.maxBars,
             sheet: sheetOpen ? {
-                show: true, mode: sheetMode,
+                show: true, mode: g.game === 'quick' ? 'quick' : sheetMode, best: g.trophies || 0,
                 diffs: (g.diffs || PH_DIFFS).map(d => ({ key: d.key, name: d.name, desc: d.desc, checked: (g.difficulty || 'adaptive') === d.key })),
                 chip: 'NOW ' + String(g.adaptiveTier || 'normal').toUpperCase(),
                 note: (g.sheet && g.sheet.note) || '',
@@ -7482,27 +7591,42 @@
             // Snooker's parts; hidden for pool.
             track: { show: false }, chips: { show: false }, concede: { show: false },
         };
-        return vm.game === 'snooker' ? phSnookerModel(g, vm) : vm;
+        return vm.game === 'snooker' ? phSnookerModel(g, vm) : vm.game === 'quick' ? phQuickModel(g, vm) : vm;
+    }
+
+    // Quick Fire on snooker's scored cards: you (score, multiplier, streak) and the TIME card.
+    const phClock = t => Math.floor(Math.max(0, t) / 60) + ':' + ('0' + Math.floor(Math.max(0, t) % 60)).slice(-2);
+    function phQuickModel(g, vm) {
+        const q = g.frame.qf, best = Math.max(g.trophies || 0, q.score), mult = '×' + q.mult.toFixed(1), c = vm.cards, bare = { open: false, group: [], potted: [], tagShort: '', tagPulse: false, active: true };
+        Object.assign(c[0], bare, { rec: 'Best ' + best, tag: 'RUN ' + q.streak + '/' + PH_PEEK_RUN, tagHot: false, hot: false, score: String(q.score), clock: 0 });
+        Object.assign(c[1], bare, { name: 'TIME', rec: '', tag: '', tagHot: q.left <= 10, hot: q.left <= 10, score: phClock(q.left), clock: Math.min(100, q.left / 120 * 100), cpu: false, initials: 'T' });
+        vm.frames = mult; vm.framesLabel = 'MULT'; vm.eye.streak = true;
+        vm.pill.text = 'Ball in hand';
+        if (g.phase !== 'bih') vm.pill.spots = Array.from({ length: PH_PEEK_RUN }, (_, i) => i < q.streak ? q.run[i] || 0 : -1);
+        vm.foot.modeLabel = 'Quick Fire';
+        if (vm.dialog.show) Object.assign(vm.dialog, { kicker: 'TIME UP', primary: 'PLAY AGAIN', secondary: 'Change game', recordLabel: 'BEST SCORE', record: String(best), delta: '+' + q.score });
+        return vm;
     }
 
     // Online: the oldest invite, over the table, while the sheet (which lists them all) is shut.
     function phInvite(net, sheetOpen) {
         const i = net && !net.inRoom && !sheetOpen && net.invites && net.invites[0];
         if (!i) return { show: false };
-        return { show: true, id: i.id, title: i.name + ' challenges you', text: (i.game === 'snooker' ? 'Snooker' : '8-Ball') + (i.bestOf > 1 ? ' · best of ' + i.bestOf : ' · one frame') +
+        return { show: true, id: i.id, title: i.name + ' challenges you', text: phGameName(i.game) + (i.bestOf > 1 ? ' · best of ' + i.bestOf : ' · one frame') +
             ' · ' + phRulesText(i.game, i.rules) };
     }
+    const phGameName = g => (g === 'snooker' ? 'Snooker' : g === 'nine' ? '9-Ball' : '8-Ball');
     // A match's table rules in words: "Call every shot · No guidelines". Without "call every
     // shot", 8-ball still calls the 8.
     const phRulesText = (game, r) => {
         r = r || {};
-        return (r.call ? 'Call every shot' : game === 'snooker' ? 'No calls' : 'Call the 8 only') + ' · ' + (r.guides === false ? 'No guidelines' : 'Guidelines on');
+        return (r.call ? 'Call every shot' : game === 'snooker' || game === 'nine' ? 'No calls' : 'Call the 8 only') + ' · ' + (r.guides === false ? 'No guidelines' : 'Guidelines on');
     };
     // The match rules' switches (2 Players, and Online before a challenge); off while one waits.
     function phRulesHTML(game, r, off) {
         r = r || {};
         const rows = [['call', 'Call every shot', game === 'snooker' ? 'Name the pocket for every pot' : 'Name the pocket for every ball, not just the 8'],
-            ['guides', 'Guidelines', 'The aim line and the ghost ball']];
+            ['guides', 'Guidelines', 'The aim line and the ghost ball']].filter(x => game !== 'nine' || x[0] !== 'call');
         return '<div class="ph-rules" role="group" aria-label="Match rules"><span class="ph-sheet-l ph-label">MATCH RULES</span>' + rows.map(([k, t, d]) =>
             '<div class="ph-rule"><span class="ph-rule-t" id="ph-rule-' + k + '">' + t + '<span class="ph-net-sub">' + d + '</span></span>' +
             '<button type="button" class="pu-switch" role="switch" data-ph-rule="' + k + '" aria-labelledby="ph-rule-' + k + '" aria-checked="' + (r[k] === true || (k === 'guides' && r[k] !== false)) + '"' +
@@ -7533,7 +7657,7 @@
         if (!n) return '';
         const btn = (act, id, label, cls, off) => '<button type="button" class="ph-btn' + (cls ? ' ' + cls : '') + '" data-ph-net="' + act + '"' +
             (id !== undefined ? ' data-id="' + phEsc(id) + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>';
-        const game = g => (g === 'snooker' ? 'Snooker' : '8-Ball');
+        const game = phGameName;
         const len = b => (b > 1 ? 'best of ' + b : '1 frame');
         if (n.inRoom) return '<span class="ph-net-sub">In a match. Leaving concedes the frame.</span><div class="ph-sheet-links">' + btn('leave', undefined, 'Leave match', 'is-hot') + '</div>';
         if (n.state !== 'open') return '';
@@ -7803,7 +7927,7 @@
                 row([['drag']], 'Ball in hand: place the cue ball'),
                 game === 'snooker'
                     ? row([['click']], 'Nominate a colour: click it on the table, or pick a chip')
-                    : row([['click']], 'Call a pocket: click it when the shot needs a call'),
+                    : game === 'nine' || game === 'quick' ? '' : row([['click']], 'Call a pocket: click it when the shot needs a call'),
                 row([['Esc']], 'Close this panel, the spin picker or the Game mode sheet'),
             ]) + '</div>';
     }
@@ -7901,7 +8025,9 @@
             '<button type="button" class="ph-btn is-icon ph-sheet-help" data-ph="sheethelp" aria-label="About this mode" aria-expanded="false" aria-controls="ph-sheet-pop" hidden>' + PH_ICON.info + '</button>' +
             '<button type="button" class="ph-btn is-icon" data-ph="sheetx" aria-label="Close">' + PH_ICON.close + '</button></span>' +
             '<div class="ph-sheet-pop" id="ph-sheet-pop" role="note" data-ph="sheetpop" hidden></div></div>' +
-            '<div class="ph-sheet-modes" role="radiogroup" aria-label="Mode">' +
+            '<div class="ph-sheet-games" role="radiogroup" aria-label="Game" data-ph="sheetgames">' + [['pool', '8-Ball'], ['nine', '9-Ball'], ['quick', 'Quick Fire']].map(g =>
+                '<button type="button" role="radio" class="ph-sheet-mode" data-ph-game="' + g[0] + '" aria-checked="false"><span>' + g[1] + '</span></button>').join('') + '</div>' +
+            '<div class="ph-sheet-modes" role="radiogroup" aria-label="Mode" data-ph="sheetmodes">' +
             '<button type="button" role="radio" class="ph-sheet-mode" data-ph-mode="cpu" aria-checked="false">' + PH_ICON.chip + '<span>Vs CPU</span></button>' +
             '<button type="button" role="radio" class="ph-sheet-mode" data-ph-mode="pvp" aria-checked="false">' + PH_ICON.people + '<span>2 Players</span></button>' +
             '<button type="button" role="radio" class="ph-sheet-mode" data-ph-mode="tour" aria-checked="false">' + PH_ICON.bracket + '<span>Tournament</span></button>' +
@@ -7909,6 +8035,7 @@
             '<div class="ph-sheet-cpu" data-ph="sheetcpu"><div class="ph-sheet-l ph-label">CPU DIFFICULTY</div>' +
             '<div class="ph-sheet-diffs" role="radiogroup" aria-label="CPU difficulty">' + diffs + '</div>' +
             '<div class="ph-sheet-note" data-ph="sheetnote" hidden></div></div>' +
+            '<div class="ph-sheet-pvp" data-ph="sheetquick" hidden><div class="ph-sheet-note" data-ph="sheetqinfo"></div><button type="button" class="ph-primary ph-label" data-ph="sheetqgo">START QUICK FIRE</button></div>' +
             '<div class="ph-sheet-pvp" data-ph="sheettour" hidden>' +
             '<button type="button" class="ph-primary ph-label is-two" data-ph="sheettourgo"><span data-ph="sheettourcta">SET UP TOURNAMENT</span><span class="ph-primary-sub" data-ph="sheettoursub"></span></button>' +
             '<div class="ph-sheet-links"><button type="button" class="ph-btn" data-ph="sheetcab">' + PH_ICON.cup + '<span>Trophy cabinet</span></button>' +
@@ -7940,7 +8067,7 @@
     // on: the controller's handlers by name (poolOn in pool-game.js); a missing one is a no-op.
     function phBuild(root, opts) {
         const o = opts || {}, max = o.layout === 'max', on = o.on || {};
-        const cards = phCardHTML(1, max) + '<div class="ph-frames"><span class="ph-frames-n" data-ph="frames">0–0</span><span class="ph-frames-l ph-label">FRAMES</span>' +
+        const cards = phCardHTML(1, max) + '<div class="ph-frames"><span class="ph-frames-n" data-ph="frames">0–0</span><span class="ph-frames-l ph-label" data-ph="framesl">FRAMES</span>' +
             '<button type="button" class="ph-helpq" data-ph="helpq" aria-haspopup="dialog" aria-expanded="false" aria-label="Help: controls" title="Help (?)">?</button></div>' + phCardHTML(2, max);
         let html;
         if (max) {
@@ -7980,7 +8107,7 @@
             'hint', 'hintt', 'hintd', 'bihnote', 'replace',
             'mini', 'minicap', 'scrim', 'dialog', 'dlgi', 'dlgk', 'dlgt', 'dlgr', 'dlgrec', 'dlgrl', 'dlgrv', 'dlgd', 'dlgn', 'dlgnt', 'dlgp', 'dlgs',
             'foot', 'mode', 'model', 'reset', 'max', 'handoff', 'hot', 'hof', 'ready',
-            'sheet', 'sheetscrim', 'sheetx', 'sheetchip', 'sheetcpu', 'sheetpvp', 'sheetnote', 'sheetstart', 'sheetp1', 'sheetp2', 'sheetrules', 'sheethelp', 'sheetpop',
+            'framesl', 'sheetgames', 'sheetmodes', 'sheetquick', 'sheetqinfo', 'sheetqgo', 'sheet', 'sheetscrim', 'sheetx', 'sheetchip', 'sheetcpu', 'sheetpvp', 'sheetnote', 'sheetstart', 'sheetp1', 'sheetp2', 'sheetrules', 'sheethelp', 'sheetpop',
             'sheettour', 'sheettourgo', 'sheettourcta', 'sheettoursub', 'sheetcab', 'sheetabandon', 'bracket', 'pause', 'tourhead', 'tourk', 'tourn', 'tourf', 'title', 'trophy',
             'toastacts', 'track', 'trred', 'trreds', 'trdots', 'trsnk', 'trconcede', 'trrem', 'trlive', 'chips', 'chipgrid', 'chipQ', 'chipcap', 'chippad', 'dlgstats', 'cscrim', 'cdlg', 'cdlgt', 'cdlgy', 'cdlgn',
             'cue', 'cues', 'cuenew', 'cuenewn', 'cuenewgo', 'cuenewx', 'helpq', 'ctrls',
@@ -8082,6 +8209,9 @@
         hud.diffButtons = Array.prototype.slice.call(el.querySelectorAll('[data-ph-diff]'));
         hud.modeButtons.forEach(b => b.addEventListener('click', () => fire('sheetTab', b.getAttribute('data-ph-mode'))));
         hud.diffButtons.forEach(b => b.addEventListener('click', () => fire('difficulty', b.getAttribute('data-ph-diff'))));
+        hud.gameButtons = Array.prototype.slice.call(el.querySelectorAll('[data-ph-game]'));
+        hud.gameButtons.forEach(b => b.addEventListener('click', () => fire('sheetGame', b.getAttribute('data-ph-game'))));
+        hud.sheetqgo.addEventListener('click', () => fire('startQuick'));
         hud.sheetx.addEventListener('click', () => fire('sheetClose'));
         // The ⓘ popover is the HUD's own: a click elsewhere in the sheet or Esc closes it.
         hud.helpPop = on => { hud.helpOpen = on; phShow(hud.sheetpop, on); hud.sheethelp.setAttribute('aria-expanded', on ? 'true' : 'false'); };
@@ -8202,7 +8332,7 @@
             if (r.score) s(k + 'score', c.score || '', v => { r.score.textContent = v; });
             if (r.l3) {
                 // The widget's column shows the short form (YOUR CHOICE → CHOICE) where there is one.
-                s(k + 'l3', vm.game === 'snooker' ? c.tag : '', v => {
+                s(k + 'l3', vm.game === 'snooker' || vm.game === 'quick' ? c.tag : '', v => {
                     const sh = PH_SNK_SHORT[v];
                     r.l3.textContent = '';
                     if (!sh) { r.l3.textContent = v; return; }
@@ -8246,7 +8376,7 @@
             });
             // For screen readers, and anyone who can't tell the colours apart: left and down, by number.
             const left = c.group.filter(d => !d.down).map(d => d.id), gone = c.group.filter(d => d.down).map(d => d.id);
-            s(k + 'grpLabel', c.group.length ? (c.group[0].id < 8 ? 'Solids' : 'Stripes') + ': ' + (left.length ? left.join(', ') + ' on the table' : 'all down') + (gone.length ? '; ' + gone.join(', ') + ' potted' : '') : '',
+            s(k + 'grpLabel', c.group.length ? (vm.game === 'nine' ? 'Balls' : c.group[0].id < 8 ? 'Solids' : 'Stripes') + ': ' + (left.length ? left.join(', ') + ' on the table' : 'all down') + (gone.length ? '; ' + gone.join(', ') + ' potted' : '') : '',
                 v => r.group.setAttribute('aria-label', v));
             s(k + 'openLabel', c.potted.length ? 'Open table; potted ' + c.potted.join(', ') : 'Open table', v => r.open.setAttribute('aria-label', v));
             s(k + 'openl', c.potted.length ? (c.potted.length > 3 ? '' : 'Potted') : 'Open table', v => { r.openl.textContent = v; phShow(r.openl, !!v); });
@@ -8254,6 +8384,7 @@
             c.group.forEach((d, j) => s(k + 'down' + j, d.down, v => r.dots[j] && r.dots[j].classList.toggle('is-down', v)));
         });
         s('frames', vm.frames, v => { hud.frames.textContent = v; });
+        s('framesl', vm.framesLabel || 'FRAMES', v => { hud.framesl.textContent = v; });
         if (hud.trophies) s('trophies', vm.trophies, v => { hud.trophies.textContent = v; });
 
         s('cam.show', vm.cam.show, v => phShow(hud.cam, v));
@@ -8270,7 +8401,12 @@
         });
         s('cam.l3', vm.cam.label3d, v => { hud.cam3dl.textContent = v; });
         s('pill.show', vm.pill.show, v => phShow(hud.pill, v));
-        s('pill.text', vm.pill.text, v => { hud.pillt.textContent = v; });
+        s('pill.text', vm.pill.text + '|' + (vm.pill.spots || ''), () => {
+            const sp = vm.pill.spots;
+            hud.pill.classList.toggle('has-spots', !!sp);
+            if (sp) hud.pillt.innerHTML = sp.map(id => '<i class="ph-spot' + (id < 0 ? '' : ' is-full') + '"' + (id > 0 ? ' style="background:' + phDotStyle(id, vm.game) + '"' : '') + '></i>').join('');
+            else hud.pillt.textContent = vm.pill.text;
+        });
 
         s('toast.show', vm.toast.show, v => phShow(hud.toast, v));
         if (vm.toast.show) {
@@ -8348,6 +8484,7 @@
         // The Eye button: under the slider (3D) and in the 2D / 3D switch (2D), one state.
         const eyes = [hud.eye, hud.eye2];
         s('eye.on', vm.eye.on, v => eyes.forEach(b => { b.classList.toggle('is-on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }));
+        s('eye.streak', !!vm.eye.streak, v => eyes.forEach(b => b.classList.toggle('is-streak', v)));
         s('eye.enabled', vm.eye.enabled, v => eyes.forEach(b => { b.classList.toggle('is-off', !v); b.setAttribute('aria-disabled', v ? 'false' : 'true'); }));
         s('eye.left', vm.eye.left, v => { hud.eyen.textContent = hud.eye2n.textContent = String(v); });
         s('eye.label', vm.eye.label, v => eyes.forEach(b => b.setAttribute('aria-label', v)));
@@ -8481,7 +8618,10 @@
             s('sheet.mode', sh.mode, v => {
                 hud.modeButtons.forEach(b => b.setAttribute('aria-checked', b.getAttribute('data-ph-mode') === v ? 'true' : 'false'));
                 phShow(hud.sheetcpu, v === 'cpu'); phShow(hud.sheetpvp, v === 'pvp'); phShow(hud.sheettour, v === 'tour'); phShow(hud.sheetnet, v === 'net');
+                phShow(hud.sheetquick, v === 'quick'); phShow(hud.sheetmodes, v !== 'quick');
             });
+            s('sheet.game', vm.game, v => { phShow(hud.sheetgames, v !== 'snooker'); hud.gameButtons.forEach(b => b.setAttribute('aria-checked', b.getAttribute('data-ph-game') === v ? 'true' : 'false')); });
+            s('sheet.qinfo', sh.best, v => { hud.sheetqinfo.textContent = 'A 2:00 solo run. Every pot scores 100 × your multiplier and adds 10 s; five in a row add ×0.5, a miss takes it back. A scratch costs 30 s. Best: ' + v; });
             const nt = sh.net;
             if (nt && sh.mode === 'net') {
                 // The field is never written back under the caret.
@@ -8766,7 +8906,7 @@
             (snk ? puSeg('Reds', 'reds', [[15, '15'], [10, '10'], [6, '6']], s.reds) : '') +
             puSeg('Guideline', 'guide', [['full', 'Full'], ['short', 'Short'], ['off', 'None']], s.guide) +
             // Snooker passes its own options (the game's tourDefaults).
-            puSeg('Call pocket', 'call', s.calls || [['8', '8 only'], ['every', 'Every shot']], s.call) +
+            (s.game === 'nine' ? '' : puSeg('Call pocket', 'call', s.calls || [['8', '8 only'], ['every', 'Every shot']], s.call)) +
             '<div class="pu-count"><span class="pu-count-t"><span class="pu-strong" id="pu-shuf">Shuffle seeds</span><span class="pu-note">Off keeps the list order as seeding</span></span>' +
             '<button type="button" class="pu-switch" role="switch" aria-checked="' + (s.shuffle ? 'true' : 'false') + '" aria-labelledby="pu-shuf" data-pu-act="shuffle"><span><span></span></span></button></div>' +
             '</div>' +
@@ -9052,6 +9192,7 @@
     // The balls the shooter may legally hit first, and the ones that count when potted.
     function paTargets(world, frame, seat) {
         const on = world.balls.filter(b => b.id !== 0 && b.state !== 'pocketed');
+        if (frame.game === 'nine') return on.filter(b => b.id === pnLowest(world));
         const st = prStatusFrom(frame, seat, on.map(b => b.id));
         if (st.onThe8) return on.filter(b => b.id === 8);
         return on.filter(b => b.id !== 8 && (!st.group || prGroupOf(b.id) === st.group));
@@ -9127,6 +9268,26 @@
             return { x: hx, y: hy, m };
         };
 
+        // Cue ball → a → b into the pocket. The first ball hit is a, so a must be legal (it is).
+        const comboTry = (a, b, p, pi) => {
+            if (a === b) return;
+            const ap = paAimPoint(p);
+            const tx = ap.x - b.x, ty = ap.y - b.y, tl = Math.hypot(tx, ty);
+            const gbx = b.x - tx / tl * 2 * R, gby = b.y - ty / tl * 2 * R;       // where a must hit b
+            const ux = gbx - a.x, uy = gby - a.y, ul = Math.hypot(ux, uy);
+            if (ul < 1 || ul > 350) return;
+            const cutB = Math.acos(Math.max(-1, Math.min(1, (ux * tx + uy * ty) / (ul * tl))));
+            if (cutB > 35 * PA_DEG) return;
+            const gx = a.x - ux / ul * 2 * R, gy = a.y - uy / ul * 2 * R;
+            const ax = gx - cx, ay = gy - cy, al = Math.hypot(ax, ay);
+            const cutA = Math.acos(Math.max(-1, Math.min(1, (ax * ux + ay * uy) / (al * ul))));
+            if (cutA > 45 * PA_DEG) return;
+            if (!paClear(world.balls, cx, cy, gx, gy, [0, a.id], gap) || !paClear(world.balls, a.x, a.y, gbx, gby, [0, a.id, b.id], gap) ||
+                !paClear(world.balls, b.x, b.y, ap.x, ap.y, [0, a.id, b.id], gap)) return;
+            const oB = odds(ul, cutB, tl, paPocketTol(p, tx, ty), sigmaAlt, 1), oA = odds(al, cutA, ul, 2 * R * 0.35, sigmaAlt, 1);
+            push({ kind: 'combo', ball: a.id, pots: b.id, pocket: pi, angle: Math.atan2(ay, ax), gx, gy, dcg: al, cut: cutA, lop: ul, want: Math.atan2(uy, ux),
+                tol: 2 * R * 0.35, p: 0.8 * oA.p * oB.p, rank: 0.8 * oA.rank * oB.rank, speed: paBaseSpeed(cfg, al, cutA, (ul + tl) / Math.max(0.3, Math.cos(cutB))) });
+        };
         for (const b of targets) {
             t.pockets.forEach((p, pi) => {
                 const d = direct(b, p, pi, cx, cy);
@@ -9161,28 +9322,11 @@
                     push({ kind: 'kick', ball: b.id, pocket: pi, angle: Math.atan2(h.y - cy, h.x - cx), gx, gy, dcg, cut, lop: tl, want: Math.atan2(ty, tx),
                         tol: paPocketTol(p, tx, ty), ...odds(dcg, cut, tl, paPocketTol(p, tx, ty), sigmaAlt, 0.55), speed: paBaseSpeed(cfg, dcg / 0.8, cut, tl) });
                 });
-                if (T.combo) targets.forEach(a => {
-                    // Cue ball → a → b into the pocket. The first ball hit is a, so a must be legal (it is).
-                    if (a === b) return;
-                    const ap = paAimPoint(p);
-                    const tx = ap.x - b.x, ty = ap.y - b.y, tl = Math.hypot(tx, ty);
-                    const gbx = b.x - tx / tl * 2 * R, gby = b.y - ty / tl * 2 * R;       // where a must hit b
-                    const ux = gbx - a.x, uy = gby - a.y, ul = Math.hypot(ux, uy);
-                    if (ul < 1 || ul > 350) return;
-                    const cutB = Math.acos(Math.max(-1, Math.min(1, (ux * tx + uy * ty) / (ul * tl))));
-                    if (cutB > 35 * PA_DEG) return;
-                    const gx = a.x - ux / ul * 2 * R, gy = a.y - uy / ul * 2 * R;
-                    const ax = gx - cx, ay = gy - cy, al = Math.hypot(ax, ay);
-                    const cutA = Math.acos(Math.max(-1, Math.min(1, (ax * ux + ay * uy) / (al * ul))));
-                    if (cutA > 45 * PA_DEG) return;
-                    if (!paClear(world.balls, cx, cy, gx, gy, [0, a.id], gap) || !paClear(world.balls, a.x, a.y, gbx, gby, [0, a.id, b.id], gap) ||
-                        !paClear(world.balls, b.x, b.y, ap.x, ap.y, [0, a.id, b.id], gap)) return;
-                    const oB = odds(ul, cutB, tl, paPocketTol(p, tx, ty), sigmaAlt, 1), oA = odds(al, cutA, ul, 2 * R * 0.35, sigmaAlt, 1);
-                    push({ kind: 'combo', ball: a.id, pots: b.id, pocket: pi, angle: Math.atan2(ay, ax), gx, gy, dcg: al, cut: cutA, lop: ul, want: Math.atan2(uy, ux),
-                        tol: 2 * R * 0.35, p: 0.8 * oA.p * oB.p, rank: 0.8 * oA.rank * oB.rank, speed: paBaseSpeed(cfg, al, cutA, (ul + tl) / Math.max(0.3, Math.cos(cutB))) });
-                });
+                if (T.combo) targets.forEach(a => comboTry(a, b, p, pi));
             });
         }
+        // 9-ball: the lowest ball into any other, the 9 above all; normal tier up
+        if (frame.game === 'nine' && !directOnly && tier !== 'easy') world.balls.forEach(b => b.id && b.state !== 'pocketed' && t.pockets.forEach((p, pi) => targets.forEach(a => comboTry(a, b, p, pi))));
         return out.sort((a, b) => b.rank - a.rank);
     }
 
@@ -9245,7 +9389,7 @@
         const w = ppCloneWorld(world);
         ppStrike(w, shot);
         ppSimulate(w);
-        return { w, v: prJudge(frame, w, shot.call) };
+        return { w, v: (frame.game === 'nine' ? pnJudge : prJudge)(frame, w, shot.call) };
     }
     // `p` is the aimed line's make probability; position is the next shot's.
     function paScore(r, seat, tier, p) {
@@ -9452,7 +9596,7 @@
                 } else {
                     // Nothing pots and no legal safety: sweeping tiers look for an escape first.
                     const settled = (bestPot && bestPot.score > 0) || (bestSafe && bestSafe.score > 0) || good.length;
-                    if (!settled && T.sweep && !swept) { swept = true; stage = 'K'; continue; }
+                    if (!settled && (T.sweep || frame.game === 'nine') && !swept) { swept = true; stage = 'K'; continue; }
                     // A likely pot; else a safety that leaves little; else the best pot; else a
                     // stage A survivor; else an escape; else a roll.
                     const potOk = bestPot && bestPot.score > 0;
@@ -10002,6 +10146,7 @@
         on: {},
     };
     const poolNetBump = () => { poolNet.rev++; };
+    const poolNetGame = g => (g === 'snooker' || g === 'nine' ? g : 'pool');
 
     // This browser's id and secret: made once, kept. The server binds the id to the secret,
     // so another tab cannot take your seat by claiming your id.
@@ -10049,7 +10194,7 @@
                 // Online play is Plus: the hello carries this browser's Plus proof (its secret).
                 const proof = N.plusProof || (typeof plusProof === 'function' ? plusProof : null);
                 Promise.resolve(proof ? proof() : '').catch(() => '').then(plus =>
-                    poolNetRaw({ t: 'hello', clientId: N.id, key: N.key, name: poolNetName(), build: 1, plus }));
+                    poolNetRaw({ t: 'hello', clientId: N.id, key: N.key, name: poolNetName(), build: 2, plus }));
                 clearInterval(N.beat);
                 N.beat = setInterval(() => poolNetRaw({ t: 'ping' }), POOL_NET_BEAT_MS);
                 poolNetBump();
@@ -10130,7 +10275,7 @@
             break;
         case 'start': {
             const again = !!(N.room && N.room.id === m.room);
-            N.room = { id: m.room, seed: m.seed >>> 0, game: m.game === 'snooker' ? 'snooker' : 'pool', bestOf: m.bestOf || 1, seat: m.seat === 2 ? 2 : 1, names: m.names || ['', ''], ids: m.ids || [], reds: [15, 10, 6].indexOf(m.reds) >= 0 ? m.reds : 15, rules: poolNetRules(m) };
+            N.room = { id: m.room, seed: m.seed >>> 0, game: poolNetGame(m.game), bestOf: m.bestOf || 1, seat: m.seat === 2 ? 2 : 1, names: m.names || ['', ''], ids: m.ids || [], reds: [15, 10, 6].indexOf(m.reds) >= 0 ? m.reds : 15, rules: poolNetRules(m) };
             N.invites = []; N.outgoing = null; N.note = ''; N.peer = 'here'; N.aim = null;
             if (!again) { N.known = 0; N.out = []; N.inbox = []; }
             if (on.start) on.start(N.room, again);
@@ -10185,7 +10330,7 @@
     const poolNetRules = m => ({ call: m.call === true, guides: m.guides !== false });
     function poolNetChallenge(to, o) {
         o = o || {};
-        poolNetRaw(Object.assign({ t: 'challenge', to, game: o.game === 'snooker' ? 'snooker' : 'pool', bestOf: [1, 3, 5].indexOf(o.bestOf) >= 0 ? o.bestOf : 1,
+        poolNetRaw(Object.assign({ t: 'challenge', to, game: poolNetGame(o.game), bestOf: [1, 3, 5].indexOf(o.bestOf) >= 0 ? o.bestOf : 1,
             reds: [15, 10, 6].indexOf(o.reds) >= 0 ? o.reds : 15 }, poolNetRules(o)));
     }
     function poolNetCancel() { const N = poolNet; if (N.outgoing) poolNetRaw({ t: 'cancel', id: N.outgoing.id }); N.outgoing = null; poolNetBump(); }
@@ -10491,6 +10636,48 @@
             },
         },
     };
+    // 9-Ball (pool-modes.js): pool's table, cloth, clock and CPU on its own rack, judge and records.
+    const poolNineRec = () => poolStoreRead('nineRecord', { p1Wins: 0, p1Losses: 0, p2Wins: 0, p2Losses: 0 });
+    const poolNineModes = () => poolStoreRead('nineWinsByMode', { cpu: 0, pvp: 0, online: 0 });
+    POOL_GAMES.nine = Object.assign({}, POOL_GAMES.pool, {
+        id: 'nine', title: '9-Ball', lb: 'nine', xpType: 'nineball', diffPref: 'nineDifficulty',
+        keys: { cpuRec: 'nineCpuRecord', byTier: 'nineWinsByTier', tour: 'nineTournament', cab: 'nineTrophyCabinet', frame: 'nineFrame' },
+        rack: (w, rng) => pnRack(w, rng), newFrame: o => pnNewFrame(o), status: (f, w) => pnStatus(f, w), judge: (f, w) => pnJudge(f, w),
+        lockCall: () => {}, apply: (w, v) => { if (v.respot9) prSpotBall(w, 9); }, text: (v, names) => pnText(v, names),
+        legal: (f, w, id) => id === pnLowest(w), tracksPot: id => id > 0 && id < 10, ballCount: () => 10,
+        validFrame: f => !!f && f.v === 1 && f.game === 'nine' && (f.turn === 1 || f.turn === 2) && !f.over,
+        tourDefaults: { game: 'nine', calls: [] },
+        record: poolNineRec,
+        fileResult: (w, vsCPU, tier) => {
+            const rec = poolNineRec(), by = poolNineModes();
+            if (w === 1) { by[poolMode === 'pvp' ? 'pvp' : 'cpu']++; if (vsCPU) poolRecordTierWin(tier); rec.p1Wins++; rec.p2Losses++; } else if (w === 2) { rec.p2Wins++; rec.p1Losses++; }
+            poolStoreWrite('nineRecord', rec); poolStoreWrite('nineWinsByMode', by);
+        },
+        netRecord: () => poolStoreRead('nineNetRecord', { wins: 0, losses: 0 }),
+        fileNet: won => {
+            const rec = poolStoreRead('nineNetRecord', { wins: 0, losses: 0 }), by = poolNineModes();
+            if (won) { by.online++; rec.wins++; } else rec.losses++;
+            poolStoreWrite('nineNetRecord', rec); poolStoreWrite('nineWinsByMode', by);
+        },
+        wins: () => (poolMode === 'net' ? poolNineModes().online : poolMode === 'pvp' ? poolNineModes().pvp : poolMode === 'cpu' ? poolWinsByTier()[poolCpuTier] || 0 : poolNineModes().cpu),
+    });
+    // Quick Fire (pool-modes.js): a solo timed run on pool's table. No CPU turn and no shot clock; the run's clock is in the frame.
+    POOL_GAMES.quick = Object.assign({}, POOL_GAMES.pool, {
+        id: 'quick', title: 'Quick Fire', lb: 'quick', xpType: 'quickfire', solo: true, diffPref: 'quickDifficulty', clock: 0, clocks: [0], clockPref: 'quickClock',
+        keys: { cpuRec: 'quickCpuRecord', byTier: 'quickWinsByTier', tour: 'quickTournament', cab: 'quickCabinet', frame: 'quickFrame' },
+        newFrame: () => pnQuickFrame(), status: () => ({ group: null, open: false, left: 0, onThe8: false, callRequired: false }), judge: (f, w) => pnQuickJudge(f, w),
+        lockCall: () => {}, apply: (w, v) => pnQuickApply(w, v), text: v => pnQuickText(v), legal: () => true, tracksPot: () => false,
+        validFrame: f => !!f && f.v === 1 && f.game === 'quick' && !!f.qf && !f.over,
+        drop: (f, id) => pnQuickDrop(f, id), timeUp: f => f.qf.left <= 0, end: f => pnQuickEnd(f),
+        record: () => null, wins: () => poolStoreNum('poolQuickBest'),
+        fileResult: (w, vsCPU, tier, f) => { const q = f.qf; if (q.score > poolStoreNum('poolQuickBest')) { poolStoreWrite('poolQuickBest', q.score); q.newBest = true; } },
+        frameXP: c => Math.round(c.frame.qf.score / 100), xpPerf: f => ({ score: f.qf.score, isHighScore: !!f.qf.newBest }),
+        resultText: v => {
+            const q = v.next.qf, prev = poolStoreNum('poolQuickBest');
+            return { reason: (q.score > prev ? 'New best! ' : '') + 'Final score ' + q.score, stats: [{ label: 'SCORE', value: q.score }, { label: 'BEST', value: Math.max(prev, q.score) },
+                { label: 'POTS', value: q.pots }, { label: 'TOP MULTIPLIER', value: '×' + q.top.toFixed(1) }] };
+        },
+    });
     // A small localStorage record, every field a whole number (corrupt or missing: the defaults).
     function poolStoreRead(key, defaults) {
         const out = Object.assign({}, defaults);
@@ -10508,7 +10695,7 @@
         const S = poolS;
         // Each game has its own tournament (bracket, screens, saved key).
         S.tours[S.game] = S.tour;
-        S.game = POOL_GAMES[game] ? game : 'pool';
+        S.game = POOL_GAMES[game] ? game : 'pool'; S.cpuRec = null;
         S.tour = S.tours[S.game] || (S.tours[S.game] = poolTourFresh());
         S.cfg = poolRules().world().cfg;
         if (poolMode !== 'tour') S.clockTotal = poolQuickClock();
@@ -10766,7 +10953,7 @@
     // The table rules of a quick match, set as each frame racks (a tournament's come from its
     // settings, poolTourApply): 2 Players plays the sheet's switches, Online the room's (the
     // challenger's, shown on the invite), Vs CPU the plain game (its tiers add their own calls).
-    const poolPrefRules = () => ({ call: userPreferences.poolMatchCall === true, guides: userPreferences.poolMatchGuides !== false });
+    const poolPrefRules = () => ({ call: userPreferences.poolMatchCall === true && poolS.game !== 'nine', guides: userPreferences.poolMatchGuides !== false });
     function poolQuickRules() {
         const S = poolS, r = poolMode === 'net' && S.netRoom ? S.netRoom.rules : poolMode === 'pvp' ? poolPrefRules() : { call: false, guides: true };
         S.guideMode = r.guides ? 'full' : 'off'; S.callEvery = r.call; S.callMode = r.call ? 'all' : 'off';
@@ -10827,14 +11014,14 @@
         // Tournament frames go to the bracket, not to the quick-match records or XP.
         if (poolMode === 'tour') { poolTourFrameOver(w, v); return; }
         if (poolMode === 'net') { poolNetFrameOver(w, v); return; }
-        const vsCPU = poolMode === 'cpu', tier = poolCpuTier, f = v.next || S.frame;
+        const vsCPU = poolMode === 'cpu' && !R.solo, tier = poolCpuTier, f = v.next || S.frame;
         R.fileResult(w, vsCPU, tier, f);
         S.cueLine = vsCPU && w === 1 ? poolCueWin(tier) : '';
         if (w === 1 || w === 2) {
             const won = w === 1;
             awardGameXP(R.xpType, Object.assign({ won, vsCPU, tier: vsCPU ? tier : null, xp: R.frameXP({ won, vsCPU, tier, frame: f }) }, R.xpPerf(f)));
         }
-        if (poolMode === 'cpu') {
+        if (vsCPU) {
             const rec = poolCpuRec();
             if (w === 1) rec.wins++; else rec.losses++;
             poolSaveCpuRecord(rec);
@@ -10860,7 +11047,7 @@
 
     // What the frame-over dialog says about the next frame's CPU, when adaptive.
     function poolAdaptiveNote() {
-        if (poolMode !== 'cpu' || poolDifficulty() !== 'adaptive') return '';
+        if (poolMode !== 'cpu' || poolRules().solo || poolDifficulty() !== 'adaptive') return '';
         const cpu = poolRules().cpu, now = poolCpuTier, next = cpu.adaptive(poolCpuRec()), label = cpu.tiers[next].label;
         const d = cpu.names.indexOf(next) - cpu.names.indexOf(now);
         return d > 0 ? 'Adaptive steps up to ' + label + ' next frame' : d < 0 ? 'Adaptive eases to ' + label + ' next frame' : 'Adaptive stays at ' + label;
@@ -10868,25 +11055,27 @@
 
     function poolShowToast(t) { poolS.toast = t; poolS.toastMs = t && t.kind !== 'foul' ? POOL_TOAST_MS : 0; }
 
+    const poolPeekFx = (seat, kind, from, plus) => { const S = poolS; S.peekFx = { id: (S.peekFx ? S.peekFx.id : 0) + 1, seat, step: S.netStep, kind, from, plus: !!plus }; };
     // Applies a verdict (a judged shot or a timeout) and sets up the next turn.
     function poolAfterTurn(v) {
         const S = poolS, R = poolRules(), shooter = v.shooter;
         S.netStep++;
         // A pot: no foul, and the table kept or the frame won. A peeked one gets its peek back; five in a row
         // without a peek earn one, up to the frame's starting count. A miss, a foul or a peek starts the run over.
-        const pot = !v.foul && (v.frameOver ? v.winner === shooter : v.next.turn === shooter && !v.next.pending);
+        const pot = v.pot !== undefined ? v.pot : !v.foul && (v.frameOver ? v.winner === shooter : v.next.turn === shooter && !v.next.pending);
         const run0 = S.peekRun[shooter];
         // The ring round the Eye button plays it: flashed away on the fifth (with +1 if it paid), dimmed away if broken.
-        const fx = (kind, from, plus) => { S.peekFx = { id: (S.peekFx ? S.peekFx.id : 0) + 1, seat: shooter, step: S.netStep, kind, from, plus: !!plus }; };
+        const fx = (kind, from, plus) => poolPeekFx(shooter, kind, from, plus);
         if (S.eyePaid) { if (pot) S.peeks[shooter]++; S.peekRun[shooter] = 0; }
         else if (!pot) S.peekRun[shooter] = 0;
-        else if (++S.peekRun[shooter] >= POOL_PEEK_RUN) {
+        else if (!R.solo && ++S.peekRun[shooter] >= POOL_PEEK_RUN) {
             const plus = S.peeks[shooter] < poolPeekStart(shooter);
             S.peekRun[shooter] = 0; if (plus) S.peeks[shooter]++;
             fx('grant', POOL_PEEK_RUN, plus);
         }
         // Broken: the run had begun and fell to 0 other than by a grant (a miss, a foul, a peeked shot).
         if (run0 > 0 && S.peekRun[shooter] === 0 && !(pot && !S.eyePaid)) fx('break', run0);
+        if (v.qBroke) fx('break', v.qBroke);
         S.eye = false; S.eyePaid = false;
         S.frame = v.next; S.called = -1; S.nom = -1; S.nomPin = -1; S.chipsOpen = false; S.confirm = false; S.tip = { x: 0, y: 0 }; S.spinOpen = false; S.power = 0; S.cpu = null; S.shot = null;
         if (v.frameOver) {
@@ -10904,7 +11093,7 @@
                 delta: poolMode === 'cpu' ? (you ? '+1 WIN' : '+1 LOSS') : '+1 WIN',
                 note: [S.cueLine, poolAdaptiveNote()].filter(Boolean).join('. '),
             };
-            if (more) S.result.stats = [{ label: 'SCORE', value: more.score }, { label: 'HIGH BREAK', value: more.high }];
+            if (more) S.result.stats = more.stats || [{ label: 'SCORE', value: more.score }, { label: 'HIGH BREAK', value: more.high }];
             S.phase = 'over'; S.toast = null;
             return;
         }
@@ -10951,6 +11140,7 @@
     function poolSettle() {
         const S = poolS, R = poolRules();
         const v = R.judge(S.frame, S.world, { call: S.called, nominate: S.nom });
+        if (R.solo && R.timeUp(S.frame)) { v.frameOver = true; v.winner = 1; v.next.over = true; v.next.winner = 1; }
         poolShowToast(R.text(v, poolNames()));
         if (v.foul) poolSfx('foul');
         else if (v.notice === 'century' || v.notice === 'maximum') poolSfx('century');
@@ -11212,6 +11402,13 @@
         S.shot = null;
         S.phase = 'moving'; S.acc = 0; S.toast = null; S.fouled = 0; S.placed = false;
     }
+    // Quick Fire: a ball down scores now (and the fifth in a row lights the ring).
+    function poolQuickPot(id) {
+        const S = poolS, r = poolRules().drop(S.frame, id);
+        poolShowToast({ kind: 'notice', title: '+' + r.gain, sub: '×' + S.frame.qf.mult.toFixed(1) + ' · +' + r.bonus + 's' });
+        poolSfx('pocket', 1);
+        if (r.up) poolPeekFx(1, 'grant', POOL_PEEK_RUN, false);
+    }
     // One 60 Hz step of a shot in flight; true once it is judged.
     function poolStepMoving() {
         const S = poolS;
@@ -11223,6 +11420,7 @@
                 // The shooter's, whatever the verdict: a ball down on a foul stays down.
                 // Pool leaves the 8 out; on the break it comes back.
                 if (poolRules().tracksPot(b.id)) S.pots[S.frame.turn].push(b.id);
+                if (poolRules().solo && b.id) poolQuickPot(b.id);
                 if (!S.netReplay) S.drops.push({ ball: Object.assign({}, b, { q: b.q.slice() }), pocket: b.pocket, t: 0 });
             }
         });
@@ -11252,6 +11450,14 @@
         poolAfterTurn(v);
     }
 
+    // Quick Fire's clock runs through everything but the PLAY card, the sheet and the end; the last five seconds tick.
+    function poolQuickTick(dt) {
+        const S = poolS, q = S.frame.qf, was = Math.ceil(q.left);
+        q.left -= dt / 1000;
+        if (Math.ceil(q.left) !== was && q.left > 0 && q.left <= 5) poolSfx('clock', Math.ceil(q.left) === 1 ? 1 : 0.5);
+        // At zero the shot in flight is judged first; otherwise the run ends here.
+        if (q.left <= 0 && S.phase !== 'moving' && S.phase !== 'strike') poolAfterTurn(poolRules().end(S.frame));
+    }
     function poolTick(dt) {
         const S = poolS;
         if (poolMode === 'net') poolNetTick(dt);
@@ -11273,6 +11479,7 @@
             if (now !== was && now >= 1 && now <= 5) poolSfx('clock', now === 1 ? 1 : 0.5);
             if (S.clockLeft <= 0) poolTimeout();
         }
+        if (poolRules().solo && !S.awaitStart && !S.sheet.open && !S.handoff && S.phase !== 'over') poolQuickTick(dt);
         poolAimHoldTick(dt);
         poolCpuTick(dt);
         // A match just ended: its result covers the table once the last ball has dropped.
@@ -11389,7 +11596,7 @@
             frames: S.frames, trophies: S.wins,
             frame: S.frame, world: S.world, phase: S.phase, camera: userPreferences.poolCamera === '2d' ? '2d' : '3d',
             lean: poolLean(), power: S.power, dragging: !!(S.drag && S.drag.kind === 'power'), tip: S.tip,
-            eye: { on: S.eye, left: S.peeks[poolPickSeat()] || 0, can: poolEyeCan(), paid: S.eyePaid, run: S.peekRun[poolPickSeat()] || 0, fx: S.peekFx && S.peekFx.seat === poolPickSeat() && S.peekFx.step === S.netStep ? S.peekFx : null }, spinOpen: S.spinOpen, called: S.called,
+            eye: { on: S.eye, left: S.peeks[poolPickSeat()] || 0, can: poolEyeCan(), paid: S.eyePaid, run: R.solo ? S.frame.qf.streak : S.peekRun[poolPickSeat()] || 0, fx: S.peekFx && S.peekFx.seat === poolPickSeat() && S.peekFx.step === S.netStep ? S.peekFx : null }, spinOpen: S.spinOpen, called: S.called,
             clock: !cpuTurn && S.clockTotal ? { left: Math.max(0, S.clockLeft), total: poolTurnClock() } : null,
             toast: S.toast, fouled: S.fouled, handoff: S.handoff,
             bih: S.phase === 'bih' ? { valid: !bihBad, reason: bihBad, placed: S.placed, sx: gs && gs[0], sy: gs && gs[1], sr: gs ? S.cfg.ballR * gs[2] : 0 } : null,
@@ -11422,7 +11629,7 @@
             start: poolMode === 'cpu' && S.awaitStart && S.phase !== 'over' ? {
                 label: S.awaitStart === 'resume' ? 'RESUME' : 'PLAY',
                 sub: S.awaitStart === 'resume' ? (S.frame.turn === 2 ? poolNames()[2] + ' to play' : 'Your shot')
-                    : S.frame.turn === 2 ? poolNames()[2] + ' breaks' : 'You break',
+                    : R.solo ? '2:00 · every pot counts' : S.frame.turn === 2 ? poolNames()[2] + ' breaks' : 'You break',
             } : null,
             secondaryLabel: poolMode === 'net' ? 'Leave match' : null,
         }));
@@ -11745,6 +11952,15 @@
         mode: () => { const S = poolS; S.sheet = { open: !S.sheet.open, mode: poolMode }; S.spinOpen = false; S.help = false; },
         sheetTab: m => { poolS.sheet.mode = m === 'pvp' || m === 'tour' || m === 'net' ? m : 'cpu'; },
         sheetClose: () => { poolS.sheet.open = false; },
+        // The sheet's game row: 8-Ball, 9-Ball or Quick Fire, remembered, the sheet kept open for its mode and difficulty.
+        sheetGame: g => {
+            if (!POOL_GAMES[g] || g === 'snooker') return;
+            poolSetVariant(g);
+            if (poolS.game === g) { userPreferences.poolVariant = g; savePreferences(); }
+            poolS.sheet.open = true; poolS.sheet.mode = poolMode;
+        },
+        // Quick Fire's START: a fresh run behind the PLAY card.
+        startQuick: () => { poolS.sheet.open = false; poolNewFrame(1); },
         // A difficulty: remembered (the same setting as ⚙️), in force now if nothing has
         // been hit yet, else from the next frame. From 2 Players it switches to Vs CPU.
         difficulty: d => {
@@ -11868,6 +12084,8 @@
         poolRecord = loadPoolRecord();
         if (!S.cfg) poolUseGame(userPreferences.poolVariant);
         poolS.cpuRec = poolLoadCpuRecord();
+        // A reload keeps a Quick Fire run's clock as it stood.
+        if (!S.hideHooked) { S.hideHooked = true; window.addEventListener('pagehide', () => { if (S.attached) poolSaveFrame(); }); }
         if (!S.hudC || !root.contains(S.hudC.el)) poolBuild(root);
         // A frame in progress survives switching games, and a reload.
         if (!S.world && !poolRestoreTable(poolLoadSaved())) poolNewFrame(1);
@@ -12060,15 +12278,17 @@
     // The panel header: a switch between the two games (the one on the table lit), then its
     // name. The host's other games write plain text here, which drops the switch.
     function poolRenderTitle(el) {
-        const S = poolS, next = POOL_GAMES[S.game === 'snooker' ? 'pool' : 'snooker'].title;
+        const S = poolS, snk = S.game === 'snooker', next = POOL_GAMES[snk ? S.family || 'pool' : 'snooker'].title;
         el.innerHTML = '<button type="button" class="pool-cue-switch" data-game="' + S.game + '" aria-label="Switch to ' + next + '" title="Switch to ' + next + '">' +
-            Object.keys(POOL_GAMES).map(g => '<span class="pool-cue-opt' + (g === S.game ? ' is-on' : '') + '">' + (typeof attIcon === 'function' ? attIcon(POOL_GAMES[g].icon) : '') + '</span>').join('') +
+            ['pool', 'snooker'].map(g => '<span class="pool-cue-opt' + ((g === 'snooker') === snk ? ' is-on' : '') + '">' + (typeof attIcon === 'function' ? attIcon(POOL_GAMES[g].icon) : '') + '</span>').join('') +
             '</button><span class="pool-cue-name">' + poolRules().title + '</span>';
         el.firstChild.addEventListener('click', poolToggleVariant);
     }
     // The header's switch: the other game, remembered for next time.
     function poolToggleVariant() {
-        userPreferences.poolVariant = poolS.game === 'snooker' ? 'pool' : 'snooker';
+        // The 🎱 side is whichever of 8-Ball, 9-Ball or Quick Fire was last on the table.
+        if (poolS.game !== 'snooker') poolS.family = poolS.game;
+        userPreferences.poolVariant = poolS.game === 'snooker' ? poolS.family || 'pool' : 'snooker';
         savePreferences();
         poolSetVariant(userPreferences.poolVariant);
     }
@@ -12082,7 +12302,12 @@
         if (poolMode === 'net' && S.netRoom && !S.netRoom.closed) { poolSyncChrome(); return; }
         if (poolMaximized) togglePoolMaximize();
         if (S.world && S.phase === 'strike') { S.phase = 'aim'; S.power = 0; S.shot = null; }
-        if (S.world && S.phase === 'moving') { ppSimulate(S.world, 60); poolSettle(); }
+        if (S.world && S.phase === 'moving') {
+            ppSimulate(S.world, 60);
+            // Quick Fire: balls that drop in the fast-forward still score.
+            if (poolRules().solo) S.world.balls.forEach(b => { if (b.id && b.state === 'pocketed' && !S.down.has(b.id)) { S.down.add(b.id); poolRules().drop(S.frame, b.id); } });
+            poolSettle();
+        }
         if (poolMode === 'tour') {
             const T = S.tour;
             poolTourSnapshot();
@@ -12093,6 +12318,7 @@
             S.parked[S.game] = poolSnapshotTable();
             poolSaveFrame();
         }
+        if (POOL_GAMES[game].solo) poolMode = 'cpu';
         poolUseGame(game);
         S.sheet.open = false; S.spinOpen = false; S.drag = null; S.power = 0; S.toast = null; S.handoff = 0;
         const snap = S.parked[game] || poolLoadSaved();
@@ -12691,7 +12917,7 @@
         S.maxPanel = panel;
         S.maxFrame = document.createElement('div');
         // Snooker's full view is a little tighter at the top, for the tracker row.
-        S.maxFrame.className = 'pool-max-frame' + (S.game === 'snooker' ? ' is-snooker' : '');
+        S.maxFrame.className = 'pool-max-frame' + (S.game === 'snooker' || S.game === 'quick' ? ' is-snooker' : '');
         panel.appendChild(S.maxFrame);
         S.hudM = phBuild(S.maxFrame, { layout: 'max', on: poolOn, canvas: S.canvas, title: poolRules().title });
         S.hud = S.hudM;
@@ -19551,7 +19777,9 @@
             }
 
             case 'pool':
-            case 'snooker': {
+            case 'snooker':
+            case 'nineball':
+            case 'quickfire': {
                 // Computed in pool-game.js (the CPU's tier, 2 Players, a tournament match; snooker's reds
                 // and break bonus), where the headless XP tests pin it; re-clamped here as Ludo's is.
                 xpGained = Math.max(0, Math.min(AC_MAX_XP_PER_GAME, Math.round(performance.xp || 0)));
@@ -19559,11 +19787,11 @@
                 const tier = { easy: 'Easy', normal: 'Normal', hard: 'Hard', pro: 'Pro' }[p.tier] || '';
                 const brk = snk && p.vsCPU && (p.highBreak || 0) >= 50 ? `, a ${p.highBreak} break` : '';
                 const vs = p.opponent ? ` vs ${p.opponent}` : '';
-                const what = p.tour ? (p.won ? `${p.round} won!` : `${p.round}, good game`)
+                const what = gameType === 'quickfire' ? `${p.score || 0} pts${p.isHighScore ? ' · New best!' : ''}` : p.tour ? (p.won ? `${p.round} won!` : `${p.round}, good game`)
                     : p.online ? (p.won ? `won online${vs}${p.forfeit ? ' (forfeit)' : ''}!` : `good game${vs}`)
                     : p.vsCPU ? (p.won ? `beat the ${tier} CPU${brk}!` : `good ${snk ? 'frame' : 'game'} vs the ${tier} CPU${brk}`)
                     : p.won ? 'Player 1 wins' : 'good game';
-                message = `+${xpGained} XP (${snk ? 'Snooker' : 'Pool'}: ${what})`;
+                message = `+${xpGained} XP (${{ snooker: 'Snooker', nineball: '9-Ball', quickfire: 'Quick Fire' }[gameType] || 'Pool'}: ${what})`;
                 break;
             }
 
@@ -23014,6 +23242,8 @@
             .pool-hud .ph-group { display: flex; gap: 4px; }
             .pool-hud .ph-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; transition: opacity 0.25s ease; }
             .pool-hud .ph-dot.is-down { opacity: 0.2; }
+            .pool-hud[data-game="nine"][data-layout="compact"] .ph-group { gap: 3px; }
+            .pool-hud[data-game="nine"][data-layout="compact"] .ph-dot { width: 10px; height: 10px; }
             .pool-hud .ph-open { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11px; font-weight: 500; color: var(--pool-muted); white-space: nowrap; }
             .pool-hud .ph-card[data-seat="2"] .ph-open { flex-direction: row-reverse; }
             .pool-hud .ph-open-balls { display: flex; gap: 3px; }
@@ -23078,6 +23308,11 @@
             }
             .pool-hud .ph-cam button[aria-pressed="true"] { background: var(--pool-primary); color: var(--pool-primary-text); }
             .pool-hud .ph-pill { right: 10px; top: 10px; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+            .pool-hud .ph-pill.has-spots .ph-pill-dot { display: none; }
+            .pool-hud .ph-pill.has-spots [data-ph="pillt"] { display: flex; gap: 5px; }
+            .pool-hud .ph-spot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); transition: background 0.2s; }
+            .pool-hud .ph-spot.is-full { background: #F2EEE4; box-shadow: none; }
+            .pool-hud[data-layout="max"] .ph-spot { width: 18px; height: 18px; }
             .pool-hud .ph-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pool-accent); box-shadow: 0 0 8px var(--pool-accent); }
 
             .pool-hud .ph-toast {
@@ -23138,6 +23373,11 @@
             .pool-hud .ph-cam .ph-cam-eye .ph-eye-n { top: -6px; right: -6px; }
             .pool-hud .ph-eye.is-on { background: var(--pool-accent); border-color: var(--pool-accent); color: var(--pool-primary-text); }
             .pool-hud .ph-eye.is-off { opacity: 0.38; cursor: default; }
+            /* Quick Fire: the ring is the multiplier streak, so it stays bright while the eye itself is off. */
+            .pool-hud .ph-eye.is-streak.is-off, .pool-hud .ph-cam .ph-cam-eye.is-streak.is-off { opacity: 1; }
+            .pool-hud .ph-eye.is-streak.is-off > :not(.ph-eye-ring, .ph-eye-plus), .pool-hud .ph-cam .ph-cam-eye.is-streak.is-off > :not(.ph-eye-ring, .ph-eye-plus) { opacity: 0.38; }
+            .pool-hud .is-streak .ph-seg { stroke: rgba(255, 255, 255, 0.45); stroke-width: 3.2; }
+            .pool-hud .is-streak .ph-seg.is-lit { stroke: var(--pool-accent); }
             .pool-hud .ph-eye:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
             .pool-hud .ph-eye-n {
                 position: absolute; top: -5px; right: -6px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 8px;
@@ -23592,6 +23832,8 @@
                 .pool-hud .ph-sheet-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
                 .pool-hud .ph-sheet-mode { height: 44px; flex-direction: row; gap: 8px; font-size: 12px; }
             }
+            .pool-hud .ph-sheet-games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+            .pool-hud .ph-sheet-games .ph-sheet-mode { height: 40px; }
             .pool-hud .ph-net-srv { display: flex; align-items: flex-end; gap: 8px; }
             .pool-hud .ph-net-srv .ph-sheet-name { flex: 1 1 auto; }
             .pool-hud .ph-net-go, .pool-hud .ph-net-row .ph-btn, .pool-hud .ph-net-bo .ph-btn {
@@ -24032,23 +24274,23 @@
             /* ── Snooker ────────────────────────────────────────────────── */
             /* data-game="snooker": a tighter rhythm for the tracker row, scored cards, colour
                chips, frame stats and concede. Ball colours are set inline from the renderer's. */
-            .pool-hud:not([data-game="snooker"]) .ph-l3, .pool-hud:not([data-game="snooker"]) .ph-score { display: none; }
-            .pool-hud[data-game="snooker"] .ph-tag, .pool-hud[data-game="snooker"] .ph-group, .pool-hud[data-game="snooker"] .ph-open { display: none !important; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] { gap: 8px; }
-            .pool-hud[data-game="snooker"] .ph-cards { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 6px; }
-            .pool-hud[data-game="snooker"] .ph-frames-n { font-size: 20px; }
-            .pool-hud[data-game="snooker"] .ph-foot, .pool-hud[data-game="snooker"] .ph-handoff { height: 48px; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card {
+            .pool-hud:not([data-game="snooker"]):not([data-game="quick"]) .ph-l3, .pool-hud:not([data-game="snooker"]):not([data-game="quick"]) .ph-score { display: none; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-tag, .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-group, .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-open { display: none !important; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] { gap: 8px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-cards { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 6px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-frames-n { font-size: 20px; }
+            .pool-hud[data-game="snooker"] .ph-foot, .pool-hud[data-game="snooker"] .ph-handoff, .pool-hud[data-game="quick"][data-layout="max"] :is(.ph-foot, .ph-handoff) { height: 48px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card {
                 display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto;
                 column-gap: 8px; row-gap: 3px; align-content: center; justify-items: start;
             }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card[data-seat="2"] { grid-template-columns: auto minmax(0, 1fr); justify-items: end; text-align: right; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card-top { grid-column: 1; grid-row: 1; min-width: 0; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-rec { grid-column: 1; grid-row: 2; font-size: 10px; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-l3 { grid-column: 1; grid-row: 3; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card[data-seat="2"] :is(.ph-card-top, .ph-rec, .ph-l3) { grid-column: 2; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-score { grid-column: 2; grid-row: 1 / 4; align-self: center; }
-            .pool-hud[data-game="snooker"][data-layout="compact"] .ph-card[data-seat="2"] .ph-score { grid-column: 1; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card[data-seat="2"] { grid-template-columns: auto minmax(0, 1fr); justify-items: end; text-align: right; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card-top { grid-column: 1; grid-row: 1; min-width: 0; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-rec { grid-column: 1; grid-row: 2; font-size: 10px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-l3 { grid-column: 1; grid-row: 3; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card[data-seat="2"] :is(.ph-card-top, .ph-rec, .ph-l3) { grid-column: 2; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-score { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="compact"] .ph-card[data-seat="2"] .ph-score { grid-column: 1; }
             .pool-hud .ph-l3 { min-height: 11px; font-size: 9px; color: var(--pool-accent-ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-l3.is-hot { color: var(--pool-hot-ink); }
             .pool-hud .ph-l3-short { display: none; }
@@ -24139,7 +24381,7 @@
             .pool-hud[data-layout="compact"] .ph-view.is-nominating .ph-replace { right: auto; left: 10px; bottom: 62px; }
 
             /* The frame-over dialog: tighter, with SCORE and HIGH BREAK two up. */
-            .pool-hud[data-game="snooker"] .ph-dialog { padding: 16px; gap: 10px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-dialog { padding: 16px; gap: 10px; }
             .pool-hud .ph-dialog-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
             .pool-hud .ph-dialog-stat { padding: 8px 12px; border-radius: var(--pool-radius-sm); background: rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
             .pool-hud .ph-dialog-stat-l { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
@@ -24156,15 +24398,16 @@
 
             /* Max. */
             .pool-max-frame.is-snooker { padding: 12px 24px 16px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] { gap: 8px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-frames { width: 80px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-frames-n { font-size: 28px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-card { width: 250px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-card-top { flex-direction: column; align-items: flex-start; gap: 3px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-card[data-seat="2"] .ph-card-top { flex-direction: column; align-items: flex-end; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-card-body { gap: 3px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-l3 { font-size: 10px; min-height: 12px; }
-            .pool-hud[data-game="snooker"][data-layout="max"] .ph-score { font-size: 34px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] { gap: 8px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-frames { width: 80px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-frames-n { font-size: 28px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-card { width: 250px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-card-top { flex-direction: column; align-items: flex-start; gap: 3px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-card[data-seat="2"] .ph-card-top { flex-direction: column; align-items: flex-end; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-card-body { gap: 3px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-l3 { font-size: 10px; min-height: 12px; }
+            .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-score { font-size: 34px; }
+            .pool-hud[data-game="quick"][data-layout="max"] .ph-view { margin-top: 28px; }
             .pool-hud[data-layout="max"] .ph-track { justify-content: center; gap: 16px; }
             .pool-hud[data-layout="max"] .ph-track-gap { display: none; }
             .pool-hud[data-layout="max"] .ph-track-reds, .pool-hud[data-layout="max"] .ph-track-rem { font-size: 11px; }
@@ -26920,7 +27163,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
     // ABOUT (design: Attendance widget · revamped, B1 About): the (i) button opens a dialog over the
     // control bar; its close button, Escape or a click outside shuts it.
-    const ATT_ABOUT_GAMES = [['g-snake', 'Snake', '3 modes, 12 stages, golden bite, 5 skins'], ['g-pool', 'Pool', '8-Ball and Snooker, 4 CPU tiers, tournaments, 10 cues'],
+    const ATT_ABOUT_GAMES = [['g-snake', 'Snake', '3 modes, 12 stages, golden bite, 5 skins'], ['g-pool', 'Pool', '8-Ball, 9-Ball, Snooker and Quick Fire, 4 CPU tiers, tournaments, 10 cues'],
         ['g-flappy', 'Flappy', 'Dynamic gap &amp; speed scaling per score'], ['g-aim', 'AimLab', '6 aim &amp; reaction scenarios, 2D/3D, crosshair editor'],
         ['g-tasbih', 'Tasbih', 'Digital prayer counter with memory'], ['g-ludo', 'Ludo', 'Ludo Star rules, 3 CPU tiers, 2–4P hot-seat'],
         ['g-tetris', 'Tetris', '7-bag + next piece, ghost, wall kicks'], ['g-breakout', 'Breakout', '11 powerups, multi-ball, combo system'],
@@ -26939,21 +27182,21 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         const chips = [['f-xp', 'XP &amp; Levels'], ['f-ach', Object.keys(ACHIEVEMENTS).length + ' Achievements'], ['f-cloud', 'Cloud Sync'], ['f-integrity', 'XP Integrity'],
             ['f-skins', 'Snake Skins'], ['g-pool', '10 Pool Cues'], ['monitor', 'Workspace Layout'], ['hourglass', 'Day Timeline'],
             ['image', 'Desk Card'], ['f-quotes', 'Rotating Quotes'], ['f-pip', 'Float Window'], ['f-theme', 'Aurora / Material You / Cyberpunk / Business'], ['f-shifts', '4h – 15h Shifts'],
-            ['hourglass', 'Portal Time Chip'], ['f-integrity', 'Plus: Game Mode'], ['monitor', 'Plus: Web Theme'], ['g-pool', 'Online Pool &amp; Snooker'], ['f-cloud', 'Log In Anywhere']];
+            ['hourglass', 'Portal Time Chip'], ['f-integrity', 'Plus: Game Mode'], ['monitor', 'Plus: Web Theme'], ['g-pool', 'Online 8-Ball, 9-Ball &amp; Snooker'], ['f-cloud', 'Log In Anywhere']];
         container.insertAdjacentHTML('beforeend', `
             <button type="button" class="developer-info" aria-label="About Attendance Tracker Plus" aria-haspopup="dialog" aria-expanded="false">${attIcon('info', '24px')}</button>
             <section class="att-about" role="dialog" aria-label="About Attendance Tracker Plus" hidden>
                 <div class="att-about-head">
                     <span class="att-about-app">${attIcon('u-app', 28)}</span>
                     <span class="att-about-name"><b>Attendance Tracker Plus</b></span>
-                    <span class="att-about-ver">v9.0</span>
+                    <span class="att-about-ver">v9.1</span>
                     <button type="button" class="att-about-x" aria-label="Close">${attIcon('u-close', 18)}</button>
                 </div>
                 <ul class="att-about-games" aria-label="Games and tools">${ATT_ABOUT_GAMES.map(([id, n, d]) =>
                     `<li title="${n} · ${d}"><span class="att-about-tile">${attIcon(id, 20)}</span><span><b>${n}</b> &middot; ${d}</span></li>`).join('')}</ul>
                 <div class="att-about-chips">${chips.map(([id, n]) => `<span>${attIcon(id, 16)}${n}</span>`).join('')}</div>
                 <div class="att-about-foot">
-                    <span>30 Oct 2026 &middot; build ${BUILD_LABEL}</span>
+                    <span>8 Dec 2026 &middot; build ${BUILD_LABEL}</span>
                     <span>${attIcon('u-tip', 16)}${gamesUnlocked ? 'Click the mood icon for Game Mode' : 'Game Mode is Plus: click the mood icon to activate'}</span>
                     <span>${attIcon('u-settings', 16)}Settings</span>
                 </div>
@@ -28505,6 +28748,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                         <div id="pool-scoreboard" class="snake-scoreboard" style="display: none;">
                             ${gameScoreBtn('pool', 'pool-wins')}
                             ${gameScoreBtn('snooker', 'snooker-wins', null, '0', true)}
+                            ${gameScoreBtn('nine', 'nine-wins', null, '0', true)}
+                            ${gameScoreBtn('quick', 'quick-wins', null, '0', true)}
                         </div>
                         <div id="ludo-scoreboard" class="snake-scoreboard" style="display: none;">
                             <span class="snake-score gsb-aside" id="ludo-mode-label">PvCPU</span>

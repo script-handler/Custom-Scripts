@@ -17,6 +17,7 @@
         scratch: 'Scratch',
         noContact: 'No ball hit',
         wrongBall: "Hit opponent's ball first",
+        lowest: 'Hit the lowest ball first',
         eightFirst: 'Hit the 8 first',
         notEight: 'Must hit the 8 first',
         noRail: 'No rail after contact',

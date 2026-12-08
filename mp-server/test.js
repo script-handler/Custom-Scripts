@@ -10,7 +10,7 @@ let fails = 0, passes = 0;
 const ok = (cond, what) => { if (cond) passes++; else { fails++; console.log('  FAIL', what); } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-function client(port, id, key, name, plus) {
+function client(port, id, key, name, plus, build = 2) {
     const ws = new WebSocket('ws://127.0.0.1:' + port + '/');
     const inbox = [], waiters = [];
     const c = {
@@ -31,7 +31,7 @@ function client(port, id, key, name, plus) {
         if (i >= 0) waiters.splice(i, 1)[0].r(m); else inbox.push(m);
     };
     c.closed = new Promise(r => { ws.addEventListener('close', () => r(true)); });
-    c.ready = new Promise(r => { ws.onopen = () => { c.send({ t: 'hello', clientId: id, key, name, plus }); r(c); }; });
+    c.ready = new Promise(r => { ws.onopen = () => { c.send({ t: 'hello', clientId: id, key, name, plus, build }); r(c); }; });
     return c;
 }
 
@@ -67,6 +67,19 @@ function client(port, id, key, name, plus) {
     b.send({ t: 'answer', id: ch.id, accept: false });
     await a.next('challenge');
     ok((await a.next('challenge')).state === 'declined', 'declined');
+    // 9-Ball is a game of its own; anything unknown plays as pool.
+    for (const [sent, got] of [['nine', 'nine'], ['quick', 'pool']]) {
+        a.send({ t: 'challenge', to: 'client-bbbb', game: sent });
+        ch = await b.next('challenged');
+        ok(ch.game === got, 'a ' + sent + ' challenge is carried as ' + got);
+        b.send({ t: 'answer', id: ch.id, accept: false });
+        await a.next('challenge'); await a.next('challenge');
+    }
+    // An older client would rack 8-Ball: it is never sent a 9-Ball challenge.
+    const old = await client(port, 'client-oooo', 'key-oooooooooooooooo', 'Old', undefined, 1).ready;
+    a.send({ t: 'challenge', to: 'client-oooo', game: 'nine' });
+    ok((await a.next('error')).code === 'challenge' && await old.none('challenged'), 'an older client is never sent a 9-Ball challenge');
+    await old.close();
 
     console.log('start');
     a.send({ t: 'challenge', to: 'client-bbbb', game: 'snooker', bestOf: 3 });

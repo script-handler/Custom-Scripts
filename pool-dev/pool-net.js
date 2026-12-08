@@ -45,6 +45,7 @@
         on: {},
     };
     const poolNetBump = () => { poolNet.rev++; };
+    const poolNetGame = g => (g === 'snooker' || g === 'nine' ? g : 'pool');
 
     // This browser's id and secret: made once, kept. The server binds the id to the secret,
     // so another tab cannot take your seat by claiming your id.
@@ -92,7 +93,7 @@
                 // Online play is Plus: the hello carries this browser's Plus proof (its secret).
                 const proof = N.plusProof || (typeof plusProof === 'function' ? plusProof : null);
                 Promise.resolve(proof ? proof() : '').catch(() => '').then(plus =>
-                    poolNetRaw({ t: 'hello', clientId: N.id, key: N.key, name: poolNetName(), build: 1, plus }));
+                    poolNetRaw({ t: 'hello', clientId: N.id, key: N.key, name: poolNetName(), build: 2, plus }));
                 clearInterval(N.beat);
                 N.beat = setInterval(() => poolNetRaw({ t: 'ping' }), POOL_NET_BEAT_MS);
                 poolNetBump();
@@ -173,7 +174,7 @@
             break;
         case 'start': {
             const again = !!(N.room && N.room.id === m.room);
-            N.room = { id: m.room, seed: m.seed >>> 0, game: m.game === 'snooker' ? 'snooker' : 'pool', bestOf: m.bestOf || 1, seat: m.seat === 2 ? 2 : 1, names: m.names || ['', ''], ids: m.ids || [], reds: [15, 10, 6].indexOf(m.reds) >= 0 ? m.reds : 15, rules: poolNetRules(m) };
+            N.room = { id: m.room, seed: m.seed >>> 0, game: poolNetGame(m.game), bestOf: m.bestOf || 1, seat: m.seat === 2 ? 2 : 1, names: m.names || ['', ''], ids: m.ids || [], reds: [15, 10, 6].indexOf(m.reds) >= 0 ? m.reds : 15, rules: poolNetRules(m) };
             N.invites = []; N.outgoing = null; N.note = ''; N.peer = 'here'; N.aim = null;
             if (!again) { N.known = 0; N.out = []; N.inbox = []; }
             if (on.start) on.start(N.room, again);
@@ -228,7 +229,7 @@
     const poolNetRules = m => ({ call: m.call === true, guides: m.guides !== false });
     function poolNetChallenge(to, o) {
         o = o || {};
-        poolNetRaw(Object.assign({ t: 'challenge', to, game: o.game === 'snooker' ? 'snooker' : 'pool', bestOf: [1, 3, 5].indexOf(o.bestOf) >= 0 ? o.bestOf : 1,
+        poolNetRaw(Object.assign({ t: 'challenge', to, game: poolNetGame(o.game), bestOf: [1, 3, 5].indexOf(o.bestOf) >= 0 ? o.bestOf : 1,
             reds: [15, 10, 6].indexOf(o.reds) >= 0 ? o.reds : 15 }, poolNetRules(o)));
     }
     function poolNetCancel() { const N = poolNet; if (N.outgoing) poolNetRaw({ t: 'cancel', id: N.outgoing.id }); N.outgoing = null; poolNetBump(); }

@@ -249,6 +249,48 @@
             },
         },
     };
+    // 9-Ball (pool-modes.js): pool's table, cloth, clock and CPU on its own rack, judge and records.
+    const poolNineRec = () => poolStoreRead('nineRecord', { p1Wins: 0, p1Losses: 0, p2Wins: 0, p2Losses: 0 });
+    const poolNineModes = () => poolStoreRead('nineWinsByMode', { cpu: 0, pvp: 0, online: 0 });
+    POOL_GAMES.nine = Object.assign({}, POOL_GAMES.pool, {
+        id: 'nine', title: '9-Ball', lb: 'nine', xpType: 'nineball', diffPref: 'nineDifficulty',
+        keys: { cpuRec: 'nineCpuRecord', byTier: 'nineWinsByTier', tour: 'nineTournament', cab: 'nineTrophyCabinet', frame: 'nineFrame' },
+        rack: (w, rng) => pnRack(w, rng), newFrame: o => pnNewFrame(o), status: (f, w) => pnStatus(f, w), judge: (f, w) => pnJudge(f, w),
+        lockCall: () => {}, apply: (w, v) => { if (v.respot9) prSpotBall(w, 9); }, text: (v, names) => pnText(v, names),
+        legal: (f, w, id) => id === pnLowest(w), tracksPot: id => id > 0 && id < 10, ballCount: () => 10,
+        validFrame: f => !!f && f.v === 1 && f.game === 'nine' && (f.turn === 1 || f.turn === 2) && !f.over,
+        tourDefaults: { game: 'nine', calls: [] },
+        record: poolNineRec,
+        fileResult: (w, vsCPU, tier) => {
+            const rec = poolNineRec(), by = poolNineModes();
+            if (w === 1) { by[poolMode === 'pvp' ? 'pvp' : 'cpu']++; if (vsCPU) poolRecordTierWin(tier); rec.p1Wins++; rec.p2Losses++; } else if (w === 2) { rec.p2Wins++; rec.p1Losses++; }
+            poolStoreWrite('nineRecord', rec); poolStoreWrite('nineWinsByMode', by);
+        },
+        netRecord: () => poolStoreRead('nineNetRecord', { wins: 0, losses: 0 }),
+        fileNet: won => {
+            const rec = poolStoreRead('nineNetRecord', { wins: 0, losses: 0 }), by = poolNineModes();
+            if (won) { by.online++; rec.wins++; } else rec.losses++;
+            poolStoreWrite('nineNetRecord', rec); poolStoreWrite('nineWinsByMode', by);
+        },
+        wins: () => (poolMode === 'net' ? poolNineModes().online : poolMode === 'pvp' ? poolNineModes().pvp : poolMode === 'cpu' ? poolWinsByTier()[poolCpuTier] || 0 : poolNineModes().cpu),
+    });
+    // Quick Fire (pool-modes.js): a solo timed run on pool's table. No CPU turn and no shot clock; the run's clock is in the frame.
+    POOL_GAMES.quick = Object.assign({}, POOL_GAMES.pool, {
+        id: 'quick', title: 'Quick Fire', lb: 'quick', xpType: 'quickfire', solo: true, diffPref: 'quickDifficulty', clock: 0, clocks: [0], clockPref: 'quickClock',
+        keys: { cpuRec: 'quickCpuRecord', byTier: 'quickWinsByTier', tour: 'quickTournament', cab: 'quickCabinet', frame: 'quickFrame' },
+        newFrame: () => pnQuickFrame(), status: () => ({ group: null, open: false, left: 0, onThe8: false, callRequired: false }), judge: (f, w) => pnQuickJudge(f, w),
+        lockCall: () => {}, apply: (w, v) => pnQuickApply(w, v), text: v => pnQuickText(v), legal: () => true, tracksPot: () => false,
+        validFrame: f => !!f && f.v === 1 && f.game === 'quick' && !!f.qf && !f.over,
+        drop: (f, id) => pnQuickDrop(f, id), timeUp: f => f.qf.left <= 0, end: f => pnQuickEnd(f),
+        record: () => null, wins: () => poolStoreNum('poolQuickBest'),
+        fileResult: (w, vsCPU, tier, f) => { const q = f.qf; if (q.score > poolStoreNum('poolQuickBest')) { poolStoreWrite('poolQuickBest', q.score); q.newBest = true; } },
+        frameXP: c => Math.round(c.frame.qf.score / 100), xpPerf: f => ({ score: f.qf.score, isHighScore: !!f.qf.newBest }),
+        resultText: v => {
+            const q = v.next.qf, prev = poolStoreNum('poolQuickBest');
+            return { reason: (q.score > prev ? 'New best! ' : '') + 'Final score ' + q.score, stats: [{ label: 'SCORE', value: q.score }, { label: 'BEST', value: Math.max(prev, q.score) },
+                { label: 'POTS', value: q.pots }, { label: 'TOP MULTIPLIER', value: '×' + q.top.toFixed(1) }] };
+        },
+    });
     // A small localStorage record, every field a whole number (corrupt or missing: the defaults).
     function poolStoreRead(key, defaults) {
         const out = Object.assign({}, defaults);
@@ -266,7 +308,7 @@
         const S = poolS;
         // Each game has its own tournament (bracket, screens, saved key).
         S.tours[S.game] = S.tour;
-        S.game = POOL_GAMES[game] ? game : 'pool';
+        S.game = POOL_GAMES[game] ? game : 'pool'; S.cpuRec = null;
         S.tour = S.tours[S.game] || (S.tours[S.game] = poolTourFresh());
         S.cfg = poolRules().world().cfg;
         if (poolMode !== 'tour') S.clockTotal = poolQuickClock();
@@ -524,7 +566,7 @@
     // The table rules of a quick match, set as each frame racks (a tournament's come from its
     // settings, poolTourApply): 2 Players plays the sheet's switches, Online the room's (the
     // challenger's, shown on the invite), Vs CPU the plain game (its tiers add their own calls).
-    const poolPrefRules = () => ({ call: userPreferences.poolMatchCall === true, guides: userPreferences.poolMatchGuides !== false });
+    const poolPrefRules = () => ({ call: userPreferences.poolMatchCall === true && poolS.game !== 'nine', guides: userPreferences.poolMatchGuides !== false });
     function poolQuickRules() {
         const S = poolS, r = poolMode === 'net' && S.netRoom ? S.netRoom.rules : poolMode === 'pvp' ? poolPrefRules() : { call: false, guides: true };
         S.guideMode = r.guides ? 'full' : 'off'; S.callEvery = r.call; S.callMode = r.call ? 'all' : 'off';
@@ -585,14 +627,14 @@
         // Tournament frames go to the bracket, not to the quick-match records or XP.
         if (poolMode === 'tour') { poolTourFrameOver(w, v); return; }
         if (poolMode === 'net') { poolNetFrameOver(w, v); return; }
-        const vsCPU = poolMode === 'cpu', tier = poolCpuTier, f = v.next || S.frame;
+        const vsCPU = poolMode === 'cpu' && !R.solo, tier = poolCpuTier, f = v.next || S.frame;
         R.fileResult(w, vsCPU, tier, f);
         S.cueLine = vsCPU && w === 1 ? poolCueWin(tier) : '';
         if (w === 1 || w === 2) {
             const won = w === 1;
             awardGameXP(R.xpType, Object.assign({ won, vsCPU, tier: vsCPU ? tier : null, xp: R.frameXP({ won, vsCPU, tier, frame: f }) }, R.xpPerf(f)));
         }
-        if (poolMode === 'cpu') {
+        if (vsCPU) {
             const rec = poolCpuRec();
             if (w === 1) rec.wins++; else rec.losses++;
             poolSaveCpuRecord(rec);
@@ -618,7 +660,7 @@
 
     // What the frame-over dialog says about the next frame's CPU, when adaptive.
     function poolAdaptiveNote() {
-        if (poolMode !== 'cpu' || poolDifficulty() !== 'adaptive') return '';
+        if (poolMode !== 'cpu' || poolRules().solo || poolDifficulty() !== 'adaptive') return '';
         const cpu = poolRules().cpu, now = poolCpuTier, next = cpu.adaptive(poolCpuRec()), label = cpu.tiers[next].label;
         const d = cpu.names.indexOf(next) - cpu.names.indexOf(now);
         return d > 0 ? 'Adaptive steps up to ' + label + ' next frame' : d < 0 ? 'Adaptive eases to ' + label + ' next frame' : 'Adaptive stays at ' + label;
@@ -626,25 +668,27 @@
 
     function poolShowToast(t) { poolS.toast = t; poolS.toastMs = t && t.kind !== 'foul' ? POOL_TOAST_MS : 0; }
 
+    const poolPeekFx = (seat, kind, from, plus) => { const S = poolS; S.peekFx = { id: (S.peekFx ? S.peekFx.id : 0) + 1, seat, step: S.netStep, kind, from, plus: !!plus }; };
     // Applies a verdict (a judged shot or a timeout) and sets up the next turn.
     function poolAfterTurn(v) {
         const S = poolS, R = poolRules(), shooter = v.shooter;
         S.netStep++;
         // A pot: no foul, and the table kept or the frame won. A peeked one gets its peek back; five in a row
         // without a peek earn one, up to the frame's starting count. A miss, a foul or a peek starts the run over.
-        const pot = !v.foul && (v.frameOver ? v.winner === shooter : v.next.turn === shooter && !v.next.pending);
+        const pot = v.pot !== undefined ? v.pot : !v.foul && (v.frameOver ? v.winner === shooter : v.next.turn === shooter && !v.next.pending);
         const run0 = S.peekRun[shooter];
         // The ring round the Eye button plays it: flashed away on the fifth (with +1 if it paid), dimmed away if broken.
-        const fx = (kind, from, plus) => { S.peekFx = { id: (S.peekFx ? S.peekFx.id : 0) + 1, seat: shooter, step: S.netStep, kind, from, plus: !!plus }; };
+        const fx = (kind, from, plus) => poolPeekFx(shooter, kind, from, plus);
         if (S.eyePaid) { if (pot) S.peeks[shooter]++; S.peekRun[shooter] = 0; }
         else if (!pot) S.peekRun[shooter] = 0;
-        else if (++S.peekRun[shooter] >= POOL_PEEK_RUN) {
+        else if (!R.solo && ++S.peekRun[shooter] >= POOL_PEEK_RUN) {
             const plus = S.peeks[shooter] < poolPeekStart(shooter);
             S.peekRun[shooter] = 0; if (plus) S.peeks[shooter]++;
             fx('grant', POOL_PEEK_RUN, plus);
         }
         // Broken: the run had begun and fell to 0 other than by a grant (a miss, a foul, a peeked shot).
         if (run0 > 0 && S.peekRun[shooter] === 0 && !(pot && !S.eyePaid)) fx('break', run0);
+        if (v.qBroke) fx('break', v.qBroke);
         S.eye = false; S.eyePaid = false;
         S.frame = v.next; S.called = -1; S.nom = -1; S.nomPin = -1; S.chipsOpen = false; S.confirm = false; S.tip = { x: 0, y: 0 }; S.spinOpen = false; S.power = 0; S.cpu = null; S.shot = null;
         if (v.frameOver) {
@@ -662,7 +706,7 @@
                 delta: poolMode === 'cpu' ? (you ? '+1 WIN' : '+1 LOSS') : '+1 WIN',
                 note: [S.cueLine, poolAdaptiveNote()].filter(Boolean).join('. '),
             };
-            if (more) S.result.stats = [{ label: 'SCORE', value: more.score }, { label: 'HIGH BREAK', value: more.high }];
+            if (more) S.result.stats = more.stats || [{ label: 'SCORE', value: more.score }, { label: 'HIGH BREAK', value: more.high }];
             S.phase = 'over'; S.toast = null;
             return;
         }
@@ -709,6 +753,7 @@
     function poolSettle() {
         const S = poolS, R = poolRules();
         const v = R.judge(S.frame, S.world, { call: S.called, nominate: S.nom });
+        if (R.solo && R.timeUp(S.frame)) { v.frameOver = true; v.winner = 1; v.next.over = true; v.next.winner = 1; }
         poolShowToast(R.text(v, poolNames()));
         if (v.foul) poolSfx('foul');
         else if (v.notice === 'century' || v.notice === 'maximum') poolSfx('century');
@@ -970,6 +1015,13 @@
         S.shot = null;
         S.phase = 'moving'; S.acc = 0; S.toast = null; S.fouled = 0; S.placed = false;
     }
+    // Quick Fire: a ball down scores now (and the fifth in a row lights the ring).
+    function poolQuickPot(id) {
+        const S = poolS, r = poolRules().drop(S.frame, id);
+        poolShowToast({ kind: 'notice', title: '+' + r.gain, sub: '×' + S.frame.qf.mult.toFixed(1) + ' · +' + r.bonus + 's' });
+        poolSfx('pocket', 1);
+        if (r.up) poolPeekFx(1, 'grant', POOL_PEEK_RUN, false);
+    }
     // One 60 Hz step of a shot in flight; true once it is judged.
     function poolStepMoving() {
         const S = poolS;
@@ -981,6 +1033,7 @@
                 // The shooter's, whatever the verdict: a ball down on a foul stays down.
                 // Pool leaves the 8 out; on the break it comes back.
                 if (poolRules().tracksPot(b.id)) S.pots[S.frame.turn].push(b.id);
+                if (poolRules().solo && b.id) poolQuickPot(b.id);
                 if (!S.netReplay) S.drops.push({ ball: Object.assign({}, b, { q: b.q.slice() }), pocket: b.pocket, t: 0 });
             }
         });
@@ -1010,6 +1063,14 @@
         poolAfterTurn(v);
     }
 
+    // Quick Fire's clock runs through everything but the PLAY card, the sheet and the end; the last five seconds tick.
+    function poolQuickTick(dt) {
+        const S = poolS, q = S.frame.qf, was = Math.ceil(q.left);
+        q.left -= dt / 1000;
+        if (Math.ceil(q.left) !== was && q.left > 0 && q.left <= 5) poolSfx('clock', Math.ceil(q.left) === 1 ? 1 : 0.5);
+        // At zero the shot in flight is judged first; otherwise the run ends here.
+        if (q.left <= 0 && S.phase !== 'moving' && S.phase !== 'strike') poolAfterTurn(poolRules().end(S.frame));
+    }
     function poolTick(dt) {
         const S = poolS;
         if (poolMode === 'net') poolNetTick(dt);
@@ -1031,6 +1092,7 @@
             if (now !== was && now >= 1 && now <= 5) poolSfx('clock', now === 1 ? 1 : 0.5);
             if (S.clockLeft <= 0) poolTimeout();
         }
+        if (poolRules().solo && !S.awaitStart && !S.sheet.open && !S.handoff && S.phase !== 'over') poolQuickTick(dt);
         poolAimHoldTick(dt);
         poolCpuTick(dt);
         // A match just ended: its result covers the table once the last ball has dropped.
@@ -1147,7 +1209,7 @@
             frames: S.frames, trophies: S.wins,
             frame: S.frame, world: S.world, phase: S.phase, camera: userPreferences.poolCamera === '2d' ? '2d' : '3d',
             lean: poolLean(), power: S.power, dragging: !!(S.drag && S.drag.kind === 'power'), tip: S.tip,
-            eye: { on: S.eye, left: S.peeks[poolPickSeat()] || 0, can: poolEyeCan(), paid: S.eyePaid, run: S.peekRun[poolPickSeat()] || 0, fx: S.peekFx && S.peekFx.seat === poolPickSeat() && S.peekFx.step === S.netStep ? S.peekFx : null }, spinOpen: S.spinOpen, called: S.called,
+            eye: { on: S.eye, left: S.peeks[poolPickSeat()] || 0, can: poolEyeCan(), paid: S.eyePaid, run: R.solo ? S.frame.qf.streak : S.peekRun[poolPickSeat()] || 0, fx: S.peekFx && S.peekFx.seat === poolPickSeat() && S.peekFx.step === S.netStep ? S.peekFx : null }, spinOpen: S.spinOpen, called: S.called,
             clock: !cpuTurn && S.clockTotal ? { left: Math.max(0, S.clockLeft), total: poolTurnClock() } : null,
             toast: S.toast, fouled: S.fouled, handoff: S.handoff,
             bih: S.phase === 'bih' ? { valid: !bihBad, reason: bihBad, placed: S.placed, sx: gs && gs[0], sy: gs && gs[1], sr: gs ? S.cfg.ballR * gs[2] : 0 } : null,
@@ -1180,7 +1242,7 @@
             start: poolMode === 'cpu' && S.awaitStart && S.phase !== 'over' ? {
                 label: S.awaitStart === 'resume' ? 'RESUME' : 'PLAY',
                 sub: S.awaitStart === 'resume' ? (S.frame.turn === 2 ? poolNames()[2] + ' to play' : 'Your shot')
-                    : S.frame.turn === 2 ? poolNames()[2] + ' breaks' : 'You break',
+                    : R.solo ? '2:00 · every pot counts' : S.frame.turn === 2 ? poolNames()[2] + ' breaks' : 'You break',
             } : null,
             secondaryLabel: poolMode === 'net' ? 'Leave match' : null,
         }));
@@ -1503,6 +1565,15 @@
         mode: () => { const S = poolS; S.sheet = { open: !S.sheet.open, mode: poolMode }; S.spinOpen = false; S.help = false; },
         sheetTab: m => { poolS.sheet.mode = m === 'pvp' || m === 'tour' || m === 'net' ? m : 'cpu'; },
         sheetClose: () => { poolS.sheet.open = false; },
+        // The sheet's game row: 8-Ball, 9-Ball or Quick Fire, remembered, the sheet kept open for its mode and difficulty.
+        sheetGame: g => {
+            if (!POOL_GAMES[g] || g === 'snooker') return;
+            poolSetVariant(g);
+            if (poolS.game === g) { userPreferences.poolVariant = g; savePreferences(); }
+            poolS.sheet.open = true; poolS.sheet.mode = poolMode;
+        },
+        // Quick Fire's START: a fresh run behind the PLAY card.
+        startQuick: () => { poolS.sheet.open = false; poolNewFrame(1); },
         // A difficulty: remembered (the same setting as ⚙️), in force now if nothing has
         // been hit yet, else from the next frame. From 2 Players it switches to Vs CPU.
         difficulty: d => {
@@ -1626,6 +1697,8 @@
         poolRecord = loadPoolRecord();
         if (!S.cfg) poolUseGame(userPreferences.poolVariant);
         poolS.cpuRec = poolLoadCpuRecord();
+        // A reload keeps a Quick Fire run's clock as it stood.
+        if (!S.hideHooked) { S.hideHooked = true; window.addEventListener('pagehide', () => { if (S.attached) poolSaveFrame(); }); }
         if (!S.hudC || !root.contains(S.hudC.el)) poolBuild(root);
         // A frame in progress survives switching games, and a reload.
         if (!S.world && !poolRestoreTable(poolLoadSaved())) poolNewFrame(1);
@@ -1818,15 +1891,17 @@
     // The panel header: a switch between the two games (the one on the table lit), then its
     // name. The host's other games write plain text here, which drops the switch.
     function poolRenderTitle(el) {
-        const S = poolS, next = POOL_GAMES[S.game === 'snooker' ? 'pool' : 'snooker'].title;
+        const S = poolS, snk = S.game === 'snooker', next = POOL_GAMES[snk ? S.family || 'pool' : 'snooker'].title;
         el.innerHTML = '<button type="button" class="pool-cue-switch" data-game="' + S.game + '" aria-label="Switch to ' + next + '" title="Switch to ' + next + '">' +
-            Object.keys(POOL_GAMES).map(g => '<span class="pool-cue-opt' + (g === S.game ? ' is-on' : '') + '">' + (typeof attIcon === 'function' ? attIcon(POOL_GAMES[g].icon) : '') + '</span>').join('') +
+            ['pool', 'snooker'].map(g => '<span class="pool-cue-opt' + ((g === 'snooker') === snk ? ' is-on' : '') + '">' + (typeof attIcon === 'function' ? attIcon(POOL_GAMES[g].icon) : '') + '</span>').join('') +
             '</button><span class="pool-cue-name">' + poolRules().title + '</span>';
         el.firstChild.addEventListener('click', poolToggleVariant);
     }
     // The header's switch: the other game, remembered for next time.
     function poolToggleVariant() {
-        userPreferences.poolVariant = poolS.game === 'snooker' ? 'pool' : 'snooker';
+        // The 🎱 side is whichever of 8-Ball, 9-Ball or Quick Fire was last on the table.
+        if (poolS.game !== 'snooker') poolS.family = poolS.game;
+        userPreferences.poolVariant = poolS.game === 'snooker' ? poolS.family || 'pool' : 'snooker';
         savePreferences();
         poolSetVariant(userPreferences.poolVariant);
     }
@@ -1840,7 +1915,12 @@
         if (poolMode === 'net' && S.netRoom && !S.netRoom.closed) { poolSyncChrome(); return; }
         if (poolMaximized) togglePoolMaximize();
         if (S.world && S.phase === 'strike') { S.phase = 'aim'; S.power = 0; S.shot = null; }
-        if (S.world && S.phase === 'moving') { ppSimulate(S.world, 60); poolSettle(); }
+        if (S.world && S.phase === 'moving') {
+            ppSimulate(S.world, 60);
+            // Quick Fire: balls that drop in the fast-forward still score.
+            if (poolRules().solo) S.world.balls.forEach(b => { if (b.id && b.state === 'pocketed' && !S.down.has(b.id)) { S.down.add(b.id); poolRules().drop(S.frame, b.id); } });
+            poolSettle();
+        }
         if (poolMode === 'tour') {
             const T = S.tour;
             poolTourSnapshot();
@@ -1851,6 +1931,7 @@
             S.parked[S.game] = poolSnapshotTable();
             poolSaveFrame();
         }
+        if (POOL_GAMES[game].solo) poolMode = 'cpu';
         poolUseGame(game);
         S.sheet.open = false; S.spinOpen = false; S.drag = null; S.power = 0; S.toast = null; S.handoff = 0;
         const snap = S.parked[game] || poolLoadSaved();
@@ -2449,7 +2530,7 @@
         S.maxPanel = panel;
         S.maxFrame = document.createElement('div');
         // Snooker's full view is a little tighter at the top, for the tracker row.
-        S.maxFrame.className = 'pool-max-frame' + (S.game === 'snooker' ? ' is-snooker' : '');
+        S.maxFrame.className = 'pool-max-frame' + (S.game === 'snooker' || S.game === 'quick' ? ' is-snooker' : '');
         panel.appendChild(S.maxFrame);
         S.hudM = phBuild(S.maxFrame, { layout: 'max', on: poolOn, canvas: S.canvas, title: poolRules().title });
         S.hud = S.hudM;

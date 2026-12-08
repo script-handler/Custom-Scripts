@@ -150,14 +150,14 @@
                 else if (active) tag = 'TO SHOOT';
             }
             const group = g.frame.groups ? g.frame.groups[seat] : null;
-            const ids = group === 'solids' ? [1, 2, 3, 4, 5, 6, 7] : group === 'stripes' ? [9, 10, 11, 12, 13, 14, 15] : [];
+            const ids = group === 'solids' ? [1, 2, 3, 4, 5, 6, 7] : group === 'stripes' ? [9, 10, 11, 12, 13, 14, 15] : g.game === 'nine' ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : [];
             return {
                 seat, name: g.names[seat], rec: g.records[seat] || '',
                 active, hot, tag, tagHot: g.fouled === seat || hot, tagPulse: hot,
                 // The short form, for when the name would not fit beside the long one.
                 tagShort: { 'BALL IN HAND': 'IN HAND', 'TO BREAK': 'BREAK', 'TO SHOOT': 'SHOOT' }[tag] || '',
                 clock: clockLeft !== null && g.clock.total > 0 ? Math.max(0, Math.min(100, clockLeft / g.clock.total * 100)) : 0,
-                open: !group, group: ids.map(id => ({ id, down: !onTable.has(id) })),
+                open: !group && g.game !== 'nine', group: ids.map(id => ({ id, down: !onTable.has(id) })),
                 // On an open table the card shows what this player has potted, so the break's
                 // balls are known before the groups are. Beyond three the balls carry it alone.
                 potted: !group && g.pots ? (g.pots[seat] || []).filter(id => !onTable.has(id)) : [],
@@ -172,6 +172,7 @@
         let pill;
         if (bih) pill = g.frame.ballInHand === 'kitchen' ? 'Break · kitchen only' : 'Ball in hand';
         else if (g.frame.isBreak) pill = 'Break';
+        else if (g.game === 'nine') pill = 'On the ' + st.lowest;
         else if (st.onThe8) pill = 'On the 8';
         else pill = shooterGroup ? shooterGroup[0].toUpperCase() + shooterGroup.slice(1) : 'Open table';
         if (max && !bih && !g.frame.isBreak) {
@@ -276,7 +277,7 @@
             shot: g.shot || null,
             maxBars: max && !!g.maxBars,
             sheet: sheetOpen ? {
-                show: true, mode: sheetMode,
+                show: true, mode: g.game === 'quick' ? 'quick' : sheetMode, best: g.trophies || 0,
                 diffs: (g.diffs || PH_DIFFS).map(d => ({ key: d.key, name: d.name, desc: d.desc, checked: (g.difficulty || 'adaptive') === d.key })),
                 chip: 'NOW ' + String(g.adaptiveTier || 'normal').toUpperCase(),
                 note: (g.sheet && g.sheet.note) || '',
@@ -302,27 +303,42 @@
             // Snooker's parts; hidden for pool.
             track: { show: false }, chips: { show: false }, concede: { show: false },
         };
-        return vm.game === 'snooker' ? phSnookerModel(g, vm) : vm;
+        return vm.game === 'snooker' ? phSnookerModel(g, vm) : vm.game === 'quick' ? phQuickModel(g, vm) : vm;
+    }
+
+    // Quick Fire on snooker's scored cards: you (score, multiplier, streak) and the TIME card.
+    const phClock = t => Math.floor(Math.max(0, t) / 60) + ':' + ('0' + Math.floor(Math.max(0, t) % 60)).slice(-2);
+    function phQuickModel(g, vm) {
+        const q = g.frame.qf, best = Math.max(g.trophies || 0, q.score), mult = '×' + q.mult.toFixed(1), c = vm.cards, bare = { open: false, group: [], potted: [], tagShort: '', tagPulse: false, active: true };
+        Object.assign(c[0], bare, { rec: 'Best ' + best, tag: 'RUN ' + q.streak + '/' + PH_PEEK_RUN, tagHot: false, hot: false, score: String(q.score), clock: 0 });
+        Object.assign(c[1], bare, { name: 'TIME', rec: '', tag: '', tagHot: q.left <= 10, hot: q.left <= 10, score: phClock(q.left), clock: Math.min(100, q.left / 120 * 100), cpu: false, initials: 'T' });
+        vm.frames = mult; vm.framesLabel = 'MULT'; vm.eye.streak = true;
+        vm.pill.text = 'Ball in hand';
+        if (g.phase !== 'bih') vm.pill.spots = Array.from({ length: PH_PEEK_RUN }, (_, i) => i < q.streak ? q.run[i] || 0 : -1);
+        vm.foot.modeLabel = 'Quick Fire';
+        if (vm.dialog.show) Object.assign(vm.dialog, { kicker: 'TIME UP', primary: 'PLAY AGAIN', secondary: 'Change game', recordLabel: 'BEST SCORE', record: String(best), delta: '+' + q.score });
+        return vm;
     }
 
     // Online: the oldest invite, over the table, while the sheet (which lists them all) is shut.
     function phInvite(net, sheetOpen) {
         const i = net && !net.inRoom && !sheetOpen && net.invites && net.invites[0];
         if (!i) return { show: false };
-        return { show: true, id: i.id, title: i.name + ' challenges you', text: (i.game === 'snooker' ? 'Snooker' : '8-Ball') + (i.bestOf > 1 ? ' · best of ' + i.bestOf : ' · one frame') +
+        return { show: true, id: i.id, title: i.name + ' challenges you', text: phGameName(i.game) + (i.bestOf > 1 ? ' · best of ' + i.bestOf : ' · one frame') +
             ' · ' + phRulesText(i.game, i.rules) };
     }
+    const phGameName = g => (g === 'snooker' ? 'Snooker' : g === 'nine' ? '9-Ball' : '8-Ball');
     // A match's table rules in words: "Call every shot · No guidelines". Without "call every
     // shot", 8-ball still calls the 8.
     const phRulesText = (game, r) => {
         r = r || {};
-        return (r.call ? 'Call every shot' : game === 'snooker' ? 'No calls' : 'Call the 8 only') + ' · ' + (r.guides === false ? 'No guidelines' : 'Guidelines on');
+        return (r.call ? 'Call every shot' : game === 'snooker' || game === 'nine' ? 'No calls' : 'Call the 8 only') + ' · ' + (r.guides === false ? 'No guidelines' : 'Guidelines on');
     };
     // The match rules' switches (2 Players, and Online before a challenge); off while one waits.
     function phRulesHTML(game, r, off) {
         r = r || {};
         const rows = [['call', 'Call every shot', game === 'snooker' ? 'Name the pocket for every pot' : 'Name the pocket for every ball, not just the 8'],
-            ['guides', 'Guidelines', 'The aim line and the ghost ball']];
+            ['guides', 'Guidelines', 'The aim line and the ghost ball']].filter(x => game !== 'nine' || x[0] !== 'call');
         return '<div class="ph-rules" role="group" aria-label="Match rules"><span class="ph-sheet-l ph-label">MATCH RULES</span>' + rows.map(([k, t, d]) =>
             '<div class="ph-rule"><span class="ph-rule-t" id="ph-rule-' + k + '">' + t + '<span class="ph-net-sub">' + d + '</span></span>' +
             '<button type="button" class="pu-switch" role="switch" data-ph-rule="' + k + '" aria-labelledby="ph-rule-' + k + '" aria-checked="' + (r[k] === true || (k === 'guides' && r[k] !== false)) + '"' +
@@ -353,7 +369,7 @@
         if (!n) return '';
         const btn = (act, id, label, cls, off) => '<button type="button" class="ph-btn' + (cls ? ' ' + cls : '') + '" data-ph-net="' + act + '"' +
             (id !== undefined ? ' data-id="' + phEsc(id) + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>';
-        const game = g => (g === 'snooker' ? 'Snooker' : '8-Ball');
+        const game = phGameName;
         const len = b => (b > 1 ? 'best of ' + b : '1 frame');
         if (n.inRoom) return '<span class="ph-net-sub">In a match. Leaving concedes the frame.</span><div class="ph-sheet-links">' + btn('leave', undefined, 'Leave match', 'is-hot') + '</div>';
         if (n.state !== 'open') return '';
@@ -623,7 +639,7 @@
                 row([['drag']], 'Ball in hand: place the cue ball'),
                 game === 'snooker'
                     ? row([['click']], 'Nominate a colour: click it on the table, or pick a chip')
-                    : row([['click']], 'Call a pocket: click it when the shot needs a call'),
+                    : game === 'nine' || game === 'quick' ? '' : row([['click']], 'Call a pocket: click it when the shot needs a call'),
                 row([['Esc']], 'Close this panel, the spin picker or the Game mode sheet'),
             ]) + '</div>';
     }
@@ -721,7 +737,9 @@
             '<button type="button" class="ph-btn is-icon ph-sheet-help" data-ph="sheethelp" aria-label="About this mode" aria-expanded="false" aria-controls="ph-sheet-pop" hidden>' + PH_ICON.info + '</button>' +
             '<button type="button" class="ph-btn is-icon" data-ph="sheetx" aria-label="Close">' + PH_ICON.close + '</button></span>' +
             '<div class="ph-sheet-pop" id="ph-sheet-pop" role="note" data-ph="sheetpop" hidden></div></div>' +
-            '<div class="ph-sheet-modes" role="radiogroup" aria-label="Mode">' +
+            '<div class="ph-sheet-games" role="radiogroup" aria-label="Game" data-ph="sheetgames">' + [['pool', '8-Ball'], ['nine', '9-Ball'], ['quick', 'Quick Fire']].map(g =>
+                '<button type="button" role="radio" class="ph-sheet-mode" data-ph-game="' + g[0] + '" aria-checked="false"><span>' + g[1] + '</span></button>').join('') + '</div>' +
+            '<div class="ph-sheet-modes" role="radiogroup" aria-label="Mode" data-ph="sheetmodes">' +
             '<button type="button" role="radio" class="ph-sheet-mode" data-ph-mode="cpu" aria-checked="false">' + PH_ICON.chip + '<span>Vs CPU</span></button>' +
             '<button type="button" role="radio" class="ph-sheet-mode" data-ph-mode="pvp" aria-checked="false">' + PH_ICON.people + '<span>2 Players</span></button>' +
             '<button type="button" role="radio" class="ph-sheet-mode" data-ph-mode="tour" aria-checked="false">' + PH_ICON.bracket + '<span>Tournament</span></button>' +
@@ -729,6 +747,7 @@
             '<div class="ph-sheet-cpu" data-ph="sheetcpu"><div class="ph-sheet-l ph-label">CPU DIFFICULTY</div>' +
             '<div class="ph-sheet-diffs" role="radiogroup" aria-label="CPU difficulty">' + diffs + '</div>' +
             '<div class="ph-sheet-note" data-ph="sheetnote" hidden></div></div>' +
+            '<div class="ph-sheet-pvp" data-ph="sheetquick" hidden><div class="ph-sheet-note" data-ph="sheetqinfo"></div><button type="button" class="ph-primary ph-label" data-ph="sheetqgo">START QUICK FIRE</button></div>' +
             '<div class="ph-sheet-pvp" data-ph="sheettour" hidden>' +
             '<button type="button" class="ph-primary ph-label is-two" data-ph="sheettourgo"><span data-ph="sheettourcta">SET UP TOURNAMENT</span><span class="ph-primary-sub" data-ph="sheettoursub"></span></button>' +
             '<div class="ph-sheet-links"><button type="button" class="ph-btn" data-ph="sheetcab">' + PH_ICON.cup + '<span>Trophy cabinet</span></button>' +
@@ -760,7 +779,7 @@
     // on: the controller's handlers by name (poolOn in pool-game.js); a missing one is a no-op.
     function phBuild(root, opts) {
         const o = opts || {}, max = o.layout === 'max', on = o.on || {};
-        const cards = phCardHTML(1, max) + '<div class="ph-frames"><span class="ph-frames-n" data-ph="frames">0–0</span><span class="ph-frames-l ph-label">FRAMES</span>' +
+        const cards = phCardHTML(1, max) + '<div class="ph-frames"><span class="ph-frames-n" data-ph="frames">0–0</span><span class="ph-frames-l ph-label" data-ph="framesl">FRAMES</span>' +
             '<button type="button" class="ph-helpq" data-ph="helpq" aria-haspopup="dialog" aria-expanded="false" aria-label="Help: controls" title="Help (?)">?</button></div>' + phCardHTML(2, max);
         let html;
         if (max) {
@@ -800,7 +819,7 @@
             'hint', 'hintt', 'hintd', 'bihnote', 'replace',
             'mini', 'minicap', 'scrim', 'dialog', 'dlgi', 'dlgk', 'dlgt', 'dlgr', 'dlgrec', 'dlgrl', 'dlgrv', 'dlgd', 'dlgn', 'dlgnt', 'dlgp', 'dlgs',
             'foot', 'mode', 'model', 'reset', 'max', 'handoff', 'hot', 'hof', 'ready',
-            'sheet', 'sheetscrim', 'sheetx', 'sheetchip', 'sheetcpu', 'sheetpvp', 'sheetnote', 'sheetstart', 'sheetp1', 'sheetp2', 'sheetrules', 'sheethelp', 'sheetpop',
+            'framesl', 'sheetgames', 'sheetmodes', 'sheetquick', 'sheetqinfo', 'sheetqgo', 'sheet', 'sheetscrim', 'sheetx', 'sheetchip', 'sheetcpu', 'sheetpvp', 'sheetnote', 'sheetstart', 'sheetp1', 'sheetp2', 'sheetrules', 'sheethelp', 'sheetpop',
             'sheettour', 'sheettourgo', 'sheettourcta', 'sheettoursub', 'sheetcab', 'sheetabandon', 'bracket', 'pause', 'tourhead', 'tourk', 'tourn', 'tourf', 'title', 'trophy',
             'toastacts', 'track', 'trred', 'trreds', 'trdots', 'trsnk', 'trconcede', 'trrem', 'trlive', 'chips', 'chipgrid', 'chipQ', 'chipcap', 'chippad', 'dlgstats', 'cscrim', 'cdlg', 'cdlgt', 'cdlgy', 'cdlgn',
             'cue', 'cues', 'cuenew', 'cuenewn', 'cuenewgo', 'cuenewx', 'helpq', 'ctrls',
@@ -902,6 +921,9 @@
         hud.diffButtons = Array.prototype.slice.call(el.querySelectorAll('[data-ph-diff]'));
         hud.modeButtons.forEach(b => b.addEventListener('click', () => fire('sheetTab', b.getAttribute('data-ph-mode'))));
         hud.diffButtons.forEach(b => b.addEventListener('click', () => fire('difficulty', b.getAttribute('data-ph-diff'))));
+        hud.gameButtons = Array.prototype.slice.call(el.querySelectorAll('[data-ph-game]'));
+        hud.gameButtons.forEach(b => b.addEventListener('click', () => fire('sheetGame', b.getAttribute('data-ph-game'))));
+        hud.sheetqgo.addEventListener('click', () => fire('startQuick'));
         hud.sheetx.addEventListener('click', () => fire('sheetClose'));
         // The ⓘ popover is the HUD's own: a click elsewhere in the sheet or Esc closes it.
         hud.helpPop = on => { hud.helpOpen = on; phShow(hud.sheetpop, on); hud.sheethelp.setAttribute('aria-expanded', on ? 'true' : 'false'); };
@@ -1022,7 +1044,7 @@
             if (r.score) s(k + 'score', c.score || '', v => { r.score.textContent = v; });
             if (r.l3) {
                 // The widget's column shows the short form (YOUR CHOICE → CHOICE) where there is one.
-                s(k + 'l3', vm.game === 'snooker' ? c.tag : '', v => {
+                s(k + 'l3', vm.game === 'snooker' || vm.game === 'quick' ? c.tag : '', v => {
                     const sh = PH_SNK_SHORT[v];
                     r.l3.textContent = '';
                     if (!sh) { r.l3.textContent = v; return; }
@@ -1066,7 +1088,7 @@
             });
             // For screen readers, and anyone who can't tell the colours apart: left and down, by number.
             const left = c.group.filter(d => !d.down).map(d => d.id), gone = c.group.filter(d => d.down).map(d => d.id);
-            s(k + 'grpLabel', c.group.length ? (c.group[0].id < 8 ? 'Solids' : 'Stripes') + ': ' + (left.length ? left.join(', ') + ' on the table' : 'all down') + (gone.length ? '; ' + gone.join(', ') + ' potted' : '') : '',
+            s(k + 'grpLabel', c.group.length ? (vm.game === 'nine' ? 'Balls' : c.group[0].id < 8 ? 'Solids' : 'Stripes') + ': ' + (left.length ? left.join(', ') + ' on the table' : 'all down') + (gone.length ? '; ' + gone.join(', ') + ' potted' : '') : '',
                 v => r.group.setAttribute('aria-label', v));
             s(k + 'openLabel', c.potted.length ? 'Open table; potted ' + c.potted.join(', ') : 'Open table', v => r.open.setAttribute('aria-label', v));
             s(k + 'openl', c.potted.length ? (c.potted.length > 3 ? '' : 'Potted') : 'Open table', v => { r.openl.textContent = v; phShow(r.openl, !!v); });
@@ -1074,6 +1096,7 @@
             c.group.forEach((d, j) => s(k + 'down' + j, d.down, v => r.dots[j] && r.dots[j].classList.toggle('is-down', v)));
         });
         s('frames', vm.frames, v => { hud.frames.textContent = v; });
+        s('framesl', vm.framesLabel || 'FRAMES', v => { hud.framesl.textContent = v; });
         if (hud.trophies) s('trophies', vm.trophies, v => { hud.trophies.textContent = v; });
 
         s('cam.show', vm.cam.show, v => phShow(hud.cam, v));
@@ -1090,7 +1113,12 @@
         });
         s('cam.l3', vm.cam.label3d, v => { hud.cam3dl.textContent = v; });
         s('pill.show', vm.pill.show, v => phShow(hud.pill, v));
-        s('pill.text', vm.pill.text, v => { hud.pillt.textContent = v; });
+        s('pill.text', vm.pill.text + '|' + (vm.pill.spots || ''), () => {
+            const sp = vm.pill.spots;
+            hud.pill.classList.toggle('has-spots', !!sp);
+            if (sp) hud.pillt.innerHTML = sp.map(id => '<i class="ph-spot' + (id < 0 ? '' : ' is-full') + '"' + (id > 0 ? ' style="background:' + phDotStyle(id, vm.game) + '"' : '') + '></i>').join('');
+            else hud.pillt.textContent = vm.pill.text;
+        });
 
         s('toast.show', vm.toast.show, v => phShow(hud.toast, v));
         if (vm.toast.show) {
@@ -1168,6 +1196,7 @@
         // The Eye button: under the slider (3D) and in the 2D / 3D switch (2D), one state.
         const eyes = [hud.eye, hud.eye2];
         s('eye.on', vm.eye.on, v => eyes.forEach(b => { b.classList.toggle('is-on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }));
+        s('eye.streak', !!vm.eye.streak, v => eyes.forEach(b => b.classList.toggle('is-streak', v)));
         s('eye.enabled', vm.eye.enabled, v => eyes.forEach(b => { b.classList.toggle('is-off', !v); b.setAttribute('aria-disabled', v ? 'false' : 'true'); }));
         s('eye.left', vm.eye.left, v => { hud.eyen.textContent = hud.eye2n.textContent = String(v); });
         s('eye.label', vm.eye.label, v => eyes.forEach(b => b.setAttribute('aria-label', v)));
@@ -1301,7 +1330,10 @@
             s('sheet.mode', sh.mode, v => {
                 hud.modeButtons.forEach(b => b.setAttribute('aria-checked', b.getAttribute('data-ph-mode') === v ? 'true' : 'false'));
                 phShow(hud.sheetcpu, v === 'cpu'); phShow(hud.sheetpvp, v === 'pvp'); phShow(hud.sheettour, v === 'tour'); phShow(hud.sheetnet, v === 'net');
+                phShow(hud.sheetquick, v === 'quick'); phShow(hud.sheetmodes, v !== 'quick');
             });
+            s('sheet.game', vm.game, v => { phShow(hud.sheetgames, v !== 'snooker'); hud.gameButtons.forEach(b => b.setAttribute('aria-checked', b.getAttribute('data-ph-game') === v ? 'true' : 'false')); });
+            s('sheet.qinfo', sh.best, v => { hud.sheetqinfo.textContent = 'A 2:00 solo run. Every pot scores 100 × your multiplier and adds 10 s; five in a row add ×0.5, a miss takes it back. A scratch costs 30 s. Best: ' + v; });
             const nt = sh.net;
             if (nt && sh.mode === 'net') {
                 // The field is never written back under the caret.

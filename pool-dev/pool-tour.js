@@ -20,7 +20,7 @@
     const PT_RACE_DEFAULT = { 4: [2, 3], 8: [1, 2, 3], 16: [1, 1, 2, 3] };
 
     const ptSizeFor = n => (n <= 4 ? 4 : n <= 8 ? 8 : 16);
-    const ptGameOf = x => (x && x.game === 'snooker' ? 'snooker' : 'pool');
+    const ptGameOf = x => (x && (x.game === 'snooker' || x.game === 'nine') ? x.game : 'pool');
     const ptRaceText = (t, n) => (ptGameOf(t) === 'snooker' ? 'Best of ' + (2 * n - 1) : 'Race to ' + n);
     // Settings normalised for the game: race 1–5 per round, clock 0/30/45 (/60 snooker),
     // guideline, pool's call (8 or every), snooker's reds and call pocket.
@@ -193,7 +193,7 @@
     function ptValidate(x, game) {
         try {
             if (!x || typeof x !== 'object' || x.v !== PT_VERSION) return null;
-            if (game && ptGameOf(x) !== (game === 'snooker' ? 'snooker' : 'pool')) return null;
+            if (game && ptGameOf(x) !== ptGameOf({ game })) return null;
             if (!Array.isArray(x.slots) || x.slots.length < PT_MIN || x.slots.length > PT_MAX) return null;
             if ([4, 8, 16].indexOf(x.size) === -1 || x.rounds !== ptRoundsFor(x.size) || x.slots.length > x.size) return null;
             if (!Array.isArray(x.matches) || x.matches.length !== x.size - 1) return null;

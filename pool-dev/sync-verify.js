@@ -213,6 +213,20 @@ const send = (player, players, opts) => dispatch({ player, build_token: 'tok-now
     r = await send(next({ 'pool:cpu': 400 }, 0), [stored({ 'pool:cpu': 10 })]);
     ok('the all-time and hot-seat counters are not tier keys, so the bound leaves them to the max merge', r.player('c1').gameModeBests['pool:cpu'] === 400);
 
+head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
+    r = await send(next({ 'nine:easy': 3, 'nine:pro': 2 }, 2), [stored({ 'nine:easy': 1 })]);
+    ok('9-Ball\'s tier wins are bounded by games played: +4 in 2 games goes back to what was stored', r.player('c1').gameModeBests['nine:easy'] === 1 && !('nine:pro' in r.player('c1').gameModeBests) && !r.player('c1').flagged);
+    r = await send(next({ 'nine:cpu': 6, 'nine:pvp': 4 }, 3), [stored({ 'nine:cpu': 2, 'nine:pvp': 1 })]);
+    ok('…and its all-time and hot-seat wins together (+7 in 3 games)', r.player('c1').gameModeBests['nine:cpu'] === 2 && r.player('c1').gameModeBests['nine:pvp'] === 1);
+    r = await send(next({ 'nine:hard': 3 }, 3), [stored({ 'nine:hard': 1 })]);
+    ok('three games, +2 tier wins: accepted', r.player('c1').gameModeBests['nine:hard'] === 3);
+    r = await send(next({ 'quick:best': 12400 }, 1), [stored({ 'quick:best': 9000 })]);
+    ok('a Quick Fire best after a game: kept', r.player('c1').gameModeBests['quick:best'] === 12400);
+    r = await send(next({ 'quick:best': 500001 }, 1), [stored({ 'quick:best': 9000 })]);
+    ok('…past 500,000 it is dropped, the stored best stays', r.player('c1').gameModeBests['quick:best'] === 9000);
+    r = await send(next({ 'quick:best': 20000 }, 0), [stored({ 'quick:best': 9000 })]);
+    ok('…and it only rises in a sync that played a game', r.player('c1').gameModeBests['quick:best'] === 9000);
+
     head('Snooker (S6): its bounds, the 155 cap, the session rule');
     r = await send(next({ 'snooker:pro': 1, 'snooker:hard': 2, 'snooker:cpu': 3 }, 3), [stored({ 'pool:hard': 5 })]);
     ok('three games, three snooker tier wins (and the all-time count with them): accepted',

@@ -78,7 +78,7 @@
             <div class="hint">The real camera and renderer on the snooker table, before snooker has its controls (Phase S3). 3D: move the mouse to aim, wheel to lean. 2D: point to aim. The break-off shows ball in hand in the D (drag it). Rack uses the Reds select.</div>
         </fieldset>
         <fieldset><legend>Match</legend>
-            <label>Game <select id="game"><option value="pool">8-Ball Pool</option><option value="snooker">Snooker</option></select></label>
+            <label>Game <select id="game"><option value="pool">8-Ball Pool</option><option value="nine">9-Ball</option><option value="quick">Quick Fire</option><option value="snooker">Snooker</option></select></label>
             <label>Reds <select id="reds"><option value="15">15 · full</option><option value="10">10</option><option value="6">6 · quick</option></select></label>
             <label>Mode <select id="mode"><option value="cpu">Vs CPU</option><option value="pvp">2 Players</option></select></label>
             <label>CPU <select id="diff"><option value="adaptive">Adaptive</option><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="pro">Pro</option></select></label>
@@ -192,6 +192,7 @@ function toggleGameMaxModal(cfg) {
 <script src="pool-physics.js"></script>
 <script src="pool-rules.js"></script>
 <script src="pool-snooker.js"></script>
+<script src="pool-modes.js"></script>
 <script src="pool-tour.js"></script>
 <script src="pool-camera.js"></script>
 <script src="pool-cues.js"></script>
@@ -629,7 +630,7 @@ function toggleGameMaxModal(cfg) {
     // zoom=1: Z held (the long lens on the target).
     if (Q.has('zoom')) S.zoom = true;
     // run=N: N pots in a row without a peek (the Eye ring's lit segments).
-    if (Q.has('run')) S.peekRun[1] = +Q.get('run') || 0;
+    if (Q.has('run')) { S.peekRun[1] = +Q.get('run') || 0; if (S.frame.qf) { S.frame.qf.streak = S.peekRun[1]; S.frame.qf.run = [3, 12, 7, 1, 10].slice(0, S.peekRun[1]); } }
     if (still) {
         requestAnimationFrame(() => {
             const settle = () => { S.drawKey = ''; poolDraw(0); poolDraw(5000); };

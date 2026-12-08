@@ -129,7 +129,7 @@ function createServer(opts = {}) {
         // A second tab or a reload: the newest connection wins.
         if (c && c.ws && c.ws !== ws) { send(c, { t: 'error', code: 'replaced', msg: 'opened elsewhere' }); c.ws.close(4000); }
         if (!c) clients.set(id, c = { id, room: null });
-        c.ws = ws; c.name = cleanName(m.name);
+        c.ws = ws; c.name = cleanName(m.name); c.build = Number(m.build) || 1;
         ws.clientId = id;
         const room = c.room && rooms.get(c.room);
         send(c, { t: 'welcome', you: id, room: room ? room.id : null });
@@ -161,7 +161,8 @@ function createServer(opts = {}) {
             const to = clients.get(m.to);
             if (!to || !to.ws || to.id === c.id) return send(c, { t: 'error', code: 'challenge', msg: 'player is not online' });
             if (c.room || to.room) return send(c, { t: 'error', code: 'challenge', msg: 'already in a match' });
-            const ch = { id: shortId(), from: c.id, to: to.id, game: m.game === 'snooker' ? 'snooker' : 'pool',
+            if (m.game === 'nine' && to.build < 2) return send(c, { t: 'error', code: 'challenge', msg: to.name + ' needs the latest update for 9-Ball' });
+            const ch = { id: shortId(), from: c.id, to: to.id, game: ['snooker', 'nine'].includes(m.game) ? m.game : 'pool',
                 bestOf: [1, 3, 5].includes(m.bestOf) ? m.bestOf : 1, reds: [15, 10, 6].includes(m.reds) ? m.reds : 15, call: m.call === true, guides: m.guides !== false };
             ch.timer = setTimeout(() => {
                 challenges.delete(ch.id);

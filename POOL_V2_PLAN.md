@@ -3463,6 +3463,58 @@ than the ball, so you know where the ball lands but not exactly.
   - render-verify (6): the 2D shadow, wider than the ball, only while aiming; the 3D map's place, its frame and
     blur; no 3D shadow on the cloth.
 
+## 9-Ball and Quick Fire (2026-12-08)
+
+The user asked for two more games on the 🎱 side: 9-Ball everywhere 8-Ball goes, and Quick Fire, a timed
+single-player run. Both live in `pool-modes.js` (`pn*`) behind `POOL_GAMES.nine` and `POOL_GAMES.quick`; nothing
+outside the profiles names their rules (pool-verify's seam check now covers `pn*` and `PN_*`).
+
+**9-Ball** (arcade rules, from the Miniclip/WPA ruleset; web fetching is blocked here):
+- Rack: a 1-2-3-2-1 diamond, the 1 on the foot spot, the 9 in the centre, 2–8 shuffled. Break from the kitchen.
+- A legal shot hits the lowest ball first, then pots a ball or sends one to a rail. The break must pot a ball or
+  drive 4 to a rail. Fouls (scratch, no contact, wrong ball, no rail) give ball in hand anywhere.
+- A legal 9 wins, combinations and the break included. A 9 on a foul is re-spotted.
+- No calls, push-outs or three-foul rule. 8-Ball's call switch never reaches a 9-Ball match (`poolPrefRules`).
+- CPU: `paTargets` aims at the lowest ball, `paTrial` judges with `pnJudge`. Combos into any ball (normal and
+  up) and the sweep stage are on for 9-Ball only, since a hidden lowest ball otherwise forced blind fouls
+  (14 of 18 wrong-ball fouls in a test run before the sweep).
+- Records: own keys (`nine*`), its own leaderboard board (`LB_BOARDS.nine`, the win modes), XP `nineball`.
+- Online: the server accepts `nine`, but only to clients that say `build: 2` or later, since an older client
+  would rack 8-Ball against it.
+
+**Quick Fire** (the user's numbers):
+- 2:00 on the clock, ×1.0. Each ball dropped scores 100 × the multiplier and adds 10 s. Five pots in a row add
+  0.5 and restart the streak. A shot that pots nothing (a scratch included) takes 0.5 off (never below ×1.0)
+  and ends the streak. A scratch costs 30 s and gives ball in hand anywhere. The first shot of a rack is free.
+- 15 balls, every ball counts. A cleared table re-racks with the clock running. The cue ball stays where it
+  stopped, with no ball in hand; if the new rack lands on it, it goes to the middle of the kitchen
+  (the user, after the first build put it in hand in the kitchen).
+- The streak shows in the pill as five grey spots, filled with the balls of the run (the user asked for this
+  in place of "Pot anything · n of 5"). The Eye button's ring shows it too and stays bright while the eye
+  itself is off (`.is-streak`).
+- The clock runs except behind the PLAY card, with the sheet open, and once over. At zero a shot in flight is
+  judged first. A ball dropped in a game switch's fast-forward still scores.
+- The run survives a game switch and a reload (`quickFrame`, also written on `pagehide` so a reload never
+  gives time back).
+- Results: Time!, with score, best, pots and top multiplier. XP is 1 per 100 points, once. A new best is saved
+  (`poolQuickBest`), synced as `quick:best` (bot cap 500,000) and flagged `isHighScore`.
+- Peeks: the five-pot peek grant is off in Quick Fire, as the ring belongs to the multiplier.
+- HUD: snooker's scored cards. Card 1 is you (score, best, RUN n/5), card 2 is TIME with a clock bar, and the
+  centre cell is the multiplier (MULT). Max keeps the 1232:672 view by reserving the track row's 28 px.
+
+**Picking:** the Game mode sheet has a game row (8-Ball | 9-Ball | Quick Fire) on the 🎱 side. The header stays
+🎱 | 🔴; 🎱 returns to the last 🎱 game (`poolFamily`). A pick refused inside an online room is not saved.
+
+**Deviations from the plan:** the game row instead of a fifth sheet tab; a reload resumes a Quick Fire run (it
+was to drop it); no ⚙️ settings of 9-Ball's own (it shares 8-Ball's difficulty, clock and cloth); 9-Ball's
+records stay local except the wins by mode and tier.
+
+**Release order:** push the sync bot (`github-actions-bot/sync.yml`: nine win groups, `quick:best` cap) and
+restart mp-server before shipping the userscript. The release is build `v16` (`BUILD_LABEL` and the bot's `BUILD_LABEL_CURRENT`, so older clients see the update banner; the seed is unchanged) and About v9.1, dated 8 Dec 2026.
+
+**Tests:** pool-verify's *9-Ball* and *Quick Fire* sections, net-verify's 9-Ball room, mp-server/test.js (9-Ball
+challenge, an older client refused), sync-verify's six cases, and snapshot `--check` on the new scenes.
+
 ## Decision log
 
 | Date | Decision | Reason |
