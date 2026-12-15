@@ -7600,7 +7600,7 @@
         const q = g.frame.qf, best = Math.max(g.trophies || 0, q.score), mult = '×' + q.mult.toFixed(1), c = vm.cards, bare = { open: false, group: [], potted: [], tagShort: '', tagPulse: false, active: true };
         Object.assign(c[0], bare, { rec: 'Best ' + best, tag: 'RUN ' + q.streak + '/' + PH_PEEK_RUN, tagHot: false, hot: false, score: String(q.score), clock: 0 });
         Object.assign(c[1], bare, { name: 'TIME', rec: '', tag: '', tagHot: q.left <= 10, hot: q.left <= 10, score: phClock(q.left), clock: Math.min(100, q.left / 120 * 100), cpu: false, initials: 'T' });
-        vm.frames = mult; vm.framesLabel = 'MULT'; vm.eye.streak = true;
+        vm.frames = mult; vm.framesLabel = 'MULT';
         vm.pill.text = 'Ball in hand';
         if (g.phase !== 'bih') vm.pill.spots = Array.from({ length: PH_PEEK_RUN }, (_, i) => i < q.streak ? q.run[i] || 0 : -1);
         vm.foot.modeLabel = 'Quick Fire';
@@ -8484,7 +8484,6 @@
         // The Eye button: under the slider (3D) and in the 2D / 3D switch (2D), one state.
         const eyes = [hud.eye, hud.eye2];
         s('eye.on', vm.eye.on, v => eyes.forEach(b => { b.classList.toggle('is-on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }));
-        s('eye.streak', !!vm.eye.streak, v => eyes.forEach(b => b.classList.toggle('is-streak', v)));
         s('eye.enabled', vm.eye.enabled, v => eyes.forEach(b => { b.classList.toggle('is-off', !v); b.setAttribute('aria-disabled', v ? 'false' : 'true'); }));
         s('eye.left', vm.eye.left, v => { hud.eyen.textContent = hud.eye2n.textContent = String(v); });
         s('eye.label', vm.eye.label, v => eyes.forEach(b => b.setAttribute('aria-label', v)));
@@ -11068,14 +11067,13 @@
         const fx = (kind, from, plus) => poolPeekFx(shooter, kind, from, plus);
         if (S.eyePaid) { if (pot) S.peeks[shooter]++; S.peekRun[shooter] = 0; }
         else if (!pot) S.peekRun[shooter] = 0;
-        else if (!R.solo && ++S.peekRun[shooter] >= POOL_PEEK_RUN) {
+        else if (++S.peekRun[shooter] >= POOL_PEEK_RUN) {
             const plus = S.peeks[shooter] < poolPeekStart(shooter);
             S.peekRun[shooter] = 0; if (plus) S.peeks[shooter]++;
             fx('grant', POOL_PEEK_RUN, plus);
         }
         // Broken: the run had begun and fell to 0 other than by a grant (a miss, a foul, a peeked shot).
         if (run0 > 0 && S.peekRun[shooter] === 0 && !(pot && !S.eyePaid)) fx('break', run0);
-        if (v.qBroke) fx('break', v.qBroke);
         S.eye = false; S.eyePaid = false;
         S.frame = v.next; S.called = -1; S.nom = -1; S.nomPin = -1; S.chipsOpen = false; S.confirm = false; S.tip = { x: 0, y: 0 }; S.spinOpen = false; S.power = 0; S.cpu = null; S.shot = null;
         if (v.frameOver) {
@@ -11402,12 +11400,11 @@
         S.shot = null;
         S.phase = 'moving'; S.acc = 0; S.toast = null; S.fouled = 0; S.placed = false;
     }
-    // Quick Fire: a ball down scores now (and the fifth in a row lights the ring).
+    // Quick Fire: a ball down scores now; the fifth in a row raises the multiplier (the pill's spots, not the Eye ring).
     function poolQuickPot(id) {
         const S = poolS, r = poolRules().drop(S.frame, id);
-        poolShowToast({ kind: 'notice', title: '+' + r.gain, sub: '×' + S.frame.qf.mult.toFixed(1) + ' · +' + r.bonus + 's' });
+        poolShowToast({ kind: 'notice', title: '+' + r.gain, sub: (r.up ? 'Multiplier ×' : '×') + S.frame.qf.mult.toFixed(1) + ' · +' + r.bonus + 's' });
         poolSfx('pocket', 1);
-        if (r.up) poolPeekFx(1, 'grant', POOL_PEEK_RUN, false);
     }
     // One 60 Hz step of a shot in flight; true once it is judged.
     function poolStepMoving() {
@@ -11596,7 +11593,7 @@
             frames: S.frames, trophies: S.wins,
             frame: S.frame, world: S.world, phase: S.phase, camera: userPreferences.poolCamera === '2d' ? '2d' : '3d',
             lean: poolLean(), power: S.power, dragging: !!(S.drag && S.drag.kind === 'power'), tip: S.tip,
-            eye: { on: S.eye, left: S.peeks[poolPickSeat()] || 0, can: poolEyeCan(), paid: S.eyePaid, run: R.solo ? S.frame.qf.streak : S.peekRun[poolPickSeat()] || 0, fx: S.peekFx && S.peekFx.seat === poolPickSeat() && S.peekFx.step === S.netStep ? S.peekFx : null }, spinOpen: S.spinOpen, called: S.called,
+            eye: { on: S.eye, left: S.peeks[poolPickSeat()] || 0, can: poolEyeCan(), paid: S.eyePaid, run: S.peekRun[poolPickSeat()] || 0, fx: S.peekFx && S.peekFx.seat === poolPickSeat() && S.peekFx.step === S.netStep ? S.peekFx : null }, spinOpen: S.spinOpen, called: S.called,
             clock: !cpuTurn && S.clockTotal ? { left: Math.max(0, S.clockLeft), total: poolTurnClock() } : null,
             toast: S.toast, fouled: S.fouled, handoff: S.handoff,
             bih: S.phase === 'bih' ? { valid: !bihBad, reason: bihBad, placed: S.placed, sx: gs && gs[0], sy: gs && gs[1], sr: gs ? S.cfg.ballR * gs[2] : 0 } : null,
@@ -23373,11 +23370,6 @@
             .pool-hud .ph-cam .ph-cam-eye .ph-eye-n { top: -6px; right: -6px; }
             .pool-hud .ph-eye.is-on { background: var(--pool-accent); border-color: var(--pool-accent); color: var(--pool-primary-text); }
             .pool-hud .ph-eye.is-off { opacity: 0.38; cursor: default; }
-            /* Quick Fire: the ring is the multiplier streak, so it stays bright while the eye itself is off. */
-            .pool-hud .ph-eye.is-streak.is-off, .pool-hud .ph-cam .ph-cam-eye.is-streak.is-off { opacity: 1; }
-            .pool-hud .ph-eye.is-streak.is-off > :not(.ph-eye-ring, .ph-eye-plus), .pool-hud .ph-cam .ph-cam-eye.is-streak.is-off > :not(.ph-eye-ring, .ph-eye-plus) { opacity: 0.38; }
-            .pool-hud .is-streak .ph-seg { stroke: rgba(255, 255, 255, 0.45); stroke-width: 3.2; }
-            .pool-hud .is-streak .ph-seg.is-lit { stroke: var(--pool-accent); }
             .pool-hud .ph-eye:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
             .pool-hud .ph-eye-n {
                 position: absolute; top: -5px; right: -6px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 8px;

@@ -312,7 +312,7 @@
         const q = g.frame.qf, best = Math.max(g.trophies || 0, q.score), mult = '×' + q.mult.toFixed(1), c = vm.cards, bare = { open: false, group: [], potted: [], tagShort: '', tagPulse: false, active: true };
         Object.assign(c[0], bare, { rec: 'Best ' + best, tag: 'RUN ' + q.streak + '/' + PH_PEEK_RUN, tagHot: false, hot: false, score: String(q.score), clock: 0 });
         Object.assign(c[1], bare, { name: 'TIME', rec: '', tag: '', tagHot: q.left <= 10, hot: q.left <= 10, score: phClock(q.left), clock: Math.min(100, q.left / 120 * 100), cpu: false, initials: 'T' });
-        vm.frames = mult; vm.framesLabel = 'MULT'; vm.eye.streak = true;
+        vm.frames = mult; vm.framesLabel = 'MULT';
         vm.pill.text = 'Ball in hand';
         if (g.phase !== 'bih') vm.pill.spots = Array.from({ length: PH_PEEK_RUN }, (_, i) => i < q.streak ? q.run[i] || 0 : -1);
         vm.foot.modeLabel = 'Quick Fire';
@@ -1196,7 +1196,6 @@
         // The Eye button: under the slider (3D) and in the 2D / 3D switch (2D), one state.
         const eyes = [hud.eye, hud.eye2];
         s('eye.on', vm.eye.on, v => eyes.forEach(b => { b.classList.toggle('is-on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }));
-        s('eye.streak', !!vm.eye.streak, v => eyes.forEach(b => b.classList.toggle('is-streak', v)));
         s('eye.enabled', vm.eye.enabled, v => eyes.forEach(b => { b.classList.toggle('is-off', !v); b.setAttribute('aria-disabled', v ? 'false' : 'true'); }));
         s('eye.left', vm.eye.left, v => { hud.eyen.textContent = hud.eye2n.textContent = String(v); });
         s('eye.label', vm.eye.label, v => eyes.forEach(b => b.setAttribute('aria-label', v)));

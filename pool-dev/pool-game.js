@@ -681,14 +681,13 @@
         const fx = (kind, from, plus) => poolPeekFx(shooter, kind, from, plus);
         if (S.eyePaid) { if (pot) S.peeks[shooter]++; S.peekRun[shooter] = 0; }
         else if (!pot) S.peekRun[shooter] = 0;
-        else if (!R.solo && ++S.peekRun[shooter] >= POOL_PEEK_RUN) {
+        else if (++S.peekRun[shooter] >= POOL_PEEK_RUN) {
             const plus = S.peeks[shooter] < poolPeekStart(shooter);
             S.peekRun[shooter] = 0; if (plus) S.peeks[shooter]++;
             fx('grant', POOL_PEEK_RUN, plus);
         }
         // Broken: the run had begun and fell to 0 other than by a grant (a miss, a foul, a peeked shot).
         if (run0 > 0 && S.peekRun[shooter] === 0 && !(pot && !S.eyePaid)) fx('break', run0);
-        if (v.qBroke) fx('break', v.qBroke);
         S.eye = false; S.eyePaid = false;
         S.frame = v.next; S.called = -1; S.nom = -1; S.nomPin = -1; S.chipsOpen = false; S.confirm = false; S.tip = { x: 0, y: 0 }; S.spinOpen = false; S.power = 0; S.cpu = null; S.shot = null;
         if (v.frameOver) {
@@ -1015,12 +1014,11 @@
         S.shot = null;
         S.phase = 'moving'; S.acc = 0; S.toast = null; S.fouled = 0; S.placed = false;
     }
-    // Quick Fire: a ball down scores now (and the fifth in a row lights the ring).
+    // Quick Fire: a ball down scores now; the fifth in a row raises the multiplier (the pill's spots, not the Eye ring).
     function poolQuickPot(id) {
         const S = poolS, r = poolRules().drop(S.frame, id);
-        poolShowToast({ kind: 'notice', title: '+' + r.gain, sub: '×' + S.frame.qf.mult.toFixed(1) + ' · +' + r.bonus + 's' });
+        poolShowToast({ kind: 'notice', title: '+' + r.gain, sub: (r.up ? 'Multiplier ×' : '×') + S.frame.qf.mult.toFixed(1) + ' · +' + r.bonus + 's' });
         poolSfx('pocket', 1);
-        if (r.up) poolPeekFx(1, 'grant', POOL_PEEK_RUN, false);
     }
     // One 60 Hz step of a shot in flight; true once it is judged.
     function poolStepMoving() {
@@ -1209,7 +1207,7 @@
             frames: S.frames, trophies: S.wins,
             frame: S.frame, world: S.world, phase: S.phase, camera: userPreferences.poolCamera === '2d' ? '2d' : '3d',
             lean: poolLean(), power: S.power, dragging: !!(S.drag && S.drag.kind === 'power'), tip: S.tip,
-            eye: { on: S.eye, left: S.peeks[poolPickSeat()] || 0, can: poolEyeCan(), paid: S.eyePaid, run: R.solo ? S.frame.qf.streak : S.peekRun[poolPickSeat()] || 0, fx: S.peekFx && S.peekFx.seat === poolPickSeat() && S.peekFx.step === S.netStep ? S.peekFx : null }, spinOpen: S.spinOpen, called: S.called,
+            eye: { on: S.eye, left: S.peeks[poolPickSeat()] || 0, can: poolEyeCan(), paid: S.eyePaid, run: S.peekRun[poolPickSeat()] || 0, fx: S.peekFx && S.peekFx.seat === poolPickSeat() && S.peekFx.step === S.netStep ? S.peekFx : null }, spinOpen: S.spinOpen, called: S.called,
             clock: !cpuTurn && S.clockTotal ? { left: Math.max(0, S.clockLeft), total: poolTurnClock() } : null,
             toast: S.toast, fouled: S.fouled, handoff: S.handoff,
             bih: S.phase === 'bih' ? { valid: !bihBad, reason: bihBad, placed: S.placed, sx: gs && gs[0], sy: gs && gs[1], sr: gs ? S.cfg.ballR * gs[2] : 0 } : null,

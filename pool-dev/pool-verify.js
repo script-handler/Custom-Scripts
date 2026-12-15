@@ -2017,11 +2017,20 @@ head('Quick Fire (pool-modes.js, pool-game.js)');
     S.sheet.open = false;
     for (let i = 0; i < 100; i++) P.poolTick(100);
     ok('it runs on from there, through ball in hand too', Math.abs(S.frame.qf.left - 110) < 1e-6, S.frame.qf.left);
-    // Five balls down in a flight: the ring lights, the multiplier rises, the peeks are not paid.
-    const peeks0 = S.peeks[1];
+    // Five balls down in a flight: the multiplier rises; the Eye ring is not its display.
+    const peeks0 = S.peeks[1], fx0 = S.peekFx ? S.peekFx.id : 0;
     S.frame.qf.score = 0; S.frame.qf.streak = 0; S.frame.qf.mult = 1; S.frame.qf.left = 110;
     for (let i = 0; i < 5; i++) P.poolQuickPot();
-    ok('five pots lift ×1.5 and fire the ring\'s flash; the Eye view\'s own five-pot peek is not given', S.frame.qf.mult === 1.5 && S.peekFx && S.peekFx.kind === 'grant' && S.peeks[1] === peeks0 && S.frame.qf.score === 500);
+    ok('five pots lift ×1.5 without touching the Eye ring or the peeks', S.frame.qf.mult === 1.5 && (S.peekFx ? S.peekFx.id : 0) === fx0 && S.peeks[1] === peeks0 && S.frame.qf.score === 500);
+    // The Eye ring keeps its own run: five potting shots earn a peek, as in every game.
+    S.peeks[1] = 0; S.peekRun[1] = 0;
+    const potShot = () => P.poolAfterTurn({ shooter: 1, foul: null, frameOver: false, winner: 0, nextTurn: 1, ballInHand: null, counted: [], pot: true, next: Object.assign({}, S.frame) });
+    for (let i = 0; i < 4; i++) potShot();
+    ok('…its run counts potting shots', S.peekRun[1] === 4 && S.peeks[1] === 0);
+    potShot();
+    ok('…and the fifth earns the peek, with the ring flash', S.peekRun[1] === 0 && S.peeks[1] === 1 && S.peekFx && S.peekFx.kind === 'grant' && S.peekFx.plus);
+    P.poolAfterTurn({ shooter: 1, foul: null, frameOver: false, winner: 0, nextTurn: 1, ballInHand: null, counted: [], pot: false, qBroke: 3, next: Object.assign({}, S.frame) });
+    ok('a miss breaks the multiplier streak without dimming an empty Eye ring', !(S.peekFx.kind === 'break' && S.peekFx.from === 3));
     const eyeRun = P.phModel(Object.assign({}, { layout: 'compact', game: 'quick', title: 'Quick Fire', status: P.POOL_GAMES.quick.status(), frame: S.frame, world: S.world, phase: 'aim', names: { 1: 'You', 2: 'CPU' }, records: { 1: '', 2: '' },
         frames: [0, 0], mode: 'cpu', trophies: 900, camera: '3d', pots: { 1: [], 2: [] }, diffs: [], tip: { x: 0, y: 0 }, sheet: { open: false }, eye: { run: S.frame.qf.streak } }));
     ok('the HUD: your score and ×1.5 on your card, the TIME card with the clock, the centre cell reads the multiplier',

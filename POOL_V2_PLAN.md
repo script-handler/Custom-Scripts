@@ -3490,15 +3490,16 @@ outside the profiles names their rules (pool-verify's seam check now covers `pn*
   stopped, with no ball in hand; if the new rack lands on it, it goes to the middle of the kitchen
   (the user, after the first build put it in hand in the kitchen).
 - The streak shows in the pill as five grey spots, filled with the balls of the run (the user asked for this
-  in place of "Pot anything · n of 5"). The Eye button's ring shows it too and stays bright while the eye
-  itself is off (`.is-streak`).
+  in place of "Pot anything · n of 5"). The Eye ring is not the multiplier's: it keeps its own run.
 - The clock runs except behind the PLAY card, with the sheet open, and once over. At zero a shot in flight is
   judged first. A ball dropped in a game switch's fast-forward still scores.
 - The run survives a game switch and a reload (`quickFrame`, also written on `pagehide` so a reload never
   gives time back).
 - Results: Time!, with score, best, pots and top multiplier. XP is 1 per 100 points, once. A new best is saved
   (`poolQuickBest`), synced as `quick:best` (bot cap 500,000) and flagged `isHighScore`.
-- Peeks: the five-pot peek grant is off in Quick Fire, as the ring belongs to the multiplier.
+- Peeks: as in every game, five potting shots in a row without a peek earn one, shown on the Eye ring. The
+  first build gave the ring to the multiplier and turned the grant off; the user wanted both (2026-12-15),
+  so the multiplier shows only in the pill and the ring and grant are the Eye view's again.
 - HUD: snooker's scored cards. Card 1 is you (score, best, RUN n/5), card 2 is TIME with a clock bar, and the
   centre cell is the multiplier (MULT). Max keeps the 1232:672 view by reserving the track row's 28 px.
 
