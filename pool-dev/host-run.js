@@ -856,11 +856,9 @@ async function main() {
         const nc = require('crypto'), sha = v => nc.createHash('sha256').update(v).digest('hex');
         const pwOf = (name, password) => nc.pbkdf2Sync(password, 'atc-login:' + name.toLowerCase(), 100000, 32, 'sha256').toString('hex');
         const PASS = { current: 'pool-shark-7' };
-        // An enrolled player on the board, plus an old recovery code (the console fallback).
-        const CODE = 'K7QDM3XA9PZRT2WF', CODE_PW = 'correct horse', SALT = '3c'.repeat(16), IT = 150000;
-        const proof = nc.pbkdf2Sync(CODE_PW, SALT + ':' + CODE, IT, 32, 'sha256').toString('hex');
+        // An enrolled player on the board.
         const rina = { clientId: 'acct-1', displayName: 'Rina R.', totalXP: 54321, level: 1, currentXP: 0, gameSessions: 300, totalWorkDays: 40, achievements: [],
-            login: true, loginAt: 'a', recovery: { v: 1, lookup: sha('atc-rcv-lookup:' + CODE).slice(0, 32), salt: SALT, verifier: sha(proof), it: IT, setAt: 'x' } };
+            login: true, loginAt: 'a' };
         // Someone the bot restricted (games without Plus): never on the board.
         const cracker = { clientId: 'crk-1', displayName: 'Cracker', totalXP: 999999, level: 1, achievements: [], restricted: 'no_plus', restrictedAt: 'x' };
         GAMES.players = [rina, cracker]; GAMES.grants = {};
@@ -972,7 +970,7 @@ async function main() {
         ok('a player the bot restricted is hidden from the board', !/Cracker/.test(await ev("(document.querySelector('#total-time-summary .ws-board-rows') || {}).textContent || ''")) &&
             /Rina Rahman/.test(await ev("(document.querySelector('#total-time-summary .ws-board-rows') || {}).textContent || ''")));
         ok('the Join box offers "Already on the leaderboard? Log in" (not a recovery code)', /Already on the leaderboard\? Log in/.test(page()) && !/Restore it|recovery code/i.test(await ev("document.getElementById('total-time-summary').textContent")));
-        ok('an old recovery code still restores from the console', /✓ Restored Rina /.test(await ev(`window.atcRestore('${CODE}', ${JSON.stringify(CODE_PW)})`)));
+        ok('recovery codes are retired: no console restore', await ev("typeof window.atcRestore === 'undefined' && typeof window.atcAdminClearRecovery === 'undefined'"));
         ok('atcRestoreByClientId is still admin only', (await ev("window.atcRestoreByClientId('acct-1')")) === false);
         GAMES.bot = null;
         GAMES.players = [];

@@ -652,7 +652,7 @@
     // The dispatcher PAT below is Contents:write on ONE empty bot repo — extracted, it still
     // cannot write the gist; the real gist PAT is a workflow-only repo secret.
     // Source: ./github-actions-bot/.github/workflows/sync.yml
-    const REGISTRY_GIST_ID = 'b97357da4f32cfea822c9db36cd48088';
+    const REGISTRY_GIST_ID = '7a3ec10613b6caa1eae09123e263b9bf';
     const REGISTRY_GIST_FILE = 'attendance_widget_registry.json';
     const GH_BOT_REPO = 'script-handler/github-actions-bot';
     const GH_DISPATCHER_PAT = String.fromCharCode(103,105,116,104,117,98,95,112,97,116,95,49,49,65,55,74,53,73,72,65,48,109,52,73,68,109,106,82,113,104,72,75,122,95,88,119,51,112,83,106,120,71,110,49,106,48,70,115,122,56,49,118,104,82,81,83,111,103,75,104,68,118,55,68,113,100,76,52,69,68,98,76,109,120,116,68,103,69,89,90,88,73,79,68,84,89,114,120,74,49,71,54,119);
@@ -1403,12 +1403,12 @@
     }
 
     // Admin only: re-claim an account by its clientId (public in the gist, so open to anyone it
-    // would be a takeover). Players restore with their recovery code and password (atcRestore).
+    // would be a takeover). Players log in with their name and password (atcLogin).
     //   await atcAdminLogin('<admin key>'); await atcRestoreByClientId('fc847975-…');
     // Second arg optionally overwrites displayName locally.
     async function atcRestoreByClientId(clientId, displayName) {
         if (!_adminKey) {
-            console.error('[Restore] Admin only: run await atcAdminLogin("<admin key>") first. Players restore with await atcRestore("RCV-…", "password").');
+            console.error('[Restore] Admin only: run await atcAdminLogin("<admin key>") first. Players log in with await atcLogin("Name", "password").');
             return false;
         }
         if (!clientId || typeof clientId !== 'string') {
@@ -1433,11 +1433,14 @@
     // browser-side admin tools (atcRestoreByClientId) are not open to anyone who types a key.
     //   node -e "console.log(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" "<ADMIN_KEY>"
     const ADMIN_KEY_HASH = '';
-    async function atcAdminLogin(key) {
+    // atcAdminLogin('id', 'password') as the admin page signs in (ADMIN_KEY = PBKDF2(password, 'atc-admin:' + id)); one argument is the raw key.
+    async function atcAdminLogin(key, password) {
         if (typeof key !== 'string' || !key) {
-            console.error('[Admin] usage: await atcAdminLogin("your-admin-key")');
+            console.error('[Admin] usage: await atcAdminLogin("admin id", "password")');
             return false;
         }
+        if (typeof password === 'string' && password) key = gamesHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: acctEnc('atc-admin:' + acctNameKey(key)), iterations: 210000 },
+            await crypto.subtle.importKey('raw', acctEnc(password), 'PBKDF2', false, ['deriveBits']), 256));
         if (ADMIN_KEY_HASH) {
             const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))), b => b.toString(16).padStart(2, '0')).join('');
             if (h !== ADMIN_KEY_HASH) { console.error('[Admin] That is not the admin key.'); return false; }
@@ -1714,13 +1717,11 @@
     //   await atcChangePassword('old', 'new')
     //   await atcChangeName('New Name', 'password')    your login name, also your name on the board
     //   await atcAdminResetLogin('HANN')               admin: forget it, so they can set one again
-    // Older recovery codes still restore from the console only: await atcRestore('RCV-…', 'password').
     const LOGIN_PW_IT = 100000;
     // How long to wait on the bot: a look every 2 s for up to 2½ minutes, one resend after a
     // minute (GitHub can drop a queued run), and between login tries (host-run.js shortens these).
     const acctPoll = { every: 2000, tries: 75, gap: 20000, resendAfter: 60000 };
     const acctEnc = v => new TextEncoder().encode(v);
-    const acctSha = async v => gamesHex(await crypto.subtle.digest('SHA-256', acctEnc(v)));
     const acctNameKey = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
     const acctName = n => String(n || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().replace(/\s+/g, ' ');
     async function loginPw(name, password) {
@@ -1930,35 +1931,6 @@
         return !!r?.ok;
     }
 
-    // Older recovery codes (before logins): console only, never shown in the widget.
-    const rcvSha = acctSha;
-    const rcvNormalize = c => gamesNormalize(c).replace(/^RCV/, '');
-    const rcvLookup = async code => (await rcvSha('atc-rcv-lookup:' + code)).slice(0, 32);
-    async function rcvProof(password, salt, code, it) {
-        const key = await crypto.subtle.importKey('raw', acctEnc(password), 'PBKDF2', false, ['deriveBits']);
-        return gamesHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: acctEnc(salt + ':' + code), iterations: it }, key, 256));
-    }
-    let rcvTries = [];
-    async function atcRestore(code, password) {
-        const c = rcvNormalize(code);
-        if (!GAMES_KEY_RE.test(c) || typeof password !== 'string' || !password) return '✗ usage: await atcRestore("RCV-XXXX-XXXX-XXXX-XXXX", "password")';
-        rcvTries = rcvTries.filter(t => Date.now() - t < 60000);
-        if (rcvTries.length >= 5) return '✗ Too many tries. Wait a minute, then try again.';
-        rcvTries.push(Date.now());
-        const reg = await fetchRegistry();
-        if (!reg) return '✗ ' + ACCT_OFFLINE;
-        const lookup = await rcvLookup(c), rec = (reg.players || []).find(p => p.recovery && p.recovery.lookup === lookup);
-        if (!rec || (await rcvSha(await rcvProof(password, rec.recovery.salt, c, rec.recovery.it))) !== rec.recovery.verifier) return '✗ Code or password is wrong.';
-        restoreRecordAs(rec);
-        return '✓ Restored ' + (rec.displayName || 'your progress') + ': Level ' + userXP.level + ', ' + userXP.totalXP.toLocaleString() + ' XP.';
-    }
-    async function atcAdminClearRecovery(clientId) {
-        if (!clientId) { console.error('[Admin] usage: atcAdminClearRecovery("clientId")'); return false; }
-        const r = await _adminDispatch('admin-recovery-clear', { client_id: clientId });
-        if (r?.ok) console.log('[Admin] ✓ Recovery clear queued for ' + clientId + ' (gist updates in ~30s).');
-        return !!r?.ok;
-    }
-
     // ─── The account dialog ─────────────────────────────────────────
     // One small dialog, plain words: 'login' (Welcome back, with a way to a Plus license key), 'key' (Activate Plus), 'rename',
     // 'set' (Set your password) and 'change' (Change password). With no mode: whatever fits now.
@@ -2076,8 +2048,6 @@
     window.atcChangePassword = atcChangePassword;
     window.atcChangeName = atcChangeName;
     window.atcAdminResetLogin = atcAdminResetLogin;
-    window.atcRestore = atcRestore;
-    window.atcAdminClearRecovery = atcAdminClearRecovery;
     window.atcAccountDialog = atcAccountDialog;
 
     async function fetchLeaderboard() {

@@ -9,8 +9,8 @@
 // shape validation, the monotonic per-key merge, and the tier-win growth bound,
 // plus the gates that were already there (build token, XP budget, counters), and
 // snooker's (S6): its tier and mode bounds, and the high break's 155 cap and session rule;
-// Game Mode's access keys: one use each, rotating, surviving every other write; and progress
-// recovery: set once, changed only with the current proof, out of reach of ordinary syncs; and
+// Game Mode's access keys: one use each, rotating, surviving every other write; recovery codes
+// retired (dropped from the board on any write); and
 // login (name + password, checked against a private store): enrol, log in, rest, change, reset;
 // and Plus in the cloud: no licensed browser's secret, no leaderboard, password or recovery;
 // and tamper bans: a browser that opened Game Mode with an edited script bans only itself;
@@ -105,9 +105,10 @@ async function dispatch(payload, players, opts) {
     if (!o.noPlus) { gist.gamesUnlock = gist.gamesUnlock || { n: 0, tags: {} }; gist.gamesUnlock.tags = Object.assign({ [PLUS_TAG]: { at: 'x', n: 0 } }, gist.gamesUnlock.tags || {}); }
     const pub = Object.assign({ [FILE]: JSON.stringify(gist) }, o.files || {});
     const priv = Object.assign({ 'logins.json': JSON.stringify(o.logins || { logins: {} }) }, o.loginFiles || {});
+    const old = o.oldFiles ? Object.assign({}, o.oldFiles) : null;
     let wrotePub = false, wrotePriv = false;
     const fetch = async (url, init) => {
-        const store = /logins-gist/.test(url) ? priv : pub;
+        const store = /logins-gist/.test(url) ? priv : old && /old-gist/.test(url) ? old : pub;
         if (!init || !init.method || init.method === 'GET') {
             const files = {};
             for (const [name, content] of Object.entries(store)) files[name] = { content };
@@ -116,6 +117,7 @@ async function dispatch(payload, players, opts) {
         const body = JSON.parse(init.body);
         for (const [name, file] of Object.entries(body.files)) { if (file === null) delete store[name]; else store[name] = file.content; }
         if (store === priv) wrotePriv = true;
+        else if (store === old) log.oldPatched = true;
         else { log.patches.push(Object.keys(body.files)); if (Object.keys(body.files).some(n => !/^status-/.test(n))) wrotePub = true; }
         return { ok: true, text: async () => '' };
     };
@@ -130,7 +132,7 @@ async function dispatch(payload, players, opts) {
     catch (e) { thrown = e; }
     if (wrotePub) log.written = viewOf(pub);
     if (wrotePriv) log.logins = loginsOf(priv);
-    log.files = pub;
+    log.files = pub; log.oldFiles = old;
     log.status = tag => { try { return JSON.parse(pub['status-' + tag + '.json']); } catch { return null; } };
     log.player = id => log.written && log.written.players.find(p => p.clientId === id);
     if (thrown) { log.thrown = thrown; if (!o.catch) throw thrown; }
@@ -308,50 +310,34 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         ok('…and tools/games-key.js derives them as the bot does', [0, 1, 7, 42].every(n => botKeyFor(UNLOCK, n) === keyFor(UNLOCK, n)));
     }
 
-    head('Progress recovery');
+    head('Moving the board to a secret gist');
     {
-        // The browser's derivation (atcSetRecovery), in Node: lookup and verifier from code + password.
-        const nc = require('crypto');
-        const sha = v => nc.createHash('sha256').update(v).digest('hex');
-        const make = (code, pw, salt) => {
-            const proof = nc.pbkdf2Sync(pw, salt + ':' + code, 100000, 32, 'sha256').toString('hex');
-            return { proof, rec: { v: 1, lookup: sha('atc-rcv-lookup:' + code).slice(0, 32), salt, verifier: sha(proof), it: 100000 } };
-        };
-        const A = make('ABCDEFGHJKMNPQRS', 'hunter22', '1'.repeat(32)), B = make('TVWXYZ0123456789', 'swordfish', '2'.repeat(32));
-        const setRcv = (players, extra) => dispatch(Object.assign({ client_id: 'c1', build_token: 'tok-now' }, extra), players, { event: 'recovery-set' });
-        r = await setRcv([stored({})], { recovery: A.rec });
-        ok('a first recovery is stored on the record, stamped', r.player('c1').recovery && r.player('c1').recovery.lookup === A.rec.lookup && !!r.player('c1').recovery.setAt);
-        const withA = [stored({}, { recovery: Object.assign({ setAt: 'x' }, A.rec) })];
-        r = await setRcv(withA, { recovery: B.rec });
-        ok('a second one without the current proof is refused', r.written === null && r.warnings.some(w => /already has a recovery/.test(w)));
-        r = await setRcv(withA, { recovery: B.rec, old_proof: B.proof });
-        ok('…and with a wrong proof', r.written === null);
-        r = await setRcv(withA, { recovery: B.rec, old_proof: A.proof });
-        ok('with the current proof it is replaced, and the proof is masked in the logs', r.player('c1').recovery.lookup === B.rec.lookup && (r.secrets || []).includes(A.proof));
-        r = await setRcv([stored({})], { recovery: Object.assign({}, A.rec, { it: 1000 }) });
-        ok('too few PBKDF2 rounds are refused', r.written === null && r.warnings.some(w => /malformed/.test(w)));
-        r = await setRcv([stored({})], { recovery: Object.assign({}, A.rec, { verifier: 'xyz' }) });
-        ok('…and a malformed verifier', r.written === null);
-        r = await setRcv([stored({})], { client_id: 'nobody', recovery: A.rec });
-        ok('…and an unknown player', r.written === null && r.warnings.some(w => /no player/.test(w)));
-        r = await setRcv([stored({}), stored({}, { clientId: 'c2', recovery: A.rec })], { recovery: A.rec });
-        ok('…and a code another player already uses', r.written === null && r.warnings.some(w => /already in use/.test(w)));
-        r = await setRcv(withA, { recovery: B.rec, old_proof: A.proof, build_token: 'wrong' });
-        ok('the build-token gate applies', r.written === null);
-        r = await send(next({}, 1), withA);
-        ok('a sync that leaves recovery out keeps it', r.player('c1').recovery && r.player('c1').recovery.lookup === A.rec.lookup);
-        r = await send(next({}, 1, { recovery: B.rec }), withA);
-        ok('a sync cannot replace it', r.player('c1').recovery.lookup === A.rec.lookup);
-        r = await send(next({}, 1, { recovery: B.rec }), [stored({})]);
-        ok('…nor bring one in', !r.player('c1').recovery);
-        r = await send(Object.assign(next({}, 0), { clientId: 'c9', recovery: B.rec }), []);
-        ok('…nor a new record', !r.player('c9').recovery);
-        r = await dispatch({ registry: { players: [next({}, 1, { recovery: B.rec })] }, build_token: 'tok-now' }, withA);
-        ok('…nor the legacy whole-registry sync', r.player('c1').recovery.lookup === A.rec.lookup);
-        r = await dispatch({ client_id: 'c1', build_token: 'tok-now' }, withA, { event: 'admin-recovery-clear' });
-        ok('clearing it needs the admin key', r.written === null && /admin_key invalid/.test(r.failed || ''));
-        r = await dispatch({ client_id: 'c1', admin_key: 'admin', build_token: 'tok-now' }, withA, { event: 'admin-recovery-clear' });
-        ok('…with it, the record has none, and a new one can be set', r.player('c1') && !r.player('c1').recovery);
+        const board = JSON.stringify({ lastUpdated: 'x', players: [stored({})] }), oldFiles = { [FILE]: board, 'keys.json': '{"n":3}', ['plus-' + 'a'.repeat(32) + '.json']: '{"at":"x"}' };
+        const move = env => dispatch({ admin_key: 'admin', build_token: 'tok-now', rid: 'aaaaaaaaaaaaaaaa' }, [], { event: 'admin-gist-move', oldFiles, env });
+        r = await move({ OLD_GIST_ID: 'gist' });
+        ok('it refuses while REGISTRY_GIST_ID is not set (the board is still the old gist)', !r.oldPatched && r.status('admin') && r.status('admin').code === 'same_gist');
+        r = await move({ OLD_GIST_ID: 'old-gist' });
+        ok('every file is copied into the new gist', r.files[FILE] === board && r.files['keys.json'] === '{"n":3}' && r.files['plus-' + 'a'.repeat(32) + '.json'] === '{"at":"x"}');
+        const left = JSON.parse(r.oldFiles[FILE]);
+        ok('…and the old gist keeps only an empty board, stamped moved, with the release label for the banner', Object.keys(r.oldFiles).join() === FILE && left.moved && !left.players.length && left.latestBuild === LABEL);
+        r = await dispatch({ admin_key: 'admin', build_token: 'tok-now', rid: 'bbbbbbbbbbbbbbbb' }, [], { event: 'admin-gist-move', oldFiles: { [FILE]: JSON.stringify(left) }, env: { OLD_GIST_ID: 'old-gist' } });
+        ok('a second move is refused, so it can never copy the emptied board over the real one', !r.oldPatched && r.status('admin').code === 'moved' && JSON.parse(r.files[FILE]).players.length === 0);
+        r = await dispatch({ build_token: 'tok-now' }, [], { event: 'admin-gist-move', oldFiles, env: { OLD_GIST_ID: 'old-gist' } });
+        ok('it needs the admin key', !r.oldPatched && /admin_key invalid/.test(r.failed || ''));
+    }
+
+    head('Recovery codes: retired');
+    {
+        const rec = { v: 1, lookup: '1'.repeat(32), salt: '2'.repeat(32), verifier: '3'.repeat(64), it: 100000, setAt: 'x' };
+        const withRec = [stored({}, { recovery: rec }), stored({}, { clientId: 'c2', recovery: rec })];
+        r = await send(next({}, 1), withRec);
+        ok('any write drops every stored recovery record from the board', r.written && r.written.players.every(p => !p.recovery));
+        r = await send(next({}, 1, { recovery: rec }), [stored({})]);
+        ok('a sync cannot bring one in', !r.player('c1').recovery);
+        r = await dispatch({ client_id: 'c1', recovery: rec, build_token: 'tok-now' }, withRec, { event: 'recovery-set' });
+        ok('recovery-set no longer writes anything', r.written === null);
+        r = await dispatch({ client_id: 'c1', admin_key: 'admin', build_token: 'tok-now' }, withRec, { event: 'admin-recovery-clear' });
+        ok('…nor admin-recovery-clear', r.written === null);
     }
 
     head('Login: name + password');
@@ -504,8 +490,6 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         ok('a client cannot clear its own restriction without Plus', r.player('c1') ? r.player('c1').restricted === 'no_plus' : true);
         r = await send(Object.assign(next({}, 0), { clientId: 'c-new', displayName: 'New' }), []);
         ok('a licensed new player joins as before', !!r.player('c-new'));
-        r = await dispatch({ client_id: 'c1', recovery: { v: 1, lookup: '1'.repeat(32), salt: '2'.repeat(32), verifier: '3'.repeat(64), it: 100000 }, build_token: 'tok-now' }, [stored({})], { event: 'recovery-set', noPlus: true });
-        ok('setting a recovery code needs Plus too', r.written === null && r.warnings.some(w => /no Plus license/.test(w)));
     }
 
     head('Tamper bans');

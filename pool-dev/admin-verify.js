@@ -30,7 +30,11 @@ const HOST = fs.readFileSync(path.join(ROOT, 'AttendanceTimeCheckerPlus.js'), 'u
 const PAGE_SRC = fs.readFileSync(PAGE, 'utf8');
 const hostConst = n => (HOST.match(new RegExp("const " + n + "\\s*=\\s*'([^']+)'")) || [])[1];
 const pageCfg = n => (PAGE_SRC.match(new RegExp(n + ": '([^']+)'")) || [])[1];
-const PAT = 'github_pat_TEST_0123456789', ADMIN = 'the-admin-key', UNLOCK = 'unlock-secret-for-the-test-123';
+const PAT = 'github_pat_TEST_0123456789', UNLOCK = 'unlock-secret-for-the-test-123';
+// Sign-in: the page derives ADMIN_KEY from the ID and password as the bot's secret was made.
+const ADMIN_ID = 'Hann Admin', ADMIN_PW = 'blue kettle 47 garden';
+const ADMIN = require('crypto').pbkdf2Sync(ADMIN_PW, 'atc-admin:' + ADMIN_ID.toLowerCase(), 210000, 32, 'sha256').toString('hex');
+const signIn = (pw, remember) => `document.getElementById('admin-id').value = ${JSON.stringify(ADMIN_ID)}; document.getElementById('admin-pw').value = ${JSON.stringify(pw)}; document.getElementById('remember').checked = ${!!remember}`;
 function hostFn(start, end, params, args) {
     const a = HOST.indexOf(start), b = HOST.indexOf(end, a);
     return new Function(...params, HOST.slice(a, b) + '\nreturn arguments;')(...args);
@@ -79,6 +83,7 @@ const files = {
 
 // The stub: installed before the page's own script runs.
 const STUB = `
+window.__ADMIN_PAT = ${JSON.stringify(PAT)};
 window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, refreshAnon: 600000 };
 (() => {
   const T = window.__T = { files: ${JSON.stringify(files)}, dispatches: [], gets: 0, mode: 'reply', adminKey: ${JSON.stringify(ADMIN)} };
@@ -169,8 +174,27 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     ok('a key-redeemed browser counts for the account that syncs from it (owners.json)', owned.active === 1 && owned.e === 'k1/Keyed/y', owned);
     ok('…one nobody has synced from stays unlinked, and a revoked one is not counted', owned.f === null && owned.z === null, owned);
 
-    head('Connect');
-    await ev(`document.getElementById('admin-key').value = ${JSON.stringify(ADMIN)}; document.getElementById('pat').value = ${JSON.stringify(PAT)}`);
+    head('Sign in');
+    ok('the built-in token is the same as the userscript (the same char codes)', (PAGE_SRC.match(/String\.fromCharCode\(([\d,]+)\)/) || [])[1] === (HOST.match(/const GH_DISPATCHER_PAT = String\.fromCharCode\(([\d,]+)\)/) || [])[1]);
+    const hostLogin = HOST.slice(HOST.indexOf('async function atcAdminLogin'), HOST.indexOf('function atcAdminLogout'));
+    ok('the userscript atcAdminLogin(id, password) derives with the same salt and rounds', /'atc-admin:' \+ acctNameKey\(key\)/.test(hostLogin) && /iterations: 210000/.test(hostLogin) && /ADMIN_IT = 210000/.test(PAGE_SRC));
+    await shot('admin-signin');
+    await click('#setup-btn');
+    ok('"Set a new ID and password" opens the setup form', await ev("!document.getElementById('setup-form').hidden && document.getElementById('connect-form').hidden"));
+    await ev(`document.getElementById('setup-id').value = ${JSON.stringify(ADMIN_ID)}; document.getElementById('setup-pw').value = 'short'; document.getElementById('setup-pw2').value = 'short'`);
+    await click('#setup-make');
+    ok('…refuses a password under 12 characters', await until("/at least 12/.test(document.getElementById('setup-msg').textContent)") && await ev("document.getElementById('setup-out').hidden"));
+    await ev(`document.getElementById('setup-pw').value = ${JSON.stringify(ADMIN_PW)}; document.getElementById('setup-pw2').value = 'something else entirely'`);
+    await click('#setup-make');
+    ok('…and two passwords that differ', await until("/differ/.test(document.getElementById('setup-msg').textContent)"));
+    await ev(`document.getElementById('setup-pw2').value = ${JSON.stringify(ADMIN_PW)}`);
+    await click('#setup-make');
+    ok('…then shows the ADMIN_KEY value to paste: the same key the bot will check, and sends nothing', await until("!document.getElementById('setup-out').hidden") &&
+       (await ev("document.getElementById('setup-key').textContent")) === ADMIN && (await dispatches()).length === 0);
+    await shot('admin-setup');
+    await click('#setup-back');
+    ok('Back returns to sign in with the setup fields cleared', await ev("!document.getElementById('connect-form').hidden && document.getElementById('setup-pw').value === '' && document.getElementById('setup-key').textContent === ''"));
+    await ev(signIn(ADMIN_PW));
     await click('#connect-btn');
     ok('it reads the board and shows the app', await until("!document.getElementById('app').hidden && document.getElementById('connect').hidden"));
     ok('…and checks the key with a ping, carrying the key, the build token, the label and a rid', await until("window.__T.dispatches.length === 1") && await (async () => {
@@ -179,7 +203,7 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     })(), await last());
     ok('the bot\'s answer turns the pill to Connected', await until("document.getElementById('conn-pill').textContent.includes('Connected')"));
     ok('the drawer and its scrim are really hidden until a player is opened', await ev("getComputedStyle(document.getElementById('drawer')).display === 'none' && getComputedStyle(document.getElementById('scrim')).display === 'none'"));
-    ok('the fields are emptied once read', await ev("document.getElementById('admin-key').value === '' && document.getElementById('pat').value === ''"));
+    ok('the password field is emptied once read', await ev("document.getElementById('admin-pw').value === ''"));
     await shot('admin-attention');
 
     head('What it shows');
@@ -292,30 +316,33 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     ok('nothing secret is stored: not the key, the token or the unlock secret', ![ADMIN, PAT, UNLOCK].some(s => stored.includes(s)), stored);
     await click('#lock-btn');
     ok('Lock forgets them and returns to Connect', await ev("!document.getElementById('connect').hidden && window.__admin.S.adminKey === '' && window.__admin.S.pat === '' && document.getElementById('unlock').value === ''"));
-    await ev(`document.getElementById('admin-key').value = 'wrong'; document.getElementById('pat').value = ${JSON.stringify(PAT)}`);
+    await ev(signIn('wrong password here'));
     await click('#connect-btn');
-    ok('a wrong admin key: the ping comes back bad_key, and the pill says so', await until("document.getElementById('conn-pill').textContent.includes('Admin key rejected')", 4000) && /not accepted/.test(await ev('window.__admin.S.log[0].msg')));
+    ok('a wrong password: the ping comes back bad_key, and the pill says so', await until("document.getElementById('conn-pill').textContent.includes('ID or password rejected')", 4000) && /not accepted/.test(await ev('window.__admin.S.log[0].msg')));
     await click('#lock-btn');
     await click('#view-only-btn');
     n1 = (await dispatches()).length;
     await until("!document.getElementById('app').hidden");
     await click('[data-key="flag:c1"] [data-act="unflag"]');
     await sleep(200);
-    ok('View only: actions send nothing and say why', (await dispatches()).length === n1 && /Connect with the admin key/.test(await ev("document.getElementById('queue').textContent")));
+    ok('View only: actions send nothing and say why', (await dispatches()).length === n1 && /Sign in to make changes/.test(await ev("document.getElementById('queue').textContent")));
 
     head('Remember on this device');
-    const login = () => ev(`document.getElementById('admin-key').value = ${JSON.stringify(ADMIN)}; document.getElementById('pat').value = ${JSON.stringify(PAT)}; document.getElementById('remember').checked = true`);
+    const login = () => ev(signIn(ADMIN_PW, true));
     const saved = () => ev("localStorage.getItem('atcAdminLogin')");
     await click('#lock-btn');
     ok('the Forget button is hidden while nothing is saved', await ev("document.getElementById('forget-btn').hidden"));
     await login();
     await click('#connect-btn');
     await until("!document.getElementById('app').hidden");
-    ok('ticked, Connect keeps the key and the token in localStorage', JSON.stringify(JSON.parse(await saved() || 'null')) === JSON.stringify({ key: ADMIN, pat: PAT }), await saved());
+    ok('ticked, signing in keeps the ID and the derived key in localStorage, never the password', JSON.stringify(JSON.parse(await saved() || 'null')) === JSON.stringify({ id: ADMIN_ID.toLowerCase(), key: ADMIN }) && !(await saved()).includes(ADMIN_PW), await saved());
     await click('#lock-btn');
-    ok('Lock puts them back in the form, ticked, with Forget showing', await ev(`document.getElementById('admin-key').value === ${JSON.stringify(ADMIN)} && document.getElementById('pat').value === ${JSON.stringify(PAT)} && document.getElementById('remember').checked && !document.getElementById('forget-btn').hidden`));
+    ok('Lock puts the ID back, ticked, with Forget showing, and the password empty', await ev(`document.getElementById('admin-id').value === ${JSON.stringify(ADMIN_ID.toLowerCase())} && document.getElementById('admin-pw').value === '' && document.getElementById('remember').checked && !document.getElementById('forget-btn').hidden`));
+    await click('#connect-btn');
+    ok('…and Sign in with the password left empty uses the saved key', await until("!document.getElementById('app').hidden") && await until(`window.__T.dispatches.length > 0 && window.__T.dispatches.at(-1).body.client_payload.admin_key === ${JSON.stringify(ADMIN)}`));
+    await click('#lock-btn');
     await click('#forget-btn');
-    ok('Forget clears localStorage and the form', await saved() === null && await ev("document.getElementById('admin-key').value === '' && document.getElementById('pat').value === '' && !document.getElementById('remember').checked && document.getElementById('forget-btn').hidden"));
+    ok('Forget clears localStorage and the form', await saved() === null && await ev("document.getElementById('admin-id').value === '' && document.getElementById('admin-pw').value === '' && !document.getElementById('remember').checked && document.getElementById('forget-btn').hidden"));
     await login();
     await click('#connect-btn');
     await until("!document.getElementById('app').hidden");

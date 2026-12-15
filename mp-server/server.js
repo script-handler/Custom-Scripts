@@ -277,7 +277,7 @@ function createServer(opts = {}) {
 
 // The Plus list from the leaderboard gist (public, read without auth), cached for 2 minutes and
 // refetched (at most every 20 s) for a tag it has not seen. Fails, without a list, by throwing.
-const GIST_URL = 'https://api.github.com/gists/b97357da4f32cfea822c9db36cd48088', GIST_FILE = 'attendance_widget_registry.json';
+const GIST_URL = 'https://api.github.com/gists/7a3ec10613b6caa1eae09123e263b9bf', GIST_FILE = 'attendance_widget_registry.json';
 // The Plus browsers in a gist's files: the board's older gamesUnlock.tags, then one
 // plus-<tag>.json per browser the bot added since ({ revoked: true } takes one away).
 function plusTagsOf(files) {

@@ -17,7 +17,7 @@
  *   ADMIN_KEY     — your personal admin key (never put in client script)
  *
  * ─── Required Vars (set in wrangler.toml [vars] or dashboard) ────────────
- *   GIST_ID       — e.g. b97357da4f32cfea822c9db36cd48088
+ *   GIST_ID       — e.g. 7a3ec10613b6caa1eae09123e263b9bf
  *   GIST_FILE     — e.g. attendance_widget_registry.json
  *
  * ─── Optional KV namespace ───────────────────────────────────────────────
