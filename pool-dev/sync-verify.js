@@ -105,10 +105,9 @@ async function dispatch(payload, players, opts) {
     if (!o.noPlus) { gist.gamesUnlock = gist.gamesUnlock || { n: 0, tags: {} }; gist.gamesUnlock.tags = Object.assign({ [PLUS_TAG]: { at: 'x', n: 0 } }, gist.gamesUnlock.tags || {}); }
     const pub = Object.assign({ [FILE]: JSON.stringify(gist) }, o.files || {});
     const priv = Object.assign({ 'logins.json': JSON.stringify(o.logins || { logins: {} }) }, o.loginFiles || {});
-    const old = o.oldFiles ? Object.assign({}, o.oldFiles) : null;
     let wrotePub = false, wrotePriv = false;
     const fetch = async (url, init) => {
-        const store = /logins-gist/.test(url) ? priv : old && /old-gist/.test(url) ? old : pub;
+        const store = /logins-gist/.test(url) ? priv : pub;
         if (!init || !init.method || init.method === 'GET') {
             const files = {};
             for (const [name, content] of Object.entries(store)) files[name] = { content };
@@ -117,7 +116,6 @@ async function dispatch(payload, players, opts) {
         const body = JSON.parse(init.body);
         for (const [name, file] of Object.entries(body.files)) { if (file === null) delete store[name]; else store[name] = file.content; }
         if (store === priv) wrotePriv = true;
-        else if (store === old) log.oldPatched = true;
         else { log.patches.push(Object.keys(body.files)); if (Object.keys(body.files).some(n => !/^status-/.test(n))) wrotePub = true; }
         return { ok: true, text: async () => '' };
     };
@@ -132,7 +130,7 @@ async function dispatch(payload, players, opts) {
     catch (e) { thrown = e; }
     if (wrotePub) log.written = viewOf(pub);
     if (wrotePriv) log.logins = loginsOf(priv);
-    log.files = pub; log.oldFiles = old;
+    log.files = pub;
     log.status = tag => { try { return JSON.parse(pub['status-' + tag + '.json']); } catch { return null; } };
     log.player = id => log.written && log.written.players.find(p => p.clientId === id);
     if (thrown) { log.thrown = thrown; if (!o.catch) throw thrown; }
@@ -310,21 +308,9 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         ok('…and tools/games-key.js derives them as the bot does', [0, 1, 7, 42].every(n => botKeyFor(UNLOCK, n) === keyFor(UNLOCK, n)));
     }
 
-    head('Moving the board to a secret gist');
-    {
-        const board = JSON.stringify({ lastUpdated: 'x', players: [stored({})] }), oldFiles = { [FILE]: board, 'keys.json': '{"n":3}', ['plus-' + 'a'.repeat(32) + '.json']: '{"at":"x"}' };
-        const move = env => dispatch({ admin_key: 'admin', build_token: 'tok-now', rid: 'aaaaaaaaaaaaaaaa' }, [], { event: 'admin-gist-move', oldFiles, env });
-        r = await move({ OLD_GIST_ID: 'gist' });
-        ok('it refuses while REGISTRY_GIST_ID is not set (the board is still the old gist)', !r.oldPatched && r.status('admin') && r.status('admin').code === 'same_gist');
-        r = await move({ OLD_GIST_ID: 'old-gist' });
-        ok('every file is copied into the new gist', r.files[FILE] === board && r.files['keys.json'] === '{"n":3}' && r.files['plus-' + 'a'.repeat(32) + '.json'] === '{"at":"x"}');
-        const left = JSON.parse(r.oldFiles[FILE]);
-        ok('…and the old gist keeps only an empty board, stamped moved, with the release label for the banner', Object.keys(r.oldFiles).join() === FILE && left.moved && !left.players.length && left.latestBuild === LABEL);
-        r = await dispatch({ admin_key: 'admin', build_token: 'tok-now', rid: 'bbbbbbbbbbbbbbbb' }, [], { event: 'admin-gist-move', oldFiles: { [FILE]: JSON.stringify(left) }, env: { OLD_GIST_ID: 'old-gist' } });
-        ok('a second move is refused, so it can never copy the emptied board over the real one', !r.oldPatched && r.status('admin').code === 'moved' && JSON.parse(r.files[FILE]).players.length === 0);
-        r = await dispatch({ build_token: 'tok-now' }, [], { event: 'admin-gist-move', oldFiles, env: { OLD_GIST_ID: 'old-gist' } });
-        ok('it needs the admin key', !r.oldPatched && /admin_key invalid/.test(r.failed || ''));
-    }
+    head('The board gist');
+    r = await dispatch(next({}, 1), [stored({})], { env: { GIST_ID: '' }, catch: true });
+    ok('with no REGISTRY_GIST_ID the run fails loudly, naming the secret, and writes nothing', !r.written && r.thrown && /REGISTRY_GIST_ID/.test(r.thrown.message));
 
     head('Recovery codes: retired');
     {
