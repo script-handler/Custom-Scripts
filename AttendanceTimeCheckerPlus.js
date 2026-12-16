@@ -1792,6 +1792,7 @@
             no_plus: 'Plus is not active on this computer. Activate it first.',
             no_player: 'Your leaderboard entry is still being saved. Try again in a minute.',
             already: 'You already have a password. Use "Change password" instead.',
+            not_yours: "This computer isn't linked to your leaderboard entry yet. Ask the admin to link it, then try again.",
             key_rejected: "That license key didn't work. It may be mistyped or already used.",
             banned: 'Plus is banned on this computer. Ask the admin.',
             revoked: 'The admin revoked Plus on this computer. Ask the admin to restore it.',

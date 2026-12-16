@@ -53,7 +53,8 @@ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const UNLOCK = 'test-unlock-secret-0123456789abcdef';
 const { keyFor } = require('../tools/games-key');
 // By default every dispatch comes from a licensed (Plus) browser: its secret rides along as plus
-// and its tag is listed in the gist. opts.noPlus sends none.
+// and its tag is listed in the gist. opts.noPlus sends none. That browser owns c1 (owners.json)
+// unless opts.files brings its own owners.json or opts.owned is false.
 const PLUS = 'f'.repeat(64), PLUS_TAG = require('crypto').createHash('sha256').update(PLUS).digest('hex').slice(0, 32);
 const FILE = 'attendance_widget_registry.json';
 
@@ -103,7 +104,8 @@ async function dispatch(payload, players, opts) {
     };
     const gist = Object.assign({ lastUpdated: 'x', players: JSON.parse(JSON.stringify(players || [])) }, o.gist ? JSON.parse(JSON.stringify(o.gist)) : {});
     if (!o.noPlus) { gist.gamesUnlock = gist.gamesUnlock || { n: 0, tags: {} }; gist.gamesUnlock.tags = Object.assign({ [PLUS_TAG]: { at: 'x', n: 0 } }, gist.gamesUnlock.tags || {}); }
-    const pub = Object.assign({ [FILE]: JSON.stringify(gist) }, o.files || {});
+    const owned = o.noPlus || o.owned === false ? {} : { 'owners.json': JSON.stringify({ [PLUS_TAG]: { clientId: 'c1', at: 'x' } }) };
+    const pub = Object.assign({ [FILE]: JSON.stringify(gist) }, owned, o.files || {});
     const priv = Object.assign({ 'logins.json': JSON.stringify(o.logins || { logins: {} }) }, o.loginFiles || {});
     let wrotePub = false, wrotePriv = false;
     const fetch = async (url, init) => {
@@ -335,6 +337,7 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         const unlocked = { gamesUnlock: { n: 1, tags: { [TAG]: { at: 'x', n: 0 } } } };
         const me = extra => [stored({}, Object.assign({ displayName: 'Hann' }, extra))];
         const call = (event, payload, players, opts) => dispatch(Object.assign({ build_token: 'tok-now' }, payload), players, Object.assign({ event, context: true }, opts));
+        const ownC2 = { 'owners.json': JSON.stringify({ [PLUS_TAG]: { clientId: 'c2', at: 'x' } }) };
 
         r = await call('login-enroll', { client_id: 'c1', tag: TAG, name: 'Hann', pw: PW }, me(), { gist: unlocked, noPlus: true });
         ok('enrolling needs a Plus browser: a listed tag quoted without its secret is not enough', r.written === null && r.warnings.some(w => /no Plus license/.test(w)));
@@ -350,9 +353,14 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         ok('the payload is read from the event (context), not the env the log prints', !!store);
         r = await call('login-enroll', { client_id: 'c1', tag: TAG, name: 'Hann', pw: PW }, me({ login: true }), { gist: unlocked, logins: store });
         ok('a second enrolment is refused (that is login-change)', r.written === null && r.warnings.some(w => /already has a password/.test(w)));
-        r = await call('login-enroll', { client_id: 'c2', tag: TAG, name: 'HANN', pw: PW }, me().concat(stored({}, { clientId: 'c2', displayName: 'Hann' })), { gist: unlocked, logins: store });
+        r = await call('login-enroll', { client_id: 'c2', tag: TAG, name: 'HANN', pw: PW }, me().concat(stored({}, { clientId: 'c2', displayName: 'Hann' })), { gist: unlocked, logins: store, files: ownC2 });
         ok('a name another player enrolled is taken, whatever the case', r.written === null && r.warnings.some(w => /is taken/.test(w)));
-        r = await call('login-enroll', { client_id: 'c2', tag: TAG, name: 'Hann R.', pw: pwOf('Hann R.', 'x1234567') }, me().concat(stored({}, { clientId: 'c2', displayName: 'Hann' })), { gist: unlocked, logins: store });
+        const twoNoPw = me().concat(stored({}, { clientId: 'c2', displayName: 'Bilal' }));
+        r = await call('login-enroll', { client_id: 'c2', tag: TAG, name: 'Bilal', pw: pwOf('Bilal', 'x1234567') }, twoNoPw, { gist: unlocked });
+        ok('a Plus browser cannot set a password on an account it does not own (the takeover: a password, then a login)', r.warnings.some(w => /does not own c2/.test(w)) && !r.written && !r.logins);
+        r = await call('login-enroll', { client_id: 'c2', tag: TAG, name: 'Bilal', pw: pwOf('Bilal', 'x1234567') }, twoNoPw, { gist: unlocked, owned: false });
+        ok('…nor a browser that owns no account yet', r.warnings.some(w => /does not own c2/.test(w)) && !r.written && !r.logins);
+        r = await call('login-enroll', { client_id: 'c2', tag: TAG, name: 'Hann R.', pw: pwOf('Hann R.', 'x1234567') }, me().concat(stored({}, { clientId: 'c2', displayName: 'Hann' })), { gist: unlocked, logins: store, files: ownC2 });
         ok('…a different one is fine, and renames that player on the board', r.player('c2').displayName === 'Hann R.' && r.player('c2').login === true);
 
         const board = me({ login: true, loginAt: 'old' }), rest = { gist: unlocked, logins: store };
@@ -405,7 +413,7 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         ok('an unknown name: "no_login"', r.status(NEW_TAG).code === 'no_login');
         r = await call('login-enroll', { client_id: 'c1', tag: TAG, rid: RID, name: 'Hann', pw: PW }, me(), { gist: unlocked, noPlus: true });
         ok('enrolling without Plus: "no_plus"', r.status(TAG).code === 'no_plus' && !r.written);
-        r = await call('login-enroll', { client_id: 'c2', tag: TAG, rid: RID, name: 'HANN', pw: PW }, me().concat(stored({}, { clientId: 'c2', displayName: 'Hann' })), { gist: unlocked, logins: store });
+        r = await call('login-enroll', { client_id: 'c2', tag: TAG, rid: RID, name: 'HANN', pw: PW }, me().concat(stored({}, { clientId: 'c2', displayName: 'Hann' })), { gist: unlocked, logins: store, files: ownC2 });
         ok('a taken name: "taken"', r.status(TAG).code === 'taken');
         r = await call('login', { tag: NEW_TAG, rid: RID, name: 'Hann', pw: PW }, board, Object.assign({}, rest, { env: { LOGIN_GIST_ID: '' }, catch: true }));
         st = r.status(NEW_TAG);
@@ -568,7 +576,7 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
 
         // An account ban.
         const theirs = Object.assign({}, enrolled.files, granted, plusFile(T3, { at: 'x', via: 'key', n: 0, grant: { clientId: 'c1', at: 'x' } }),
-            plusFile(T1, { at: 'x', via: 'login', grant: { clientId: 'c2', at: 'x' } }));
+            plusFile(T1, { at: 'x', via: 'login', grant: { clientId: 'c2', at: 'x' } }), { 'owners.json': '{}' });
         r = await adm('admin-account-ban', { client_id: 'c1', reason: 'cheating' }, me, { files: theirs, logins: enrolled.logins });
         const blocked = JSON.parse(r.files['blocked.json'] || '{}');
         ok('account ban: blocked.json lists it, with its name and the reason', blocked.c1 && blocked.c1.name === 'Hann' && blocked.c1.reason === 'cheating', blocked);
@@ -599,37 +607,57 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
     {
         const owners = r => { try { return JSON.parse(r.files['owners.json']); } catch { return null; } };
         const ownersFile = o => ({ 'owners.json': JSON.stringify(o) });
-        r = await send(next({}, 1), [stored({})]);
-        ok('a licensed sync records its browser\'s owner in owners.json', owners(r) && owners(r)[PLUS_TAG] && owners(r)[PLUS_TAG].clientId === 'c1', owners(r));
+        const boardWrite = r => r.patches.some(p => p.includes(FILE));
+        const claims = r => { try { return JSON.parse(r.files['claims.json']); } catch { return {}; } };
+        r = await send(next({}, 1), [], { owned: false });
+        ok('a licensed browser\'s new record is taken, and owners.json records the browser\'s owner', !!r.player('c1') && owners(r)[PLUS_TAG].clientId === 'c1', owners(r));
         r = await send(next({}, 1), [stored({})], { files: r.files });
-        ok('…once: the next sync from it writes owners.json no more', !r.patches.some(p => p.includes('owners.json')));
+        ok('…once: the next sync from it writes the board, and owners.json no more', boardWrite(r) && !r.patches.some(p => p.includes('owners.json')));
         const c2 = next({}, 0, { clientId: 'c2', displayName: 'Bilal' }), both = [stored({}), stored({}, { clientId: 'c2', displayName: 'Bilal' })];
         const ownedC1 = ownersFile({ [PLUS_TAG]: { clientId: 'c1', at: 'x' } });
         r = await send(c2, both, { files: ownedC1 });
-        ok('a browser that owns c1 cannot write c2 (another player\'s record)', r.written === null && owners(r)[PLUS_TAG].clientId === 'c1' && r.warnings.some(w => /belongs to c1, not c2/.test(w)));
+        ok('a browser that owns c1 cannot write c2 (another player\'s record)', !boardWrite(r) && owners(r)[PLUS_TAG].clientId === 'c1' && r.warnings.some(w => /belongs to c1, not c2/.test(w)));
+        ok('…the admin sees it as a claim (claims.json)', claims(r)[PLUS_TAG] && claims(r)[PLUS_TAG].clientId === 'c2', claims(r));
+        r = await send(c2, both, { files: r.files });
+        ok('…noted once, not on every sync', !r.patches.some(p => p.includes('claims.json')));
         r = await send(c2, [stored({})], { files: ownedC1 });
-        ok('…nor start a second account while c1 is on the board', r.written === null);
+        ok('…nor start a second account while c1 is on the board (and that is no claim)', !boardWrite(r) && !claims(r)[PLUS_TAG]);
         r = await send(c2, [], { files: ownedC1 });
         ok('…but once c1 is off the board it can move on', !!r.player('c2') && owners(r)[PLUS_TAG].clientId === 'c2');
         const OTHER = 'a'.repeat(64), OTHER_TAG = require('crypto').createHash('sha256').update(OTHER).digest('hex').slice(0, 32);
         const otherBrowser = { gamesUnlock: { n: 0, tags: { [OTHER_TAG]: { at: 'x', n: 0 } } } };
         r = await dispatch({ player: next({}, 1), plus: OTHER, build_token: 'tok-now' }, [stored({})], { gist: otherBrowser, files: ownedC1 });
-        ok('a new licensed browser cannot claim a record another browser owns', r.written === null && r.warnings.some(w => /c1 belongs to another browser/.test(w)));
-        r = await dispatch({ player: next({}, 1), plus: OTHER, build_token: 'tok-now' }, [stored({})], { gist: otherBrowser });
-        ok('…an unowned record goes to the first browser that syncs it', !!r.written && owners(r)[OTHER_TAG].clientId === 'c1');
+        ok('a new licensed browser cannot take a record another browser owns', !boardWrite(r) && r.warnings.some(w => /owns no account, and c1 is on the board/.test(w)) && claims(r)[OTHER_TAG].clientId === 'c1');
+        r = await dispatch({ player: next({}, 1), plus: OTHER, build_token: 'tok-now' }, [stored({})], { gist: otherBrowser, owned: false });
+        ok('…nor an unowned one (a dormant record): a claim for the admin, not a takeover', !boardWrite(r) && !(owners(r) || {})[OTHER_TAG] && claims(r)[OTHER_TAG].clientId === 'c1');
         r = await dispatch({ player: c2, admin_key: 'admin', build_token: 'tok-now' }, both, { files: ownedC1 });
-        ok('the admin key overrides (an admin restore), and the browser moves to c2', !!r.written && owners(r)[PLUS_TAG].clientId === 'c2' && (r.secrets || []).includes('admin'));
+        ok('the admin key overrides (an admin restore), and the browser moves to c2', boardWrite(r) && owners(r)[PLUS_TAG].clientId === 'c2' && (r.secrets || []).includes('admin'));
         r = await dispatch({ player: c2, admin_key: 'nope', build_token: 'tok-now' }, both, { files: ownedC1 });
-        ok('…a wrong admin key does not', r.written === null);
+        ok('…a wrong admin key does not', !boardWrite(r));
         const granted = { [`plus-${PLUS_TAG}.json`]: JSON.stringify({ at: 'x', via: 'login', grant: { clientId: 'c1', at: 'x' } }) };
         r = await send(c2, both, { files: granted });
-        ok('a logged-in browser writes only its login\'s account', r.written === null && r.warnings.some(w => /belongs to c1/.test(w)));
+        ok('a logged-in browser writes only its login\'s account', !boardWrite(r) && r.warnings.some(w => /belongs to c1/.test(w)));
         r = await dispatch({ player: c2, admin_key: 'admin', build_token: 'tok-now' }, both, { files: granted });
         ok('…and an admin restore moves its login grant too', JSON.parse(r.files[`plus-${PLUS_TAG}.json`]).grant.clientId === 'c2' && JSON.parse(r.files[`plus-${PLUS_TAG}.json`]).via === 'login');
         r = await dispatch({ player: next({}, 0), build_token: 'tok-now' }, [stored({})], { noPlus: true });
-        ok('an unlicensed sync records nothing', !r.files['owners.json']);
-        r = await send(next({}, 0), [stored({})], { files: { 'blocked.json': JSON.stringify({ c1: { at: 'x' } }) } });
+        ok('an unlicensed sync records nothing', !r.files['owners.json'] && !r.files['claims.json']);
+        r = await send(next({}, 0), [], { owned: false, files: { 'blocked.json': JSON.stringify({ c1: { at: 'x' } }) } });
         ok('…nor does a blocked account\'s', !r.files['owners.json']);
+
+        // admin-link: the admin settles a claim.
+        const LRID = 'fedcba9876543210';
+        const link = (extra, players, opts) => dispatch(Object.assign({ admin_key: 'admin', build_token: 'tok-now', rid: LRID, tag: OTHER_TAG, client_id: 'c1' }, extra), players || [stored({})], Object.assign({ event: 'admin-link', catch: true, gist: otherBrowser, owned: false }, opts));
+        const lreply = r => { try { return JSON.parse(r.files['status-admin.json']); } catch { return null; } };
+        r = await link({}, null, { files: { 'claims.json': JSON.stringify({ [OTHER_TAG]: { clientId: 'c1', at: 'x' } }) } });
+        ok('admin-link grants the browser the account and clears its claim', JSON.parse(r.files[`plus-${OTHER_TAG}.json`]).grant.clientId === 'c1' && !claims(r)[OTHER_TAG] && lreply(r).code === 'ok', lreply(r));
+        r = await dispatch({ player: next({}, 2), plus: OTHER, build_token: 'tok-now' }, [stored({})], { gist: otherBrowser, files: r.files });
+        ok('…and that browser\'s syncs go through from then on', boardWrite(r) && r.player('c1').gameSessions === 102);
+        r = await link({ tag: 'b'.repeat(32) });
+        ok('…a browser without Plus cannot be linked', lreply(r).ok === false && !r.files['plus-' + 'b'.repeat(32) + '.json']);
+        r = await link({ client_id: 'c9' });
+        ok('…nor to an account not on the board', lreply(r).ok === false && !r.files[`plus-${OTHER_TAG}.json`]);
+        r = await link({ admin_key: 'nope' });
+        ok('…and it needs the admin key', lreply(r).code === 'bad_key' && !r.files[`plus-${OTHER_TAG}.json`]);
 
         const T5 = '5'.repeat(32), T6 = '6'.repeat(32), ARID = '0123456789abcdef';
         const adm = (event, extra, players, opts) => dispatch(Object.assign({ admin_key: 'admin', build_token: 'tok-now', rid: ARID }, extra), players || [stored({})], Object.assign({ event, catch: true }, opts));

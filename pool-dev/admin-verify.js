@@ -77,6 +77,7 @@ const files = {
     ['plus-' + T('7') + '.json']: JSON.stringify({ revoked: true, at: iso(NOW - 20 * DAY) }),
     ['plus-' + T('8') + '.json']: JSON.stringify({ at: iso(NOW - 4 * DAY), via: 'login', grant: { clientId: 'c4', at: iso(NOW - 4 * DAY) } }),
     ['plus-' + T('9') + '.json']: JSON.stringify({ revoked: true, banned: 'tamper', reason: 'lock-bypass', clientId: 'c4', hadPlus: false, at: iso(NOW - DAY) }),
+    'claims.json': JSON.stringify({ [T('2')]: { clientId: 'c2', at: iso(NOW - 2 * 3600e3) } }),
     ['status-' + T('1') + '.json']: JSON.stringify({ rid: 'aa', event: 'login', ok: true, code: 'ok', msg: '', at: iso(NOW - 3600e3) }),
 };
 ['a', 'b', 'c', 'd'].forEach((c, i) => { files['plus-' + T(c) + '.json'] = JSON.stringify({ at: iso(NOW - i * DAY), via: 'login', grant: { clientId: 'c3', at: iso(NOW - i * DAY) } }); });
@@ -168,11 +169,15 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
             ['plus-' + t('f') + '.json']: JSON.stringify({ at: 'x', via: 'key', n: 2 }),
             ['plus-' + t('0') + '.json']: JSON.stringify({ revoked: true, at: 'x' }),
             'owners.json': JSON.stringify({ [t('e')]: { clientId: 'k1', at: 'y' }, [t('0')]: { clientId: 'k1', at: 'y' } }),
+            'claims.json': JSON.stringify({ [t('e')]: { clientId: 'k1', at: 'z' }, [t('f')]: { clientId: 'k1', at: 'z' }, [t('0')]: { clientId: 'k1', at: 'z' } }),
         }, m = window.__admin.buildModel(f), b = x => m.browsers.find(v => v.tag === t(x));
-        return { active: m.byId.get('k1').active, e: b('e').clientId + '/' + b('e').name + '/' + b('e').seenAt, f: b('f').clientId, z: b('0').clientId };
+        return { active: m.byId.get('k1').active, e: b('e').clientId + '/' + b('e').name + '/' + b('e').seenAt, f: b('f').clientId, z: b('0').clientId,
+            claims: m.browsers.filter(v => v.claim).map(v => v.tag[0] + ':' + v.claim.clientId).join(), att: m.attention.filter(a => a.key.startsWith('claim:')).map(a => a.key[6] + '/' + a.acts[0][0]).join() };
     })()`);
     ok('a key-redeemed browser counts for the account that syncs from it (owners.json)', owned.active === 1 && owned.e === 'k1/Keyed/y', owned);
     ok('…one nobody has synced from stays unlinked, and a revoked one is not counted', owned.f === null && owned.z === null, owned);
+    ok('a claim (claims.json) shows on its browser, not when it names its own account or the browser is revoked', owned.claims === 'f:k1', owned);
+    ok('…and needs attention, with Link as its first fix', owned.att === 'f/link', owned);
 
     head('Sign in');
     ok('the built-in token is the same as the userscript (the same char codes)', (PAGE_SRC.match(/String\.fromCharCode\(([\d,]+)\)/) || [])[1] === (HOST.match(/const GH_DISPATCHER_PAT = String\.fromCharCode\(([\d,]+)\)/) || [])[1]);
@@ -210,6 +215,7 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     const keys = await ev("[...document.querySelectorAll('#attention-list [data-key]')].map(e => e.getAttribute('data-key'))");
     ok('attention: the recent tamper ban first, then ban evasion', keys[0] === 'ban:' + T('9') && keys[1] === 'evade:c4', keys);
     ok('…a shared licence (Zara on 4 browsers), the flag and the restriction', keys.includes('shared:c3') && keys.includes('flag:c1') && keys.includes('restrict:c2'), keys);
+    ok('…and the refused claim, as something to link', keys.includes('claim:' + T('2')), keys);
     ok('…and nothing for the old revoke or the blocked account without Plus', !keys.some(k => k.includes(T('7')) || k.includes('c5')), keys);
     ok('the counts: 5 on the board, 7 Plus browsers, 1 revoked, 1 banned, 1 blocked, key #7', await ev("[...document.querySelectorAll('#stats .stat b')].map(b => b.textContent).join()") === '5,7,1,1,1,1,1,#7',
         await ev("[...document.querySelectorAll('#stats .stat b')].map(b => b.textContent).join()"));
@@ -224,6 +230,7 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     await ev("(() => { const i = document.getElementById('players-q'); i.value = ''; i.dispatchEvent(new Event('input')); })()");
     await click('[data-tab="browsers"]');
     ok('browsers: all 9, newest first', await ev("document.querySelectorAll('#browsers-list tbody tr').length") === 9);
+    ok('…a refused claim shows on its browser: wants Bilal, with Link', await ev(`(() => { const r = document.querySelector('#browsers-list tr[data-tag="${T('2')}"]'); return r.textContent.includes('wants Bilal') && !!r.querySelector('[data-act="link"]'); })()`));
     ok('…the tamper ban says its account is claimed, not proven', await ev(`document.querySelector('#browsers-list tr[data-tag="${T('9')}"]').textContent.includes('claimed, not proven')`));
     await shot('admin-browsers');
 
@@ -282,6 +289,13 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     await settle();
     d = await last();
     ok('Ban on an active browser sends admin-games-ban with the reason', d.event === 'admin-games-ban' && d.p.tag === T('8') && d.p.reason === 'sold keys');
+    await click(`#browsers-list tr[data-tag="${T('2')}"] [data-act="link"]`);
+    ok('Link asks which account, with the claimed one picked', await until("document.getElementById('dlg').open") && await ev("!document.getElementById('dlg-pick-wrap').hidden && document.getElementById('dlg-pick').value === 'c2'"));
+    await shot('admin-link');
+    await confirm();
+    await settle();
+    d = await last();
+    ok('…and sends admin-link with the browser and that account', d.event === 'admin-link' && d.p.tag === T('2') && d.p.client_id === 'c2', d);
 
     head('Waiting for the bot');
     await ev("window.__T.mode = 'silent-once'");
