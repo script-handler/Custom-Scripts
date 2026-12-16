@@ -239,3 +239,4 @@ Use `"C:/Program Files/nodejs/node.exe"` (Node 22) for every command. The defaul
 2. Not yet run: verification step 3 (perf-check on a typing run).
 3. Manual portal check (verification step 7).
 4. AimLab doesn't clear its bests on logout as Keystorm does. This is a separate follow-up.
+5. ~~Caret drift in the compact view.~~ Fixed 2026-12-16: the caret and the ghost now take x from the letter's own `offsetLeft` (falling back to col × width when the letter isn't drawn), and `document.fonts` `loadingdone` triggers a re-measure. Before this, a single measured width drifted over long words on the user's machine; headless didn't reproduce it. A harness check now asserts that the caret sits on the letters (44/44).

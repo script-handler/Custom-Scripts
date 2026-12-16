@@ -102,6 +102,8 @@ async function main() {
     ok('a wrong letter shows red (class b)', await ev(`!!__ks.S.wEls[__ks.S.run.cur].querySelector('i.b')`));
     for (let i = 0; i < 6; i++) await key('x');
     ok('extras appear as x letters', await ev(`(() => { const r = __ks.S.run, n = r.inp[r.cur].length - r.W[r.cur].t.length; return n > 0 && __ks.S.wEls[r.cur].querySelectorAll('i.x').length === n; })()`));
+    // The caret sits on the letters as drawn, not on col × a measured width (which drifted over long words).
+    ok('the caret sits at the end of the typed letters, extras included', await ev(`(() => { const S = __ks.S, c = S.wEls[S.run.cur].children, e = c[c.length - 1], x = parseFloat(/translate\\(([-\\d.]+)px/.exec(S.car.style.transform)[1]); return Math.abs(x - (e.offsetLeft + e.offsetWidth)) < 1; })()`));
     await key(' ');
     await typeWords(14);
     s = await state();

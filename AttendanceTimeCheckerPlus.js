@@ -3113,13 +3113,14 @@
     }
 
     function handleBreakoutMouseMove(e) {
+        // CSS pixels to the 368-wide backing store; tracked on window so leaving the canvas keeps control.
         const rect = breakoutCanvas.getBoundingClientRect();
-        breakoutMouseX = e.clientX - rect.left;
+        if (rect.width) breakoutMouseX = (e.clientX - rect.left) * BRK_W / rect.width;
     }
     function handleBreakoutTouchMove(e) {
         e.preventDefault();
         const rect = breakoutCanvas.getBoundingClientRect();
-        breakoutMouseX = e.touches[0].clientX - rect.left;
+        if (rect.width) breakoutMouseX = (e.touches[0].clientX - rect.left) * BRK_W / rect.width;
     }
 
     // ═══ POOL ENGINE — generated from pool-dev/, do not edit here ═══
@@ -16523,6 +16524,7 @@
         i.addEventListener('input', () => { i.value = ''; });
         ksQ('.ks-box').addEventListener('mousedown', e => { if (!e.target.closest('button')) { e.preventDefault(); i.focus({ preventScroll: true }); } });
         if (window.ResizeObserver) new ResizeObserver(() => ksMeasure() && ksRender()).observe(ksQ('.ks-box'));
+        if (document.fonts) document.fonts.addEventListener('loadingdone', () => ksMeasure() && ksRender());
     }
 
     // ── Lifecycle ─────────────────────────────────────────────────────
@@ -16622,10 +16624,11 @@
         for (let i = a; i < w; i++) c += Math.max(run.W[i].t.length, (run.inp[i] || '').length) + 1;
         return c;
     }
-    const ksXY = (row, col) => `translate(${(col * ksS.cw).toFixed(1)}px,${(row * ksS.lh).toFixed(1)}px)`;
+    // x from the letter itself when it is drawn (a measured width drifts over a long word if the font settles late); else col × width.
+    const ksXY = (row, col, w, k) => { const c = ksS.wEls[w] && ksS.wEls[w].children, n = c ? c.length : 0, x = !n ? col * ksS.cw : k < n ? c[k].offsetLeft : c[n - 1].offsetLeft + c[n - 1].offsetWidth; return `translate(${x.toFixed(1)}px,${(row * ksS.lh).toFixed(1)}px)`; };
     function ksCaret() {
         const S = ksS, run = S.run; if (!S.car) return;
-        S.car.style.transform = ksXY(ksLineOf(run.cur) - S.top, ksCol(run.cur) + (run.inp[run.cur] || '').length);
+        S.car.style.transform = ksXY(ksLineOf(run.cur) - S.top, ksCol(run.cur) + (run.inp[run.cur] || '').length, run.cur, (run.inp[run.cur] || '').length);
     }
     // The ghost reads its best run's characters at this moment and walks the same text.
     function ksGhost() {
@@ -16636,7 +16639,7 @@
         const g = ksGhostAt(S.curve, S.phase === 'run' ? run.el : 0);
         let lo = 0, hi = W.length - 1;
         while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cum[m] <= g) lo = m; else hi = m - 1; }
-        const row = ksLineOf(lo) - S.top, at = row < 0 || row >= ksRows() ? null : ksXY(row, ksCol(lo) + Math.min(W[lo].t.length, Math.floor(g - cum[lo])));
+        const row = ksLineOf(lo) - S.top, at = row < 0 || row >= ksRows() ? null : ksXY(row, ksCol(lo) + Math.min(W[lo].t.length, Math.floor(g - cum[lo])), lo, Math.min(W[lo].t.length, Math.floor(g - cum[lo])));
         if (at === S.gcAt) return;
         S.gcAt = at; gc.style.opacity = at ? '' : '0'; if (at) gc.style.transform = at;
     }
@@ -19323,7 +19326,7 @@
                 if (breakoutAnimFrame) { cancelAnimationFrame(breakoutAnimFrame); breakoutAnimFrame = null; }
                 breakoutGameRunning = false;
                 if (breakoutCanvas) {
-                    breakoutCanvas.removeEventListener('mousemove', handleBreakoutMouseMove);
+                    window.removeEventListener('mousemove', handleBreakoutMouseMove);
                     breakoutCanvas.removeEventListener('touchmove', handleBreakoutTouchMove);
                     breakoutCanvas.removeEventListener('click', brkHandleClick);
                 }
@@ -19355,7 +19358,7 @@
         breakout: { el: 'breakout-canvas', icon: 'g-breakout', title: 'Breakout', start: () => {
             initBreakoutGame();
             if (breakoutCanvas) {
-                breakoutCanvas.addEventListener('mousemove', handleBreakoutMouseMove);
+                window.addEventListener('mousemove', handleBreakoutMouseMove);
                 breakoutCanvas.addEventListener('touchmove', handleBreakoutTouchMove, { passive: false });
             }
         } },
