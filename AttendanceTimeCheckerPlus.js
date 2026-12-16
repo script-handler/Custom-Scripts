@@ -53,7 +53,7 @@
         'clown': '<defs><radialGradient id="hair" cx="0.38" cy="0.32" r="0.78"><stop offset="0" stop-color="#FFB36B"/><stop offset="1" stop-color="#E5341F"/></radialGradient><radialGradient id="cf" cx="0.38" cy="0.32" r="0.78"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F4F0FA"/><stop offset="1" stop-color="#D9D0EA"/></radialGradient><radialGradient id="nose" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FF9A9A"/><stop offset=".6" stop-color="#F0283E"/><stop offset="1" stop-color="#B3122A"/></radialGradient><linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA6FF"/><stop offset="1" stop-color="#2F5FE0"/></linearGradient></defs><circle cx="5.1" cy="9.2" r="2.3" fill="url(#hair)"/><circle cx="4.2" cy="12.4" r="2.1" fill="url(#hair)"/><circle cx="5.3" cy="15.2" r="1.8" fill="url(#hair)"/><circle cx="18.9" cy="9.2" r="2.3" fill="url(#hair)"/><circle cx="19.8" cy="12.4" r="2.1" fill="url(#hair)"/><circle cx="18.7" cy="15.2" r="1.8" fill="url(#hair)"/><circle cx="12" cy="12" r="7.2" fill="url(#cf)" stroke="#BFB3D6" stroke-width=".6"/><path d="M9.8 5.3L12 1.9l2.2 3.4z" fill="url(#hat)"/><circle cx="12" cy="2.2" r=".9" fill="#FFD23F"/><path d="M9.1 7.6l1.1 2-1.1 2-1.1-2z" fill="#4F86FF" fill-opacity=".85"/><path d="M14.9 7.6l1.1 2-1.1 2-1.1-2z" fill="#4F86FF" fill-opacity=".85"/><ellipse cx="9.1" cy="9.7" rx="0.65" ry="0.9" fill="#2B2140"/><ellipse cx="14.9" cy="9.7" rx="0.65" ry="0.9" fill="#2B2140"/><circle cx="12" cy="12.2" r="1.9" fill="url(#nose)"/><ellipse cx="11.4" cy="11.6" rx="0.55" ry="0.4" fill="#FFFFFF" fill-opacity=".85"/><path d="M7.9 14.1c1.3 2.9 6.9 2.9 8.2 0-.9.7-7.3.7-8.2 0z" fill="#E01E37"/>',
         'g-snake': '<defs><linearGradient id="sk" x1="4" y1="6" x2="20" y2="19" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B6F06A"/><stop offset="0.5" stop-color="#3FCB6B"/><stop offset="1" stop-color="#16935A"/></linearGradient><radialGradient id="gold" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFF6C2"/><stop offset="0.5" stop-color="#FFC93C"/><stop offset="1" stop-color="#E08A00"/></radialGradient></defs><ellipse cx="12" cy="21.4" rx="7.5" ry="1.1" fill="#1A1430" fill-opacity=".18"/><path d="M5 18.4h9.4a3.2 3.2 0 0 0 0-6.4H9.6a3.2 3.2 0 0 1 0-6.4h5.2" fill="none" stroke="#11704A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 .35)"/><path d="M5 18.4h9.4a3.2 3.2 0 0 0 0-6.4H9.6a3.2 3.2 0 0 1 0-6.4h5.2" fill="none" stroke="url(#sk)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 17.7h8.6M8 10.6c-.6-.6-.9-1.4-.9-2.2M10 5h4" fill="none" stroke="#E6FFC4" stroke-width=".7" stroke-linecap="round" stroke-opacity=".75"/><ellipse cx="16.2" cy="5.6" rx="2.6" ry="2.2" fill="url(#sk)"/><circle cx="16.9" cy="4.9" r=".75" fill="#FFFFFF"/><circle cx="17.1" cy="5" r=".38" fill="#14301F"/><path d="M18.7 6.1l1.4.4M20.1 6.5l.6-.5M20.1 6.5l.5.6" fill="none" stroke="#FF4D6D" stroke-width=".55" stroke-linecap="round"/><circle cx="19.4" cy="16.6" r="2" fill="url(#gold)"/><ellipse cx="18.8" cy="15.9" rx="0.7" ry="0.4" fill="#FFFFFF" fill-opacity="0.55" transform="rotate(-30 18.8 15.9)"/><path d="M19.4 14.6c.2-.7.7-1.1 1.3-1.2" fill="none" stroke="#6A4A12" stroke-width=".5" stroke-linecap="round"/>',
         'g-pool': '<defs><radialGradient id="ball" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stop-color="#5B5670"/><stop offset="0.45" stop-color="#22202E"/><stop offset="1" stop-color="#07060C"/></radialGradient><linearGradient id="cue" x1="14" y1="3" x2="21" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F3D9A4"/><stop offset="0.7" stop-color="#C98A45"/><stop offset="1" stop-color="#7A4A1E"/></linearGradient></defs><ellipse cx="12" cy="21.4" rx="7.5" ry="1.1" fill="#1A1430" fill-opacity=".18"/><path d="M14.6 9.4L21 3" stroke="#6A3E16" stroke-width="2" stroke-linecap="round"/><path d="M14.6 9.4L21 3" stroke="url(#cue)" stroke-width="1.5" stroke-linecap="round"/><path d="M14.6 9.4l1-1" stroke="#2F6BFF" stroke-width="1.5" stroke-linecap="round"/><circle cx="10.5" cy="13.5" r="7.2" fill="url(#ball)"/><circle cx="10.1" cy="12.9" r="3.1" fill="#FFFFFF"/><circle cx="10.1" cy="12" r=".95" fill="none" stroke="#14121C" stroke-width=".75"/><circle cx="10.1" cy="13.75" r="1.15" fill="none" stroke="#14121C" stroke-width=".75"/><ellipse cx="7.2" cy="9.6" rx="2.2" ry="1.1" fill="#FFFFFF" fill-opacity="0.45" transform="rotate(-35 7.2 9.6)"/><ellipse cx="14.2" cy="17.8" rx="1.3" ry="0.5" fill="#FFFFFF" fill-opacity="0.12" transform="rotate(-35 14.2 17.8)"/>',
-        'g-flappy': '<defs><linearGradient id="pipe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3E9E3A"/><stop offset="0.35" stop-color="#8EE36A"/><stop offset="1" stop-color="#2F7D2C"/></linearGradient><radialGradient id="bird" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFF3A6"/><stop offset="0.55" stop-color="#FFCE2E"/><stop offset="1" stop-color="#F08A00"/></radialGradient><linearGradient id="beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9C4A"/><stop offset="1" stop-color="#E04B1A"/></linearGradient></defs><ellipse cx="12" cy="21.4" rx="7.5" ry="1.1" fill="#1A1430" fill-opacity=".18"/><rect x="15.2" y="13" width="5.2" height="8.6" fill="url(#pipe)"/><rect x="14.4" y="11.4" width="6.8" height="2.4" rx=".5" fill="url(#pipe)"/><rect x="15.2" y="2.4" width="5.2" height="3.2" fill="url(#pipe)"/><rect x="14.4" y="5" width="6.8" height="2.2" rx=".5" fill="url(#pipe)"/><ellipse cx="9.6" cy="12.6" rx="6.4" ry="5.8" fill="url(#bird)"/><path d="M3.6 12.4c1.4-2.6 4.2-2.6 5.2-.2-1.2 2.4-3.9 2.6-5.2.2z" fill="#FFFFFF" stroke="#E7B200" stroke-width=".4"/><circle cx="12.2" cy="10.2" r="2.1" fill="#FFFFFF"/><circle cx="12.9" cy="10.3" r=".85" fill="#1C1A2A"/><circle cx="13.2" cy="9.9" r=".3" fill="#FFFFFF"/><path d="M13.6 12.6h3.6c.6 0 .9.6.5 1l-.6.5.5.5c.4.4.1 1-.5 1h-3.5z" fill="url(#beak)"/><path d="M13.7 14.1h3.4" stroke="#B03A10" stroke-width=".4"/><ellipse cx="7.6" cy="8.6" rx="2" ry="1" fill="#FFFFFF" fill-opacity="0.5" transform="rotate(-25 7.6 8.6)"/>',
+        'g-typist': '<defs><linearGradient id="kbd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A493FF"/><stop offset="1" stop-color="#6A55E0"/></linearGradient></defs><ellipse cx="12" cy="20.4" rx="9" ry="1.1" fill="#1A1430" fill-opacity=".18"/><rect x="2" y="5.5" width="20" height="13" rx="3" fill="url(#kbd)"/><rect x="2.5" y="6" width="19" height="12" rx="2.6" fill="none" stroke="#FFFFFF" stroke-opacity=".25"/><g fill="#F4F1FF"><rect x="4.6" y="8.3" width="2.2" height="2.2" rx=".5"/><rect x="7.7" y="8.3" width="2.2" height="2.2" rx=".5"/><rect x="10.8" y="8.3" width="2.2" height="2.2" rx=".5"/><rect x="13.9" y="8.3" width="2.2" height="2.2" rx=".5"/><rect x="17" y="8.3" width="2.2" height="2.2" rx=".5"/><rect x="6.1" y="11.4" width="2.2" height="2.2" rx=".5"/><rect x="9.2" y="11.4" width="2.2" height="2.2" rx=".5"/><rect x="12.3" y="11.4" width="2.2" height="2.2" rx=".5"/><rect x="15.4" y="11.4" width="2.2" height="2.2" rx=".5"/><rect x="7" y="14.6" width="10" height="2" rx=".6"/></g>',
         'g-reflex': '<defs><radialGradient id="case" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFB27A"/><stop offset="0.6" stop-color="#FF6A3D"/><stop offset="1" stop-color="#C9341A"/></radialGradient><radialGradient id="face" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E4F2"/></radialGradient><linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF27A"/><stop offset="1" stop-color="#FFB400"/></linearGradient></defs><ellipse cx="12" cy="21.4" rx="7.5" ry="1.1" fill="#1A1430" fill-opacity=".18"/><rect x="10.4" y="1.8" width="3.2" height="1.8" rx=".6" fill="#C9341A"/><rect x="11.3" y="3.2" width="1.4" height="1.6" fill="#E0502A"/><rect x="17.2" y="4.6" width="2" height="1.4" rx=".5" fill="#C9341A" transform="rotate(45 18.2 5.3)"/><circle cx="12" cy="13" r="8.2" fill="url(#case)"/><circle cx="12" cy="13" r="6.2" fill="url(#face)"/><path d="M12 7.6v.9M12 17.5v.9M6.6 13h.9M16.5 13h.9" stroke="#B9B2C8" stroke-width=".7" stroke-linecap="round"/><path d="M12.9 8.4L9.6 13.6h2.6l-1 4 3.4-5.4h-2.6z" fill="url(#bolt)" stroke="#E08A00" stroke-width=".45" stroke-linejoin="round"/><ellipse cx="8.4" cy="8.2" rx="2.4" ry="1.1" fill="#FFFFFF" fill-opacity="0.45" transform="rotate(-38 8.4 8.2)"/>',
         'g-tasbih': '<defs><radialGradient id="bd" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#7FF0D8"/><stop offset="0.55" stop-color="#17B897"/><stop offset="1" stop-color="#0B6E5E"/></radialGradient><radialGradient id="gd" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFF2B0"/><stop offset="0.6" stop-color="#FFC93C"/><stop offset="1" stop-color="#C98500"/></radialGradient></defs><ellipse cx="12" cy="21.4" rx="7.5" ry="1.1" fill="#1A1430" fill-opacity=".18"/><ellipse cx="12" cy="9.6" rx="6.3" ry="5.6" fill="none" stroke="#9A7A4A" stroke-width=".5"/><circle cx="12.00" cy="4.00" r="1.35" fill="url(#bd)"/><circle cx="11.55" cy="3.55" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="15.15" cy="4.75" r="1.35" fill="url(#bd)"/><circle cx="14.70" cy="4.30" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="17.46" cy="6.80" r="1.35" fill="url(#bd)"/><circle cx="17.01" cy="6.35" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="18.30" cy="9.60" r="1.35" fill="url(#bd)"/><circle cx="17.85" cy="9.15" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="17.46" cy="12.40" r="1.35" fill="url(#bd)"/><circle cx="17.01" cy="11.95" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="15.15" cy="14.45" r="1.35" fill="url(#bd)"/><circle cx="14.70" cy="14.00" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="8.85" cy="14.45" r="1.35" fill="url(#bd)"/><circle cx="8.40" cy="14.00" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="6.54" cy="12.40" r="1.35" fill="url(#bd)"/><circle cx="6.09" cy="11.95" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="5.70" cy="9.60" r="1.35" fill="url(#bd)"/><circle cx="5.25" cy="9.15" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="6.54" cy="6.80" r="1.35" fill="url(#bd)"/><circle cx="6.09" cy="6.35" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="8.85" cy="4.75" r="1.35" fill="url(#bd)"/><circle cx="8.40" cy="4.30" r=".42" fill="#FFFFFF" fill-opacity=".75"/><circle cx="12" cy="15.6" r="1.6" fill="url(#gd)"/><path d="M12 17.2v1.2M10.6 21.2l1.4-2.8 1.4 2.8z" fill="url(#gd)" stroke="#C98500" stroke-width=".5" stroke-linejoin="round"/><path d="M11.2 21.1l.4-1.6M12 21.2v-1.8M12.8 21.1l-.4-1.6" stroke="#B07000" stroke-width=".35" stroke-linecap="round"/>',
         'g-ludo': '<defs><linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCD6EA"/></linearGradient></defs><ellipse cx="12" cy="21.4" rx="7.5" ry="1.1" fill="#1A1430" fill-opacity=".18"/><rect x="2.6" y="3.4" width="18.8" height="18" rx="2.6" fill="#B9B0D1"/><rect x="2.6" y="2.6" width="18.8" height="18" rx="2.6" fill="url(#base)"/><rect x="3.6" y="3.6" width="6.6" height="6.6" rx="1.4" fill="#FF5A5F"/><circle cx="6.9" cy="6.9" r="1.6" fill="#FFFFFF"/><circle cx="6.9" cy="6.9" r=".9" fill="#D7263D"/><rect x="13.8" y="3.6" width="6.6" height="6.6" rx="1.4" fill="#3DCB6E"/><circle cx="17.1" cy="6.9" r="1.6" fill="#FFFFFF"/><circle cx="17.1" cy="6.9" r=".9" fill="#1E9A4C"/><rect x="3.6" y="13" width="6.6" height="6.6" rx="1.4" fill="#3B8CFF"/><circle cx="6.9" cy="16.3" r="1.6" fill="#FFFFFF"/><circle cx="6.9" cy="16.3" r=".9" fill="#1C5FD0"/><rect x="13.8" y="13" width="6.6" height="6.6" rx="1.4" fill="#FFC93C"/><circle cx="17.1" cy="16.3" r="1.6" fill="#FFFFFF"/><circle cx="17.1" cy="16.3" r=".9" fill="#E09A00"/><path d="M10.2 10.2L12 11.6 13.8 10.2z" fill="#3DCB6E"/><path d="M10.2 10.2L12 11.6 10.2 13z" fill="#FF5A5F"/><path d="M10.2 13L12 11.6 13.8 13z" fill="#3B8CFF"/><path d="M13.8 10.2L12 11.6 13.8 13z" fill="#FFC93C"/><ellipse cx="6" cy="4.6" rx="2.2" ry="0.7" fill="#FFFFFF" fill-opacity="0.35" transform="rotate(-15 6 4.6)"/>',
@@ -186,22 +186,6 @@
     // MULTI-GAME SYSTEM VARIABLES
     let currentGame = 'snake';
 
-    let flappyCanvas, flappyCtx;
-    let flappyGameRunning = false;
-    let flappyGameOver = false;
-    let flappyScore = 0;
-    let flappyHighScore = 0;
-    let flappyAnimFrame = null;
-    let flappyBird = { x: 60, y: 150, vy: 0, width: 28, height: 24 };
-    let flappyPipes = [];
-    let flappyFrame = 0;
-    const FLAPPY_GRAVITY = 0.20;
-    const FLAPPY_JUMP = -4.6;
-    const FLAPPY_PIPE_GAP_BASE = 140; // starting gap, narrows with score
-    const FLAPPY_PIPE_WIDTH = 52;
-    const FLAPPY_PIPE_SPEED_BASE = 2.0; // increases with score
-    const FLAPPY_PIPE_INTERVAL = 90; // frames
-    let flappyStarted = false; // waiting for first tap
 
     let tetrisCanvas, tetrisCtx;
     let tetrisBoard = [];
@@ -343,6 +327,8 @@
         snakeConqueror: { name: 'Grand Serpent', desc: 'Clear all 12 stages in one run', d: 'M4 18.6c0 1.3 3.6 2.4 8 2.4s8-1.1 8-2.4-3.6-2.4-8-2.4M6.6 15.6c.8-1 2.9-1.6 5.4-1.6s4.6.6 5.4 1.6M9.4 12.9c.7-.6 1.6-.9 2.6-.9 1.6 0 2.8.6 3 1.4M15 13.4c1.1-2.4 1-5.1-.6-7.3M14.4 6.1C13.2 4.4 10.8 4 9.3 5.2c-.8.6-.5 1.8.5 1.9l4.6-1' },
         snakeLong:      { name: 'Long Boy',      desc: 'Reach a length of 60 segments', d: 'M3.5 5.5h15a2 2 0 0 1 0 4h-13a2 2 0 0 0 0 4h13a2 2 0 0 1 0 4H9.5M7.5 17.5h.01' },
         flapMaster:   { name: 'Sky Captain',       desc: 'Clear 50+ pipes in Flappy', d: 'M12 15a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM9.5 12.5c-3 0-5.5-1.4-7-3.5 2.4 0 4.4.4 6 1M14.5 12.5c3 0 5.5-1.4 7-3.5-2.4 0-4.4.4-6 1M9.8 13.8c-1.8.6-3.4.6-5 .2M14.2 13.8c1.8.6 3.4.6 5 .2' },
+        typistFast:   { name: 'Swift Keys',        desc: 'Type 60+ wpm at 95% accuracy on Normal or Hard', d: 'M3 7h18v10H3zM6.5 10h.01M9.5 10h.01M12.5 10h.01M15.5 10h.01M8 14h8' },
+        typistBlaze:  { name: 'Storm Fingers',     desc: 'Type 100+ wpm at 95% accuracy on Hard', d: 'M3 9h18v10H3zM7 15.5h10M13.5 2.5 10.5 6h3.5l-3 3.5' },
         tetrisMaster: { name: 'Block Master',      desc: 'Clear 50+ lines in one Tetris run', d: 'M3 8h18v6h-6v6H9v-6H3zM9 8v6M15 8v6M9 14h6' },
         sharpshooter: { name: 'Sharpshooter',      desc: 'Hit 95%+ accuracy with 600+ score in Aim', d: 'M12 19a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6' },
         // AimLab's ranked modes (aim-dev): live from awardGameXP('aim'), backfilled from the aimLab store.
@@ -490,9 +476,6 @@
     let breakoutLastFrameMs = 0;
     let breakoutLastLogicMs = 0;
     let breakoutAccumulator = 0;
-    let flappyLastFrameMs = 0;
-    let flappyLastLogicMs = 0;
-    let flappyAccumulator = 0;
     let tetrisLastFrameMs = 0;
 
     // localStorage, read safely: a missing or corrupt value gives the fallback, never a throw.
@@ -618,7 +601,6 @@
     }
 
     const [loadAimHighScore, saveAimHighScore] = lsIntStore('aimChaosHighScore');
-    const [loadFlappyHighScore, saveFlappyHighScore] = lsIntStore('flappyHighScore');
     const [loadTetrisHighScore, saveTetrisHighScore] = lsIntStore('tetrisHighScore');
     const [loadBreakoutHighScore, saveBreakoutHighScore] = lsIntStore('breakoutHighScore');
     const [loadPrayerCount, savePrayerCount] = lsIntStore('prayerCount');
@@ -730,7 +712,7 @@
     const ACCOUNT_KEYS = ['userXP', '_xpSig', 'atc_lb_profile', SYNC_LEDGER_KEY, 'snakeHighScore', 'snakeHighScores', 'snakeLevelsBest', 'flappyHighScore', 'tetrisHighScore',
         'breakoutHighScore', 'aimChaosHighScore', 'reflexHighScores', 'prayerCount', 'customQuotes', 'poolGamesWon', 'poolWinsByMode', 'poolWinsByTier', 'poolRecord',
         'poolCueRecord', 'poolCpuRecord', 'poolNetRecord', 'snookerRecord', 'snookerWinsByMode', 'snookerWinsByTier', 'snookerHighBreak', 'snookerCpuRecord',
-        'snookerNetRecord', 'nineRecord', 'nineWinsByMode', 'nineWinsByTier', 'nineCpuRecord', 'nineNetRecord', 'poolQuickBest', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord'];
+        'snookerNetRecord', 'nineRecord', 'nineWinsByMode', 'nineWinsByTier', 'nineCpuRecord', 'nineNetRecord', 'poolQuickBest', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord', 'keystorm'];
 
     let lbClientId = null;
     let lbDisplayName = '';
@@ -920,6 +902,9 @@
         // Read inline, not via ludoLoadWinsByTier(): that lives in the Ludo block, which may not be
         // loaded when collectGameModeBests runs.
         putAll('ludo:', 'ludoWinsByTier', ['easy', 'normal', 'hard']);
+        // Keystorm (typist-dev): each tier's best score, Text and Code.
+        const ksB = (lsJSON('keystorm', {}) || {}).bests || {};
+        ['easy', 'normal', 'hard'].forEach(t => { put('typist:' + t, (ksB['text|' + t] || {}).score); put('typist:' + t + 'Code', (ksB['code|' + t] || {}).score); });
         return out;
     }
 
@@ -1189,6 +1174,10 @@
         raise('poolGamesWon',       gb.pool);
         raise('ludoGamesWon',       gb.ludo);
         raise('aimChaosHighScore',  gb.aim);
+        // Keystorm: each tier's best score comes back, only raised (its ghost curve and key stats are this browser's).
+        const ksR = rec.gameModeBests || {}, ksL = lsJSON('keystorm', {}) || {}; ksL.bests = ksL.bests || {};
+        ['easy', 'normal', 'hard'].forEach(t => [['text', ''], ['code', 'Code']].forEach(([m, x]) => { const v = parseInt(ksR['typist:' + t + x], 10) || 0, b = ksL.bests[m + '|' + t]; if (v > ((b && b.score) || 0)) ksL.bests[m + '|' + t] = { score: v, wpm: 0, acc: 0 }; }));
+        localStorage.setItem('keystorm', JSON.stringify(ksL));
 
         // Per-mode bests, only-raise, gated on the engine's per-mode invalidation flags — else one bad
         // gist score re-infects every clean client (the hole REFLEX_RESET_FLAG closes).
@@ -2087,7 +2076,10 @@
                     modes: { endless: 'Endless', walled: 'Walled', levels: 'Levels' } },
         tetris:   { icon: 'g-tetris', label: 'Tetris',   unit: 'pts' },
         breakout: { icon: 'g-breakout', label: 'Breakout', unit: 'pts' },
-        flappy:   { icon: 'g-flappy', label: 'Flappy',   unit: 'pipes' },
+        // Keystorm: a tier per tab, Text | Code on the dims toggle (Code boards end in Code).
+        typist:   { icon: 'g-typist', label: 'Keystorm', unit: 'pts', dims: true, dimNames: ['Text', 'Code'], dimSuffix: 'Code', modes: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },
+                    notes: { easy: 'Text · 60 s · wpm × accuracy² × 10', normal: 'Text · 60 s · wpm × accuracy² × 11.5', hard: 'Text · 60 s · wpm × accuracy² × 13',
+                             easyCode: 'Code · 60 s · wpm × accuracy² × 10', normalCode: 'Code · 60 s · wpm × accuracy² × 11.5', hardCode: 'Code · 60 s · wpm × accuracy² × 13' } },
         // AimLab's ranked modes, each 2D and 3D (dims: the head's toggle; a 3D board's key ends in Fps).
         // Chaos 2D is the aim scalar too; Screen and Target read RefleX's records (lbBoardValue hands them
         // to 'reflex') and rank low first. Levels ranks by stage, then score (lbRanked).
@@ -2142,8 +2134,8 @@
 
     // A board ranks low first when the game does (RefleX), or the mode does (AimLab's reaction tabs).
     const lbLower = (game, mode) => { const c = LB_BOARDS[game] || {}; return !!(c.lowerIsBetter || (c.lower && c.lower[mode])); };
-    // A board's key: AimLab's 3D boards end in Fps (aim:chaosFps, reflex:targetFps).
-    const lbKey = (game, mode, dim) => dim === '3d' && LB_BOARDS[game] && LB_BOARDS[game].dims && !(LB_BOARDS[game].noDims || {})[mode] ? mode + 'Fps' : mode;
+    // A board's key: the second dim adds a suffix (AimLab 3D: aim:chaosFps; Keystorm Code: typist:hardCode).
+    const lbKey = (game, mode, dim) => dim === '3d' && LB_BOARDS[game] && LB_BOARDS[game].dims && !(LB_BOARDS[game].noDims || {})[mode] ? mode + (LB_BOARDS[game].dimSuffix || 'Fps') : mode;
     function lbBoardValue(player, game, mode) {
         if (game === 'aim') {
             if (mode === 'screen' || mode === 'target') return lbBoardValue(player, 'reflex', mode);
@@ -2234,6 +2226,8 @@
             // Snooker shares pool's panel, mode and tier lock.
             if (game === 'snooker' || game === 'nine') return poolMode === 'pvp' ? 'pvp' : poolMode === 'net' ? 'online'
                 : poolMode === 'cpu' && LB_BOARDS[game].modes[poolCpuTier] ? poolCpuTier : 'cpu';
+            // Keystorm: the tier being played (its Text | Code is the dims toggle).
+            if (game === 'typist') return ksLbMode();
         } catch (_) {}
         return Object.keys(cfg.modes)[0];
     }
@@ -2246,7 +2240,7 @@
         const cfg = LB_BOARDS[game];
         if (!cfg || !cfg.dims) return '2d';
         if (gameLbDimOverride) return gameLbDimOverride;
-        try { if (game === 'aim') return aimLbDim(); } catch (_) {}
+        try { if (game === 'aim') return aimLbDim(); if (game === 'typist') return ksLbDim() === 'code' ? '3d' : '2d'; } catch (_) {}
         return '2d';
     }
 
@@ -2282,7 +2276,7 @@
         const noDim = cfg.dims && (cfg.noDims || {})[mode];
         // AimLab's 2D | 3D (design M14): disabled where the board has no camera (Screen).
         const dims = !cfg.dims ? '' : '<span class="game-lb-dims">' + ['2d', '3d'].map(d =>
-            '<button class="game-lb-tab' + (!noDim && d === dim ? ' is-active' : '') + '"' + (noDim ? ' disabled' : '') + ' onclick="window.setGameLeaderboardDim(\'' + d + '\')">' + d.toUpperCase() + '</button>').join('') + '</span>';
+            '<button class="game-lb-tab' + (!noDim && d === dim ? ' is-active' : '') + '"' + (noDim ? ' disabled' : '') + ' onclick="window.setGameLeaderboardDim(\'' + d + '\')">' + (cfg.dimNames ? cfg.dimNames[d === '3d' ? 1 : 0] : d.toUpperCase()) + '</button>').join('') + '</span>';
         box.innerHTML =
             '<div class="game-lb-head">' +
                 '<span>' + attIcon(cfg.icon) + ' ' + escapeHtml(cfg.label) + '</span>' +
@@ -16284,260 +16278,528 @@
     }
     // ═══ END AIMLAB ENGINE ═══
 
-    function initFlappyGame() {
-        flappyCanvas = document.getElementById('flappy-canvas');
-        if (!flappyCanvas) return;
-        flappyCtx = flappyCanvas.getContext('2d');
-        flappyHighScore = loadFlappyHighScore();
-        resetFlappyGame();
-        flappyCanvas.addEventListener('click', handleFlappyInput);
-        flappyCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleFlappyInput(); }, { passive: false });
-        document.addEventListener('keydown', handleFlappyKey);
-    }
+    // ═══ KEYSTORM ENGINE — generated from typist-dev/, do not edit here ═══
+    // ═══ Keystorm core: text, typing model, metrics, ghost, weak keys, storage. No DOM ═══
+    const KS_SECS = 60;
+    const KS_TIERS = { easy: { name: 'Easy', mult: 1 }, normal: { name: 'Normal', mult: 1.15 }, hard: { name: 'Hard', mult: 1.3 } };
+    const KS_MODES = { text: 'Text', code: 'Code' };
+    // Words by frequency; Easy draws the first 200.
+    const KS_WORDS = ('the be of and a to in he have it that for they with as not on she at by this we you do but from or which one would all will there say who make when can more if no man out ' +
+        'other so what time up go about than into could state only new year some take come these know see use get like then first any work now may such give over think most even find day also after ' +
+        'way many must look before great back through long where much should well people down own just because good each those feel seem how high too place little world very still nation hand old life ' +
+        'tell write become here show house both between need mean call develop under last right move thing general school never same another begin while number part turn real leave might want point ' +
+        'form off child few small since against ask late home interest large person end open public follow during present without again hold around possible head consider word program problem however ' +
+        'lead system set order eye plan run keep face fact group play stand increase early course change help line ' +
+        'city put close case force meet once water upon war build hear light unite live every country bring center let side try provide continue name certain power pay result question study woman member ' +
+        'until far night always service away report something company week church toward start social room figure nature though young less enough almost read include president nothing yet better big boy ' +
+        'cost business value second why clear expect family complete act sense mind experience art next near direct car law industry important girl food several matter usual rather per often kind among ' +
+        'white reason action return foot care simple within love human along appear doctor believe speak active student month drive concern best door hope example inform body ever least probable ' +
+        'understand reach effect different idea whole control condition field pass fall note special talk particular today measure walk teacher low hour type carry rate remain full street easy although ' +
+        'record sit determine level local sure receive thus moment spirit train college religion perhaps music grow free cause serve age book board recent sound office cut step class true history position ' +
+        'above strong friend necessary add court deal tax support party whether either land material happen education death agree arm mother across quite anything town past view society manage answer break ' +
+        'organize half fire lose money stop actual already effort wait department able political learn voice air together shall cover common subject draw short wife treat limit road letter color behind ' +
+        'produce send term total university rise century success minute remember purpose test fight watch situation south ago difference stage father table rest bear entire market prepare explain offer plant ' +
+        'charge ground west picture hard front lie modern dark surface rule regard dance peace observe future wrong morning ready private produce paper story job period energy design minute clean answer ' +
+        'island visit square music shape nearly river garden window simple bright happy bridge travel sudden pretty flower winter summer spring autumn hungry quiet gentle animal letter middle number planet ' +
+        'chance silver golden yellow purple orange coffee dinner breakfast kitchen pocket button basket bottle castle forest valley desert ocean harbor rocket engine signal machine puzzle riddle secret ' +
+        'promise journey moment memory reason season shadow thunder blanket candle ladder marble mirror needle pencil pepper rabbit saddle tunnel velvet wagon whistle yellow zipper ticket travel trophy ' +
+        'office meeting project report schedule budget client update review contract deadline invoice payment balance account claim patient doctor nurse clinic record billing coding insurance policy ' +
+        'approve submit reject resolve process manage assign request respond confirm deliver improve measure average simple sample signal steady strong quick brown jumps lazy fox over').split(' ');
+    const KS_QUOTES = [
+        'Well done is better than well said.', 'An investment in knowledge pays the best interest.', 'Energy and persistence conquer all things.',
+        'Whatever you are, be a good one.', 'Knowing is not enough; we must apply. Willing is not enough; we must do.',
+        'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', 'Nothing in life is to be feared, it is only to be understood.',
+        'He who has a why to live can bear almost any how.', 'The journey of a thousand miles begins with one step.',
+        'It does not matter how slowly you go, as long as you do not stop.', 'Do what you can, with what you have, where you are.',
+        'In the middle of difficulty lies opportunity.', 'Tell me and I forget; teach me and I remember; involve me and I learn.',
+        'The only thing we have to fear is fear itself.', 'Lost time is never found again.', 'Little strokes fell great oaks.',
+        'Light from the Sun needs about 8 minutes and 20 seconds to reach Earth.', 'The first commercial typewriter, sold in 1874, already used the QWERTY layout.',
+        'Water boils at 100 degrees Celsius, or 212 degrees Fahrenheit, at sea level.', 'There are 86,400 seconds in a day and 604,800 in a week.',
+        'Mount Everest stands 8,849 metres above sea level.', 'A marathon covers 42.195 kilometres, roughly 26.2 miles.',
+        'The human heart beats about 100,000 times each day.', 'Sound travels at roughly 343 metres per second through dry air.',
+        'Honey found in ancient tombs, over 3,000 years old, was still edible.', 'A full-size keyboard has 104 keys; touch typists rest 8 fingers on the home row.',
+        'Quality is not an act; it is a habit, built one keystroke at a time.', 'Measure twice, cut once: haste rarely saves the 5 minutes it promises.'
+    ];
+    // Code: Easy = CSS declarations, Normal = JS one-liners, Hard = multi-line snippets (2-space indents, single spaces).
+    const KS_CSS = ['color: red;', 'margin: 0 auto;', 'display: flex;', 'gap: 12px;', 'font-size: 14px;', 'border-radius: 8px;', 'padding: 8px 16px;', 'align-items: center;',
+        'justify-content: space-between;', 'background: #fff;', 'line-height: 1.5;', 'position: relative;', 'overflow: hidden;', 'opacity: 0.8;', 'z-index: 10;', 'width: 100%;',
+        'max-width: 640px;', 'text-align: center;', 'font-weight: 600;', 'cursor: pointer;', 'border: 1px solid #ddd;', 'transition: all 0.2s;', 'flex-direction: column;',
+        'box-sizing: border-box;', 'white-space: nowrap;', 'top: 0;', 'left: 50%;', 'transform: scale(1.1);', 'grid-template-columns: 1fr 1fr;', 'color: var(--accent);'];
+    const KS_JS1 = ['const total = items.length;', 'let count = 0;', 'if (x > max) max = x;', 'return a + b;', 'const name = user.name;', 'list.push(item);', 'const [a, b] = pair;',
+        'count += step;', 'const ok = value !== null;', "el.classList.add('on');", 'const id = Date.now();', 'console.log(result);', 'const half = Math.floor(n / 2);',
+        'arr.sort((a, b) => a - b);', 'const keys = Object.keys(obj);', "const s = words.join(' ');", 'if (!data) return;', 'const max = Math.max(...nums);',
+        'for (const x of xs) sum += x;', 'const last = arr[arr.length - 1];', 'map.set(key, value);', 'const even = n % 2 === 0;', 'str = str.trim();', 'const odd = xs.filter(x => x & 1);'];
+    const KS_JS = [
+        'function total(items) {\n  return items.reduce((s, i) => {\n    return s + i.qty * i.price;\n  }, 0);\n}',
+        'const pick = (o, ks) => {\n  const out = {};\n  for (const k of ks) {\n    if (k in o) out[k] = o[k];\n  }\n  return out;\n};',
+        'async function load(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw res.status;\n  return res.json();\n}',
+        'const debounce = (fn, ms) => {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(fn, ms, ...a);\n  };\n};',
+        'const clamp = (v, a, b) =>\n  Math.min(b, Math.max(a, v));',
+        "const user = data?.user ?? {};\nconst { name = 'guest' } = user;\nif (name && name.length > 3) {\n  greet(name);\n}",
+        'class Timer {\n  start() { this.t = Date.now(); }\n  get ms() {\n    return Date.now() - this.t;\n  }\n}',
+        "const groups = {};\nfor (const p of people) {\n  const k = p.team ?? 'none';\n  (groups[k] ||= []).push(p);\n}"
+    ];
 
-    function handleFlappyKey(e) {
-        if (currentGame !== 'flappy') return;
-        if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); handleFlappyInput(); }
-    }
+    function ksRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    const ksPick = (a, r) => a[Math.floor(r() * a.length)];
+    const ksCodeWords = src => src.split('\n').flatMap(line => { const s = line.trimStart(), ind = (line.length - s.length) / 2, ws = s.split(' '); return ws.map((t, i) => ({ t, ind, nl: i === ws.length - 1 })); });
 
-    function handleFlappyInput() {
-        if (flappyGameOver) { resetFlappyGame(); startFlappyGame(); return; }
-        if (!flappyStarted) { flappyStarted = true; }
-        flappyBird.vy = FLAPPY_JUMP;
-    }
+    // Drill weight: words holding the target keys, more of them weighs more.
+    function ksDrillPool(keys) { const pool = []; KS_WORDS.forEach(w => { const n = w.split('').filter(c => keys.includes(c)).length; for (let i = 0; i < n * n; i++) pool.push(w); }); return pool.length ? pool : KS_WORDS; }
 
-    function resetFlappyGame() {
-        flappyGameRunning = false;
-        flappyGameOver = false;
-        flappyStarted = false;
-        flappyScore = 0;
-        flappyFrame = 0;
-        flappyBird = { x: 60, y: 150, vy: 0, width: 28, height: 24 };
-        flappyPipes = [];
-        if (flappyAnimFrame) { cancelAnimationFrame(flappyAnimFrame); flappyAnimFrame = null; }
-        updateFlappyScoreDisplay();
-        if (flappyCanvas && flappyCtx) drawFlappyFrame();
-    }
-
-    function startFlappyGame() {
-        resetFlappyGame();
-        flappyGameRunning = true;
-        flappyLastLogicMs = 0;
-        flappyAccumulator = 0;
-        flappyLastFrameMs = 0;
-        flappyLoop();
-    }
-
-    function flappyLoop(now) {
-        if (!flappyGameRunning) return;
-        flappyAnimFrame = requestAnimationFrame(flappyLoop);
-        if (!now) return; // first manual call has no timestamp
-
-        // Fixed timestep: game logic always runs at 60 updates/sec
-        if (!flappyLastLogicMs) flappyLastLogicMs = now;
-        let delta = now - flappyLastLogicMs;
-        flappyLastLogicMs = now;
-        if (delta > 100) delta = 100;
-        flappyAccumulator += delta;
-        while (flappyAccumulator >= FIXED_DT) {
-            updateFlappy();
-            flappyAccumulator -= FIXED_DT;
-        }
-
-        // Render: capped by FPS setting
-        const renderElapsed = now - flappyLastFrameMs;
-        if (renderElapsed < getFrameInterval()) return;
-        flappyLastFrameMs = now - (renderElapsed % getFrameInterval());
-        drawFlappyFrame();
-    }
-
-    function flappyCurrentSpeed() {
-        // +0.05 per pipe, cap 3.2 — gentler scaling for relaxed play
-        return Math.min(3.2, FLAPPY_PIPE_SPEED_BASE + flappyScore * 0.05);
-    }
-    function flappyCurrentGap() {
-        // Narrows 2px per pipe cleared, floor 100px — less aggressive after pipe 13
-        return Math.max(100, FLAPPY_PIPE_GAP_BASE - flappyScore * 2);
-    }
-
-    function updateFlappy() {
-        if (!flappyStarted) return;
-        flappyFrame++;
-        flappyBird.vy += FLAPPY_GRAVITY;
-        flappyBird.y += flappyBird.vy;
-
-        const ch = flappyCanvas.height;
-        const groundY = ch - 40;
-
-        // Spawn pipes — each pipe bakes in the gap size at spawn time
-        if (flappyFrame % FLAPPY_PIPE_INTERVAL === 0) {
-            const gap = flappyCurrentGap();
-            const gapY = 60 + Math.random() * (groundY - gap - 80);
-            flappyPipes.push({ x: flappyCanvas.width, gapY, gap, scored: false });
-        }
-
-        const spd = flappyCurrentSpeed();
-        for (let i = flappyPipes.length - 1; i >= 0; i--) {
-            flappyPipes[i].x -= spd;
-            if (!flappyPipes[i].scored && flappyPipes[i].x + FLAPPY_PIPE_WIDTH < flappyBird.x) {
-                flappyScore++;
-                flappyPipes[i].scored = true;
-                updateFlappyScoreDisplay();
-            }
-            if (flappyPipes[i].x + FLAPPY_PIPE_WIDTH < 0) flappyPipes.splice(i, 1);
-        }
-
-        // Collision — use each pipe's own baked gap
-        for (const pipe of flappyPipes) {
-            const inXRange = flappyBird.x + flappyBird.width - 6 > pipe.x &&
-                             flappyBird.x + 6 < pipe.x + FLAPPY_PIPE_WIDTH;
-            if (inXRange) {
-                const g = pipe.gap ?? FLAPPY_PIPE_GAP_BASE;
-                if (flappyBird.y < pipe.gapY || flappyBird.y + flappyBird.height > pipe.gapY + g) {
-                    endFlappyGame(); return;
-                }
+    // Appends at least n words to the run's text.
+    function ksFill(run, n) {
+        const r = run.rng, W = run.W, end = W.length + n;
+        while (W.length < end) {
+            if (run.drill) { W.push({ t: ksPick(run.pool || (run.pool = ksDrillPool(run.drill)), r), ind: 0, nl: false }); continue; }
+            if (run.mode === 'code') { W.push(...ksCodeWords(run.tier === 'easy' ? ksPick(KS_CSS, r) : run.tier === 'normal' ? ksPick(KS_JS1, r) : ksPick(KS_JS, r))); continue; }
+            if (run.tier === 'easy') { W.push({ t: KS_WORDS[Math.floor(r() * 200)], ind: 0, nl: false }); continue; }
+            if (run.tier === 'hard') { ksPick(KS_QUOTES, r).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
+            const len = 6 + Math.floor(r() * 7);
+            for (let i = 0; i < len; i++) {
+                let t = ksPick(KS_WORDS, r);
+                if (i === 0) t = t[0].toUpperCase() + t.slice(1);
+                if (i === len - 1) t += '.'; else if (i > 1 && r() < 0.12) t += ',';
+                W.push({ t, ind: 0, nl: false });
             }
         }
+    }
 
-        if (flappyBird.y + flappyBird.height >= groundY || flappyBird.y < 0) {
-            endFlappyGame(); return;
+    function ksNewRun(mode, tier, opts) {
+        opts = opts || {};
+        const run = { mode, tier, drill: opts.drill || null, rng: ksRng(opts.seed != null ? opts.seed : Date.now()), W: [], inp: [''], cur: 0, keys: 0, good: 0,
+            t0: 0, el: 0, lastAt: 0, net: [0], raw: [0], errs: [0], rawN: 0, errN: 0, ks: {} };
+        ksFill(run, 120);
+        return run;
+    }
+
+    // One keystroke: a character, ' ', 'Enter' or 'Backspace' ('Clear' wipes the word). Returns the words to redraw, or null.
+    function ksKey(run, key, now) {
+        const w = run.cur, W = run.W[w], inp = run.inp[w], sep = W.nl ? 'Enter' : ' ';
+        if (key === 'Backspace' || key === 'Clear') {
+            if (inp) { run.inp[w] = key === 'Clear' ? '' : inp.slice(0, -1); return [w]; }
+            if (w > 0 && !run.W[w - 1].nl && run.inp[w - 1] !== run.W[w - 1].t) { run.cur--; return [w - 1, w]; }
+            return null;
+        }
+        if (key === 'Enter' && sep !== 'Enter') return null;
+        const dt = run.lastAt ? now - run.lastAt : 0;
+        run.lastAt = now;
+        if (key === sep) {
+            if (!inp) return null;
+            run.keys++; run.rawN++;
+            if (inp === W.t) run.good++; else run.errN++;
+            run.cur++;
+            if (run.inp.length <= run.cur) run.inp.push('');
+            if (run.W.length - run.cur < 60) ksFill(run, 60);
+            return [w, w + 1];
+        }
+        if (key.length !== 1 || inp.length >= W.t.length + 8) return null;
+        const want = W.t[inp.length], ok = key === want;
+        run.keys++; run.rawN++;
+        if (ok) run.good++; else run.errN++;
+        if (want) { const s = run.ks[want] || (run.ks[want] = [0, 0, 0]); if (ok) { s[0]++; if (dt > 0 && dt < 2000) s[2] += dt; } else s[1]++; }
+        run.inp[w] = inp + key;
+        return [w];
+    }
+
+    // Characters typed right: finished correct words with their separator, plus a clean prefix of the current word.
+    function ksNetChars(run) {
+        let n = 0;
+        for (let i = 0; i < run.cur; i++) if (run.inp[i] === run.W[i].t) n += run.W[i].t.length + 1;
+        const c = run.inp[run.cur] || '';
+        if (c && run.W[run.cur].t.startsWith(c)) n += c.length;
+        return n;
+    }
+    const ksWpm = (chars, ms) => ms > 0 ? chars / 5 / (ms / 60000) : 0;
+    const ksAcc = run => run.keys ? run.good / run.keys : 1;
+    const ksScore = (wpm, acc, tier) => Math.round(wpm * acc * acc * 10 * KS_TIERS[tier].mult);
+    // Seconds stamp the cumulative net and raw characters, and that second's errors.
+    function ksSample(run, sec) { while (run.net.length <= sec) { run.net.push(ksNetChars(run)); run.raw.push(run.rawN); run.errs.push(run.errN - run.errs.reduce((a, b) => a + b, 0)); } }
+    // The ghost: a best run's net characters per second, read at t ms.
+    function ksGhostAt(curve, ms) { if (!curve || !curve.length) return 0; const s = ms / 1000, i = Math.floor(s); if (i >= curve.length - 1) return curve[curve.length - 1]; return curve[i] + (curve[i + 1] - curve[i]) * (s - i); }
+
+    // Per word: how each displayed character shows. o ok, b wrong (shows the wanted letter), x extra, m missed, '' not yet.
+    function ksWordState(run, w) {
+        const t = run.W[w].t, inp = run.inp[w] || '', past = w < run.cur, out = [];
+        for (let i = 0; i < Math.max(t.length, inp.length); i++) {
+            if (i >= t.length) out.push([inp[i] === ' ' ? '·' : inp[i], 'x']);
+            else if (i < inp.length) out.push([t[i], inp[i] === t[i] ? 'o' : 'b']);
+            else out.push([t[i], past ? 'm' : '']);
+        }
+        return out;
+    }
+
+    function ksSummary(run) {
+        let ok = 0, bad = 0, extra = 0, miss = 0;
+        for (let w = 0; w <= run.cur && w < run.W.length; w++) ksWordState(run, w).forEach(c => { if (c[1] === 'o') ok++; else if (c[1] === 'b') bad++; else if (c[1] === 'x') extra++; else if (c[1] === 'm') miss++; });
+        const ms = KS_SECS * 1000, wpm = ksWpm(ksNetChars(run), ms), acc = ksAcc(run);
+        const per = run.raw.slice(1).map((v, i) => (v - run.raw[i]) * 12), mean = per.reduce((a, b) => a + b, 0) / (per.length || 1);
+        const sd = Math.sqrt(per.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (per.length || 1));
+        return { wpm: Math.round(wpm), raw: Math.round(ksWpm(run.rawN, ms)), acc: Math.round(acc * 100), cons: mean ? Math.max(0, Math.min(100, Math.round(100 - sd / mean * 100))) : 0,
+            score: ksScore(wpm, acc, run.tier), chars: [ok, bad, extra, miss], keys: run.keys, curve: run.net.slice(0, KS_SECS + 1), errs: run.errs.slice(0, KS_SECS + 1) };
+    }
+
+    // Line breaks: code keeps its own lines; text wraps greedily at cpl characters (target widths).
+    function ksWrap(W, cpl, from) {
+        const starts = [from || 0];
+        let col = 0;
+        for (let i = from || 0; i < W.length; i++) {
+            const len = W[i].t.length + (col ? 1 : W[i].ind * 2);
+            if (col && col + len > cpl) { starts.push(i); col = W[i].ind * 2 + W[i].t.length; } else col += len;
+            if (W[i].nl && i + 1 < W.length) { starts.push(i + 1); col = 0; }
+        }
+        return starts;
+    }
+
+    // ── Storage: prefs, bests, ghost curves, key stats ──
+    const ksBestKey = (mode, tier) => mode + '|' + tier;
+    function ksLoad() {
+        const d = lsJSON('keystorm', null) || {};
+        return { mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, curves: d.curves || {}, keys: d.keys || {}, runs: d.runs || 0 };
+    }
+    function ksSave(st) { try { localStorage.setItem('keystorm', JSON.stringify(st)); } catch (_) {} }
+    // Records a finished run; key stats fade 10% a run so the heatmap follows recent play.
+    function ksRecord(st, run, sm) {
+        Object.keys(st.keys).forEach(k => { st.keys[k] = st.keys[k].map(v => Math.round(v * 0.9 * 10) / 10); });
+        Object.keys(run.ks).forEach(k => { const a = st.keys[k] || [0, 0, 0], b = run.ks[k]; st.keys[k] = [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; });
+        st.runs++;
+        const key = ksBestKey(run.mode, run.tier), prev = (st.bests[key] || {}).score || 0, valid = !run.drill && sm.keys >= 10 && sm.wpm <= 250;
+        const isBest = valid && sm.score > prev;
+        if (isBest) { st.bests[key] = { score: sm.score, wpm: sm.wpm, acc: sm.acc }; st.curves[key] = sm.curve; }
+        ksSave(st);
+        return { prev, isBest, valid };
+    }
+    // Weakest letters by miss rate, with enough presses to judge.
+    function ksWeak(st, n) {
+        return Object.keys(st.keys).filter(k => /^[a-z]$/.test(k) && st.keys[k][0] + st.keys[k][1] >= 15)
+            .map(k => { const s = st.keys[k]; return { k, rate: s[1] / (s[0] + s[1]), ms: s[0] ? Math.round(s[2] / s[0]) : 0 }; })
+            .sort((a, b) => b.rate - a.rate).slice(0, n || 3).filter(x => x.rate > 0);
+    }
+    const ksMissRate = (st, k) => { const s = st.keys[k]; return s && s[0] + s[1] ? s[1] / (s[0] + s[1]) : 0; };
+
+    // ═══ Keystorm UI: panel, input, caret and ghost, HUD, results, weak keys, Max ═══
+    const KS_I = {
+        kb: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+        ghost: '<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6Z"/><circle cx="9.5" cy="11" r="1"/><circle cx="14.5" cy="11" r="1"/>',
+        max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', exit: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+        trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/>',
+        restart: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'
+    };
+    const ksSvg = (k, cls) => `<svg class="ks-i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${KS_I[k]}</svg>`;
+    const ksEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const KS_TOK = ['panel', 'border', 'inner', 'inner-b', 'track', 'text', 'muted', 'accent', 'on-accent', 'ink', 'ok', 'danger', 'display'];
+    const KS_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    const ksS = { root: null, el: null, st: null, run: null, phase: 'ready', paused: false, raf: 0, cw: 10, lh: 36, cpl: 30, top: 0, starts: [0], wEls: {}, cum: [], tabAt: 0, res: null, max: false, lastSec: 0 };
+    const ksQ = s => ksS.el.querySelector(s);
+    const ksNum = (el, v) => { if (el && el._v !== v) { el._v = v; el.style.setProperty('--n', Math.abs(v)); el.classList.toggle('is-neg', v < 0); } };
+
+    // ── Build ─────────────────────────────────────────────────────────
+    function ksBuild(root) {
+        const h = document.createElement('div'), tile = (k, l) => `<div class="ks-tile t-${k}"><span class="l">${l}</span><span class="v"><b class="ks-n"></b><u></u></span><i class="ks-bar"><i></i></i></div>`;
+        h.className = 'ks'; h.dataset.layout = 'compact';
+        h.innerHTML =
+            `<div class="ks-top"><span class="ks-brand"><i>${ksSvg('kb')}</i><b>Keystorm</b></span>` +
+            `<div class="ks-seg" role="group" aria-label="Mode"><button type="button" data-act="mode:text">Text</button><button type="button" data-act="mode:code">Code</button></div>` +
+            `<div class="ks-tiers" role="group" aria-label="Difficulty">${Object.keys(KS_TIERS).map(t => `<button type="button" data-act="tier:${t}">${KS_TIERS[t].name}</button>`).join('')}</div>` +
+            `<span class="ks-prac"><b>Practice</b><span>Drilling <em class="ks-dk"></em> · no records saved</span></span>` +
+            `<span class="ks-rt"><button type="button" class="ks-b ks-gh" data-act="ghost">${ksSvg('ghost')}Ghost</button><button type="button" class="ks-b ks-xd" data-act="undrill">Exit drill</button>` +
+            `<span class="ks-best">${ksSvg('trophy')}<b></b><i>best</i></span><button type="button" class="ks-b ks-mx" data-act="max" aria-label="Max view" title="Max view">${ksSvg('max', 'is-in')}${ksSvg('exit', 'is-out')}<span>Exit</span></button></span></div>` +
+            `<div class="ks-hud">${tile('time', 'Time') + tile('wpm', 'WPM') + tile('acc', 'Accuracy') + tile('gh', 'Ghost')}</div>` +
+            `<div class="ks-box"><div class="ks-prompt">Start typing. The clock starts on your first key.</div><div class="ks-txt"></div>` +
+            `<div class="ks-focus"><button type="button" class="ks-b is-p" data-act="focus">${ksSvg('kb')}Click to focus</button><span></span></div>` +
+            `</div>` +
+            `<div class="ks-res"></div><div class="ks-keys" role="dialog" aria-label="Weak keys"></div>` +
+            `<div class="ks-foot"><span class="ks-fl"></span><span class="ks-gl">${ksSvg('ghost')}<b class="ks-n"></b> wpm <i class="a">ahead of</i><i class="z">behind</i> your ghost</span><span><kbd>Esc</kbd>restart</span></div>` +
+            // The input sits on the panel, not in the text box, so results keep Esc and Tab+Enter.
+            `<textarea class="ks-in" aria-label="Type the text shown" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>`;
+        root.innerHTML = ''; root.appendChild(h);
+        ksS.root = root; ksS.el = h; ksS.inp = ksQ('.ks-in'); ksS.txt = ksQ('.ks-txt');
+        ksS.n = { time: ksQ('.t-time .ks-n'), bar: ksQ('.t-time .ks-bar i'), wpm: ksQ('.t-wpm .ks-n'), acc: ksQ('.t-acc .ks-n'), gh: ksQ('.t-gh .ks-n'), gl: ksQ('.ks-gl .ks-n') };
+        h.addEventListener('click', ksOnClick);
+        const i = ksS.inp;
+        i.addEventListener('keydown', ksOnKey);
+        i.addEventListener('focus', () => ksFocus(true)); i.addEventListener('blur', () => ksFocus(false));
+        ['paste', 'drop', 'cut'].forEach(ev => i.addEventListener(ev, e => e.preventDefault()));
+        i.addEventListener('input', () => { i.value = ''; });
+        ksQ('.ks-box').addEventListener('mousedown', e => { if (!e.target.closest('button')) { e.preventDefault(); i.focus({ preventScroll: true }); } });
+        if (window.ResizeObserver) new ResizeObserver(() => ksMeasure() && ksRender()).observe(ksQ('.ks-box'));
+    }
+
+    // ── Lifecycle ─────────────────────────────────────────────────────
+    function initKeystorm() {
+        const root = document.getElementById('typist-root'); if (!root) return;
+        if (!ksS.st) ksS.st = ksLoad();
+        if (!ksS.el || !root.contains(ksS.el)) { if (!ksS.max) ksBuild(root); }
+        if (!ksS.run) ksNew();
+        ksSync(); ksMeasure(); ksRender();
+        ksS.inp.focus({ preventScroll: true });
+    }
+    // Leaving the panel: Max closes and a run in progress is dropped (no XP).
+    function ksDetach() {
+        if (ksS.max) ksToggleMax();
+        if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
+        if (ksS.phase === 'run') ksNew();
+    }
+    function ksNew(drill) {
+        const st = ksS.st;
+        ksS.run = ksNewRun(st.mode, drill ? 'normal' : st.tier, { drill: drill || null });
+        ksS.phase = 'ready'; ksS.paused = false; ksS.top = 0; ksS.lastSec = 0; ksS.res = null; ksS.cum = [];
+        ksS.curve = !drill && st.gh ? st.curves[ksBestKey(st.mode, st.tier)] || null : null;
+        if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
+        if (ksS.el) { ksQ('.ks-res').innerHTML = ''; ksSheet(false); ksSync(); ksMeasure(); ksRender(); ksHud(0); }
+    }
+    const ksRestart = () => { ksNew(ksS.run && ksS.run.drill); ksS.inp.focus({ preventScroll: true }); };
+
+    // Classes, labels and the best: everything that only changes with the state.
+    function ksSync() {
+        const S = ksS, st = S.st, run = S.run, h = S.el; if (!h) return;
+        const drill = !!run.drill, code = run.mode === 'code';
+        h.classList.toggle('is-run', S.phase === 'run'); h.classList.toggle('is-done', S.phase === 'done');
+        h.classList.toggle('is-drill', drill); h.classList.toggle('is-code', code); h.classList.toggle('is-gh', !!S.curve);
+        h.querySelectorAll('[data-act^="mode:"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === 'mode:' + st.mode));
+        h.querySelectorAll('[data-act^="tier:"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === 'tier:' + st.tier));
+        ksQ('.ks-gh').setAttribute('aria-pressed', st.gh);
+        if (drill) ksQ('.ks-dk').textContent = run.drill.join(' · ');
+        const b = st.bests[ksBestKey(st.mode, st.tier)];
+        ksQ('.ks-best b').textContent = b ? b.score.toLocaleString('en-US') : '—';
+        ksQ('.ks-fl').textContent = drill ? 'Weighted toward your weakest keys' : code && S.phase !== 'ready' ? 'Enter ends a line · indents are auto'
+            : st.gh && !S.curve ? 'No ghost yet: set a best to race it' : 'Best · ' + KS_MODES[st.mode] + ' ' + KS_TIERS[st.tier].name + ' · ' + (b ? b.score.toLocaleString('en-US') + ' pts' : 'none yet');
+        ksSyncScoreBtn();
+    }
+    function ksSyncScoreBtn() {
+        const S = ksS; if (!S.st || typeof updateGameScoreBtn !== 'function') return;
+        const b = S.st.bests[ksBestKey(S.st.mode, S.st.tier)];
+        updateGameScoreBtn('typist', S.res && S.res.valid ? S.res.score : null, b ? b.score : null);
+    }
+    const ksLbMode = () => ksS.st ? ksS.st.tier : 'normal';
+    const ksLbDim = () => ksS.st ? ksS.st.mode : 'text';
+
+    // ── Text window: measured once per layout, redrawn when the current word leaves its line ──
+    function ksMeasure() {
+        const S = ksS, t = S.txt; if (!t || !t.offsetWidth) return false;
+        const p = document.createElement('span'); p.className = 'ks-probe'; p.textContent = '0123456789'.repeat(10); t.appendChild(p);
+        const cw = p.offsetWidth / 100, lh = parseFloat(getComputedStyle(t).lineHeight) || 36; p.remove();
+        const cpl = Math.max(12, Math.floor(t.clientWidth / cw) - 1), ch = cpl !== S.cpl || Math.abs(cw - S.cw) > 0.01 || lh !== S.lh;
+        S.cw = cw; S.lh = lh; S.cpl = cpl;
+        return ch;
+    }
+    const ksRows = () => ksS.run.mode === 'code' ? 5 : 3;
+    function ksLineOf(w) { const s = ksS.starts; let lo = 0, hi = s.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (s[m] <= w) lo = m; else hi = m - 1; } return lo; }
+    function ksRender() {
+        const S = ksS, run = S.run, t = S.txt; if (!t || !run) return;
+        S.starts = ksWrap(run.W, S.cpl);
+        const rows = ksRows(), cur = ksLineOf(run.cur), keep = run.mode === 'code' ? 2 : 1;
+        S.top = Math.max(0, Math.min(S.top, cur), cur - keep);
+        let html = '';
+        S.wEls = {};
+        for (let l = S.top; l < S.top + rows && l < S.starts.length; l++) {
+            const a = S.starts[l], b = l + 1 < S.starts.length ? S.starts[l + 1] : run.W.length;
+            html += '<div class="ks-l">' + '<span class="ks-ind"></span>'.repeat(run.W[a].ind);
+            for (let w = a; w < b; w++) html += (w > a ? ' ' : '') + `<span class="ks-w" data-w="${w}">` + ksWordState(run, w).map(c => `<i class="${c[1]}">${ksEsc(c[0])}</i>`).join('') + '</span>';
+            html += (run.W[b - 1].nl ? '<span class="ks-nl">↵</span>' : '') + '</div>';
+        }
+        t.innerHTML = html + '<i class="ks-car"></i><i class="ks-gc"><b>PB</b></i>';
+        t.querySelectorAll('.ks-w').forEach(e => { S.wEls[e.dataset.w] = e; });
+        S.car = t.querySelector('.ks-car'); S.gc = t.querySelector('.ks-gc'); S.gcAt = null;
+        ksCaret(); ksGhost();
+    }
+    // A word's letters: classes change, extras come and go.
+    function ksPaint(w) {
+        const el = ksS.wEls[w]; if (!el) return;
+        const st = ksWordState(ksS.run, w);
+        while (el.children.length > st.length) el.lastChild.remove();
+        st.forEach((c, i) => {
+            let e = el.children[i];
+            if (!e) { e = document.createElement('i'); el.appendChild(e); }
+            if (e.className !== c[1]) e.className = c[1];
+            if (c[1] === 'x' && e.textContent !== c[0]) e.textContent = c[0];
+        });
+    }
+    // Column of a word's first letter on its line: displayed widths (extras push the rest along).
+    function ksCol(w) {
+        const run = ksS.run, a = ksS.starts[ksLineOf(w)];
+        let c = run.W[a].ind * 2;
+        for (let i = a; i < w; i++) c += Math.max(run.W[i].t.length, (run.inp[i] || '').length) + 1;
+        return c;
+    }
+    const ksXY = (row, col) => `translate(${(col * ksS.cw).toFixed(1)}px,${(row * ksS.lh).toFixed(1)}px)`;
+    function ksCaret() {
+        const S = ksS, run = S.run; if (!S.car) return;
+        S.car.style.transform = ksXY(ksLineOf(run.cur) - S.top, ksCol(run.cur) + (run.inp[run.cur] || '').length);
+    }
+    // The ghost reads its best run's characters at this moment and walks the same text.
+    function ksGhost() {
+        const S = ksS, run = S.run, gc = S.gc; if (!gc) return;
+        if (!S.curve) { gc.style.opacity = '0'; return; }
+        const W = run.W, cum = S.cum;
+        while (cum.length <= W.length) cum.push(cum.length ? cum[cum.length - 1] + W[cum.length - 1].t.length + 1 : 0);
+        const g = ksGhostAt(S.curve, S.phase === 'run' ? run.el : 0);
+        let lo = 0, hi = W.length - 1;
+        while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cum[m] <= g) lo = m; else hi = m - 1; }
+        const row = ksLineOf(lo) - S.top, at = row < 0 || row >= ksRows() ? null : ksXY(row, ksCol(lo) + Math.min(W[lo].t.length, Math.floor(g - cum[lo])));
+        if (at === S.gcAt) return;
+        S.gcAt = at; gc.style.opacity = at ? '' : '0'; if (at) gc.style.transform = at;
+    }
+
+    // ── Input ─────────────────────────────────────────────────────────
+    function ksOnKey(e) {
+        const S = ksS, now = performance.now(), k = e.key;
+        if (!e.isTrusted || e.isComposing || e.altKey || e.metaKey) return;
+        if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); ksRestart(); return; }
+        if (k === 'Tab') { e.preventDefault(); S.tabAt = now; return; }
+        if (k === 'Enter' && now - S.tabAt < 1000) { e.preventDefault(); S.tabAt = 0; ksRestart(); return; }
+        if (e.ctrlKey && k !== 'Backspace') return;
+        if (k.length !== 1 && k !== 'Enter' && k !== 'Backspace') return;
+        e.preventDefault();
+        if (S.phase === 'done' || S.paused) return;
+        if (S.phase === 'ready') { if (k === 'Backspace' || k === 'Enter') return; S.phase = 'run'; S.run.t0 = now; S.run.lastAt = now; ksSync(); S.raf = requestAnimationFrame(ksLoop); }
+        const run = S.run, ch = ksKey(run, e.ctrlKey ? 'Clear' : k, now);
+        if (!ch) return;
+        const cur = ksLineOf(run.cur);
+        if (cur - S.top > (run.mode === 'code' ? 2 : 1) || cur < S.top || run.W.length > S.starts[S.starts.length - 1] + 40) ksRender();
+        else { ch.forEach(ksPaint); ksCaret(); }
+        ksNum(S.n.acc, Math.round(ksAcc(run) * 100));
+    }
+    // Focus: blurring a live run pauses the clock; focusing again resumes it.
+    function ksFocus(on) {
+        const S = ksS; if (!S.el) return;
+        const now = performance.now(), live = S.phase === 'run';
+        S.el.classList.toggle('is-blur', !on && S.phase !== 'done');
+        if (!on) ksQ('.ks-focus span').textContent = (live ? 'Paused at ' + ksClock(KS_SECS * 1000 - (now - S.run.t0)) + ' · k' : 'K') + 'eys reach the game only while it has focus';
+        if (!live) return;
+        if (!on && !S.paused) { S.paused = true; S.run.el = now - S.run.t0; if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; }
+        if (on && S.paused) { S.paused = false; S.run.t0 = now - S.run.el; S.raf = requestAnimationFrame(ksLoop); }
+    }
+    const ksClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+    function ksOnClick(e) {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const S = ksS, st = S.st, [act, arg] = b.dataset.act.split(':');
+        if (act === 'mode' || act === 'tier') { st[act] = arg; ksSave(st); ksNew(); }
+        else if (act === 'ghost') { st.gh = !st.gh; ksSave(st); ksNew(); }
+        else if (act === 'restart') ksNew(S.res && S.res.drill);
+        else if (act === 'undrill') ksNew();
+        else if (act === 'drill') { const w = ksWeak(st).map(x => x.k); if (w.length) ksNew(w); }
+        else if (act === 'keys') ksSheet(true);
+        else if (act === 'back') ksSheet(false);
+        else if (act === 'max') { ksToggleMax(); return; }
+        if (act !== 'keys' && S.inp) S.inp.focus({ preventScroll: true });
+    }
+
+    // ── Clock and HUD: live numbers are custom properties (counters), never text ──
+    function ksLoop(ts) {
+        const S = ksS, run = S.run; S.raf = 0;
+        if (S.phase !== 'run' || S.paused) return;
+        run.el = ts - run.t0;
+        const sec = Math.min(KS_SECS, Math.floor(run.el / 1000));
+        if (sec > S.lastSec) { S.lastSec = sec; ksSample(run, sec); ksHud(sec); }
+        if (run.el >= KS_SECS * 1000) { ksFinish(); return; }
+        ksGhost();
+        S.raf = requestAnimationFrame(ksLoop);
+    }
+    function ksHud(sec) {
+        const S = ksS, run = S.run, left = KS_SECS - sec, N = S.n, tm = N.time;
+        tm.style.setProperty('--m', Math.floor(left / 60)); tm.style.setProperty('--s', left % 60);
+        N.bar.style.transform = `scaleX(${(sec / KS_SECS).toFixed(3)})`;
+        const net = run.net[sec] || 0, wpm = sec ? Math.round(ksWpm(net, sec * 1000)) : 0;
+        ksNum(N.wpm, wpm); ksNum(N.acc, Math.round(ksAcc(run) * 100));
+        S.el.classList.toggle('is-live', sec > 0);
+        if (S.curve && sec) {
+            const d = Math.round(ksWpm(net - ksGhostAt(S.curve, sec * 1000), sec * 1000));
+            ksNum(N.gh, d); ksNum(N.gl, d);
+            S.el.classList.toggle('is-behind', d < 0);
         }
     }
 
-    function drawFlappyFrame() {
-        if (!flappyCtx || !flappyCanvas) return;
-        const cw = flappyCanvas.width, ch = flappyCanvas.height;
-        const groundY = ch - 40;
-
-        const sky = flappyCtx.createLinearGradient(0, 0, 0, groundY);
-        sky.addColorStop(0, '#1a1a3e');
-        sky.addColorStop(1, '#2d1b69');
-        flappyCtx.fillStyle = sky;
-        flappyCtx.fillRect(0, 0, cw, ch);
-
-        // Stars (static for perf)
-        flappyCtx.fillStyle = 'rgba(255,255,255,0.6)';
-        for (let i = 0; i < 30; i++) {
-            const sx = (i * 47 + 11) % cw;
-            const sy = (i * 31 + 7) % (groundY - 20);
-            flappyCtx.fillRect(sx, sy, 1, 1);
-        }
-
-        for (const pipe of flappyPipes) {
-            const topH = pipe.gapY;
-            const grad1 = flappyCtx.createLinearGradient(pipe.x, 0, pipe.x + FLAPPY_PIPE_WIDTH, 0);
-            grad1.addColorStop(0, '#1aaa1a');
-            grad1.addColorStop(0.4, '#22cc22');
-            grad1.addColorStop(1, '#0d7a0d');
-            flappyCtx.fillStyle = grad1;
-            flappyCtx.fillRect(pipe.x, 0, FLAPPY_PIPE_WIDTH, topH);
-            flappyCtx.fillStyle = '#1acc1a';
-            flappyCtx.fillRect(pipe.x - 4, topH - 22, FLAPPY_PIPE_WIDTH + 8, 22);
-            flappyCtx.fillStyle = 'rgba(255,255,255,0.2)';
-            flappyCtx.fillRect(pipe.x + 2, 0, 4, topH);
-
-            const botY = pipe.gapY + (pipe.gap ?? FLAPPY_PIPE_GAP_BASE);
-            const botH = groundY - botY;
-            const grad2 = flappyCtx.createLinearGradient(pipe.x, 0, pipe.x + FLAPPY_PIPE_WIDTH, 0);
-            grad2.addColorStop(0, '#1aaa1a');
-            grad2.addColorStop(0.4, '#22cc22');
-            grad2.addColorStop(1, '#0d7a0d');
-            flappyCtx.fillStyle = grad2;
-            flappyCtx.fillRect(pipe.x, botY, FLAPPY_PIPE_WIDTH, botH);
-            flappyCtx.fillStyle = '#1acc1a';
-            flappyCtx.fillRect(pipe.x - 4, botY, FLAPPY_PIPE_WIDTH + 8, 22);
-            flappyCtx.fillStyle = 'rgba(255,255,255,0.2)';
-            flappyCtx.fillRect(pipe.x + 2, botY, 4, botH);
-        }
-
-        flappyCtx.fillStyle = '#3d8b2a';
-        flappyCtx.fillRect(0, groundY, cw, 40);
-        flappyCtx.fillStyle = '#4da832';
-        flappyCtx.fillRect(0, groundY, cw, 6);
-
-        const bx = flappyBird.x, by = flappyBird.y;
-        const bw = flappyBird.width, bh = flappyBird.height;
-        const angle = Math.min(Math.max(flappyBird.vy * 0.06, -0.5), 1.0);
-        flappyCtx.save();
-        flappyCtx.translate(bx + bw / 2, by + bh / 2);
-        flappyCtx.rotate(angle);
-        flappyCtx.fillStyle = '#f0c030';
-        flappyCtx.beginPath();
-        flappyCtx.ellipse(0, 0, bw / 2, bh / 2, 0, 0, Math.PI * 2);
-        flappyCtx.fill();
-        flappyCtx.fillStyle = '#e0a820';
-        flappyCtx.beginPath();
-        flappyCtx.ellipse(-2, 4, 8, 5, -0.3, 0, Math.PI * 2);
-        flappyCtx.fill();
-        flappyCtx.fillStyle = 'white';
-        flappyCtx.beginPath();
-        flappyCtx.arc(6, -3, 5, 0, Math.PI * 2);
-        flappyCtx.fill();
-        flappyCtx.fillStyle = '#111';
-        flappyCtx.beginPath();
-        flappyCtx.arc(7, -3, 3, 0, Math.PI * 2);
-        flappyCtx.fill();
-        flappyCtx.fillStyle = 'white';
-        flappyCtx.beginPath();
-        flappyCtx.arc(8, -4, 1, 0, Math.PI * 2);
-        flappyCtx.fill();
-        flappyCtx.fillStyle = '#ff8800';
-        flappyCtx.beginPath();
-        flappyCtx.moveTo(12, 0); flappyCtx.lineTo(18, -2); flappyCtx.lineTo(18, 3); flappyCtx.closePath();
-        flappyCtx.fill();
-        flappyCtx.restore();
-
-        if (flappyGameRunning || flappyGameOver) {
-            flappyCtx.fillStyle = 'rgba(255,255,255,0.95)';
-            flappyCtx.font = 'bold 28px monospace';
-            flappyCtx.textAlign = 'center';
-            flappyCtx.fillText(flappyScore, cw / 2, 40);
-        }
-
-        if (!flappyStarted && !flappyGameOver && flappyGameRunning) {
-            flappyCtx.fillStyle = 'rgba(255,255,255,0.85)';
-            flappyCtx.font = 'bold 16px sans-serif';
-            flappyCtx.textAlign = 'center';
-            flappyCtx.fillText('TAP / SPACE to fly!', cw / 2, ch / 2 - 20);
-        }
-
-        if (!flappyGameRunning && !flappyGameOver) {
-            flappyCtx.fillStyle = 'rgba(255,255,255,0.75)';
-            flappyCtx.font = 'bold 14px sans-serif';
-            flappyCtx.textAlign = 'center';
-            flappyCtx.fillText('Click PLAY to start', cw / 2, ch / 2);
-        }
-
-        if (flappyGameOver) {
-            flappyCtx.fillStyle = 'rgba(0,0,0,0.55)';
-            flappyCtx.fillRect(0, 0, cw, ch);
-            flappyCtx.fillStyle = '#fff';
-            flappyCtx.font = 'bold 26px sans-serif';
-            flappyCtx.textAlign = 'center';
-            flappyCtx.fillText('GAME OVER', cw / 2, ch / 2 - 30);
-            flappyCtx.font = '16px sans-serif';
-            flappyCtx.fillText('Score: ' + flappyScore, cw / 2, ch / 2 + 2);
-            flappyCtx.fillText('Best: ' + flappyHighScore, cw / 2, ch / 2 + 24);
-            flappyCtx.font = '13px sans-serif';
-            flappyCtx.fillStyle = 'rgba(255,255,255,0.7)';
-            flappyCtx.fillText('Tap / click to retry', cw / 2, ch / 2 + 52);
-        }
+    // ── Results ───────────────────────────────────────────────────────
+    function ksXp(fn) { const x0 = typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0; try { fn(); } catch (_) {} return Math.max(0, (typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0) - x0); }
+    function ksFinish() {
+        const S = ksS, run = S.run, st = S.st;
+        ksSample(run, KS_SECS);
+        const sm = ksSummary(run), rec = ksRecord(st, run, sm), gw = S.curve ? Math.round(ksWpm(S.curve[KS_SECS] || 0, KS_SECS * 1000)) : null;
+        const xp = rec.valid ? ksXp(() => awardGameXP('typist', { score: sm.score, wpm: sm.wpm, accuracy: sm.acc, tier: run.tier, mode: run.mode, isHighScore: rec.isBest })) : 0;
+        S.res = Object.assign({ drill: run.drill, mode: run.mode, tier: run.tier, xp, ghostW: gw, ghostC: S.curve }, sm, rec);
+        S.phase = 'done'; S.el.classList.remove('is-blur');
+        if (typeof sfxTone === 'function') sfxTone(rec.isBest ? 1320 : 740, 220, 'triangle', 0.07);
+        ksQ('.ks-res').innerHTML = ksResHtml(S.res);
+        ksSync();
+    }
+    function ksChart(r, W, H, cls) {
+        const X = i => (W * 0.06 + i * (W * 0.94 - 4) / KS_SECS).toFixed(1), wp = (c, i) => i ? ksWpm(c, i * 1000) : 0;
+        const ys = r.curve.map(wp).slice(1), gs = r.ghostC ? r.ghostC.map(wp).slice(1) : [], hi = Math.min(300, Math.max(60, ...ys.slice(2), ...gs.slice(2)) * 1.1), lo = Math.min(...ys.slice(4), ...gs.slice(4), hi) * 0.8;
+        const Y = v => (H - 6 - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * (H - 14)).toFixed(1), line = a => a.map((v, i) => X(i + 1) + ',' + Y(v)).join(' ');
+        const g = [Math.ceil(lo / 20) * 20, Math.floor(hi / 20) * 20].filter((v, i, a) => v > lo && v < hi && a.indexOf(v) === i);
+        return `<svg class="${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="WPM each second, ending at ${r.wpm}">` +
+            g.map(v => `<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}"/><text x="0" y="${Y(v) - 3}">${v}</text>`).join('') +
+            (gs.length ? `<polyline class="g" points="${line(gs)}"/>` : '') + `<polyline class="y" points="${line(ys)}"/>` +
+            r.errs.slice(1).map((n, i) => n ? `<circle cx="${X(i + 1)}" cy="${Y(ys[i])}" r="3.5"/>` : '').join('') + '</svg>';
+    }
+    function ksHeat(big) {
+        const st = ksS.st, weak = ksWeak(st).map(x => x.k);
+        return `<div class="ks-kb${big ? ' is-big' : ''}" role="img" aria-label="Keyboard heatmap${weak.length ? ': ' + weak.join(', ') + ' are missed most' : ''}">` +
+            KS_ROWS.map((r, i) => `<div style="padding-left:${i * (big ? 16 : 10) + (i > 1 ? 12 : 0)}px">` + r.split('').map(k =>
+                `<span class="${weak.includes(k) ? 'is-w' : ''}" style="--h:${Math.min(45, Math.round(ksMissRate(st, k) * 340))}%">${k}</span>`).join('') + '</div>').join('') + '</div>';
+    }
+    function ksResHtml(r) {
+        const fmt = n => n.toLocaleString('en-US'), weak = ksWeak(ksS.st), wk = weak.map(x => x.k).join(' · ');
+        const gv = r.ghostW === null ? '' : r.wpm >= r.ghostW ? `<span class="is-ok">${ksSvg('ghost')}Beat your ghost by +${r.wpm - r.ghostW} wpm</span>` : `<span class="is-bad">${ksSvg('ghost')}Ghost won by ${r.ghostW - r.wpm} wpm</span>`;
+        const tag = r.drill ? '<span class="ks-nb">Practice</span>' : !r.valid ? '<span class="ks-nb is-bad">Not saved</span>' : r.isBest ? '<span class="ks-nb is-ok">New best</span>' : '';
+        const delta = r.drill || !r.valid ? '' : r.prev ? `<em class="${r.score >= r.prev ? 'is-ok' : ''}">${r.score >= r.prev ? '+' : '−'}${fmt(Math.abs(r.score - r.prev))} vs your best</em>` : '<em>First best set</em>';
+        return `<div class="ks-rl"><div class="ks-rh"><span class="ks-chip">${r.drill ? 'Drill' : KS_MODES[r.mode] + ' · ' + KS_TIERS[r.tier].name} · ${KS_SECS} s</span>${tag}</div>` +
+            `<div class="ks-score"><b>${fmt(r.score)}</b><i>pts</i>${delta}</div>` +
+            `<div class="ks-t4">${[['WPM', r.wpm, 1], ['Accuracy', r.acc + '%'], ['Raw', r.raw], ['Consistency', r.cons + '%']].map(t => `<div${t[2] ? ' class="is-ink"' : ''}><span>${t[0]}</span><b>${t[1]}</b></div>`).join('')}</div>` +
+            `<div class="ks-chars"><b>${r.chars[0]}</b> correct · <b>${r.chars[1]}</b> wrong · <b>${r.chars[2]}</b> extra · <b>${r.chars[3]}</b> missed</div>` +
+            `<div class="ks-gv">${gv}${r.xp ? `<span class="ks-xp">+${r.xp} XP</span>` : ''}</div>` +
+            `<div class="ks-btns"><button type="button" class="ks-b is-p" data-act="restart">${ksSvg('restart')}Restart</button>` +
+            `<button type="button" class="ks-b is-cmp" data-act="keys">${ksSvg('kb')}Weak keys</button><button type="button" class="ks-b is-mx" data-act="drill"${weak.length ? '' : ' disabled'}>${weak.length ? 'Drill ' + wk : 'Drill: play more first'}</button></div></div>` +
+            `<div class="ks-rr"><div class="ks-card ks-chart"><div class="ks-lg"><b>WPM each second</b><span class="y">You</span>${r.ghostC ? '<span class="g">Ghost</span>' : ''}<span class="e">Error</span></div>${ksChart(r, 346, 96, 'c-s')}${ksChart(r, 674, 220, 'c-m')}</div>` +
+            `<div class="ks-card ks-heat"><div class="ks-lg"><b>Weak keys</b><span class="n">Miss rate per key, recent runs count most${wk ? ' · ' + wk + ' missed most' : ''}</span></div>${ksHeat(true)}</div></div>`;
+    }
+    // Compact: the weak-keys sheet over the results.
+    function ksSheet(on) {
+        const S = ksS, box = ksQ('.ks-keys'); S.el.classList.toggle('is-sheet', on);
+        if (!on) { box.innerHTML = ''; return; }
+        const weak = ksWeak(S.st);
+        box.innerHTML = `<div class="ks-kh"><div><b>Weak keys</b><span>Miss rate per key, recent runs count most</span></div><button type="button" class="ks-b" data-act="back" aria-label="Close">${ksSvg('x')}</button></div>` + ksHeat(false) +
+            `<div class="ks-leg">Miss rate <span>0%</span>${[0, 3, 6, 9, 12].map(p => `<i style="--h:${Math.round(p * 3.4)}%"></i>`).join('')}<span>12%+</span></div>` +
+            (weak.length ? '<div class="ks-wl"><span class="ks-cap">Weakest three</span>' + weak.map(x => `<div><kbd>${x.k}</kbd><b>${Math.round(x.rate * 100)}% missed</b><i>${x.ms} ms avg</i></div>`).join('') + '</div>'
+                : '<p class="ks-cap">Play a few runs to find your weak keys.</p>') +
+            `<div class="ks-btns"><button type="button" class="ks-b is-p" data-act="drill"${weak.length ? '' : ' disabled'}>Drill ${weak.map(x => x.k).join(' · ')}</button><button type="button" class="ks-b" data-act="back">Back</button></div>`;
     }
 
-    function endFlappyGame() {
-        flappyGameRunning = false;
-        flappyGameOver = true;
-        if (flappyAnimFrame) { cancelAnimationFrame(flappyAnimFrame); flappyAnimFrame = null; }
-        const isHighScore = flappyScore > flappyHighScore;
-        if (isHighScore) { flappyHighScore = flappyScore; saveFlappyHighScore(flappyHighScore); }
-        awardGameXP('flappy', { score: flappyScore, isHighScore });
-        updateFlappyScoreDisplay();
-        drawFlappyFrame();
+    // ── Max: 1280 × 800, scaled to fit; the panel moves in whole and copies the widget's theme tokens ──
+    function ksOnThemeChange() { ksSyncMaxTheme(); if (ksS.el && ksMeasure()) ksRender(); }
+    function ksSyncMaxTheme() {
+        const f = ksS.maxFrame, src = document.getElementById('total-time-summary'); if (!f || !src) return;
+        const cs = getComputedStyle(src);
+        KS_TOK.forEach(k => f.style.setProperty('--att-' + k, cs.getPropertyValue('--att-' + k)));
+        f.classList.toggle('retro-theme', src.classList.contains('retro-theme'));
     }
-
-    function updateFlappyScoreDisplay() {
-        updateGameScoreBtn('flappy', flappyScore, flappyHighScore);
+    function ksFitMax() {
+        const S = ksS; if (!S.maxFrame) return;
+        const k = Math.min(1, (window.innerWidth - 32) / 1280, (window.innerHeight - 32) / 800);
+        S.maxPanel.style.width = Math.round(1280 * k) + 'px'; S.maxPanel.style.height = Math.round(800 * k) + 'px';
+        S.maxFrame.style.transform = 'scale(' + k + ')';
     }
+    // The host's overlay fades in (0.3 s), and focus cannot land in a hidden element: retry until it sticks.
+    function ksLayout(max) { const S = ksS, f = (n) => { S.inp.focus({ preventScroll: true }); if (document.activeElement !== S.inp && n < 12) setTimeout(f, 50, n + 1); }; S.el.dataset.layout = max ? 'max' : 'compact'; S.max = max; ksMeasure(); ksRender(); f(0); }
+    function ksBuildMax(panel) {
+        const S = ksS;
+        S.maxPanel = panel; S.maxFrame = document.createElement('div'); S.maxFrame.className = 'ks-max-frame';
+        panel.appendChild(S.maxFrame); S.maxFrame.appendChild(S.el);
+        ksSyncMaxTheme(); ksFitMax(); window.addEventListener('resize', ksFitMax); ksLayout(true);
+    }
+    function ksUnbuildMax() {
+        const S = ksS;
+        window.removeEventListener('resize', ksFitMax);
+        if (S.root) S.root.appendChild(S.el);
+        S.maxFrame = null; S.maxPanel = null; ksLayout(false);
+    }
+    function ksToggleMax() {
+        if (!ksS.el || typeof toggleGameMaxModal !== 'function') return;
+        ksS.max = toggleGameMaxModal({ canvasId: 'typist-root', title: 'Keystorm', panelClass: 'ks-max-panel', build: ksBuildMax, unbuild: ksUnbuildMax, onToggle: ksToggleMax });
+    }
+    // ═══ END KEYSTORM ENGINE ═══
 
     function initTetrisGame() {
         tetrisCanvas = document.getElementById('tetris-canvas');
@@ -19048,11 +19310,8 @@
                 aimDetach();
                 break;
 
-            case 'flappy':
-                if (flappyAnimFrame) { cancelAnimationFrame(flappyAnimFrame); flappyAnimFrame = null; }
-                flappyGameRunning = false;
-                document.removeEventListener('keydown', handleFlappyKey);
-                if (flappyCanvas) flappyCanvas.removeEventListener('click', handleFlappyInput);
+            case 'typist':
+                ksDetach();
                 break;
 
             case 'tetris':
@@ -19090,7 +19349,8 @@
         snake: { el: 'snake-canvas', icon: 'g-snake', title: 'Snake', start: () => initSnakeGame() },
         // AimLab (aim-dev/) builds its own panel and footer, and merges RefleX as its Reaction scenarios.
         aim: { el: 'aim-root', noControls: true, icon: 'g-aim', title: 'AimLab', start: () => initAimLab(), shown: () => aimSyncScoreBtn() },
-        flappy: { el: 'flappy-canvas', icon: 'g-flappy', title: 'Flappy Bird', start: () => initFlappyGame() },
+        // Keystorm (typist-dev/) builds its own panel; Esc and Tab+Enter restart inside it.
+        typist: { el: 'typist-root', noControls: true, icon: 'g-typist', title: 'Keystorm', start: () => initKeystorm(), shown: () => ksSyncScoreBtn() },
         tetris: { el: 'tetris-canvas', icon: 'g-tetris', title: 'Tetris', start: () => initTetrisGame() },
         breakout: { el: 'breakout-canvas', icon: 'g-breakout', title: 'Breakout', start: () => {
             initBreakoutGame();
@@ -19373,6 +19633,7 @@
         const reflexBest = reflex.screen && typeof reflex.screen.best === 'number' ? reflex.screen.best : Infinity;
         const snookerHigh = Math.min(155, lsInt('snookerHighBreak'));
         const aimLab = lsJSON('aimLab', {}) || {}, aimRec = aimLab.rec || {};
+        const ksB = (lsJSON('keystorm', {}) || {}).bests || {}, ksHit = (t, w) => ['text', 'code'].some(m => { const b = ksB[m + '|' + t]; return !!b && b.wpm >= w && b.acc >= 95; });
         const aimStars30 = ['2d', '3d'].some(m => { const c = (aimLab.camp || {})[m]; return !!c && Array.isArray(c.stars) && c.stars.reduce((a, v) => a + (v || 0), 0) >= 30; });
         // Only what localStorage can prove. Per-run and per-match facts (snakeGourmand, snakeLong,
         // tetrisMaster, brickBuster, ludoFlawless, ludoHunter) are granted live, in checkGameAchievements.
@@ -19384,7 +19645,7 @@
             snakeCharmer: lsInt('snakeHighScore') >= 40,
             snakeEndless: (snake.endless || 0) >= 40, snakeWalled: (snake.walled || 0) >= 40,
             snakeCampaign: stage >= 6, snakeConqueror: stage >= 12,
-            flapMaster: lsInt('flappyHighScore') >= 50, poolShark: lsInt('poolGamesWon') >= 100,
+            flapMaster: lsInt('flappyHighScore') >= 50, typistFast: ksHit('normal', 60) || ksHit('hard', 60), typistBlaze: ksHit('hard', 100), poolShark: lsInt('poolGamesWon') >= 100,
             // Pro wins are filed by tier and snooker's best break is kept, so these survive a wipe.
             calledIt: (parseInt(lsJSON('poolWinsByTier', {}).pro, 10) || 0) >= 1,
             snookerCentury: snookerHigh >= 100, snookerMaximum: snookerHigh >= 147,
@@ -19409,7 +19670,7 @@
                 // only on a clear, so gating on the stage died on would pay XP it could never rebuild.
                 snakeCampaign: (p.stagesCleared || 0) >= 6, snakeConqueror: !!p.allStages
             },
-            flappy: { flapMaster: score >= 50 },
+            typist: { typistFast: p.tier !== 'easy' && (p.wpm || 0) >= 60 && (p.accuracy || 0) >= 95, typistBlaze: p.tier === 'hard' && (p.wpm || 0) >= 100 && (p.accuracy || 0) >= 95 },
             tetris: { tetrisMaster: (p.lines || 0) >= 50 },
             aim: { sharpshooter: (p.accuracy || 0) >= 95 && score >= 600, aimSprinter: (p.sprintGolds || 0) >= 5, aimSurvivor: (p.survived || 0) >= 120,
                    aimGiantSlayer: !!p.bossBeaten, aimCampaigner: (p.stars || 0) >= 30 },
@@ -19433,7 +19694,7 @@
         // Leveling (smaller — you already gained XP to reach the level)
         level10: 50, level25: 100, level50: 200, level100: 500,
         gamer: 100, gamer50: 200,
-        snakeCharmer: 80, flapMaster: 100, tetrisMaster: 120,
+        snakeCharmer: 80, flapMaster: 100, typistFast: 100, typistBlaze: 200, tetrisMaster: 120,
         snakeEndless: 80, snakeWalled: 90, snakeGourmand: 100,
         snakeCampaign: 110, snakeConqueror: 200, snakeLong: 90,
         sharpshooter: 100, lightning: 120, aimSprinter: 120, aimSurvivor: 100, aimGiantSlayer: 150, aimCampaigner: 200, brickBuster: 100, poolShark: 150, calledIt: 120,
@@ -19690,11 +19951,12 @@
                 break;
             }
 
-            case 'flappy': {
-                const flappyScoreVal = performance.score || 0;
-                xpGained = xpTier(flappyScoreVal, [[20, 70], [10, 45], [5, 25], [1, 10]], 3);
+            case 'typist': {
+                const ksScoreVal = performance.score || 0;
+                xpGained = xpTier(ksScoreVal, [[1500, 90], [1100, 70], [800, 50], [500, 32], [250, 18]], 8);
                 if (performance.isHighScore) xpGained += 20;
-                message = `+${xpGained} XP (Flappy: ${flappyScoreVal} pipes${performance.isHighScore ? ' · New Record!' : ''})`;
+                xpGained = Math.min(150, xpGained);
+                message = `+${xpGained} XP (Keystorm: ${performance.wpm || 0} wpm · ${performance.accuracy || 0}%${performance.isHighScore ? ' · New Record!' : ''})`;
                 break;
             }
 
@@ -25234,6 +25496,229 @@
             .is-max .aim-lastpill { bottom: 110px; transform: translateX(-50%) scale(1.5); transform-origin: 50% 100%; }
             .is-max .aim-sheet { left: 50%; right: auto; top: auto; width: 420px; height: 680px; transform: translateX(-50%); border-radius: var(--aim-r) var(--aim-r) 0 0; }
             /* ═══ END AIMLAB THEME ═══ */
+            /* ═══ KEYSTORM THEME — generated from typist-dev/typist-theme.css, do not edit here ═══ */
+            /* ═══ Keystorm: the widget's --att-* tokens (every theme sets them), then the compact panel, then Max. Design: typist-dev/ref/design ═══ */
+            .typist-root { width: 100%; }
+            .ks { --ks-panel: var(--att-panel, #24202F); --ks-bd: var(--att-border, rgba(255, 255, 255, 0.09)); --ks-in: var(--att-inner, rgba(255, 255, 255, 0.045)); --ks-inb: var(--att-inner-b, rgba(255, 255, 255, 0.09));
+                --ks-text: var(--att-text, #EEEAF6); --ks-mut: var(--att-muted, #A8A2B8); --ks-acc: var(--att-accent, #8B78F0); --ks-on: var(--att-on-accent, #14111F); --ks-ink: var(--att-ink, #B3A6FF);
+                --ks-ok: var(--att-ok, #5FD3A1); --ks-bad: var(--att-danger, #FF8A95); --ks-track: var(--att-track, #2E2A3B); --ks-gh: color-mix(in srgb, var(--ks-ink) 75%, transparent);
+                --ks-font: var(--att-display, 'Sora', system-ui, sans-serif); --ks-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace; --ks-r: 12px; --ks-r2: 18px;
+                position: relative; width: 100%; height: 480px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+                background: var(--ks-panel); border: 1px solid var(--ks-bd); border-radius: var(--ks-r2); color: var(--ks-text); font-family: var(--ks-font); line-height: 1.3; text-align: left; }
+            .retro-theme .ks, .ks-max-frame.retro-theme .ks { --ks-r: 2px; --ks-r2: 2px; }
+            .ks button { font-family: var(--ks-font); cursor: pointer; }
+            .ks .ks-i { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+            .ks-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+            .ks-brand, .ks-best, .ks-xd, .ks-prac, .ks-mx .is-out, .ks-mx span { display: none; }
+            .ks-seg { flex: 1; display: flex; gap: 3px; padding: 3px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
+            .ks-seg button { flex: 1; height: 34px; border: 0; border-radius: calc(var(--ks-r) - 3px); background: transparent; color: var(--ks-mut); font-size: 14px; font-weight: 600; }
+            .ks-seg button[aria-pressed="true"] { background: var(--ks-acc); color: var(--ks-on); }
+            .ks-tiers { order: 5; flex-basis: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            .ks-tiers button { height: 36px; border-radius: var(--ks-r); border: 1.5px solid var(--ks-inb); background: transparent; color: var(--ks-mut); font-size: 13px; font-weight: 600; }
+            .ks-tiers button[aria-pressed="true"] { border-color: var(--ks-acc); background: var(--ks-in); color: var(--ks-text); }
+            .ks-rt { display: flex; align-items: center; gap: 8px; }
+            .ks-b { height: 42px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; border-radius: var(--ks-r); border: 1px solid var(--ks-inb); background: var(--ks-in); color: var(--ks-text); font-size: 14px; font-weight: 600; }
+            .ks-b.is-p { background: var(--ks-acc); border-color: transparent; color: var(--ks-on); font-weight: 700; }
+            .ks-b:disabled { opacity: 0.5; cursor: default; }
+            .ks-gh[aria-pressed="true"] { border: 1.5px solid var(--ks-acc); color: var(--ks-ink); }
+            .ks-mx { width: 42px; padding: 0; }
+            .ks.is-drill .ks-tiers, .ks.is-drill .ks-gh { display: none; }
+            .ks:not(.is-drill) .ks-xd { display: none; }
+            .ks.is-drill .ks-prac { order: 5; flex-basis: 100%; height: 36px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ks-mut); }
+            .ks-prac b { padding: 5px 10px; border-radius: 999px; background: var(--ks-track); color: var(--ks-text); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+            .ks-prac em { font: 700 13px var(--ks-mono); color: var(--ks-ink); }
+
+            /* HUD: live numbers are counters on --n (WPM, accuracy, ghost) and --m/--s (time) */
+            .ks-hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .ks-tile { min-width: 0; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
+            .ks-tile .l { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ks-mut); }
+            .ks-tile .v { display: flex; align-items: baseline; gap: 8px; font: 700 24px/1.1 var(--ks-font); font-variant-numeric: tabular-nums; }
+            .ks-tile u { text-decoration: none; font: 400 14px var(--ks-font); color: var(--ks-mut); }
+            .ks-tile.t-gh, .ks-tile u, .ks-bar { display: none; }
+            .ks-tile.t-wpm .v { color: var(--ks-ink); }
+            .ks .ks-n::after { counter-reset: n var(--n, 0); content: counter(n); }
+            .ks .t-acc .ks-n::after { content: counter(n) "%"; }
+            .ks .t-time .ks-n::after { counter-reset: m var(--m, 1) s var(--s, 0); content: counter(m) ":" counter(s, decimal-leading-zero); }
+            .ks .t-gh .ks-n::after { content: "+" counter(n); }
+            .ks .t-gh .ks-n.is-neg::after { content: "−" counter(n); }
+            .ks:not(.is-live) :is(.t-wpm, .t-gh) .ks-n::after, .ks:not(.is-run):not(.is-done) .t-acc .ks-n::after { content: "—"; }
+            .ks-tile.t-gh .v { color: var(--ks-ok); }
+            .ks.is-behind .ks-tile.t-gh .v { color: var(--ks-bad); }
+            .t-time u::after { content: "left"; }
+            .t-gh u::after { content: "wpm ahead"; }
+            .ks.is-behind .t-gh u::after { content: "wpm behind"; }
+            .ks-bar i { display: block; height: 100%; background: var(--ks-acc); transform-origin: 0 0; transform: scaleX(0); }
+
+            /* Text window: monospace, so the caret and ghost sit by column and row (transform only) */
+            .ks-box { position: relative; flex: 1; min-height: 0; padding: 14px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; cursor: text; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
+            .ks-prompt { margin-bottom: 12px; font-size: 13px; color: var(--ks-mut); }
+            .ks.is-run .ks-prompt { display: none; }
+            .ks-txt { --lh: 38px; --ch: 26px; position: relative; font: 400 18px/var(--lh) var(--ks-mono); white-space: pre; color: var(--ks-mut); }
+            .ks.is-code .ks-txt { --lh: 28px; --ch: 20px; font-size: 14px; }
+            .ks-l { height: var(--lh); overflow: hidden; }
+            .ks-w i { font-style: normal; }
+            .ks-w i.o { color: var(--ks-text); }
+            .ks-w i.b { color: var(--ks-bad); font-weight: 700; text-decoration: underline 2px; text-underline-offset: 5px; }
+            .ks-w i.x { color: var(--ks-bad); text-decoration: line-through; }
+            .ks-w i.m { text-decoration: underline dotted var(--ks-bad) 2px; text-underline-offset: 5px; }
+            .ks-ind { display: inline-block; width: 2ch; height: var(--lh); box-sizing: border-box; vertical-align: top; border-left: 1px solid color-mix(in srgb, var(--ks-mut) 35%, transparent); }
+            .ks-nl { margin-left: 6px; }
+            .ks-car, .ks-gc { position: absolute; left: -1px; top: calc((var(--lh) - var(--ch)) / 2); height: var(--ch); pointer-events: none; }
+            .ks-car { width: 2px; border-radius: 1px; background: var(--ks-acc); transition: transform 0.06s linear; }
+            .ks:not(.is-run) .ks-car { animation: ks-blink 1s step-end infinite; }
+            @keyframes ks-blink { 50% { opacity: 0; } }
+            .ks-gc { width: 0; border-left: 2px dashed var(--ks-gh); }
+            .ks-gc b { position: absolute; left: -10px; top: -14px; font: 700 10px/12px var(--ks-font); color: var(--ks-ink); }
+            .ks.is-code .ks-gc b { display: none; }
+            .ks-probe { position: absolute; visibility: hidden; white-space: pre; }
+            .ks-focus { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; text-align: center; }
+            .ks-focus span { font-size: 12px; color: var(--ks-mut); }
+            .ks.is-blur .ks-focus { display: flex; }
+            .ks.is-blur .ks-txt { filter: blur(4px); opacity: 0.6; }
+            .ks-in { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; }
+            @media (prefers-reduced-motion: reduce) { .ks-car { transition: none; } }
+
+            .ks-foot { height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ks-mut); white-space: nowrap; }
+            .ks-fl { overflow: hidden; text-overflow: ellipsis; }
+            .ks-gl { display: none; align-items: center; gap: 5px; color: var(--ks-ok); }
+            .ks-gl i { font-style: normal; }
+            .ks-gl .z, .ks.is-behind .ks-gl .a { display: none; }
+            .ks.is-behind .ks-gl { color: var(--ks-bad); }
+            .ks.is-behind .ks-gl .z { display: inline; }
+            .ks.is-gh.is-live:not(.is-done) .ks-gl { display: flex; }
+            .ks.is-gh.is-live:not(.is-done) .ks-fl { display: none; }
+            .ks kbd { margin-right: 6px; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--ks-inb); background: var(--ks-in); font: 600 11px var(--ks-mono); color: var(--ks-text); }
+
+            /* Results: compact stacks one column (the heatmap is a sheet); Max splits left and right */
+            .ks-res { display: none; }
+            .ks.is-done :is(.ks-top, .ks-hud, .ks-box, .ks-foot) { display: none; }
+            .ks.is-done .ks-res { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+            .ks-rl, .ks-rr { display: contents; }
+            .ks-rh { order: 1; display: flex; justify-content: space-between; gap: 8px; }
+            .ks-score { order: 2; display: flex; align-items: baseline; gap: 8px; }
+            .ks-t4 { order: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+            .ks-chart { order: 4; }
+            .ks-chars { order: 5; font-size: 12px; color: var(--ks-mut); }
+            .ks-gv { order: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+            .ks-res .ks-btns { order: 7; margin-top: auto; }
+            .ks-res .ks-heat, .ks-btns .is-mx, .ks-chart .c-m { display: none; }
+            .ks-chip, .ks-nb { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ks-mut); }
+            .ks-chip { background: var(--ks-in); border: 1px solid var(--ks-inb); }
+            .ks-nb { border: 1.5px solid currentColor; font-weight: 700; }
+            .ks .is-ok { color: var(--ks-ok); }
+            .ks .is-bad { color: var(--ks-bad); }
+            .ks-score b { font: 700 52px/1 var(--ks-font); font-variant-numeric: tabular-nums; }
+            .ks-score i { font-style: normal; font-size: 15px; font-weight: 600; color: var(--ks-mut); }
+            .ks-score em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 700; color: var(--ks-mut); }
+            .ks-t4 div { min-width: 0; padding: 8px 9px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
+            .ks-t4 span { display: block; font-size: 11px; font-weight: 600; color: var(--ks-mut); }
+            .ks-t4 b { display: block; margin-top: 2px; font: 700 20px/1.15 var(--ks-font); font-variant-numeric: tabular-nums; }
+            .ks-t4 .is-ink b { color: var(--ks-ink); }
+            .ks-chars b { color: var(--ks-text); }
+            .ks-gv > span { display: flex; align-items: center; gap: 6px; }
+            .ks-xp { padding: 5px 10px; border-radius: 999px; background: var(--ks-track); font-size: 12px; font-weight: 700; }
+            .ks-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .ks-btns .ks-b { height: 44px; }
+            .ks-card { padding: 10px; display: flex; flex-direction: column; gap: 6px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
+            .ks-lg { display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--ks-mut); }
+            .ks-lg b { margin-right: auto; font-weight: 600; color: var(--ks-text); }
+            .ks-lg span { display: flex; align-items: center; gap: 4px; }
+            .ks-lg :is(.y, .g, .e)::before { content: ""; width: 14px; height: 2px; background: var(--ks-acc); }
+            .ks-lg .g::before { height: 0; background: none; border-top: 2px dashed var(--ks-gh); }
+            .ks-lg .e::before { width: 6px; height: 6px; border-radius: 50%; background: var(--ks-bad); }
+            .ks-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+            .ks-chart line { stroke: var(--ks-track); }
+            .ks-chart text { fill: var(--ks-mut); font-size: 10px; }
+            .ks-chart polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+            .ks-chart polyline.y { stroke: var(--ks-acc); stroke-width: 2.5; }
+            .ks-chart polyline.g { stroke: var(--ks-gh); stroke-width: 2; stroke-dasharray: 5 4; }
+            .ks-chart circle { fill: var(--ks-bad); }
+
+            /* Weak keys: heat is the miss rate (--h) mixed into the danger colour */
+            .ks-kb { display: flex; flex-direction: column; gap: 4px; }
+            .ks-kb div { display: flex; gap: 4px; }
+            .ks-kb span { width: 30px; height: 38px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--ks-inb); background: color-mix(in srgb, var(--ks-bad) var(--h), transparent); font: 600 14px var(--ks-mono); }
+            .ks-kb span.is-w { border: 2px solid var(--ks-bad); }
+            .ks-kb.is-big, .ks-kb.is-big div { gap: 6px; }
+            .ks-kb.is-big span { width: 52px; height: 52px; border-radius: 9px; font-size: 18px; }
+            .ks-keys { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; gap: 12px; padding: 14px; background: var(--ks-panel); }
+            .ks.is-sheet .ks-keys { display: flex; }
+            .ks-kh { display: flex; align-items: flex-start; gap: 8px; }
+            .ks-kh div { flex: 1; }
+            .ks-kh b { display: block; font-size: 18px; }
+            .ks-kh span { font-size: 12px; color: var(--ks-mut); }
+            .ks-kh .ks-b { width: 36px; height: 36px; padding: 0; }
+            .ks-leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ks-mut); }
+            .ks-leg i { width: 20px; height: 10px; border-radius: 3px; border: 1px solid var(--ks-inb); background: color-mix(in srgb, var(--ks-bad) var(--h), transparent); }
+            .ks-wl { display: flex; flex-direction: column; gap: 6px; }
+            .ks-wl div { height: 38px; display: flex; align-items: center; gap: 12px; padding: 0 10px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
+            .ks-wl kbd { width: 26px; height: 26px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2px solid var(--ks-bad); border-radius: 6px; font-size: 14px; font-weight: 700; }
+            .ks-wl b { font-size: 13px; }
+            .ks-wl i { margin-left: auto; font-style: normal; font-size: 12px; color: var(--ks-mut); }
+            .ks-cap { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ks-mut); }
+            .ks-keys .ks-btns { margin-top: auto; grid-template-columns: 2fr 1fr; }
+
+            /* Max: 1280 × 800, scaled to fit by ksFitMax */
+            .pool-modal-panel.ks-max-panel { position: relative; width: auto; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+            .ks-max-frame { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; transform-origin: 0 0; overflow: hidden; border-radius: 14px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); }
+            .ks[data-layout="max"] { width: 1280px; height: 800px; padding: 40px 56px; gap: 28px; border: 0; border-radius: 0; }
+            .ks[data-layout="max"] .ks-top { height: 56px; flex-wrap: nowrap; gap: 16px; }
+            .ks[data-layout="max"] :is(.ks-brand, .ks-best) { display: flex; align-items: center; gap: 12px; }
+            .ks[data-layout="max"] .ks-brand { margin-right: 12px; font-size: 22px; }
+            .ks[data-layout="max"] .ks-brand i { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--ks-r); background: var(--ks-acc); color: var(--ks-on); }
+            .ks[data-layout="max"] .ks-brand .ks-i { width: 24px; height: 24px; }
+            .ks[data-layout="max"] .ks-seg { flex: 0 0 180px; }
+            .ks[data-layout="max"] .ks-seg button { height: 38px; font-size: 15px; }
+            .ks[data-layout="max"] .ks-tiers, .ks[data-layout="max"].is-drill .ks-prac { order: 0; flex-basis: auto; }
+            .ks[data-layout="max"] .ks-tiers { display: flex; gap: 6px; }
+            .ks[data-layout="max"].is-drill .ks-tiers { display: none; }
+            .ks[data-layout="max"] .ks-tiers button { width: 84px; height: 44px; font-size: 14px; }
+            .ks[data-layout="max"] .ks-rt { margin-left: auto; gap: 10px; }
+            .ks[data-layout="max"] .ks-b { height: 44px; }
+            .ks[data-layout="max"] .ks-best { height: 44px; padding: 0 14px; gap: 8px; box-sizing: border-box; border-radius: var(--ks-r); background: var(--ks-in); border: 1px solid var(--ks-inb); color: var(--ks-ink); }
+            .ks[data-layout="max"] .ks-best b { font-size: 15px; color: var(--ks-text); font-variant-numeric: tabular-nums; }
+            .ks[data-layout="max"] .ks-best i { font-style: normal; font-size: 12px; color: var(--ks-mut); }
+            .ks[data-layout="max"] .ks-mx { width: auto; padding: 0 14px; }
+            .ks[data-layout="max"] .ks-mx .is-in { display: none; }
+            .ks[data-layout="max"] .ks-mx :is(.is-out, span) { display: inline; }
+            .ks[data-layout="max"] .ks-hud { gap: 16px; }
+            .ks[data-layout="max"].is-gh .ks-hud { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .ks[data-layout="max"].is-gh .ks-tile.t-gh { display: flex; }
+            .ks[data-layout="max"] .t-time .ks-bar { display: block; }
+            .ks[data-layout="max"] .ks-tile { padding: 16px 20px; gap: 6px; }
+            .ks[data-layout="max"] .ks-tile .l { font-size: 12px; }
+            .ks[data-layout="max"] .ks-tile .v { font-size: 44px; line-height: 1; }
+            .ks[data-layout="max"] .ks-tile u { display: inline; }
+            .ks[data-layout="max"] .ks-bar { height: 6px; border-radius: 3px; background: var(--ks-track); overflow: hidden; }
+            .ks[data-layout="max"] .ks-box { padding: 40px 48px; border-radius: var(--ks-r2); }
+            .ks[data-layout="max"] .ks-prompt { font-size: 16px; }
+            .ks[data-layout="max"] .ks-txt { --lh: 64px; --ch: 44px; font-size: 34px; }
+            .ks[data-layout="max"].is-code .ks-txt { --lh: 48px; --ch: 32px; font-size: 24px; }
+            .ks[data-layout="max"] .ks-car { width: 3px; }
+            .ks[data-layout="max"] .ks-gc { border-left-width: 3px; }
+            .ks[data-layout="max"] .ks-gc b { left: -12px; top: -20px; font-size: 13px; }
+            .ks[data-layout="max"] .ks-foot { height: 28px; font-size: 13px; }
+            .ks[data-layout="max"].is-done :is(.ks-top, .ks-foot) { display: flex; }
+            .ks[data-layout="max"].is-done .ks-res { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 32px; }
+            .ks[data-layout="max"] .ks-rl { display: flex; flex-direction: column; gap: 16px; }
+            .ks[data-layout="max"] .ks-rr { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+            .ks[data-layout="max"] :is(.ks-res .ks-heat, .ks-btns .is-mx) { display: flex; }
+            .ks[data-layout="max"] .ks-chart .c-m { display: block; }
+            .ks[data-layout="max"] :is(.ks-btns .is-cmp, .ks-chart .c-s) { display: none; }
+            .ks[data-layout="max"] .ks-card { padding: 20px; gap: 12px; }
+            .ks[data-layout="max"] .ks-lg { font-size: 13px; gap: 18px; }
+            .ks[data-layout="max"] .ks-lg b { font-size: 15px; font-weight: 700; }
+            .ks[data-layout="max"] .ks-score b { font-size: 96px; }
+            .ks[data-layout="max"] .ks-score { flex-wrap: wrap; }
+            .ks[data-layout="max"] .ks-score em { flex-basis: 100%; margin: 6px 0 0; font-size: 16px; }
+            .ks[data-layout="max"] .ks-t4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .ks[data-layout="max"] .ks-t4 div { padding: 14px 18px; }
+            .ks[data-layout="max"] .ks-t4 span { font-size: 13px; }
+            .ks[data-layout="max"] .ks-t4 b { font-size: 32px; }
+            .ks[data-layout="max"] :is(.ks-chars, .ks-gv) { font-size: 14px; }
+            .ks[data-layout="max"] .ks-btns .ks-b { height: 52px; font-size: 15px; }
+            .ks[data-layout="max"] .ks-chart text { font-size: 12px; }
+            /* ═══ END KEYSTORM THEME ═══ */
 
             .snake-game-container {
                 background: rgba(255, 255, 255, 0.08);
@@ -26413,12 +26898,6 @@
                 to { transform: translateX(0); opacity: 1; }
             }
 
-            #flappy-canvas {
-                cursor: pointer;
-                border-radius: 12px;
-                box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
-            }
-
             #tetris-canvas {
                 border-radius: 12px;
                 box-shadow: 0 0 20px rgba(108, 92, 231, 0.3), inset 0 2px 8px rgba(0, 0, 0, 0.5);
@@ -27128,7 +27607,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     // ABOUT (design: Attendance widget · revamped, B1 About): the (i) button opens a dialog over the
     // control bar; its close button, Escape or a click outside shuts it.
     const ATT_ABOUT_GAMES = [['g-snake', 'Snake', '3 modes, 12 stages, golden bite, 5 skins'], ['g-pool', 'Pool', '8-Ball, 9-Ball, Snooker and Quick Fire, 4 CPU tiers, tournaments, 10 cues'],
-        ['g-flappy', 'Flappy', 'Dynamic gap &amp; speed scaling per score'], ['g-aim', 'AimLab', '6 aim &amp; reaction scenarios, 2D/3D, crosshair editor'],
+        ['g-typist', 'Keystorm', 'Text &amp; code typing, 3 tiers, ghost race, weak-key drills'], ['g-aim', 'AimLab', '6 aim &amp; reaction scenarios, 2D/3D, crosshair editor'],
         ['g-tasbih', 'Tasbih', 'Digital prayer counter with memory'], ['g-ludo', 'Ludo', 'Ludo Star rules, 3 CPU tiers, 2–4P hot-seat'],
         ['g-tetris', 'Tetris', '7-bag + next piece, ghost, wall kicks'], ['g-breakout', 'Breakout', '11 powerups, multi-ball, combo system'],
         ['g-board', 'Leaderboard', 'Team by total XP, finds you; per-game boards']];
@@ -28018,6 +28497,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         // The pool canvas cannot read CSS, so it caches the theme's colours; drop them.
         if (typeof poolOnThemeChange === 'function') poolOnThemeChange();
         if (typeof aimOnThemeChange === 'function') aimOnThemeChange();
+        if (typeof ksOnThemeChange === 'function') ksOnThemeChange();
     }
 
     // Game Mode: show/hide left and right panels
@@ -28679,7 +29159,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 <div class="snake-game-container">
                     <div class="game-switcher">
                         <button id="game-switch-snake" class="game-switch-btn active" onclick="window.switchGame('snake')" title="Snake Game">${attIcon('g-snake')}</button>
-                        <button id="game-switch-flappy" class="game-switch-btn" onclick="window.switchGame('flappy')" title="Flappy Bird">${attIcon('g-flappy')}</button>
+                        <button id="game-switch-typist" class="game-switch-btn" onclick="window.switchGame('typist')" title="Keystorm">${attIcon('g-typist')}</button>
                         <button id="game-switch-tetris" class="game-switch-btn" onclick="window.switchGame('tetris')" title="Tetris">${attIcon('g-tetris')}</button>
                         <button id="game-switch-aim" class="game-switch-btn" onclick="window.switchGame('aim')" title="AimLab">${attIcon('g-aim')}</button>
                         <button id="game-switch-breakout" class="game-switch-btn" onclick="window.switchGame('breakout')" title="Breakout">${attIcon('g-breakout')}</button>
@@ -28694,8 +29174,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                             <span id="snake-mode-chip" class="snake-score snake-mode-chip">${attIcon('walled')} Walled</span>
                             ${gameScoreBtn('snake', 'snake-high-score', 'snake-current-score')}
                         </div>
-                        <div id="flappy-scoreboard" class="snake-scoreboard" style="display: none;">
-                            ${gameScoreBtn('flappy', 'flappy-high-score', 'flappy-current-score')}
+                        <div id="typist-scoreboard" class="snake-scoreboard" style="display: none;">
+                            ${gameScoreBtn('typist', 'typist-high-score', 'typist-current-score')}
                         </div>
                         <div id="tetris-scoreboard" class="snake-scoreboard" style="display: none;">
                             <span class="snake-score gsb-aside">Ln <span id="tetris-lines">0</span> · Lv <span id="tetris-level">1</span></span>
@@ -28729,7 +29209,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
                     <canvas id="snake-canvas" class="snake-canvas" width="368" height="368"></canvas>
 
-                    <canvas id="flappy-canvas" class="snake-canvas" width="368" height="368" style="display:none;"></canvas>
+                    <!-- Keystorm: initKeystorm() builds the panel in here (typist-dev/). -->
+                    <div id="typist-root" class="typist-root" style="display: none;"></div>
 
                     <canvas id="tetris-canvas" class="snake-canvas" width="368" height="368" style="display:none;"></canvas>
                     <canvas id="breakout-canvas" class="snake-canvas" width="368" height="368" style="display:none; cursor:none;"></canvas>
@@ -28764,11 +29245,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <!-- Per-game leaderboard, shown over whichever board is active.
                          One element for all panels: only one game is ever visible. -->
                     <div id="game-lb-overlay" class="game-lb-overlay" style="display:none;"></div>
-
-                    <div id="flappy-controls" class="snake-controls" style="display: none;">
-                        <button class="snake-btn is-primary" onclick="window.startFlappyGameBtn()">${attIcon('play')} Play</button>
-                        <button class="snake-btn" onclick="window.resetFlappyGameBtn()">${attIcon('reset')} Reset</button>
-                    </div>
 
                     <div id="tetris-controls" class="snake-controls" style="display: none;">
                         <button class="snake-btn is-primary" onclick="window.startTetrisGameBtn()">${attIcon('play')} Play</button>
@@ -28940,7 +29416,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 initLeaderboard();
                 checkGamesUnlock();
                 setInterval(gamesOpen, 5000);
-                flappyHighScore = loadFlappyHighScore();
                 tetrisHighScore = loadTetrisHighScore();
 
                 awardXP(totalWorkedTime / 3600, day);
@@ -28951,7 +29426,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
                     switch(e.key) {
                         case '1': window.switchGame('snake'); break;
-                        case '2': window.switchGame('flappy'); break;
+                        case '2': window.switchGame('typist'); break;
                         case '3': window.switchGame('tetris'); break;
                         case '5': window.switchGame('aim'); break;
                         case '6': window.switchGame('breakout'); break;
@@ -28963,7 +29438,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                         case 'Escape':
                             switch(currentGame) {
                                 case 'snake': resetSnakeGame(); break;
-                                case 'flappy': resetFlappyGame(); break;
                                 case 'tetris': resetTetrisGame(); break;
                                 case 'breakout': resetBreakoutGame(); break;
                                 case 'ludo': resetLudoGame(); break;
@@ -29020,8 +29494,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             updateGameTitle(gameKey);
         };
 
-        window.startFlappyGameBtn = () => { startFlappyGame(); };
-        window.resetFlappyGameBtn = () => { resetFlappyGame(); };
         window.startTetrisGameBtn = () => { startTetrisGame(); };
         window.resetTetrisGameBtn = () => { resetTetrisGame(); };
         window.startBreakoutGameBtn = () => { startBreakoutGame(); };
@@ -29049,7 +29521,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         window.prayerResetBtn = prayerReset;
         // Game Mode lock: every game entry point on window does nothing while locked.
         ['snakePlayPause', 'resetSnake', 'cycleSnakeModeBtn', 'toggleSnakeSkinTrayBtn', 'switchGame',
-            'startFlappyGameBtn', 'resetFlappyGameBtn', 'startTetrisGameBtn', 'resetTetrisGameBtn', 'startBreakoutGameBtn', 'resetBreakoutGameBtn',
+            'startTetrisGameBtn', 'resetTetrisGameBtn', 'startBreakoutGameBtn', 'resetBreakoutGameBtn',
             'startLudoGameBtn', 'resetLudoGameBtn', 'cycleLudoModeBtn', 'toggleLudoMaximizeBtn', 'prayerIncrementBtn', 'prayerResetBtn'].forEach(name => {
             const fn = window[name];
             if (typeof fn === 'function') window[name] = (...args) => (gamesOpen() ? fn(...args) : gamesLockedNotice());

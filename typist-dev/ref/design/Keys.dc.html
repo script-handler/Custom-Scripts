@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keystorm weak keys</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 400px; height: 520px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 14px; background: #24202F; color: #EEEAF6; font-family: 'Sora', system-ui, sans-serif; border: 1px solid rgba(255,255,255,0.09); border-radius: 18px; overflow: hidden">
+
+  <div style="display: flex; align-items: flex-start; gap: 8px">
+    <div style="flex: 1">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 700">Weak keys</h2>
+      <div style="margin-top: 2px; font-size: 12px; color: #A8A2B8">Miss rate per key over your last 20 runs</div>
+    </div>
+    <a href="Results.dc.html" aria-label="Close" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid rgba(255,255,255,0.09); color: #EEEAF6">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </a>
+  </div>
+
+  <div role="img" aria-label="Keyboard heatmap: p 14%, b 11% and y 9% are missed most" style="display: flex; flex-direction: column; gap: 4px">
+    <sc-for list="{{rows}}" as="row" hint-placeholder-count="3">
+      <div style="display: flex; gap: 4px; padding-left: {{row.indent}}px">
+        <sc-for list="{{row.keys}}" as="k" hint-placeholder-count="9">
+          <span style="width: 32px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: {{k.bg}}; border: {{k.b}}; font: 600 14px 'JetBrains Mono', monospace; color: #EEEAF6">{{k.key}}</span>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #A8A2B8">
+    <span style="margin-right: 4px">Miss rate</span>
+    <span>0%</span>
+    <sc-for list="{{legend}}" as="l" hint-placeholder-count="5"><span style="width: 22px; height: 10px; border-radius: 3px; background: {{l.bg}}; border: 1px solid rgba(255,255,255,0.09)"></span></sc-for>
+    <span>12%+</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A8A2B8">Weakest three</div>
+    <sc-for list="{{worst}}" as="w" hint-placeholder-count="3">
+      <div style="height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 10px; border-radius: 12px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09)">
+        <span style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 2px solid #FF8A95; font: 700 14px 'JetBrains Mono', monospace">{{w.key}}</span>
+        <span style="font-size: 13px; font-weight: 600">{{w.rate}} missed</span>
+        <span style="margin-left: auto; font-size: 12px; color: #A8A2B8">{{w.ms}} avg</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: auto">
+    <a href="Drill.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #8B78F0; color: #14111F; font-weight: 700; font-size: 14px; text-decoration: none">Drill p · b · y</a>
+    <a href="Results.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.12); color: #EEEAF6; font-weight: 700; font-size: 14px; text-decoration: none">Back</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":400,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rate = { q: 1, w: 2, e: 3, r: 4, t: 2, y: 9, u: 3, i: 2, o: 4, p: 14, a: 1, s: 2, d: 3, f: 1, g: 4, h: 2, j: 1, k: 5, l: 3, z: 2, x: 3, c: 2, v: 4, b: 11, n: 2, m: 3 };
+    const top = ['p', 'b', 'y'];
+    const heat = pct => 'color-mix(in srgb, #FF8A95 ' + Math.min(45, Math.round(pct * 3.4)) + '%, rgba(255,255,255,0.04))';
+    const key = k => ({ key: k, bg: heat(rate[k]), b: top.includes(k) ? '2px solid #FF8A95' : '1px solid rgba(255,255,255,0.09)' });
+    return {
+      rows: [
+        { indent: 0, keys: 'qwertyuiop'.split('').map(key) },
+        { indent: 10, keys: 'asdfghjkl'.split('').map(key) },
+        { indent: 28, keys: 'zxcvbnm'.split('').map(key) }
+      ],
+      legend: [0, 3, 6, 9, 12].map(p => ({ bg: heat(p) })),
+      worst: [{ key: 'p', rate: '14%', ms: '312 ms' }, { key: 'b', rate: '11%', ms: '284 ms' }, { key: 'y', rate: '9%', ms: '251 ms' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

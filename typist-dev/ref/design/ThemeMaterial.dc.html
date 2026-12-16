@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keystorm in Material You</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Chakra+Petch:wght@500;600;700&amp;family=Inter:wght@400;600;700&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 920px; height: 640px; box-sizing: border-box; padding: 36px 40px; display: flex; flex-direction: column; gap: 20px; background: #ECE6F0; font-family: 'Roboto', system-ui, sans-serif">
+  <div style="font-size: 16px; font-weight: 700; color: #1D1B20">Material You</div>
+  <div style="display: flex; gap: 40px">
+    <dc-import name="Main" screen="typing" theme="material" hint-size="400px,520px"></dc-import>
+    <dc-import name="Results" theme="material" hint-size="400px,520px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":920,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

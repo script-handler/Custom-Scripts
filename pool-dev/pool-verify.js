@@ -95,7 +95,7 @@ ok('⚙️ offers the shot camera: Overhead or Stay 3D', /sel\('poolShotCam', [^
     ok('userPreferences defaults the clocks and 2 Players\' names', /poolClock: 30,/.test(src) && /snookerClock: 45,/.test(src) && /poolP1Name: '',/.test(src) && /poolP2Name: '',/.test(src));
     ok('the pool panel\'s title goes through poolRenderTitle', /if \(gameKey === 'pool' && typeof poolRenderTitle === 'function'\) poolRenderTitle\(el\);/.test(src));
 }
-ok('applyPreferences tells pool the theme changed', /applyGameMode\(\);\n[^\n]*\n\s+if \(typeof poolOnThemeChange === 'function'\) poolOnThemeChange\(\);\n(?:[^\n]*aimOnThemeChange\(\);\n)?    \}/.test(src.replace(/\r\n/g, '\n')));
+ok('applyPreferences tells pool the theme changed', /applyGameMode\(\);\n[^\n]*\n\s+if \(typeof poolOnThemeChange === 'function'\) poolOnThemeChange\(\);\n(?:[^\n]*(?:aim|ks)OnThemeChange\(\);\n)*    \}/.test(src.replace(/\r\n/g, '\n')));
 {
     const m = /function toggleGameMaxModal\(cfg\) \{[\s\S]*?\n    \}\n/.exec(src);
     const fn = m ? m[0] : '';

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keystorm leaderboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 400px; height: 520px; box-sizing: border-box; display: flex; flex-direction: column; background: #12131D; color: #EEEAF6; font-family: 'Sora', system-ui, sans-serif; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; overflow: hidden">
+
+  <div style="height: 52px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; border-bottom: 1px solid rgba(255,255,255,0.08)">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B3A6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+    <span style="font-size: 15px; font-weight: 700; margin-right: auto">Keystorm</span>
+    <span style="display: flex; gap: 3px">
+      <button type="button" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #8B78F0; background: rgba(139,120,240,0.18); color: #EEEAF6; font: 600 12px 'Sora', sans-serif">Text</button>
+      <button type="button" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: transparent; color: #A8A2B8; font: 600 12px 'Sora', sans-serif">Code</button>
+    </span>
+    <button type="button" aria-label="Close" style="width: 32px; height: 32px; border: 0; background: transparent; color: #A8A2B8; display: flex; align-items: center; justify-content: center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px 12px">
+    <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="3">
+      <button type="button" style="height: 32px; border-radius: 8px; border: 1px solid {{tab.b}}; background: {{tab.bg}}; color: {{tab.c}}; font: 600 12px 'Sora', sans-serif">{{tab.label}}{{tab.live}}</button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+    <div style="height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #A8A2B8; border-bottom: 1px solid rgba(255,255,255,0.12)">
+      <span style="width: 22px; text-align: center">#</span><span style="flex: 1">Player</span><span>Score</span>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+      <div style="height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,0.05); background: {{r.bg}}">
+        <span style="width: 22px; text-align: center; font-size: 13px; font-weight: 700; color: {{r.rc}}">{{r.rank}}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+          <span style="font-size: 11px; color: #A8A2B8">{{r.extra}}</span>
+        </span>
+        <span style="font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{r.score}} <span style="font-size: 11px; font-weight: 600; color: #A8A2B8">pts</span></span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="padding: 10px 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: #A8A2B8">Text · Normal · 60 s · score = wpm × accuracy² × 10 × 1.15</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":400,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tabs = ['Easy', 'Normal', 'Hard'].map(label => label === 'Normal'
+      ? { label, live: ' •', b: '#8B78F0', bg: 'rgba(139,120,240,0.18)', c: '#EEEAF6' }
+      : { label, live: '', b: 'rgba(255,255,255,0.14)', bg: 'transparent', c: '#A8A2B8' });
+    const data = [
+      ['Player name', '118 wpm · 98%', '1,302'],
+      ['Player name', '109 wpm · 97%', '1,183'],
+      ['Player name', '101 wpm · 98%', '1,116'],
+      ['You', '92 wpm · 97%', '995'],
+      ['Player name', '88 wpm · 96%', '933'],
+      ['Player name', '81 wpm · 95%', '841'],
+      ['Player name', '74 wpm · 96%', '784']
+    ];
+    const medal = ['#FFC857', '#C9CDD6', '#E0A27A'];
+    return {
+      tabs,
+      rows: data.map((d, i) => ({
+        rank: i + 1, name: d[0], extra: d[1], score: d[2],
+        rc: medal[i] || '#A8A2B8',
+        bg: d[0] === 'You' ? 'rgba(139,120,240,0.16)' : 'transparent'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

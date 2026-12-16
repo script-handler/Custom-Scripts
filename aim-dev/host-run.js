@@ -16,13 +16,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SECRET = '5eed'.repeat(16), TAG = crypto.createHash('sha256').update(SECRET).digest('hex').slice(0, 32);
 const registry = () => JSON.stringify({ files: { 'attendance_widget_registry.json': { content: JSON.stringify({ lastUpdated: new Date().toISOString(), players: [], gamesUnlock: { n: 1, tags: { [TAG]: { at: new Date().toISOString(), n: 0 } }, grants: {} } }) } } });
 
-function page() {
+function page(extra) {
     let script = fs.readFileSync(path.join(ROOT, 'AttendanceTimeCheckerPlus.js'), 'utf8');
     const end = script.lastIndexOf('})();');
     const probe = `
     window.__aim = { S: aimS, AIM_SCEN, aimDist, aimAddTarget, aimCamp, aimOv, aimTrackPos, aimCam, aimToCam, aimProj, aimDir, AIM_D, collectGameModeBests, setBoard(a) { leaderboardData = a; }, get xp() { return userXP; }, get currentGame() { return currentGame; }, get prefs() { return userPreferences; }, applyPreferences };
 `;
-    script = script.slice(0, end) + probe + script.slice(end);
+    script = script.slice(0, end) + probe + (extra || '') + script.slice(end);
     return `<!doctype html><html><head><meta charset="utf-8"><title>Attendance</title></head>
 <style>body { margin: 0; background: #1b1d2a; } @media (prefers-color-scheme: light) { body { background: #eef1f6; } }</style>
 <body><div class="main-attendance-table"><table><tbody id="rows"></tbody></table></div>
@@ -38,7 +38,10 @@ window.$ = sel => ({ before: el => { const t = document.querySelector(sel); if (
 // perf-check.js boots through this too; gpu: true keeps the GPU (real compositing and canvas).
 async function boot(opts) {
     const port = 9700 + Math.floor(Math.random() * 200), gpu = opts && opts.gpu;
-    const proc = spawn(CHROME, ['--headless=new', gpu ? '--enable-gpu-rasterization' : '--disable-gpu', '--remote-debugging-port=' + port, '--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'aim-host-')),
+    const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'aim-host-'));
+    // Chrome must be dead before its profile can go (Windows keeps the files locked): kill it synchronously.
+    process.on('exit', () => { try { require('child_process').execSync('taskkill /pid ' + proc.pid + ' /T /F', { stdio: 'ignore' }); } catch (_) {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch (_) {} });
+    const proc = spawn(CHROME, ['--headless=new', gpu ? '--enable-gpu-rasterization' : '--disable-gpu', '--remote-debugging-port=' + port, '--user-data-dir=' + prof,
         '--no-first-run', '--no-default-browser-check', '--window-size=1400,1000', 'about:blank'], { stdio: 'ignore' });
     const bail = setTimeout(() => { console.log('✗ TIMEOUT'); try { proc.kill(); } catch (_) {} process.exit(2); }, 300000);
     let target;
@@ -47,7 +50,7 @@ async function boot(opts) {
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise(r => ws.addEventListener('open', r));
     let id = 0;
-    const pending = {}, errors = [], html = page();
+    const pending = {}, errors = [], html = page(opts && opts.probe);
     const send = (method, params) => new Promise(r => { const n = ++id; pending[n] = r; ws.send(JSON.stringify({ id: n, method, params })); });
     ws.addEventListener('message', e => {
         const m = JSON.parse(e.data);

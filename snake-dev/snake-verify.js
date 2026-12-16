@@ -927,7 +927,7 @@ ok('pool bests are collected via the seeding loader, not the raw key',
 ok('snakeCampaign is gated on stages CLEARED, matching its backfill',
    /snakeCampaign: \(p\.stagesCleared \|\| 0\) >= 6/.test(src));
 ok('the board registry exists', has('const LB_BOARDS'));
-ok('every game has a board', ['snake', 'tetris', 'breakout', 'flappy', 'aim', 'reflex', 'pool', 'ludo']
+ok('every game has a board', ['snake', 'tetris', 'breakout', 'typist', 'aim', 'reflex', 'pool', 'ludo']
    .every(g => new RegExp('\\b' + g + ':\\s*\\{[^}]*label:').test(src)));
 ok('RefleX is marked lower-is-better', has('lowerIsBetter: true'));
 // The per-game boards used to be a section appended under the Leaderboard
@@ -942,7 +942,7 @@ ok('the leaderboard is the left-column panel: player rows that carry their achie
 // Every ranked game needs a button, or its board is unreachable now that the
 // panel section is gone.
 // RefleX's boards are AimLab's Screen and Target tabs, behind the aim button.
-const LB_GAMES = ['snake', 'tetris', 'breakout', 'flappy', 'aim', 'pool', 'ludo'];
+const LB_GAMES = ['snake', 'tetris', 'breakout', 'typist', 'aim', 'pool', 'ludo'];
 LB_GAMES.forEach(g => {
     ok(g + ' has a scoreboard button wired to its board',
        has("${gameScoreBtn('" + g + "'"));
@@ -988,7 +988,9 @@ ok('the old "Best: …" label pairs are gone',
 // every identifier the new scoreboard code reads is actually declared.
 [
     // AimLab (aim-dev/) holds both aim and RefleX's reaction state in aimS; the scenarios in AIM_SCEN.
-    ['aimS', 'const'], ['AIM_SCEN', 'const'], ['flappyScore', 'let'], ['flappyHighScore', 'let'],
+    ['aimS', 'const'], ['AIM_SCEN', 'const'],
+    // Keystorm (typist-dev/) keeps its state in ksS.
+    ['ksS', 'const'],
     ['tetrisScore', 'let'], ['tetrisLines', 'let'], ['tetrisLevel', 'let'],
     ['tetrisHighScore', 'let'], ['breakoutScore', 'let'], ['breakoutHighScore', 'let'],
     // Pool v2's header shows only the wins in the mode being played; the balls-potted

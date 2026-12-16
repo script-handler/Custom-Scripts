@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keystorm results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Chakra+Petch:wght@500;600;700&amp;family=Inter:wght@400;600;700&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 400px; height: 520px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: {{t.panel}}; color: {{t.text}}; font-family: {{t.font}}; border: 1px solid {{t.border}}; border-radius: {{t.r}}px; overflow: hidden">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <span style="padding: 5px 10px; border-radius: 999px; background: {{t.inner}}; border: 1px solid {{t.innerB}}; font-size: 12px; font-weight: 600; color: {{t.muted}}">Text · Normal · 60 s</span>
+    <span style="padding: 5px 10px; border-radius: 999px; border: 1.5px solid {{t.ok}}; font-size: 12px; font-weight: 700; color: {{t.ok}}">New best</span>
+  </div>
+
+  <div style="display: flex; align-items: baseline; gap: 8px">
+    <span style="font: 700 52px/1 {{t.font}}; font-variant-numeric: tabular-nums; color: {{t.text}}">995</span>
+    <span style="font-size: 15px; font-weight: 600; color: {{t.muted}}">pts</span>
+    <span style="margin-left: auto; font-size: 13px; font-weight: 700; color: {{t.ok}}">+78 vs your best</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <sc-for list="{{tiles}}" as="tile" hint-placeholder-count="4">
+      <div style="padding: 8px 9px; background: {{t.inner}}; border: 1px solid {{t.innerB}}; border-radius: {{t.rs}}px">
+        <div style="font-size: 11px; font-weight: 600; color: {{t.muted}}">{{tile.label}}</div>
+        <div style="margin-top: 2px; font: 700 20px/1.15 {{t.font}}; font-variant-numeric: tabular-nums; color: {{tile.c}}">{{tile.value}}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="padding: 10px; background: {{t.inner}}; border: 1px solid {{t.innerB}}; border-radius: {{t.rs}}px; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; align-items: center; gap: 12px; font-size: 11px; color: {{t.muted}}">
+      <span style="font-weight: 600; color: {{t.text}}; margin-right: auto">WPM each second</span>
+      <span style="display: flex; align-items: center; gap: 4px"><span style="width: 14px; height: 2px; background: {{t.accent}}"></span>You</span>
+      <span style="display: flex; align-items: center; gap: 4px"><span style="width: 14px; border-top: 2px dashed {{t.ghost}}"></span>Ghost</span>
+      <span style="display: flex; align-items: center; gap: 4px"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{t.danger}}"></span>Error</span>
+    </div>
+    <svg width="346" height="84" viewBox="0 0 346 84" role="img" aria-label="WPM each second: you finish at 96, your ghost at 92, errors at 18, 30 and 48 seconds">
+      <line x1="0" x2="346" y1="{{y80}}" y2="{{y80}}" stroke="{{t.guide}}" stroke-width="1"/>
+      <line x1="0" x2="346" y1="{{y100}}" y2="{{y100}}" stroke="{{t.guide}}" stroke-width="1"/>
+      <text x="0" y="{{y100t}}" font-size="10" fill="{{t.muted}}">100</text>
+      <text x="0" y="{{y80t}}" font-size="10" fill="{{t.muted}}">80</text>
+      <polyline points="{{ghostPts}}" fill="none" stroke="{{t.ghost}}" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+      <polyline points="{{youPts}}" fill="none" stroke="{{t.accent}}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <sc-for list="{{errs}}" as="e" hint-placeholder-count="3">
+        <circle cx="{{e.x}}" cy="{{e.y}}" r="3.5" fill="{{t.danger}}"/>
+      </sc-for>
+    </svg>
+  </div>
+
+  <div style="font-size: 12px; color: {{t.muted}}"><b style="color: {{t.text}}">468</b> correct · <b style="color: {{t.text}}">9</b> wrong · <b style="color: {{t.text}}">3</b> extra · <b style="color: {{t.text}}">2</b> missed</div>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {{t.ok}}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6Z"/><circle cx="9.5" cy="11" r="1"/><circle cx="14.5" cy="11" r="1"/></svg>
+      Beat your ghost by +6 wpm
+    </span>
+    <span style="padding: 5px 10px; border-radius: 999px; background: {{t.track}}; font-size: 12px; font-weight: 700; color: {{t.text}}">+45 XP</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto">
+    <a href="Main.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: {{t.rs}}px; background: {{t.accent}}; color: {{t.onAccent}}; font: 700 14px {{t.font}}; text-decoration: none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      Restart
+    </a>
+    <a href="Keys.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: {{t.rs}}px; border: 1.5px solid {{t.innerB}}; color: {{t.text}}; font: 700 14px {{t.font}}; text-decoration: none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+      Weak keys
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["aurora","auroraLight","cyber","liquid","business","material"],"default":"aurora"},"$preview":{"width":400,"height":520}}'>
+const KS_THEMES = {
+  aurora:      { panel: '#24202F', border: 'rgba(255,255,255,0.09)', inner: 'rgba(255,255,255,0.045)', innerB: 'rgba(255,255,255,0.09)', track: '#3A3450', guide: '#3A3450', text: '#EEEAF6', muted: '#A8A2B8', accent: '#8B78F0', onAccent: '#14111F', ink: '#B3A6FF', ghost: 'rgba(179,166,255,0.75)', ok: '#5FD3A1', danger: '#FF8A95', font: "'Sora', system-ui, sans-serif", r: 18, rs: 12 },
+  auroraLight: { panel: '#F6F4FC', border: 'rgba(109,91,208,0.18)', inner: 'rgba(255,255,255,0.7)', innerB: 'rgba(109,91,208,0.16)', track: '#E2DDF3', guide: '#D9D5E8', text: '#1E1B2E', muted: '#5B5670', accent: '#6D5BD0', onAccent: '#FFFFFF', ink: '#5A47BF', ghost: 'rgba(90,71,191,0.6)', ok: '#17704A', danger: '#B3261E', font: "'Sora', system-ui, sans-serif", r: 18, rs: 12 },
+  cyber:       { panel: '#04050C', border: 'rgba(255,242,0,0.35)', inner: 'rgba(255,242,0,0.05)', innerB: 'rgba(255,242,0,0.28)', track: 'rgba(255,242,0,0.18)', guide: 'rgba(255,242,0,0.22)', text: '#FFF200', muted: 'rgba(255,242,0,0.72)', accent: '#FFF200', onAccent: '#07091A', ink: '#00F0FF', ghost: 'rgba(0,240,255,0.8)', ok: '#00F0FF', danger: '#FF4D7A', font: "'Chakra Petch', 'Sora', sans-serif", r: 2, rs: 2 },
+  liquid:      { panel: '#192A40', border: 'rgba(255,255,255,0.16)', inner: 'rgba(255,255,255,0.06)', innerB: 'rgba(255,255,255,0.14)', track: '#2A4566', guide: '#2A4566', text: '#F4F8FF', muted: '#A6C8E8', accent: '#64B5F6', onAccent: '#101B2D', ink: '#A6C8E8', ghost: 'rgba(77,208,200,0.85)', ok: '#4DD0C8', danger: '#FF8A95', font: "'Sora', system-ui, sans-serif", r: 24, rs: 16 },
+  business:    { panel: '#FFFFFF', border: '#E3E8EF', inner: '#F7F9FC', innerB: '#E3E8EF', track: '#E3E8EF', guide: '#E3E8EF', text: '#2B2B2B', muted: '#5F6672', accent: '#1E88E5', onAccent: '#FFFFFF', ink: '#1565C0', ghost: 'rgba(21,101,192,0.55)', ok: '#2E7D32', danger: '#C62828', font: "'Inter', system-ui, sans-serif", r: 10, rs: 8 },
+  material:    { panel: '#FEF7FF', border: '#E7E0EC', inner: '#F3EDF7', innerB: '#E7E0EC', track: '#E8DEF8', guide: '#E7E0EC', text: '#1D1B20', muted: '#49454F', accent: '#6750A4', onAccent: '#FFFFFF', ink: '#6750A4', ghost: 'rgba(103,80,164,0.55)', ok: '#386A20', danger: '#B3261E', font: "'Roboto', system-ui, sans-serif", r: 28, rs: 16 }
+};
+
+class Component extends DCLogic {
+  renderVals() {
+    const t = KS_THEMES[this.props.theme ?? 'aurora'] || KS_THEMES.aurora;
+    const you = [74, 82, 88, 91, 86, 93, 95, 90, 94, 97, 92, 96];
+    const ghost = [72, 80, 84, 86, 85, 88, 90, 88, 89, 91, 90, 92];
+    const X = i => +(24 + i * 29.2).toFixed(1);
+    const Y = w => +(80 - (w - 60) * 1.4).toFixed(1);
+    const pts = a => a.map((w, i) => X(i) + ',' + Y(w)).join(' ');
+    return {
+      t,
+      tiles: [
+        { label: 'WPM', value: '92', c: t.ink },
+        { label: 'Accuracy', value: '97%', c: t.text },
+        { label: 'Raw', value: '96', c: t.text },
+        { label: 'Consistency', value: '84%', c: t.text }
+      ],
+      youPts: pts(you), ghostPts: pts(ghost),
+      errs: [2, 5, 8].map(i => ({ x: X(i), y: Y(you[i]) })),
+      y80: Y(80), y100: Y(100), y80t: Y(80) - 3, y100t: Y(100) - 3
+    };
+  }
+}
+</script>
+</body>
+</html>
