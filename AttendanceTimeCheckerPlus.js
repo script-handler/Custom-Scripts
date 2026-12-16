@@ -828,7 +828,8 @@
             },
             body: JSON.stringify({
                 event_type: 'registry-update',
-                client_payload: { player, plus: await plusProof(), build_token: BUILD_TOKEN, build_label: BUILD_LABEL }
+                // admin_key: an admin restore may sync an account this browser doesn't own
+                client_payload: { player, plus: await plusProof(), build_token: BUILD_TOKEN, build_label: BUILD_LABEL, ...(_adminKey ? { admin_key: _adminKey } : {}) }
             })
         });
         if (!res.ok) {

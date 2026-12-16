@@ -1,4 +1,4 @@
-// The admin page (github-actions-bot/admin/index.html) in headless Chrome.
+// The admin page (atc-admin/index.html, its own private repo) in headless Chrome.
 //
 //   node pool-dev/admin-verify.js [dir]
 //
@@ -14,7 +14,7 @@ const { browserPath } = require('./browser');
 const { keyFor } = require('../tools/games-key');
 
 const ROOT = path.join(__dirname, '..');
-const PAGE = path.join(ROOT, 'github-actions-bot', 'admin', 'index.html');
+const PAGE = path.join(ROOT, 'atc-admin', 'index.html');
 const OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'admin-verify'));
 let pass = 0, fail = 0;
 const ok = (name, cond, detail) => {
@@ -23,7 +23,7 @@ const ok = (name, cond, detail) => {
 };
 const head = t => console.log('\n── ' + t + ' ' + '─'.repeat(Math.max(0, 50 - t.length)));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-if (!fs.existsSync(PAGE)) { console.log('  · github-actions-bot/admin/index.html is not here; nothing to test\n\n0 passed, 0 failed'); process.exit(0); }
+if (!fs.existsSync(PAGE)) { console.log('  · atc-admin/index.html is not here; nothing to test\n\n0 passed, 0 failed'); process.exit(0); }
 
 // ── The userscript's own derivations, lifted from it ─────────────────
 const HOST = fs.readFileSync(path.join(ROOT, 'AttendanceTimeCheckerPlus.js'), 'utf8').replace(/\r\n/g, '\n');
