@@ -80,9 +80,11 @@ eq(K.ksGhostAt(null, 1000), 0, 'no curve, no ghost');
     ok(norm.some(w => /^[A-Z]/.test(w.t)) && norm.some(w => w.t.endsWith('.')) && norm.some(w => w.t.endsWith(',')), 'Normal: capitals, full stops, commas');
     const hard = words('text', 'hard', 3).map(w => w.t).join(' ');
     ok(K.KS_QUOTES.some(q => hard.includes(q)) && /\d/.test(K.KS_QUOTES.join('')), 'Hard: whole quotes, some with numbers');
-    ok(words('code', 'easy', 3).every(w => !w.ind) && words('code', 'easy', 3).filter(w => w.nl).length >= 20, 'Code Easy: one CSS line per declaration');
+    ok(words('code', 'easy', 3).every(w => w.ind <= 1), 'Code Easy: one-liners, at most one indent');
     ok(words('code', 'hard', 3).some(w => w.ind >= 2), 'Code Hard: nested indents');
-    const lines = [...K.KS_CSS, ...K.KS_JS1, ...K.KS_JS.join('\n').split('\n')];
+    const lines = Object.values(K.KS_CODE).flat().join('\n').split('\n');
+    ok(Object.values(K.KS_CODE).flat().every(src => { try { new Function(src); return true; } catch (_) { return false; } }), 'every code snippet parses');
+    { const r = K.ksNewRun('code', 'hard', { seed: 5 }); K.ksFill(r, 400); const fn = r.W.map((w, i) => w.t === 'function' && r.W[i + 1].t).filter(Boolean).slice(0, 13); ok(fn.length === 13 && new Set(fn).size === 13, 'Code Hard: no snippet repeats until the pool is used up: ' + fn.join(' ')); }
     ok(lines.every(l => l.length <= 34), 'every code line fits 34 columns: ' + lines.filter(l => l.length > 34).join(' | '));
     ok(lines.every(l => !/\S  /.test(l) && !/ $/.test(l) && (l.length - l.trimStart().length) % 2 === 0), 'code: single spaces, 2-space indents');
     eq(K.ksCodeWords('if (a) {\n  b();\n}').map(w => [w.t, w.ind, w.nl]), [['if', 0, false], ['(a)', 0, false], ['{', 0, true], ['b();', 1, true], ['}', 0, true]], 'code splits into words with indents and line ends');

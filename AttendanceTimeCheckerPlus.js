@@ -16321,25 +16321,45 @@
         'Honey found in ancient tombs, over 3,000 years old, was still edible.', 'A full-size keyboard has 104 keys; touch typists rest 8 fingers on the home row.',
         'Quality is not an act; it is a habit, built one keystroke at a time.', 'Measure twice, cut once: haste rarely saves the 5 minutes it promises.'
     ];
-    // Code: Easy = CSS declarations, Normal = JS one-liners, Hard = multi-line snippets (2-space indents, single spaces).
-    const KS_CSS = ['color: red;', 'margin: 0 auto;', 'display: flex;', 'gap: 12px;', 'font-size: 14px;', 'border-radius: 8px;', 'padding: 8px 16px;', 'align-items: center;',
-        'justify-content: space-between;', 'background: #fff;', 'line-height: 1.5;', 'position: relative;', 'overflow: hidden;', 'opacity: 0.8;', 'z-index: 10;', 'width: 100%;',
-        'max-width: 640px;', 'text-align: center;', 'font-weight: 600;', 'cursor: pointer;', 'border: 1px solid #ddd;', 'transition: all 0.2s;', 'flex-direction: column;',
-        'box-sizing: border-box;', 'white-space: nowrap;', 'top: 0;', 'left: 50%;', 'transform: scale(1.1);', 'grid-template-columns: 1fr 1fr;', 'color: var(--accent);'];
-    const KS_JS1 = ['const total = items.length;', 'let count = 0;', 'if (x > max) max = x;', 'return a + b;', 'const name = user.name;', 'list.push(item);', 'const [a, b] = pair;',
-        'count += step;', 'const ok = value !== null;', "el.classList.add('on');", 'const id = Date.now();', 'console.log(result);', 'const half = Math.floor(n / 2);',
-        'arr.sort((a, b) => a - b);', 'const keys = Object.keys(obj);', "const s = words.join(' ');", 'if (!data) return;', 'const max = Math.max(...nums);',
-        'for (const x of xs) sum += x;', 'const last = arr[arr.length - 1];', 'map.set(key, value);', 'const even = n % 2 === 0;', 'str = str.trim();', 'const odd = xs.filter(x => x & 1);'];
-    const KS_JS = [
-        'function total(items) {\n  return items.reduce((s, i) => {\n    return s + i.qty * i.price;\n  }, 0);\n}',
-        'const pick = (o, ks) => {\n  const out = {};\n  for (const k of ks) {\n    if (k in o) out[k] = o[k];\n  }\n  return out;\n};',
-        'async function load(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw res.status;\n  return res.json();\n}',
-        'const debounce = (fn, ms) => {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(fn, ms, ...a);\n  };\n};',
-        'const clamp = (v, a, b) =>\n  Math.min(b, Math.max(a, v));',
-        "const user = data?.user ?? {};\nconst { name = 'guest' } = user;\nif (name && name.length > 3) {\n  greet(name);\n}",
-        'class Timer {\n  start() { this.t = Date.now(); }\n  get ms() {\n    return Date.now() - this.t;\n  }\n}',
-        "const groups = {};\nfor (const p of people) {\n  const k = p.team ?? 'none';\n  (groups[k] ||= []).push(p);\n}"
-    ];
+    // Code: short interview problems. Easy = one-liners, Normal = classic warm-ups, Hard = algorithms (lines <= 34 cols, 2-space indents, single spaces).
+    const KS_CODE = {
+        easy: [
+            "const reverse = s =>\n  [...s].reverse().join('');", "const isPalindrome = s =>\n  s === [...s].reverse().join('');", 'const sum = a =>\n  a.reduce((x, y) => x + y, 0);', 'const max = a => Math.max(...a);',
+            'const unique = a =>\n  [...new Set(a)];', 'const isEven = n => n % 2 === 0;', 'const fact = n =>\n  n <= 1 ? 1 : n * fact(n - 1);', 'const countOf = (a, x) =>\n  a.filter(y => y === x).length;',
+            'const last = a => a[a.length - 1];', "const isVowel = c =>\n  'aeiou'.includes(c);", 'const evens = a =>\n  a.filter(n => n % 2 === 0);', 'const squares = a =>\n  a.map(x => x * x);',
+            'const capitalize = w =>\n  w[0].toUpperCase() + w.slice(1);', 'const hasDupes = a =>\n  new Set(a).size !== a.length;', 'const toBinary = n =>\n  n.toString(2);', 'const range = n =>\n  [...Array(n).keys()];',
+            'const isPow2 = n =>\n  n > 0 && (n & (n - 1)) === 0;', "const wordCount = s =>\n  s.trim().split(' ').length;", 'const swap = ([a, b]) => [b, a];', 'const flat = a =>\n  a.flat(Infinity);'],
+        normal: [
+            "function isPalindrome(s) {\n  const r = s.split('').reverse();\n  return s === r.join('');\n}",
+            'function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}',
+            "for (let i = 1; i <= 15; i++) {\n  let out = '';\n  if (i % 3 === 0) out += 'Fizz';\n  if (i % 5 === 0) out += 'Buzz';\n  console.log(out || i);\n}",
+            'function countVowels(s) {\n  const m = s.match(/[aeiou]/gi);\n  return m ? m.length : 0;\n}',
+            'function largest(nums) {\n  let max = nums[0];\n  for (const n of nums) {\n    if (n > max) max = n;\n  }\n  return max;\n}',
+            "function reverseWords(s) {\n  const w = s.split(' ');\n  return w.reverse().join(' ');\n}",
+            'function missing(a, n) {\n  let s = n * (n + 1) / 2;\n  for (const x of a) s -= x;\n  return s;\n}',
+            'function digitSum(n) {\n  let s = 0;\n  while (n > 0) {\n    s += n % 10;\n    n = Math.floor(n / 10);\n  }\n  return s;\n}',
+            "const sorted = s =>\n  [...s].sort().join('');\nconst isAnagram = (a, b) =>\n  sorted(a) === sorted(b);",
+            'function gcd(a, b) {\n  while (b !== 0) {\n    [a, b] = [b, a % b];\n  }\n  return a;\n}',
+            'function fib(n) {\n  let a = 0, b = 1;\n  for (let i = 0; i < n; i++) {\n    [a, b] = [b, a + b];\n  }\n  return a;\n}',
+            'function isLeapYear(y) {\n  if (y % 400 === 0) return true;\n  if (y % 100 === 0) return false;\n  return y % 4 === 0;\n}',
+            'function average(nums) {\n  let s = 0;\n  for (const n of nums) s += n;\n  return s / nums.length;\n}',
+            'function isPrime(n) {\n  if (n < 2) return false;\n  let i = 2;\n  while (i * i <= n) {\n    if (n % i === 0) return false;\n    i++;\n  }\n  return true;\n}'],
+        hard: [
+            'function twoSum(a, t) {\n  const seen = new Map();\n  let i = 0;\n  for (const n of a) {\n    if (seen.has(t - n)) {\n      return [seen.get(t - n), i];\n    }\n    seen.set(n, i++);\n  }\n  return null;\n}',
+            'function search(a, x) {\n  let lo = 0, hi = a.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] === x) return mid;\n    if (a[mid] < x) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}',
+            'function bubbleSort(a) {\n  let n = a.length;\n  while (n > 1) {\n    for (let i = 1; i < n; i++) {\n      if (a[i - 1] > a[i]) {\n        const t = a[i];\n        a[i] = a[i - 1];\n        a[i - 1] = t;\n      }\n    }\n    n--;\n  }\n  return a;\n}',
+            'function maxSubarray(a) {\n  let best = a[0], cur = 0;\n  for (const x of a) {\n    cur = Math.max(x, cur + x);\n    best = Math.max(best, cur);\n  }\n  return best;\n}',
+            "function balanced(s) {\n  let depth = 0;\n  for (const c of s) {\n    if (c === '(') depth++;\n    if (c === ')') depth--;\n    if (depth < 0) return false;\n  }\n  return depth === 0;\n}",
+            'function firstUnique(s) {\n  const n = {};\n  for (const c of s) {\n    n[c] = (n[c] || 0) + 1;\n  }\n  for (const c of s) {\n    if (n[c] === 1) return c;\n  }\n  return null;\n}',
+            'function merge(a, b) {\n  const out = [];\n  while (a.length && b.length) {\n    out.push(a[0] < b[0]\n      ? a.shift() : b.shift());\n  }\n  return [...out, ...a, ...b];\n}',
+            'function fib(n, memo = {}) {\n  if (n < 2) return n;\n  if (memo[n]) return memo[n];\n  memo[n] = fib(n - 1, memo) +\n    fib(n - 2, memo);\n  return memo[n];\n}',
+            'function maxProfit(prices) {\n  let low = Infinity, max = 0;\n  for (const p of prices) {\n    low = Math.min(low, p);\n    max = Math.max(max, p - low);\n  }\n  return max;\n}',
+            'function flatten(arr) {\n  const out = [];\n  for (const x of arr) {\n    if (Array.isArray(x)) {\n      out.push(...flatten(x));\n    } else out.push(x);\n  }\n  return out;\n}',
+            'function chunk(a, n) {\n  const out = [];\n  for (let i = 0; i < a.length;) {\n    out.push(a.slice(i, i += n));\n  }\n  return out;\n}',
+            'function rotate(a, k) {\n  k %= a.length;\n  return [\n    ...a.slice(-k),\n    ...a.slice(0, -k)\n  ];\n}',
+            'const debounce = (fn, ms) => {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(fn, ms, ...a);\n  };\n};',
+            'function groupBy(a, fn) {\n  const out = {};\n  for (const x of a) {\n    const k = fn(x);\n    (out[k] ||= []).push(x);\n  }\n  return out;\n}']
+    };
 
     function ksRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
     const ksPick = (a, r) => a[Math.floor(r() * a.length)];
@@ -16353,7 +16373,7 @@
         const r = run.rng, W = run.W, end = W.length + n;
         while (W.length < end) {
             if (run.drill) { W.push({ t: ksPick(run.pool || (run.pool = ksDrillPool(run.drill)), r), ind: 0, nl: false }); continue; }
-            if (run.mode === 'code') { W.push(...ksCodeWords(run.tier === 'easy' ? ksPick(KS_CSS, r) : run.tier === 'normal' ? ksPick(KS_JS1, r) : ksPick(KS_JS, r))); continue; }
+            if (run.mode === 'code') { if (!run.bag || !run.bag.length) run.bag = KS_CODE[run.tier].map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]); W.push(...ksCodeWords(run.bag.pop())); continue; }
             if (run.tier === 'easy') { W.push({ t: KS_WORDS[Math.floor(r() * 200)], ind: 0, nl: false }); continue; }
             if (run.tier === 'hard') { ksPick(KS_QUOTES, r).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
             const len = 6 + Math.floor(r() * 7);

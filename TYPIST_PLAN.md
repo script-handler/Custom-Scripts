@@ -54,9 +54,9 @@ Every run lasts 60 s, so scores within a tier compare fairly.
 
 | Tier | Text | Code |
 |---|---|---|
-| Easy | The 200 most common words, all lowercase | Short CSS declarations (`color: red;`) |
-| Normal | The ~1k most common words, plus capitals and `.,` | JS one-liners with brackets and quotes |
-| Hard | Real quotes: full punctuation, numbers, long words | Multi-line JS with indentation, `=> {} [] ?? &&` |
+| Easy | The 200 most common words, all lowercase | Interview one-liners (`reverse`, `isPalindrome`, `unique`) |
+| Normal | The ~1k most common words, plus capitals and `.,` | Classic warm-ups, 3–8 lines (FizzBuzz, factorial, anagram, missing number) |
+| Hard | Real quotes: full punctuation, numbers, long words | Short interview algorithms (two-sum, binary search, Kadane, balanced parens, merge) |
 
 **Code rules:**
 - Press Enter at each line end.
@@ -240,3 +240,8 @@ Use `"C:/Program Files/nodejs/node.exe"` (Node 22) for every command. The defaul
 3. Manual portal check (verification step 7).
 4. AimLab doesn't clear its bests on logout as Keystorm does. This is a separate follow-up.
 5. ~~Caret drift in the compact view.~~ Fixed 2026-12-16: the caret and the ghost now take x from the letter's own `offsetLeft` (falling back to col × width when the letter isn't drawn), and `document.fonts` `loadingdone` triggers a re-measure. Before this, a single measured width drifted over long words on the user's machine; headless didn't reproduce it. A harness check now asserts that the caret sits on the letters (44/44).
+
+## Progress (2026-12-17)
+
+- Code mode now draws short interview problems instead of disconnected lines: 20 Easy one-liners, 14 Normal warm-ups, 14 Hard algorithms (`KS_CODE` in `typist-core.js`). Each run deals them from a shuffled bag, so nothing repeats until the tier's pool is used up.
+- Every snippet parses and keeps the 34-column, single-space, 2-space-indent rules; behaviour was spot-checked in node (two-sum, Kadane, merge and others). `typist-verify` 71/71. The userscript is 29,683 lines.

@@ -29,7 +29,7 @@ module.exports = function load(opts) {
     opts = opts || {};
     stubEnvironment(opts.store);
     return new Function(HOST + source() + `
-        return { KS_SECS, KS_TIERS, KS_MODES, KS_WORDS, KS_QUOTES, KS_CSS, KS_JS1, KS_JS, ksRng, ksCodeWords, ksDrillPool, ksFill, ksNewRun, ksKey, ksNetChars, ksWpm, ksAcc, ksScore,
+        return { KS_SECS, KS_TIERS, KS_MODES, KS_WORDS, KS_QUOTES, KS_CODE, ksRng, ksCodeWords, ksDrillPool, ksFill, ksNewRun, ksKey, ksNetChars, ksWpm, ksAcc, ksScore,
             ksSample, ksGhostAt, ksWordState, ksSummary, ksWrap, ksBestKey, ksLoad, ksSave, ksRecord, ksWeak, ksMissRate,
             initKeystorm, ksDetach, ksToggleMax, ksOnThemeChange, ksSyncScoreBtn, ksLbMode, ksLbDim, ksS, xp: __xp, btn: __btn };
     `)();
