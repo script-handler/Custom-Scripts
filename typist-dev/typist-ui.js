@@ -62,11 +62,13 @@
         if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
         if (ksS.phase === 'run') ksNew();
     }
-    function ksNew(drill) {
-        const st = ksS.st;
-        ksS.run = ksNewRun(st.mode, drill ? 'normal' : st.tier, { drill: drill || null });
+    // same: replay the last passage (race its ghost); otherwise a random one, never the last.
+    function ksNew(drill, same) {
+        const st = ksS.st, o = ksS.run, n = ksPassages(st.mode, st.tier), last = o && !o.drill && o.mode === st.mode && o.tier === st.tier ? o.p : -1;
+        let p = same && last >= 0 ? last : Math.floor(Math.random() * (last >= 0 ? n - 1 : n)); if (!same && last >= 0 && p >= last) p++;
+        ksS.run = ksNewRun(st.mode, drill ? 'normal' : st.tier, drill ? { drill } : { p });
         ksS.phase = 'ready'; ksS.paused = false; ksS.top = 0; ksS.lastSec = 0; ksS.res = null; ksS.cum = [];
-        ksS.curve = !drill && st.gh ? st.curves[ksBestKey(st.mode, st.tier)] || null : null;
+        const g = !drill && st.gh && st.gs[ksGhostKey(ksS.run)]; ksS.curve = g ? g[1] : null;
         if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
         if (ksS.el) { ksQ('.ks-res').innerHTML = ''; ksSheet(false); ksSync(); ksMeasure(); ksRender(); ksHud(0); }
     }
@@ -85,7 +87,7 @@
         const b = st.bests[ksBestKey(st.mode, st.tier)];
         ksQ('.ks-best b').textContent = b ? b.score.toLocaleString('en-US') : '—';
         ksQ('.ks-fl').textContent = drill ? 'Weighted toward your weakest keys' : code && S.phase !== 'ready' ? 'Enter ends a line · indents are auto'
-            : st.gh && !S.curve ? 'No ghost yet: set a best to race it' : 'Best · ' + KS_MODES[st.mode] + ' ' + KS_TIERS[st.tier].name + ' · ' + (b ? b.score.toLocaleString('en-US') + ' pts' : 'none yet');
+            : st.gh && !S.curve ? 'No ghost on this text yet: finish it to set one' : 'Best · ' + KS_MODES[st.mode] + ' ' + KS_TIERS[st.tier].name + ' · ' + (b ? b.score.toLocaleString('en-US') + ' pts' : 'none yet');
         ksSyncScoreBtn();
     }
     function ksSyncScoreBtn() {
@@ -201,6 +203,7 @@
         if (act === 'mode' || act === 'tier') { st[act] = arg; ksSave(st); ksNew(); }
         else if (act === 'ghost') { st.gh = !st.gh; ksSave(st); ksNew(); }
         else if (act === 'restart') ksNew(S.res && S.res.drill);
+        else if (act === 'again') ksNew(null, true);
         else if (act === 'undrill') ksNew();
         else if (act === 'drill') { const w = ksWeak(st).map(x => x.k); if (w.length) ksNew(w); }
         else if (act === 'keys') ksSheet(true);
@@ -273,7 +276,7 @@
             `<div class="ks-t4">${[['WPM', r.wpm, 1], ['Accuracy', r.acc + '%'], ['Raw', r.raw], ['Consistency', r.cons + '%']].map(t => `<div${t[2] ? ' class="is-ink"' : ''}><span>${t[0]}</span><b>${t[1]}</b></div>`).join('')}</div>` +
             `<div class="ks-chars"><b>${r.chars[0]}</b> correct · <b>${r.chars[1]}</b> wrong · <b>${r.chars[2]}</b> extra · <b>${r.chars[3]}</b> missed</div>` +
             `<div class="ks-gv">${gv}${r.xp ? `<span class="ks-xp">+${r.xp} XP</span>` : ''}</div>` +
-            `<div class="ks-btns"><button type="button" class="ks-b is-p" data-act="restart">${ksSvg('restart')}Restart</button>` +
+            `<div class="ks-btns"><button type="button" class="ks-b is-p" data-act="restart">${ksSvg('restart')}Restart</button>${r.drill ? '' : `<button type="button" class="ks-b" data-act="again">${ksSvg('ghost')}Same text</button>`}` +
             `<button type="button" class="ks-b is-cmp" data-act="keys">${ksSvg('kb')}Weak keys</button><button type="button" class="ks-b is-mx" data-act="drill"${weak.length ? '' : ' disabled'}>${weak.length ? 'Drill ' + wk : 'Drill: play more first'}</button></div></div>` +
             `<div class="ks-rr"><div class="ks-card ks-chart"><div class="ks-lg"><b>WPM each second</b><span class="y">You</span>${r.ghostC ? '<span class="g">Ghost</span>' : ''}<span class="e">Error</span></div>${ksChart(r, 346, 96, 'c-s')}${ksChart(r, 674, 220, 'c-m')}</div>` +
             `<div class="ks-card ks-heat"><div class="ks-lg"><b>Weak keys</b><span class="n">Miss rate per key, recent runs count most${wk ? ' · ' + wk + ' missed most' : ''}</span></div>${ksHeat(true)}</div></div>`;

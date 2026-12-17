@@ -101,7 +101,8 @@
             .ks-chart { order: 4; }
             .ks-chars { order: 5; font-size: 12px; color: var(--ks-mut); }
             .ks-gv { order: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
-            .ks-res .ks-btns { order: 7; margin-top: auto; }
+            .ks-res .ks-btns { order: 7; margin-top: auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+            .ks-res .ks-btns .ks-b { padding: 0 8px; white-space: nowrap; }
             .ks-res .ks-heat, .ks-btns .is-mx, .ks-chart .c-m { display: none; }
             .ks-chip, .ks-nb { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ks-mut); }
             .ks-chip { background: var(--ks-in); border: 1px solid var(--ks-inb); }

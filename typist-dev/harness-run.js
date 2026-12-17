@@ -128,9 +128,10 @@ async function main() {
     await click('.ks-keys [data-act="back"]');
 
     head('Ghost');
-    await click('[data-act="restart"]'); await sleep(100);
+    const p0 = await ev('__ks.S.run.p');
+    await click('[data-act="again"]'); await sleep(100);
     s = await state();
-    ok('a best arms the ghost', s.cls.includes('is-gh') && s.focus, s.cls);
+    ok('Same text replays the passage and arms its ghost', s.cls.includes('is-gh') && s.focus && await ev('__ks.S.run.p') === p0, s.cls);
     await ev('__ks.S.curve = Array.from({ length: 61 }, (_, i) => i * 4), true');
     await typeWords(3); await jump(3); await sleep(1300);
     s = await state();
@@ -146,7 +147,7 @@ async function main() {
     await click('[data-act="focus"]'); await sleep(100);
     ok('focus resumes', !(await state()).cls.includes('is-blur') && !(await ev('__ks.S.paused')));
     await key('Escape'); await sleep(50);
-    ok('Esc restarts', (await state()).phase === 'ready');
+    ok('Esc restarts on a new text, with no ghost from the old one', (await state()).phase === 'ready' && await ev('__ks.S.run.p') !== p0 && !(await state()).cls.includes('is-gh'));
     await key('Tab'); await key('Enter');
     ok('Tab + Enter restarts too', (await state()).phase === 'ready' && (await state()).keys === 0);
 

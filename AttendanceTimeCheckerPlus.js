@@ -16373,9 +16373,9 @@
         const r = run.rng, W = run.W, end = W.length + n;
         while (W.length < end) {
             if (run.drill) { W.push({ t: ksPick(run.pool || (run.pool = ksDrillPool(run.drill)), r), ind: 0, nl: false }); continue; }
-            if (run.mode === 'code') { if (!run.bag || !run.bag.length) run.bag = KS_CODE[run.tier].map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]); W.push(...ksCodeWords(run.bag.pop())); continue; }
+            if (run.mode === 'code') { const P = KS_CODE[run.tier]; if (!run.bag || !run.bag.length) { run.bag = P.map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]); if (!W.length && run.p != null) { run.bag.splice(run.bag.indexOf(P[run.p]), 1); run.bag.push(P[run.p]); } } W.push(...ksCodeWords(run.bag.pop())); continue; }
             if (run.tier === 'easy') { W.push({ t: KS_WORDS[Math.floor(r() * 200)], ind: 0, nl: false }); continue; }
-            if (run.tier === 'hard') { ksPick(KS_QUOTES, r).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
+            if (run.tier === 'hard') { (!W.length && run.p != null ? KS_QUOTES[run.p] : ksPick(KS_QUOTES, r)).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
             const len = 6 + Math.floor(r() * 7);
             for (let i = 0; i < len; i++) {
                 let t = ksPick(KS_WORDS, r);
@@ -16386,9 +16386,14 @@
         }
     }
 
+    // Passages: each tier has a fixed set of texts, and each one keeps its own ghost.
+    const ksPassages = (mode, tier) => mode === 'code' ? KS_CODE[tier].length : tier === 'hard' ? KS_QUOTES.length : 24;
+    const ksGhostKey = run => run.mode + '|' + run.tier + '|' + run.p;
+
     function ksNewRun(mode, tier, opts) {
         opts = opts || {};
-        const run = { mode, tier, drill: opts.drill || null, rng: ksRng(opts.seed != null ? opts.seed : Date.now()), W: [], inp: [''], cur: 0, keys: 0, good: 0,
+        const p = opts.p != null ? opts.p : null;
+        const run = { mode, tier, p, drill: opts.drill || null, rng: ksRng(p != null ? p * 7919 + 17 : opts.seed != null ? opts.seed : Date.now()), W: [], inp: [''], cur: 0, keys: 0, good: 0,
             t0: 0, el: 0, lastAt: 0, net: [0], raw: [0], errs: [0], rawN: 0, errN: 0, ks: {} };
         ksFill(run, 120);
         return run;
@@ -16472,11 +16477,13 @@
         return starts;
     }
 
-    // ── Storage: prefs, bests, ghost curves, key stats ──
+    // ── Storage: prefs, bests, per-passage ghosts, key stats ──
     const ksBestKey = (mode, tier) => mode + '|' + tier;
     function ksLoad() {
         const d = lsJSON('keystorm', null) || {};
-        return { mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, curves: d.curves || {}, keys: d.keys || {}, runs: d.runs || 0 };
+        const st = { mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, gs: d.gs || {}, keys: d.keys || {}, runs: d.runs || 0 };
+        if (d.curves) ksSave(st);   // old per-tier ghosts raced any text: dropped
+        return st;
     }
     function ksSave(st) { try { localStorage.setItem('keystorm', JSON.stringify(st)); } catch (_) {} }
     // Records a finished run; key stats fade 10% a run so the heatmap follows recent play.
@@ -16486,7 +16493,9 @@
         st.runs++;
         const key = ksBestKey(run.mode, run.tier), prev = (st.bests[key] || {}).score || 0, valid = !run.drill && sm.keys >= 10 && sm.wpm <= 250;
         const isBest = valid && sm.score > prev;
-        if (isBest) { st.bests[key] = { score: sm.score, wpm: sm.wpm, acc: sm.acc }; st.curves[key] = sm.curve; }
+        if (isBest) st.bests[key] = { score: sm.score, wpm: sm.wpm, acc: sm.acc };
+        const g = st.gs[ksGhostKey(run)];
+        if (valid && run.p != null && (!g || sm.score > g[0])) st.gs[ksGhostKey(run)] = [sm.score, sm.curve];
         ksSave(st);
         return { prev, isBest, valid };
     }
@@ -16562,11 +16571,13 @@
         if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
         if (ksS.phase === 'run') ksNew();
     }
-    function ksNew(drill) {
-        const st = ksS.st;
-        ksS.run = ksNewRun(st.mode, drill ? 'normal' : st.tier, { drill: drill || null });
+    // same: replay the last passage (race its ghost); otherwise a random one, never the last.
+    function ksNew(drill, same) {
+        const st = ksS.st, o = ksS.run, n = ksPassages(st.mode, st.tier), last = o && !o.drill && o.mode === st.mode && o.tier === st.tier ? o.p : -1;
+        let p = same && last >= 0 ? last : Math.floor(Math.random() * (last >= 0 ? n - 1 : n)); if (!same && last >= 0 && p >= last) p++;
+        ksS.run = ksNewRun(st.mode, drill ? 'normal' : st.tier, drill ? { drill } : { p });
         ksS.phase = 'ready'; ksS.paused = false; ksS.top = 0; ksS.lastSec = 0; ksS.res = null; ksS.cum = [];
-        ksS.curve = !drill && st.gh ? st.curves[ksBestKey(st.mode, st.tier)] || null : null;
+        const g = !drill && st.gh && st.gs[ksGhostKey(ksS.run)]; ksS.curve = g ? g[1] : null;
         if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
         if (ksS.el) { ksQ('.ks-res').innerHTML = ''; ksSheet(false); ksSync(); ksMeasure(); ksRender(); ksHud(0); }
     }
@@ -16585,7 +16596,7 @@
         const b = st.bests[ksBestKey(st.mode, st.tier)];
         ksQ('.ks-best b').textContent = b ? b.score.toLocaleString('en-US') : '—';
         ksQ('.ks-fl').textContent = drill ? 'Weighted toward your weakest keys' : code && S.phase !== 'ready' ? 'Enter ends a line · indents are auto'
-            : st.gh && !S.curve ? 'No ghost yet: set a best to race it' : 'Best · ' + KS_MODES[st.mode] + ' ' + KS_TIERS[st.tier].name + ' · ' + (b ? b.score.toLocaleString('en-US') + ' pts' : 'none yet');
+            : st.gh && !S.curve ? 'No ghost on this text yet: finish it to set one' : 'Best · ' + KS_MODES[st.mode] + ' ' + KS_TIERS[st.tier].name + ' · ' + (b ? b.score.toLocaleString('en-US') + ' pts' : 'none yet');
         ksSyncScoreBtn();
     }
     function ksSyncScoreBtn() {
@@ -16701,6 +16712,7 @@
         if (act === 'mode' || act === 'tier') { st[act] = arg; ksSave(st); ksNew(); }
         else if (act === 'ghost') { st.gh = !st.gh; ksSave(st); ksNew(); }
         else if (act === 'restart') ksNew(S.res && S.res.drill);
+        else if (act === 'again') ksNew(null, true);
         else if (act === 'undrill') ksNew();
         else if (act === 'drill') { const w = ksWeak(st).map(x => x.k); if (w.length) ksNew(w); }
         else if (act === 'keys') ksSheet(true);
@@ -16773,7 +16785,7 @@
             `<div class="ks-t4">${[['WPM', r.wpm, 1], ['Accuracy', r.acc + '%'], ['Raw', r.raw], ['Consistency', r.cons + '%']].map(t => `<div${t[2] ? ' class="is-ink"' : ''}><span>${t[0]}</span><b>${t[1]}</b></div>`).join('')}</div>` +
             `<div class="ks-chars"><b>${r.chars[0]}</b> correct · <b>${r.chars[1]}</b> wrong · <b>${r.chars[2]}</b> extra · <b>${r.chars[3]}</b> missed</div>` +
             `<div class="ks-gv">${gv}${r.xp ? `<span class="ks-xp">+${r.xp} XP</span>` : ''}</div>` +
-            `<div class="ks-btns"><button type="button" class="ks-b is-p" data-act="restart">${ksSvg('restart')}Restart</button>` +
+            `<div class="ks-btns"><button type="button" class="ks-b is-p" data-act="restart">${ksSvg('restart')}Restart</button>${r.drill ? '' : `<button type="button" class="ks-b" data-act="again">${ksSvg('ghost')}Same text</button>`}` +
             `<button type="button" class="ks-b is-cmp" data-act="keys">${ksSvg('kb')}Weak keys</button><button type="button" class="ks-b is-mx" data-act="drill"${weak.length ? '' : ' disabled'}>${weak.length ? 'Drill ' + wk : 'Drill: play more first'}</button></div></div>` +
             `<div class="ks-rr"><div class="ks-card ks-chart"><div class="ks-lg"><b>WPM each second</b><span class="y">You</span>${r.ghostC ? '<span class="g">Ghost</span>' : ''}<span class="e">Error</span></div>${ksChart(r, 346, 96, 'c-s')}${ksChart(r, 674, 220, 'c-m')}</div>` +
             `<div class="ks-card ks-heat"><div class="ks-lg"><b>Weak keys</b><span class="n">Miss rate per key, recent runs count most${wk ? ' · ' + wk + ' missed most' : ''}</span></div>${ksHeat(true)}</div></div>`;
@@ -25614,7 +25626,8 @@
             .ks-chart { order: 4; }
             .ks-chars { order: 5; font-size: 12px; color: var(--ks-mut); }
             .ks-gv { order: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
-            .ks-res .ks-btns { order: 7; margin-top: auto; }
+            .ks-res .ks-btns { order: 7; margin-top: auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+            .ks-res .ks-btns .ks-b { padding: 0 8px; white-space: nowrap; }
             .ks-res .ks-heat, .ks-btns .is-mx, .ks-chart .c-m { display: none; }
             .ks-chip, .ks-nb { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ks-mut); }
             .ks-chip { background: var(--ks-in); border: 1px solid var(--ks-inb); }

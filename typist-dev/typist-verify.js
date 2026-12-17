@@ -74,6 +74,10 @@ eq(K.ksGhostAt(null, 1000), 0, 'no curve, no ghost');
 {
     const words = (mode, tier, seed) => K.ksNewRun(mode, tier, { seed }).W;
     eq(words('text', 'normal', 7).map(w => w.t), words('text', 'normal', 7).map(w => w.t), 'same seed, same text');
+    const pw = (mode, tier, p) => K.ksNewRun(mode, tier, { p }).W.map(w => w.t).join(' ');
+    ok(['text', 'code'].every(m => ['easy', 'normal', 'hard'].every(tr => pw(m, tr, 2) === pw(m, tr, 2) && pw(m, tr, 2) !== pw(m, tr, 3))), 'a passage is the same text every time, and passages differ');
+    ok(Object.keys(K.KS_CODE).every(tr => K.KS_CODE[tr].every((src, p) => pw('code', tr, p).startsWith(K.ksCodeWords(src).map(w => w.t).join(' ')))) && K.KS_QUOTES.every((q, p) => pw('text', 'hard', p).startsWith(q)), 'code passage p opens with snippet p, Hard text with quote p');
+    eq([K.ksPassages('code', 'easy'), K.ksPassages('text', 'hard'), K.ksPassages('text', 'easy')], [K.KS_CODE.easy.length, K.KS_QUOTES.length, 24], 'passage counts');
     const easy = words('text', 'easy', 3), top = new Set(K.KS_WORDS.slice(0, 200));
     ok(easy.every(w => top.has(w.t) && w.t === w.t.toLowerCase()), 'Easy: only the top 200 words, lowercase');
     const norm = words('text', 'normal', 3);
@@ -134,7 +138,7 @@ function bot(mode, tier, cpm, seed) {
 {
     const S = load({ store: {} }), st = S.ksLoad();
     eq([st.mode, st.tier, st.gh], ['text', 'normal', true], 'defaults: Text, Normal, ghost on');
-    const mk = (score, keys, drill) => ({ run: { mode: 'text', tier: 'normal', drill: drill || null, ks: { p: [10, 5, 1000], e: [40, 0, 4000] } }, sm: { score, wpm: Math.round(score / 11), acc: 97, keys, curve: [0, 5, 10] } });
+    const mk = (score, keys, drill) => ({ run: { mode: 'text', tier: 'normal', p: 3, drill: drill || null, ks: { p: [10, 5, 1000], e: [40, 0, 4000] } }, sm: { score, wpm: Math.round(score / 11), acc: 97, keys, curve: [0, 5, 10] } });
     let a = mk(900, 200); eq(S.ksRecord(st, a.run, a.sm).isBest, true, 'first valid run is a best');
     a = mk(800, 200); eq(S.ksRecord(st, a.run, a.sm).isBest, false, 'a lower score is not');
     a = mk(5000, 5); eq(S.ksRecord(st, a.run, a.sm).valid, false, 'under 10 keys is not saved');
@@ -142,11 +146,14 @@ function bot(mode, tier, cpm, seed) {
     a = { run: { mode: 'code', tier: 'hard', drill: null, ks: {} }, sm: { score: 700, wpm: 300, acc: 99, keys: 900, curve: [0] } };
     eq(S.ksRecord(st, a.run, a.sm).valid, false, 'over 250 wpm is not saved');
     eq(S.ksLoad().bests['text|normal'].score, 900, 'the best survives a reload');
-    eq(S.ksLoad().curves['text|normal'], [0, 5, 10], 'and so does its ghost curve');
+    eq(S.ksLoad().gs['text|normal|3'], [900, [0, 5, 10]], 'and so does that text\'s ghost, the best run on it');
+    a = mk(950, 200); a.run.p = 4; S.ksRecord(st, a.run, a.sm); eq([S.ksLoad().gs['text|normal|3'][0], S.ksLoad().gs['text|normal|4'][0]], [900, 950], 'each text keeps its own ghost');
     const w = S.ksWeak(S.ksLoad());
     eq(w.map(x => x.k), ['p'], 'weak keys: missed ones with enough presses');
     ok(w[0].rate > 0.3 && w[0].ms === 100, 'weak key rate and average latency');
     st.keys = { a: [5, 5, 0] }; eq(S.ksWeak(st), [], 'too few presses to judge');
+    const old = { keystorm: JSON.stringify({ bests: { 'text|easy': { score: 5 } }, curves: { 'text|easy': [0, 9] } }) }, S2 = load({ store: old }), st2 = S2.ksLoad();
+    ok(!st2.curves && !JSON.parse(old.keystorm).curves && JSON.parse(old.keystorm).bests['text|easy'].score === 5, 'old per-tier ghosts are dropped on load, bests kept');
 }
 {
     const S = load({ store: { keystorm: '{"mode":"bogus","tier":"x","gh":false}' } }), st = S.ksLoad();

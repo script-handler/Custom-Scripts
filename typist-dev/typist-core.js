@@ -91,9 +91,9 @@
         const r = run.rng, W = run.W, end = W.length + n;
         while (W.length < end) {
             if (run.drill) { W.push({ t: ksPick(run.pool || (run.pool = ksDrillPool(run.drill)), r), ind: 0, nl: false }); continue; }
-            if (run.mode === 'code') { if (!run.bag || !run.bag.length) run.bag = KS_CODE[run.tier].map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]); W.push(...ksCodeWords(run.bag.pop())); continue; }
+            if (run.mode === 'code') { const P = KS_CODE[run.tier]; if (!run.bag || !run.bag.length) { run.bag = P.map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]); if (!W.length && run.p != null) { run.bag.splice(run.bag.indexOf(P[run.p]), 1); run.bag.push(P[run.p]); } } W.push(...ksCodeWords(run.bag.pop())); continue; }
             if (run.tier === 'easy') { W.push({ t: KS_WORDS[Math.floor(r() * 200)], ind: 0, nl: false }); continue; }
-            if (run.tier === 'hard') { ksPick(KS_QUOTES, r).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
+            if (run.tier === 'hard') { (!W.length && run.p != null ? KS_QUOTES[run.p] : ksPick(KS_QUOTES, r)).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
             const len = 6 + Math.floor(r() * 7);
             for (let i = 0; i < len; i++) {
                 let t = ksPick(KS_WORDS, r);
@@ -104,9 +104,14 @@
         }
     }
 
+    // Passages: each tier has a fixed set of texts, and each one keeps its own ghost.
+    const ksPassages = (mode, tier) => mode === 'code' ? KS_CODE[tier].length : tier === 'hard' ? KS_QUOTES.length : 24;
+    const ksGhostKey = run => run.mode + '|' + run.tier + '|' + run.p;
+
     function ksNewRun(mode, tier, opts) {
         opts = opts || {};
-        const run = { mode, tier, drill: opts.drill || null, rng: ksRng(opts.seed != null ? opts.seed : Date.now()), W: [], inp: [''], cur: 0, keys: 0, good: 0,
+        const p = opts.p != null ? opts.p : null;
+        const run = { mode, tier, p, drill: opts.drill || null, rng: ksRng(p != null ? p * 7919 + 17 : opts.seed != null ? opts.seed : Date.now()), W: [], inp: [''], cur: 0, keys: 0, good: 0,
             t0: 0, el: 0, lastAt: 0, net: [0], raw: [0], errs: [0], rawN: 0, errN: 0, ks: {} };
         ksFill(run, 120);
         return run;
@@ -190,11 +195,13 @@
         return starts;
     }
 
-    // ── Storage: prefs, bests, ghost curves, key stats ──
+    // ── Storage: prefs, bests, per-passage ghosts, key stats ──
     const ksBestKey = (mode, tier) => mode + '|' + tier;
     function ksLoad() {
         const d = lsJSON('keystorm', null) || {};
-        return { mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, curves: d.curves || {}, keys: d.keys || {}, runs: d.runs || 0 };
+        const st = { mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, gs: d.gs || {}, keys: d.keys || {}, runs: d.runs || 0 };
+        if (d.curves) ksSave(st);   // old per-tier ghosts raced any text: dropped
+        return st;
     }
     function ksSave(st) { try { localStorage.setItem('keystorm', JSON.stringify(st)); } catch (_) {} }
     // Records a finished run; key stats fade 10% a run so the heatmap follows recent play.
@@ -204,7 +211,9 @@
         st.runs++;
         const key = ksBestKey(run.mode, run.tier), prev = (st.bests[key] || {}).score || 0, valid = !run.drill && sm.keys >= 10 && sm.wpm <= 250;
         const isBest = valid && sm.score > prev;
-        if (isBest) { st.bests[key] = { score: sm.score, wpm: sm.wpm, acc: sm.acc }; st.curves[key] = sm.curve; }
+        if (isBest) st.bests[key] = { score: sm.score, wpm: sm.wpm, acc: sm.acc };
+        const g = st.gs[ksGhostKey(run)];
+        if (valid && run.p != null && (!g || sm.score > g[0])) st.gs[ksGhostKey(run)] = [sm.score, sm.curve];
         ksSave(st);
         return { prev, isBest, valid };
     }
