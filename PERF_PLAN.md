@@ -40,13 +40,43 @@ Script time rose to ~290 ms/s. That's the synthetic 2,000 events a second now be
 - On `show.bs.modal` (native, and jQuery for Bootstrap 3), the modal's stacking-context ancestors get `atc-modal-host`, which neutralises isolation, z-index, transform, filters, `contain` and `will-change`. `hidden.bs.modal` removes it.
 - `shell-dev/host-run.js` checks it: 125/125.
 
+## Calm while playing (2026-12-17)
+
+The user found Cyberpunk still laggy and asked for the effects to pause while any game is in play, on every theme.
+
+**When it applies:** `atcGamePlaying()` decides, checked on the once-a-second tick:
+
+| Game | In play while |
+|---|---|
+| Snake | running and not paused |
+| Tetris, Breakout | running and not over |
+| Pool / Snooker | past PLAY and not over |
+| AimLab | countdown or run |
+| Keystorm | typing and not paused |
+| Ludo | started and not over |
+
+Game Mode also has to be on.
+
+**What it does:**
+- Sets `html.atc-playing`.
+- `atcCalm` pauses every running infinite animation, through the Web Animations API, outside `#pool-root`, `#aim-root`, `#typist-root` and `.pool-modal-overlay`. One-shot animations such as toasts keep running.
+- One CSS rule drops `backdrop-filter` while `atc-playing` is set.
+- Resuming plays only what is still `paused`. A theme switch or re-render cancels an animation, and `play()` would bring a cancelled one back under the new theme. That bug was found and fixed here.
+
+**Measured** (`page-perf.js` now prints `calm N`, the theme's endless animations still running):
+- Every in-play row is `calm 0`.
+- Cyberpunk Pool and Snooker went from 60 to ~20 recalcs/s. What remains is the games' own HUD, at about 1 ms each.
+
+**Desk picture box:** while playing, its image, which may be a large GIF animating under the quote, is frozen on its current frame. The frame is drawn once to a `canvas.desk-img.desk-still` with the same `object-fit`, placed under the scrim, and the `<img>` is hidden, which Chrome does not animate. The quotes stop rotating (`deskNextQuote` returns while `atc-playing` is set). Resuming removes the canvas and shows the `<img>` again. Checked in Chrome: pixels, fit, order under the scrim, no duplicate on a re-sweep, and a clean restore.
+
+**Test fix:** `page-perf.js` now starts Pool with its PLAY button (`[data-ph=startgo]`) and Breakout with `startBreakoutGameBtn()`.
+
 ## Held (no measured payoff yet)
 
-Plan fixes 1–5 are on hold until the user reports how the portal feels:
-1. calm-while-playing
+Plan fixes 2–5 are on hold until the user reports how the portal feels:
 2. transform-based crawl animations
 3. once-a-second refresh
 4. `:has()` rules
 5. adaptive DPR and glow caching
 
-Headless doesn't show GPU compositing cost, so if the heavy themes still feel slow on real hardware, start with 1, which takes the glass and animations off while playing.
+Headless doesn't show GPU compositing cost, so if the heavy themes still feel slow on real hardware, check GPU cost in Chrome's Performance panel on the real machine.

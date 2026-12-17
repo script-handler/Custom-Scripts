@@ -20103,7 +20103,7 @@
     const DESK_QUOTE_MS = 10000, DESK_FADE_MS = 450;
     function deskNextQuote() {
         const el = deskEl(), fig = el && el.querySelector('.desk-q');
-        if (!fig || quotesArray.length < 2) return;
+        if (!fig || quotesArray.length < 2 || document.documentElement.classList.contains('atc-playing')) return;
         fig.classList.add('is-fading');
         setTimeout(() => {
             deskQuoteIdx = (deskQuoteIdx + 1) % quotesArray.length;
@@ -20377,6 +20377,7 @@
             @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
             @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap');
 
+            html.atc-playing *, html.atc-playing *::before, html.atc-playing *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
             :root {
                 --aurora-1: #667eea;
                 --aurora-2: #764ba2;
@@ -28534,6 +28535,47 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         document.querySelectorAll('[data-plus-only]').forEach(r => { r.style.display = gamesUnlocked ? '' : 'none'; });
     }
 
+    // A game in play: started and not paused or over (Pool: past PLAY; AimLab: countdown or run).
+    function atcGamePlaying() {
+        const box = document.getElementById('total-time-summary');
+        if (!box || box.classList.contains('game-mode-off')) return false;
+        try {
+            switch (currentGame) {
+                case 'snake': return snakeGameRunning && !snakeGamePaused;
+                case 'tetris': return tetrisGameRunning && !tetrisGameOver;
+                case 'breakout': return breakoutGameRunning && !breakoutGameOver;
+                case 'pool': return poolS.phase !== 'over' && !poolS.awaitStart;
+                case 'aim': return aimS.phase === 'run' || aimS.phase === 'count';
+                case 'typist': return ksS.phase === 'run' && !ksS.paused;
+                case 'ludo': return ludoStarted && !ludoGameOver;
+            }
+        } catch (_) {}
+        return false;
+    }
+    // While playing, the theme's endless animations (Cyberpunk's crawls, sweeps, glitches) hold still; the games' own and
+    // one-shot ones (toasts) run. Only what this paused is resumed. The tick re-sweeps for ones started since.
+    const ATC_CALM_KEEP = '#pool-root, #aim-root, #typist-root, .pool-modal-overlay', atcCalmed = new Set();
+    function atcCalm(on) {
+        if (!document.getAnimations) return;
+        // Only what is still paused: a theme switch or re-render cancels an animation, and play() would restart it.
+        if (!on) {
+            atcCalmed.forEach(a => { try { if (a.playState === 'paused') a.play(); } catch (_) {} }); atcCalmed.clear();
+            document.querySelectorAll('.desk-still').forEach(c => { if (c.previousElementSibling) c.previousElementSibling.hidden = false; c.remove(); });
+            return;
+        }
+        // The desk image (a GIF animates and repaints under the quote every frame): its current frame, still, on a canvas.
+        const im = document.querySelector('img.desk-img:not([hidden])');
+        if (im && im.complete && im.naturalWidth) {
+            const c = Object.assign(document.createElement('canvas'), { className: 'desk-img desk-still', width: im.naturalWidth, height: im.naturalHeight });
+            c.style.objectFit = im.style.objectFit; c.getContext('2d').drawImage(im, 0, 0); im.after(c); im.hidden = true;
+        }
+        for (const a of document.getAnimations()) {
+            const t = a.effect && a.effect.target;
+            if (!t || atcCalmed.has(a) || a.playState !== 'running' || a.effect.getTiming().iterations !== Infinity || (t.closest && t.closest(ATC_CALM_KEEP))) continue;
+            a.pause(); atcCalmed.add(a);
+        }
+    }
+
     function insertAndCalculate() {
         injectModernStyles();
 
@@ -29568,6 +29610,9 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         function updateLoop(currentTime) {
             if (currentTime - lastUpdateTime >= 1000) {
                 const att = onAtt();
+                const play = atcGamePlaying(), H = document.documentElement;
+                if (play !== H.classList.contains('atc-playing')) H.classList.toggle('atc-playing', play);
+                if (play || atcCalmed.size) atcCalm(play);
                 if (att) insertAndCalculate();
                 try { ATC.tick?.(att); } catch (e) { ATC.tick = null; console.warn('ATCShell:', e); }
                 lastUpdateTime = currentTime;

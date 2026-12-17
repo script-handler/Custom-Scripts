@@ -34,15 +34,15 @@ const SCENE = {
     pool: `(async () => { const p = window.__pp.prefs; p.gameModeHidden = true; p.poolCamera = '3d'; window.__pp.applyPreferences(); window.__pp.applyGameMode();
         window.switchGame('pool'); await new Promise(r => setTimeout(r, 400)); const S = window.__pp.pool;
         if (S.game !== 'pool') { const b = document.querySelector('#game-title .pool-cue-switch'); if (b) b.click(); await new Promise(r => setTimeout(r, 300)); }
-        window.__pp.poolNewFrame(1); await new Promise(r => setTimeout(r, 300)); if (S.hud.start && !S.hud.start.hidden) S.hud.start.click(); return '#pool-root canvas'; })()`,
+        window.__pp.poolNewFrame(1); await new Promise(r => setTimeout(r, 300)); const go = document.querySelector('#pool-root [data-ph="startgo"]'); if (go && S.awaitStart) go.click(); return '#pool-root canvas'; })()`,
     snooker: `(async () => { window.switchGame('pool'); await new Promise(r => setTimeout(r, 300)); const S = window.__pp.pool;
         if (S.game !== 'snooker') { const b = document.querySelector('#game-title .pool-cue-switch'); if (b) b.click(); await new Promise(r => setTimeout(r, 400)); }
-        window.__pp.poolNewFrame(1); await new Promise(r => setTimeout(r, 300)); if (S.hud.start && !S.hud.start.hidden) S.hud.start.click(); return '#pool-root canvas'; })()`,
+        window.__pp.poolNewFrame(1); await new Promise(r => setTimeout(r, 300)); const go = document.querySelector('#pool-root [data-ph="startgo"]'); if (go && S.awaitStart) go.click(); return '#pool-root canvas'; })()`,
     aim3d: `(async () => { window.switchGame('aim'); await new Promise(r => setTimeout(r, 400)); const S = window.__pp.aim;
         S.st.scen = 'chaos'; S.st.mode = '3d'; S.st.diff = 'normal';
         const act = a => { const b = document.createElement('button'); b.setAttribute('data-act', a); S.hud.appendChild(b); b.click(); b.remove(); };
         act('quit'); act('play'); for (let i = 0; i < 60 && S.phase !== 'run'; i++) await new Promise(r => setTimeout(r, 100)); S.locked = true; S.ovKey = ''; return '#aim-root canvas'; })()`,
-    breakout: `(async () => { window.switchGame('breakout'); await new Promise(r => setTimeout(r, 400)); document.getElementById('breakout-canvas').click(); return '#breakout-canvas'; })()`,
+    breakout: `(async () => { window.switchGame('breakout'); await new Promise(r => setTimeout(r, 400)); window.startBreakoutGameBtn(); return '#breakout-canvas'; })()`,
 };
 
 async function sample(ctx, theme, scene, probe = 'none') {
@@ -66,11 +66,13 @@ async function sample(ctx, theme, scene, probe = 'none') {
     const m0 = await metrics(), t0 = Date.now();
     await sleep(SECS * 1000);
     const m1 = await metrics(), secs = (Date.now() - t0) / 1000;
+    // Calm while playing: the class, and the theme's endless animations still running outside the games.
+    const calm = await ev("(() => { const keep = '#pool-root, #aim-root, #typist-root, .pool-modal-overlay'; return (document.documentElement.classList.contains('atc-playing') ? 'calm' : 'live') + ' ' + document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity && !(a.effect.target.closest && a.effect.target.closest(keep))).length; })()");
     const { fr, n } = await ev(`(() => { window.__stop = true; const f = window.__fr, end = f[f.length - 1], d = []; for (let i = 1; i < f.length; i++) d.push(f[i] - f[i - 1]);
         return { fr: d.slice(-300), n: f.filter(t => t > end - ${SECS * 1000}).length }; })()`);
     if (PROBE[probe][1]) await ev(PROBE[probe][1] + '; 1');
     const d = fr.slice().sort((x, y) => x - y), p95 = d.length ? +d[Math.min(d.length - 1, Math.floor(d.length * 0.95))].toFixed(1) : 0, per = k => (m1[k] - m0[k]) / secs;
-    return { theme: THEMES[theme], scene, probe, fps: Math.round(n / SECS), p95,
+    return { theme: THEMES[theme], scene, probe, calm, fps: Math.round(n / SECS), p95,
         recalcs: Math.round(per('RecalcStyleCount')), recalcMs: Math.round(per('RecalcStyleDuration') * 1000),
         layouts: Math.round(per('LayoutCount')), layoutMs: Math.round(per('LayoutDuration') * 1000), scriptMs: Math.round(per('ScriptDuration') * 1000) };
 }
@@ -84,7 +86,7 @@ async function sample(ctx, theme, scene, probe = 'none') {
         ? ['retro-futuristic', 'business'].flatMap(t => ['idle', 'pool', 'aim3d'].flatMap(s => Object.keys(PROBE).map(p => [t, s, p])))
         : Object.keys(THEMES).flatMap(t => Object.keys(SCENE).map(s => [t, s, 'none']));
     for (const [t, s, p] of jobs) {
-        try { const r = await sample(ctx, t, s, p); rows.push(r); console.log(`  ${r.theme.padEnd(10)} ${r.scene.padEnd(9)} ${r.probe.padEnd(8)} ${String(r.fps).padStart(3)} fps  p95 ${String(r.p95).padStart(5)} ms  recalc ${r.recalcs}/s ${r.recalcMs} ms  layout ${r.layouts}/s ${r.layoutMs} ms  script ${r.scriptMs} ms`); }
+        try { const r = await sample(ctx, t, s, p); rows.push(r); console.log(`  ${r.theme.padEnd(10)} ${r.scene.padEnd(9)} ${r.probe.padEnd(8)} ${r.calm.padEnd(7)} ${String(r.fps).padStart(3)} fps  p95 ${String(r.p95).padStart(5)} ms  recalc ${r.recalcs}/s ${r.recalcMs} ms  layout ${r.layouts}/s ${r.layoutMs} ms  script ${r.scriptMs} ms`); }
         catch (e) { console.log(`  ✗ ${t} ${s} ${p}: ${e.message.slice(0, 120)}`); }
     }
     console.log('\nJSON ' + JSON.stringify(rows));
