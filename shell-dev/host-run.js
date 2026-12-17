@@ -61,7 +61,7 @@ async function main() {
     process.on('exit', () => { try { proc.kill(); } catch (_) {} try { fs.rmSync(PROFILE, { recursive: true, force: true, maxRetries: 5 }); } catch (_) {} });
     // PERF=1 keeps the GPU: without it WebGL is software and headless is paint-bound, hiding what costs what.
     const proc = spawn(CHROME, ['--headless=new', process.env.PERF ? '--enable-gpu-rasterization' : '--disable-gpu', '--remote-debugging-port=' + port, '--user-data-dir=' + PROFILE, '--no-first-run', '--window-size=1400,1000', 'about:blank'], { stdio: 'ignore' });
-    const bail = setTimeout(() => { console.log('✗ TIMEOUT'); try { proc.kill(); } catch (_) {} process.exit(2); }, process.env.PERF ? 420000 : 180000);
+    const bail = setTimeout(() => { console.log('✗ TIMEOUT'); try { proc.kill(); } catch (_) {} process.exit(2); }, process.env.PERF ? 420000 : 240000);
     let target;
     for (let i = 0; i < 80 && !target; i++) { await sleep(200); try { target = (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find(t => t.type === 'page'); } catch (_) {} }
     if (!target) { console.log('✗ Chrome did not start'); process.exit(2); }
@@ -410,6 +410,20 @@ async function main() {
     ok('a backdrop is left alone while another modal is open (Bootstrap 3 .in)', await ev("!!document.querySelector('.modal-backdrop') && document.body.classList.contains('modal-open')"));
     await ev("document.getElementById('bs3-x').remove(); 1");
     ok('…and once that modal is gone by hand (as users delete it in DevTools), the page unlocks', await until("!document.querySelector('.modal-backdrop') && !document.body.classList.contains('modal-open')", 4000));
+    console.log('\n── A modal inside a glass card (Co-Workers +N)');
+    await go(TL, { displayTheme: 'liquid' }); await until("!!document.querySelector('#global-portal .box-widget')");
+    // EGP's Co-Workers card holds its +N modal (timeline.html): the same nesting, in the first card's column.
+    await ev("document.querySelector('#global-portal .box-widget').insertAdjacentHTML('beforeend', '<div aria-hidden=\"true\" class=\"modal fade\" id=\"Remaining-Coworker-Modal\" tabindex=\"-1\"><div class=\"modal-dialog\"><div class=\"modal-content\"><div class=\"modal-header\"><h5 class=\"modal-title\">Co-Workers</h5></div><div class=\"modal-body\">list</div></div></div></div>'), 1");
+    // Shown under <body>'s backdrop first (the bug), then show.bs.modal, which Bootstrap 5 fires before it displays.
+    const mh = await ev(`(() => { const m = document.getElementById('Remaining-Coworker-Modal'); 
+        document.body.insertAdjacentHTML('beforeend', '<div class="modal-backdrop fade show"></div>'); document.body.classList.add('modal-open'); m.classList.add('show'); m.style.display = 'block';
+        const top = () => { const r = m.querySelector('.modal-dialog').getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + 20); return !!h && m.contains(h); };
+        const before = top(); m.dispatchEvent(new Event('show.bs.modal', { bubbles: true })); const hit = top();
+        return { hosts: document.querySelectorAll('.atc-modal-host').length, before, onTop: hit }; })()`);
+    ok('the +N list shows above the backdrop (its card stops being a stacking context: ' + mh.hosts + ' ancestor(s))', mh.hosts > 0 && mh.onTop && !mh.before, mh);
+    await shot('coworkers-modal-lg');
+    ok('closing it gives the card its glass back', await ev(`(() => { const m = document.getElementById('Remaining-Coworker-Modal'); m.classList.remove('show'); m.style.display = 'none';
+        document.querySelector('.modal-backdrop').remove(); document.body.classList.remove('modal-open'); m.dispatchEvent(new Event('hidden.bs.modal', { bubbles: true })); return !document.querySelector('.atc-modal-host'); })()`));
     console.log('\n── Checked out');
     api.checkout = '5:00 PM'; await scheme('light'); await go(TL);
     await until("!!document.querySelector('.atc-time')"); await sleep(1300); s = await state();

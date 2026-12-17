@@ -20369,8 +20369,6 @@
         window.addEventListener('resize', () => closeDeskMenu());
     }
 
-    let mouseX = 0;
-    let mouseY = 0;
 
     const modernStyles = `
         <style id="attendance-modern-styles">
@@ -20380,8 +20378,6 @@
             @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap');
 
             :root {
-                --mouse-x: 0;
-                --mouse-y: 0;
                 --aurora-1: #667eea;
                 --aurora-2: #764ba2;
                 --aurora-3: #f093fb;
@@ -21040,14 +21036,8 @@
                 box-shadow:
                     inset 3px 3px 6px rgba(0, 0, 0, 0.1),
                     inset -3px -3px 6px rgba(255, 255, 255, 0.05);
-                transform-style: preserve-3d;
-                transition: transform 0.3s ease;
                 /* Isolate progress updates from parent style recalculation */
                 contain: layout style;
-            }
-
-            .progress-bar:hover {
-                transform: perspective(500px) rotateX(calc(var(--mouse-y) * -0.5deg)) rotateY(calc(var(--mouse-x) * 0.5deg));
             }
 
             .progress-fill {
@@ -28544,25 +28534,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         document.querySelectorAll('[data-plus-only]').forEach(r => { r.style.display = gamesUnlocked ? '' : 'none'; });
     }
 
-    function addParallaxEffect(container) {
-        container.addEventListener('mousemove', (e) => {
-            const rect = container.getBoundingClientRect();
-            const x = (e.clientX - rect.left) / rect.width;
-            const y = (e.clientY - rect.top) / rect.height;
-
-            mouseX = (x - 0.5) * 20; // Range: -10 to 10
-            mouseY = (y - 0.5) * 20;
-
-            container.style.setProperty('--mouse-x', mouseX);
-            container.style.setProperty('--mouse-y', mouseY);
-        });
-
-        container.addEventListener('mouseleave', () => {
-            container.style.setProperty('--mouse-x', 0);
-            container.style.setProperty('--mouse-y', 0);
-        });
-    }
-
     function insertAndCalculate() {
         injectModernStyles();
 
@@ -29408,8 +29379,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         addSettingsButton(_controlBar);
         addDeveloperInfo(_controlBar);
         createPipButton(_controlBar);
-
-        addParallaxEffect(totalTimeDiv);
 
         if (!featuresInitialized) {
             setTimeout(() => {

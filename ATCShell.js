@@ -345,6 +345,7 @@ const MASK = n => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='htt
 
 const BASE_CSS = `
 html:root{--x-r-btn-c:min(var(--x-r-btn),16px)}
+.atc-modal-host{isolation:auto!important;z-index:auto!important;transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;contain:none!important;will-change:auto!important;mix-blend-mode:normal!important}
 html[data-att-skin=dark]{color-scheme:dark}
 @keyframes atcSpin{to{transform:rotate(1turn)}}@keyframes atcSlide{to{transform:translateX(-40px)}}
 @keyframes atcDrift{0%{transform:translate3d(-3%,-2%,0) scale(1.05)}100%{transform:translate3d(3%,2%,0) scale(1.12)}}
@@ -1870,6 +1871,15 @@ function mountECClose() {
     h.querySelector('.atc-ec-x').addEventListener('click', () => ecClose(m));
 }
 D.addEventListener('keydown', e => { const m = e.key === 'Escape' && D.getElementById('early-coming-modal'); if (m && isOpen(m)) ecClose(m); });
+// A modal EGP renders inside a card (Co-Workers' +N list): the card's glass, isolation or lift z-index is a stacking
+// context, so <body>'s backdrop (1050) covers the modal (1055). While it is open those ancestors stop being one.
+const MH = 'atc-modal-host', mhCreates = c => c.isolation === 'isolate' || c.transform !== 'none' || c.filter !== 'none' || (c.backdropFilter || c.webkitBackdropFilter || 'none') !== 'none'
+    || c.willChange !== 'auto' || c.mixBlendMode !== 'normal' || /paint|layout|strict|content/.test(c.contain || '') || (c.position !== 'static' && c.zIndex !== 'auto');
+const mhOn = e => { const m = e.target; if (!m || !m.classList || !m.classList.contains('modal')) return; for (let a = m.parentElement; a && a !== D.body; a = a.parentElement) if (mhCreates(getComputedStyle(a))) a.classList.add(MH); };
+const mhOff = e => { const m = e.target; if (m && m.classList && m.classList.contains('modal')) for (let a = m.parentElement; a && a !== D.body; a = a.parentElement) a.classList.remove(MH); };
+D.addEventListener('show.bs.modal', mhOn, true); D.addEventListener('hidden.bs.modal', mhOff, true);
+// Bootstrap 3's jQuery plugin fires jQuery-only events: bound once jQuery is there.
+let mhJq = false; const mhBindJq = () => { const $ = window.jQuery; if (mhJq || !$ || !$.fn) return; mhJq = true; $(D).on('show.bs.modal', mhOn).on('hidden.bs.modal', mhOff); };
 let stuck = 0;
 function unstick() {
     const b = D.body, locked = b.classList.contains('modal-open') || !!D.querySelector('.modal-backdrop');
@@ -1889,7 +1899,7 @@ ATC.tick = att => {
     safe('chip', () => mountChip(r !== 'att'));
     safe('time', () => mountTime(r === 'tl' && !!(snap && snap.act != null)));
     safe('panel', () => mountPanel(att && p.displayTheme === 'material'));
-    safe('modal', () => { mountECClose(); unstick(); });
+    safe('modal', () => { mountECClose(); unstick(); mhBindJq(); });
     if (web && r === 'tl') [tagCards, renderOver, mountDecor, mountProfileChip, mountProfileGrid, markPrayer, mountCols].forEach(f => safe(f.name, f));
     if (web && r === 'att') safe('att', mountAtt);
     safe('liquid', () => { if (p.displayTheme === 'liquid') lgDarkOnly(); liquidSync(p); });
