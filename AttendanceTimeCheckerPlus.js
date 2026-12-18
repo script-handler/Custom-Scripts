@@ -16321,49 +16321,52 @@
         'Honey found in ancient tombs, over 3,000 years old, was still edible.', 'A full-size keyboard has 104 keys; touch typists rest 8 fingers on the home row.',
         'Quality is not an act; it is a habit, built one keystroke at a time.', 'Measure twice, cut once: haste rarely saves the 5 minutes it promises.'
     ];
-    // Code: short interview problems. Easy = one-liners, Normal = classic warm-ups, Hard = algorithms (lines <= 34 cols, 2-space indents, single spaces).
+    // Menu text per mode and tier: what it is, how long a run lasts. Text Easy/Normal are timed; passages are finished.
+    const KS_DESC = { text: { easy: ['200 common words', '60 s'], normal: ['1k words, capitals, commas', '60 s'], hard: ['Real quotes, numbers', 'finish 3 quotes'] },
+        code: { easy: ['Interview one-liners', 'finish all 4'], normal: ['Classic warm-ups', 'finish the program'], hard: ['Interview algorithms', 'finish the program'] } };
+    // Code: [note, src] short interview problems. Easy = one-liners, Normal = classic warm-ups, Hard = algorithms (lines <= 34 cols, 2-space indents, single spaces).
     const KS_CODE = {
         easy: [
-            "const reverse = s =>\n  [...s].reverse().join('');", "const isPalindrome = s =>\n  s === [...s].reverse().join('');", 'const sum = a =>\n  a.reduce((x, y) => x + y, 0);', 'const max = a => Math.max(...a);',
-            'const unique = a =>\n  [...new Set(a)];', 'const isEven = n => n % 2 === 0;', 'const fact = n =>\n  n <= 1 ? 1 : n * fact(n - 1);', 'const countOf = (a, x) =>\n  a.filter(y => y === x).length;',
-            'const last = a => a[a.length - 1];', "const isVowel = c =>\n  'aeiou'.includes(c);", 'const evens = a =>\n  a.filter(n => n % 2 === 0);', 'const squares = a =>\n  a.map(x => x * x);',
-            'const capitalize = w =>\n  w[0].toUpperCase() + w.slice(1);', 'const hasDupes = a =>\n  new Set(a).size !== a.length;', 'const toBinary = n =>\n  n.toString(2);', 'const range = n =>\n  [...Array(n).keys()];',
-            'const isPow2 = n =>\n  n > 0 && (n & (n - 1)) === 0;', "const wordCount = s =>\n  s.trim().split(' ').length;", 'const swap = ([a, b]) => [b, a];', 'const flat = a =>\n  a.flat(Infinity);'],
+            ['Reverse a string', "const reverse = s =>\n  [...s].reverse().join('');"], ['Same string backwards?', "const isPalindrome = s =>\n  s === [...s].reverse().join('');"], ['Sum an array', 'const sum = a =>\n  a.reduce((x, y) => x + y, 0);'], ['Largest number in an array', 'const max = a => Math.max(...a);'],
+            ['Drop duplicate values', 'const unique = a =>\n  [...new Set(a)];'], ['Is a number even?', 'const isEven = n => n % 2 === 0;'], ['Factorial, recursively', 'const fact = n =>\n  n <= 1 ? 1 : n * fact(n - 1);'], ['Count how often x appears', 'const countOf = (a, x) =>\n  a.filter(y => y === x).length;'],
+            ['Last item of an array', 'const last = a => a[a.length - 1];'], ['Is a letter a vowel?', "const isVowel = c =>\n  'aeiou'.includes(c);"], ['Keep only the even numbers', 'const evens = a =>\n  a.filter(n => n % 2 === 0);'], ['Square every number', 'const squares = a =>\n  a.map(x => x * x);'],
+            ['Capitalize the first letter', 'const capitalize = w =>\n  w[0].toUpperCase() + w.slice(1);'], ['Does an array repeat a value?', 'const hasDupes = a =>\n  new Set(a).size !== a.length;'], ['A number in binary', 'const toBinary = n =>\n  n.toString(2);'], ['The numbers 0 to n - 1', 'const range = n =>\n  [...Array(n).keys()];'],
+            ['Is n a power of two? (bit trick)', 'const isPow2 = n =>\n  n > 0 && (n & (n - 1)) === 0;'], ['Count the words in a sentence', "const wordCount = s =>\n  s.trim().split(' ').length;"], ['Swap two values', 'const swap = ([a, b]) => [b, a];'], ['Flatten nested arrays', 'const flat = a =>\n  a.flat(Infinity);']],
         normal: [
-            "function isPalindrome(s) {\n  const r = s.split('').reverse();\n  return s === r.join('');\n}",
-            'function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}',
-            "for (let i = 1; i <= 15; i++) {\n  let out = '';\n  if (i % 3 === 0) out += 'Fizz';\n  if (i % 5 === 0) out += 'Buzz';\n  console.log(out || i);\n}",
-            'function countVowels(s) {\n  const m = s.match(/[aeiou]/gi);\n  return m ? m.length : 0;\n}',
-            'function largest(nums) {\n  let max = nums[0];\n  for (const n of nums) {\n    if (n > max) max = n;\n  }\n  return max;\n}',
-            "function reverseWords(s) {\n  const w = s.split(' ');\n  return w.reverse().join(' ');\n}",
-            'function missing(a, n) {\n  let s = n * (n + 1) / 2;\n  for (const x of a) s -= x;\n  return s;\n}',
-            'function digitSum(n) {\n  let s = 0;\n  while (n > 0) {\n    s += n % 10;\n    n = Math.floor(n / 10);\n  }\n  return s;\n}',
-            "const sorted = s =>\n  [...s].sort().join('');\nconst isAnagram = (a, b) =>\n  sorted(a) === sorted(b);",
-            'function gcd(a, b) {\n  while (b !== 0) {\n    [a, b] = [b, a % b];\n  }\n  return a;\n}',
-            'function fib(n) {\n  let a = 0, b = 1;\n  for (let i = 0; i < n; i++) {\n    [a, b] = [b, a + b];\n  }\n  return a;\n}',
-            'function isLeapYear(y) {\n  if (y % 400 === 0) return true;\n  if (y % 100 === 0) return false;\n  return y % 4 === 0;\n}',
-            'function average(nums) {\n  let s = 0;\n  for (const n of nums) s += n;\n  return s / nums.length;\n}',
-            'function isPrime(n) {\n  if (n < 2) return false;\n  let i = 2;\n  while (i * i <= n) {\n    if (n % i === 0) return false;\n    i++;\n  }\n  return true;\n}'],
+            ['Palindrome check by reversing', "function isPalindrome(s) {\n  const r = s.split('').reverse();\n  return s === r.join('');\n}"],
+            ['Factorial with a base case', 'function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}'],
+            ['FizzBuzz from 1 to 15', "for (let i = 1; i <= 15; i++) {\n  let out = '';\n  if (i % 3 === 0) out += 'Fizz';\n  if (i % 5 === 0) out += 'Buzz';\n  console.log(out || i);\n}"],
+            ['Count vowels with a regex', 'function countVowels(s) {\n  const m = s.match(/[aeiou]/gi);\n  return m ? m.length : 0;\n}'],
+            ['Find the largest number', 'function largest(nums) {\n  let max = nums[0];\n  for (const n of nums) {\n    if (n > max) max = n;\n  }\n  return max;\n}'],
+            ['Reverse the order of words', "function reverseWords(s) {\n  const w = s.split(' ');\n  return w.reverse().join(' ');\n}"],
+            ['Missing number in 1..n', 'function missing(a, n) {\n  let s = n * (n + 1) / 2;\n  for (const x of a) s -= x;\n  return s;\n}'],
+            ['Add up the digits of n', 'function digitSum(n) {\n  let s = 0;\n  while (n > 0) {\n    s += n % 10;\n    n = Math.floor(n / 10);\n  }\n  return s;\n}'],
+            ['Are two words anagrams?', "const sorted = s =>\n  [...s].sort().join('');\nconst isAnagram = (a, b) =>\n  sorted(a) === sorted(b);"],
+            ['Greatest common divisor', 'function gcd(a, b) {\n  while (b !== 0) {\n    [a, b] = [b, a % b];\n  }\n  return a;\n}'],
+            ['Nth Fibonacci, iteratively', 'function fib(n) {\n  let a = 0, b = 1;\n  for (let i = 0; i < n; i++) {\n    [a, b] = [b, a + b];\n  }\n  return a;\n}'],
+            ['Is a year a leap year?', 'function isLeapYear(y) {\n  if (y % 400 === 0) return true;\n  if (y % 100 === 0) return false;\n  return y % 4 === 0;\n}'],
+            ['Average of an array', 'function average(nums) {\n  let s = 0;\n  for (const n of nums) s += n;\n  return s / nums.length;\n}'],
+            ['Is n prime? (trial division)', 'function isPrime(n) {\n  if (n < 2) return false;\n  let i = 2;\n  while (i * i <= n) {\n    if (n % i === 0) return false;\n    i++;\n  }\n  return true;\n}']],
         hard: [
-            'function twoSum(a, t) {\n  const seen = new Map();\n  let i = 0;\n  for (const n of a) {\n    if (seen.has(t - n)) {\n      return [seen.get(t - n), i];\n    }\n    seen.set(n, i++);\n  }\n  return null;\n}',
-            'function search(a, x) {\n  let lo = 0, hi = a.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] === x) return mid;\n    if (a[mid] < x) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}',
-            'function bubbleSort(a) {\n  let n = a.length;\n  while (n > 1) {\n    for (let i = 1; i < n; i++) {\n      if (a[i - 1] > a[i]) {\n        const t = a[i];\n        a[i] = a[i - 1];\n        a[i - 1] = t;\n      }\n    }\n    n--;\n  }\n  return a;\n}',
-            'function maxSubarray(a) {\n  let best = a[0], cur = 0;\n  for (const x of a) {\n    cur = Math.max(x, cur + x);\n    best = Math.max(best, cur);\n  }\n  return best;\n}',
-            "function balanced(s) {\n  let depth = 0;\n  for (const c of s) {\n    if (c === '(') depth++;\n    if (c === ')') depth--;\n    if (depth < 0) return false;\n  }\n  return depth === 0;\n}",
-            'function firstUnique(s) {\n  const n = {};\n  for (const c of s) {\n    n[c] = (n[c] || 0) + 1;\n  }\n  for (const c of s) {\n    if (n[c] === 1) return c;\n  }\n  return null;\n}',
-            'function merge(a, b) {\n  const out = [];\n  while (a.length && b.length) {\n    out.push(a[0] < b[0]\n      ? a.shift() : b.shift());\n  }\n  return [...out, ...a, ...b];\n}',
-            'function fib(n, memo = {}) {\n  if (n < 2) return n;\n  if (memo[n]) return memo[n];\n  memo[n] = fib(n - 1, memo) +\n    fib(n - 2, memo);\n  return memo[n];\n}',
-            'function maxProfit(prices) {\n  let low = Infinity, max = 0;\n  for (const p of prices) {\n    low = Math.min(low, p);\n    max = Math.max(max, p - low);\n  }\n  return max;\n}',
-            'function flatten(arr) {\n  const out = [];\n  for (const x of arr) {\n    if (Array.isArray(x)) {\n      out.push(...flatten(x));\n    } else out.push(x);\n  }\n  return out;\n}',
-            'function chunk(a, n) {\n  const out = [];\n  for (let i = 0; i < a.length;) {\n    out.push(a.slice(i, i += n));\n  }\n  return out;\n}',
-            'function rotate(a, k) {\n  k %= a.length;\n  return [\n    ...a.slice(-k),\n    ...a.slice(0, -k)\n  ];\n}',
-            'const debounce = (fn, ms) => {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(fn, ms, ...a);\n  };\n};',
-            'function groupBy(a, fn) {\n  const out = {};\n  for (const x of a) {\n    const k = fn(x);\n    (out[k] ||= []).push(x);\n  }\n  return out;\n}']
+            ['Two sum: indices adding to t', 'function twoSum(a, t) {\n  const seen = new Map();\n  let i = 0;\n  for (const n of a) {\n    if (seen.has(t - n)) {\n      return [seen.get(t - n), i];\n    }\n    seen.set(n, i++);\n  }\n  return null;\n}'],
+            ['Binary search a sorted array', 'function search(a, x) {\n  let lo = 0, hi = a.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] === x) return mid;\n    if (a[mid] < x) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}'],
+            ['Bubble sort, in place', 'function bubbleSort(a) {\n  let n = a.length;\n  while (n > 1) {\n    for (let i = 1; i < n; i++) {\n      if (a[i - 1] > a[i]) {\n        const t = a[i];\n        a[i] = a[i - 1];\n        a[i - 1] = t;\n      }\n    }\n    n--;\n  }\n  return a;\n}'],
+            ['Max subarray sum (Kadane)', 'function maxSubarray(a) {\n  let best = a[0], cur = 0;\n  for (const x of a) {\n    cur = Math.max(x, cur + x);\n    best = Math.max(best, cur);\n  }\n  return best;\n}'],
+            ['Are the brackets balanced?', "function balanced(s) {\n  let depth = 0;\n  for (const c of s) {\n    if (c === '(') depth++;\n    if (c === ')') depth--;\n    if (depth < 0) return false;\n  }\n  return depth === 0;\n}"],
+            ['First character seen only once', 'function firstUnique(s) {\n  const n = {};\n  for (const c of s) {\n    n[c] = (n[c] || 0) + 1;\n  }\n  for (const c of s) {\n    if (n[c] === 1) return c;\n  }\n  return null;\n}'],
+            ['Merge two sorted arrays', 'function merge(a, b) {\n  const out = [];\n  while (a.length && b.length) {\n    out.push(a[0] < b[0]\n      ? a.shift() : b.shift());\n  }\n  return [...out, ...a, ...b];\n}'],
+            ['Fibonacci with memoization', 'function fib(n, memo = {}) {\n  if (n < 2) return n;\n  if (memo[n]) return memo[n];\n  memo[n] = fib(n - 1, memo) +\n    fib(n - 2, memo);\n  return memo[n];\n}'],
+            ['Best profit from one trade', 'function maxProfit(prices) {\n  let low = Infinity, max = 0;\n  for (const p of prices) {\n    low = Math.min(low, p);\n    max = Math.max(max, p - low);\n  }\n  return max;\n}'],
+            ['Deep-flatten nested arrays', 'function flatten(arr) {\n  const out = [];\n  for (const x of arr) {\n    if (Array.isArray(x)) {\n      out.push(...flatten(x));\n    } else out.push(x);\n  }\n  return out;\n}'],
+            ['Split an array into chunks', 'function chunk(a, n) {\n  const out = [];\n  for (let i = 0; i < a.length;) {\n    out.push(a.slice(i, i += n));\n  }\n  return out;\n}'],
+            ['Rotate an array right by k', 'function rotate(a, k) {\n  k %= a.length;\n  return [\n    ...a.slice(-k),\n    ...a.slice(0, -k)\n  ];\n}'],
+            ['Debounce: wait for a quiet gap', 'const debounce = (fn, ms) => {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(fn, ms, ...a);\n  };\n};'],
+            ['Group items by a key', 'function groupBy(a, fn) {\n  const out = {};\n  for (const x of a) {\n    const k = fn(x);\n    (out[k] ||= []).push(x);\n  }\n  return out;\n}']]
     };
 
     function ksRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
     const ksPick = (a, r) => a[Math.floor(r() * a.length)];
-    const ksCodeWords = src => src.split('\n').flatMap(line => { const s = line.trimStart(), ind = (line.length - s.length) / 2, ws = s.split(' '); return ws.map((t, i) => ({ t, ind, nl: i === ws.length - 1 })); });
+    const ksCodeWords = (src, n) => src.split('\n').flatMap(line => { const s = line.trimStart(), ind = (line.length - s.length) / 2, ws = s.split(' '); return ws.map((t, i) => ({ t, ind, nl: i === ws.length - 1, n })); });
 
     // Drill weight: words holding the target keys, more of them weighs more.
     function ksDrillPool(keys) { const pool = []; KS_WORDS.forEach(w => { const n = w.split('').filter(c => keys.includes(c)).length; for (let i = 0; i < n * n; i++) pool.push(w); }); return pool.length ? pool : KS_WORDS; }
@@ -16373,9 +16376,10 @@
         const r = run.rng, W = run.W, end = W.length + n;
         while (W.length < end) {
             if (run.drill) { W.push({ t: ksPick(run.pool || (run.pool = ksDrillPool(run.drill)), r), ind: 0, nl: false }); continue; }
-            if (run.mode === 'code') { const P = KS_CODE[run.tier]; if (!run.bag || !run.bag.length) { run.bag = P.map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]); if (!W.length && run.p != null) { run.bag.splice(run.bag.indexOf(P[run.p]), 1); run.bag.push(P[run.p]); } } W.push(...ksCodeWords(run.bag.pop())); continue; }
+            if (run.mode === 'code') { const P = KS_CODE[run.tier]; if (!run.bag || !run.bag.length) { run.bag = P.map((x, i) => [r(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]); if (!W.length && run.p != null) { run.bag.splice(run.bag.indexOf(run.p), 1); run.bag.push(run.p); } } const i = run.bag.pop(); W.push(...ksCodeWords(P[i][1], i)); continue; }
             if (run.tier === 'easy') { W.push({ t: KS_WORDS[Math.floor(r() * 200)], ind: 0, nl: false }); continue; }
-            if (run.tier === 'hard') { (!W.length && run.p != null ? KS_QUOTES[run.p] : ksPick(KS_QUOTES, r)).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
+            // A passage's quotes step 11 apart (coprime with the count), so none repeats.
+            if (run.tier === 'hard') { const k = run.q = (run.q || 0) + 1; (run.p != null ? KS_QUOTES[(run.p + (k - 1) * 11) % KS_QUOTES.length] : ksPick(KS_QUOTES, r)).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
             const len = 6 + Math.floor(r() * 7);
             for (let i = 0; i < len; i++) {
                 let t = ksPick(KS_WORDS, r);
@@ -16395,12 +16399,17 @@
         const p = opts.p != null ? opts.p : null;
         const run = { mode, tier, p, drill: opts.drill || null, rng: ksRng(p != null ? p * 7919 + 17 : opts.seed != null ? opts.seed : Date.now()), W: [], inp: [''], cur: 0, keys: 0, good: 0,
             t0: 0, el: 0, lastAt: 0, net: [0], raw: [0], errs: [0], rawN: 0, errN: 0, ks: {} };
-        ksFill(run, 120);
+        // Passages end when typed (end = word count): Code (Easy deals 4), Text Hard (3 quotes), drills (40 words). The rest is a 60 s stream.
+        const units = run.drill ? 40 : mode === 'code' ? (tier === 'easy' ? 4 : 1) : tier === 'hard' ? 3 : 0;
+        if (!units) ksFill(run, 120);
+        else { for (let i = 0; i < units; i++) ksFill(run, 1); run.end = run.W.length; run.chars = run.W.reduce((n, w) => n + w.t.length + 1, -1); }
         return run;
     }
+    const ksDone = run => !!run.end && (run.cur >= run.end || run.cur === run.end - 1 && run.inp[run.cur] === run.W[run.cur].t);
 
     // One keystroke: a character, ' ', 'Enter' or 'Backspace' ('Clear' wipes the word). Returns the words to redraw, or null.
     function ksKey(run, key, now) {
+        if (run.end && run.cur >= run.end) return null;
         const w = run.cur, W = run.W[w], inp = run.inp[w], sep = W.nl ? 'Enter' : ' ';
         if (key === 'Backspace' || key === 'Clear') {
             if (inp) { run.inp[w] = key === 'Clear' ? '' : inp.slice(0, -1); return [w]; }
@@ -16416,7 +16425,7 @@
             if (inp === W.t) run.good++; else run.errN++;
             run.cur++;
             if (run.inp.length <= run.cur) run.inp.push('');
-            if (run.W.length - run.cur < 60) ksFill(run, 60);
+            if (!run.end && run.W.length - run.cur < 60) ksFill(run, 60);
             return [w, w + 1];
         }
         if (key.length !== 1 || inp.length >= W.t.length + 8) return null;
@@ -16458,11 +16467,12 @@
     function ksSummary(run) {
         let ok = 0, bad = 0, extra = 0, miss = 0;
         for (let w = 0; w <= run.cur && w < run.W.length; w++) ksWordState(run, w).forEach(c => { if (c[1] === 'o') ok++; else if (c[1] === 'b') bad++; else if (c[1] === 'x') extra++; else if (c[1] === 'm') miss++; });
-        const ms = KS_SECS * 1000, wpm = ksWpm(ksNetChars(run), ms), acc = ksAcc(run);
-        const per = run.raw.slice(1).map((v, i) => (v - run.raw[i]) * 12), mean = per.reduce((a, b) => a + b, 0) / (per.length || 1);
+        // A passage counts its own time; consistency skips its last, partial second.
+        const ms = run.end ? Math.max(1, run.el) : KS_SECS * 1000, wpm = ksWpm(ksNetChars(run), ms), acc = ksAcc(run), full = run.raw.slice(0, Math.floor(ms / 1000) + 1);
+        const per = full.slice(1).map((v, i) => (v - full[i]) * 12), mean = per.reduce((a, b) => a + b, 0) / (per.length || 1);
         const sd = Math.sqrt(per.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (per.length || 1));
         return { wpm: Math.round(wpm), raw: Math.round(ksWpm(run.rawN, ms)), acc: Math.round(acc * 100), cons: mean ? Math.max(0, Math.min(100, Math.round(100 - sd / mean * 100))) : 0,
-            score: ksScore(wpm, acc, run.tier), chars: [ok, bad, extra, miss], keys: run.keys, curve: run.net.slice(0, KS_SECS + 1), errs: run.errs.slice(0, KS_SECS + 1) };
+            score: ksScore(wpm, acc, run.tier), chars: [ok, bad, extra, miss], keys: run.keys, curve: run.net.slice(), errs: run.errs.slice(), ms: Math.round(ms) };
     }
 
     // Line breaks: code keeps its own lines; text wraps greedily at cpl characters (target widths).
@@ -16481,8 +16491,10 @@
     const ksBestKey = (mode, tier) => mode + '|' + tier;
     function ksLoad() {
         const d = lsJSON('keystorm', null) || {};
-        const st = { mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, gs: d.gs || {}, keys: d.keys || {}, runs: d.runs || 0 };
-        if (d.curves) ksSave(st);   // old per-tier ghosts raced any text: dropped
+        const st = { v: 2, mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, gs: d.gs || {}, keys: d.keys || {}, runs: d.runs || 0 };
+        // Dropped: old per-tier ghosts (raced any text), and v1 passage ghosts (cut off at 60 s, before passages had an end).
+        if (d.v !== 2 && d.gs) Object.keys(st.gs).forEach(k => { if (/^(code|text\|hard)\|/.test(k)) delete st.gs[k]; });
+        if (d.curves || d.v !== 2 && d.gs) ksSave(st);
         return st;
     }
     function ksSave(st) { try { localStorage.setItem('keystorm', JSON.stringify(st)); } catch (_) {} }
@@ -16495,7 +16507,7 @@
         const isBest = valid && sm.score > prev;
         if (isBest) st.bests[key] = { score: sm.score, wpm: sm.wpm, acc: sm.acc };
         const g = st.gs[ksGhostKey(run)];
-        if (valid && run.p != null && (!g || sm.score > g[0])) st.gs[ksGhostKey(run)] = [sm.score, sm.curve];
+        if (valid && run.p != null && (!g || sm.score > g[0])) st.gs[ksGhostKey(run)] = [sm.score, sm.curve, sm.ms];
         ksSave(st);
         return { prev, isBest, valid };
     }
@@ -16513,13 +16525,13 @@
         ghost: '<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6Z"/><circle cx="9.5" cy="11" r="1"/><circle cx="14.5" cy="11" r="1"/>',
         max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', exit: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
         trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/>',
-        restart: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'
+        restart: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', chev: '<path d="m6 9 6 6 6-6"/>'
     };
     const ksSvg = (k, cls) => `<svg class="ks-i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${KS_I[k]}</svg>`;
     const ksEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const KS_TOK = ['panel', 'border', 'inner', 'inner-b', 'track', 'text', 'muted', 'accent', 'on-accent', 'ink', 'ok', 'danger', 'display'];
     const KS_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-    const ksS = { root: null, el: null, st: null, run: null, phase: 'ready', paused: false, raf: 0, cw: 10, lh: 36, cpl: 30, top: 0, starts: [0], wEls: {}, cum: [], tabAt: 0, res: null, max: false, lastSec: 0 };
+    const ksS = { root: null, el: null, st: null, run: null, phase: 'ready', paused: false, raf: 0, cw: 10, lh: 36, cpl: 30, rows: 3, top: 0, starts: [0], wEls: {}, cum: [], tabAt: 0, res: null, max: false, lastSec: 0, menu: false, sheet: false, note: -1, gms: null };
     const ksQ = s => ksS.el.querySelector(s);
     const ksNum = (el, v) => { if (el && el._v !== v) { el._v = v; el.style.setProperty('--n', Math.abs(v)); el.classList.toggle('is-neg', v < 0); } };
 
@@ -16528,22 +16540,24 @@
         const h = document.createElement('div'), tile = (k, l) => `<div class="ks-tile t-${k}"><span class="l">${l}</span><span class="v"><b class="ks-n"></b><u></u></span><i class="ks-bar"><i></i></i></div>`;
         h.className = 'ks'; h.dataset.layout = 'compact';
         h.innerHTML =
+            // Compact: one chip opens the menu, and the HUD takes the chip's row during a run. Max: the full row.
             `<div class="ks-top"><span class="ks-brand"><i>${ksSvg('kb')}</i><b>Keystorm</b></span>` +
+            `<button type="button" class="ks-pick" data-act="menu" aria-label="Mode and difficulty">${ksSvg('kb')}<span class="ks-pick-t"><b></b><i></i></span>${ksSvg('chev', 'is-chev')}</button>` +
             `<div class="ks-seg" role="group" aria-label="Mode"><button type="button" data-act="mode:text">Text</button><button type="button" data-act="mode:code">Code</button></div>` +
             `<div class="ks-tiers" role="group" aria-label="Difficulty">${Object.keys(KS_TIERS).map(t => `<button type="button" data-act="tier:${t}">${KS_TIERS[t].name}</button>`).join('')}</div>` +
             `<span class="ks-prac"><b>Practice</b><span>Drilling <em class="ks-dk"></em> · no records saved</span></span>` +
             `<span class="ks-rt"><button type="button" class="ks-b ks-gh" data-act="ghost">${ksSvg('ghost')}Ghost</button><button type="button" class="ks-b ks-xd" data-act="undrill">Exit drill</button>` +
             `<span class="ks-best">${ksSvg('trophy')}<b></b><i>best</i></span><button type="button" class="ks-b ks-mx" data-act="max" aria-label="Max view" title="Max view">${ksSvg('max', 'is-in')}${ksSvg('exit', 'is-out')}<span>Exit</span></button></span></div>` +
             `<div class="ks-hud">${tile('time', 'Time') + tile('wpm', 'WPM') + tile('acc', 'Accuracy') + tile('gh', 'Ghost')}</div>` +
-            `<div class="ks-box"><div class="ks-prompt">Start typing. The clock starts on your first key.</div><div class="ks-txt"></div>` +
+            `<div class="ks-box"><div class="ks-info"></div><div class="ks-txt"></div>` +
             `<div class="ks-focus"><button type="button" class="ks-b is-p" data-act="focus">${ksSvg('kb')}Click to focus</button><span></span></div>` +
             `</div>` +
-            `<div class="ks-res"></div><div class="ks-keys" role="dialog" aria-label="Weak keys"></div>` +
+            `<div class="ks-res"></div><div class="ks-keys" role="dialog" aria-label="Weak keys"></div><div class="ks-menu" role="dialog" aria-label="Mode and difficulty"></div>` +
             `<div class="ks-foot"><span class="ks-fl"></span><span class="ks-gl">${ksSvg('ghost')}<b class="ks-n"></b> wpm <i class="a">ahead of</i><i class="z">behind</i> your ghost</span><span><kbd>Esc</kbd>restart</span></div>` +
             // The input sits on the panel, not in the text box, so results keep Esc and Tab+Enter.
             `<textarea class="ks-in" aria-label="Type the text shown" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>`;
         root.innerHTML = ''; root.appendChild(h);
-        ksS.root = root; ksS.el = h; ksS.inp = ksQ('.ks-in'); ksS.txt = ksQ('.ks-txt');
+        ksS.root = root; ksS.el = h; ksS.inp = ksQ('.ks-in'); ksS.txt = ksQ('.ks-txt'); ksS.info = ksQ('.ks-info');
         ksS.n = { time: ksQ('.t-time .ks-n'), bar: ksQ('.t-time .ks-bar i'), wpm: ksQ('.t-wpm .ks-n'), acc: ksQ('.t-acc .ks-n'), gh: ksQ('.t-gh .ks-n'), gl: ksQ('.ks-gl .ks-n') };
         h.addEventListener('click', ksOnClick);
         const i = ksS.inp;
@@ -16568,6 +16582,7 @@
     // Leaving the panel: Max closes and a run in progress is dropped (no XP).
     function ksDetach() {
         if (ksS.max) ksToggleMax();
+        if (ksS.menu) ksMenu(false);
         if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
         if (ksS.phase === 'run') ksNew();
     }
@@ -16575,9 +16590,9 @@
     function ksNew(drill, same) {
         const st = ksS.st, o = ksS.run, n = ksPassages(st.mode, st.tier), last = o && !o.drill && o.mode === st.mode && o.tier === st.tier ? o.p : -1;
         let p = same && last >= 0 ? last : Math.floor(Math.random() * (last >= 0 ? n - 1 : n)); if (!same && last >= 0 && p >= last) p++;
-        ksS.run = ksNewRun(st.mode, drill ? 'normal' : st.tier, drill ? { drill } : { p });
+        ksS.run = drill ? ksNewRun('text', 'normal', { drill }) : ksNewRun(st.mode, st.tier, { p });
         ksS.phase = 'ready'; ksS.paused = false; ksS.top = 0; ksS.lastSec = 0; ksS.res = null; ksS.cum = [];
-        const g = !drill && st.gh && st.gs[ksGhostKey(ksS.run)]; ksS.curve = g ? g[1] : null;
+        const g = !drill && st.gh && st.gs[ksGhostKey(ksS.run)]; ksS.curve = g ? g[1] : null; ksS.gms = g ? g[2] : null;
         if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
         if (ksS.el) { ksQ('.ks-res').innerHTML = ''; ksSheet(false); ksSync(); ksMeasure(); ksRender(); ksHud(0); }
     }
@@ -16586,19 +16601,37 @@
     // Classes, labels and the best: everything that only changes with the state.
     function ksSync() {
         const S = ksS, st = S.st, run = S.run, h = S.el; if (!h) return;
-        const drill = !!run.drill, code = run.mode === 'code';
-        h.classList.toggle('is-run', S.phase === 'run'); h.classList.toggle('is-done', S.phase === 'done');
-        h.classList.toggle('is-drill', drill); h.classList.toggle('is-code', code); h.classList.toggle('is-gh', !!S.curve);
+        const drill = !!run.drill, code = run.mode === 'code', dk = drill ? run.drill.join(' · ') : '';
+        h.classList.toggle('is-run', S.phase === 'run'); h.classList.toggle('is-done', S.phase === 'done'); h.classList.toggle('is-fin', !!run.end);
+        h.classList.toggle('is-drill', drill); h.classList.toggle('is-code', code); h.classList.toggle('is-gh', !!S.curve); h.classList.toggle('is-menu', S.menu);
+        if (S.menu) ksQ('.ks-menu').innerHTML = ksMenuHtml();
         h.querySelectorAll('[data-act^="mode:"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === 'mode:' + st.mode));
         h.querySelectorAll('[data-act^="tier:"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === 'tier:' + st.tier));
-        ksQ('.ks-gh').setAttribute('aria-pressed', st.gh);
-        if (drill) ksQ('.ks-dk').textContent = run.drill.join(' · ');
+        h.querySelectorAll('[data-act="ghost"]').forEach(b => b.setAttribute('aria-pressed', st.gh));
+        ksQ('.ks-dk').textContent = dk;
         const b = st.bests[ksBestKey(st.mode, st.tier)];
         ksQ('.ks-best b').textContent = b ? b.score.toLocaleString('en-US') : '—';
-        ksQ('.ks-fl').textContent = drill ? 'Weighted toward your weakest keys' : code && S.phase !== 'ready' ? 'Enter ends a line · indents are auto'
-            : st.gh && !S.curve ? 'No ghost on this text yet: finish it to set one' : 'Best · ' + KS_MODES[st.mode] + ' ' + KS_TIERS[st.tier].name + ' · ' + (b ? b.score.toLocaleString('en-US') + ' pts' : 'none yet');
-        ksSyncScoreBtn();
+        ksQ('.ks-pick b').textContent = drill ? 'Drill · ' + dk : KS_MODES[st.mode] + ' · ' + KS_TIERS[st.tier].name;
+        ksQ('.ks-pick i').textContent = drill ? '40 words · practice, no records' : KS_DESC[st.mode][st.tier][1] + (st.gh ? S.curve ? ' · ghost ready' : ' · no ghost on this text yet' : '');
+        ksQ('.ks-fl').innerHTML = (code ? '<kbd>Enter</kbd>new line <kbd>Space</kbd>' : '<kbd>Space</kbd>') + 'next word';
+        ksInfo(true); ksSyncScoreBtn();
     }
+    // The line above the text: code names its snippet (changes once per snippet); text says how to move on.
+    function ksInfo(force) {
+        const S = ksS, run = S.run, el = S.info; if (!el) return;
+        if (run.mode === 'code') { const n = run.W[Math.min(run.cur, run.W.length - 1)].n; if (force || n !== S.note) { S.note = n; el.textContent = '// ' + KS_CODE[run.tier][n][0]; } return; }
+        if (force) el.textContent = (run.drill ? 'Drilling ' + run.drill.join(' · ') : run.end ? 'Finish 3 quotes' : '60 s') + ' · Space for the next word, not Enter';
+    }
+    // Compact menu: mode, difficulty (with what it is and how long it lasts), ghost, practice.
+    function ksMenuHtml() {
+        const st = ksS.st, w = ksWeak(st).map(x => x.k).join(' · '), row = (act, b, d, cls) => `<button type="button" class="ks-opt${cls || ''}" data-act="${act}"><i></i><span><b>${b}</b><em>${d}</em></span></button>`;
+        return `<div class="ks-kh"><div><b>Keystorm</b><span>Pick what to type</span></div><button type="button" class="ks-b" data-act="menu:0" aria-label="Close">${ksSvg('x')}</button></div>` +
+            `<div class="ks-seg" role="group" aria-label="Mode"><button type="button" data-act="mode:text">Text</button><button type="button" data-act="mode:code">Code</button></div>` +
+            `<div class="ks-opts" role="group" aria-label="Difficulty">${Object.keys(KS_TIERS).map(t => row('tier:' + t, KS_TIERS[t].name, KS_DESC[st.mode][t].join(' · '))).join('')}</div>` +
+            row('ghost', 'Ghost race', 'Race your best run on the same text', ' is-tg') +
+            `<div class="ks-btns"><button type="button" class="ks-b" data-act="keys">${ksSvg('kb')}Weak keys</button><button type="button" class="ks-b is-p" data-act="drill"${w ? '' : ' disabled'}>${w ? 'Drill ' + w : 'Drill'}</button></div>`;
+    }
+    function ksMenu(on) { ksS.menu = on; if (!on) ksQ('.ks-menu').innerHTML = ''; ksSync(); }
     function ksSyncScoreBtn() {
         const S = ksS; if (!S.st || typeof updateGameScoreBtn !== 'function') return;
         const b = S.st.bests[ksBestKey(S.st.mode, S.st.tier)];
@@ -16612,16 +16645,20 @@
         const S = ksS, t = S.txt; if (!t || !t.offsetWidth) return false;
         const p = document.createElement('span'); p.className = 'ks-probe'; p.textContent = '0123456789'.repeat(10); t.appendChild(p);
         const cw = p.offsetWidth / 100, lh = parseFloat(getComputedStyle(t).lineHeight) || 36; p.remove();
-        const cpl = Math.max(12, Math.floor(t.clientWidth / cw) - 1), ch = cpl !== S.cpl || Math.abs(cw - S.cw) > 0.01 || lh !== S.lh;
-        S.cw = cw; S.lh = lh; S.cpl = cpl;
+        // Rows fill the box: text 3–7, code at least 5 (most programs show whole).
+        const n = Math.floor(t.clientHeight / lh), rows = S.run && S.run.mode === 'code' ? Math.max(5, n) : Math.max(3, Math.min(7, n));
+        const cpl = Math.max(12, Math.floor(t.clientWidth / cw) - 1), ch = cpl !== S.cpl || Math.abs(cw - S.cw) > 0.01 || lh !== S.lh || rows !== S.rows;
+        S.cw = cw; S.lh = lh; S.cpl = cpl; S.rows = rows;
         return ch;
     }
-    const ksRows = () => ksS.run.mode === 'code' ? 5 : 3;
+    const ksRows = () => ksS.rows;
+    // Lines kept above the caret: text scrolls early; code stays put until 2 lines from the bottom.
+    const ksKeep = () => ksS.run.mode === 'code' ? Math.max(2, ksS.rows - 3) : 1;
     function ksLineOf(w) { const s = ksS.starts; let lo = 0, hi = s.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (s[m] <= w) lo = m; else hi = m - 1; } return lo; }
     function ksRender() {
         const S = ksS, run = S.run, t = S.txt; if (!t || !run) return;
         S.starts = ksWrap(run.W, S.cpl);
-        const rows = ksRows(), cur = ksLineOf(run.cur), keep = run.mode === 'code' ? 2 : 1;
+        const rows = ksRows(), cur = ksLineOf(run.cur), keep = ksKeep();
         S.top = Math.max(0, Math.min(S.top, cur), cur - keep);
         let html = '';
         S.wEls = {};
@@ -16679,6 +16716,8 @@
     function ksOnKey(e) {
         const S = ksS, now = performance.now(), k = e.key;
         if (!e.isTrusted || e.isComposing || e.altKey || e.metaKey) return;
+        // A sheet over the text takes Esc and swallows typing, so no run starts behind it.
+        if (S.menu || S.sheet) { if (k === 'Escape') { e.stopPropagation(); if (S.menu) ksMenu(false); else ksSheet(false); } if (k.length === 1 || k === 'Enter' || k === 'Backspace' || k === 'Escape') e.preventDefault(); return; }
         if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); ksRestart(); return; }
         if (k === 'Tab') { e.preventDefault(); S.tabAt = now; return; }
         if (k === 'Enter' && now - S.tabAt < 1000) { e.preventDefault(); S.tabAt = 0; ksRestart(); return; }
@@ -16689,17 +16728,19 @@
         if (S.phase === 'ready') { if (k === 'Backspace' || k === 'Enter') return; S.phase = 'run'; S.run.t0 = now; S.run.lastAt = now; ksSync(); S.raf = requestAnimationFrame(ksLoop); }
         const run = S.run, ch = ksKey(run, e.ctrlKey ? 'Clear' : k, now);
         if (!ch) return;
+        if (ksDone(run)) { run.el = now - run.t0; ksFinish(); return; }
         const cur = ksLineOf(run.cur);
-        if (cur - S.top > (run.mode === 'code' ? 2 : 1) || cur < S.top || run.W.length > S.starts[S.starts.length - 1] + 40) ksRender();
+        if (cur - S.top > ksKeep() || cur < S.top || run.W.length > S.starts[S.starts.length - 1] + 40) ksRender();
         else { ch.forEach(ksPaint); ksCaret(); }
         ksNum(S.n.acc, Math.round(ksAcc(run) * 100));
+        if (run.mode === 'code') ksInfo();
     }
     // Focus: blurring a live run pauses the clock; focusing again resumes it.
     function ksFocus(on) {
         const S = ksS; if (!S.el) return;
         const now = performance.now(), live = S.phase === 'run';
         S.el.classList.toggle('is-blur', !on && S.phase !== 'done');
-        if (!on) ksQ('.ks-focus span').textContent = (live ? 'Paused at ' + ksClock(KS_SECS * 1000 - (now - S.run.t0)) + ' · k' : 'K') + 'eys reach the game only while it has focus';
+        if (!on) ksQ('.ks-focus span').textContent = (live ? 'Paused at ' + ksClock(S.run.end ? now - S.run.t0 : KS_SECS * 1000 - (now - S.run.t0)) + ' · k' : 'K') + 'eys reach the game only while it has focus';
         if (!live) return;
         if (!on && !S.paused) { S.paused = true; S.run.el = now - S.run.t0; if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; }
         if (on && S.paused) { S.paused = false; S.run.t0 = now - S.run.el; S.raf = requestAnimationFrame(ksLoop); }
@@ -16709,16 +16750,18 @@
     function ksOnClick(e) {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const S = ksS, st = S.st, [act, arg] = b.dataset.act.split(':');
-        if (act === 'mode' || act === 'tier') { st[act] = arg; ksSave(st); ksNew(); }
+        // In the menu: a tier is the last pick, so it closes it; mode and ghost keep it open.
+        if (act === 'mode' || act === 'tier') { st[act] = arg; ksSave(st); ksNew(); if (act === 'tier' && S.menu) ksMenu(false); }
         else if (act === 'ghost') { st.gh = !st.gh; ksSave(st); ksNew(); }
+        else if (act === 'menu') ksMenu(!arg && !S.menu);
         else if (act === 'restart') ksNew(S.res && S.res.drill);
         else if (act === 'again') ksNew(null, true);
         else if (act === 'undrill') ksNew();
-        else if (act === 'drill') { const w = ksWeak(st).map(x => x.k); if (w.length) ksNew(w); }
-        else if (act === 'keys') ksSheet(true);
+        else if (act === 'drill') { const w = ksWeak(st).map(x => x.k); if (w.length) { if (S.menu) ksMenu(false); ksNew(w); } }
+        else if (act === 'keys') { if (S.menu) ksMenu(false); ksSheet(true); }
         else if (act === 'back') ksSheet(false);
         else if (act === 'max') { ksToggleMax(); return; }
-        if (act !== 'keys' && S.inp) S.inp.focus({ preventScroll: true });
+        if (S.inp) S.inp.focus({ preventScroll: true });   // keeps Esc working, sheets included
     }
 
     // ── Clock and HUD: live numbers are custom properties (counters), never text ──
@@ -16726,17 +16769,18 @@
         const S = ksS, run = S.run; S.raf = 0;
         if (S.phase !== 'run' || S.paused) return;
         run.el = ts - run.t0;
-        const sec = Math.min(KS_SECS, Math.floor(run.el / 1000));
+        const sec = run.end ? Math.floor(run.el / 1000) : Math.min(KS_SECS, Math.floor(run.el / 1000));
         if (sec > S.lastSec) { S.lastSec = sec; ksSample(run, sec); ksHud(sec); }
-        if (run.el >= KS_SECS * 1000) { ksFinish(); return; }
+        if (!run.end && run.el >= KS_SECS * 1000) { ksFinish(); return; }
         ksGhost();
         S.raf = requestAnimationFrame(ksLoop);
     }
     function ksHud(sec) {
-        const S = ksS, run = S.run, left = KS_SECS - sec, N = S.n, tm = N.time;
+        // A passage's clock counts up and its bar shows how much is typed; the 60 s stream counts down.
+        const S = ksS, run = S.run, left = run.end ? sec : KS_SECS - sec, N = S.n, tm = N.time, net = run.net[sec] || 0;
         tm.style.setProperty('--m', Math.floor(left / 60)); tm.style.setProperty('--s', left % 60);
-        N.bar.style.transform = `scaleX(${(sec / KS_SECS).toFixed(3)})`;
-        const net = run.net[sec] || 0, wpm = sec ? Math.round(ksWpm(net, sec * 1000)) : 0;
+        N.bar.style.transform = `scaleX(${Math.min(1, run.end ? net / run.chars : sec / KS_SECS).toFixed(3)})`;
+        const wpm = sec ? Math.round(ksWpm(net, sec * 1000)) : 0;
         ksNum(N.wpm, wpm); ksNum(N.acc, Math.round(ksAcc(run) * 100));
         S.el.classList.toggle('is-live', sec > 0);
         if (S.curve && sec) {
@@ -16750,17 +16794,18 @@
     function ksXp(fn) { const x0 = typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0; try { fn(); } catch (_) {} return Math.max(0, (typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0) - x0); }
     function ksFinish() {
         const S = ksS, run = S.run, st = S.st;
-        ksSample(run, KS_SECS);
-        const sm = ksSummary(run), rec = ksRecord(st, run, sm), gw = S.curve ? Math.round(ksWpm(S.curve[KS_SECS] || 0, KS_SECS * 1000)) : null;
+        if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
+        ksSample(run, run.end ? Math.ceil(run.el / 1000) : KS_SECS);
+        const sm = ksSummary(run), rec = ksRecord(st, run, sm), gw = S.curve && !run.end ? Math.round(ksWpm(S.curve[KS_SECS] || 0, KS_SECS * 1000)) : null;
         const xp = rec.valid ? ksXp(() => awardGameXP('typist', { score: sm.score, wpm: sm.wpm, accuracy: sm.acc, tier: run.tier, mode: run.mode, isHighScore: rec.isBest })) : 0;
-        S.res = Object.assign({ drill: run.drill, mode: run.mode, tier: run.tier, xp, ghostW: gw, ghostC: S.curve }, sm, rec);
+        S.res = Object.assign({ drill: run.drill, mode: run.mode, tier: run.tier, fin: !!run.end, xp, ghostW: gw, ghostMs: S.curve && run.end ? S.gms : null, ghostC: S.curve }, sm, rec);
         S.phase = 'done'; S.el.classList.remove('is-blur');
         if (typeof sfxTone === 'function') sfxTone(rec.isBest ? 1320 : 740, 220, 'triangle', 0.07);
         ksQ('.ks-res').innerHTML = ksResHtml(S.res);
         ksSync();
     }
     function ksChart(r, W, H, cls) {
-        const X = i => (W * 0.06 + i * (W * 0.94 - 4) / KS_SECS).toFixed(1), wp = (c, i) => i ? ksWpm(c, i * 1000) : 0;
+        const N = Math.max(1, r.curve.length - 1, r.ghostC ? r.ghostC.length - 1 : 0), X = i => (W * 0.06 + i * (W * 0.94 - 4) / N).toFixed(1), wp = (c, i) => i ? ksWpm(c, i * 1000) : 0;
         const ys = r.curve.map(wp).slice(1), gs = r.ghostC ? r.ghostC.map(wp).slice(1) : [], hi = Math.min(300, Math.max(60, ...ys.slice(2), ...gs.slice(2)) * 1.1), lo = Math.min(...ys.slice(4), ...gs.slice(4), hi) * 0.8;
         const Y = v => (H - 6 - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * (H - 14)).toFixed(1), line = a => a.map((v, i) => X(i + 1) + ',' + Y(v)).join(' ');
         const g = [Math.ceil(lo / 20) * 20, Math.floor(hi / 20) * 20].filter((v, i, a) => v > lo && v < hi && a.indexOf(v) === i);
@@ -16777,10 +16822,12 @@
     }
     function ksResHtml(r) {
         const fmt = n => n.toLocaleString('en-US'), weak = ksWeak(ksS.st), wk = weak.map(x => x.k).join(' · ');
-        const gv = r.ghostW === null ? '' : r.wpm >= r.ghostW ? `<span class="is-ok">${ksSvg('ghost')}Beat your ghost by +${r.wpm - r.ghostW} wpm</span>` : `<span class="is-bad">${ksSvg('ghost')}Ghost won by ${r.ghostW - r.wpm} wpm</span>`;
+        const gd = r.ghostMs != null ? (r.ms - r.ghostMs) / 1000 : 0, gs = Math.abs(gd).toFixed(1);
+        const gv = r.ghostMs != null ? gd <= 0 ? `<span class="is-ok">${ksSvg('ghost')}Finished ${gs} s ahead of your ghost</span>` : `<span class="is-bad">${ksSvg('ghost')}Ghost finished ${gs} s sooner</span>`
+            : r.ghostW === null ? '' : r.wpm >= r.ghostW ? `<span class="is-ok">${ksSvg('ghost')}Beat your ghost by +${r.wpm - r.ghostW} wpm</span>` : `<span class="is-bad">${ksSvg('ghost')}Ghost won by ${r.ghostW - r.wpm} wpm</span>`;
         const tag = r.drill ? '<span class="ks-nb">Practice</span>' : !r.valid ? '<span class="ks-nb is-bad">Not saved</span>' : r.isBest ? '<span class="ks-nb is-ok">New best</span>' : '';
         const delta = r.drill || !r.valid ? '' : r.prev ? `<em class="${r.score >= r.prev ? 'is-ok' : ''}">${r.score >= r.prev ? '+' : '−'}${fmt(Math.abs(r.score - r.prev))} vs your best</em>` : '<em>First best set</em>';
-        return `<div class="ks-rl"><div class="ks-rh"><span class="ks-chip">${r.drill ? 'Drill' : KS_MODES[r.mode] + ' · ' + KS_TIERS[r.tier].name} · ${KS_SECS} s</span>${tag}</div>` +
+        return `<div class="ks-rl"><div class="ks-rh"><span class="ks-chip">${r.drill ? 'Drill' : KS_MODES[r.mode] + ' · ' + KS_TIERS[r.tier].name} · ${r.fin ? (r.ms / 1000).toFixed(1) : KS_SECS} s</span>${tag}</div>` +
             `<div class="ks-score"><b>${fmt(r.score)}</b><i>pts</i>${delta}</div>` +
             `<div class="ks-t4">${[['WPM', r.wpm, 1], ['Accuracy', r.acc + '%'], ['Raw', r.raw], ['Consistency', r.cons + '%']].map(t => `<div${t[2] ? ' class="is-ink"' : ''}><span>${t[0]}</span><b>${t[1]}</b></div>`).join('')}</div>` +
             `<div class="ks-chars"><b>${r.chars[0]}</b> correct · <b>${r.chars[1]}</b> wrong · <b>${r.chars[2]}</b> extra · <b>${r.chars[3]}</b> missed</div>` +
@@ -16792,7 +16839,7 @@
     }
     // Compact: the weak-keys sheet over the results.
     function ksSheet(on) {
-        const S = ksS, box = ksQ('.ks-keys'); S.el.classList.toggle('is-sheet', on);
+        const S = ksS, box = ksQ('.ks-keys'); S.el.classList.toggle('is-sheet', on); S.sheet = on;
         if (!on) { box.innerHTML = ''; return; }
         const weak = ksWeak(S.st);
         box.innerHTML = `<div class="ks-kh"><div><b>Weak keys</b><span>Miss rate per key, recent runs count most</span></div><button type="button" class="ks-b" data-act="back" aria-label="Close">${ksSvg('x')}</button></div>` + ksHeat(false) +
@@ -16817,7 +16864,7 @@
         S.maxFrame.style.transform = 'scale(' + k + ')';
     }
     // The host's overlay fades in (0.3 s), and focus cannot land in a hidden element: retry until it sticks.
-    function ksLayout(max) { const S = ksS, f = (n) => { S.inp.focus({ preventScroll: true }); if (document.activeElement !== S.inp && n < 12) setTimeout(f, 50, n + 1); }; S.el.dataset.layout = max ? 'max' : 'compact'; S.max = max; ksMeasure(); ksRender(); f(0); }
+    function ksLayout(max) { const S = ksS, f = (n) => { S.inp.focus({ preventScroll: true }); if (document.activeElement !== S.inp && n < 12) setTimeout(f, 50, n + 1); }; if (S.menu) ksMenu(false); S.el.dataset.layout = max ? 'max' : 'compact'; S.max = max; ksMeasure(); ksRender(); f(0); }
     function ksBuildMax(panel) {
         const S = ksS;
         S.maxPanel = panel; S.maxFrame = document.createElement('div'); S.maxFrame.className = 'ks-max-frame';
@@ -25534,12 +25581,20 @@
             .retro-theme .ks, .ks-max-frame.retro-theme .ks { --ks-r: 2px; --ks-r2: 2px; }
             .ks button { font-family: var(--ks-font); cursor: pointer; }
             .ks .ks-i { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-            .ks-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-            .ks-brand, .ks-best, .ks-xd, .ks-prac, .ks-mx .is-out, .ks-mx span { display: none; }
+            /* Compact: one 56 px row, the chip before and after a run, the HUD in its place during one (the text never moves) */
+            .ks-top { height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+            .ks-brand, .ks-best, .ks-xd, .ks-prac, .ks-mx .is-out, .ks-mx span, .ks-top .ks-seg, .ks-top .ks-tiers, .ks-top .ks-gh { display: none; }
+            .ks:not([data-layout="max"]).is-run .ks-top, .ks:not([data-layout="max"]):not(.is-run) .ks-hud { display: none; }
+            .ks:not([data-layout="max"]) .ks-top .ks-b { height: 56px; }
+            .ks-pick { flex: 1; min-width: 0; height: 56px; padding: 0 12px; display: flex; align-items: center; gap: 10px; box-sizing: border-box; text-align: left; border-radius: var(--ks-r); border: 1px solid var(--ks-inb); background: var(--ks-in); color: var(--ks-ink); }
+            .ks-pick-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+            .ks-pick-t b { font-size: 15px; font-weight: 700; color: var(--ks-text); }
+            .ks-pick-t i { font-style: normal; font-size: 12px; color: var(--ks-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .ks-pick .is-chev { color: var(--ks-mut); }
             .ks-seg { flex: 1; display: flex; gap: 3px; padding: 3px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
             .ks-seg button { flex: 1; height: 34px; border: 0; border-radius: calc(var(--ks-r) - 3px); background: transparent; color: var(--ks-mut); font-size: 14px; font-weight: 600; }
             .ks-seg button[aria-pressed="true"] { background: var(--ks-acc); color: var(--ks-on); }
-            .ks-tiers { order: 5; flex-basis: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            .ks-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
             .ks-tiers button { height: 36px; border-radius: var(--ks-r); border: 1.5px solid var(--ks-inb); background: transparent; color: var(--ks-mut); font-size: 13px; font-weight: 600; }
             .ks-tiers button[aria-pressed="true"] { border-color: var(--ks-acc); background: var(--ks-in); color: var(--ks-text); }
             .ks-rt { display: flex; align-items: center; gap: 8px; }
@@ -25547,16 +25602,16 @@
             .ks-b.is-p { background: var(--ks-acc); border-color: transparent; color: var(--ks-on); font-weight: 700; }
             .ks-b:disabled { opacity: 0.5; cursor: default; }
             .ks-gh[aria-pressed="true"] { border: 1.5px solid var(--ks-acc); color: var(--ks-ink); }
-            .ks-mx { width: 42px; padding: 0; }
+            .ks-mx { width: 56px; padding: 0; }
             .ks.is-drill .ks-tiers, .ks.is-drill .ks-gh { display: none; }
             .ks:not(.is-drill) .ks-xd { display: none; }
-            .ks.is-drill .ks-prac { order: 5; flex-basis: 100%; height: 36px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ks-mut); }
+            .ks[data-layout="max"].is-drill .ks-prac { height: 36px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ks-mut); }
             .ks-prac b { padding: 5px 10px; border-radius: 999px; background: var(--ks-track); color: var(--ks-text); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
             .ks-prac em { font: 700 13px var(--ks-mono); color: var(--ks-ink); }
 
             /* HUD: live numbers are counters on --n (WPM, accuracy, ghost) and --m/--s (time) */
-            .ks-hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-            .ks-tile { min-width: 0; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
+            .ks-hud { height: 56px; flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .ks-tile { min-width: 0; padding: 6px 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
             .ks-tile .l { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ks-mut); }
             .ks-tile .v { display: flex; align-items: baseline; gap: 8px; font: 700 24px/1.1 var(--ks-font); font-variant-numeric: tabular-nums; }
             .ks-tile u { text-decoration: none; font: 400 14px var(--ks-font); color: var(--ks-mut); }
@@ -25571,15 +25626,19 @@
             .ks-tile.t-gh .v { color: var(--ks-ok); }
             .ks.is-behind .ks-tile.t-gh .v { color: var(--ks-bad); }
             .t-time u::after { content: "left"; }
+            .ks.is-fin .t-time u::after { content: "elapsed"; }
             .t-gh u::after { content: "wpm ahead"; }
             .ks.is-behind .t-gh u::after { content: "wpm behind"; }
             .ks-bar i { display: block; height: 100%; background: var(--ks-acc); transform-origin: 0 0; transform: scaleX(0); }
 
             /* Text window: monospace, so the caret and ghost sit by column and row (transform only) */
-            .ks-box { position: relative; flex: 1; min-height: 0; padding: 14px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; cursor: text; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
-            .ks-prompt { margin-bottom: 12px; font-size: 13px; color: var(--ks-mut); }
-            .ks.is-run .ks-prompt { display: none; }
-            .ks-txt { --lh: 38px; --ch: 26px; position: relative; font: 400 18px/var(--lh) var(--ks-mono); white-space: pre; color: var(--ks-mut); }
+            /* The info line keeps its height in every state; the text below it fills the rest (rows = its height ÷ --lh) */
+            .ks-box { position: relative; flex: 1; min-height: 0; padding: 14px; display: flex; flex-direction: column; overflow: hidden; cursor: text; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
+            .ks-info { flex-shrink: 0; height: 16px; margin-bottom: 10px; font-size: 12px; line-height: 16px; color: var(--ks-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .ks.is-code .ks-info { font-family: var(--ks-mono); }
+            /* Monospace (columns, indents) outranks the business theme's !important font on everything (0,3,1) */
+            .ks.ks .ks-txt.ks-txt, .ks.ks .ks-txt.ks-txt *, .ks.ks.is-code .ks-info.ks-info { font-family: var(--ks-mono) !important; }
+            .ks-txt { --lh: 42px; --ch: 28px; flex: 1; min-height: 0; position: relative; font: 400 20px/var(--lh) var(--ks-mono); white-space: pre; color: var(--ks-mut); }
             .ks.is-code .ks-txt { --lh: 28px; --ch: 20px; font-size: 14px; }
             .ks-l { height: var(--lh); overflow: hidden; }
             .ks-w i { font-style: normal; }
@@ -25606,6 +25665,7 @@
 
             .ks-foot { height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ks-mut); white-space: nowrap; }
             .ks-fl { overflow: hidden; text-overflow: ellipsis; }
+            .ks-fl kbd ~ kbd { margin-left: 10px; }
             .ks-gl { display: none; align-items: center; gap: 5px; color: var(--ks-ok); }
             .ks-gl i { font-style: normal; }
             .ks-gl .z, .ks.is-behind .ks-gl .a { display: none; }
@@ -25668,8 +25728,27 @@
             .ks-kb span.is-w { border: 2px solid var(--ks-bad); }
             .ks-kb.is-big, .ks-kb.is-big div { gap: 6px; }
             .ks-kb.is-big span { width: 52px; height: 52px; border-radius: 9px; font-size: 18px; }
-            .ks-keys { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; gap: 12px; padding: 14px; background: var(--ks-panel); }
-            .ks.is-sheet .ks-keys { display: flex; }
+            .ks-keys, .ks-menu { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; gap: 12px; padding: 14px; background: var(--ks-panel); }
+            .ks.is-sheet .ks-keys, .ks:not([data-layout="max"]).is-menu .ks-menu { display: flex; }
+            /* Some themes' panels are translucent (retro): what is under a sheet must not show through */
+            .ks.is-menu :is(.ks-top, .ks-hud, .ks-box, .ks-foot), .ks.is-sheet :is(.ks-top, .ks-hud, .ks-box, .ks-foot, .ks-res) { visibility: hidden; }
+            /* Menu: the mode switch, then one row per tier (radio, name, what it is · how long), the ghost switch, practice */
+            .ks-menu { gap: 10px; }
+            .ks-menu .ks-seg { flex: none; }
+            .ks-opts { display: flex; flex-direction: column; gap: 6px; }
+            .ks-opt { width: 100%; min-height: 48px; padding: 6px 12px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; text-align: left; border-radius: var(--ks-r); border: 1.5px solid var(--ks-inb); background: transparent; color: var(--ks-text); font-family: var(--ks-font); }
+            .ks-opt span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+            .ks-opt b { font-size: 14px; font-weight: 700; }
+            .ks-opt em { font-style: normal; font-size: 12px; line-height: 1.3; color: var(--ks-mut); }
+            .ks-opt > i { position: relative; width: 16px; height: 16px; flex: none; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ks-mut); }
+            .ks-opt[aria-pressed="true"] { border-color: var(--ks-acc); background: var(--ks-in); }
+            .ks-opt[aria-pressed="true"] > i { border: 5px solid var(--ks-acc); }
+            .ks-opt.is-tg > i { order: 2; width: 36px; height: 20px; border: 0; border-radius: 999px; background: var(--ks-track); }
+            .ks-opt.is-tg > i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ks-mut); transition: transform 0.15s; }
+            .ks-opt.is-tg[aria-pressed="true"] > i { border: 0; background: var(--ks-acc); }
+            .ks-opt.is-tg[aria-pressed="true"] > i::after { transform: translateX(16px); background: var(--ks-on); }
+            .ks-menu .ks-btns { margin-top: auto; }
+            .ks-menu .ks-btns .ks-b { padding: 0 8px; white-space: nowrap; }
             .ks-kh { display: flex; align-items: flex-start; gap: 8px; }
             .ks-kh div { flex: 1; }
             .ks-kh b { display: block; font-size: 18px; }
@@ -25694,9 +25773,10 @@
             .ks[data-layout="max"] .ks-brand { margin-right: 12px; font-size: 22px; }
             .ks[data-layout="max"] .ks-brand i { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--ks-r); background: var(--ks-acc); color: var(--ks-on); }
             .ks[data-layout="max"] .ks-brand .ks-i { width: 24px; height: 24px; }
-            .ks[data-layout="max"] .ks-seg { flex: 0 0 180px; }
+            .ks[data-layout="max"] .ks-seg { flex: 0 0 180px; display: flex; }
+            .ks[data-layout="max"] .ks-pick { display: none; }
+            .ks[data-layout="max"]:not(.is-drill) .ks-gh { display: inline-flex; }
             .ks[data-layout="max"] .ks-seg button { height: 38px; font-size: 15px; }
-            .ks[data-layout="max"] .ks-tiers, .ks[data-layout="max"].is-drill .ks-prac { order: 0; flex-basis: auto; }
             .ks[data-layout="max"] .ks-tiers { display: flex; gap: 6px; }
             .ks[data-layout="max"].is-drill .ks-tiers { display: none; }
             .ks[data-layout="max"] .ks-tiers button { width: 84px; height: 44px; font-size: 14px; }
@@ -25708,7 +25788,7 @@
             .ks[data-layout="max"] .ks-mx { width: auto; padding: 0 14px; }
             .ks[data-layout="max"] .ks-mx .is-in { display: none; }
             .ks[data-layout="max"] .ks-mx :is(.is-out, span) { display: inline; }
-            .ks[data-layout="max"] .ks-hud { gap: 16px; }
+            .ks[data-layout="max"] .ks-hud { height: auto; gap: 16px; }
             .ks[data-layout="max"].is-gh .ks-hud { grid-template-columns: repeat(4, minmax(0, 1fr)); }
             .ks[data-layout="max"].is-gh .ks-tile.t-gh { display: flex; }
             .ks[data-layout="max"] .t-time .ks-bar { display: block; }
@@ -25718,9 +25798,9 @@
             .ks[data-layout="max"] .ks-tile u { display: inline; }
             .ks[data-layout="max"] .ks-bar { height: 6px; border-radius: 3px; background: var(--ks-track); overflow: hidden; }
             .ks[data-layout="max"] .ks-box { padding: 40px 48px; border-radius: var(--ks-r2); }
-            .ks[data-layout="max"] .ks-prompt { font-size: 16px; }
+            .ks[data-layout="max"] .ks-info { height: 22px; margin-bottom: 16px; font-size: 16px; line-height: 22px; }
             .ks[data-layout="max"] .ks-txt { --lh: 64px; --ch: 44px; font-size: 34px; }
-            .ks[data-layout="max"].is-code .ks-txt { --lh: 48px; --ch: 32px; font-size: 24px; }
+            .ks[data-layout="max"].is-code .ks-txt { --lh: 32px; --ch: 24px; font-size: 18px; }
             .ks[data-layout="max"] .ks-car { width: 3px; }
             .ks[data-layout="max"] .ks-gc { border-left-width: 3px; }
             .ks[data-layout="max"] .ks-gc b { left: -12px; top: -20px; font-size: 13px; }

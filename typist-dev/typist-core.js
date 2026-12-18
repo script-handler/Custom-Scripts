@@ -39,49 +39,52 @@
         'Honey found in ancient tombs, over 3,000 years old, was still edible.', 'A full-size keyboard has 104 keys; touch typists rest 8 fingers on the home row.',
         'Quality is not an act; it is a habit, built one keystroke at a time.', 'Measure twice, cut once: haste rarely saves the 5 minutes it promises.'
     ];
-    // Code: short interview problems. Easy = one-liners, Normal = classic warm-ups, Hard = algorithms (lines <= 34 cols, 2-space indents, single spaces).
+    // Menu text per mode and tier: what it is, how long a run lasts. Text Easy/Normal are timed; passages are finished.
+    const KS_DESC = { text: { easy: ['200 common words', '60 s'], normal: ['1k words, capitals, commas', '60 s'], hard: ['Real quotes, numbers', 'finish 3 quotes'] },
+        code: { easy: ['Interview one-liners', 'finish all 4'], normal: ['Classic warm-ups', 'finish the program'], hard: ['Interview algorithms', 'finish the program'] } };
+    // Code: [note, src] short interview problems. Easy = one-liners, Normal = classic warm-ups, Hard = algorithms (lines <= 34 cols, 2-space indents, single spaces).
     const KS_CODE = {
         easy: [
-            "const reverse = s =>\n  [...s].reverse().join('');", "const isPalindrome = s =>\n  s === [...s].reverse().join('');", 'const sum = a =>\n  a.reduce((x, y) => x + y, 0);', 'const max = a => Math.max(...a);',
-            'const unique = a =>\n  [...new Set(a)];', 'const isEven = n => n % 2 === 0;', 'const fact = n =>\n  n <= 1 ? 1 : n * fact(n - 1);', 'const countOf = (a, x) =>\n  a.filter(y => y === x).length;',
-            'const last = a => a[a.length - 1];', "const isVowel = c =>\n  'aeiou'.includes(c);", 'const evens = a =>\n  a.filter(n => n % 2 === 0);', 'const squares = a =>\n  a.map(x => x * x);',
-            'const capitalize = w =>\n  w[0].toUpperCase() + w.slice(1);', 'const hasDupes = a =>\n  new Set(a).size !== a.length;', 'const toBinary = n =>\n  n.toString(2);', 'const range = n =>\n  [...Array(n).keys()];',
-            'const isPow2 = n =>\n  n > 0 && (n & (n - 1)) === 0;', "const wordCount = s =>\n  s.trim().split(' ').length;", 'const swap = ([a, b]) => [b, a];', 'const flat = a =>\n  a.flat(Infinity);'],
+            ['Reverse a string', "const reverse = s =>\n  [...s].reverse().join('');"], ['Same string backwards?', "const isPalindrome = s =>\n  s === [...s].reverse().join('');"], ['Sum an array', 'const sum = a =>\n  a.reduce((x, y) => x + y, 0);'], ['Largest number in an array', 'const max = a => Math.max(...a);'],
+            ['Drop duplicate values', 'const unique = a =>\n  [...new Set(a)];'], ['Is a number even?', 'const isEven = n => n % 2 === 0;'], ['Factorial, recursively', 'const fact = n =>\n  n <= 1 ? 1 : n * fact(n - 1);'], ['Count how often x appears', 'const countOf = (a, x) =>\n  a.filter(y => y === x).length;'],
+            ['Last item of an array', 'const last = a => a[a.length - 1];'], ['Is a letter a vowel?', "const isVowel = c =>\n  'aeiou'.includes(c);"], ['Keep only the even numbers', 'const evens = a =>\n  a.filter(n => n % 2 === 0);'], ['Square every number', 'const squares = a =>\n  a.map(x => x * x);'],
+            ['Capitalize the first letter', 'const capitalize = w =>\n  w[0].toUpperCase() + w.slice(1);'], ['Does an array repeat a value?', 'const hasDupes = a =>\n  new Set(a).size !== a.length;'], ['A number in binary', 'const toBinary = n =>\n  n.toString(2);'], ['The numbers 0 to n - 1', 'const range = n =>\n  [...Array(n).keys()];'],
+            ['Is n a power of two? (bit trick)', 'const isPow2 = n =>\n  n > 0 && (n & (n - 1)) === 0;'], ['Count the words in a sentence', "const wordCount = s =>\n  s.trim().split(' ').length;"], ['Swap two values', 'const swap = ([a, b]) => [b, a];'], ['Flatten nested arrays', 'const flat = a =>\n  a.flat(Infinity);']],
         normal: [
-            "function isPalindrome(s) {\n  const r = s.split('').reverse();\n  return s === r.join('');\n}",
-            'function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}',
-            "for (let i = 1; i <= 15; i++) {\n  let out = '';\n  if (i % 3 === 0) out += 'Fizz';\n  if (i % 5 === 0) out += 'Buzz';\n  console.log(out || i);\n}",
-            'function countVowels(s) {\n  const m = s.match(/[aeiou]/gi);\n  return m ? m.length : 0;\n}',
-            'function largest(nums) {\n  let max = nums[0];\n  for (const n of nums) {\n    if (n > max) max = n;\n  }\n  return max;\n}',
-            "function reverseWords(s) {\n  const w = s.split(' ');\n  return w.reverse().join(' ');\n}",
-            'function missing(a, n) {\n  let s = n * (n + 1) / 2;\n  for (const x of a) s -= x;\n  return s;\n}',
-            'function digitSum(n) {\n  let s = 0;\n  while (n > 0) {\n    s += n % 10;\n    n = Math.floor(n / 10);\n  }\n  return s;\n}',
-            "const sorted = s =>\n  [...s].sort().join('');\nconst isAnagram = (a, b) =>\n  sorted(a) === sorted(b);",
-            'function gcd(a, b) {\n  while (b !== 0) {\n    [a, b] = [b, a % b];\n  }\n  return a;\n}',
-            'function fib(n) {\n  let a = 0, b = 1;\n  for (let i = 0; i < n; i++) {\n    [a, b] = [b, a + b];\n  }\n  return a;\n}',
-            'function isLeapYear(y) {\n  if (y % 400 === 0) return true;\n  if (y % 100 === 0) return false;\n  return y % 4 === 0;\n}',
-            'function average(nums) {\n  let s = 0;\n  for (const n of nums) s += n;\n  return s / nums.length;\n}',
-            'function isPrime(n) {\n  if (n < 2) return false;\n  let i = 2;\n  while (i * i <= n) {\n    if (n % i === 0) return false;\n    i++;\n  }\n  return true;\n}'],
+            ['Palindrome check by reversing', "function isPalindrome(s) {\n  const r = s.split('').reverse();\n  return s === r.join('');\n}"],
+            ['Factorial with a base case', 'function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}'],
+            ['FizzBuzz from 1 to 15', "for (let i = 1; i <= 15; i++) {\n  let out = '';\n  if (i % 3 === 0) out += 'Fizz';\n  if (i % 5 === 0) out += 'Buzz';\n  console.log(out || i);\n}"],
+            ['Count vowels with a regex', 'function countVowels(s) {\n  const m = s.match(/[aeiou]/gi);\n  return m ? m.length : 0;\n}'],
+            ['Find the largest number', 'function largest(nums) {\n  let max = nums[0];\n  for (const n of nums) {\n    if (n > max) max = n;\n  }\n  return max;\n}'],
+            ['Reverse the order of words', "function reverseWords(s) {\n  const w = s.split(' ');\n  return w.reverse().join(' ');\n}"],
+            ['Missing number in 1..n', 'function missing(a, n) {\n  let s = n * (n + 1) / 2;\n  for (const x of a) s -= x;\n  return s;\n}'],
+            ['Add up the digits of n', 'function digitSum(n) {\n  let s = 0;\n  while (n > 0) {\n    s += n % 10;\n    n = Math.floor(n / 10);\n  }\n  return s;\n}'],
+            ['Are two words anagrams?', "const sorted = s =>\n  [...s].sort().join('');\nconst isAnagram = (a, b) =>\n  sorted(a) === sorted(b);"],
+            ['Greatest common divisor', 'function gcd(a, b) {\n  while (b !== 0) {\n    [a, b] = [b, a % b];\n  }\n  return a;\n}'],
+            ['Nth Fibonacci, iteratively', 'function fib(n) {\n  let a = 0, b = 1;\n  for (let i = 0; i < n; i++) {\n    [a, b] = [b, a + b];\n  }\n  return a;\n}'],
+            ['Is a year a leap year?', 'function isLeapYear(y) {\n  if (y % 400 === 0) return true;\n  if (y % 100 === 0) return false;\n  return y % 4 === 0;\n}'],
+            ['Average of an array', 'function average(nums) {\n  let s = 0;\n  for (const n of nums) s += n;\n  return s / nums.length;\n}'],
+            ['Is n prime? (trial division)', 'function isPrime(n) {\n  if (n < 2) return false;\n  let i = 2;\n  while (i * i <= n) {\n    if (n % i === 0) return false;\n    i++;\n  }\n  return true;\n}']],
         hard: [
-            'function twoSum(a, t) {\n  const seen = new Map();\n  let i = 0;\n  for (const n of a) {\n    if (seen.has(t - n)) {\n      return [seen.get(t - n), i];\n    }\n    seen.set(n, i++);\n  }\n  return null;\n}',
-            'function search(a, x) {\n  let lo = 0, hi = a.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] === x) return mid;\n    if (a[mid] < x) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}',
-            'function bubbleSort(a) {\n  let n = a.length;\n  while (n > 1) {\n    for (let i = 1; i < n; i++) {\n      if (a[i - 1] > a[i]) {\n        const t = a[i];\n        a[i] = a[i - 1];\n        a[i - 1] = t;\n      }\n    }\n    n--;\n  }\n  return a;\n}',
-            'function maxSubarray(a) {\n  let best = a[0], cur = 0;\n  for (const x of a) {\n    cur = Math.max(x, cur + x);\n    best = Math.max(best, cur);\n  }\n  return best;\n}',
-            "function balanced(s) {\n  let depth = 0;\n  for (const c of s) {\n    if (c === '(') depth++;\n    if (c === ')') depth--;\n    if (depth < 0) return false;\n  }\n  return depth === 0;\n}",
-            'function firstUnique(s) {\n  const n = {};\n  for (const c of s) {\n    n[c] = (n[c] || 0) + 1;\n  }\n  for (const c of s) {\n    if (n[c] === 1) return c;\n  }\n  return null;\n}',
-            'function merge(a, b) {\n  const out = [];\n  while (a.length && b.length) {\n    out.push(a[0] < b[0]\n      ? a.shift() : b.shift());\n  }\n  return [...out, ...a, ...b];\n}',
-            'function fib(n, memo = {}) {\n  if (n < 2) return n;\n  if (memo[n]) return memo[n];\n  memo[n] = fib(n - 1, memo) +\n    fib(n - 2, memo);\n  return memo[n];\n}',
-            'function maxProfit(prices) {\n  let low = Infinity, max = 0;\n  for (const p of prices) {\n    low = Math.min(low, p);\n    max = Math.max(max, p - low);\n  }\n  return max;\n}',
-            'function flatten(arr) {\n  const out = [];\n  for (const x of arr) {\n    if (Array.isArray(x)) {\n      out.push(...flatten(x));\n    } else out.push(x);\n  }\n  return out;\n}',
-            'function chunk(a, n) {\n  const out = [];\n  for (let i = 0; i < a.length;) {\n    out.push(a.slice(i, i += n));\n  }\n  return out;\n}',
-            'function rotate(a, k) {\n  k %= a.length;\n  return [\n    ...a.slice(-k),\n    ...a.slice(0, -k)\n  ];\n}',
-            'const debounce = (fn, ms) => {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(fn, ms, ...a);\n  };\n};',
-            'function groupBy(a, fn) {\n  const out = {};\n  for (const x of a) {\n    const k = fn(x);\n    (out[k] ||= []).push(x);\n  }\n  return out;\n}']
+            ['Two sum: indices adding to t', 'function twoSum(a, t) {\n  const seen = new Map();\n  let i = 0;\n  for (const n of a) {\n    if (seen.has(t - n)) {\n      return [seen.get(t - n), i];\n    }\n    seen.set(n, i++);\n  }\n  return null;\n}'],
+            ['Binary search a sorted array', 'function search(a, x) {\n  let lo = 0, hi = a.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] === x) return mid;\n    if (a[mid] < x) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}'],
+            ['Bubble sort, in place', 'function bubbleSort(a) {\n  let n = a.length;\n  while (n > 1) {\n    for (let i = 1; i < n; i++) {\n      if (a[i - 1] > a[i]) {\n        const t = a[i];\n        a[i] = a[i - 1];\n        a[i - 1] = t;\n      }\n    }\n    n--;\n  }\n  return a;\n}'],
+            ['Max subarray sum (Kadane)', 'function maxSubarray(a) {\n  let best = a[0], cur = 0;\n  for (const x of a) {\n    cur = Math.max(x, cur + x);\n    best = Math.max(best, cur);\n  }\n  return best;\n}'],
+            ['Are the brackets balanced?', "function balanced(s) {\n  let depth = 0;\n  for (const c of s) {\n    if (c === '(') depth++;\n    if (c === ')') depth--;\n    if (depth < 0) return false;\n  }\n  return depth === 0;\n}"],
+            ['First character seen only once', 'function firstUnique(s) {\n  const n = {};\n  for (const c of s) {\n    n[c] = (n[c] || 0) + 1;\n  }\n  for (const c of s) {\n    if (n[c] === 1) return c;\n  }\n  return null;\n}'],
+            ['Merge two sorted arrays', 'function merge(a, b) {\n  const out = [];\n  while (a.length && b.length) {\n    out.push(a[0] < b[0]\n      ? a.shift() : b.shift());\n  }\n  return [...out, ...a, ...b];\n}'],
+            ['Fibonacci with memoization', 'function fib(n, memo = {}) {\n  if (n < 2) return n;\n  if (memo[n]) return memo[n];\n  memo[n] = fib(n - 1, memo) +\n    fib(n - 2, memo);\n  return memo[n];\n}'],
+            ['Best profit from one trade', 'function maxProfit(prices) {\n  let low = Infinity, max = 0;\n  for (const p of prices) {\n    low = Math.min(low, p);\n    max = Math.max(max, p - low);\n  }\n  return max;\n}'],
+            ['Deep-flatten nested arrays', 'function flatten(arr) {\n  const out = [];\n  for (const x of arr) {\n    if (Array.isArray(x)) {\n      out.push(...flatten(x));\n    } else out.push(x);\n  }\n  return out;\n}'],
+            ['Split an array into chunks', 'function chunk(a, n) {\n  const out = [];\n  for (let i = 0; i < a.length;) {\n    out.push(a.slice(i, i += n));\n  }\n  return out;\n}'],
+            ['Rotate an array right by k', 'function rotate(a, k) {\n  k %= a.length;\n  return [\n    ...a.slice(-k),\n    ...a.slice(0, -k)\n  ];\n}'],
+            ['Debounce: wait for a quiet gap', 'const debounce = (fn, ms) => {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(fn, ms, ...a);\n  };\n};'],
+            ['Group items by a key', 'function groupBy(a, fn) {\n  const out = {};\n  for (const x of a) {\n    const k = fn(x);\n    (out[k] ||= []).push(x);\n  }\n  return out;\n}']]
     };
 
     function ksRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
     const ksPick = (a, r) => a[Math.floor(r() * a.length)];
-    const ksCodeWords = src => src.split('\n').flatMap(line => { const s = line.trimStart(), ind = (line.length - s.length) / 2, ws = s.split(' '); return ws.map((t, i) => ({ t, ind, nl: i === ws.length - 1 })); });
+    const ksCodeWords = (src, n) => src.split('\n').flatMap(line => { const s = line.trimStart(), ind = (line.length - s.length) / 2, ws = s.split(' '); return ws.map((t, i) => ({ t, ind, nl: i === ws.length - 1, n })); });
 
     // Drill weight: words holding the target keys, more of them weighs more.
     function ksDrillPool(keys) { const pool = []; KS_WORDS.forEach(w => { const n = w.split('').filter(c => keys.includes(c)).length; for (let i = 0; i < n * n; i++) pool.push(w); }); return pool.length ? pool : KS_WORDS; }
@@ -91,9 +94,10 @@
         const r = run.rng, W = run.W, end = W.length + n;
         while (W.length < end) {
             if (run.drill) { W.push({ t: ksPick(run.pool || (run.pool = ksDrillPool(run.drill)), r), ind: 0, nl: false }); continue; }
-            if (run.mode === 'code') { const P = KS_CODE[run.tier]; if (!run.bag || !run.bag.length) { run.bag = P.map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]); if (!W.length && run.p != null) { run.bag.splice(run.bag.indexOf(P[run.p]), 1); run.bag.push(P[run.p]); } } W.push(...ksCodeWords(run.bag.pop())); continue; }
+            if (run.mode === 'code') { const P = KS_CODE[run.tier]; if (!run.bag || !run.bag.length) { run.bag = P.map((x, i) => [r(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]); if (!W.length && run.p != null) { run.bag.splice(run.bag.indexOf(run.p), 1); run.bag.push(run.p); } } const i = run.bag.pop(); W.push(...ksCodeWords(P[i][1], i)); continue; }
             if (run.tier === 'easy') { W.push({ t: KS_WORDS[Math.floor(r() * 200)], ind: 0, nl: false }); continue; }
-            if (run.tier === 'hard') { (!W.length && run.p != null ? KS_QUOTES[run.p] : ksPick(KS_QUOTES, r)).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
+            // A passage's quotes step 11 apart (coprime with the count), so none repeats.
+            if (run.tier === 'hard') { const k = run.q = (run.q || 0) + 1; (run.p != null ? KS_QUOTES[(run.p + (k - 1) * 11) % KS_QUOTES.length] : ksPick(KS_QUOTES, r)).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
             const len = 6 + Math.floor(r() * 7);
             for (let i = 0; i < len; i++) {
                 let t = ksPick(KS_WORDS, r);
@@ -113,12 +117,17 @@
         const p = opts.p != null ? opts.p : null;
         const run = { mode, tier, p, drill: opts.drill || null, rng: ksRng(p != null ? p * 7919 + 17 : opts.seed != null ? opts.seed : Date.now()), W: [], inp: [''], cur: 0, keys: 0, good: 0,
             t0: 0, el: 0, lastAt: 0, net: [0], raw: [0], errs: [0], rawN: 0, errN: 0, ks: {} };
-        ksFill(run, 120);
+        // Passages end when typed (end = word count): Code (Easy deals 4), Text Hard (3 quotes), drills (40 words). The rest is a 60 s stream.
+        const units = run.drill ? 40 : mode === 'code' ? (tier === 'easy' ? 4 : 1) : tier === 'hard' ? 3 : 0;
+        if (!units) ksFill(run, 120);
+        else { for (let i = 0; i < units; i++) ksFill(run, 1); run.end = run.W.length; run.chars = run.W.reduce((n, w) => n + w.t.length + 1, -1); }
         return run;
     }
+    const ksDone = run => !!run.end && (run.cur >= run.end || run.cur === run.end - 1 && run.inp[run.cur] === run.W[run.cur].t);
 
     // One keystroke: a character, ' ', 'Enter' or 'Backspace' ('Clear' wipes the word). Returns the words to redraw, or null.
     function ksKey(run, key, now) {
+        if (run.end && run.cur >= run.end) return null;
         const w = run.cur, W = run.W[w], inp = run.inp[w], sep = W.nl ? 'Enter' : ' ';
         if (key === 'Backspace' || key === 'Clear') {
             if (inp) { run.inp[w] = key === 'Clear' ? '' : inp.slice(0, -1); return [w]; }
@@ -134,7 +143,7 @@
             if (inp === W.t) run.good++; else run.errN++;
             run.cur++;
             if (run.inp.length <= run.cur) run.inp.push('');
-            if (run.W.length - run.cur < 60) ksFill(run, 60);
+            if (!run.end && run.W.length - run.cur < 60) ksFill(run, 60);
             return [w, w + 1];
         }
         if (key.length !== 1 || inp.length >= W.t.length + 8) return null;
@@ -176,11 +185,12 @@
     function ksSummary(run) {
         let ok = 0, bad = 0, extra = 0, miss = 0;
         for (let w = 0; w <= run.cur && w < run.W.length; w++) ksWordState(run, w).forEach(c => { if (c[1] === 'o') ok++; else if (c[1] === 'b') bad++; else if (c[1] === 'x') extra++; else if (c[1] === 'm') miss++; });
-        const ms = KS_SECS * 1000, wpm = ksWpm(ksNetChars(run), ms), acc = ksAcc(run);
-        const per = run.raw.slice(1).map((v, i) => (v - run.raw[i]) * 12), mean = per.reduce((a, b) => a + b, 0) / (per.length || 1);
+        // A passage counts its own time; consistency skips its last, partial second.
+        const ms = run.end ? Math.max(1, run.el) : KS_SECS * 1000, wpm = ksWpm(ksNetChars(run), ms), acc = ksAcc(run), full = run.raw.slice(0, Math.floor(ms / 1000) + 1);
+        const per = full.slice(1).map((v, i) => (v - full[i]) * 12), mean = per.reduce((a, b) => a + b, 0) / (per.length || 1);
         const sd = Math.sqrt(per.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (per.length || 1));
         return { wpm: Math.round(wpm), raw: Math.round(ksWpm(run.rawN, ms)), acc: Math.round(acc * 100), cons: mean ? Math.max(0, Math.min(100, Math.round(100 - sd / mean * 100))) : 0,
-            score: ksScore(wpm, acc, run.tier), chars: [ok, bad, extra, miss], keys: run.keys, curve: run.net.slice(0, KS_SECS + 1), errs: run.errs.slice(0, KS_SECS + 1) };
+            score: ksScore(wpm, acc, run.tier), chars: [ok, bad, extra, miss], keys: run.keys, curve: run.net.slice(), errs: run.errs.slice(), ms: Math.round(ms) };
     }
 
     // Line breaks: code keeps its own lines; text wraps greedily at cpl characters (target widths).
@@ -199,8 +209,10 @@
     const ksBestKey = (mode, tier) => mode + '|' + tier;
     function ksLoad() {
         const d = lsJSON('keystorm', null) || {};
-        const st = { mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, gs: d.gs || {}, keys: d.keys || {}, runs: d.runs || 0 };
-        if (d.curves) ksSave(st);   // old per-tier ghosts raced any text: dropped
+        const st = { v: 2, mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, gs: d.gs || {}, keys: d.keys || {}, runs: d.runs || 0 };
+        // Dropped: old per-tier ghosts (raced any text), and v1 passage ghosts (cut off at 60 s, before passages had an end).
+        if (d.v !== 2 && d.gs) Object.keys(st.gs).forEach(k => { if (/^(code|text\|hard)\|/.test(k)) delete st.gs[k]; });
+        if (d.curves || d.v !== 2 && d.gs) ksSave(st);
         return st;
     }
     function ksSave(st) { try { localStorage.setItem('keystorm', JSON.stringify(st)); } catch (_) {} }
@@ -213,7 +225,7 @@
         const isBest = valid && sm.score > prev;
         if (isBest) st.bests[key] = { score: sm.score, wpm: sm.wpm, acc: sm.acc };
         const g = st.gs[ksGhostKey(run)];
-        if (valid && run.p != null && (!g || sm.score > g[0])) st.gs[ksGhostKey(run)] = [sm.score, sm.curve];
+        if (valid && run.p != null && (!g || sm.score > g[0])) st.gs[ksGhostKey(run)] = [sm.score, sm.curve, sm.ms];
         ksSave(st);
         return { prev, isBest, valid };
     }

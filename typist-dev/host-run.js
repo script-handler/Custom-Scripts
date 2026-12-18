@@ -103,6 +103,12 @@ async function main() {
         const c = await ev("[getComputedStyle(document.querySelector('.ks')).backgroundColor, getComputedStyle(document.querySelector('.ks-seg [aria-pressed=\"true\"]')).backgroundColor]");
         ok(t + ': panel and accent follow the theme (' + c.join(' / ') + ')', c[0] !== 'rgba(0, 0, 0, 0)' && c[1] !== 'rgba(0, 0, 0, 0)', c);
         await shot(name, '.snake-game-container');
+        const f = await ev("getComputedStyle(document.querySelector('#typist-root .ks-w i')).fontFamily");
+        ok(t + ': the text stays monospace (' + f.split(',')[0] + ')', /JetBrains Mono/.test(f), f);
+        await click('#typist-root .ks-pick'); await sleep(150);
+        ok(t + ': the menu opens over the panel, nothing showing through', await ev("__ks.S.menu && getComputedStyle(document.querySelector('.ks-menu')).display === 'flex' && getComputedStyle(document.querySelector('#typist-root .ks-box')).visibility === 'hidden'"));
+        await shot(name + '-menu', '.snake-game-container');
+        await key('Escape'); await sleep(50);
     }
     await ev("window.switchGame('snake')");
     ok('leaving drops the run, nothing left running', await ev("__ks.S.phase !== 'run' && !__ks.S.raf"));

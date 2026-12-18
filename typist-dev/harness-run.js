@@ -38,7 +38,7 @@ function page() {
     const css = fs.readFileSync(path.join(__dirname, 'typist-theme.css'), 'utf8');
     return `<!doctype html><html><head><meta charset="utf-8"><title>Keystorm harness</title><style>${TOKENS}\n${css}</style></head><body>
 <div id="total-time-summary" class="attendance-summary" style="width: 368px"><div id="typist-root" class="typist-root"></div></div>
-<script>(function () {${HOST}\n${load.source()}\nwindow.__ks = { S: ksS, initKeystorm, ksDetach, ksToggleMax, ksOnThemeChange, ksLoad, xp: __xp, btn: __btn, max: __max }; })();</script></body></html>`;
+<script>(function () {${HOST}\n${load.source()}\nwindow.__ks = { S: ksS, KS_CODE, initKeystorm, ksDetach, ksToggleMax, ksOnThemeChange, ksLoad, xp: __xp, btn: __btn, max: __max }; })();</script></body></html>`;
 }
 
 async function main() {
@@ -74,7 +74,11 @@ async function main() {
     const typeWords = async n => { for (const [t, nl] of await words(n)) await typeStr(t + (nl ? '\n' : ' ')); };
     const jump = s => ev(`(() => { const r = __ks.S.run; r.t0 -= ${s * 1000}; return true; })()`);
     const state = () => ev(`(() => { const S = __ks.S, h = S.el; return { phase: S.phase, cur: S.run.cur, keys: S.run.keys, good: S.run.good, cls: h.className, layout: h.dataset.layout, cpl: S.cpl, cw: S.cw, top: S.top, focus: document.activeElement === S.inp,
-        car: S.car && S.car.style.transform, gc: S.gc && [S.gc.style.opacity, S.gc.style.transform], lines: S.txt.querySelectorAll('.ks-l').length, over: [...S.txt.querySelectorAll('.ks-l')].some(l => l.scrollWidth > S.txt.clientWidth + 2) }; })()`);
+        car: S.car && S.car.style.transform, gc: S.gc && [S.gc.style.opacity, S.gc.style.transform], lines: S.txt.querySelectorAll('.ks-l').length, over: [...S.txt.querySelectorAll('.ks-l')].some(l => l.scrollWidth > S.txt.clientWidth + 2),
+        rows: S.rows, lh: S.lh, txtH: S.txt.clientHeight, txtTop: S.txt.getBoundingClientRect().top, info: S.info.textContent, infoOver: S.info.scrollWidth > S.info.clientWidth + 1, fl: h.querySelector('.ks-fl').textContent,
+        shown: ['.ks-pick', '.ks-hud', '.ks-menu', '.ks-top'].map(q => getComputedStyle(h.querySelector(q)).display !== 'none' && h.querySelector(q).getBoundingClientRect().height > 0), chip: h.querySelector('.ks-pick-t').textContent, menu: S.menu }; })()`);
+    // Types the rest of the passage, separators between words, none after the last.
+    const finishPassage = async () => { for (const [t, nl, last] of await ev(`(() => { const r = __ks.S.run; return r.W.slice(r.cur).map((w, i, a) => [w.t, w.nl, i === a.length - 1]); })()`)) await typeStr(t + (last ? '' : nl ? '\n' : ' ')); };
 
     await send('Runtime.enable'); await send('Page.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1000, deviceScaleFactor: 1, mobile: false });
@@ -85,7 +89,12 @@ async function main() {
     head('Ready');
     let s = await state();
     ok('panel built, text focused', s.focus && s.phase === 'ready', s);
-    ok('three lines shown, none overflowing', s.lines === 3 && !s.over, s);
+    ok('one header row: the chip and Max, no HUD before a run', s.shown[0] && !s.shown[1] && await ev(`document.querySelector('.ks-top').getBoundingClientRect().height`) === 56, s.shown);
+    ok('the chip names the mode, tier and run length (' + s.chip + ')', /^Text · Normal60 s/.test(s.chip), s.chip);
+    ok('rows fill the box (' + s.rows + ' rows, ' + (s.txtH - s.rows * s.lh) + ' px spare), none overflowing', s.lines === s.rows && s.rows >= 4 && s.txtH - s.rows * s.lh < s.lh && !s.over, s);
+    ok('the info line says Space moves on, on one line (' + s.info + ')', /Space for the next word, not Enter/.test(s.info) && !s.infoOver, s.info);
+    ok('the footer legend says Space', /^Spacenext word$/.test(s.fl), s.fl);
+    const top0 = s.txtTop;
     ok('Exit drill and the heatmap card stay hidden outside a drill', await ev(`getComputedStyle(document.querySelector('.ks-xd')).display === 'none'`));
     ok('character width measured (' + s.cw.toFixed(2) + ' px, ' + s.cpl + ' per line)', s.cw > 8 && s.cw < 14 && s.cpl >= 22, s);
     await shot('k1-ready');
@@ -94,6 +103,7 @@ async function main() {
     await typeWords(4);
     s = await state();
     ok('typing starts the run', s.phase === 'run' && s.cls.includes('is-run'), s.cls);
+    ok('the HUD takes the chip\'s row, and the text does not move', !s.shown[0] && s.shown[1] && s.txtTop === top0, [s.shown, s.txtTop, top0]);
     ok('four clean words: cur 4, every key good', s.cur === 4 && s.keys === s.good, s);
     ok('caret moved off the origin', !/translate\(0(\.0)?px,0(\.0)?px\)/.test(s.car), s.car);
     const w = (await words(1))[0][0];
@@ -107,7 +117,7 @@ async function main() {
     await key(' ');
     await typeWords(14);
     s = await state();
-    ok('the window scrolls with the caret (top ' + s.top + ')', s.top >= 1 && s.lines === 3 && !s.over, s);
+    ok('the window scrolls with the caret (top ' + s.top + ')', s.top >= 1 && s.lines === s.rows && !s.over, s);
     ok('accuracy shown as a counter (no text)', await ev(`(() => { const e = document.querySelector('.t-acc .ks-n'); return e.textContent === '' && +e.style.getPropertyValue('--n') > 50; })()`));
     const keys0 = s.keys;
     await send('Input.insertText', { text: 'pasted words here' });
@@ -151,11 +161,35 @@ async function main() {
     await key('Tab'); await key('Enter');
     ok('Tab + Enter restarts too', (await state()).phase === 'ready' && (await state()).keys === 0);
 
-    head('Code · Hard');
-    await click('[data-act="mode:code"]'); await click('[data-act="tier:hard"]'); await sleep(100);
+    head('Menu');
+    const p1 = await ev('__ks.S.run.p');
+    await click('.ks-pick'); await sleep(100);
     s = await state();
-    ok('code shows five lines', s.lines === 5 && s.cls.includes('is-code') && !s.over, s);
+    ok('the chip opens the menu over the panel', s.menu && s.shown[2] && s.cls.includes('is-menu'), s.cls);
+    ok('the menu lists each tier with what it is and how long it lasts', /Easy200 common words · 60 s[\s\S]*Hard.*finish 3 quotes/.test(await ev(`document.querySelector('.ks-menu .ks-opts').textContent`)));
+    await shot('k8-menu');
+    await key('x'); await key('Enter');
+    ok('typing while the menu is open starts nothing', (await state()).phase === 'ready' && (await state()).keys === 0);
+    await key('Escape'); await sleep(50);
+    s = await state();
+    ok('Esc closes the menu without dealing a new text', !s.menu && !s.shown[2] && s.phase === 'ready' && await ev('__ks.S.run.p') === p1, s);
+    await click('.ks-pick'); await click('.ks-menu [data-act="ghost"]'); await sleep(50);
+    ok('the ghost switch flips the setting and keeps the menu open', await ev('__ks.S.st.gh') === false && (await state()).menu && await ev(`document.querySelector('.ks-menu [data-act="ghost"]').getAttribute('aria-pressed')`) === 'false');
+    await click('.ks-menu [data-act="ghost"]');
+    await click('.ks-menu [data-act="mode:code"]'); await sleep(50);
+    ok('choosing Code keeps the menu open and shows the code tiers', (await state()).menu && /Interview algorithms · finish the program/.test(await ev(`document.querySelector('.ks-menu .ks-opts').textContent`)));
+    await shot('k8-menu-code');
+    await click('.ks-menu [data-act="tier:hard"]'); await sleep(100);
+    s = await state();
+    ok('choosing Hard applies it and closes the menu (' + s.chip + ')', !s.menu && /^Code · Hardfinish the program/.test(s.chip) && s.focus, s);
+
+    head('Code · Hard');
+    ok('rows fill the box: ' + s.rows + ' code rows (most programs show whole), none overflowing', s.rows >= 8 && s.lines === Math.min(s.rows, await ev('__ks.S.starts.length')) && s.cls.includes('is-code') && !s.over, s);
+    const codeRows = s.rows;
     ok('code re-measures its smaller font (' + s.cpl + ' per line)', s.cpl >= 36, s.cpl);
+    const note = () => ev(`(() => { const r = __ks.S.run; return '// ' + __ks.KS_CODE[r.tier][r.W[Math.min(r.cur, r.W.length - 1)].n][0]; })()`);
+    ok('the info line names the program as a comment (' + s.info + '), on one line', s.info === await note() && !s.infoOver, s.info);
+    ok('the footer legend says Enter ends a line', /^Enternew line Spacenext word$/.test(s.fl), s.fl);
     ok('no code line wraps mid-statement', await ev(`[...document.querySelectorAll('.ks-l')].every(l => !/^\s*=>/.test(l.textContent))`));
     ok('indent guides drawn', await ev(`document.querySelectorAll('.ks-ind').length > 0`));
     const first = await words(12); let lineEnds = 0;
@@ -163,18 +197,53 @@ async function main() {
     s = await state();
     ok('Enter ends code lines (' + lineEnds + ' crossed), all keys good', s.cur === 12 && s.keys === s.good, s);
     await shot('k3-code');
+    await jump(70); await sleep(1300);
+    ok('the clock counts up and never ends a program (70 s in)', (await state()).phase === 'run');
+    await finishPassage(); await sleep(100);
+    let r = await ev('({ r: __ks.S.res, chip: document.querySelector(".ks-res .ks-chip").textContent })');
+    ok('typing the last character ends the run, scored over its own time (' + r.chip + ')', r.r && r.r.fin && r.r.ms > 70000 && /Code · Hard · \d+\.\d s/.test(r.chip) && r.r.valid, r.chip);
+    await shot('k5-code-results');
+    await click('[data-act="again"]'); await sleep(100);
+    ok('Same text arms the program\'s ghost', (await state()).cls.includes('is-gh'));
+    await typeWords(2); await finishPassage(); await sleep(100);
+    r = await ev('document.querySelector(".ks-gv").textContent');
+    ok('the ghost verdict is in seconds (' + r + ')', /Finished \d+\.\d s ahead of your ghost|Ghost finished \d+\.\d s sooner/.test(r), r);
+
+    head('Code · Easy');
+    await click('[data-act="restart"]'); await click('.ks-pick'); await click('.ks-menu [data-act="tier:easy"]'); await sleep(100);
+    s = await state();
+    const n0 = await ev('__ks.S.run.W[0].n'), firstLen = await ev(`__ks.S.run.W.filter(w => w.n === __ks.S.run.W[0].n).length`);
+    ok('Code Easy deals 4 one-liners (' + s.chip + ')', await ev('new Set(__ks.S.run.W.map(w => w.n)).size') === 4 && /finish all 4/.test(s.chip), s.chip);
+    await typeWords(firstLen); s = await state();
+    ok('the note moves on with the next one-liner (' + s.info + ')', s.info === await note() && await ev('__ks.S.run.W[__ks.S.run.cur].n') !== n0, s.info);
+    await finishPassage(); await sleep(100);
+    ok('four one-liners typed end the run', (await state()).phase === 'done');
+
+    head('Text · Hard');
+    await click('[data-act="restart"]'); await click('.ks-pick'); await click('.ks-menu [data-act="mode:text"]'); await click('.ks-menu [data-act="tier:hard"]'); await sleep(100);
+    s = await state();
+    ok('Text Hard is a 3-quote passage (' + s.info + ')', /^Finish 3 quotes/.test(s.info) && /finish 3 quotes/.test(s.chip) && !s.cls.includes('is-code'), [s.info, s.chip]);
+    await finishPassage(); await sleep(100);
+    ok('typing the 3 quotes ends the run', (await state()).phase === 'done' && await ev('__ks.S.res.fin'));
 
     head('Drill');
     await ev(`(() => { const st = __ks.S.st; st.keys = { p: [40, 12, 9000], b: [40, 8, 8000], y: [40, 5, 7000], e: [90, 1, 9000] }; return true; })()`);
-    await click('[data-act="mode:text"]'); await click('[data-act="tier:normal"]');
+    await click('[data-act="restart"]'); await click('.ks-pick'); await click('.ks-menu [data-act="tier:normal"]');
     await typeWords(2); await jump(59.5); await sleep(1200);
     await click('[data-act="keys"]'); await sleep(50);
     ok('weakest three listed', /p[\s\S]*b[\s\S]*y/.test(await ev(`document.querySelector('.ks-wl').innerText`)));
     await click('.ks-keys [data-act="drill"]'); await sleep(100);
     s = await state();
-    ok('drill runs with the practice badge', s.cls.includes('is-drill') && await ev(`getComputedStyle(document.querySelector('.ks-prac')).display`) === 'flex', s.cls);
-    ok('drill text carries p, b, y', await ev(`__ks.S.run.W.slice(0, 40).filter(w => /[pby]/.test(w.t)).length >= 38`));
+    ok('drill runs, the chip says so (' + s.chip + ')', s.cls.includes('is-drill') && /^Drill · p · b · y40 words/.test(s.chip) && await ev(`getComputedStyle(document.querySelector('.ks-xd')).display`) !== 'none', s);
+    ok('drill text carries p, b, y', await ev(`__ks.S.run.W.filter(w => /[pby]/.test(w.t)).length >= 38`));
     await shot('k6-drill');
+    const best0 = await ev('JSON.stringify(__ks.S.st.bests)');
+    await finishPassage(); await sleep(100);
+    ok('a drill ends after its 40 words, unranked', (await state()).phase === 'done' && await ev('__ks.S.res.drill && __ks.S.run.W.length === 40') && await ev('JSON.stringify(__ks.S.st.bests)') === best0);
+    await click('[data-act="undrill"]'); await click('.ks-pick');
+    await click('.ks-menu [data-act="drill"]'); await sleep(50);
+    s = await state();
+    ok('the menu starts a drill too, and closes', s.cls.includes('is-drill') && !s.menu, s.cls);
     await click('[data-act="undrill"]');
 
     head('Max');
@@ -182,6 +251,7 @@ async function main() {
     s = await state();
     ok('Max opens at 1280 × 800 with the max layout', s.layout === 'max' && await ev(`!!document.querySelector('.ks-max-frame .ks')`), s.layout);
     ok('wider lines in Max (' + s.cpl + ' per line), focus kept', s.cpl >= 40 && s.focus && !s.over, s);
+    ok('Max keeps its full controls row and the HUD; no chip', !s.shown[0] && s.shown[1] && await ev(`['.ks-top .ks-seg', '.ks-top .ks-tiers', '.ks-top .ks-gh'].every(q => getComputedStyle(document.querySelector(q)).display !== 'none')`), s.shown);
     ok('Max tiles: time says left, others carry no unit', await ev(`getComputedStyle(document.querySelector('.t-time u'), '::after').content === '"left"' && getComputedStyle(document.querySelector('.t-wpm u')).display !== 'none' && getComputedStyle(document.querySelector('.t-wpm u'), '::after').content === 'none'`));
     await typeWords(3);
     await shot('m1-max');
@@ -190,12 +260,19 @@ async function main() {
     await typeWords(2); await jump(59.5); await sleep(1300);
     ok('Max results show the heatmap and chart', await ev(`getComputedStyle(document.querySelector('.ks-heat')).display !== 'none' && getComputedStyle(document.querySelector('.ks-chart .c-m')).display !== 'none'`));
     await shot('m3-max-results');
+    await click('.ks-top [data-act="mode:code"]'); await sleep(100);
+    s = await state();
+    ok('Max shows at least as many code rows as compact (' + s.rows + ' vs ' + codeRows + ')', s.rows >= codeRows && s.lines === Math.min(s.rows, await ev('__ks.S.starts.length')) && !s.over, s);
+    await typeWords(8); await jump(2); await sleep(1300);
+    ok('the time bar shows how much of the program is typed', await ev(`(() => { const m = /scaleX\\(([\\d.]+)\\)/.exec(document.querySelector('.t-time .ks-bar i').style.transform); return m && +m[1] > 0.05 && +m[1] < 1; })()`) && await ev(`getComputedStyle(document.querySelector('.t-time u'), '::after').content`) === '"elapsed"');
+    await shot('m2-max-code');
+    await click('.ks-top [data-act="mode:text"]');
     await click('.ks-mx'); await sleep(150);
     s = await state();
     ok('Exit returns the panel to the widget', s.layout === 'compact' && await ev(`document.getElementById('typist-root').contains(__ks.S.el)`), s.layout);
 
     head('Themes');
-    await click('[data-act="restart"]'); await typeWords(5);
+    await typeWords(5);
     for (const [cls, name] of [['light', 't1-light'], ['retro-theme', 't2-cyber']]) {
         await ev(`(() => { const w = document.getElementById('total-time-summary'); w.className = 'attendance-summary ${cls}'; document.body.className = '${cls}'; __ks.ksOnThemeChange(); return true; })()`);
         await sleep(100); await shot(name);

@@ -1,5 +1,5 @@
 // Headless checks for Keystorm's core: typing rules, metrics on hand-worked fixtures, text per tier,
-// drills, the ghost, storage, gist keys and a scripted 60 s run.
+// drills, the ghost, storage, gist keys, a scripted 60 s run and a finished passage.
 //   "C:/Program Files/nodejs/node.exe" typist-dev/typist-verify.js
 const fs = require('fs');
 const path = require('path');
@@ -12,7 +12,7 @@ const near = (a, b, tol, msg) => ok(Math.abs(a - b) <= tol, msg + ' — got ' + 
 
 const K = load();
 const type = (run, s, t0, step) => { let t = t0 || 0; for (const ch of s) { K.ksKey(run, ch === '\n' ? 'Enter' : ch, t); t += step || 100; } return t; };
-const fixed = (mode, words, nl) => { const r = K.ksNewRun(mode, 'normal', { seed: 1 }); r.W = words.map((t, i) => ({ t, ind: 0, nl: !!(nl && nl[i]) })).concat(Array.from({ length: 200 }, () => ({ t: 'pad', ind: 0, nl: false }))); return r; };
+const fixed = (mode, words, nl) => { const r = K.ksNewRun(mode, 'normal', { seed: 1 }); r.end = 0; r.W = words.map((t, i) => ({ t, ind: 0, nl: !!(nl && nl[i]) })).concat(Array.from({ length: 200 }, () => ({ t: 'pad', ind: 0, nl: false }))); return r; };
 
 // ── Typing rules ──
 {
@@ -76,7 +76,7 @@ eq(K.ksGhostAt(null, 1000), 0, 'no curve, no ghost');
     eq(words('text', 'normal', 7).map(w => w.t), words('text', 'normal', 7).map(w => w.t), 'same seed, same text');
     const pw = (mode, tier, p) => K.ksNewRun(mode, tier, { p }).W.map(w => w.t).join(' ');
     ok(['text', 'code'].every(m => ['easy', 'normal', 'hard'].every(tr => pw(m, tr, 2) === pw(m, tr, 2) && pw(m, tr, 2) !== pw(m, tr, 3))), 'a passage is the same text every time, and passages differ');
-    ok(Object.keys(K.KS_CODE).every(tr => K.KS_CODE[tr].every((src, p) => pw('code', tr, p).startsWith(K.ksCodeWords(src).map(w => w.t).join(' ')))) && K.KS_QUOTES.every((q, p) => pw('text', 'hard', p).startsWith(q)), 'code passage p opens with snippet p, Hard text with quote p');
+    ok(Object.keys(K.KS_CODE).every(tr => K.KS_CODE[tr].every((src, p) => pw('code', tr, p).startsWith(K.ksCodeWords(src[1]).map(w => w.t).join(' ')))) && K.KS_QUOTES.every((q, p) => pw('text', 'hard', p).startsWith(q)), 'code passage p opens with snippet p, Hard text with quote p');
     eq([K.ksPassages('code', 'easy'), K.ksPassages('text', 'hard'), K.ksPassages('text', 'easy')], [K.KS_CODE.easy.length, K.KS_QUOTES.length, 24], 'passage counts');
     const easy = words('text', 'easy', 3), top = new Set(K.KS_WORDS.slice(0, 200));
     ok(easy.every(w => top.has(w.t) && w.t === w.t.toLowerCase()), 'Easy: only the top 200 words, lowercase');
@@ -85,9 +85,9 @@ eq(K.ksGhostAt(null, 1000), 0, 'no curve, no ghost');
     const hard = words('text', 'hard', 3).map(w => w.t).join(' ');
     ok(K.KS_QUOTES.some(q => hard.includes(q)) && /\d/.test(K.KS_QUOTES.join('')), 'Hard: whole quotes, some with numbers');
     ok(words('code', 'easy', 3).every(w => w.ind <= 1), 'Code Easy: one-liners, at most one indent');
-    ok(words('code', 'hard', 3).some(w => w.ind >= 2), 'Code Hard: nested indents');
-    const lines = Object.values(K.KS_CODE).flat().join('\n').split('\n');
-    ok(Object.values(K.KS_CODE).flat().every(src => { try { new Function(src); return true; } catch (_) { return false; } }), 'every code snippet parses');
+    ok(K.KS_CODE.hard.every(c => K.ksCodeWords(c[1]).some(w => w.ind >= 2)), 'Code Hard: nested indents');
+    const srcs = Object.values(K.KS_CODE).flat().map(c => c[1]), lines = srcs.join('\n').split('\n');
+    ok(srcs.every(src => { try { new Function(src); return true; } catch (_) { return false; } }), 'every code snippet parses');
     { const r = K.ksNewRun('code', 'hard', { seed: 5 }); K.ksFill(r, 400); const fn = r.W.map((w, i) => w.t === 'function' && r.W[i + 1].t).filter(Boolean).slice(0, 13); ok(fn.length === 13 && new Set(fn).size === 13, 'Code Hard: no snippet repeats until the pool is used up: ' + fn.join(' ')); }
     ok(lines.every(l => l.length <= 34), 'every code line fits 34 columns: ' + lines.filter(l => l.length > 34).join(' | '));
     ok(lines.every(l => !/\S  /.test(l) && !/ $/.test(l) && (l.length - l.trimStart().length) % 2 === 0), 'code: single spaces, 2-space indents');
@@ -108,37 +108,72 @@ eq(K.ksGhostAt(null, 1000), 0, 'no curve, no ghost');
     eq(cs, [0, 2, 3], 'code breaks at its own line ends');
 }
 
-// ── A scripted 60 s run: steady 300 chars a minute, one mistake fixed every 50 keys ──
-function bot(mode, tier, cpm, seed) {
-    const r = K.ksNewRun(mode, tier, { seed }); let t = 0, n = 0, sec = 0;
+// ── Scripted runs: steady cpm, one mistake fixed every 50 keys. A stream stops at 60 s, a passage when typed ──
+function bot(mode, tier, cpm, opts) {
+    const r = K.ksNewRun(mode, tier, opts); let t = 0, n = 0, sec = 0;
     r.t0 = 0; r.lastAt = 0;
-    while (t < 60000) {
+    while (r.end ? !K.ksDone(r) : t < 60000) {
         const w = r.W[r.cur], inp = r.inp[r.cur], k = inp.length < w.t.length ? w.t[inp.length] : w.nl ? 'Enter' : ' ';
         if (++n % 50 === 0 && k.length === 1 && k !== ' ') { K.ksKey(r, k === 'q' ? 'w' : 'q', t); K.ksKey(r, 'Backspace', t); }
         K.ksKey(r, k, t);
         t += 60000 / cpm;
-        while (sec < Math.min(60, Math.floor(t / 1000))) K.ksSample(r, ++sec);
+        while (sec < (r.end ? Math.floor(t / 1000) : Math.min(60, Math.floor(t / 1000)))) K.ksSample(r, ++sec);
     }
-    K.ksSample(r, 60);
-    return Object.assign(K.ksSummary(r), { errN: r.errN });
+    r.el = t;
+    K.ksSample(r, r.end ? Math.ceil(t / 1000) : 60);
+    return Object.assign(K.ksSummary(r), { errN: r.errN, run: r });
 }
 {
-    const sm = bot('text', 'normal', 300, 11);
+    const sm = bot('text', 'normal', 300, { seed: 11 });
     near(sm.wpm, 60, 2, 'bot at 300 cpm scores ~60 wpm');
     near(sm.acc, 98, 1, 'one miss in 50 keys ≈ 98%');
     eq(sm.curve.length, 61, 'one curve point per second, plus zero');
     ok(sm.curve.every((v, i) => !i || v >= sm.curve[i - 1]), 'curve never falls');
     ok(sm.cons > 80 && sm.cons <= 100, 'a steady bot is consistent (' + sm.cons + ')');
     eq(sm.errs.slice(1).reduce((a, b) => a + b, 0), sm.errN, 'errors per second add up to the misses');
-    const cs = bot('code', 'hard', 240, 12);
+    const cs = bot('code', 'hard', 240, { p: 2 });
     near(cs.wpm, 48, 3, 'code bot at 240 cpm scores ~48 wpm');
+    const secs = Math.ceil(cs.run.el / 1000);
+    ok(cs.run.cur === cs.run.end - 1 && cs.run.inp[cs.run.cur] === cs.run.W[cs.run.cur].t, 'a program ends on its last character, no Enter needed');
+    eq([cs.ms, cs.curve.length], [Math.round(cs.run.el), secs + 1], 'a passage scores over its own time, its curve covers every second');
+    ok(cs.curve[secs] === K.ksNetChars(cs.run), 'the last curve point is the whole program');
+    const slow = bot('code', 'hard', 150, { p: 2 });
+    ok(slow.run.el > 60000 && K.ksDone(slow.run), 'at 30 wpm a Hard program runs past 60 s and is still typed to the end (' + (slow.run.el / 1000).toFixed(1) + ' s)');
+}
+
+// ── Passages: a fixed text that ends when typed; streams refill for 60 s ──
+{
+    const run = (mode, tier, p) => K.ksNewRun(mode, tier, { p }), notes = new Set();
+    ok(Object.values(K.KS_CODE).flat().every(c => Array.isArray(c) && typeof c[0] === 'string' && c[0].length > 0 && c[0].length <= 32 && !notes.has(c[0]) && notes.add(c[0])), 'every snippet has its own note of at most 32 characters');
+    ok(['text', 'code'].every(m => ['easy', 'normal', 'hard'].every(t => K.KS_DESC[m][t].length === 2 && K.KS_DESC[m][t].every(x => x.length > 0))), 'every mode and tier has a menu description and a run length');
+    const ce = run('code', 'easy', 5);
+    eq([new Set(ce.W.map(w => w.n)).size, ce.W[0].n, ce.end], [4, 5, ce.W.length], 'Code Easy: 4 one-liners, opening with snippet p');
+    ok(['normal', 'hard'].every(t => K.KS_CODE[t].every((c, p) => { const r = run('code', t, p); return r.end === r.W.length && r.W.map(w => w.t).join(' ') === K.ksCodeWords(c[1]).map(w => w.t).join(' ') && r.W.every(w => w.n === p); })), 'Code Normal and Hard: exactly one program, each word knows its snippet');
+    const th = run('text', 'hard', 4), qs = [0, 1, 2].map(k => K.KS_QUOTES[(4 + k * 11) % K.KS_QUOTES.length]);
+    ok(th.W.map(w => w.t).join(' ') === qs.join(' ') && new Set(qs).size === 3 && th.end === th.W.length, 'Text Hard: 3 different quotes, opening with quote p');
+    ok(K.KS_QUOTES.every((q, p) => new Set([0, 1, 2].map(k => (p + k * 11) % K.KS_QUOTES.length)).size === 3), 'no Hard passage repeats a quote');
+    const dr = K.ksNewRun('text', 'normal', { seed: 4, drill: ['p'] });
+    eq([dr.W.length, dr.end], [40, 40], 'a drill is 40 words');
+    ok(!run('text', 'normal', 1).end && run('text', 'easy', 1).W.length >= 120, 'Text Easy and Normal stay a 60 s stream');
+    eq(ce.chars, ce.W.reduce((n, w) => n + w.t.length, 0) + ce.W.length - 1, 'a passage knows its length for the progress bar');
+    // Typing a passage through: no refill, and nothing after the end.
+    const r = run('code', 'normal', 0), n0 = r.W.length;
+    for (let i = 0; i < r.W.length; i++) { type(r, r.W[i].t); if (i < r.W.length - 1) K.ksKey(r, r.W[i].nl ? 'Enter' : ' ', 0); }
+    ok(K.ksDone(r) && r.W.length === n0, 'a typed passage is done and never grew');
+    // A wrong last word must be fixed or committed.
+    const r2 = run('code', 'normal', 1), last = r2.W.length - 1;
+    for (let i = 0; i < last; i++) { type(r2, r2.W[i].t); K.ksKey(r2, r2.W[i].nl ? 'Enter' : ' ', 0); }
+    type(r2, r2.W[last].t.slice(0, -1) + 'q');
+    ok(!K.ksDone(r2), 'a wrong last word does not end the passage');
+    K.ksKey(r2, 'Enter', 0);
+    ok(K.ksDone(r2) && r2.cur === r2.end && K.ksKey(r2, 'a', 0) === null, 'its separator ends it, and keys after the end do nothing');
 }
 
 // ── Storage, bests, ghost curves, weak keys, gist keys ──
 {
     const S = load({ store: {} }), st = S.ksLoad();
     eq([st.mode, st.tier, st.gh], ['text', 'normal', true], 'defaults: Text, Normal, ghost on');
-    const mk = (score, keys, drill) => ({ run: { mode: 'text', tier: 'normal', p: 3, drill: drill || null, ks: { p: [10, 5, 1000], e: [40, 0, 4000] } }, sm: { score, wpm: Math.round(score / 11), acc: 97, keys, curve: [0, 5, 10] } });
+    const mk = (score, keys, drill) => ({ run: { mode: 'text', tier: 'normal', p: 3, drill: drill || null, ks: { p: [10, 5, 1000], e: [40, 0, 4000] } }, sm: { score, wpm: Math.round(score / 11), acc: 97, keys, curve: [0, 5, 10], ms: 60000 } });
     let a = mk(900, 200); eq(S.ksRecord(st, a.run, a.sm).isBest, true, 'first valid run is a best');
     a = mk(800, 200); eq(S.ksRecord(st, a.run, a.sm).isBest, false, 'a lower score is not');
     a = mk(5000, 5); eq(S.ksRecord(st, a.run, a.sm).valid, false, 'under 10 keys is not saved');
@@ -146,7 +181,7 @@ function bot(mode, tier, cpm, seed) {
     a = { run: { mode: 'code', tier: 'hard', drill: null, ks: {} }, sm: { score: 700, wpm: 300, acc: 99, keys: 900, curve: [0] } };
     eq(S.ksRecord(st, a.run, a.sm).valid, false, 'over 250 wpm is not saved');
     eq(S.ksLoad().bests['text|normal'].score, 900, 'the best survives a reload');
-    eq(S.ksLoad().gs['text|normal|3'], [900, [0, 5, 10]], 'and so does that text\'s ghost, the best run on it');
+    eq(S.ksLoad().gs['text|normal|3'], [900, [0, 5, 10], 60000], 'and so does that text\'s ghost, the best run on it, with its time');
     a = mk(950, 200); a.run.p = 4; S.ksRecord(st, a.run, a.sm); eq([S.ksLoad().gs['text|normal|3'][0], S.ksLoad().gs['text|normal|4'][0]], [900, 950], 'each text keeps its own ghost');
     const w = S.ksWeak(S.ksLoad());
     eq(w.map(x => x.k), ['p'], 'weak keys: missed ones with enough presses');
@@ -154,6 +189,11 @@ function bot(mode, tier, cpm, seed) {
     st.keys = { a: [5, 5, 0] }; eq(S.ksWeak(st), [], 'too few presses to judge');
     const old = { keystorm: JSON.stringify({ bests: { 'text|easy': { score: 5 } }, curves: { 'text|easy': [0, 9] } }) }, S2 = load({ store: old }), st2 = S2.ksLoad();
     ok(!st2.curves && !JSON.parse(old.keystorm).curves && JSON.parse(old.keystorm).bests['text|easy'].score === 5, 'old per-tier ghosts are dropped on load, bests kept');
+    const v1 = { keystorm: JSON.stringify({ bests: { 'code|hard': { score: 640 } }, gs: { 'code|hard|2': [640, [0, 9]], 'code|easy|0': [300, [0, 4]], 'text|hard|1': [700, [0, 8]], 'text|easy|3': [500, [0, 7]] } }) };
+    const st3 = load({ store: v1 }).ksLoad(), saved = JSON.parse(v1.keystorm);
+    eq([Object.keys(st3.gs), saved.v, Object.keys(saved.gs), saved.bests['code|hard'].score], [['text|easy|3'], 2, ['text|easy|3'], 640], 'v1 passage ghosts (cut at 60 s) are dropped once; stream ghosts and bests stay');
+    const v2 = { keystorm: JSON.stringify({ v: 2, gs: { 'code|hard|2': [640, [0, 9], 41000] } }) };
+    eq(Object.keys(load({ store: v2 }).ksLoad().gs), ['code|hard|2'], 'a v2 passage ghost is kept');
 }
 {
     const S = load({ store: { keystorm: '{"mode":"bogus","tier":"x","gh":false}' } }), st = S.ksLoad();

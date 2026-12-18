@@ -44,13 +44,23 @@ Working name **Keystorm**. You can rename it before Phase 1.
 
 ## Game design
 
-### One screen, three controls
+### One screen, one menu button (changed 2026-12-18)
 
-- **Text | Code**: a two-button segmented switch.
-- **Easy · Normal · Hard**: tier chips.
-- **👻 Ghost**: a toggle.
+- **Compact panel:** one 56 px header row. Before and after a run it holds a chip (`Text · Normal`, with the run length and ghost state) and the Max button. From the first key the same row shows Time / WPM / Accuracy, so the text never moves.
+- **The chip opens a menu sheet:** Text | Code, then one row per tier (what it is and how long it lasts), the Ghost switch, Weak keys, and Drill.
+- **Max** keeps the full controls row (switch, tier chips, Ghost, best).
 
-Every run lasts 60 s, so scores within a tier compare fairly.
+**Run length:** a countdown only where the text never ends. A fixed passage ends when you finish it.
+
+| Run | Finish line | Clock |
+|---|---|---|
+| Text Easy, Normal (word stream) | 60 s | counts down |
+| Text Hard | 3 quotes (p, p+11, p+22 mod 28) | counts up |
+| Code Easy | 4 one-liners | counts up |
+| Code Normal, Hard | 1 whole program | counts up |
+| Drill (practice) | 40 words | counts up |
+
+Scores stay `WPM × accuracy² × 10 × tier`, with WPM over the time actually spent, so they still compare within a tier.
 
 | Tier | Text | Code |
 |---|---|---|
@@ -247,3 +257,22 @@ Use `"C:/Program Files/nodejs/node.exe"` (Node 22) for every command. The defaul
 - Every snippet parses and keeps the 34-column, single-space, 2-space-indent rules; behaviour was spot-checked in node (two-sum, Kadane, merge and others). `typist-verify` 71/71. The userscript is 29,683 lines.
 - **Ghosts are per text now.** Each tier has a fixed set of passages: one per Code snippet, one per Hard quote, and 24 each for Text Easy/Normal. A run picks a random passage (never the last one), and its ghost is your best run on that same passage, so a first run on a text has no ghost. The results screen has a **Same text** button to race the ghost you just set; Restart, Esc and Tab+Enter deal a new text. Ghosts stay in this browser (`keystorm.gs`). Loading the update drops the old per-tier `curves` for every user, while bests and the gist are untouched.
 - `typist-verify` 76/76, `harness-run` 44/44 (Same text arms the ghost, and Esc gives a new text without one). The userscript is 29,696 lines.
+
+## Progress (2026-12-18): finish-the-passage runs, code notes, one-button menu
+
+Your feedback: 60 s cut Hard programs off around line 4, nothing said what a program does, and the compact panel was mostly controls with blank space under 3 rows of text.
+
+- **Timer rule.** See the run-length table in Game design. `run.end` (word count) marks a passage, `ksDone` ends it on the last correct character or the last separator, and `ksSummary` scores over `run.el`. Ghost records are now `[score, curve, ms]`. The results show the elapsed time, and the ghost verdict is in seconds ("Finished 3.4 s ahead of your ghost").
+- **Code notes.** Every `KS_CODE` entry is `[note, src]`, with notes of 32 characters or fewer. The note shows greyed as `// Two sum: indices adding to t` above the code and follows Code Easy's four one-liners. Text modes show `60 s · Space for the next word, not Enter` on that line.
+- **Layout.** This departs from the frozen mockups in `ref/design/`.
+  - The header is one row, swapping the chip for the HUD while you type.
+  - The menu sheet reuses the Weak keys sheet pattern.
+  - Rows fill the box: compact text 7 rows at 20 px / 42 px, code 10 rows.
+  - Code scrolls only near the bottom, so most programs show whole.
+  - The footer legend shows which key moves on.
+- **Drills** are always Text (before, a drill started in Code mode used the code font).
+- **Migration.** Loading drops v1 ghosts for Code and Text Hard once (behind `v: 2`), because they were recorded by 60 s runs that often stopped mid-passage. Bests and Text Easy/Normal ghosts are kept.
+- **Two fixes found by the real-widget run:**
+  - The business theme's `!important` sans font (specificity 0,3,1) had been overriding Keystorm's monospace. A 0,4,0 `!important` rule restores it.
+  - The retro panel is translucent, so the text showed through sheets. The content under an open sheet is now `visibility: hidden`.
+- **Results:** `typist-verify` 94/94, `harness-run` 72/72, `host-run` 41/41 (menu shots and monospace checks in all 5 themes), `reinsert --check` clean. The userscript is 29,776 lines (+80).
