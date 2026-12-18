@@ -441,7 +441,7 @@
         // Liquid Glass (ATCShell.js): a palette or 'custom' (the three colours); background 'auto' (the palette's image, if any) | 'mesh' | 'image' (lgBgUrl: a URL, or 'idb:<stamp>' for the file in IndexedDB 'liquid'); optics multipliers
         lgPalette: 'ocean', lgAccent: '#64B5F6', lgInk: '#101B2D', lgHi: '#F4F8FF', lgClarity: 'regular', lgBg: 'auto', lgBgUrl: '', lgBgDim: 0.15, lgHoverFx: true,
         lgRefract: 1, lgEdge: 1, lgChroma: 1, lgFrost: 1.6, lgTint: 1, lgSpec: 1, lgLegible: 1,
-        auBg: 'mesh', auBgUrl: '', auBgDim: 0.15, auBgV: 2 // Glassmorphic Aurora's background, as Liquid's ('auto': aurora-glass.png; file: IndexedDB 'aurora'); Hover Effects is lgHoverFx for both
+        auBg: 'mesh', auBgUrl: '', auBgDim: 0.15, auBgV: 2, auPalette: 'glacier', cyBg: 'grid', cyBgUrl: '', cyBgDim: 0.35 // auPalette: Aurora's colours (ATCShell AU_PAL); cy*: Cyberpunk's portal background ('grid' | 'image', file: IndexedDB 'cyber'). Glassmorphic Aurora's background, as Liquid's ('auto': aurora-glass.png; file: IndexedDB 'aurora'); Hover Effects is lgHoverFx for both
     };
 
     // Convert "#rrggbb" → "r, g, b" (for use inside rgba(var(--x-rgb), a))
@@ -20461,7 +20461,7 @@
                 --aurora-1: #667eea;
                 --aurora-2: #764ba2;
                 --aurora-3: #f093fb;
-                --aurora-4: #4facfe;
+                --aurora-4: #4facfe; --aurora-5: #6c5ce7; --aurora-6: #a29bfe;
             }
 
             .attendance-summary {
@@ -20619,7 +20619,7 @@
             }
 
             .modern-table thead {
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                background: linear-gradient(135deg, var(--aurora-1) 0%, var(--aurora-2) 100%);
                 color: white;
             }
 
@@ -20693,7 +20693,7 @@
                 cursor: pointer;
                 transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
                 font-size: 1.1rem;
-                color: #667eea;
+                color: var(--aurora-1);
                 text-decoration: none;
                 position: relative;
             }
@@ -20702,7 +20702,7 @@
                 transform: scale(1.08) translateY(-4px);
                 background: rgba(255, 255, 255, 0.12);
                 border-color: rgba(255, 255, 255, 0.25);
-                box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+                box-shadow: 0 8px 16px color-mix(in srgb, var(--aurora-1) 30%, transparent);
                 z-index: 1000;
             }
 
@@ -20715,19 +20715,19 @@
                 cursor: pointer;
                 transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
                 font-size: 1.1rem;
-                color: #764ba2;
+                color: var(--aurora-2);
             }
 
             .settings-button:hover {
                 transform: scale(1.08) translateY(-4px);
                 background: rgba(255, 255, 255, 0.12);
                 border-color: rgba(255, 255, 255, 0.25);
-                box-shadow: 0 8px 16px rgba(118, 75, 162, 0.3);
+                box-shadow: 0 8px 16px color-mix(in srgb, var(--aurora-2) 30%, transparent);
             }
 
             /* Picture-in-Picture Button Styles - Material Design 3 FAB */
             .pip-button {
-                background: linear-gradient(135deg, #667eea, #764ba2);
+                background: linear-gradient(135deg, var(--aurora-1), var(--aurora-2));
                 color: white;
                 border: none;
                 border-radius: 16px;
@@ -20746,8 +20746,8 @@
 
             .pip-button:hover {
                 transform: scale(1.05) translateY(-4px);
-                box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4), 0 6px 12px rgba(0, 0, 0, 0.2);
-                background: linear-gradient(135deg, #764ba2, #667eea);
+                box-shadow: 0 12px 24px color-mix(in srgb, var(--aurora-1) 40%, transparent), 0 6px 12px rgba(0, 0, 0, 0.2);
+                background: linear-gradient(135deg, var(--aurora-2), var(--aurora-1));
             }
 
             .pip-button:active {
@@ -20766,13 +20766,13 @@
             }
 
             .pip-button:focus {
-                outline: 2px solid rgba(102, 126, 234, 0.6);
+                outline: 2px solid color-mix(in srgb, var(--aurora-1) 60%, transparent);
                 outline-offset: 2px;
             }
 
             .settings-button:focus,
             .developer-info:focus {
-                outline: 2px solid rgba(118, 75, 162, 0.6);
+                outline: 2px solid color-mix(in srgb, var(--aurora-2) 60%, transparent);
                 outline-offset: 2px;
             }
 
@@ -21135,7 +21135,7 @@
                 position: relative;
                 overflow: hidden;
                 animation: gradientFlow 3s ease infinite;
-                box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+                box-shadow: 0 2px 8px color-mix(in srgb, var(--aurora-1) 40%, transparent);
                 /* Force GPU compositing for smooth width transitions */
                 will-change: width;
                 transform: translateZ(0);
@@ -21391,8 +21391,8 @@
             }
             .settings-tab:hover { color: rgba(255, 255, 255, 0.95); }
             .game-lb-tab:hover { color: rgba(255, 255, 255, 0.9); }
-            .settings-tab.is-active, .game-lb-tab.is-active { background: rgba(108, 92, 231, 0.35); border-color: rgba(162, 155, 254, 0.7); color: #fff; }
-            .settings-tab:focus-visible { outline: 2px solid rgba(162, 155, 254, 0.9); outline-offset: 2px; }
+            .settings-tab.is-active, .game-lb-tab.is-active { background: color-mix(in srgb, var(--aurora-5) 35%, transparent); border-color: color-mix(in srgb, var(--aurora-6) 70%, transparent); color: #fff; }
+            .settings-tab:focus-visible { outline: 2px solid color-mix(in srgb, var(--aurora-6) 90%, transparent); outline-offset: 2px; }
             .settings-tab[hidden] { display: none !important; }
             /* Inside a group: which game the rows below it set. */
             .settings-subhead {
@@ -21463,7 +21463,7 @@
 
             .settings-select:focus {
                 border-color: var(--aurora-1);
-                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--aurora-1) 20%, transparent);
             }
 
             .settings-select option {
@@ -21487,7 +21487,7 @@
 
             .close-modal-button:hover {
                 transform: translateY(-2px);
-                box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+                box-shadow: 0 6px 20px color-mix(in srgb, var(--aurora-1) 40%, transparent);
             }
 
             @media (max-width: 768px) {
@@ -21587,13 +21587,13 @@
                 }
 
                 .pip-button {
-                    background: linear-gradient(135deg, #667eea, #764ba2);
+                    background: linear-gradient(135deg, var(--aurora-1), var(--aurora-2));
                     border-color: rgba(255, 255, 255, 0.2);
                     color: white;
                 }
 
                 .pip-button:hover {
-                    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+                    box-shadow: 0 6px 20px color-mix(in srgb, var(--aurora-1) 40%, transparent);
                 }
             }
 
@@ -21602,7 +21602,7 @@
                     background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(245, 243, 255, 0.88));
                     backdrop-filter: blur(28px) saturate(150%);
                     -webkit-backdrop-filter: blur(28px) saturate(150%);
-                    border-color: rgba(102, 126, 234, 0.12);
+                    border-color: color-mix(in srgb, var(--aurora-1) 12%, transparent);
                     color: rgba(0, 0, 0, 0.9);
                     box-shadow:
                         0 8px 32px rgba(0, 0, 0, 0.08),
@@ -21614,10 +21614,10 @@
                     background: linear-gradient(
                         90deg,
                         transparent,
-                        rgba(102, 126, 234, 0.5),
-                        rgba(118, 75, 162, 0.5),
-                        rgba(240, 147, 251, 0.5),
-                        rgba(79, 172, 254, 0.5),
+                        color-mix(in srgb, var(--aurora-1) 50%, transparent),
+                        color-mix(in srgb, var(--aurora-2) 50%, transparent),
+                        color-mix(in srgb, var(--aurora-3) 50%, transparent),
+                        color-mix(in srgb, var(--aurora-4) 50%, transparent),
                         transparent
                     );
                     background-size: 200% 100%;
@@ -21640,7 +21640,7 @@
                 .attendance-summary:not(.retro-theme) .developer-info {
                     background: rgba(255, 255, 255, 0.8);
                     border-color: rgba(0, 0, 0, 0.1);
-                    color: #667eea;
+                    color: var(--aurora-1);
                 }
 
                 .attendance-summary:not(.retro-theme):hover {
@@ -21651,13 +21651,13 @@
                 }
 
                 .attendance-summary:not(.retro-theme) .pip-button {
-                    background: linear-gradient(135deg, #667eea, #764ba2);
+                    background: linear-gradient(135deg, var(--aurora-1), var(--aurora-2));
                     border-color: rgba(255, 255, 255, 0.2);
                     color: white;
                 }
 
                 .attendance-summary:not(.retro-theme) .pip-button:hover {
-                    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+                    box-shadow: 0 6px 20px color-mix(in srgb, var(--aurora-1) 40%, transparent);
                 }
 
                 .attendance-summary:not(.retro-theme) .snake-game-container {
@@ -21682,7 +21682,7 @@
                 .attendance-summary:not(.retro-theme) .settings-button {
                     background: rgba(255, 255, 255, 0.8);
                     border-color: rgba(0, 0, 0, 0.1);
-                    color: #764ba2;
+                    color: var(--aurora-2);
                 }
 
                 .attendance-summary:not(.retro-theme) .game-switcher {
@@ -21722,12 +21722,12 @@
                     background: linear-gradient(160deg, #f0f2f5 0%, #e8edf4 50%, #f0f2f5 100%);
                 }
                 .attendance-summary:not(.retro-theme) .prayer-panel::before {
-                    background: radial-gradient(ellipse at 50% 30%, rgba(102,126,234,0.10) 0%, transparent 65%);
+                    background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--aurora-1) 10%, transparent) 0%, transparent 65%);
                 }
                 .attendance-summary:not(.retro-theme) .prayer-screen {
                     background: rgba(255, 255, 255, 0.75);
-                    border-color: rgba(102,126,234,0.22);
-                    box-shadow: 0 0 18px rgba(102,126,234,0.10), inset 0 0 8px rgba(0,0,0,0.04);
+                    border-color: color-mix(in srgb, var(--aurora-1) 22%, transparent);
+                    box-shadow: 0 0 18px color-mix(in srgb, var(--aurora-1) 10%, transparent), inset 0 0 8px rgba(0,0,0,0.04);
                 }
                 .attendance-summary:not(.retro-theme) .prayer-label {
                     color: #4c5fd5;
@@ -21740,7 +21740,7 @@
                     color: rgba(0,0,0,0.58);
                 }
                 .attendance-summary:not(.retro-theme) .prayer-plus-btn {
-                    box-shadow: 0 4px 14px rgba(102,126,234,0.3), 0 2px 6px rgba(0,0,0,0.12);
+                    box-shadow: 0 4px 14px color-mix(in srgb, var(--aurora-1) 30%, transparent), 0 2px 6px rgba(0,0,0,0.12);
                 }
                 .attendance-summary:not(.retro-theme) .prayer-reset-btn {
                     border-color: rgba(0,0,0,0.12);
@@ -22102,6 +22102,13 @@
                 100% { transform: translateX(220%); }
             }
 
+            @keyframes rtSecSweep {
+                /* Inside the header end to end (24% wide, 316% of itself): no overflow to clip. */
+                0%        { transform: translateX(0); opacity: 0; }
+                8%        { opacity: 1; }
+                50%, 100% { transform: translateX(316%); opacity: 0; }
+            }
+
             @keyframes rtMeterSweep {
                 0%   { transform: translateX(-100%); }
                 100% { transform: translateX(200%); }
@@ -22426,6 +22433,20 @@
                 z-index: 2;
             }
 
+            /* A faint read-head across the header: the panel reads as live. */
+            .attendance-summary.retro-theme .rt-sec::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 24%;
+                background: linear-gradient(90deg, transparent, rgba(var(--rt-data-rgb), 0.14), transparent);
+                opacity: 0;
+                animation: rtSecSweep 5s ease-in-out infinite;
+                pointer-events: none;
+            }
+
             .attendance-summary.retro-theme .modern-table caption.rt-sec {
                 display: table-caption;
                 caption-side: top;
@@ -22642,7 +22663,9 @@
                 padding: 0 !important;
                 border-top: 1px solid rgba(var(--rt-border-rgb), 0.30) !important;
                 border-bottom: 0 !important;
-                background: var(--rt-hazard-dim) !important;
+                /* Longhands: an important background-position would beat the crawl. */
+                background-color: transparent !important;
+                background-image: var(--rt-hazard-dim) !important;
                 background-size: 22px 100%;
                 animation: rtHazardCrawl 2.4s linear infinite;
                 position: relative;
@@ -22898,7 +22921,8 @@
             /* The fill is ONE hue: a meter whose colour changes along its length cannot
                be read against the track behind it. The chevrons carry the motion. */
             .attendance-summary.retro-theme .progress-fill {
-                background: var(--rt-chevron-fill) !important;
+                background-color: transparent !important;
+                background-image: var(--rt-chevron-fill) !important;
                 background-size: 22px 100% !important;
                 animation: rtHazardCrawl 1.5s linear infinite !important;
                 box-shadow:
@@ -23282,49 +23306,6 @@
                 text-shadow: none !important;
             }
 
-            /* SETTINGS MODAL — body-level, so it reads the tokens applyPreferences()
-               mirrors onto documentElement. */
-
-            body:has(.retro-theme) .close-modal-button {
-                background: var(--rt-text, #fff200) !important;
-                border: 0 !important;
-                border-radius: 0 !important;
-                color: var(--rt-bg-1, #07091a) !important;
-            }
-
-            body:has(.retro-theme) .settings-title {
-                background: none !important;
-                -webkit-background-clip: unset !important;
-                background-clip: unset !important;
-                -webkit-text-fill-color: var(--rt-text, #fff200) !important;
-                color: var(--rt-text, #fff200) !important;
-                /* Body-level, so it reads the token copy applyCyberTokens() mirrors onto
-                   documentElement. The fallbacks matter here and nowhere else. */
-                text-shadow:
-                    0 0 calc(6px * var(--rt-glow-k, 0.6))
-                        rgba(var(--rt-glow-rgb, 255, 242, 0), calc(0.9 * var(--rt-glow-k, 0.6))),
-                    0 0 calc(26px * var(--rt-glow-k, 0.6))
-                        rgba(var(--rt-glow-rgb, 255, 242, 0), calc(0.5 * var(--rt-glow-k, 0.6))) !important;
-            }
-
-            body:has(.retro-theme) .settings-tab {
-                border-radius: 0;
-                border-color: var(--rt-border, rgba(255, 242, 0, 0.4));
-                background: transparent;
-                color: var(--rt-text-dim, rgba(255, 242, 0, 0.72));
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.06em;
-            }
-            body:has(.retro-theme) .settings-tab:hover { color: var(--rt-text, #fff200); }
-            body:has(.retro-theme) .settings-tab.is-active {
-                background: var(--rt-text, #fff200);
-                border-color: var(--rt-text, #fff200);
-                color: var(--rt-bg-1, #07091a);
-            }
-            body:has(.retro-theme) .settings-subhead {
-                color: var(--rt-text-dim, rgba(255, 242, 0, 0.72));
-                font-family: 'Share Tech Mono', monospace;
-            }
             .attendance-summary.retro-theme .pool-cue-switch,
             .attendance-summary.retro-theme .pool-cue-opt { border-radius: 0; }
             .attendance-summary.retro-theme .pool-cue-switch {
@@ -24757,13 +24738,13 @@
                The 8-ball is black: fainter than 0.6 and it disappears on the dark panel. */
             .pool-cue-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; margin-right: 8px; vertical-align: middle; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); font: inherit; line-height: 1; cursor: pointer; }
             .pool-cue-opt { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 20px; border-radius: 999px; font-size: 0.8rem; opacity: 0.6; transition: background 0.2s ease, opacity 0.2s ease; }
-            .pool-cue-opt.is-on { opacity: 1; background: rgba(108, 92, 231, 0.45); box-shadow: inset 0 0 0 1px rgba(162, 155, 254, 0.7); }
+            .pool-cue-opt.is-on { opacity: 1; background: color-mix(in srgb, var(--aurora-5) 45%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aurora-6) 70%, transparent); }
             .pool-cue-switch:hover .pool-cue-opt:not(.is-on) { opacity: 0.85; }
-            .pool-cue-switch:focus-visible { outline: 2px solid rgba(162, 155, 254, 0.9); outline-offset: 2px; }
+            .pool-cue-switch:focus-visible { outline: 2px solid color-mix(in srgb, var(--aurora-6) 90%, transparent); outline-offset: 2px; }
             .pool-cue-name { vertical-align: middle; }
             @media (prefers-color-scheme: light) {
                 .attendance-summary:not(.retro-theme) .pool-cue-switch { border-color: rgba(0, 0, 0, 0.14); background: rgba(0, 0, 0, 0.04); }
-                .attendance-summary:not(.retro-theme) .pool-cue-opt.is-on { background: rgba(108, 92, 231, 0.2); box-shadow: inset 0 0 0 1px rgba(108, 92, 231, 0.55); }
+                .attendance-summary:not(.retro-theme) .pool-cue-opt.is-on { background: color-mix(in srgb, var(--aurora-5) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aurora-5) 55%, transparent); }
             }
             /* ── The cue collection ─────────────────────────────────────── */
             /* Dark glass over the panel, as the Game mode sheet; Max centres it as a column. */
@@ -24851,7 +24832,7 @@
             .pool-cue-pill span { overflow: hidden; text-overflow: ellipsis; }
             .pool-cue-pill svg { flex-shrink: 0; }
             .pool-cue-pill:hover { background: rgba(255, 255, 255, 0.12); }
-            .pool-cue-pill:focus-visible { outline: 2px solid rgba(162, 155, 254, 0.9); outline-offset: 2px; }
+            .pool-cue-pill:focus-visible { outline: 2px solid color-mix(in srgb, var(--aurora-6) 90%, transparent); outline-offset: 2px; }
             .attendance-summary.retro-theme .pool-cue-pill { border-radius: 0; border-color: var(--rt-border); background: var(--rt-panel-strong); }
             @media (prefers-color-scheme: light) {
                 .attendance-summary:not(.retro-theme) .pool-cue-pill { border-color: rgba(0, 0, 0, 0.14); background: rgba(0, 0, 0, 0.04); }
@@ -25888,7 +25869,7 @@
 
             .snake-btn:hover {
                 transform: scale(1.05);
-                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+                box-shadow: 0 4px 12px color-mix(in srgb, var(--aurora-1) 40%, transparent);
             }
 
             .snake-game-over {
@@ -25942,8 +25923,8 @@
             .snake-mode-chip {
                 padding: 2px 8px;
                 border-radius: 999px;
-                background: rgba(108, 92, 231, 0.25);
-                border: 1px solid rgba(108, 92, 231, 0.45);
+                background: color-mix(in srgb, var(--aurora-5) 25%, transparent);
+                border: 1px solid color-mix(in srgb, var(--aurora-5) 45%, transparent);
                 white-space: nowrap;
                 font-size: 0.72rem;
             }
@@ -25964,8 +25945,8 @@
                 transition: border-color 0.2s ease, background 0.2s ease;
             }
             .game-score-btn:hover {
-                background: rgba(108, 92, 231, 0.22);
-                border-color: rgba(108, 92, 231, 0.65);
+                background: color-mix(in srgb, var(--aurora-5) 22%, transparent);
+                border-color: color-mix(in srgb, var(--aurora-5) 65%, transparent);
             }
             .game-score-btn .gsb-score {
                 font-size: 0.9rem;
@@ -26120,7 +26101,7 @@
 
             .snake-skin-card:hover:not(.locked) {
                 transform: translateY(-2px);
-                border-color: rgba(108, 92, 231, 0.7);
+                border-color: color-mix(in srgb, var(--aurora-5) 70%, transparent);
             }
 
             .snake-skin-card.active {
@@ -26213,7 +26194,7 @@
                 background: linear-gradient(135deg, var(--aurora-1), var(--aurora-2));
                 border-color: var(--aurora-1);
                 color: white;
-                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+                box-shadow: 0 4px 12px color-mix(in srgb, var(--aurora-1) 40%, transparent);
             }
 
             .prayer-panel {
@@ -26232,22 +26213,22 @@
                 content: '';
                 position: absolute;
                 inset: 0;
-                background: radial-gradient(ellipse at 50% 30%, rgba(102,126,234,0.15) 0%, transparent 65%);
+                background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--aurora-1) 15%, transparent) 0%, transparent 65%);
                 pointer-events: none;
             }
             .prayer-screen {
                 background: rgba(0, 0, 0, 0.55);
-                border: 1.5px solid rgba(102,126,234,0.35);
+                border: 1.5px solid color-mix(in srgb, var(--aurora-1) 35%, transparent);
                 border-radius: 14px;
                 padding: 18px 28px 14px;
                 text-align: center;
-                box-shadow: 0 0 24px rgba(102,126,234,0.20), inset 0 0 12px rgba(0,0,0,0.4);
+                box-shadow: 0 0 24px color-mix(in srgb, var(--aurora-1) 20%, transparent), inset 0 0 12px rgba(0,0,0,0.4);
                 min-width: 220px;
             }
             .prayer-label {
                 font-size: 0.65rem;
                 letter-spacing: 0.18em;
-                color: rgba(102,126,234,0.75);
+                color: color-mix(in srgb, var(--aurora-1) 75%, transparent);
                 text-transform: uppercase;
                 margin-bottom: 8px;
                 font-family: 'Courier New', monospace;
@@ -26276,21 +26257,21 @@
                 width: 88px;
                 height: 88px;
                 border-radius: 50%;
-                border: 2.5px solid rgba(102,126,234,0.5);
-                background: linear-gradient(145deg, #667eea, #764ba2);
+                border: 2.5px solid color-mix(in srgb, var(--aurora-1) 50%, transparent);
+                background: linear-gradient(145deg, var(--aurora-1), var(--aurora-2));
                 color: #fff;
                 font-size: 1.6rem;
                 font-weight: 700;
                 font-family: 'Courier New', monospace;
                 cursor: pointer;
-                box-shadow: 0 4px 18px rgba(102,126,234,0.45), 0 2px 6px rgba(0,0,0,0.4);
+                box-shadow: 0 4px 18px color-mix(in srgb, var(--aurora-1) 45%, transparent), 0 2px 6px rgba(0,0,0,0.4);
                 transition: transform 0.08s ease, box-shadow 0.08s ease;
                 user-select: none;
                 -webkit-tap-highlight-color: transparent;
             }
             .prayer-plus-btn:hover {
                 transform: scale(1.06);
-                box-shadow: 0 6px 24px rgba(102,126,234,0.6);
+                box-shadow: 0 6px 24px color-mix(in srgb, var(--aurora-1) 60%, transparent);
             }
             .prayer-plus-btn:active,
             .prayer-plus-btn.prayer-tap-flash {
@@ -26957,7 +26938,7 @@
                 border-radius: 12px;
                 color: white;
                 font-weight: 600;
-                box-shadow: 0 8px 24px rgba(108, 92, 231, 0.5);
+                box-shadow: 0 8px 24px color-mix(in srgb, var(--aurora-5) 50%, transparent);
                 z-index: 10000;
                 animation: slideInRight 0.5s ease, fadeOut 0.5s ease 2.5s forwards;
                 pointer-events: none;
@@ -26969,7 +26950,7 @@
 
             .xp-notif-hourly {
                 background: linear-gradient(135deg, #4a5bd4, #5a3a8a);
-                box-shadow: 0 8px 24px rgba(102, 126, 234, 0.7), 0 0 0 1px rgba(255,255,255,0.15);
+                box-shadow: 0 8px 24px color-mix(in srgb, var(--aurora-1) 70%, transparent), 0 0 0 1px rgba(255,255,255,0.15);
             }
 
             .xp-notif-milestone {
@@ -26996,7 +26977,7 @@
 
             .xp-notif-game {
                 background: linear-gradient(135deg, #1a7fc4, #6b2ab8);
-                box-shadow: 0 8px 24px rgba(79, 172, 254, 0.7), 0 0 0 1px rgba(255,255,255,0.15);
+                box-shadow: 0 8px 24px color-mix(in srgb, var(--aurora-4) 70%, transparent), 0 0 0 1px rgba(255,255,255,0.15);
                 font-size: 1rem;
             }
 
@@ -27007,7 +26988,7 @@
 
             #tetris-canvas {
                 border-radius: 12px;
-                box-shadow: 0 0 20px rgba(108, 92, 231, 0.3), inset 0 2px 8px rgba(0, 0, 0, 0.5);
+                box-shadow: 0 0 20px color-mix(in srgb, var(--aurora-5) 30%, transparent), inset 0 2px 8px rgba(0, 0, 0, 0.5);
                 display: block;
                 image-rendering: pixelated;
             }
@@ -27073,7 +27054,7 @@
             @media (prefers-color-scheme: light) {
                 body:not(:has(.attendance-summary.retro-theme)) .settings-modal .pool-color-swatch { border-color: rgba(0, 0, 0, 0.18); }
                 body:not(:has(.attendance-summary.retro-theme)) .settings-modal .pool-color-swatch:hover { border-color: rgba(0, 0, 0, 0.4); }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-modal .pool-color-swatch.active { border-color: #2d2d3a; box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.45); }
+                body:not(:has(.attendance-summary.retro-theme)) .settings-modal .pool-color-swatch.active { border-color: #2d2d3a; box-shadow: 0 0 0 2px color-mix(in srgb, var(--aurora-1) 45%, transparent); }
             }
             .pool-color-swatch:focus-visible { outline: 2px solid var(--aurora-1, #667eea); outline-offset: 2px; }
             .pool-color-swatch {
@@ -27302,12 +27283,12 @@
                     background: linear-gradient(160deg, #f0f2f5 0%, #e8edf4 50%, #f0f2f5 100%);
                 }
                 .prayer-panel::before {
-                    background: radial-gradient(ellipse at 50% 30%, rgba(102,126,234,0.08) 0%, transparent 65%);
+                    background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--aurora-1) 8%, transparent) 0%, transparent 65%);
                 }
                 .prayer-screen {
                     background: rgba(255, 255, 255, 0.80);
-                    border-color: rgba(102, 126, 234, 0.20);
-                    box-shadow: 0 0 14px rgba(102,126,234,0.08), inset 0 0 6px rgba(0,0,0,0.03);
+                    border-color: color-mix(in srgb, var(--aurora-1) 20%, transparent);
+                    box-shadow: 0 0 14px color-mix(in srgb, var(--aurora-1) 8%, transparent), inset 0 0 6px rgba(0,0,0,0.03);
                 }
                 .prayer-label {
                     color: #4c5fd5;
@@ -27320,7 +27301,7 @@
                     color: rgba(0, 0, 0, 0.58);
                 }
                 .prayer-plus-btn {
-                    box-shadow: 0 4px 14px rgba(102,126,234,0.25), 0 2px 6px rgba(0,0,0,0.10);
+                    box-shadow: 0 4px 14px color-mix(in srgb, var(--aurora-1) 25%, transparent), 0 2px 6px rgba(0,0,0,0.10);
                 }
                 .prayer-reset-btn {
                     border-color: rgba(0, 0, 0, 0.10);
@@ -27389,8 +27370,8 @@
                     color: rgba(0, 0, 0, 0.85);
                 }
                 .attendance-summary:not(.retro-theme) .game-score-btn:hover {
-                    background: rgba(108, 92, 231, 0.12);
-                    border-color: rgba(108, 92, 231, 0.45);
+                    background: color-mix(in srgb, var(--aurora-5) 12%, transparent);
+                    border-color: color-mix(in srgb, var(--aurora-5) 45%, transparent);
                 }
                 .attendance-summary:not(.retro-theme) .game-score-btn .gsb-best { opacity: 0.72; }
                 .attendance-summary:not(.retro-theme) .game-score-btn.is-record {
@@ -27440,8 +27421,8 @@
                 }
                 body:not(:has(.attendance-summary.retro-theme)) .settings-tab:hover { color: rgba(0, 0, 0, 0.9); }
                 body:not(:has(.attendance-summary.retro-theme)) .settings-tab.is-active {
-                    background: rgba(108, 92, 231, 0.16);
-                    border-color: rgba(108, 92, 231, 0.55);
+                    background: color-mix(in srgb, var(--aurora-5) 16%, transparent);
+                    border-color: color-mix(in srgb, var(--aurora-5) 55%, transparent);
                     color: #3d2fa8;
                 }
                 body:not(:has(.attendance-summary.retro-theme)) .settings-subhead { color: rgba(0, 0, 0, 0.6); }
@@ -27507,10 +27488,10 @@
                 filter: brightness(1.18);
             }
             .lb-row-me {
-                background: rgba(102,126,234,0.15);
+                background: color-mix(in srgb, var(--aurora-1) 15%, transparent);
                 font-weight: 600;
             }
-            .lb-row-me td { border-color: rgba(102,126,234,0.2); }
+            .lb-row-me td { border-color: color-mix(in srgb, var(--aurora-1) 20%, transparent); }
             /* Rank + name freeze while the score columns scroll underneath, so the player
                            stays identifiable however far the table is scrolled. */
             .lb-rank {
@@ -27540,7 +27521,7 @@
                 background: rgba(14,16,26,0.96);
             }
             .lb-row-me .lb-rank, .lb-row-me .lb-name {
-                background: linear-gradient(rgba(102,126,234,0.32), rgba(102,126,234,0.32)), rgba(16,18,28,0.94);
+                background: linear-gradient(color-mix(in srgb, var(--aurora-1) 32%, transparent), color-mix(in srgb, var(--aurora-1) 32%, transparent)), rgba(16,18,28,0.94);
             }
             .lb-score { text-align: right; min-width: 52px; font-variant-numeric: tabular-nums; opacity: 0.9; white-space: nowrap; }
             .lb-you {
@@ -27647,8 +27628,8 @@
                 .attendance-summary:not(.retro-theme) .lb-table tbody tr:hover .lb-rank,
                 .attendance-summary:not(.retro-theme) .lb-table tbody tr:hover .lb-name { filter: brightness(0.97); }
                 .attendance-summary:not(.retro-theme) .lb-row-me .lb-rank,
-                .attendance-summary:not(.retro-theme) .lb-row-me .lb-name { background: linear-gradient(rgba(102, 126, 234, 0.18), rgba(102, 126, 234, 0.18)), #fafafd; }
-                .attendance-summary:not(.retro-theme) .lb-you { background: rgba(102, 126, 234, 0.2); }
+                .attendance-summary:not(.retro-theme) .lb-row-me .lb-name { background: linear-gradient(color-mix(in srgb, var(--aurora-1) 18%, transparent), color-mix(in srgb, var(--aurora-1) 18%, transparent)), #fafafd; }
+                .attendance-summary:not(.retro-theme) .lb-you { background: color-mix(in srgb, var(--aurora-1) 20%, transparent); }
                 .attendance-summary:not(.retro-theme) .game-lb-overlay { background: rgba(250, 250, 253, 0.97); border-color: rgba(0, 0, 0, 0.1); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
                 .attendance-summary:not(.retro-theme) .game-lb-head { color: rgba(0, 0, 0, 0.85); border-bottom-color: rgba(0, 0, 0, 0.08); }
                 .attendance-summary:not(.retro-theme) .game-lb-close { color: rgba(0, 0, 0, 0.5); }
@@ -27657,7 +27638,7 @@
                 .attendance-summary:not(.retro-theme) .game-lb-live { color: #00977a; }
                 .attendance-summary:not(.retro-theme) .game-lb-tab { border-color: rgba(0, 0, 0, 0.12); background: rgba(0, 0, 0, 0.03); color: rgba(0, 0, 0, 0.68); }
                 .attendance-summary:not(.retro-theme) .game-lb-tab:hover { color: rgba(0, 0, 0, 0.9); }
-                .attendance-summary:not(.retro-theme) .game-lb-tab.is-active { background: rgba(108, 92, 231, 0.16); border-color: rgba(108, 92, 231, 0.55); color: #3d2fa8; }
+                .attendance-summary:not(.retro-theme) .game-lb-tab.is-active { background: color-mix(in srgb, var(--aurora-5) 16%, transparent); border-color: color-mix(in srgb, var(--aurora-5) 55%, transparent); color: #3d2fa8; }
             }
         </style>
     `;
@@ -27841,8 +27822,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         return `<div class="settings-option"${lgRow(th)}><span class="settings-option-label">${label}</span><label class="cyber-bg-opacity-label"><input type="range" data-pref="${pref}" min="${min}" max="${max}" step="${step}" value="${v}"><span>${rngOut(pref, v)}</span></label></div>`;
     }
     // A glass theme's background (Liquid: lg* prefs, Aurora: au*): the Background select, its image buttons and status, and the dim.
-    const bgRows = (k, th, opts) => `${sel(k + 'Bg', 'Background', opts, { row: lgRow(th), icon: 'image' })}
-                <div class="settings-option"${lgRow(th)}><span class="settings-option-label">${attIcon('image')} Background Image</span><div class="cyber-bg-controls"><button class="cyber-bg-btn" data-bg-url="${k}">Image URL</button><button class="cyber-bg-btn" data-bg-file="${k}">Choose file</button><span class="cyber-bg-opacity-label" data-bg-status="${k}"></span></div></div>${rng(k + 'BgDim', 'Image Dim', 0, .7, .05, th)}`;
+    const bgRows = (k, th, opts, lb = 'Background') => `${sel(k + 'Bg', lb, opts, { row: lgRow(th), icon: 'image' })}
+                <div class="settings-option"${lgRow(th)}><span class="settings-option-label">${attIcon('image')} ${lb} Image</span><div class="cyber-bg-controls"><button class="cyber-bg-btn" data-bg-url="${k}">Image URL</button><button class="cyber-bg-btn" data-bg-file="${k}">Choose file</button><span class="cyber-bg-opacity-label" data-bg-status="${k}"></span></div></div>${rng(k + 'BgDim', 'Image Dim', 0, .7, .05, th)}`;
 
     // ⚙️ Table Cloth, per game: the presets as the gradient they draw, then Custom, whose two
     // colours (centre and edge) open below it. Snooker shows pool's cloth until it has its own.
@@ -27908,11 +27889,12 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 ${sel('gameSound', 'Game Sounds', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off']], { def: 'medium', icon: 'g-pool' })}
             </div>
             <div class="settings-group" role="tabpanel" data-settings-group="theme" hidden>
-                ${sel('displayTheme', 'Display Theme', [['glassmorphic', 'Glassmorphic Aurora'], ['liquid', 'Liquid Glass'], ['retro-futuristic', 'Cyberpunk HUD'], ['business', 'Just Business'], ['material', 'Material You']], { id: 'theme-selector', icon: 'f-theme' })}
+                <div class="settings-subhead">Look</div>${sel('displayTheme', 'Display Theme', [['glassmorphic', 'Glassmorphic Aurora'], ['liquid', 'Liquid Glass'], ['retro-futuristic', 'Cyberpunk HUD'], ['business', 'Just Business'], ['material', 'Material You']], { id: 'theme-selector', icon: 'f-theme' })}
                 <div class="settings-option" data-plus-only style="${gamesUnlocked ? '' : 'display:none;'}">
                     <span class="settings-option-label">${attIcon('monitor')} Web Theme <span style="font-size:0.62rem;font-weight:700;letter-spacing:0.08em;padding:1px 6px;border-radius:6px;background:var(--att-accent, #8B78F0);color:var(--att-on-accent, #14111F);vertical-align:1px;">PLUS</span> <small style="opacity:0.6;font-size:0.75rem;">Timeline &amp; Attendance follow the theme; off themes the widget only</small></span>
                     <div class="toggle-switch ${userPreferences.webTheme !== false ? 'active' : ''}" data-pref="webTheme"></div>
                 </div>
+                ${sel('auPalette', 'Palette', [['glacier', 'Glacier'], ['sage', 'Sage'], ['clay', 'Clay'], ['graphite', 'Graphite'], ['tide', 'Tide'], ['classic', 'Classic']], { row: lgRow('glassmorphic'), icon: 'f-skins' })}
                 ${bgRows('au', 'glassmorphic', [['mesh', 'Aurora mesh'], ['auto', 'Aurora glass image'], ['image', 'My image — the URL or file below']])}
                 ${sel('lgPalette', 'Palette', [['ocean', 'Arctic'], ['violet', 'Violet'], ['graphite', 'Graphite'], ['teal', 'Teal'], ['green', 'Green'], ['dusk', 'Dusk'], ['custom', 'Custom — the colours below']], { row: lgRow(), icon: 'f-skins' })}
                 <div class="settings-option lg-colors"${lgRow()}><span class="settings-option-label">${attIcon('f-theme')} Glass Colors</span><div class="cyber-color-pickers">${[['lgAccent', 'Accent'], ['lgInk', 'Tint'], ['lgHi', 'Highlight']].map(([k, t]) => `<label><input type="color" data-pref="${k}" value="${userPreferences[k]}"><span>${t}</span></label>`).join('')}</div></div>
@@ -27921,7 +27903,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 <details class="lg-optics"${lgRow()}><summary class="settings-option"><span class="settings-option-label">${attIcon('sparkle')} Glass Optics</span><small>Clarity, refraction, frost…</small></summary>
                 ${sel('lgClarity', 'Clarity', [['regular', 'Regular — light frost'], ['clear', 'Clear']], { row: lgRow() })}
                 ${[['lgRefract', 'Refraction', 0, 2, .05], ['lgEdge', 'Edge Thickness', .5, 1.6, .05], ['lgChroma', 'Dispersion', 0, 2, .05], ['lgFrost', 'Frost', 0, 4, .1], ['lgTint', 'Tint', 0, 1.5, .05], ['lgSpec', 'Highlights', 0, 2, .05], ['lgLegible', 'Legibility Boost', 0, 1.5, .05]].map(a => rng(...a)).join('')}</details>
-                <div class="settings-option cyber-color-row" data-theme-dependent="retro-futuristic" style="${userPreferences.displayTheme === 'retro-futuristic' ? '' : 'display:none;'}">
+                <div class="settings-subhead"${lgRow('retro-futuristic')}>Colours</div><div class="settings-option cyber-color-row" data-theme-dependent="retro-futuristic" style="${userPreferences.displayTheme === 'retro-futuristic' ? '' : 'display:none;'}">
                     <span class="settings-option-label">${attIcon('f-skins')} Palette</span>
                     <div class="cyber-palette-swatches" id="cyber-palette-swatches">
                         ${Object.keys(CYBER_PALETTES).map(key => {
@@ -27986,10 +27968,10 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                         <option value="rounded" ${userPreferences.cyberPanelShape === 'rounded' ? 'selected' : ''}>Rounded — soft</option>
                     </select>
                 </div>
-                <div class="settings-option cyber-color-row" data-theme-dependent="retro-futuristic" style="${userPreferences.displayTheme === 'retro-futuristic' ? '' : 'display:none;'}">
-                    <span class="settings-option-label">${attIcon('image')} Background Image</span>
+                <div class="settings-subhead"${lgRow('retro-futuristic')}>Background</div><div class="settings-option cyber-color-row" data-theme-dependent="retro-futuristic" style="${userPreferences.displayTheme === 'retro-futuristic' ? '' : 'display:none;'}">
+                    <span class="settings-option-label">${attIcon('image')} Widget Background</span>
                     <div class="cyber-bg-controls">
-                        <button class="cyber-bg-btn" id="cyber-bg-change-btn" title="Set background image URL">Change BG</button>
+                        <button class="cyber-bg-btn" id="cyber-bg-change-btn" title="Set background image URL">Image URL</button><button class="cyber-bg-btn" id="cyber-bg-file-btn">Choose file</button>
                         <button class="cyber-bg-btn cyber-bg-clear" id="cyber-bg-clear-btn" title="Remove background image" ${userPreferences.cyberBgImage ? '' : 'style="display:none;"'}>✕</button>
                         <label class="cyber-bg-opacity-label" ${userPreferences.cyberBgImage ? '' : 'style="display:none;"'}>
                             <input type="range" min="0" max="100" value="${Math.round((userPreferences.cyberBgOpacity ?? 0.15) * 100)}" id="cyber-bg-opacity-slider">
@@ -27997,6 +27979,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                         </label>
                     </div>
                 </div>
+                ${bgRows('cy', 'retro-futuristic', [['grid', 'HUD grid'], ['image', 'My image — the URL or file below']], 'Portal Background')}
             </div>
             <div class="settings-group" role="tabpanel" data-settings-group="cue" hidden>
                 <div class="settings-subhead">Both games</div>
@@ -28156,7 +28139,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         const bgImage = (k, url) => { userPreferences[k + 'BgUrl'] = url; modal.querySelector(`[data-pref="${k}Bg"]`).value = userPreferences[k + 'Bg'] = 'image'; savePreferences(); applyPreferences(); };
         modal.querySelectorAll('[data-bg-url]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.bgUrl, was = userPreferences[k + 'BgUrl'], u = prompt('Background image URL:', /^https?:/.test(was) ? was : ''); if (u && u.trim()) bgImage(k, u.trim()); }));
         modal.querySelectorAll('[data-bg-file]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.bgFile, i = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
-            i.onchange = () => { const f = i.files[0]; if (f) saveImageBlob(f, k === 'lg' ? 'liquid' : 'aurora').then(() => bgImage(k, 'idb:' + Date.now())).catch(() => deskToast('Couldn’t save that image')); }; i.click(); }));
+            i.onchange = () => { const f = i.files[0]; if (f) saveImageBlob(f, { lg: 'liquid', au: 'aurora', cy: 'cyber' }[k]).then(() => bgImage(k, 'idb:' + Date.now())).catch(() => deskToast('Couldn’t save that image')); }; i.click(); }));
 
         // Glow intensity has its own listener: the slider is 0-100, the stored value 0-1. Routed
         // through cyberGlowFromPct/ToPct so this panel and the dev harness share one conversion.
@@ -28180,10 +28163,11 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         const bgClearBtn = modal.querySelector('#cyber-bg-clear-btn');
         const bgOpacitySlider = modal.querySelector('#cyber-bg-opacity-slider');
         const bgOpacityLabel = bgOpacitySlider ? bgOpacitySlider.parentElement : null;
+        modal.querySelector('#cyber-bg-file-btn')?.addEventListener('click', () => { const i = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' }); i.onchange = () => { const f = i.files[0]; if (f) saveImageBlob(f, 'cyberWidget').then(() => { userPreferences.cyberBgImage = 'idb:' + Date.now(); savePreferences(); applyPreferences(); [bgClearBtn, bgOpacityLabel].forEach(e => e && (e.style.display = '')); }).catch(() => deskToast('Couldn’t save that image')); }; i.click(); });
 
         if (bgChangeBtn) {
             bgChangeBtn.addEventListener('click', () => {
-                const url = prompt('Enter background image URL:', userPreferences.cyberBgImage || '');
+                const url = prompt('Enter background image URL:', /^https?:/.test(userPreferences.cyberBgImage) ? userPreferences.cyberBgImage : '');
                 if (url !== null) {
                     userPreferences.cyberBgImage = url.trim();
                     savePreferences();
@@ -28549,6 +28533,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     }
     // ═══ END CYBERPUNK HUD ═══
 
+    // Widget background: a URL, or 'idb:<stamp>' for the picked file (IndexedDB 'cyberWidget'), resolved once to an object URL.
+    let cyBgObj = ['', '']; const cyberBgSrc = v => { if (!v.startsWith('idb:')) return v; if (cyBgObj[0] !== v) { if (cyBgObj[1]) URL.revokeObjectURL(cyBgObj[1]); cyBgObj = [v, '']; loadImageBlob('cyberWidget').then(b => { if (b && cyBgObj[0] === v) { cyBgObj[1] = URL.createObjectURL(b); applyPreferences(); } }, () => {}); } return cyBgObj[1]; };
     function applyPreferences() {
         ATC.apply?.();
         const container = document.getElementById('total-time-summary');
@@ -28575,7 +28561,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     bgEl.className = 'cyber-bg-image';
                     container.insertBefore(bgEl, container.firstChild);
                 }
-                bgEl.style.backgroundImage = `url("${userPreferences.cyberBgImage.replace(/"/g, '')}")`;
+                const u = cyberBgSrc(userPreferences.cyberBgImage); bgEl.style.backgroundImage = u ? `url("${u.replace(/"/g, '')}")` : '';
                 bgEl.style.opacity = userPreferences.cyberBgOpacity ?? 0.15;
             } else if (bgEl) {
                 bgEl.remove();

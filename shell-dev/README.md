@@ -8,9 +8,9 @@
 
   | Display Theme | M3 family | Light/dark |
   |---|---|---|
-  | Glassmorphic | Aurora: frosted glass (the same glass build as Liquid) over the aurora mesh (default), aurora-glass.png or its own image | follows the browser |
+  | Glassmorphic | Aurora: frosted glass (the same glass build as Liquid) over its mesh (default), aurora-glass.png or its own image; colours from Settings › Palette (`auPalette`: Glacier default, Sage, Clay, Graphite, Tide, or Classic, the original violet scheme), which also recolours the widget panel | follows the browser |
   | Material You | Material You | follows the browser |
-  | Cyberpunk | Cyberpunk, built from the widget's 8 cyber colours | always dark |
+  | Cyberpunk | Cyberpunk, built from the widget's 8 cyber colours, with HUD motion (hazard crawl, scan sweep, title glitch, boot-in, grid drift) and the MK-IV settings drawer; Portal Background (`cyBg`: HUD grid, or an image under scanlines, file in IndexedDB `cyber`), apart from the widget's own background | always dark |
   | Just Business | Business | always light |
   | Liquid Glass | Liquid Glass (`lg`), from the widget's palette or its three custom colours | always dark glass |
 

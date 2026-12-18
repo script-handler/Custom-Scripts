@@ -363,7 +363,7 @@ Ordered so nothing is built on something unverified. Each step has an acceptance
 - [ ] **3.3** Rewards: XP segments accent, STREAK orange, TOTAL XP cyan, badge grid on
       `--rt-clip-alt`.
 - [ ] **3.4** Viewer: framed slot, two accent corner brackets, neutral aspect-ratio buttons.
-- [ ] **3.5** Settings drawer (`2b`): rows not cards, group rules, right-aligned value chips,
+- [x] **3.5** *(2026-12-18: built in ATCShell.js `CYS_CSS`, not the widget; host-run checks the chamfer, rows and a failing guard)* Settings drawer (`2b`): rows not cards, group rules, right-aligned value chips,
       accent swatch row, glow slider, and the `CONTRAST · AA` chip wired to the **existing**
       contrast guard — it must keep reading the real measurement, and `Dark-on-dark ✗` must
       still make it fail visibly.

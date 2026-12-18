@@ -108,8 +108,9 @@ async function main() {
         const r = await send('Page.captureScreenshot', { format: 'png', clip: { ...b, scale: 3 } }); fs.writeFileSync(path.join(OUT, 'zoom-' + name + '.png'), Buffer.from(r.result.data, 'base64')); };
     // The open popover sits under the chip at the header's right end.
     const popShot = async name => { const r = await send('Page.captureScreenshot', { format: 'png', clip: { x: 900, y: 0, width: 500, height: 440, scale: 2 } }); fs.writeFileSync(path.join(OUT, 'pop-' + name + '.png'), Buffer.from(r.result.data, 'base64')); };
-    const PRIMARY = { glassmorphic: ['#6d5bd0', '#8b78f0'], material: ['#0b57d0', '#a8c7fa'], business: ['#1e88e5', '#1e88e5'], 'retro-futuristic': ['#fff200', '#fff200'], liquid: ['#b9defb', '#b9defb'] };
+    const PRIMARY = { glassmorphic: ['#47709b', '#84a3c5'], material: ['#0b57d0', '#a8c7fa'], business: ['#1e88e5', '#1e88e5'], 'retro-futuristic': ['#fff200', '#fff200'], liquid: ['#b9defb', '#b9defb'] };
 
+    const ATT = BASE + '#/time-absence/attendence-record', PRIMARY_CLASSIC = ['#6d5bd0', '#8b78f0'];
     console.log('\n── Timeline, Glassmorphic Aurora (default prefs)');
     for (const sc of ['dark', 'light']) {
         await scheme(sc); await go(TL);
@@ -171,8 +172,42 @@ async function main() {
     await until("!!document.querySelector('.atc-time')"); await sleep(400); s = await state();
     ok('Cyberpunk scheme is built from the widget palette (primary #ff2a6d, page bg #0a0512)', s.primary === '#ff2a6d' && s.bodyBg === 'rgb(10, 5, 18)', s);
     await shot('tl-cyber-magenta'); await zoom('time-cyber-magenta', '.atc-time');
+    console.log('\n── Cyberpunk motion, portal background, settings drawer');
+    await go(TL, { displayTheme: 'retro-futuristic' }); await until("!!document.querySelector('.atc-time')"); await sleep(800);
+    const anims = "document.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName)";
+    const run = await ev(anims);
+    ok('Timeline: hazard crawl, scan sweep, title glitch and grid drift run', ['atcCyCrawl', 'atcCySweep', 'atcCyGlitch', 'atcCyGrid'].every(n => run.includes(n)), [...new Set(run)]);
+    ok('…and pause with --x-anim (Just Business-style paused)', await ev("(() => { document.documentElement.style.setProperty('--x-anim', 'paused'); const n = document.getAnimations().filter(a => /^atcCy/.test(a.animationName) && a.playState === 'running' && a.effect.getTiming().iterations === Infinity).length; document.documentElement.style.removeProperty('--x-anim'); return n === 0; })()"));
+    await go(TL, { displayTheme: 'retro-futuristic', cyBg: 'image', cyBgUrl: 'https://example.com/hud.png', cyBgDim: 0.4 }); await until("!!document.querySelector('.atc-time')"); await sleep(800);
+    ok('portal image: the page mesh is the image under scanlines and a 40% dim', await ev("(() => { const m = getComputedStyle(document.documentElement).getPropertyValue('--x-mesh'); return m.includes('hud.png') && m.includes('repeating-linear-gradient') && m.includes('0.40'); })()"));
+    await shot('tl-cyber-image');
+    await go(ATT, { displayTheme: 'retro-futuristic', cyberAccent: '#121212' }); await until("!!document.getElementById('total-time-summary')"); await sleep(1200);
+    ok('settings drawer: chamfered, rows not cards, Portal Background row shown, contrast guard still fails dark-on-dark', await ev(String.raw`(() => { document.querySelector('#total-time-summary .settings-button').click(); document.querySelector('.settings-tab[data-settings-tab=theme]')?.click();
+        const m = document.querySelector('.settings-modal'), o = [...m.querySelectorAll('.settings-option')].find(e => e.offsetParent), pb = m.querySelector('[data-pref=cyBg]'), ch = m.querySelector('.cyber-contrast-chip');
+        return getComputedStyle(m).clipPath.startsWith('polygon') && getComputedStyle(o).backgroundColor === 'rgba(0, 0, 0, 0)' && !!pb && !!pb.offsetParent && !!m.querySelector('#cyber-bg-file-btn') && !!ch && ch.classList.contains('is-fail'); })()`));
+    await sleep(600); await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1400, height: 1000, scale: 1 } }).then(x => fs.writeFileSync(path.join(OUT, 'settings-cyber.png'), Buffer.from(x.result.data, 'base64')));
+    await go(ATT, { displayTheme: 'retro-futuristic' }); await until("!!document.getElementById('total-time-summary')"); await sleep(1200);
+    await ev("document.querySelector('#total-time-summary .settings-button').click(); document.querySelector('.settings-tab[data-settings-tab=theme]')?.click(); 1"); await sleep(700);
+    await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1400, height: 1000, scale: 1 } }).then(x => fs.writeFileSync(path.join(OUT, 'settings-cyber-default.png'), Buffer.from(x.result.data, 'base64')));
+    const bp = "[...document.querySelectorAll('#total-time-summary td.rt-tbl-foot, #total-time-summary .progress-bar > .progress-fill, #total-time-summary .rt-sec-fill')].map(e => getComputedStyle(e).backgroundPositionX)";
+    const b1 = await ev(bp); await sleep(400); const b2 = await ev(bp);
+    ok('widget: the Day-total stripe, the meter chevrons and the Punch Log hazard crawl', b1.length === 3 && b1.every((v, i) => v !== b2[i]), [b1, b2]);
+    console.log('\n── Glassmorphic palettes');
+    const contr = String.raw`(() => { const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue('--md-sys-color-' + n).trim(), L = h => { const q = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; },
+        C = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+        return { on: C(v('on-surface'), v('surface-container')), osv: C(v('on-surface-variant'), v('surface-container')), pri: C(v('primary'), v('surface')), fill: C(v('on-primary'), v('primary')), a1: cs.getPropertyValue('--aurora-1').trim() }; })()`;
+    for (const pal of ['glacier', 'sage', 'clay', 'graphite', 'tide', 'classic']) for (const sc of ['dark', 'light']) {
+        await scheme(sc); await go(TL, { auPalette: pal }); await until("!!document.querySelector('.atc-time')"); await sleep(500); const c = await ev(contr), st = await state();
+        if (pal === 'classic') ok(`classic ${sc}: the original scheme (primary ${PRIMARY_CLASSIC[+(sc === 'dark')]})`, st.primary === PRIMARY_CLASSIC[+(sc === 'dark')], { ...c, primary: st.primary });
+        else ok(`${pal} ${sc}: type ≥ 4.5:1 on cards, primary ≥ 3:1 on the page, on-primary ≥ 4.5:1`, c.on >= 4.5 && c.osv >= 4.5 && c.pri >= 3 && c.fill >= 4.5, c);
+        if (pal !== 'classic') await shot(`tl-au-${pal}-${sc}`);
+    }
+    await scheme('dark'); await go(ATT, { auPalette: 'clay' }); await until("!!document.getElementById('total-time-summary')"); await sleep(1500);
+    ok('Attendance widget under a palette: --att-accent is the palette fill, --aurora-1 the palette accent', await ev("(() => { const w = getComputedStyle(document.getElementById('total-time-summary')); return w.getPropertyValue('--att-accent').trim() === getComputedStyle(document.documentElement).getPropertyValue('--x-fill').trim() && !/^#667eea$/i.test(w.getPropertyValue('--aurora-1').trim()); })()"));
+    await shot('att-au-clay-dark');
+    if (process.env.PROBE) { console.log('PROBE', JSON.stringify(await ev(process.env.PROBE))); process.exit(0); }
     console.log('\n── Web Theme (Plus)');
-    const ATT = BASE + '#/time-absence/attendence-record', web = "'atcWeb' in document.documentElement.dataset";
+    const web = "'atcWeb' in document.documentElement.dataset";
     const row = "(() => { document.querySelector('#total-time-summary .settings-button')?.click(); const r = document.querySelector('.settings-modal [data-plus-only]'), v = !!r && getComputedStyle(r).display !== 'none' && !!r.querySelector('[data-pref=webTheme]'); document.querySelector('.settings-modal-overlay')?.click(); return r ? v : null; })()";
     await scheme('light'); await go(TL, {}, false);
     await until("!!document.querySelector('.atc-time')"); await sleep(400); s = await state();

@@ -122,22 +122,49 @@ const MESH_AT = ['42% 52% at 12% 8%', '40% 50% at 88% 4%', '46% 56% at 78% 92%',
 // Liquid's glass bevel: top and bottom edge lines, a lit top-left and a softer bottom-right, and a faint dispersion fringe at the sides.
 const W = a => `rgba(255,255,255,${a})`;
 const BEVEL = (fringe, k = 1) => `inset 0 1px .5px ${W(.7 * k)},inset 0 -1px .5px ${W(.22 * k)},inset 12px 14px 24px -18px ${W(.42 * k)},inset -14px -16px 28px -20px ${W(.3 * k)},inset 3px 0 6px -4px rgba(255,138,160,${.3 * k}),inset -3px 0 6px -4px ${rgba(fringe, .34 * k)}`;
-// Glassmorphic Aurora: frosted glass (heavy blur, more fill than Liquid) over the violet/blue/pink aurora mesh, following the browser's light/dark.
-const AURORA = d => {
-    const m = (a, b, c, e) => [[102, 126, 234, a], [79, 172, 254, b], [240, 147, 251, c], [118, 75, 162, e]];
+// Glassmorphic Aurora: frosted glass (heavy blur, more fill than Liquid) over its mesh, following the browser's light/dark.
+// P: a palette (AU_PAL); none is Classic, the original violet/blue/pink aurora.
+const AURORA = (d, P) => {
+    const M = P ? P[3].map(hex) : [[102, 126, 234], [79, 172, 254], [240, 147, 251], [118, 75, 162]], m = (...a) => M.map((v, i) => [...v, a[i]]);
+    const N = P ? hex(P[2]).join(',') : '36,32,48', S = P ? N : '60,40,120', ac = P && rgba(P[0], 1).slice(5, -3);
     const g = meshOf, HERO = ['80% 120% at 0% 0%', '70% 120% at 100% 0%', '90% 120% at 90% 100%', '80% 120% at 10% 100%'], MESH = MESH_AT;
     return { page: MSC('surface'), region: 'transparent', 'r-card-sm': '20px', 'r-btn-inner': '10px', 'r-chip': '12px', 'r-field': '20px', 'mesh-d': 'block', 'glass-blur': 'blur(28px) saturate(160%)',
         'tile-2': MSC('primary-container'), 'on-tile-2': MSC('on-primary-container'), 'on-hero': MSC('on-surface'),
         sh: ['flower', 'puffy', 'puffy', 'flower', 'pill', 'oval', 'puffy-diamond', 'cookie6', 'flower', 'puffy', 'flower'],
         'font-display': "'Sora','Roboto Flex',sans-serif", 'font-num': "'Sora','Roboto Flex',sans-serif", 'num-fvs': 'normal', 'num-fvs-sm': 'normal', 'display-fvs': 'normal', 'title-ls': '-.01em',
         spatial: SPR.ss, 'spatial-fast': SPR.sd, effects: SPR.xs, drift: 'atcDrift 36s ease-in-out infinite alternate',
-        ...(d ? { card: 'rgba(36,32,48,.5)', 'card-border': '1px solid rgba(255,255,255,.09)', 'card-shadow': 'inset 0 1px 0 rgba(255,255,255,.10),0 12px 32px rgba(0,0,0,.35)',
-            hero: g(HERO, m(.55, .4, .42, .55), 'rgba(36,32,48,.6)'), 'hero-ink': '#B3A6FF', 'hero-shadow': 'inset 0 1px 0 rgba(255,255,255,.14),0 16px 40px rgba(0,0,0,.4)',
-            mesh: g(MESH, m(.5, .34, .34, .55)), glass: 'rgba(36,32,48,.45)', nav: 'rgba(36,32,48,.4)', 'nav-border': 'rgba(255,255,255,.08)', tile: 'rgba(255,255,255,.06)' }
-            : { card: 'rgba(255,255,255,.45)', 'card-border': '1px solid rgba(255,255,255,.85)', 'card-shadow': 'inset 0 1px 0 rgba(255,255,255,.95),0 12px 32px rgba(60,40,120,.14)',
-            hero: g(HERO, m(.38, .34, .4, .28), 'rgba(255,255,255,.5)'), 'hero-ink': '#5A47BF', 'hero-shadow': 'inset 0 1px 0 #FFFFFF,0 16px 40px rgba(60,40,120,.18)',
-            mesh: g(MESH, m(.42, .38, .4, .3)), glass: 'rgba(255,255,255,.4)', nav: 'rgba(255,255,255,.4)', 'nav-border': 'rgba(255,255,255,.85)', tile: 'rgba(255,255,255,.5)' }) };
+        'au-line': P ? `linear-gradient(90deg,transparent,${P[0]},${P[1]},transparent)` : 'linear-gradient(90deg,transparent,#667eea,#f093fb,#4facfe,transparent)',
+        'au-glow': P ? `rgba(${ac},.22)` : 'rgba(118,75,162,.6)', 'au-glow-h': P ? `rgba(${ac},.32)` : 'rgba(240,147,251,.55)', 'au-glow-l': P ? `rgba(${ac},.14)` : 'rgba(118,75,162,.3)', 'au-sh': `rgba(${S},.1)`,
+        ...(d ? { card: `rgba(${N},.5)`, 'card-border': '1px solid rgba(255,255,255,.09)', 'card-shadow': 'inset 0 1px 0 rgba(255,255,255,.10),0 12px 32px rgba(0,0,0,.35)',
+            hero: g(HERO, P ? m(.42, .28, .24, .5) : m(.55, .4, .42, .55), `rgba(${N},.6)`), 'hero-ink': P ? P[4] : '#B3A6FF', 'hero-shadow': 'inset 0 1px 0 rgba(255,255,255,.14),0 16px 40px rgba(0,0,0,.4)',
+            mesh: g(MESH, P ? m(.4, .24, .2, .5) : m(.5, .34, .34, .55)), glass: `rgba(${N},.45)`, nav: `rgba(${N},.4)`, 'nav-border': 'rgba(255,255,255,.08)', tile: 'rgba(255,255,255,.06)' }
+            : { card: 'rgba(255,255,255,.45)', 'card-border': '1px solid rgba(255,255,255,.85)', 'card-shadow': `inset 0 1px 0 rgba(255,255,255,.95),0 12px 32px rgba(${S},.14)`,
+            hero: g(HERO, P ? m(.3, .24, .3, .2) : m(.38, .34, .4, .28), 'rgba(255,255,255,.5)'), 'hero-ink': P ? P[5] : '#5A47BF', 'hero-shadow': `inset 0 1px 0 #FFFFFF,0 16px 40px rgba(${S},.18)`,
+            mesh: g(MESH, P ? m(.32, .24, .3, .2) : m(.42, .38, .4, .3)), glass: 'rgba(255,255,255,.4)', nav: 'rgba(255,255,255,.4)', 'nav-border': 'rgba(255,255,255,.85)', tile: 'rgba(255,255,255,.5)' }) };
 };
+// Glassmorphic palettes (Settings › Palette): accent, second accent, ink (the dark neutral), the mesh's four colours. Classic is the
+// generated aurora scheme. Roles are derived per light/dark: surfaces from the ink, one accent for what you act on, the second for
+// secondary/tertiary, neutral outlines, type held to 4.5:1 (lift).
+const AU_PAL = { glacier: ['#4F7CAC', '#7FB7BE', '#1C2530', ['#4F7CAC', '#7FB7BE', '#A9C2D9', '#2E4A66']], sage: ['#6E8B5E', '#C8A35A', '#1E241D', ['#6E8B5E', '#C8A35A', '#A9B89A', '#3E5236']],
+    clay: ['#B8613F', '#6F9C9A', '#2A201C', ['#B8613F', '#6F9C9A', '#D9B79C', '#6E3A26']], graphite: ['#7D8592', '#D9A441', '#1D1F23', ['#7D8592', '#D9A441', '#B9BEC6', '#3B3F46']],
+    tide: ['#2E7D83', '#E07A5F', '#14262A', ['#2E7D83', '#E07A5F', '#9CCFCF', '#1D4D52']] };
+const auPal = p => p.auPalette === 'classic' ? null : AU_PAL[p.auPalette] || AU_PAL.glacier;
+const lift = (c, bg, to, k = 4.5) => { for (let i = 0; i < 40 && contrast(c, bg) < k; i++) c = mix(c, to, .9); return c; };
+function auroraPal(P0, d) {
+    const W = '#FFFFFF', K = '#000000', n = P0[2], acc = calm(P0[0], .6), sec = calm(P0[1], .6), ter = mix(acc, sec, .5), A = SCHEMES['aurora-' + (d ? 'dark' : 'light')].split(' ');
+    const t = d ? w => mix(W, n, w) : w => mix(n, W, w), con = t(d ? .05 : .055), sur = d ? n : t(.04);
+    const on = d ? t(.92) : mix(n, K, .8), hi = (x, bg) => d ? lift(mix(x, W, .7), bg, W) : lift(x, bg, K), lo = x => d ? mix(x, n, .4) : mix(x, W, .16);
+    const pri = d ? hi(acc, con) : lift(lift(acc, sur, K), W, K), sc = lo(sec), tc = lo(ter), pc = lo(acc), onC = x => d ? lift(mix(x, W, .3), lo(x), W) : lift(mix(x, K, .55), lo(x), K);
+    const c = { primary: pri, 'on-primary': d ? mix(acc, n, .15) : W, 'primary-container': pc, 'on-primary-container': onC(acc), 'inverse-primary': d ? mix(acc, K, .8) : mix(acc, W, .5),
+        secondary: hi(sec, con), 'on-secondary': d ? n : W, 'secondary-container': sc, 'on-secondary-container': onC(sec), tertiary: hi(ter, con), 'on-tertiary': d ? n : W, 'tertiary-container': tc, 'on-tertiary-container': onC(ter),
+        surface: sur, 'surface-dim': d ? mix(n, K, .85) : t(.14), 'surface-bright': d ? t(.16) : W, 'surface-container-lowest': d ? mix(n, K, .7) : W, 'surface-container-low': t(d ? .03 : .02), 'surface-container': con,
+        'surface-container-high': t(.08), 'surface-container-highest': t(d ? .12 : .11), 'on-surface': on, 'on-surface-variant': lift(d ? t(.62) : t(.75), con, d ? W : K), outline: t(d ? .4 : .5), 'outline-variant': t(d ? .2 : .17),
+        'inverse-surface': d ? t(.88) : mix(n, K, .9), 'inverse-on-surface': d ? n : t(.05), scrim: K, shadow: K };
+    ROLES.forEach((k, i) => { if (/^(on-)?error/.test(k)) c[k] = A[i]; });
+    const st = {}; ST.forEach((k, i) => st[k] = A[ROLES.length + i]);
+    const ink = d ? lift(mix(acc, W, .55), con, W) : pri, x = { ink, fill: pri, 'on-fill': c['on-primary'], track: t(d ? .1 : .15), 'state-ink': on, ...AURORA(d, [acc, sec, n, P0[3], ink, pri]) };
+    return { c, st, x, aur: [acc, mix(acc, n, .7), ter, sec, acc, mix(acc, W, .45)] };
+}
 const BIZ = { page: '#EEF2F6', region: 'transparent', 'r-region': '0px', card: '#FFFFFF', 'card-border': '1px solid #E3E8EF', 'card-shadow': '0 1px 3px rgba(16,24,40,.08)', 'r-card': '8px', 'r-card-sm': '8px',
     hero: '#FFFFFF', 'on-hero': '#2B2B2B', 'hero-ink': '#1565C0', 'hero-shadow': '0 1px 3px rgba(16,24,40,.08),inset 0 3px 0 #1E88E5', 'r-hero': '10px', glass: '#FFFFFF', nav: '#FFFFFF', 'nav-border': '#E3E8EF',
     tile: '#F5F8FC', 'tile-2': '#E3F2FD', 'on-tile-2': '#0D47A1', 'tile-3': '#F5F8FC', 'on-tile-3': '#1565C0', 'r-btn': '8px', 'r-btn-inner': '4px', 'r-field': '8px',
@@ -218,16 +245,21 @@ FONT.lg = FONT.aurora;
 let tokKey = '', isDark = false;
 function tokens() {
     const p = P(), fam = famOf(p.displayTheme), dark = fam === 'cyber' || fam === 'lg' || (fam !== 'biz' && MQ.matches);
-    const key = fam + dark + (fam === 'cyber' ? CY.map(k => p[k]).join() + p.cyberGlowIntensity : fam === 'lg' ? LG_KEYS.map(k => p[k]).join() : '');
+    const key = fam + dark + (fam === 'cyber' ? CY.map(k => p[k]).join() + p.cyberGlowIntensity : fam === 'lg' ? LG_KEYS.map(k => p[k]).join() : fam === 'aurora' ? p.auPalette : '');
     if (key === tokKey) return dark; tokKey = key;
-    let c = {}, st = {}, x;
+    let c = {}, st = {}, x, aur = null; const ap = fam === 'aurora' && auPal(p);
     if (fam === 'cyber' || fam === 'lg') ({ c, st, x } = (fam === 'lg' ? liquid : cyber)(p));
+    else if (ap) ({ c, st, x, aur } = auroraPal(ap, dark));
     else { const v = SCHEMES[fam + '-' + (dark ? 'dark' : 'light')].split(' '); ROLES.forEach((r, i) => c[r] = v[i]); ST.forEach((r, i) => st[r] = v[ROLES.length + i]);
         const [ink, fill, onFill, track] = v.slice(ROLES.length + ST.length); x = { ink, fill, 'on-fill': onFill, track, 'state-ink': c['on-surface'], ...(fam === 'aurora' ? AURORA(dark) : fam === 'biz' ? BIZ : {}) }; }
     const t = { ...DEF, ...x };
     const vars = Object.entries(c).map(([k, v]) => `--md-sys-color-${k}:${v}`).concat(Object.entries(st).map(([k, v]) => `--x-${k}:${v}`),
         Object.entries(t).filter(([k]) => k !== 'sh').map(([k, v]) => `--x-${k}:${v}`), t.sh.map((n, i) => `--x-sh-${SH_KEYS[i]}:${sh(n, fam === 'biz' || fam === 'lg')}`), [`--x-wave:${WAVE}`, `--x-map:${mapFilter(c.primary)}`]);
-    style('atc-x-tokens', `html{${vars.join(';')}}`);
+    // A palette also recolours the widget panel (its --aurora-* and --att-* tokens) and the float.
+    const AW = 'html[data-atc-theme=glassmorphic] .attendance-summary:not(.retro-theme)', mc = (n, a) => `color-mix(in srgb,${MSC(n)} ${a}%,transparent)`;
+    style('atc-x-tokens', `html{${vars.join(';')}}` + (aur ? `:root:root{${aur.map((v, i) => `--aurora-${i + 1}:${v}`).join(';')}}${AW}{--att-panel:${MSC('surface')};--att-text:${MSC('on-surface')};--att-muted:${MSC('on-surface-variant')};`
+        + `--att-accent:var(--x-fill);--att-on-accent:var(--x-on-fill);--att-ink:var(--x-ink);--att-track:var(--x-track);--att-card:${mc('surface', 72)};--att-inner-b:${mc('primary', dark ? 22 : 14)}${dark ? `;background:linear-gradient(135deg,${mc('surface-dim', 92)},${mc('surface-container-lowest', 88)})` : ''}}`
+        + `html[data-atc-theme=glassmorphic] .ach-ui{--ach-surface:${MSC('surface')};--ach-panel:${mc('surface', 72)};--ach-text:${MSC('on-surface')};--ach-muted:${MSC('on-surface-variant')};--ach-accent:var(--x-fill);--ach-on-accent:var(--x-on-fill);--ach-ink:var(--x-ink);--ach-track:var(--x-track);--ach-focus:var(--x-ink)}` : ''));
     H.dataset.xFam = fam; H.toggleAttribute('data-x-glass', fam === 'lg' || fam === 'aurora'); isDark = dark;
     let f = D.getElementById('atc-x-fonts'); const href = FONT[fam] && 'https://fonts.googleapis.com/css2?' + FONT[fam] + '&display=swap';
     if (!href) { if (f) f.remove(); } else { if (!f) { f = D.createElement('link'); f.id = 'atc-x-fonts'; f.rel = 'stylesheet'; D.head.appendChild(f); } if (f.getAttribute('href') !== href) f.href = href; }
@@ -1175,21 +1207,77 @@ ${LSM} .close-modal-button{border:0;border-radius:999px;color:var(--x-on-fill);b
 .lg-optics[open]>summary::after{rotate:-135deg;margin-bottom:-3px}.lg-optics>.settings-option:not(summary){margin-left:16px}
 .settings-modal:not(:has([data-pref=lgPalette] option[value=custom]:checked)) .lg-colors{display:none!important}`;
 // GLASSMORPHIC AURORA surfaces: classic frosted glassmorphism, apart from Liquid's clear bevelled glass. A light gradient over the tint,
-// heavy blur, a uniform 1px white border and a soft violet glow; on hover the aurora line (violet, pink, blue) fades in along the card's
+// heavy blur, a uniform 1px white border and a soft palette glow; on hover the palette's hairline fades in along the card's
 // top edge. No refraction engine: an image background sits behind the frost (the mesh token). The widget panel keeps the widget's own.
 const A = 'html[data-att-skin][data-x-fam=aurora]', toA = s => s.replace(L, A), toAH = s => s.replace(L, A + ':not(.lg-nofx)'), toAL = s => s.replace(L, A + '[data-att-skin=light]');
 const AU_CSS = `
 ${J(LG_CARD, '', toA)}{isolation:isolate;border:1px solid rgba(255,255,255,.16)!important;backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);
- background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 55%),var(--lg-base,var(--x-card))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.25),0 22px 50px -24px rgba(118,75,162,.6)!important}
+ background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 55%),var(--lg-base,var(--x-card))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.25),0 22px 50px -24px var(--x-au-glow)!important}
 ${J(LG_HOV.concat(LG_CARD[5]), '', toA)}{position:relative}${A} :is(.atc-c-profile,.atc-c-careers,.atc-bg.is-hero){--lg-base:var(--x-hero)}
-${J(LG_HOV, '::after', toA)}{content:"";position:absolute;left:20px;right:20px;top:-1px;height:2px;z-index:1;border-radius:2px;pointer-events:none;background:linear-gradient(90deg,transparent,#667eea,#f093fb,#4facfe,transparent);opacity:0;transition:opacity .35s}
-${J(LG_HOV, ':hover', toAH)}{border-color:rgba(255,255,255,.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 10px 28px rgba(0,0,0,.28),0 26px 60px -22px rgba(240,147,251,.55)!important}
+${J(LG_HOV, '::after', toA)}{content:"";position:absolute;left:20px;right:20px;top:-1px;height:2px;z-index:1;border-radius:2px;pointer-events:none;background:var(--x-au-line);opacity:0;transition:opacity .35s}
+${J(LG_HOV, ':hover', toAH)}{border-color:rgba(255,255,255,.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 10px 28px rgba(0,0,0,.28),0 26px 60px -22px var(--x-au-glow-h)!important}
 ${J(LG_HOV, ':hover::after', toAH)}{opacity:1}
 ${J(LG_TILE, '', toA)}{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
 ${J(LG_FILL, '', toA)}{background:linear-gradient(135deg,${MSC('primary')},${MSC('tertiary')})!important;color:${MSC('on-primary')}!important;border:0!important;box-shadow:0 6px 18px -6px ${MSC('primary')}!important}
 ${J(LG_BAR, '', toA)}{backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);border-bottom:1px solid rgba(255,255,255,.1)!important}
 ${J(LG_CARD, '', toAL)}{border-color:rgba(255,255,255,.75)!important;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.15) 55%),var(--lg-base,var(--x-card))!important;
- box-shadow:inset 0 1px 0 #FFFFFF,0 8px 24px rgba(60,40,120,.1),0 22px 50px -24px rgba(118,75,162,.3)!important}${J(LG_TILE, '', toAL)}{background:rgba(255,255,255,.45)!important;border-color:rgba(255,255,255,.8)!important}`;
+ box-shadow:inset 0 1px 0 #FFFFFF,0 8px 24px var(--x-au-sh),0 22px 50px -24px var(--x-au-glow-l)!important}${J(LG_TILE, '', toAL)}{background:rgba(255,255,255,.45)!important;border-color:rgba(255,255,255,.8)!important}`;
+// CYBERPUNK motion (web theme): the hazard bands crawl one stripe period, a scan line runs down the hero cards, the titles glitch in
+// short bursts, cards boot in once, the HUD grid drifts one cell. Infinite ones follow --x-anim and the widget's calm-while-playing;
+// none under reduced motion (the grid stays, still). Transform, opacity or a band's background-position only.
+const C = 'html[data-att-skin][data-x-fam=cyber]', HZ = '16.97px', CA = a => `color-mix(in srgb,${MSC('primary')} ${a}%,transparent)`, CS2 = a => `color-mix(in srgb,${MSC('secondary')} ${a}%,transparent)`;
+const CY_TITLES = `${C} #global-portal #attendence-record-tab .attendence-inner>div:first-child>h5,${C} app-personal-info-widget figcaption h5 b`;
+const CY_CARDS = `${C} #global-portal :is(.box-widget:not(.box-widget .box-widget),.atc-bg,.main-attendance-table,.gp-footer .footer-col)`;
+const GLITCH = (x, s) => `transform:${x};text-shadow:${s ? `2px 0 ${CA(70)},-2px 0 ${CS2(60)}` : 'var(--x-glow-text)'}`;
+const CY_CSS = `
+${C} body::after{content:"";position:fixed;left:0;right:0;top:-40px;bottom:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,${CS2(7)} 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,${CS2(7)} 0 1px,transparent 1px 40px);-webkit-mask:linear-gradient(180deg,#000,transparent 80%);mask:linear-gradient(180deg,#000,transparent 80%)}
+${C} app-personal-info-widget figcaption h5 b{display:inline-block}
+@media (prefers-reduced-motion:no-preference){
+@keyframes atcCyCrawl{to{background-position-x:${HZ}}}
+@keyframes atcCyGrid{to{transform:translateY(40px)}}
+@keyframes atcCySweep{0%{transform:translateY(-100%);opacity:0}5%,34%{opacity:1}40%,100%{transform:translateY(0);opacity:0}}
+@keyframes atcCyGlitch{0%,88%,97%,100%{${GLITCH('none')}}89%{${GLITCH('translate(-2px,1px) skewX(-1.4deg)', 1)}}91%{${GLITCH('translate(2px,-1px) skewX(1.2deg)', 1)}}93%{${GLITCH('translate(-1px,0)', 1)}}95%{${GLITCH('translate(1px,1px) skewX(.8deg)')}}}
+@keyframes atcCyBoot{0%{opacity:0;transform:translateY(6px) scaleY(.94);filter:brightness(2.4) saturate(.2)}40%{opacity:1;filter:brightness(1.4) saturate(.7)}100%{opacity:1;transform:none;filter:none}}
+${C} body::after{animation:atcCyGrid 8s linear infinite;animation-play-state:var(--x-anim);will-change:transform}
+${C} :is(.atc-c-profile,.atc-bg.is-hero)::before,html[data-x-fam=cyber] .atc-pop::before{background-size:${HZ} 100%;animation:atcCyCrawl 1.6s linear infinite;animation-play-state:var(--x-anim)}
+${C} :is(.atc-c-profile,.atc-bg.is-hero)::after{content:"";position:absolute;left:0;right:0;top:0;height:100%;z-index:1;pointer-events:none;opacity:0;transform:translateY(-100%);
+ background:linear-gradient(180deg,transparent calc(100% - 44px),${CS2(14)} calc(100% - 2px),${CS2(60)});animation:atcCySweep 6s ease-in-out 1.2s infinite;animation-play-state:var(--x-anim)}
+${CY_TITLES}{animation:atcCyGlitch 7s steps(1,end) infinite;animation-play-state:var(--x-anim)}
+${CY_CARDS}{animation:atcCyBoot .5s cubic-bezier(.2,.7,.2,1) backwards}
+${C} #global-portal .row>:nth-child(2) :is(.box-widget,.atc-bg){animation-delay:70ms}${C} #global-portal .row>:nth-child(3) :is(.box-widget,.atc-bg){animation-delay:140ms}${C} #global-portal .row>:nth-child(n+4) :is(.box-widget,.atc-bg){animation-delay:210ms}
+}`;
+// CYBERPUNK SETTINGS (design: MK-IV 2b, "HUD drawer, not a grey sheet"): a chamfered dark drawer with an accent edge bar, rows not
+// cards, group rules, square value chips and toggles, chamfered swatches, a bar-thumb slider and a parallelogram primary button.
+const CSM = 'html[data-atc-theme=retro-futuristic] .settings-modal', CF = "'Rajdhani','Chakra Petch',sans-serif", CHAM = n => `polygon(0 0,calc(100% - ${n}px) 0,100% ${n}px,100% 100%,${n}px 100%,0 calc(100% - ${n}px))`;
+const CYS_CSS = `
+html[data-atc-theme=retro-futuristic] .settings-modal-overlay{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px),rgba(0,0,0,.6);backdrop-filter:none;-webkit-backdrop-filter:none}
+${CSM}{min-width:420px;padding:0 0 4px;border:1px solid ${W(.16)};border-radius:0;background:${MSC('surface-container-lowest')};backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:${W(.85)};font-family:${CF};clip-path:${CHAM(22)};transition:opacity .18s linear,transform .18s ease-out,visibility .18s}
+${CSM}::before{content:"";position:absolute;left:0;top:44px;width:3px;height:70px;background:${MSC('primary')};box-shadow:0 0 14px ${MSC('primary')}}
+${CSM} .settings-title{display:flex;align-items:center;margin:0 0 4px;padding:13px 18px;border-bottom:1px solid ${W(.13)};background:none;-webkit-text-fill-color:currentColor;color:#FFFFFF;text-shadow:none;font-size:0;line-height:1.2}
+${CSM} .settings-title::before{content:"Settings";font:800 13px 'Orbitron',sans-serif;letter-spacing:.2em;text-transform:uppercase}${CSM} .settings-title::after{content:"CFG.V8";margin-left:auto;font:400 9.5px 'Share Tech Mono',monospace;letter-spacing:.1em;color:${W(.33)}}
+${CSM} .settings-tabs{gap:0;margin:0 18px 4px;border-bottom:1px solid ${W(.09)}}
+${CSM} .settings-tab{margin-bottom:-1px;padding:9px 12px 8px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:${W(.45)};font:700 11px ${CF};letter-spacing:.16em;text-transform:uppercase}
+${CSM} .settings-tab:hover{color:${W(.85)}}${CSM} .settings-tab.is-active{background:transparent;color:#FFFFFF;border-color:transparent;border-bottom-color:${MSC('primary')}}${CSM} .settings-tab:focus-visible{outline:1px solid ${MSC('primary')};outline-offset:-2px}
+${CSM} .att-ico{filter:grayscale(1) brightness(1.8);opacity:.7}${CSM} :is(.settings-option-label,.settings-subhead,.close-modal-button)>.att-ico{display:none}
+${CSM} .settings-subhead{display:flex;align-items:center;gap:9px;margin:0;padding:11px 18px 7px;color:${W(.34)};font:600 9px ${CF};letter-spacing:.24em;text-transform:uppercase}${CSM} .settings-subhead::after{content:"";flex:1;height:1px;background:${W(.09)}}
+${CSM} .settings-option{gap:12px;margin:0;padding:9px 18px;border:0;border-top:1px solid ${W(.05)};border-radius:0;background:transparent;box-shadow:none;transition:background .15s}${CSM} .settings-option:hover{background:${W(.03)};transform:none}
+${CSM} .settings-option-label{color:${W(.85)};font:600 12px/1.35 ${CF};letter-spacing:.1em;text-transform:uppercase}
+${CSM} .settings-option-label small{display:block;margin-top:2px;font:400 10px 'Share Tech Mono',monospace!important;letter-spacing:.08em;text-transform:none;color:${W(.45)};opacity:1!important}
+${CSM} .settings-select{min-width:96px;padding:5px 10px;border:1px solid ${CA(50)};border-radius:0;background:${CA(6)};color:#FFFFFF;font:400 11px 'Share Tech Mono',monospace;letter-spacing:.06em;text-align:right;text-align-last:right;box-shadow:none}
+${CSM} .settings-select:hover{background:${CA(12)};border-color:${MSC('primary')}}${CSM} .settings-select:focus{border-color:${MSC('primary')};box-shadow:0 0 0 1px ${MSC('primary')}}${CSM} .settings-select option{background:${MSC('surface-container')};color:#FFFFFF}
+${CSM} .toggle-switch{flex:none;width:36px;height:18px;border-radius:0;background:${W(.06)};box-shadow:inset 0 0 0 1px ${W(.2)}}${CSM} .toggle-switch.active{background:${CA(22)};box-shadow:inset 0 0 0 1px ${MSC('primary')}}
+${CSM} .toggle-switch::after{top:3px;left:3px;width:12px;height:12px;border-radius:0;background:${W(.55)};box-shadow:none;transition:transform .15s linear}${CSM} .toggle-switch.active::after{transform:translateX(18px);background:${MSC('primary')};box-shadow:0 0 8px ${MSC('primary')}}
+${CSM} .cyber-color-pickers label{color:${W(.45)};font:400 9px 'Share Tech Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+${CSM} .cyber-color-pickers input[type=color]{width:30px;height:30px;border:1px solid ${W(.2)};border-radius:0;clip-path:${CHAM(6)}}${CSM} .cyber-color-pickers input[type=color]::-webkit-color-swatch{border:0;border-radius:0}
+${CSM} .cyber-palette-btn{width:34px;height:24px;border:1px solid ${W(.2)};border-radius:0;clip-path:${CHAM(6)};transform:none}${CSM} .cyber-palette-btn:hover{transform:none;border-color:${W(.5)}}${CSM} .cyber-palette-btn.active{transform:none;border-color:#FFFFFF;box-shadow:inset 0 0 0 2px ${MSC('surface-container-lowest')}}
+${CSM} input[type=range]{-webkit-appearance:none;appearance:none;height:14px;background:transparent}${CSM} input[type=range]::-webkit-slider-runnable-track{height:6px;background:${CA(16)};border:1px solid ${W(.08)}}
+${CSM} input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:14px;margin-top:-5px;border:0;border-radius:0;background:#FFFFFF;box-shadow:0 0 10px #FFFFFF}
+${CSM} .cyber-bg-opacity-label{font:400 11px 'Share Tech Mono',monospace;color:${MSC('primary')}}
+${CSM} .cyber-bg-btn{padding:6px 10px;border:1px solid ${W(.2)};border-radius:0;background:transparent;color:${W(.7)};font:700 10.5px ${CF};letter-spacing:.14em;text-transform:uppercase;box-shadow:none}${CSM} .cyber-bg-btn:hover{color:#FFFFFF;border-color:${W(.45)};background:transparent;transform:none}
+${CSM} .close-modal-button{display:block;width:calc(100% - 36px);margin:14px 18px 12px;padding:11px 0;border:0;border-radius:0;background:${MSC('primary')};color:${MSC('on-primary')};font:700 11.5px ${CF};letter-spacing:.16em;text-transform:uppercase;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:none;transition:background .15s}
+${CSM} .close-modal-button:hover{background:#FFFFFF;color:#07080B;transform:none;box-shadow:none}
+@media (prefers-reduced-motion:no-preference){@keyframes atcCySetBoot{0%{opacity:0;transform:translate(-50%,-50%) scaleY(.94);filter:brightness(2.4) saturate(.2)}40%{opacity:1;filter:brightness(1.4) saturate(.7)}100%{transform:translate(-50%,-50%);filter:none}}
+${CSM}.active{animation:atcCySetBoot .45s cubic-bezier(.2,.7,.2,1) backwards}}`;
 // Liquid Glass is dark glass under either OS scheme: the widget sheet's OS-light rules (panel, games, modal) get a zero-specificity
 // :where(html:not(.atc-liquid)) guard, once per sheet, so the cascade among them is unchanged.
 function lgDarkOnly() {
@@ -1349,9 +1437,9 @@ function lgEngine(cv, o) {
             const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); cv.remove(); }
     };
 }
-// Glass image backgrounds, one per theme on the web theme's pages: Liquid (lg* prefs, IndexedDB 'liquid') and Aurora (au*, 'aurora').
-// CSS shows the image under the glass at once; for Liquid the engine takes over when WebGL can read it (Aurora stays frosted CSS).
-const GLASS = { liquid: 'lg', glassmorphic: 'au' }, GLASS_DB = { lg: 'liquid', au: 'aurora' };
+// Image backgrounds, one per theme on the web theme's pages: Liquid (lg* prefs, IndexedDB 'liquid'), Aurora (au*, 'aurora') and
+// Cyberpunk (cy*, 'cyber': under scanlines). CSS shows the image at once; for Liquid the engine takes over when WebGL can read it.
+const GLASS = { liquid: 'lg', glassmorphic: 'au', 'retro-futuristic': 'cy' }, GLASS_DB = { lg: 'liquid', au: 'aurora', cy: 'cyber' };
 let lgE = null, lgSrc = '', lgObj = '', lgOpt = '', lgMsg = '';
 const lgOpts = p => { const n = (v, d) => isFinite(+v) && v !== '' ? +v : d, fx = p.lgHoverFx !== false;
     const [accent, ink0, hi] = lgPal(p), ink = calm(ink0, .5);
@@ -1374,12 +1462,13 @@ function lgLoad(src) {
     else if (/^https?:\/\//i.test(url)) got(url.replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/([^?#]+).*$/, LG_GH + '$1/$2')); else lgMsg = 'Use an http(s) address, or Choose file.';
 }
 // Background: 'auto' is Liquid's palette image (none: the mesh) or Aurora's aurora-glass.png, 'image' the user's URL or file (none yet: the auto image), 'mesh' the mesh.
+// Cyberpunk has no auto image: 'grid' (its mesh) or 'image'.
 function liquidSync(p) {
-    const k = GLASS[p.displayTheme], bg = k && p[k + 'Bg'], img = !k || bg === 'mesh' ? '' : (bg === 'image' && p[k + 'BgUrl']) || (k === 'lg' ? lgPal(p)[6] : LG_BG + 'aurora-glass.png') || '';
+    const k = GLASS[p.displayTheme], bg = k && p[k + 'Bg'], img = !k || bg === 'mesh' ? '' : (bg === 'image' && p[k + 'BgUrl']) || (k === 'lg' ? lgPal(p)[6] : k === 'au' ? LG_BG + 'aurora-glass.png' : '') || '';
     const on = !!img && !!H.dataset.attSkin, src = on ? k + '|' + img : '';
     if (src !== lgSrc) { lgSrc = src; lgLoad(src); }
     const dim = Math.max(0, Math.min(.9, +(k && p[k + 'BgDim']) || 0)).toFixed(2);
-    style('atc-lg-bg', on && lgObj ? `html[data-att-skin][data-x-glass]{--x-mesh:linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url("${lgObj.replace(/"/g, '%22')}") center/cover no-repeat}` : null);
+    style('atc-lg-bg', on && lgObj ? `html[data-att-skin]{--x-mesh:${k === 'cy' ? 'repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),' : ''}linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url("${lgObj.replace(/"/g, '%22')}") center/cover no-repeat}` : null);
     const o = lgE && k === 'lg' && JSON.stringify(lgOpts(p)); if (o && o !== lgOpt) { lgOpt = o; lgE.set(lgOpts(p)); }
     if (k) put(D.querySelector(`[data-bg-status=${k}]`), lgMsg);
 }
@@ -1914,6 +2003,7 @@ ATC.apply = () => {
     const p = P(), mat = p.displayTheme === 'material', lg = p.displayTheme === 'liquid', glass = lg || p.displayTheme === 'glassmorphic';
     H.dataset.atcTheme = p.displayTheme; H.classList.toggle('atc-mat', mat); H.classList.toggle('atc-liquid', lg); H.classList.toggle('lg-nofx', p.lgHoverFx === false);
     if (lg) safe('lgDark', lgDarkOnly);
+    style('atc-cy-css', p.displayTheme === 'retro-futuristic' ? CY_CSS + CYS_CSS : null);
     style('atc-base-css', BASE_CSS); style('atc-loader-css', LOADER_CSS); style('atc-skin-css', SKIN_CSS); style('atc-mat-css', mat ? MAT_CSS : null); style('atc-lg-css', lg ? LG_CSS + LGW_CSS : glass ? AU_CSS : null);
     ATC.tick(ATC.onAtt());
 };

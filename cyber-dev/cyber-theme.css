@@ -339,6 +339,13 @@
                 100% { transform: translateX(220%); }
             }
 
+            @keyframes rtSecSweep {
+                /* Inside the header end to end (24% wide, 316% of itself): no overflow to clip. */
+                0%        { transform: translateX(0); opacity: 0; }
+                8%        { opacity: 1; }
+                50%, 100% { transform: translateX(316%); opacity: 0; }
+            }
+
             @keyframes rtMeterSweep {
                 0%   { transform: translateX(-100%); }
                 100% { transform: translateX(200%); }
@@ -663,6 +670,20 @@
                 z-index: 2;
             }
 
+            /* A faint read-head across the header: the panel reads as live. */
+            .attendance-summary.retro-theme .rt-sec::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 24%;
+                background: linear-gradient(90deg, transparent, rgba(var(--rt-data-rgb), 0.14), transparent);
+                opacity: 0;
+                animation: rtSecSweep 5s ease-in-out infinite;
+                pointer-events: none;
+            }
+
             .attendance-summary.retro-theme .modern-table caption.rt-sec {
                 display: table-caption;
                 caption-side: top;
@@ -879,7 +900,9 @@
                 padding: 0 !important;
                 border-top: 1px solid rgba(var(--rt-border-rgb), 0.30) !important;
                 border-bottom: 0 !important;
-                background: var(--rt-hazard-dim) !important;
+                /* Longhands: an important background-position would beat the crawl. */
+                background-color: transparent !important;
+                background-image: var(--rt-hazard-dim) !important;
                 background-size: 22px 100%;
                 animation: rtHazardCrawl 2.4s linear infinite;
                 position: relative;
@@ -1135,7 +1158,8 @@
             /* The fill is ONE hue: a meter whose colour changes along its length cannot
                be read against the track behind it. The chevrons carry the motion. */
             .attendance-summary.retro-theme .progress-fill {
-                background: var(--rt-chevron-fill) !important;
+                background-color: transparent !important;
+                background-image: var(--rt-chevron-fill) !important;
                 background-size: 22px 100% !important;
                 animation: rtHazardCrawl 1.5s linear infinite !important;
                 box-shadow:
@@ -1519,49 +1543,6 @@
                 text-shadow: none !important;
             }
 
-            /* SETTINGS MODAL — body-level, so it reads the tokens applyPreferences()
-               mirrors onto documentElement. */
-
-            body:has(.retro-theme) .close-modal-button {
-                background: var(--rt-text, #fff200) !important;
-                border: 0 !important;
-                border-radius: 0 !important;
-                color: var(--rt-bg-1, #07091a) !important;
-            }
-
-            body:has(.retro-theme) .settings-title {
-                background: none !important;
-                -webkit-background-clip: unset !important;
-                background-clip: unset !important;
-                -webkit-text-fill-color: var(--rt-text, #fff200) !important;
-                color: var(--rt-text, #fff200) !important;
-                /* Body-level, so it reads the token copy applyCyberTokens() mirrors onto
-                   documentElement. The fallbacks matter here and nowhere else. */
-                text-shadow:
-                    0 0 calc(6px * var(--rt-glow-k, 0.6))
-                        rgba(var(--rt-glow-rgb, 255, 242, 0), calc(0.9 * var(--rt-glow-k, 0.6))),
-                    0 0 calc(26px * var(--rt-glow-k, 0.6))
-                        rgba(var(--rt-glow-rgb, 255, 242, 0), calc(0.5 * var(--rt-glow-k, 0.6))) !important;
-            }
-
-            body:has(.retro-theme) .settings-tab {
-                border-radius: 0;
-                border-color: var(--rt-border, rgba(255, 242, 0, 0.4));
-                background: transparent;
-                color: var(--rt-text-dim, rgba(255, 242, 0, 0.72));
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.06em;
-            }
-            body:has(.retro-theme) .settings-tab:hover { color: var(--rt-text, #fff200); }
-            body:has(.retro-theme) .settings-tab.is-active {
-                background: var(--rt-text, #fff200);
-                border-color: var(--rt-text, #fff200);
-                color: var(--rt-bg-1, #07091a);
-            }
-            body:has(.retro-theme) .settings-subhead {
-                color: var(--rt-text-dim, rgba(255, 242, 0, 0.72));
-                font-family: 'Share Tech Mono', monospace;
-            }
             .attendance-summary.retro-theme .pool-cue-switch,
             .attendance-summary.retro-theme .pool-cue-opt { border-radius: 0; }
             .attendance-summary.retro-theme .pool-cue-switch {
