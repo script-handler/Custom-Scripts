@@ -8,7 +8,7 @@ Full rationale lives in the approved plan. This file tracks execution.
 
 ---
 
-## Status — code complete, pending portal verification
+## Status — shipped (2026-12-21: in the widget; the manual portal checks below are still unticked)
 
 | # | Step | State |
 |---|---|---|

@@ -15,6 +15,8 @@
 //   9  the 5 AM edge: the hours count for the day they were read on
 //  10  the sync bot: work days grow by no more than the days since its anchor (+1), however
 //      often a client syncs
+//  11  the portal's shift (ATC.target): a known target beats the pick for the shift credit and
+//      milestones; without one the pick stands; the old 8h default moves to 'auto' once
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
@@ -49,7 +51,7 @@ class FakeDate extends Date {
     constructor(...a) { if (a.length) super(...a); else super(NOW); }
     static now() { return NOW; }
 }
-const client = () => {
+const client = (target, pick) => {
     const store = new Map(), notes = [];
     const ctx = {
         Date: FakeDate, Math, JSON, Number, Object, Array, String, isFinite, parseInt,
@@ -59,12 +61,13 @@ const client = () => {
             lastAttendanceDate: null, lastShiftCompletedDate: null, lastStreakBonusDate: null, hadStreakReset: false, longestStreak: 0, achievements: [], milestonesReached: [],
             dayLog: null, todayKey: null },
         store,
-        userPreferences: { shiftDuration: '8h' },
+        userPreferences: { shiftDuration: pick || '8h' },
+        ATC: { target: target ? () => target : undefined },
     };
     const parts = [
         ['XP_PER_HOUR', 4], ['STREAK_BONUS', 4], ['STREAK_BONUS_MAX_DAYS', 4], ['STREAK_MIN_HOURS', 4], ['MILESTONE_BONUSES', 4],
         ['ATTENDANCE_TZ', 4], ['attendanceNow', 4], ['attendanceDay', 4], ['DAY_LOG_KEEP', 4], ['dayEntry', 4], ['seedDayLog', 4],
-        ['SHIFT_DURATIONS', 4], ['getShiftSeconds', 4],
+        ['SHIFT_DURATIONS', 4], ['getShiftSeconds', 4], ['achShiftH', 4], ['prefsMigrate', 4],
         ['awardXP', 4], ['calculateStreak', 4], ['raiseLongestStreak', 4], ['checkMilestones', 4], ['checkAchievements', 4], ['unlockWhen', 4],
     ].map(([n, i]) => lift(SRC, n, i));
     const stubs = `
@@ -73,7 +76,7 @@ const client = () => {
         function saveUserXP() {}
         function updateXPDisplay() {}
         function unlockAchievement(id) { if (!userXP.achievements.includes(id)) userXP.achievements.push(id); }
-        this.awardXP = awardXP; this.attendanceDay = attendanceDay; this.checkAchievements = checkAchievements;`;
+        this.awardXP = awardXP; this.attendanceDay = attendanceDay; this.checkAchievements = checkAchievements; this.getShiftSeconds = getShiftSeconds; this.prefsMigrate = prefsMigrate;`;
     vm.createContext(ctx);
     vm.runInContext(parts.join('\n') + stubs, ctx);
     return ctx;
@@ -146,10 +149,15 @@ head('6  A missed Monday');
     const C = client();
     [12, 13, 14, 15, 16].forEach(d => at(C, 2026, 10, d, 18, 0, 8));         // Mon–Fri
     const x = C.userXP;
-    ok('five days: a 5-day streak, five shifts', x.consecutiveDays === 5 && x.totalWorkDays === 5);
+    ok('five days: a 5-day streak, five shifts, and a streak freeze banked', x.consecutiveDays === 5 && x.totalWorkDays === 5 && x.streakFreezes === 1);
     at(C, 2026, 10, 20, 18, 0, 8);                                            // back on Tuesday
-    ok('Tuesday after a missed Monday: the streak starts again at 1', x.consecutiveDays === 1 && x.hadStreakReset === true);
-    ok('…work days keep counting and the longest streak stays', x.totalWorkDays === 6 && x.longestStreak === 5);
+    ok('Tuesday after a missed Monday: the freeze is used, the streak goes on (6)', x.consecutiveDays === 6 && x.streakFreezes === 0 && !x.hadStreakReset);
+    at(C, 2026, 10, 22, 18, 0, 8);                                            // Thursday, after a missed Wednesday
+    ok('a second miss with no freeze left: the streak starts again at 1', x.consecutiveDays === 1 && x.hadStreakReset === true);
+    ok('…work days keep counting and the longest streak stays', x.totalWorkDays === 7 && x.longestStreak === 6);
+    const E = client(); E.ATC.excused = ds => ['Fri Oct 16 2026', 'Mon Oct 19 2026'].includes(ds);
+    [12, 13, 14, 15].forEach(d => at(E, 2026, 10, d, 18, 0, 8)); at(E, 2026, 10, 20, 18, 0, 8);
+    ok('days the portal excuses (leave, a holiday) are not misses: Thu → Tue goes on to 5, no freeze spent', E.userXP.consecutiveDays === 5 && !E.userXP.hadStreakReset, E.userXP.consecutiveDays);
 }
 
 head('7  A clock set back');
@@ -219,6 +227,21 @@ head('9  The 5 AM edge');
     ok('hours read at 4:59 and paid at 5:00 count for Tuesday: nothing new for Wednesday', x.totalXP === xp && x.totalWorkDays === wd && x.todayKey === 'Tue Oct 13 2026');
     at(C, 2026, 10, 14, 9, 0, 3);
     ok('Wednesday\'s own first hours are paid', x.totalXP - xp >= 3 * 15 && x.todayKey === 'Wed Oct 14 2026');
+}
+
+head("11  The portal's shift");
+{
+    let C = client(9 * 3600, '4h'), x = C.userXP;
+    for (let h = 1; h <= 8; h++) at(C, 2026, 10, 12, 9 + h, 0, h);
+    ok('a 9h portal shift with 4h picked: 8 hours credit no shift, and no Full Day milestone yet', x.totalWorkDays === 0 && !C.notes.some(n => /8-Hour Full Day/.test(n)), C.notes.join(' | '));
+    at(C, 2026, 10, 12, 18, 30, 9);
+    ok('…9 hours credit it, with the Full Day milestone', x.totalWorkDays === 1 && C.notes.some(n => /8-Hour Full Day/.test(n)));
+    C = client(undefined, '4h'); x = C.userXP;
+    for (let h = 1; h <= 4; h++) at(C, 2026, 10, 12, 9 + h, 0, h);
+    ok('no portal shift: the 4h pick stands, 4 hours credit the shift', x.totalWorkDays === 1);
+    ok("'auto' without a portal shift is 8h; with one, the portal's", client(undefined, 'auto').getShiftSeconds() === 28800 && client(7.5 * 3600, 'auto').getShiftSeconds() === 27000);
+    const m = p => client().prefsMigrate(Object.assign({}, p));
+    ok("the old 8h default moves to 'auto' once; 9h and a later 8h pick stay", m({ shiftDuration: '8h' }).shiftDuration === 'auto' && m({ shiftDuration: '9h' }).shiftDuration === '9h' && m({ shiftDuration: '8h', shiftV: 1 }).shiftDuration === '8h');
 }
 
 // ── The sync bot ──────────────────────────────────────────────────

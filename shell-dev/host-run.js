@@ -12,7 +12,7 @@ const OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'shell-host-r
 const BASE = 'https://globalportal.mtbc.com/', TL = BASE + '#/home/Timeline';
 const CHROME = require('../pool-dev/browser').browserPath();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const api = { checkout: '-' };
+const api = { checkout: '-', start: '09:00', end: '17:00', leave: [], miss: [], ls: [], ec: [], vp: [], rs: '', att: [], bucket: {}, meet: [], cnic: 0, notices: [], loginFailed: false };
 
 const css = ['bootstrap5/css/bootstrap.min.css', 'css/style.css', 'css/EnhancedStyle.css'].map(f => { try { return fs.readFileSync(path.join(EGP, f), 'utf8'); } catch (_) { console.log('  (missing ' + f + ')'); return ''; } }).join('\n');
 const icons = ['Assign Practice', '☆', '◎', '⚑', '⚙'].map((t, i) => `<div class="${i ? 'bg-icon' : 'bg-iconWider'} cursor-pointer"><a class="icon-link">${t}</a></div>`).join('');
@@ -58,15 +58,15 @@ async function main() {
     const port = 9500 + Math.floor(Math.random() * 200);
     // A throwaway profile, removed on exit (each run's is ~40-80 MB).
     const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'shell-host-'));
-    process.on('exit', () => { try { proc.kill(); } catch (_) {} try { fs.rmSync(PROFILE, { recursive: true, force: true, maxRetries: 5 }); } catch (_) {} });
+    process.on('exit', () => { try { require('child_process').execSync('taskkill /pid ' + proc.pid + ' /T /F', { stdio: 'ignore' }); } catch (_) {} try { proc.kill(); } catch (_) {} try { fs.rmSync(PROFILE, { recursive: true, force: true, maxRetries: 5 }); } catch (_) {} });
     // PERF=1 keeps the GPU: without it WebGL is software and headless is paint-bound, hiding what costs what.
     const proc = spawn(CHROME, ['--headless=new', process.env.PERF ? '--enable-gpu-rasterization' : '--disable-gpu', '--remote-debugging-port=' + port, '--user-data-dir=' + PROFILE, '--no-first-run', '--window-size=1400,1000', 'about:blank'], { stdio: 'ignore' });
-    const bail = setTimeout(() => { console.log('✗ TIMEOUT'); try { proc.kill(); } catch (_) {} process.exit(2); }, process.env.PERF ? 420000 : 240000);
+    const bail = setTimeout(() => { console.log('✗ TIMEOUT'); try { proc.kill(); } catch (_) {} process.exit(2); }, process.env.PERF ? 420000 : 600000);
     let target;
     for (let i = 0; i < 80 && !target; i++) { await sleep(200); try { target = (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find(t => t.type === 'page'); } catch (_) {} }
     if (!target) { console.log('✗ Chrome did not start'); process.exit(2); }
     const ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r));
-    let id = 0; const pending = {}, errors = [], hits = { api: 0, shell: 0 };
+    let id = 0; const pending = {}, errors = [], hits = { api: 0, shell: 0, egp: 0 };
     const send = (method, params) => new Promise(r => { const n = ++id; pending[n] = r; ws.send(JSON.stringify({ id: n, method, params })); });
     const reply = (rid, type, body, extra = []) => send('Fetch.fulfillRequest', { requestId: rid, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Access-Control-Allow-Origin', value: '*' }].concat(extra), body: Buffer.from(body).toString('base64') });
     ws.addEventListener('message', e => {
@@ -75,6 +75,10 @@ async function main() {
         if (m.method === 'Fetch.requestPaused') {
             const u = m.params.request.url, rid = m.params.requestId;
             if (u.includes('/api/Home/getDashboardPerformanceRecord')) { hits.api++; reply(rid, 'application/json', JSON.stringify({ _ActualActiveTime: [{ Actual_Time: '4.5', Actual_Time2: '', Active_Time: '4.05' }], _Total_Checkin_Hours: [{ checkin: '1:55 PM', checkout: api.checkout }], _ShiftUser: [{ shift_name: 'Morning' }] })); }
+            else if (/\/api\/(Home\/getLastCheckins|timeandabsence\/searchLeaveRecord|Home\/getMissingCheckinout|Home\/getEmployee(LateSitting|EarlyComing)History|Selfcare\/getMyVehiclePassRequests|Selfcare\/GetStatusOfResignRequest|timeandabsence\/GetAttendenceLeaveWithRemarks|timeandabsence\/getLeaveBucket|Home\/getUpcomingMeetings|Home\/CheckCNICExpiry|Selfcare\/getMyVehiclePassNotices)/.test(u)) { hits.egp++;
+                reply(rid, 'application/json', api.loginFailed ? '"Login Failed."' : JSON.stringify(/getLastCheckins/.test(u) ? { office_start_timings: api.start, office_end_timings: api.end, total_hour: '4' }
+                    : /searchLeaveRecord/.test(u) ? api.leave : /LateSitting/.test(u) ? api.ls : /EarlyComing/.test(u) ? api.ec : /VehiclePassRequests/.test(u) ? api.vp : /Resign/.test(u) ? api.rs : /GetAttendenceLeaveWithRemarks/.test(u) ? api.att : /getLeaveBucket/.test(u) ? api.bucket : /getUpcomingMeetings/.test(u) ? api.meet : /CheckCNICExpiry/.test(u) ? api.cnic : /VehiclePassNotices/.test(u) ? api.notices
+                    : { MissingCheckinout: String(api.miss.length), listMissingChecks: api.miss })); }
             else if (u.startsWith(BASE)) reply(rid, 'text/html; charset=utf-8', page());
             else if (u.includes('/ATCShell.js')) { hits.shell++; reply(rid, 'text/plain', fs.readFileSync(path.join(ROOT, 'ATCShell.js'), 'utf8')); }
             else if (u.includes('/glass-theme-bg/')) { const f = u.split('/glass-theme-bg/')[1]; reply(rid, f.endsWith('.png') ? 'image/png' : 'image/jpeg', fs.readFileSync(path.join(ROOT, 'glass-theme-bg', f))); }
@@ -90,7 +94,7 @@ async function main() {
     const shot = async name => { const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1400, height: Math.min(1700, await ev('document.documentElement.scrollHeight')), scale: 1 } }); fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from(r.result.data, 'base64')); };
     // plus: a stored Plus grant (the gist can't answer here, so it stands); the web theme is Plus.
     const go = async (url, prefs, plus = true) => { await send('Page.navigate', { url: BASE }); await sleep(300);
-        await ev(`localStorage.setItem('attendancePrefs', ${JSON.stringify(JSON.stringify(prefs || {}))}); sessionStorage.removeItem('attSnap');
+        await ev(`localStorage.setItem('attendancePrefs', ${JSON.stringify(JSON.stringify(prefs || {}))}); sessionStorage.removeItem('attSnap'); Object.keys(localStorage).filter(k => k.startsWith('atcEgp:')).forEach(k => localStorage.removeItem(k));
             ${plus ? "localStorage.setItem('atc_games_ok', String(Date.now() + 864e5)); localStorage.setItem('atc_games_secret', 'harness')" : "localStorage.removeItem('atc_games_ok'); localStorage.removeItem('atc_games_secret')"}; 1`);
         // A fresh query each time: BASE → BASE#/… alone is a same-document hash change, no reload.
         await send('Page.navigate', { url: url.replace('#', '?n=' + (++nav) + '#') }); await sleep(300); await until("document.readyState === 'complete'"); };
@@ -438,6 +442,21 @@ async function main() {
     await ev("(() => { const m = document.getElementById('early-coming-modal'); m.classList.add('show'); m.style.display = 'block'; return 1; })()"); await sleep(300);
     ok('early coming: closed for the day, EGP reopening it (as on a reload) is closed again at once and never painted', await ev("localStorage.getItem('atcEcClosed') === new Date().toDateString() && document.documentElement.hasAttribute('data-atc-ecd') && getComputedStyle(document.getElementById('early-coming-modal')).display === 'none'"));
     await ev("localStorage.removeItem('atcEcClosed'); 1");
+    console.log('\n── Forced pop-ups: Close for today');
+    const popM = (id, head, foot) => `<div class="modal fade show" id="${id}" data-bs-backdrop="static" data-bs-keyboard="false" style="display:block"><div class="modal-dialog"><div class="modal-content">${head ? '<div class="modal-header"><h5 class="modal-title">' + head + '</h5></div>' : ''}<div class="modal-body">Body</div><div class="modal-footer">${foot}</div></div></div></div>`;
+    await ev(`(() => { document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(popM('attitude-x', 'Attitude Evaluation', '<button class="btn btn-primary">Submit</button>'))}); return 1; })()`);
+    ok('a forced pop-up (static, Submit only) gets a Close for today button', await until("!!document.querySelector('#attitude-x .modal-header .atc-pop-x')", 3000));
+    await ev("document.querySelector('#attitude-x .atc-pop-x').click(); 1"); await sleep(300);
+    ok('…which hides it and remembers it for today', await ev("getComputedStyle(document.getElementById('attitude-x')).display === 'none' && JSON.parse(localStorage.getItem('atcPopClosed') || '{}')['attitude-x'] === new Date().toDateString()"));
+    await ev("(() => { const m = document.getElementById('attitude-x'); m.classList.add('show'); m.style.display = 'block'; return 1; })()"); await sleep(300);
+    ok('…and the portal reopening it the same day is shut again at once', await ev("getComputedStyle(document.getElementById('attitude-x')).display === 'none'"));
+    await ev(`(() => { document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(popM('educare-x', '', '<button class="btn btn-primary">Mark as watched</button>'))}); return 1; })()`);
+    ok('a forced pop-up with no header (training videos) gets the button in its corner', await until("!!document.querySelector('#educare-x .modal-content > .atc-pop-x')", 3000));
+    await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1"); await sleep(300);
+    ok('…and Escape closes it for today', await ev("getComputedStyle(document.getElementById('educare-x')).display === 'none'"));
+    await ev(`(() => { document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(popM('confirm-x', 'Confirmation', '<button class="btn">No</button><button class="btn btn-primary">Yes</button>'))}); return 1; })()`); await sleep(1600);
+    ok('a confirmation (Yes / No) is left alone', await ev("!document.querySelector('#confirm-x .atc-pop-x')"));
+    await ev("['attitude-x', 'educare-x', 'confirm-x'].forEach(id => document.getElementById(id)?.remove()); localStorage.removeItem('atcPopClosed'); document.querySelectorAll('.modal-backdrop').forEach(b => b.remove()); document.body.classList.remove('modal-open'); 1");
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'reduce' }] }); await sleep(300);
     ok('reduced motion (Windows animation effects off): the waves still move', await ev("(() => { const w = document.querySelector('.atc-time .atc-r.is-wavy .atc-r-wv'), a = w && getComputedStyle(w.querySelector('svg')); return !!w && getComputedStyle(w).display !== 'none' && a.animationPlayState === 'running' && a.animationName !== 'none'; })()"));
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
@@ -459,6 +478,122 @@ async function main() {
     await shot('coworkers-modal-lg');
     ok('closing it gives the card its glass back', await ev(`(() => { const m = document.getElementById('Remaining-Coworker-Modal'); m.classList.remove('show'); m.style.display = 'none';
         document.querySelector('.modal-backdrop').remove(); document.body.classList.remove('modal-open'); m.dispatchEvent(new Event('hidden.bs.modal', { bubbles: true })); return !document.querySelector('.atc-modal-host'); })()`));
+    console.log('\n── Punch Log follows new punches (games kept, no re-render loop)');
+    await go(ATT); await until("!!document.querySelector('#total-time-summary .modern-table') && !!document.querySelector('#total-time-summary .left-panel')", 12000); await sleep(1500);
+    const plog = () => ev("[...document.querySelectorAll('#total-time-summary .modern-table tbody tr')].filter(r => !r.querySelector('.gap-warning')).map(r => r.textContent.replace(/\\s+/g, ' ').trim())");
+    const plRows = await plog();
+    await ev("document.querySelector('#total-time-summary .left-panel').dataset.keep = '1'; 1");
+    ok('before: the last session is on shift', plRows.length > 0 && /On shift/.test(plRows[plRows.length - 1]), plRows);
+    await ev("document.getElementById('rows').insertAdjacentHTML('beforeend', row(9, at(2), 'Out')); 1");
+    ok('a check-out closes the session in the Punch Log', await until("![...document.querySelectorAll('#total-time-summary .modern-table tbody tr')].some(r => /On shift/.test(r.textContent))", 5000), await plog());
+    await ev("document.getElementById('rows').insertAdjacentHTML('beforeend', row(10, at(1), 'In')); 1");
+    ok('a new check-in adds a row, on shift', await until(`(r => r.length === ${plRows.length + 1} && /On shift/.test(r[r.length - 1].textContent))([...document.querySelectorAll('#total-time-summary .modern-table tbody tr')].filter(r => !r.querySelector('.gap-warning')))`, 5000), await plog());
+    ok('…the game panel was kept, not rebuilt', await ev("document.querySelector('#total-time-summary .left-panel')?.dataset.keep === '1'"));
+    await ev("document.querySelector('#total-time-summary .main-attendance-content').dataset.keep = '1'; 1"); await sleep(3000);
+    ok('…and with nothing new, no re-render for 3 s', await ev("document.querySelector('#total-time-summary .main-attendance-content')?.dataset.keep === '1'"));
+
+    console.log('\n── Portal data (Plus): auto shift, short leave, missing punches');
+    const md = n => { const d = new Date(Date.now() - n * 864e5); return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '/' + d.getFullYear(); };
+    const sub = () => ev("document.querySelector('.atc-time [data-k=sub]')?.textContent || ''");
+    api.start = '09:00 AM'; api.end = '6:00 PM'; api.miss = [{ missingDate: md(1), missingTime: '', checkTypeMissing: 'Check Out' }, { missingDate: md(0), missingTime: '', checkTypeMissing: 'Check Out' }, { missingDate: md(3), missingTime: '', checkTypeMissing: 'Check In' }];
+    await scheme('light'); await go(TL);
+    ok('auto shift: 9:00 AM–6:00 PM from the portal gives a 9h target', await until("/of 9h shift/.test(document.querySelector('.atc-time [data-k=sub]')?.textContent || '')"), await sub());
+    ok('missing punches: the chip counts 2 (today\'s open session left out)', await until("(b => b && !b.hidden && b.textContent === '2')(document.querySelector('.atc-chip .atc-miss'))"),
+        await ev("document.querySelector('.atc-chip .atc-miss')?.outerHTML"));
+    await ev("document.querySelector('.atc-chip-t').click(); 1"); await sleep(300);
+    const mp = await ev("(() => { const l = document.querySelector('.atc-mp'); return { shown: !!l && !l.hidden, rows: [...(l?.querySelectorAll('li') || [])].map(x => x.textContent), aria: document.querySelector('.atc-chip-b').getAttribute('aria-label') }; })()");
+    ok('…the popover lists them, newest first, and the chip label says so', mp.shown && mp.rows.length === 2 && /check-out/.test(mp.rows[0]) && /check-in/.test(mp.rows[1]) && /2 missing punches/.test(mp.aria), mp);
+    await popShot('missing'); await ev("document.querySelector('.atc-chip-t').click(); 1");
+    await go(ATT); await until("!!document.querySelector('#total-time-summary .modern-table')", 12000);
+    ok('Attendance: a notice above the Punch Log', await until("(n => !!n && n.nextElementSibling === document.querySelector('#total-time-summary .modern-table') && /2 missing punches/.test(n.textContent))(document.querySelector('.atc-mn'))"));
+    ok('…and the Punch Log target reads TGT 9H', await until("/TGT 9H/.test(document.querySelector('#total-time-summary .rt-sec-meta')?.textContent || '')"), await ev("document.querySelector('#total-time-summary .rt-sec-meta')?.textContent"));
+    const opt = await ev("document.querySelector('select[data-pref=shiftDuration] option[value=auto]')?.textContent || null");
+    ok('Settings › Shift Duration: the Auto option names the portal shift' + (opt === null ? ' (select not in the DOM; skipped)' : ''), opt === null || /^Auto — portal · 9h · 9:00\sAM–6:00\sPM$/.test(opt), opt);
+    await shot('missing-att');
+    api.leave = [{ LEAVE_DATE_FROM: md(0), LEAVE_STATUS: 'Approved', Short_leave_Hours: '2' }, { LEAVE_DATE_FROM: md(2), LEAVE_STATUS: 'Approved', Short_leave_Hours: '3' }];
+    await go(TL);
+    ok("short leave: today's approved 2h lowers it to 7h (another day's is ignored)", await until("/of 7h shift/.test(document.querySelector('.atc-time [data-k=sub]')?.textContent || '')"), await sub());
+    api.leave = [{ LEAVE_DATE_FROM: md(0), LEAVE_STATUS: 'Unapproved', Short_leave_Hours: '2' }];
+    await go(TL);
+    ok('…a pending one does not', await until("/of 9h shift/.test(document.querySelector('.atc-time [data-k=sub]')?.textContent || '')"), await sub());
+    api.leave = []; api.start = '21:00'; api.end = '06:00';
+    await go(TL);
+    ok('night shift: 21:00–06:00 wraps midnight to 9h', await until("/of 9h shift/.test(document.querySelector('.atc-time [data-k=sub]')?.textContent || '')"), await sub());
+    api.start = '09:00'; api.end = '17:00';
+    await go(TL); await until("/of 8h shift/.test(document.querySelector('.atc-time [data-k=sub]')?.textContent || '')"); await sleep(1500);
+    const h0 = hits.egp; await send('Page.navigate', { url: TL.replace('#', '?n=' + (++nav) + '#') }); await sleep(300); await until("!!document.querySelector('.atc-chip .atc-miss:not([hidden])')"); await sleep(1500);
+    ok('a reload inside the cache time asks the portal nothing', hits.egp === h0, { before: h0, after: hits.egp });
+    api.loginFailed = true; await go(TL); await until("!!document.querySelector('.atc-time')"); await sleep(2500);
+    const lf = await ev("({ keys: Object.keys(localStorage).filter(k => k.startsWith('atcEgp:')).length, badge: !!document.querySelector('.atc-chip .atc-miss:not([hidden])') })");
+    ok('"Login Failed." (HTTP 200): nothing cached, no badge, the shift falls back to 8h', lf.keys === 0 && !lf.badge && /of 8h shift/.test(await sub()), { lf, sub: await sub() });
+    api.loginFailed = false; const h1 = hits.egp;
+    // go() first opens the page under the previous Plus grant, so count over a clean reload without it.
+    await go(TL, {}, false); await until("!!document.querySelector('.atc-chip')"); await sleep(1500); const h2 = hits.egp;
+    await send('Page.navigate', { url: TL.replace('#', '?n=' + (++nav) + '#') }); await sleep(300); await until("!!document.querySelector('.atc-chip')"); await sleep(2500);
+    ok('without Plus: no portal requests, no badge, 8h', hits.egp === h2 && !(await ev("!!document.querySelector('.atc-chip .atc-miss:not([hidden])')")) && /of 8h shift/.test(await sub()), { requests: hits.egp - h2, sub: await sub() });
+    api.miss = [];
+    console.log('\n── My requests, status alerts, late-sitting nudge (Plus)');
+    api.leave = [{ LEAVE_ID: 7, Leave_Type: 'Casual Leave', LEAVE_DATE_FROM: md(-3), LEAVE_DATE_TO: md(-3), LEAVE_STATUS: 'Unapproved', MODIFIED_DATE: md(1) }];
+    api.vp = [{ vehicle_id: 3, registration_no: 'LEB-1234', Status_Label: 'Approved', Created_Date: md(9) }];
+    api.ls = [{ DATE_FROM: md(5), REQUEST_TIME: '07:00 PM', STATUS: 'Rejected', REQUEST_DATE: md(5) }];
+    api.start = '09:00'; api.end = '12:00';   // a 3h target: 4.5h worked is 1.5h over
+    await go(TL); await until("!!document.querySelector('.atc-chip')"); await sleep(1500);
+    await ev("document.querySelector('.atc-chip-t').click(); 1");
+    const rq = async () => ev("(() => { const r = document.querySelector('.atc-pop .atc-rq'), n = document.querySelector('.atc-pop .atc-nudge'); return { shown: !!r && !r.hidden, rows: [...(r?.querySelectorAll('li') || [])].map(x => x.textContent), tones: [...(r?.querySelectorAll('.atc-st') || [])].map(x => x.className.replace('atc-st ', '')), nudge: !!n && !n.hidden }; })()");
+    ok('My requests: leave, vehicle pass and late sitting in one list, coloured by status', await until("document.querySelectorAll('.atc-pop .atc-rq li').length === 3", 9000) && (r => r.tones.includes('is-wait') && r.tones.includes('is-ok') && r.tones.includes('is-no'))(await rq()), await rq());
+    ok('late-sitting nudge: 1.5h past a 3h shift, no request today → the card shows', (await rq()).nudge, await rq());
+    await popShot('requests');
+    await ev("document.querySelector('.atc-pop [data-act=lsno]').click(); 1"); await sleep(5600);
+    ok('"Not today" hides it for the day', !(await rq()).nudge && await ev("localStorage.getItem('atcLsNo') === new Date().toDateString()"));
+    await ev("localStorage.removeItem('atcLsNo'); 1");
+    api.leave = [Object.assign({}, api.leave[0], { LEAVE_STATUS: 'Approved' })];
+    await ev("Object.keys(localStorage).filter(k => k.includes('searchLeaveRecord')).forEach(k => localStorage.removeItem(k)); 1");
+    ok('a status change raises a toast', await until("(t => !!t && t.classList.contains('is-on') && /Casual Leave.*Approved/.test(t.textContent))(document.querySelector('.atc-toast'))", 12000), await ev("document.querySelector('.atc-toast')?.textContent || null"));
+    api.ls = [{ DATE_FROM: md(0), REQUEST_TIME: '07:00 PM', STATUS: 'Unapproved', REQUEST_DATE: md(0) }];
+    await go(TL); await until("!!document.querySelector('.atc-chip')"); await sleep(7000);
+    ok('…a late-sitting request already made today: no nudge', await ev("(n => !n || n.hidden)(document.querySelector('.atc-pop .atc-nudge'))"));
+    await go(ATT); await until("!!document.querySelector('#total-time-summary .modern-table')", 12000);
+    ok('Attendance: "My requests" folded above the Punch Log', await until("(d => !!d && /My requests · 1 pending/.test(d.textContent))(document.querySelector('#total-time-summary .atc-rn details.atc-rq'))", 9000), await ev("document.querySelector('.atc-rn')?.textContent || null"));
+    api.leave = []; api.vp = []; api.ls = []; api.start = '09:00'; api.end = '17:00';
+    console.log('\n── My month, leave planner, end-of-shift (Plus)');
+    if (new Date().getDate() >= 6) {
+        const P = (n, t, k) => ({ Date: md(n), Time: t, Check_Type: k, IsLeave: false, IsAbsent: false });
+        api.att = [P(1, '09:00:00', 'In'), P(1, '17:00:00', 'Out'), P(2, '09:40:00', 'In'), P(2, '17:30:00', 'Out'), { Date: md(3), IsAbsent: true, LeaveType: 'Absent' },
+            { Date: md(4), IsLeave: true, LeaveType: 'Casual Leave', LeaveStatus: 'Approved' }, Object.assign(P(1, '', ''), { TotalCalculation: { Total_Extrahours: '1' } })];
+        api.bucket = { CasualLeaves: '6/10', CasualShortLeaves: '2/4', CombinedMedicalLeaves: '8/8', TotalOffDays: '1' };
+        await go(TL); await until("!!document.querySelector('.atc-chip')"); await sleep(1500);
+        await ev("document.querySelector('.atc-chip-t').click(); 1"); await sleep(300);
+        ok('the popover offers My month & leave', await until("(b => !!b && !b.hidden)(document.querySelector('.atc-pop .atc-mo-open'))"));
+        await ev("document.querySelector('.atc-pop .atc-mo-open').click(); 1");
+        const kps = () => ev("[...document.querySelectorAll('.atc-mo .atc-kp')].map(k => k.textContent)");
+        ok('My month: 2 present, 1 absent → 67% (present ÷ (present + absent)), 1 late (in > start + 15 min)', await until("/^67%Attendance/.test(document.querySelector('.atc-mo .atc-kp')?.textContent || '')", 9000) && (k => k.some(x => /^1Late/.test(x)) && k.some(x => /^1Absent/.test(x)) && k.some(x => /^1Leave days/.test(x)))(await kps()), await kps());
+        ok('…the calendar marks the days', await ev("['c-present', 'c-late', 'c-absent', 'c-leave'].every(c => !!document.querySelector('.atc-mo .atc-cal .' + c))"));
+        await shot('my-month');
+        await ev("document.querySelector('.atc-mo [data-mo=leave]').click(); 1");
+        ok('Leave tab: the balances', await until("/6\\/10Casual/.test(document.querySelector('.atc-mo .atc-kps')?.textContent || '')", 6000), await ev("document.querySelector('.atc-mo .atc-kps')?.textContent || null"));
+        const fri = (() => { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); return d; })(), mon = new Date(fri.getTime() + 3 * 864e5), iso = d => d.toLocaleDateString('en-CA');
+        await ev(`(() => { const m = document.querySelector('.atc-mo'); m.querySelector('[name=lf]').value = '${iso(fri)}'; m.querySelector('[name=lt]').value = '${iso(mon)}'; m.dispatchEvent(new Event('input')); return 1; })()`);
+        ok('…the planner: Friday to Monday is 2 weekdays + 2 weekend days (sandwich)', /Counts as 4 days: 2 weekdays \+ 2 weekend days/.test(await ev("document.querySelector('.atc-mo .atc-lp-o')?.textContent || ''")), await ev("document.querySelector('.atc-mo .atc-lp-o')?.textContent || ''"));
+        await ev("document.querySelector('.atc-mo .atc-mo-d').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1");
+        ok('Escape closes it', await ev("!document.querySelector('.atc-mo')"));
+        ok('on shift, the tab title carries the countdown', await until("/^⏳ \\S+ · /.test(document.title)"), await ev('document.title'));
+        api.att = []; api.bucket = {};
+    } else console.log('  (skipped: needs a few days of this month behind it)');
+    console.log('\n── Today strip and Ctrl+K (Plus)');
+    { const inH = new Date(Date.now() + 3600e3), hh = inH.getHours(), mm = String(inH.getMinutes()).padStart(2, '0');
+      api.meet = [{ PROJECT_TITLE: 'Sprint review', RESERVATION_ROOM: 'Room 2', RESERVATION_TIME: hh + ':' + mm, RESERVATION_DATE: md(0) }]; api.cnic = 30;
+      api.notices = [{ Message: '<b>Licence</b> expires soon', registration_no: 'LEB-1234' }]; }
+    await go(TL); await until("!!document.querySelector('.atc-chip')"); await sleep(1500);
+    await ev("document.querySelector('.atc-chip-t').click(); 1");
+    const td = () => ev("[...document.querySelectorAll('.atc-pop .atc-td li')].map(x => x.textContent)");
+    ok('Today: the next meeting, the CNIC reminder and a vehicle notice (its HTML shown as text)', await until("document.querySelectorAll('.atc-pop .atc-td li').length === 3", 9000) && (t => /Next meeting · .* · Room 2 · Sprint review/.test(t[0]) && /CNIC/.test(t[1]) && /<b>Licence<\/b>/.test(t[2]))(await td()), await td());
+    await ev("document.querySelector('.atc-chip-t').click(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })); 1");
+    ok('Ctrl+K opens the page palette', await until("!!document.querySelector('.atc-pal input')", 3000));
+    await ev("(() => { const i = document.querySelector('.atc-pal input'); i.value = 'leave rec'; i.dispatchEvent(new Event('input')); return 1; })()");
+    ok('…typing filters it to Leave Record', /Leave Record/.test(await ev("document.querySelector('.atc-pal li[aria-selected]')?.textContent || ''")));
+    await ev("document.querySelector('.atc-pal input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); 1");
+    ok('…and Enter goes there', await until("location.hash === '#/time-absence/leave-record' && !document.querySelector('.atc-pal')", 3000), await ev('location.hash'));
+    api.meet = []; api.cnic = 0; api.notices = [];
     console.log('\n── Checked out');
     api.checkout = '5:00 PM'; await scheme('light'); await go(TL);
     await until("!!document.querySelector('.atc-time')"); await sleep(1300); s = await state();

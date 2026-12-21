@@ -1,4 +1,4 @@
-> **Status (2026-12-16): Phases 1–2 done, Phase 3 (splice, remove Flappy, host hooks, bot cap) not started.**
+> **Status (2026-12-21): shipped as Keystorm (replaced Flappy). Open: the perf check on a typing run and a manual portal pass.** Earlier status (2026-12-16): Phases 1–2 done, Phase 3 not started.
 > - The design is frozen in `typist-dev/ref/design/`.
 > - The engine is built in `typist-dev/`: 743 lines (core 203, UI 319, CSS 221).
 > - `typist-verify.js` passes 64 checks. `harness-run.js` passes 42 checks in real Chrome.

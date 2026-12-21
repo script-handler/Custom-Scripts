@@ -17,6 +17,7 @@
   Liquid Glass with Background › Image (a URL, or a picked file kept in IndexedDB `liquid`) runs `lgEngine`, a WebGL pass that refracts the image through every glass surface; without WebGL, or when a host blocks CORS, it stays CSS glass over the image. `PERF=1 host-run.js` prints the main-thread cost of Aurora vs Liquid (CSS, no hover, engine) at 4× CPU throttle.
 
 - provides the Material You theme for the widget panel
+- reads the user's own portal data (**Plus** only; `egp()`): the office start→end from `Home/getLastCheckins`, less today's approved short leave from `timeandabsence/searchLeaveRecord`, becomes `ATC.target()`, which the widget's Shift Duration **Auto** (the default) and its achievements/milestones use, with 8h when unknown. Missing punches from `Home/getMissingCheckinout` (today's open session left out) show as a count on the chip, a list in its popover, and a notice above the widget's Punch Log on Attendance. Only own-data endpoints that the portal ties to the login; cached per login in localStorage (`atcEgp:*`, shared by tabs, fetched only while visible); a `"Login Failed."` 200 counts as signed out. host-run.js mocks all three ("Portal data" section)
 
 It has no settings of its own. It reads `attendancePrefs` and Plus (`ATC.plus`, the widget's `gamesOpen`) through the bridge and `userXP` from localStorage. host-run.js and compare.js store a Plus grant before each load (the gist is out of their reach, so it stands). A fresh browser off Attendance pulls the account's prefs from the gist (`prefsFromGist`).
 

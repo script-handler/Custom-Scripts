@@ -36,7 +36,7 @@
  */
 
 const BLOCKLIST_FALLBACK = new Set([
-  'a74c2f27-8824-42e3-8c59-4427ea5c8ad1' // abbassii
+  'a74c2f27-8824-42e3-8c59-4427ea5c8ad1' // blocked player
 ]);
 
 // Max XP gain allowed per minute since the previous registry record.

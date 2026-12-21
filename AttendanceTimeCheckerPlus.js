@@ -288,6 +288,7 @@
     }
     // Runaway backstop for the level-curve loops (level 10000 needs ~1.2e11 XP).
     const LEVEL_LOOP_GUARD = 10000;
+    const levelTitle = l => ([[50, 'Partner'], [40, 'VP'], [30, 'Director'], [20, 'Principal'], [15, 'Lead'], [10, 'Senior'], [6, 'Specialist'], [3, 'Associate']].find(t => (l || 1) >= t[0]) || [0, 'Intern'])[1]; // level → office title
     const MILESTONE_BONUSES = {
         2: { xp: 10, label: '2-Hour Checkpoint' },
         4: { xp: 25, label: '4-Hour Halfway' },
@@ -330,7 +331,7 @@
         snakeCampaign:  { name: 'Pathfinder',    desc: 'Clear stage 6 in Levels mode', d: 'M12 21V3M12 5h6l2.5 2.5L18 10h-6M12 12.5H6L3.5 15 6 17.5h6M9 21h6' },
         snakeConqueror: { name: 'Grand Serpent', desc: 'Clear all 12 stages in one run', d: 'M4 18.6c0 1.3 3.6 2.4 8 2.4s8-1.1 8-2.4-3.6-2.4-8-2.4M6.6 15.6c.8-1 2.9-1.6 5.4-1.6s4.6.6 5.4 1.6M9.4 12.9c.7-.6 1.6-.9 2.6-.9 1.6 0 2.8.6 3 1.4M15 13.4c1.1-2.4 1-5.1-.6-7.3M14.4 6.1C13.2 4.4 10.8 4 9.3 5.2c-.8.6-.5 1.8.5 1.9l4.6-1' },
         snakeLong:      { name: 'Long Boy',      desc: 'Reach a length of 60 segments', d: 'M3.5 5.5h15a2 2 0 0 1 0 4h-13a2 2 0 0 0 0 4h13a2 2 0 0 1 0 4H9.5M7.5 17.5h.01' },
-        flapMaster:   { name: 'Sky Captain',       desc: 'Clear 50+ pipes in Flappy', d: 'M12 15a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM9.5 12.5c-3 0-5.5-1.4-7-3.5 2.4 0 4.4.4 6 1M14.5 12.5c3 0 5.5-1.4 7-3.5-2.4 0-4.4.4-6 1M9.8 13.8c-1.8.6-3.4.6-5 .2M14.2 13.8c1.8.6 3.4.6 5 .2' },
+        flapMaster:   { name: 'Sky Captain',       desc: 'Cleared 50+ pipes in Flappy (retired game)', retired: 1, d: 'M12 15a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM9.5 12.5c-3 0-5.5-1.4-7-3.5 2.4 0 4.4.4 6 1M14.5 12.5c3 0 5.5-1.4 7-3.5-2.4 0-4.4.4-6 1M9.8 13.8c-1.8.6-3.4.6-5 .2M14.2 13.8c1.8.6 3.4.6 5 .2' },
         typistFast:   { name: 'Swift Keys',        desc: 'Type 60+ wpm at 95% accuracy on Normal or Hard', d: 'M3 7h18v10H3zM6.5 10h.01M9.5 10h.01M12.5 10h.01M15.5 10h.01M8 14h8' },
         typistBlaze:  { name: 'Storm Fingers',     desc: 'Type 100+ wpm at 95% accuracy on Hard', d: 'M3 9h18v10H3zM7 15.5h10M13.5 2.5 10.5 6h3.5l-3 3.5' },
         tetrisMaster: { name: 'Block Master',      desc: 'Clear 50+ lines in one Tetris run', d: 'M3 8h18v6h-6v6H9v-6H3zM9 8v6M15 8v6M9 14h6' },
@@ -357,6 +358,7 @@
         meditative:   { name: 'Devoted',           desc: 'Reach 1000 on the prayer counter', d: 'M12 4.2a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM16.8 6.2a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM18.6 10.9a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM5.4 10.9a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM7.2 6.2a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM16.6 15.4a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM7.4 15.4a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM12 14.5v2.5M10 21.5l2-4.5 2 4.5' },
         teamPlayer:   { name: 'Team Player',       desc: 'Join the leaderboard', d: 'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.5a3.2 3.2 0 0 1 0 6.2M18 14.8c2 .6 3.2 2.4 3.5 5.2' }
     };
+    const achOn = (k, have) => !ACHIEVEMENTS[k].retired || have.includes(k); // a retired one counts only for those who hold it
 
     // What localStorage holds for the Image Box: a link, or IMAGE_BOX_IDB_REF for an uploaded
     // file, which lives in IndexedDB because a data: URL of a photo can outgrow localStorage.
@@ -375,7 +377,7 @@
         displayTheme: 'glassmorphic', // 'glassmorphic' | 'retro-futuristic' | 'business' (Just Business) | 'material' (Material You) | 'liquid' (Liquid Glass)
         gameModeHidden: true, // true = Game Mode ON (panels visible); false = Game Mode OFF (panels hidden, widget shrinks)
         webTheme: true, // Plus: Timeline and Attendance follow the Display Theme (ATCShell.js); off themes the widget only
-        shiftDuration: '8h', // '4h' = short leave, '8h' = standard, '9h' = overtime, up to '15h' (SHIFT_DURATIONS)
+        shiftDuration: 'auto', shiftV: 1, // 'auto' = the portal's shift (ATCShell, Plus; else 8h), '4h' = short leave, '8h' = standard, up to '15h' (SHIFT_DURATIONS)
         // ⚙️ Table Cloth: a preset ('green', 'red', 'blue', 'lightgrey', 'purple', 'teal', 'charcoal') or
         // 'custom', which draws the two colours below (centre and edge of the gradient). Snooker's
         // own pick is '' until made, and follows pool's until then.
@@ -457,16 +459,17 @@
 
     // ⚙️ Shift Duration: the select's options and the length each one means, in one list.
     const SHIFT_DURATIONS = [
-        ['4h', 'Standard Short Leave'], ['5h', 'Overtime Short Leave'], ['8h', 'Standard'], ['9h', 'Overtime'],
+        ['auto', 'Auto'], ['4h', 'Standard Short Leave'], ['5h', 'Overtime Short Leave'], ['8h', 'Standard'], ['9h', 'Overtime'],
         ['10h', 'Corporate Servant'], ['11h', 'Wage Slave'], ['12h', 'Corporate Slave'],
         ['13h', 'Disposable Asset'], ['14h', 'Human Resource'], ['15h', 'Company Property'],
     ];
 
-    // Returns the selected shift duration in seconds (8h for anything not on the list)
+    // Selected shift in seconds: 'auto' = the portal's (ATC.target, ATCShell), 8h without it or for anything not on the list
     function getShiftSeconds() {
         const d = SHIFT_DURATIONS.find(s => s[0] === userPreferences.shiftDuration);
-        return (d ? parseInt(d[0], 10) : 8) * 3600;
+        return userPreferences.shiftDuration === 'auto' ? ATC.target?.() || 28800 : (d ? parseInt(d[0], 10) : 8) * 3600;
     }
+    const achShiftH = () => (ATC.target?.() || getShiftSeconds()) / 3600; // achievements, milestones: the portal's target when known, whatever the pick
 
     // Fixed game-logic timestep: 60 updates/sec regardless of monitor refresh rate
     const FIXED_DT = 1000 / 60; // 16.667ms
@@ -486,6 +489,7 @@
     function lsJSON(key, fallback) {
         try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (_) { return fallback; }
     }
+    const DAILY = [['g', 5, 'Play 5 games', () => userXP.gameSessions || 0], ['pool', 2, 'Win 2 cue games vs CPU', () => lsInt('poolGamesWon')], ['ludo', 1, 'Win a Ludo game vs CPU', () => lsInt('ludoGamesWon')], ['shift', 1, 'Finish your full shift', () => ((userXP.dayLog || {})[attendanceDay().toDateString()] || {}).s ? 1 : 0]];
     function lsInt(key, fallback = 0) { const n = parseInt(localStorage.getItem(key), 10); return Number.isFinite(n) ? n : fallback; }
     // A whole number kept under one key, as [load, save].
     const lsIntStore = key => [() => lsInt(key), n => localStorage.setItem(key, String(n))];
@@ -499,8 +503,8 @@
     }
 
     // Saved prefs, before they merge over the defaults. auBgV 1 moved the old default 'mesh' to the aurora image ('auto');
-    // mesh is the default again, so v1's 'auto' goes back once (v2). Saved before v1: kept as chosen.
-    function prefsMigrate(p) { if (p && (p.auBgV || 0) < 2) { if (p.auBgV === 1 && p.auBg === 'auto') p.auBg = 'mesh'; p.auBgV = 2; } return p; }
+    // mesh is the default again, so v1's 'auto' goes back once (v2). Saved before v1: kept as chosen. shiftV: the old 8h default becomes 'auto' once.
+    function prefsMigrate(p) { if (p && (p.auBgV || 0) < 2) { if (p.auBgV === 1 && p.auBg === 'auto') p.auBg = 'mesh'; p.auBgV = 2; } if (p && !p.shiftV) { if (p.shiftDuration === '8h') p.shiftDuration = 'auto'; p.shiftV = 1; } return p; }
     function loadPreferences() { userPreferences = { ...userPreferences, ...prefsMigrate(lsJSON('attendancePrefs', {})) }; }
     function savePreferences() { localStorage.setItem('attendancePrefs', JSON.stringify(userPreferences)); }
 
@@ -762,6 +766,7 @@
             });
             if (!res.ok) throw new Error(`gist fetch ${res.status}`);
             const gist = await res.json();
+            if (gist.truncated) throw new Error('gist truncated'); for (const f of Object.values(gist.files || {})) if (f && f.truncated && f.raw_url) f.content = await (await fetch(f.raw_url, { cache: 'no-store' })).text(); // never a partial board
             return registryView(gist && gist.files || {});
         } catch (e) {
             console.warn('[Leaderboard] fetchRegistry error:', e);
@@ -2082,8 +2087,8 @@
         breakout: { icon: 'g-breakout', label: 'Breakout', unit: 'pts' },
         // Keystorm: a tier per tab, Text | Code on the dims toggle (Code boards end in Code).
         typist:   { icon: 'g-typist', label: 'Keystorm', unit: 'pts', dims: true, dimNames: ['Text', 'Code'], dimSuffix: 'Code', modes: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },
-                    notes: { easy: 'Text · 60 s · wpm × accuracy² × 10', normal: 'Text · 60 s · wpm × accuracy² × 11.5', hard: 'Text · 60 s · wpm × accuracy² × 13',
-                             easyCode: 'Code · 60 s · wpm × accuracy² × 10', normalCode: 'Code · 60 s · wpm × accuracy² × 11.5', hardCode: 'Code · 60 s · wpm × accuracy² × 13' } },
+                    notes: { easy: 'Text · 60 s · wpm × accuracy² × 10', normal: 'Text · 60 s · wpm × accuracy² × 11.5', hard: 'Text · 3 quotes · wpm × accuracy² × 13',
+                             easyCode: 'Code · 4 one-liners · wpm × accuracy² × 10', normalCode: 'Code · full program · wpm × accuracy² × 11.5', hardCode: 'Code · full program · wpm × accuracy² × 13' } },
         // AimLab's ranked modes, each 2D and 3D (dims: the head's toggle; a 3D board's key ends in Fps).
         // Chaos 2D is the aim scalar too; Screen and Target read RefleX's records (lbBoardValue hands them
         // to 'reflex') and rank low first. Levels ranks by stage, then score (lbRanked).
@@ -2392,7 +2397,7 @@
         const pop = ensureLbAchPopover();
         const keys = achRarestFirst((badge.dataset.achKeys || '').split(','));
         pop.innerHTML = '<div class="lb-ach-pop-head"><span class="lb-ach-pop-name">' + escapeHtml(badge.dataset.achName || '') + '</span>' +
-            '<span class="lb-ach-pop-count">' + keys.length + ' of ' + Object.keys(ACHIEVEMENTS).length + ' achievements</span></div>' +
+            '<span class="lb-ach-pop-count">' + keys.length + ' of ' + Object.keys(ACHIEVEMENTS).filter(k => achOn(k, keys)).length + ' achievements</span></div>' +
             (keys.length ? '<div class="lb-ach-pop-row" role="list">' +
                 keys.slice(0, 9).map(k => '<span role="listitem" aria-label="' + ACHIEVEMENTS[k].name + ', ' + ACH_TIER_NAME[achTier(k)] + '">' + achMedal(k, 20) + '</span>').join('') +
                 (keys.length > 9 ? '<span class="lb-ach-pop-more">+' + (keys.length - 9) + '</span>' : '') +
@@ -19562,7 +19567,7 @@
             e.h = currentHour;
             showXPNotification(`+${xpGained} XP for ${hoursToAward} hour(s)!`, 'hourly');
 
-            checkMilestones(currentHour, e);
+            checkMilestones(currentHour * 8 / achShiftH(), e);
 
             // Award streak bonus — once per day, and only for a day with real hours, so it can wait
             // for the day's first real hour and still fire exactly once.
@@ -19628,13 +19633,16 @@
         cursor.setDate(cursor.getDate() + 1);
         while (cursor < currentDate) {
             const dow = cursor.getDay();
-            if (dow !== 0 && dow !== 6) skippedWorkDays++;
+            if (dow !== 0 && dow !== 6 && !(ATC.excused && ATC.excused(cursor.toDateString()))) skippedWorkDays++;
             cursor.setDate(cursor.getDate() + 1);
         }
 
         if (skippedWorkDays === 0) {
-            // Consecutive work day (weekend gap is forgiven)
+            // Consecutive work day (weekend gap is forgiven); every 5 in a row banks a freeze (max 2)
             userXP.consecutiveDays++;
+            if (userXP.consecutiveDays % 5 === 0 && (userXP.streakFreezes || 0) < 2) { userXP.streakFreezes = (userXP.streakFreezes || 0) + 1; showXPNotification('Streak freeze earned: a missed day won\'t break your streak', 'milestone', 'f-ach'); }
+        } else if (skippedWorkDays <= (userXP.streakFreezes || 0)) {
+            userXP.streakFreezes -= skippedWorkDays; userXP.consecutiveDays++; showXPNotification(`Streak freeze used: your ${userXP.consecutiveDays}-day streak lives on`, 'milestone', 'f-ach');
         } else {
             // Missed at least one real work day — streak resets.
             // Flag the reset so 'comeback' achievement can fire once a new streak rebuilds.
@@ -19675,7 +19683,7 @@
         today = today || attendanceDay().toDateString();
         if (typeof hoursWorked !== 'number') hoursWorked = (userXP.dayLog && userXP.dayLog[today] ? userXP.dayLog[today].h : 0);
 
-        const shiftHours = getShiftSeconds() / 3600;
+        const shiftHours = achShiftH();
         const shiftCompletedToday = hoursWorked >= shiftHours;
         const e = dayEntry(today, hoursWorked);
 
@@ -19865,7 +19873,7 @@
         }
 
         // AchModal: every achievement, locked ones too, as a goal with its glyph and padlock.
-        const keys = Object.keys(ACHIEVEMENTS), has = k => userXP.achievements.includes(k);
+        const keys = Object.keys(ACHIEVEMENTS).filter(k => achOn(k, userXP.achievements)), has = k => userXP.achievements.includes(k);
         const earned = keys.filter(has).length;
         const draw = () => {
             const f = achModalFilter;
@@ -19922,7 +19930,7 @@
             userXP.currentXP -= xpNeeded;
             userXP.level++;
 
-            showXPNotification(`Level Up! You're now Level ${userXP.level}!`, 'levelup', 'party');
+            showXPNotification(`Level Up! You're now Level ${userXP.level} · ${levelTitle(userXP.level)}!`, 'levelup', 'party');
 
             xpNeeded = calculateXPForNextLevel(userXP.level);
         }
@@ -19947,7 +19955,7 @@
 
         // The earned row (AchEarned): 36 px medallions, rarest first, then View all. Any of them opens
         // the modal. Rebuilt only when what is earned changes.
-        const box = $('xp-achievements'), earned = achRarestFirst(userXP.achievements), total = Object.keys(ACHIEVEMENTS).length;
+        const box = $('xp-achievements'), earned = achRarestFirst(userXP.achievements), total = Object.keys(ACHIEVEMENTS).filter(k => achOn(k, userXP.achievements)).length;
         if (box && box.dataset.k !== earned.join()) {
             box.dataset.k = earned.join();
             box.innerHTML =
@@ -19961,11 +19969,15 @@
             box.querySelectorAll('button').forEach(b => { b.onclick = () => openAchievementsModal(); });
         }
 
+        const day = attendanceDay().toDateString(), dc = DAILY[[...day].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % DAILY.length], ds = lsJSON('atcDaily', {}); // daily challenge
+        if (ds.day !== day) Object.assign(ds, { day, base: dc[0] === 'shift' ? 0 : dc[3](), done: 0 });
+        const dh = Math.min(dc[1], Math.max(0, dc[3]() - ds.base)); if (dh >= dc[1] && !ds.done) { ds.done = 1; userXP.currentXP += 50; userXP.totalXP += 50; saveUserXP(userXP); showXPNotification(`Daily challenge done: ${dc[2]}! +50 XP`, 'milestone', 'f-ach'); }
+        if (localStorage.getItem('atcDaily') !== JSON.stringify(ds)) localStorage.setItem('atcDaily', JSON.stringify(ds)); put('xp-daily', ds.done ? `Today's challenge done: ${dc[2]} ✓` : `Today's challenge: ${dc[2]} · ${dh}/${dc[1]} · +50 XP`);
         const ms = $('xp-next-milestone');
         if (ms) {
-            const next = [2, 4, 6, 8].find(h => h > userXP.todayHours);
+            const f = achShiftH() / 8, next = [2, 4, 6, 8].find(h => h * f > userXP.todayHours);
             // "6-Hour Almost There" reads as "6-Hour · Almost There".
-            if (next) put('xp-next-milestone', `${next - userXP.todayHours}h to ${MILESTONE_BONUSES[next].label.replace(' ', ' · ')}`);
+            if (next) put('xp-next-milestone', `${Math.ceil(next * f - userXP.todayHours)}h to ${MILESTONE_BONUSES[next].label.replace(' ', ' · ')}`);
             const d = next ? 'flex' : 'none';
             if (ms.style.display !== d) ms.style.display = d;
         }
@@ -27712,12 +27724,12 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         if (focus) btn.focus();
     }
     document.addEventListener('click', e => document.querySelectorAll('.att-about:not([hidden])').forEach(p => { if (!p.contains(e.target)) attAboutClose(p); }));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.att-about').forEach(p => attAboutClose(p, true)); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; document.querySelectorAll('.att-about').forEach(p => attAboutClose(p, true)); if (document.querySelector('#attendance-settings-modal.active')) { toggleSettingsModal(); e.stopImmediatePropagation(); } });
 
     function addDeveloperInfo(container) {
-        const chips = [['f-xp', 'XP &amp; Levels'], ['f-ach', Object.keys(ACHIEVEMENTS).length + ' Achievements'], ['f-cloud', 'Cloud Sync'], ['f-integrity', 'XP Integrity'],
+        const chips = [['f-xp', 'XP &amp; Levels'], ['f-ach', Object.keys(ACHIEVEMENTS).filter(k => !ACHIEVEMENTS[k].retired).length + ' Achievements'], ['f-cloud', 'Cloud Sync'], ['f-integrity', 'XP Integrity'],
             ['f-skins', 'Snake Skins'], ['g-pool', '10 Pool Cues'], ['monitor', 'Workspace Layout'], ['hourglass', 'Day Timeline'],
-            ['image', 'Desk Card'], ['f-quotes', 'Rotating Quotes'], ['f-pip', 'Float Window'], ['f-theme', 'Aurora / Material You / Cyberpunk / Business'], ['f-shifts', '4h – 15h Shifts'],
+            ['image', 'Desk Card'], ['f-quotes', 'Rotating Quotes'], ['f-pip', 'Float Window'], ['f-theme', 'Aurora / Liquid Glass / Material You / Cyberpunk / Business'], ['f-shifts', 'Auto (portal) or 4h – 15h Shifts'],
             ['hourglass', 'Portal Time Chip'], ['f-integrity', 'Plus: Game Mode'], ['monitor', 'Plus: Web Theme'], ['g-pool', 'Online 8-Ball, 9-Ball &amp; Snooker'], ['f-cloud', 'Log In Anywhere']];
         container.insertAdjacentHTML('beforeend', `
             <button type="button" class="developer-info" aria-label="About Attendance Tracker Plus" aria-haspopup="dialog" aria-expanded="false">${attIcon('info', '24px')}</button>
@@ -27725,14 +27737,14 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 <div class="att-about-head">
                     <span class="att-about-app">${attIcon('u-app', 28)}</span>
                     <span class="att-about-name"><b>Attendance Tracker Plus</b></span>
-                    <span class="att-about-ver">v9.1</span>
+                    <span class="att-about-ver">${BUILD_LABEL}</span>
                     <button type="button" class="att-about-x" aria-label="Close">${attIcon('u-close', 18)}</button>
                 </div>
                 <ul class="att-about-games" aria-label="Games and tools">${ATT_ABOUT_GAMES.map(([id, n, d]) =>
                     `<li title="${n} · ${d}"><span class="att-about-tile">${attIcon(id, 20)}</span><span><b>${n}</b> &middot; ${d}</span></li>`).join('')}</ul>
                 <div class="att-about-chips">${chips.map(([id, n]) => `<span>${attIcon(id, 16)}${n}</span>`).join('')}</div>
                 <div class="att-about-foot">
-                    <span>8 Dec 2026 &middot; build ${BUILD_LABEL}</span>
+                    <span>Build ${BUILD_LABEL}</span>
                     <span>${attIcon('u-tip', 16)}${gamesUnlocked ? 'Click the mood icon for Game Mode' : 'Game Mode is Plus: click the mood icon to activate'}</span>
                     <span>${attIcon('u-settings', 16)}Settings</span>
                 </div>
@@ -27756,7 +27768,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         const settingsButton = document.createElement('div');
         settingsButton.className = 'settings-button';
         settingsButton.innerHTML = attIcon('gear', '24px');
-        settingsButton.title = 'Settings';
+        settingsButton.title = 'Settings'; settingsButton.tabIndex = 0; settingsButton.setAttribute('role', 'button'); settingsButton.setAttribute('aria-label', 'Settings'); settingsButton.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSettingsModal(); } };
         settingsButton.addEventListener('click', toggleSettingsModal);
 
         container.appendChild(settingsButton);
@@ -27801,7 +27813,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             showSettingsTab(modal, settingsTab);
         }
         modal.classList.toggle('active');
-        overlay.classList.toggle('active');
+        overlay.classList.toggle('active'); (wasOpen ? document.querySelector('.settings-button') : modal).focus();
 
         // Sync once on close (not on every individual setting change)
         if (wasOpen && lbRegistered) {
@@ -27867,7 +27879,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
         const modal = document.createElement('div');
         modal.id = 'attendance-settings-modal';
-        modal.className = 'settings-modal';
+        modal.className = 'settings-modal'; modal.tabIndex = -1; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Settings');
 
 
         modal.innerHTML = `
@@ -28037,7 +28049,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     </div>
                 </div>
             </div>
-            <button class="close-modal-button">${attIcon('check')} Save &amp; Close</button>
+            <button class="close-modal-button">${attIcon('check')} Done</button>
         `;
 
         document.body.appendChild(modal);
@@ -28060,13 +28072,14 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         showSettingsTab(modal, settingsTab);
 
         modal.querySelectorAll('.toggle-switch').forEach(toggle => {
+            toggle.setAttribute('role', 'switch'); toggle.tabIndex = 0; toggle.setAttribute('aria-checked', toggle.classList.contains('active')); toggle.setAttribute('aria-label', (toggle.parentElement.querySelector('.settings-option-label') || toggle.parentElement).textContent.trim()); toggle.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle.click(); } };
             toggle.addEventListener('click', function() {
                 if (this.classList.contains('disabled')) {
                     return;
                 }
 
                 const pref = this.getAttribute('data-pref');
-                this.classList.toggle('active');
+                this.classList.toggle('active'); this.setAttribute('aria-checked', this.classList.contains('active'));
                 userPreferences[pref] = this.classList.contains('active');
                 savePreferences();
                 applyPreferences();
@@ -28806,16 +28819,14 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 checkInTime = null;
             }
 
-            // Only re-render when structure actually changes (initial load or new check-in/out entries)
-            // CRITICAL: Never re-render if games are initialized to prevent blinking!
-            const currentRowCount = totalTimeDiv.querySelectorAll('.modern-table tbody tr:not(.gap-warning)').length;
+            // Re-render only when the punches change (first load, a new punch, a check-out); after init renderFullContent keeps the game panel
             const isInitialRender = totalTimeDiv.innerHTML === '';
-            const tableStructureChanged = checkInOutList.length !== currentRowCount;
+            const punchSig = checkInOutList.map(x => x.checkIn + '>' + x.checkOut).join();
 
-            // Block all re-renders when games are active, even if table changes
-            const shouldRerender = isInitialRender || (tableStructureChanged && !featuresInitialized);
+            const shouldRerender = isInitialRender || totalTimeDiv.dataset.punches !== punchSig;
 
             if (shouldRerender) {
+                totalTimeDiv.dataset.punches = punchSig;
                 renderFullContent(totalTimeDiv, totalWorkedTime, checkInOutList, today, day);
             } else {
                 // Just update dynamic content without re-rendering to preserve animations
@@ -29079,7 +29090,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             : leaderboardData.map(p => ({ p, v: p.totalXP || 0 })).sort((a, b) => b.v - a.v).map((r, i) => {
                 const me = r.p.clientId === lbClientId, name = String(r.p.displayName || '') + (me ? ' (you)' : '');
                 const keys = (Array.isArray(r.p.achievements) ? r.p.achievements : []).filter(k => ACHIEVEMENTS[k]).join(',');
-                return `<button type="button" class="ws-row${me ? ' is-me' : ''}" data-ach-name="${attr(name)}" data-ach-keys="${keys}" aria-label="${attr(name + ', rank ' + (i + 1) + ', ' + r.v.toLocaleString())}"><i>${i + 1}</i><em>${escapeHtml(lbInitials(r.p.displayName))}</em><span>${escapeHtml(name)}</span><b>${r.v.toLocaleString()}</b></button>`;
+                return `<button type="button" class="ws-row${me ? ' is-me' : ''}" data-ach-name="${attr(name)}" data-ach-keys="${keys}" aria-label="${attr(name + ', rank ' + (i + 1) + ', ' + r.v.toLocaleString())}"><i>${i + 1}</i><em>${escapeHtml(lbInitials(r.p.displayName))}</em><span>${escapeHtml(name)} <small>· ${levelTitle(r.p.level)}</small></span><b>${r.v.toLocaleString()}</b></button>`;
             }).join('') || `<div class="ws-board-empty">${lbFetching ? 'Loading the board…' : 'No scores on this board yet.'}</div>`;
         const list = box.querySelector('.ws-board-rows'), sync = box.querySelector('.ws-board-sync:not(.ws-board-rcv):not(.ws-board-out)'), rcv = box.querySelector('.ws-board-rcv'), out = box.querySelector('.ws-board-out');
         if (sync) sync.hidden = !lbRegistered;
@@ -29099,15 +29110,15 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
     // Game Mode off's foot: the streak, the level and its XP, the achievements.
     function wsRewardsHtml() {
-        const need = calculateXPForNextLevel(userXP.level), total = Object.keys(ACHIEVEMENTS).length;
+        const need = calculateXPForNextLevel(userXP.level), total = Object.keys(ACHIEVEMENTS).filter(k => achOn(k, userXP.achievements)).length;
         return `<span class="ws-rw-streak">${attIcon('flame', '18px')}${userXP.consecutiveDays}-day streak</span>
-            <span class="ws-rw-xp"><b>Level ${userXP.level}</b><span role="progressbar" aria-label="XP to level ${userXP.level + 1}" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${userXP.currentXP}"><i style="width: ${Math.min(100, userXP.currentXP / need * 100).toFixed(1)}%"></i></span><em>${userXP.currentXP.toLocaleString()} / ${need.toLocaleString()} XP</em></span>
+            <span class="ws-rw-xp"><b>Level ${userXP.level} · ${levelTitle(userXP.level)}</b><span role="progressbar" aria-label="XP to level ${userXP.level + 1}" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${userXP.currentXP}"><i style="width: ${Math.min(100, userXP.currentXP / need * 100).toFixed(1)}%"></i></span><em>${userXP.currentXP.toLocaleString()} / ${need.toLocaleString()} XP</em></span>
             <span class="ws-rw-ach">${userXP.achievements.filter(k => ACHIEVEMENTS[k]).length}/${total} achievements</span>`;
     }
 
     function renderFullContent(totalTimeDiv, totalWorkedTime, checkInOutList, today, day) {
         const M = wsModel(totalWorkedTime, checkInOutList, today), progress = M.pct;
-        const shiftCode = String(userPreferences.shiftDuration || '8h').toUpperCase();
+        const shiftCode = userPreferences.shiftDuration === 'auto' ? Math.round(getShiftSeconds() / 360) / 10 + 'H' : String(userPreferences.shiftDuration || '8h').toUpperCase();
 
         // Header: the mood (a click toggles Game Mode), the title and the day's one line, then the
         // control bar (Settings, About, Float). .rt-sweep and .rt-subcode are Cyberpunk-only chrome,
@@ -29458,7 +29469,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                             <span><span id="xp-needed">120</span> XP to next level</span>
                         </div>
                     </div>
-                    <div id="xp-next-milestone" class="xpr-row xpr-milestone" style="display: none;"></div>
+                    <div id="xp-next-milestone" class="xpr-row xpr-milestone" style="display: none;"></div><div id="xp-daily" class="xpr-row xpr-milestone"></div>
                     <div class="xpr-row xpr-streak">
                         <span class="xpr-flame">${attIcon('flame', '18px')}</span>
                         <span class="xpr-streak-n"><span id="xp-streak">0</span>-Day Streak</span>
@@ -29539,7 +29550,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 awardXP(totalWorkedTime / 3600, day);
 
                 document.addEventListener('keydown', (e) => {
-                    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable || document.querySelector('#attendance-settings-modal.active')) return;
                     if (!gamesOpen()) return;
 
                     switch(e.key) {
@@ -29736,7 +29747,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     }
 
     // ATCShell.js bridge: read-only views of widget state; the shell adds tick/apply and follows displayTheme.
-    Object.assign(ATC, { prefs: () => userPreferences, shift: getShiftSeconds, fmt: secondsToHHMMSS, att: () => ({ worked: lastTotalWorkedTime, live: lastAttLive }), onAtt, plus: gamesOpen, float: togglePictureInPicture, img: loadImageBlob });
+    Object.assign(ATC, { prefs: () => userPreferences, shift: getShiftSeconds, fmt: secondsToHHMMSS, att: () => ({ worked: lastTotalWorkedTime, live: lastAttLive }), onAtt, plus: gamesOpen, float: togglePictureInPicture, img: loadImageBlob, title: levelTitle });
     // A fresh browser off Attendance (no XP/leaderboard init there): take only the account's prefs from the gist, local wins as in applyPlayerRecordToLocal.
     async function prefsFromGist() {
         const prof = lsJSON('atc_lb_profile', null); if (!prof || !prof.registered || lsJSON('attendancePrefs', {}).displayTheme) return;

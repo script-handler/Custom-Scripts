@@ -1,7 +1,7 @@
 // ATCShell.js: portal-wide companion to AttendanceTimeCheckerPlus.js, run by its loadShell() as new Function('ATC', code).
 // Design: ATC Shell v2 (M3 Expressive). Navbar time chip + popover, the Timeline time card, the web theme (Plus, pref
 // webTheme: every page and the loader follow the widget's Display Theme) and Material You for the widget panel.
-// ATC is the widget's bridge: prefs() shift() fmt() att() onAtt() plus(); this file adds tick(att) and apply().
+// ATC is the widget's bridge: prefs() shift() fmt() att() onAtt() plus(); this file adds tick(att), apply() and target() (the portal shift, Plus).
 'use strict';
 const D = document, H = D.documentElement, P = () => ATC.prefs();
 const style = (id, css) => { let s = D.getElementById(id); if (css == null) { if (s) s.remove(); return; } if (!s) { s = D.createElement('style'); s.id = id; D.head.appendChild(s); } if (s.textContent !== css) s.textContent = css; };
@@ -41,6 +41,247 @@ function times() {
     return { act, actv, live, shift, left, st };
 }
 
+// EGP API (Plus): own data only, the server takes the employee from the login. Cached per login in localStorage, shared by
+// tabs, fetched only while visible; the last value stands on errors. "Login Failed." arrives as HTTP 200: signed out.
+const egpBusy = {}; let egpOut = 0;
+function egp(path, body, ttl) {
+    const tok = sessionStorage.getItem('authToken'), user = sessionStorage.getItem('authUser') || '';
+    if (!tok || !(ATC.plus && ATC.plus()) || Date.now() < egpOut) return null;
+    const key = 'atcEgp:' + user + ':' + path + (body ? ':' + JSON.stringify(body) : ''), c = lsJSON(key), day = new Date().toDateString();
+    if (!(c.t && c.day === day && Date.now() - c.t < ttl) && !egpBusy[path] && D.visibilityState === 'visible') {
+        egpBusy[path] = 1;
+        fetch('/api/' + path, { method: body === null ? 'GET' : 'POST', body: body === null ? undefined : JSON.stringify(body || {}), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, currentUser: user } })
+            .then(r => r.ok ? r.text() : Promise.reject(r.status))
+            .then(t => { if (/Login Failed/i.test(t.slice(0, 40))) { egpOut = Date.now() + 300000; return; }
+                try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), day, d: JSON.parse(t) })); } catch (_) {} })
+            .catch(e => console.warn('ATCShell: ' + path, e)).finally(() => { delete egpBusy[path]; });
+    }
+    return c.d === undefined ? null : c.d;
+}
+// AUTO SHIFT: office start→end from getLastCheckins (the Timeline's own call), less today's approved short leave.
+// The widget's Shift Duration 'auto' reads ATC.target(); null (no Plus, no data) leaves it on 8h.
+const secOf = s => { const m = /(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP])?/i.exec(s || ''); if (!m) return null;
+    const h = m[3] ? +m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0) : +m[1]; return h < 24 && +m[2] < 60 ? h * 3600 + +m[2] * 60 : null; };
+const dayOf = s => { const d = new Date(s); return isNaN(d) ? '' : d.toDateString(); };
+let siT = 0, si = null; const LEAVE_Q = { EmployeeId: '', LeaveType: 0, DateRange: '2' };
+function shiftInfo() {
+    if (Date.now() - siT < 2000) return si; siT = Date.now(); si = null;
+    const o = egp('Home/getLastCheckins', {}, 216e5), rows = egp('timeandabsence/searchLeaveRecord', LEAVE_Q, 18e5);
+    const a = secOf(o && o.office_start_timings), b = secOf(o && o.office_end_timings), today = new Date().toDateString();
+    if (a == null || b == null) return null;
+    const win = (b - a + 86400) % 86400; if (win < 10800 || win > 54000) return null;
+    const sl = (Array.isArray(rows) ? rows : []).filter(r => /^(approved|confirmed by gm)$/i.test(String(r.LEAVE_STATUS || '').trim()) && dayOf(r.LEAVE_DATE_FROM) === today)
+        .reduce((s, r) => s + (parseFloat(r.Short_leave_Hours) || 0), 0) * 3600;
+    return si = { a, b, win, sl, target: Math.max(3600, win - sl) };
+}
+ATC.target = () => { const s = shiftInfo(); return s ? s.target : null; };
+// The Settings option names the portal shift; the Punch Log's "TGT" (drawn once, often before the shell loads) follows it.
+function autoLabel() {
+    const s = shiftInfo(), h = x => Math.round(x / 360) / 10 + 'h', t = x => clock(new Date().setHours(0, 0, x, 0));
+    const o = D.querySelector('select[data-pref=shiftDuration] option[value=auto]'), mt = P().shiftDuration === 'auto' && D.querySelector('#total-time-summary .rt-sec-meta');
+    if (o) put(o, s ? `Auto — portal · ${h(s.target)} · ${t(s.a)}–${t(s.b)}${s.sl ? ' · −' + h(s.sl) + ' short leave' : ''}` : 'Auto — 8h');
+    if (mt) put(mt, mt.textContent.replace(/TGT [\d.]+H/, 'TGT ' + h(ATC.shift()).toUpperCase()));
+}
+// MISSING PUNCHES (Plus): month to date from getMissingCheckinout, today's open session left out.
+function missing() {
+    const o = egp('Home/getMissingCheckinout', {}, 18e5), t0 = new Date().setHours(0, 0, 0, 0);
+    return ((o && o.listMissingChecks) || []).map(r => ({ d: new Date(r.missingDate), k: /out|^o$/i.test(String(r.checkTypeMissing || r.checkType || '')) ? 'check-out' : 'check-in' }))
+        .filter(x => !isNaN(x.d) && x.d < t0).sort((x, y) => y.d - x.d);
+}
+const missRow = x => `Missing ${x.k} · ${x.d.toLocaleDateString([], { weekday: 'short', month: 'numeric', day: 'numeric' })}`;
+const missKey = m => m.map(x => +x.d + x.k).join();
+let missN = 0;
+// MY REQUESTS (Plus): own leave, late sitting / early coming, vehicle pass and resignation in one list. A status that
+// differs from the one last seen raises a toast (and a desktop notification when the user allowed them).
+const ECQ = () => { const d = new Date().toLocaleDateString('en-US'); return { Criteria: '1', Date_From: d, Date_To: d }; };
+const reqDay = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+const reqTone = s => /reject|disregard|cancel/i.test(s) ? 'no' : /unapprov|not approv|pending|discuss|wait|confirmed$/i.test(s) ? 'wait' : /approv|confirmed by gm|issued|complete|deliver/i.test(s) ? 'ok' : 'wait';
+function requests() {
+    const out = [], arr = x => Array.isArray(x) ? x : [];
+    arr(egp('timeandabsence/searchLeaveRecord', LEAVE_Q, 18e5)).forEach(r => out.push({ id: 'lv' + (r.LEAVE_ID || r.LEAVE_DATE_FROM), what: (r.Leave_Type || r.LEAVETYPE || 'Leave') + ' · ' + reqDay(r.LEAVE_DATE_FROM) + (r.LEAVE_DATE_TO && dayOf(r.LEAVE_DATE_TO) !== dayOf(r.LEAVE_DATE_FROM) ? '–' + reqDay(r.LEAVE_DATE_TO) : ''), st: String(r.LEAVE_STATUS || ''), at: r.MODIFIED_DATE || r.LEAVE_DATE_FROM }));
+    arr(egp('Home/getEmployeeLateSittingHistory', ECQ(), 18e5)).forEach(r => out.push({ id: 'ls' + r.DATE_FROM + r.REQUEST_TIME, what: 'Late sitting · ' + reqDay(r.DATE_FROM) + (r.REQUEST_TIME ? ' · ' + r.REQUEST_TIME : ''), st: String(r.STATUS || ''), at: r.REQUEST_DATE || r.DATE_FROM }));
+    arr(egp('Home/getEmployeeEarlyComingHistory', ECQ(), 18e5)).forEach(r => out.push({ id: 'ec' + r.DATE_FROM + r.REQUEST_TIME, what: 'Early coming · ' + reqDay(r.DATE_FROM) + (r.REQUEST_TIME ? ' · ' + r.REQUEST_TIME : ''), st: String(r.STATUS || ''), at: r.REQUEST_DATE || r.DATE_FROM }));
+    arr(egp('Selfcare/getMyVehiclePassRequests', {}, 36e5)).forEach(r => out.push({ id: 'vp' + r.vehicle_id, what: 'Vehicle pass · ' + (r.registration_no || r.vehicle_type || ''), st: String(r.Status_Label || r.STATUS || ''), at: r.Action_Date || r.Created_Date }));
+    const rs = egp('Selfcare/GetStatusOfResignRequest', null, 36e5);
+    if (typeof rs === 'string' && rs.trim() && !/^(null|none|false|0|no record.*)$/i.test(rs.trim())) out.push({ id: 'rs', what: 'Resignation', st: rs.trim(), at: '' });
+    return out.filter(x => x.st).sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)).slice(0, 12);
+}
+// Seen statuses per login; the first look only records, so nothing old is announced.
+function reqWatch(list) {
+    if (!list.length) return;
+    const k = 'atcReqSeen:' + (sessionStorage.getItem('authUser') || ''), seen = lsJSON(k), first = !Object.keys(seen).length, news = [];
+    list.forEach(x => { if (!first && seen[x.id] !== undefined && seen[x.id] !== x.st) news.push(x); seen[x.id] = x.st; });
+    try { localStorage.setItem(k, JSON.stringify(seen)); } catch (_) {}
+    news.forEach(x => { toast(x.what + ': ' + x.st); if (window.Notification && Notification.permission === 'granted' && D.visibilityState !== 'visible') try { new Notification('Request ' + x.st.toLowerCase(), { body: x.what, tag: 'atc-' + x.id }); } catch (_) {} });
+}
+let toastEl = null;
+function toast(msg) {
+    if (!toastEl) { toastEl = D.createElement('div'); toastEl.className = 'atc-toast'; toastEl.setAttribute('role', 'status'); }
+    if (!toastEl.isConnected) D.body.appendChild(toastEl);
+    toastEl.textContent = msg; toastEl.classList.add('is-on'); clearTimeout(toastEl.t); toastEl.t = setTimeout(() => toastEl.classList.remove('is-on'), 6000);
+}
+// LATE SITTING NUDGE: 15 min past the target with no late-sitting request today. The button opens the portal's own form
+// on the Timeline with Late Sitting chosen; the user submits it there. Dismissed for the day.
+function nudgeDue(tm) {
+    if (!(ATC.plus && ATC.plus()) || !tm.live || tm.left == null || tm.left > -900 || localStorage.getItem('atcLsNo') === new Date().toDateString()) return false;
+    const today = new Date().toDateString(), ls = egp('Home/getEmployeeLateSittingHistory', ECQ(), 18e5);
+    return Array.isArray(ls) && !ls.some(r => dayOf(r.DATE_FROM) === today);
+}
+function openLateSitting() { sessionStorage.setItem('atcOpenLS', '1'); if (route() !== 'tl') location.hash = '#/home/Timeline'; else lsOpen(); }
+function lsOpen() {
+    if (!sessionStorage.getItem('atcOpenLS')) return;
+    const sel = D.querySelector('#ECLS-Modal select.form-select'), link = D.querySelector('a.sidebar-icons-link[title^="Early Coming"]');
+    if (sel) { sessionStorage.removeItem('atcOpenLS'); sel.value = '2'; sel.dispatchEvent(new Event('change', { bubbles: true })); return; }
+    if (link && !link.dataset.atcHit) { link.dataset.atcHit = '1'; link.click(); }
+}
+
+// MY MONTH (Plus): the month from GetAttendenceLeaveWithRemarks (own rows: punches, leave, the portal's own absent marks).
+// Attendance % = present ÷ (present + absent), the Ops Dashboard's present ÷ (working − leave): a day the portal marks
+// neither worked, on leave nor absent (a holiday, a weekend) is not a working day. Late = first in > shift start + 15 min.
+const MONTH_Q = r => ({ empID: '', DateRange: r, FromDate: '', ToDate: '' });
+const okLeave = s => /^(approved|confirmed by gm)$/i.test(String(s || '').trim());
+function monthData(r) {
+    const rows = egp('timeandabsence/GetAttendenceLeaveWithRemarks', MONTH_Q(r), r === '3' ? 216e5 : 18e5); if (!Array.isArray(rows)) return null;
+    const si = shiftInfo(), start = si ? si.a : null, days = {}, today = new Date().toDateString(), nowS = (Date.now() - new Date().setHours(0, 0, 0, 0)) / 1000;
+    const tot = (rows.find(x => x && x.TotalCalculation) || {}).TotalCalculation || {};
+    rows.forEach(x => { const k = dayOf(x.Date); if (!k) return; const d = days[k] || (days[k] = { k, p: [], lv: null, ab: false, ext: 0, extOk: true });
+        if (x.IsAbsent) d.ab = true;
+        else if (x.IsLeave) d.lv = { t: String(x.LeaveType || ''), st: String(x.LeaveStatus || '') };
+        else { const t = secOf(x.Time); if (t != null) d.p.push({ t, out: /^o/i.test(String(x.Check_Type || '')) }); }
+        const e = parseFloat(x.ExtHours) || 0; if (e > 0) { d.ext = Math.max(d.ext, e); if (!/^(true|1|yes)$/i.test(String(x.AreExtraHoursApproved))) d.extOk = false; } });
+    const list = Object.values(days).sort((a, b) => new Date(a.k) - new Date(b.k));
+    list.forEach(d => {
+        let sec = 0, open = null; d.p.forEach(q => { if (!q.out) open = q.t; else if (open != null) { sec += (q.t - open + 86400) % 86400; open = null; } });
+        if (open != null && d.k === today) sec += Math.max(0, nowS - open);
+        d.h = sec / 3600; d.in = (d.p.find(q => !q.out) || {}).t; d.out = ([...d.p].reverse().find(q => q.out) || {}).t;
+        const late = start != null && d.in != null && ((d.in - start + 86400 + 43200) % 86400) - 43200 > 900;
+        const t = d.lv ? d.lv.t : '';
+        d.st = d.p.length || /off ?site/i.test(t) ? (late ? 'late' : 'present') : /alternate saturday/i.test(t) ? 'off' : d.lv && okLeave(d.lv.st) ? 'leave' : d.lv || d.ab ? 'absent' : 'none';
+        if (d.k === today && d.st === 'absent' && !d.ab) d.st = 'none';
+    });
+    const n = s => list.filter(d => s.includes(d.st)).length, pres = n(['present', 'late']), abs = n(['absent']), late = n(['late']);
+    const avg = k => { const v = list.map(d => d[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    return { list, pres, abs, late, leave: n(['leave']), pct: pres + abs ? pres / (pres + abs) : null, absPct: pres + abs ? abs / (pres + abs) : null, latePct: pres ? late / pres : null,
+        hrs: pres ? list.filter(d => d.p.length).reduce((a, d) => a + d.h, 0) / pres : null, in: avg('in'), out: avg('out'), ext: parseFloat(tot.Total_Extrahours) || 0, extNo: list.filter(d => d.ext && !d.extOk).length };
+}
+// STREAKS (the widget's calculateStreak asks): a skipped weekday the portal shows as approved leave, an off day, or no
+// working day at all (no punch, no absent mark: a holiday) doesn't break a streak. Unknown (no data yet): not excused.
+ATC.excused = ds => {
+    const d = new Date(ds), now = new Date(); if (isNaN(d)) return false;
+    const r = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() ? '1' : (now.getMonth() + 11) % 12 === d.getMonth() && now - d < 62 * 864e5 ? '3' : '';
+    const m = r && monthData(r); if (!m || !m.list.length) return false;
+    const x = m.list.find(q => q.k === d.toDateString()); return x ? x.st === 'leave' || x.st === 'off' : true;
+};
+const tod = x => x == null ? '—' : clock(new Date().setHours(0, 0, Math.round(x), 0));
+const pc = x => x == null ? '—' : Math.round(x * 100) + '%';
+// LEAVE PLANNER: days a range costs. Weekdays count; a range over a weekend, or one that meets a Friday/Monday leave
+// already taken, pulls Saturday and Sunday in (the sandwich rule). Short, earned, off-day and off-site leave are exempt.
+function leaveCost(from, to) {
+    const a = new Date(from + 'T00:00'), b = new Date(to + 'T00:00'); if (isNaN(a) || isNaN(b) || b < a) return null;
+    const taken = new Set((egp('timeandabsence/searchLeaveRecord', LEAVE_Q, 18e5) || []).filter(r => !/reject|disregard/i.test(r.LEAVE_STATUS || '')).map(r => dayOf(r.LEAVE_DATE_FROM)));
+    let wd = 0, sw = 0; for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) { const w = d.getDay(); if (w && w < 6) wd++; }
+    for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) if (d.getDay() === 6 && d > a && new Date(d.getTime() + 2 * 864e5) <= b) sw += 2;
+    const near = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return taken.has(x.toDateString()); };
+    if (a.getDay() === 1 && near(a, -3)) sw += 2; if (b.getDay() === 5 && near(b, 3)) sw += 2;
+    return { wd, sw, all: wd + sw };
+}
+let mo = null, moR = '1', moTab = 'month';
+function openMonth() {
+    if (!mo) {
+        mo = D.createElement('div'); mo.className = 'atc-mo'; mo.innerHTML = '<div class="atc-mo-d" role="dialog" aria-modal="true" aria-label="My month" tabindex="-1"></div>';
+        mo.addEventListener('click', e => { const a = e.target.closest('[data-mo]'); if (e.target === mo || (a && a.dataset.mo === 'x')) return closeMonth();
+            if (!a) return; const v = a.dataset.mo;
+            if (v === 'r1' || v === 'r3') { moR = v.slice(1); } else if (v === 'month' || v === 'leave') { moTab = v; } else if (v === 'copy' || v === 'csv') return moExport(v); else return;
+            paintMonth(); });
+        mo.addEventListener('input', () => { const f = mo.querySelector('[name=lf]').value, t = mo.querySelector('[name=lt]').value, c = f && t ? leaveCost(f, t) : null, o = mo.querySelector('.atc-lp-o');
+            put(o, !c ? 'Pick the first and last day.' : `Counts as ${c.all} day${c.all === 1 ? '' : 's'}: ${c.wd} weekday${c.wd === 1 ? '' : 's'}${c.sw ? ` + ${c.sw} weekend days under the sandwich rule` : ''}.`); });
+        mo.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeMonth(); } });
+    }
+    if (!mo.isConnected) D.body.appendChild(mo); paintMonth(); mo.querySelector('.atc-mo-d').focus();
+}
+function closeMonth() { if (mo) mo.remove(); }
+function moExport(kind) {
+    const m = monthData(moR); if (!m) return;
+    if (kind === 'copy') { const txt = [`Attendance ${pc(m.pct)} · present ${m.pres} · absent ${m.abs} · late ${m.late} · leave ${m.leave}`, `Avg ${m.hrs == null ? '—' : m.hrs.toFixed(1) + 'h'}/day · in ${tod(m.in)} · out ${tod(m.out)} · extra ${m.ext}h (${m.extNo} day(s) unapproved)`]
+        .concat(m.list.filter(d => d.st !== 'none').map(d => `${new Date(d.k).toLocaleDateString()} ${d.st} ${tod(d.in)}–${tod(d.out)} ${d.h.toFixed(2)}h`)).join('\n');
+        navigator.clipboard.writeText(txt).then(() => toast('Month summary copied'), () => toast('Copy failed')); return; }
+    const csv = 'date,status,first in,last out,hours\n' + m.list.map(d => [new Date(d.k).toLocaleDateString('en-CA'), d.st, tod(d.in), tod(d.out), d.h.toFixed(2)].join(',')).join('\n');
+    const a = D.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'attendance-' + (moR === '3' ? 'last-month' : 'this-month') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function paintMonth() {
+    if (!mo) return; const box = mo.querySelector('.atc-mo-d'), m = monthData(moR), tabs = `<div class="atc-mo-t"><button type="button" data-mo="month" class="${moTab === 'month' ? 'is-on' : ''}">My month</button><button type="button" data-mo="leave" class="${moTab === 'leave' ? 'is-on' : ''}">Leave</button><button type="button" class="atc-mo-x" data-mo="x" aria-label="Close">✕</button></div>`;
+    if (moTab === 'leave') {
+        const b = egp('timeandabsence/getLeaveBucket', { EmployeeId: '' }, 36e5) || {}, cell = (k, l) => b[k] == null || b[k] === '' ? '' : `<div class="atc-kp"><b>${String(b[k]).replace(/[<>&]/g, '')}</b><i>${l}</i></div>`;
+        const lf = mo.querySelector('[name=lf]'), lt = mo.querySelector('[name=lt]'), keep = [lf && lf.value, lt && lt.value];
+        box.innerHTML = tabs + `<div class="atc-kps">${cell('CasualLeaves', 'Casual') + cell('CasualShortLeaves', 'Short') + cell('CombinedMedicalLeaves', 'Medical') + cell('TotalOffDays', 'Off days') || '<p>Balances are loading…</p>'}</div>`
+            + `<div class="atc-lp"><b>Plan a leave</b><label>From <input type="date" name="lf" value="${keep[0] || ''}"></label><label>To <input type="date" name="lt" value="${keep[1] || ''}"></label><p class="atc-lp-o">Pick the first and last day.</p>`
+            + `<p class="atc-mo-n">Short, earned, off-day and off-site leave don't pull weekends in. The portal confirms the count when you apply.</p><a class="atc-btn" href="#/time-absence/leave-record">Open Leave Record</a></div>`;
+        if (keep[0] && keep[1]) mo.dispatchEvent(new Event('input'));
+        if (!Object.keys(b).length) setTimeout(() => { if (mo && mo.isConnected && moTab === 'leave') paintMonth(); }, 1500); return;
+    }
+    const seg = `<div class="atc-mo-s"><button type="button" data-mo="r1" class="${moR === '1' ? 'is-on' : ''}">This month</button><button type="button" data-mo="r3" class="${moR === '3' ? 'is-on' : ''}">Last month</button></div>`;
+    if (!m) { box.innerHTML = tabs + seg + '<p class="atc-mo-n">Loading your month…</p>'; setTimeout(() => { if (mo && mo.isConnected) paintMonth(); }, 1500); return; }
+    const kp = (v, l, warn) => `<div class="atc-kp${warn ? ' is-warn' : ''}"><b>${v}</b><i>${l}</i></div>`;
+    const tgt = ATC.shift() / 3600, first = m.list.length ? new Date(m.list[0].k) : new Date(), y = first.getFullYear(), mi = first.getMonth(), lead = (new Date(y, mi, 1).getDay() + 6) % 7, nd = new Date(y, mi + 1, 0).getDate();
+    const byDay = {}; m.list.forEach(d => { byDay[new Date(d.k).getDate()] = d; });
+    let cal = '<div class="atc-cal">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<i>${x}</i>`).join('') + '<span></span>'.repeat(lead);
+    for (let i = 1; i <= nd; i++) { const d = byDay[i], st = d ? d.st : 'none', a = d && d.p.length ? Math.min(1, d.h / tgt) : 0;
+        cal += `<span class="c-${st}" style="--a:${a.toFixed(2)}" title="${new Date(y, mi, i).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} · ${st === 'none' ? 'no record' : st}${d && d.p.length ? ' · ' + d.h.toFixed(1) + 'h · in ' + tod(d.in) : ''}">${i}</span>`; }
+    cal += '</div><div class="atc-cal-k"><span class="c-present">Present</span><span class="c-late">Late</span><span class="c-leave">Leave</span><span class="c-absent">Absent</span><span class="c-off">Off</span></div>';
+    box.innerHTML = tabs + seg + `<div class="atc-kps">${kp(pc(m.pct), 'Attendance · target 80%', m.pct != null && m.pct < .8) + kp(m.abs, 'Absent · ' + pc(m.absPct) + ' (≤5%)', m.absPct > .05) + kp(m.late, 'Late · ' + pc(m.latePct) + ' (≤10%)', m.latePct > .1)
+        + kp(m.hrs == null ? '—' : m.hrs.toFixed(1) + 'h', 'Avg per day worked') + kp(tod(m.in) + ' – ' + tod(m.out), 'Avg in – out') + kp(m.ext + 'h', 'Extra' + (m.extNo ? ' · ' + m.extNo + ' day(s) unapproved' : ''), m.extNo > 0) + kp(m.leave, 'Leave days')}</div>`
+        + cal + '<div class="atc-mo-b"><button type="button" class="atc-btn is-tonal" data-mo="copy">Copy summary</button><button type="button" class="atc-btn is-tonal" data-mo="csv">Download CSV</button></div>'
+        + '<p class="atc-mo-n">Present ÷ (present + absent), as the Ops Dashboard counts it; days the portal marks as neither (holidays, weekends) don\'t count. Late = in more than 15 min after your shift start.</p>';
+}
+// END OF SHIFT (Plus): a toast at 0:00 and at +10 min, a desktop notification too when allowed and the tab is away;
+// while on shift the tab title carries the countdown.
+const TT = /^⏳ [^·]+ · /;
+function shiftAlerts(tm) {
+    const plus = !!(ATC.plus && ATC.plus()), on = plus && (tm.st === 'live' || tm.st === 'over'), t = on ? '⏳ ' + (tm.st === 'over' ? '+' + hm(-tm.left) : hm(tm.left)) + ' · ' : '';
+    const base = D.title.replace(TT, ''); if (D.title !== t + base) D.title = t + base;
+    if (!on) return; const k = 'atcAlert:' + new Date().toDateString(), a = lsJSON(k), say = (id, msg) => { if (a[id]) return; a[id] = 1; try { localStorage.setItem(k, JSON.stringify(a)); } catch (_) {}
+        toast(msg); if (window.Notification && Notification.permission === 'granted' && D.visibilityState !== 'visible') try { new Notification(msg, { tag: 'atc-' + id }); } catch (_) {} };
+    if (tm.left <= 0 && tm.left > -600) say('end', 'Shift complete. Time to head out.'); else if (tm.left <= -600 && tm.left > -1800) say('ot', '10 minutes of overtime. Log it if it counts.');
+}
+
+// TODAY (Plus): the next meeting today, and renewals the portal flags (CNIC within 30 days, vehicle-pass notices).
+function todayRows() {
+    const out = [], arr = x => Array.isArray(x) ? x : [], today = new Date().toDateString(), nowS = (Date.now() - new Date().setHours(0, 0, 0, 0)) / 1000;
+    const mt = arr(egp('Home/getUpcomingMeetings', {}, 9e5)).map(m => ({ m, t: secOf(m.RESERVATION_TIME) })).filter(x => dayOf(x.m.RESERVATION_DATE) === today && x.t != null && x.t > nowS - 900).sort((a, b) => a.t - b.t)[0];
+    if (mt) out.push('Next meeting · ' + tod(mt.t) + (mt.m.RESERVATION_ROOM ? ' · ' + mt.m.RESERVATION_ROOM : '') + (mt.m.PROJECT_TITLE ? ' · ' + mt.m.PROJECT_TITLE : ''));
+    if (+egp('Home/CheckCNICExpiry', null, 216e5) === 30) out.push('Your CNIC expires within 30 days: renew it and update HR.');
+    arr(egp('Selfcare/getMyVehiclePassNotices', {}, 216e5)).slice(0, 2).forEach(n => n && n.Message && out.push('Vehicle pass' + (n.registration_no ? ' ' + n.registration_no : '') + ': ' + n.Message));
+    return out;
+}
+// Ctrl+K (Plus): jump to any portal page. Indexes the menus' links on every page visited (kept per browser), so it
+// learns the pages this user can reach; a few core ones are there from the start.
+const PAL_CORE = [['#/home/Timeline', 'Timeline'], ['#/time-absence/attendence-record', 'Attendance Record'], ['#/time-absence/leave-record', 'Leave Record'], ['#/self-care/My-Tailoring-Orders', 'My Tailoring Orders']];
+function palLearn() {
+    const k = 'atcRoutes', m = lsJSON(k); let n = 0;
+    D.querySelectorAll('a[href^="#/"]').forEach(a => { const h = a.getAttribute('href').split('?')[0], t = (a.textContent || a.title || '').replace(/\s+/g, ' ').trim(); if (t && t.length < 60 && h.length < 120 && m[h] !== t) { m[h] = t; n++; } });
+    if (n) try { localStorage.setItem(k, JSON.stringify(m)); } catch (_) {}
+}
+let pal = null;
+function openPalette() {
+    if (!pal) {
+        pal = D.createElement('div'); pal.className = 'atc-pal'; pal.innerHTML = '<div class="atc-pal-d" role="dialog" aria-modal="true" aria-label="Go to a page"><input type="search" placeholder="Go to… (type a page name)" aria-label="Page name"><ul role="listbox"></ul></div>';
+        const inp = pal.querySelector('input'), ul = pal.querySelector('ul');
+        const list = () => { const q = inp.value.trim().toLowerCase(), all = Object.assign(Object.fromEntries(PAL_CORE), lsJSON('atcRoutes'));
+            const hit = Object.entries(all).filter(([h, t]) => !q || (t + ' ' + h).toLowerCase().includes(q)).sort((a, b) => a[1].localeCompare(b[1])).slice(0, 12);
+            ul.innerHTML = hit.map(([h, t], i) => `<li role="option" data-h="${esc(h)}"${i ? '' : ' aria-selected="true"'}><b>${esc(t)}</b><i>${esc(h.slice(2))}</i></li>`).join('') || '<li class="is-none">No page matches</li>'; };
+        const go = li => { if (li && li.dataset.h) { location.hash = li.dataset.h; closePalette(); } };
+        inp.addEventListener('input', list);
+        inp.addEventListener('keydown', e => { const items = [...ul.querySelectorAll('[data-h]')], i = items.findIndex(x => x.getAttribute('aria-selected'));
+            if (e.key === 'Escape') { e.stopPropagation(); closePalette(); } else if (e.key === 'Enter') { e.preventDefault(); go(items[i]); }
+            else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!items.length) return; items.forEach(x => x.removeAttribute('aria-selected')); const t = items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]; t.setAttribute('aria-selected', 'true'); t.scrollIntoView({ block: 'nearest' }); } });
+        ul.addEventListener('click', e => go(e.target.closest('[data-h]')));
+        pal.addEventListener('click', e => { if (e.target === pal) closePalette(); });
+        pal.list = list;
+    }
+    if (!pal.isConnected) D.body.appendChild(pal); const inp = pal.querySelector('input'); inp.value = ''; pal.list(); inp.focus();
+}
+function closePalette() { if (pal) pal.remove(); }
+D.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K') && ATC.plus && ATC.plus()) { e.preventDefault(); if (pal && pal.isConnected) closePalette(); else openPalette(); } });
 // <gen:tokens> from shell-dev/ref/design-v2 by shell-dev/gen-tokens.js; regenerate, don't edit.
 const ROLES = 'primary on-primary primary-container on-primary-container inverse-primary secondary on-secondary secondary-container on-secondary-container tertiary on-tertiary tertiary-container on-tertiary-container error on-error error-container on-error-container surface surface-dim surface-bright surface-container-lowest surface-container-low surface-container surface-container-high surface-container-highest on-surface on-surface-variant outline outline-variant inverse-surface inverse-on-surface scrim shadow'.split(' ');
 const ST = 'ok ok-container on-ok-container danger danger-container on-danger-container low low-container on-low-container tense tense-container on-tense-container void void-container on-void-container home home-container on-home-container'.split(' ');
@@ -468,7 +709,45 @@ html[data-att-skin=dark]{color-scheme:dark}
  background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);font:500 12px/17px var(--x-font-body);text-align:left;box-shadow:0 8px 24px -8px rgba(0,0,0,.45);pointer-events:none}
 .atc-tip[hidden]{display:none}.atc-tip *{color:inherit!important;background:transparent!important;font-family:inherit!important;margin:0!important;max-width:100%}
 .atc-tip :is(p,div){display:block}.atc-tip img{max-height:40px}
-[data-tip]{cursor:help}[data-tip]:focus-visible{outline:2px solid var(--md-sys-color-primary);outline-offset:2px;border-radius:4px}`;
+[data-tip]{cursor:help}[data-tip]:focus-visible{outline:2px solid var(--md-sys-color-primary);outline-offset:2px;border-radius:4px}
+.atc-miss{min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--x-tense);color:var(--md-sys-color-surface);font:700 10px/16px var(--x-font-body);text-align:center}
+.atc-mp{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:var(--x-r-card-sm);background:var(--x-tense-container);color:var(--x-on-tense-container);font-size:12px;line-height:16px}
+.atc-mp ul{margin:0;padding:0 0 0 18px}.atc-miss[hidden],.atc-mp[hidden]{display:none}
+.atc-mn{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--x-tense,#D08A2E);font-size:13px;line-height:18px}
+.atc-mn svg{width:18px;height:18px;flex:none;color:var(--x-tense,#D08A2E)}.atc-mn div{display:flex;flex-direction:column;gap:2px}.atc-mn span{opacity:.8}
+.atc-nudge{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:var(--x-r-card-sm,10px);background:var(--x-tense-container,#FFE3D0);color:var(--x-on-tense-container,#5D2F00);font-size:12px;line-height:16px}
+.atc-nudge>div{display:flex;gap:8px;margin-top:2px}.atc-nudge .atc-btn{flex:1;height:34px;font-size:13px;border:0;cursor:pointer}.atc-nudge[hidden],.atc-rq[hidden]{display:none}
+.atc-rq{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:16px}.atc-rq>b,.atc-rq>summary{font-weight:700;cursor:default}details.atc-rq>summary{cursor:pointer}
+.atc-rq ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;max-height:156px;overflow:auto}.atc-rq li{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.atc-st{flex:none;padding:1px 8px;border-radius:10px;font:600 11px/16px var(--x-font-body,inherit);font-style:normal;background:var(--x-tile-2,rgba(127,127,127,.15))}
+.atc-st.is-ok{background:var(--x-ok-container,#C4EED0);color:var(--x-on-ok-container,#072711)}.atc-st.is-no{background:var(--x-danger-container,#FFE2DD);color:var(--x-on-danger-container,#7E0004)}
+.atc-lnk{align-self:flex-start;padding:0;border:0;background:none;color:var(--md-sys-color-primary,inherit);font:600 12px/16px inherit;cursor:pointer;text-decoration:underline}.atc-lnk[hidden]{display:none}
+.atc-rn{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.atc-toast{position:fixed;left:50%;bottom:24px;z-index:2147483000;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(520px,90vw);padding:10px 16px;border-radius:12px;background:var(--md-sys-color-inverse-surface,#303030);color:var(--md-sys-color-inverse-on-surface,#F2F2F2);font:500 13px/18px var(--x-font-body,system-ui);box-shadow:0 6px 20px rgba(0,0,0,.3);transition:opacity .2s,transform .2s}
+.atc-toast.is-on{opacity:1;transform:translate(-50%,0)}
+.atc-mo-open{width:100%;gap:8px;border:0;cursor:pointer}.atc-mo-open[hidden]{display:none}.atc-rn>.atc-mo-open{align-self:flex-start;width:auto}
+.atc-mo{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:rgba(0,0,0,.42);font:400 13px/18px var(--x-font-body,system-ui)}
+.atc-mo-d{width:min(560px,94vw);max-height:90vh;overflow:auto;box-sizing:border-box;padding:16px 18px 18px;border-radius:var(--x-r-hero,20px);background:var(--md-sys-color-surface-container,#fff);color:var(--md-sys-color-on-surface,#1f1f1f);box-shadow:0 12px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;outline:none}
+.atc-mo-t,.atc-mo-s,.atc-mo-b{display:flex;gap:6px;align-items:center}.atc-mo-t button,.atc-mo-s button{padding:6px 14px;border:1px solid var(--md-sys-color-outline-variant,#ccc);border-radius:16px;background:none;color:inherit;font:600 13px/18px inherit;cursor:pointer}
+.atc-mo-t button.is-on,.atc-mo-s button.is-on{background:var(--md-sys-color-secondary-container,#d3e3fd);color:var(--md-sys-color-on-secondary-container,#041e49);border-color:transparent}
+.atc-mo-t .atc-mo-x{margin-left:auto;border:0;font-size:16px;padding:4px 10px}.atc-mo-b .atc-btn{flex:1;border:0;cursor:pointer;height:36px;font-size:13px}
+.atc-kps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.atc-kp{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:var(--md-sys-color-surface-container-high,#eef2f6)}
+.atc-kp b{font:700 20px/26px var(--x-font-num,inherit)}.atc-kp i{font-style:normal;font-size:11px;line-height:15px;opacity:.75}.atc-kp.is-warn b{color:var(--x-tense,#b3261e)}
+.atc-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.atc-cal>i{font-style:normal;font-size:11px;opacity:.6}
+.atc-cal>span{aspect-ratio:1.6;display:grid;place-items:center;border-radius:8px;font:600 12px var(--x-font-num,inherit);background:var(--md-sys-color-surface-container-high,#eef2f6)}.atc-cal>span:empty{background:none}
+.atc-cal .c-present,.atc-cal-k .c-present{background:color-mix(in srgb,var(--x-ok,#1e8a5a) calc(25% + var(--a,1) * 55%),transparent);color:#fff}
+.atc-cal .c-late,.atc-cal-k .c-late{background:color-mix(in srgb,var(--x-tense,#9a5200) calc(30% + var(--a,1) * 50%),transparent);color:#fff}
+.atc-cal .c-leave,.atc-cal-k .c-leave{background:var(--x-home-container,#e0e8ff);color:var(--x-on-home-container,#00397f)}.atc-cal .c-absent,.atc-cal-k .c-absent{background:var(--x-danger-container,#ffe2dd);color:var(--x-on-danger-container,#7e0004)}
+.atc-cal .c-off,.atc-cal-k .c-off{background:var(--x-void-container,#ece4ff);color:var(--x-on-void-container,#401e9c)}
+.atc-cal-k{display:flex;gap:6px;flex-wrap:wrap;font-size:11px}.atc-cal-k span{padding:1px 8px;border-radius:8px}
+.atc-mo-n{margin:0;font-size:11px;line-height:15px;opacity:.7}.atc-lp{display:flex;flex-direction:column;gap:8px}.atc-lp label{display:flex;gap:8px;align-items:center;justify-content:space-between;max-width:280px}
+.atc-lp input{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--md-sys-color-outline-variant,#ccc);background:none;color:inherit}.atc-lp-o{margin:0;font-weight:600}.atc-lp .atc-btn{align-self:flex-start;padding:0 16px}
+.atc-td{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px}.atc-td[hidden]{display:none}.atc-td ul{margin:0;padding:0 0 0 16px}
+.atc-pal{position:fixed;inset:0;z-index:2147482500;display:flex;justify-content:center;align-items:flex-start;padding-top:14vh;background:rgba(0,0,0,.35);font:400 14px/20px var(--x-font-body,system-ui)}
+.atc-pal-d{width:min(560px,92vw);border-radius:16px;overflow:hidden;background:var(--md-sys-color-surface-container-high,#fff);color:var(--md-sys-color-on-surface,#1f1f1f);box-shadow:0 16px 48px rgba(0,0,0,.4)}
+.atc-pal input{width:100%;box-sizing:border-box;padding:14px 18px;border:0;border-bottom:1px solid var(--md-sys-color-outline-variant,#ddd);background:none;color:inherit;font:500 16px/22px inherit;outline:none}
+.atc-pal ul{margin:0;padding:6px;list-style:none;max-height:50vh;overflow:auto}.atc-pal li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;cursor:pointer}
+.atc-pal li i{font-style:normal;font-size:12px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atc-pal li[aria-selected],.atc-pal li:hover{background:var(--md-sys-color-secondary-container,#d3e3fd)}.atc-pal li.is-none{opacity:.6;cursor:default}`;
 
 // LOADER (M3 loading indicator, design xLoader) over EGP's blockUI gif, every route: the img's own box is the
 // indicator (gif swapped for a clear pixel), the blockMsg its container. A spring morph and quarter turn every
@@ -1612,19 +1891,23 @@ function mountChip(on) {
     if (!host) { if (chip) chip.remove(); return; }
     if (!chip) {
         chip = D.createElement('div'); chip.setAttribute('role', 'group'); chip.setAttribute('aria-label', "Today's time");
-        chip.innerHTML = `<button type="button" class="atc-chip-b" aria-haspopup="dialog" aria-expanded="false">${ring(24)}<span data-k="chip">—</span></button>`
+        chip.innerHTML = `<button type="button" class="atc-chip-b" aria-haspopup="dialog" aria-expanded="false">${ring(24)}<span data-k="chip">—</span><b class="atc-miss" hidden></b></button>`
             + `<button type="button" class="atc-chip-t" aria-haspopup="dialog" aria-expanded="false" aria-label="Open today's time">${icon('down')}</button>`
             + `<div class="atc-pop" role="dialog" aria-label="Today's time" hidden><div class="atc-pop-h"><div class="atc-mood" data-k="mood"></div>`
             + `<div class="atc-pop-m"><span class="atc-k" data-k="head"></span><span class="atc-big" data-k="big"></span></div><div class="atc-pop-e"><span data-k="endl"></span><b data-k="end"></b></div></div>`
             + `<div class="atc-wv" role="progressbar" aria-label="Shift progress"><div class="atc-wv-a"></div><div class="atc-wv-t"></div><div class="atc-wv-s"></div></div>`
             + `<div class="atc-err">${icon('off')}<span>Couldn't reach attendance. Times are hidden, not stale.</span></div>`
             + `<div class="atc-pop-x"><span class="atc-streak">🔥 <span data-k="streak"></span></span><span class="atc-lv" data-k="lv"></span><span data-k="lvl"></span><span class="atc-xp" data-k="xp"></span></div>`
+            + `<div class="atc-nudge" hidden><b>Past your shift</b><span>Extra time is paid only with an approved late-sitting request.</span><div><button type="button" class="atc-btn" data-act="ls">Request late sitting</button><button type="button" class="atc-btn is-tonal" data-act="lsno">Not today</button></div></div>`
+            + `<div class="atc-td" hidden><b>Today</b><ul></ul></div>`
+            + `<div class="atc-rq" hidden><b>My requests</b><ul></ul><button type="button" class="atc-lnk" data-act="notify" hidden>Notify me when a status changes</button></div>`
+            + `<div class="atc-mp" hidden><b>Missing punches</b><ul></ul><span>They can turn into absents. Ask your supervisor to correct them.</span></div>`
             + `<div class="atc-pop-b"><a class="atc-btn" href="#/time-absence/attendence-record">${icon('event')}<span>Open attendance</span></a>`
-            + ('documentPictureInPicture' in window ? `<button type="button" class="atc-btn is-tonal" data-act="float" title="Float the timer in an always-on-top window">${sym('picture_in_picture_alt')}<span>Float</span></button>` : '') + '</div></div>';
+            + ('documentPictureInPicture' in window ? `<button type="button" class="atc-btn is-tonal" data-act="float" title="Float the timer in an always-on-top window">${sym('picture_in_picture_alt')}<span>Float</span></button>` : '') + '</div>' + `<button type="button" class="atc-btn is-tonal atc-mo-open" data-act="month" hidden>${sym('calendar_month')}<span>My month &amp; leave</span></button>` + '</div>';
         pop = chip.querySelector('.atc-pop');
         const btns = chip.querySelectorAll(':scope > button'), show = v => { pop.hidden = !v; btns.forEach(b => b.setAttribute('aria-expanded', v)); chip.dataset.open = v ? '1' : ''; paint(); };
         btns.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); show(pop.hidden); }));
-        pop.addEventListener('click', e => { if (e.target.closest('a')) show(false); if (e.target.closest('[data-act=float]')) { show(false); (ATC.float || floatWin)(); } });
+        pop.addEventListener('click', e => { if (e.target.closest('a')) show(false); if (e.target.closest('[data-act=float]')) { show(false); (ATC.float || floatWin)(); } if (reqAct(e)) show(false); });
         D.addEventListener('click', e => { if (chip && !pop.hidden && !chip.contains(e.target)) show(false); });
         D.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { show(false); btns[0].focus(); } });
     }
@@ -1646,6 +1929,49 @@ function mountPanel(on) {
     if (mring && mring.isConnected) return;
     const at = D.querySelector('#total-time-summary .ws-time-top .ws-at'); if (!at) return;
     at.insertAdjacentHTML('beforebegin', ring(112)); mring = at.previousElementSibling;
+}
+// MISSING PUNCHES: a count on the chip and a list in its popover; on Attendance (no chip) a notice above the Punch Log.
+let mnote = null;
+function paintMiss(onAtt) {
+    const m = missing(), k = missKey(m); missN = m.length;
+    if (chip && chip.isConnected) {
+        const b = chip.querySelector('.atc-miss'), l = chip.querySelector('.atc-mp');
+        if (b.dataset.sig !== k) { b.dataset.sig = k; b.hidden = l.hidden = !missN; put(b, String(missN)); l.querySelector('ul').innerHTML = m.map(x => `<li>${missRow(x)}</li>`).join(''); }
+    }
+    const t = onAtt && missN && D.querySelector('#total-time-summary .modern-table');
+    if (!t) { if (mnote) { mnote.remove(); mnote = null; } return; }
+    if (!mnote) { mnote = D.createElement('div'); mnote.className = 'atc-mn'; mnote.setAttribute('role', 'status'); }
+    if (mnote.dataset.sig !== k) { mnote.dataset.sig = k; mnote.innerHTML = `${icon('history')}<div><b>${missN} missing punch${missN > 1 ? 'es' : ''} this month</b><span>${m.map(missRow).join(' · ')}</span><span>They can turn into absents. Ask your supervisor to correct them.</span></div>`; }
+    if (mnote.nextElementSibling !== t) t.before(mnote);
+}
+
+// REQUESTS + NUDGE: the popover's cards, and on Attendance the same above the Punch Log (requests folded).
+const NUDGE_HTML = '<div class="atc-nudge" hidden><b>Past your shift</b><span>Extra time is paid only with an approved late-sitting request.</span><div><button type="button" class="atc-btn" data-act="ls">Request late sitting</button><button type="button" class="atc-btn is-tonal" data-act="lsno">Not today</button></div></div>';
+function reqAct(e) {
+    const a = (e.target.closest('[data-act]') || {}).dataset; const act = a && a.act; if (!act) return false;
+    if (act === 'ls') { openLateSitting(); return true; }
+    if (act === 'month') { openMonth(); return true; }
+    if (act === 'lsno') { localStorage.setItem('atcLsNo', new Date().toDateString()); reqT = 0; return false; }
+    if (act === 'notify' && window.Notification) { Notification.requestPermission().then(() => { reqT = 0; }); return false; }
+    return false;
+}
+let reqT = 0, reqL = [], nudge = false, rnote = null, todL = [];
+function paintReq(onAtt) {
+    if (Date.now() - reqT > 5000) { reqT = Date.now(); const plus = !!(ATC.plus && ATC.plus()); reqL = plus ? requests() : []; reqWatch(reqL); nudge = plus && nudgeDue(times()); todL = plus ? todayRows() : []; if (plus) palLearn(); }
+    const tdRows = todL.map(t => `<li>${esc(t)}</li>`).join(''), rows = reqL.map(x => `<li><span>${esc(x.what)}</span><i class="atc-st is-${reqTone(x.st)}">${esc(x.st)}</i></li>`).join(''), k = rows + nudge + tdRows;
+    const canAsk = !!window.Notification && Notification.permission === 'default', plusNow = !!(ATC.plus && ATC.plus());
+    if (chip && chip.isConnected) {
+        const n = chip.querySelector('.atc-nudge'), r = chip.querySelector('.atc-rq');
+        if (r.dataset.sig !== k) { r.dataset.sig = k; r.hidden = !reqL.length; r.querySelector('ul').innerHTML = rows; n.hidden = !nudge; const td = chip.querySelector('.atc-td'); td.hidden = !todL.length; td.querySelector('ul').innerHTML = tdRows; }
+        const nb = r.querySelector('[data-act=notify]'); if (nb.hidden === canAsk) nb.hidden = !canAsk;
+        const mb = chip.querySelector('.atc-mo-open'); if (mb.hidden === plusNow) mb.hidden = !plusNow;
+    }
+    const t = onAtt && plusNow && D.querySelector('#total-time-summary .modern-table');
+    if (!t) { if (rnote) { rnote.remove(); rnote = null; } return; }
+    if (!rnote) { rnote = D.createElement('div'); rnote.className = 'atc-rn'; rnote.addEventListener('click', reqAct); }
+    if (rnote.dataset.sig !== k) { rnote.dataset.sig = k; const pend = reqL.filter(x => reqTone(x.st) === 'wait').length;
+        rnote.innerHTML = `<button type="button" class="atc-btn is-tonal atc-mo-open" data-act="month">${sym('calendar_month')}<span>My month &amp; leave</span></button>` + (nudge ? NUDGE_HTML.replace(' hidden', '') : '') + (todL.length ? `<div class="atc-td"><b>Today</b><ul>${tdRows}</ul></div>` : '') + (reqL.length ? `<details class="atc-rq"><summary>My requests${pend ? ' · ' + pend + ' pending' : ''}</summary><ul>${rows}</ul></details>` : ''); }
+    const before = mnote && mnote.isConnected ? mnote : t; if (rnote.nextElementSibling !== before) before.before(rnote);
 }
 
 // One pass over every mounted ring and label; writes only what changed.
@@ -2120,9 +2446,9 @@ function paint() {
         mood: P().emojiSet === 'none' ? '' : MOOD[st] };
     if (chip && chip.isConnected) {
         cls(chip, 'atc-chip st-' + st + (chip.dataset.open ? ' is-open' : ''));
-        put(chip.querySelector('[data-k=chip]'), txt.chip); chip.firstChild.setAttribute('aria-label', hb[0] + ' ' + hb[1]);
+        put(chip.querySelector('[data-k=chip]'), txt.chip); chip.firstChild.setAttribute('aria-label', hb[0] + ' ' + hb[1] + (missN ? `, ${missN} missing punch${missN > 1 ? 'es' : ''}` : ''));
         if (!pop.hidden) {
-            const x = lsJSON('userXP'); Object.assign(txt, { streak: (x.consecutiveDays || 0) + '-day streak', lv: String(x.level || 1), lvl: 'Level ' + (x.level || 1), xp: (x.totalXP || 0).toLocaleString() + ' XP' });
+            const x = lsJSON('userXP'); Object.assign(txt, { streak: (x.consecutiveDays || 0) + '-day streak', lv: String(x.level || 1), lvl: 'Level ' + (x.level || 1) + (ATC.title ? ' · ' + ATC.title(x.level) : ''), xp: (x.totalXP || 0).toLocaleString() + ' XP' });
             cls(pop, 'atc-pop st-' + st); pop.querySelectorAll('[data-k]').forEach(el => put(el, txt[el.dataset.k]));
             const wv = pop.querySelector('.atc-wv'), w = pO.toFixed(4); cls(wv, 'atc-wv' + (wavy ? ' is-live' : ''));
             if (wv.style.getPropertyValue('--wp') !== w) { wv.style.setProperty('--wp', w); wv.setAttribute('aria-valuenow', Math.round(pO * 100)); }
@@ -2166,6 +2492,29 @@ function mountECClose() {
     h.querySelector('.atc-ec-x').addEventListener('click', () => ecClose(m));
 }
 D.addEventListener('keydown', e => { const m = e.key === 'Escape' && D.getElementById('early-coming-modal'); if (m && isOpen(m)) ecClose(m); });
+// FORCED POP-UPS (Attitude evaluation, EduCare videos, any new one): a modal with a static backdrop and no way out gets
+// "Close for today", as Early Coming does; one closed today is shut again the moment it opens. Modals with their own
+// close or cancel, and confirmations (Yes / No / OK), are left alone. Keyed by id, else by title.
+const POP_KEY = 'atcPopClosed', popKey = m => m.id || ((m.querySelector('.modal-title') || {}).textContent || '').trim().slice(0, 60);
+const popToday = m => { const k = popKey(m); return !!k && lsJSON(POP_KEY)[k] === new Date().toDateString(); };
+const popStatic = m => (m.getAttribute('data-bs-backdrop') || m.getAttribute('data-backdrop')) === 'static';
+const DISMISS = '[data-bs-dismiss="modal"],[data-dismiss="modal"],.btn-close,.close';
+const popWayOut = m => [...m.querySelectorAll(DISMISS)].some(b => !b.classList.contains('atc-pop-x') && b.offsetParent !== null)
+    || [...m.querySelectorAll('button,a.btn')].some(b => /^(cancel|no|yes|close|ok|back|later|skip|not now)$/i.test(b.textContent.trim()));
+function popClose(m) { const k = popKey(m), st = lsJSON(POP_KEY); if (k) { st[k] = new Date().toDateString(); try { localStorage.setItem(POP_KEY, JSON.stringify(st)); } catch (_) {} } hideModal(m); }
+function mountPopClose() {
+    D.querySelectorAll('.modal').forEach(m => {
+        if (m.id === 'early-coming-modal' || !popStatic(m)) return;
+        if (!m._atcPop) { m._atcPop = new MutationObserver(() => { if (isOpen(m) && popToday(m)) hideModal(m); }); m._atcPop.observe(m, { attributes: true, attributeFilter: ['class', 'style'] }); }
+        if (!isOpen(m)) return; if (popToday(m)) return hideModal(m);
+        if (m.querySelector('.atc-pop-x') || popWayOut(m)) return;
+        const x = '<button type="button" class="btn-close atc-pop-x" aria-label="Close for today" title="Close for today: it asks again tomorrow"></button>', h = m.querySelector('.modal-header');
+        if (h) { h.style.display = 'flex'; h.style.alignItems = 'center'; h.insertAdjacentHTML('beforeend', x.replace('atc-pop-x', 'atc-pop-x ms-auto')); }
+        else { const c = m.querySelector('.modal-content'); if (!c) return; c.style.position = 'relative'; c.insertAdjacentHTML('afterbegin', x.replace('class="btn-close atc-pop-x"', 'class="btn-close atc-pop-x" style="position:absolute;top:12px;right:12px;z-index:5"')); }
+        m.querySelector('.atc-pop-x').addEventListener('click', () => popClose(m));
+    });
+}
+D.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const m = [...D.querySelectorAll('.modal')].reverse().find(x => isOpen(x) && x.querySelector('.atc-pop-x')); if (m) popClose(m); });
 // A modal EGP renders inside a card (Co-Workers' +N list): the card's glass, isolation or lift z-index is a stacking
 // context, so <body>'s backdrop (1050) covers the modal (1055). While it is open those ancestors stop being one.
 const MH = 'atc-modal-host', mhCreates = c => c.isolation === 'isolate' || c.transform !== 'none' || c.filter !== 'none' || (c.backdropFilter || c.webkitBackdropFilter || 'none') !== 'none'
@@ -2194,7 +2543,8 @@ ATC.tick = att => {
     safe('chip', () => mountChip(r !== 'att'));
     safe('time', () => mountTime(r === 'tl' && !!(snap && snap.act != null)));
     safe('panel', () => mountPanel(att && p.displayTheme === 'material'));
-    safe('modal', () => { mountECClose(); unstick(); mhBindJq(); });
+    safe('miss', () => paintMiss(r === 'att')); safe('req', () => paintReq(r === 'att')); safe('alerts', () => shiftAlerts(times())); safe('auto', autoLabel); if (r === 'tl') safe('ls', lsOpen);
+    safe('modal', () => { mountECClose(); mountPopClose(); unstick(); mhBindJq(); });
     if (web && r === 'tl') [tagCards, renderOver, mountDecor, mountProfileChip, mountProfileGrid, markPrayer, mountCols].forEach(f => safe(f.name, f));
     if (web && r === 'att') safe('att', mountAtt);
     if (web && r === 'lr') safe('lr', mountLeave);

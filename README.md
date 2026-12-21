@@ -1,177 +1,64 @@
-# Enhanced Attendance Time Checker 2025 ✨
+# Attendance Time Checker Plus (ATC)
 
-A modern, stylish browser console script for tracking attendance with GenZ vibes and 2025 UI standards.
+A userscript for the Global Portal. On the attendance page it turns your punches into a live day: time left, when you can leave, a punch log and a mood that changes as the shift goes. Around that it adds an office game suite with a shared leaderboard and, with **Plus**, a themed portal with your own attendance data on every page.
 
-## Features 🚀
+Install: see [INSTALLATION.md](INSTALLATION.md). The loader fetches `AttendanceTimeCheckerPlus.js` from this repo on every load, so everyone always runs the latest `main`. The widget then fetches its companion, `ATCShell.js`, which runs on every portal page.
 
-### 🌐 Portal Companion & Web Theme (v9.0, build v15)
-The widget now loads a companion, `ATCShell.js`, on every portal page:
-- **Navbar time chip**: your countdown on every page, with a mini widget (shift progress, streak, level and XP) in its popover
-- **Timeline time card**: a progress ring and the countdown in the profile card
-- **Material You**: a fourth Display Theme beside Glassmorphic Aurora, Cyberpunk HUD and Just Business
-- **Web Theme (Plus)**: Timeline and Attendance follow your Display Theme, with Material 3 cards, a bento summary, filter chips, a two-column Attendance layout and the M3 loading indicator. Turn it off in Settings › Theme › Web Theme to theme the widget only
+## Your day (everyone)
 
-### 🎨 Modern UI Design (2025 Standards)
-- **Glassmorphism Effects**: Translucent backgrounds with blur effects
-- **Smooth Animations**: CSS transitions and keyframe animations
-- **Responsive Design**: Works on all screen sizes
-- **Dark Mode Support**: Automatic adaptation to user preferences
-- **Inter Font**: Modern typography following current design trends
+- **Countdown and "Complete at"**: worked time, time left, overtime, and the shift's end time (later when you take breaks). A gap of 6 hours or more restarts the count.
+- **Punch Log**: each session with its check-in, check-out and break. It updates when you punch, with no reload needed.
+- **Shift Duration**: Settings › General. **Auto** (the default) uses your office timing from the portal (Plus); without it, Auto is 8h. The fixed lengths (4h–15h) are still there for a short-leave day or overtime.
+- **Float window**: an always-on-top timer (Picture-in-Picture) that keeps ticking in another tab.
+- **Mood**: faces that change through the shift, then the overtime clown.
+- **Desk card**: your own image and rotating quotes.
 
-### � Complete Original Functionality Preserved
-- **Real-time Updates**: Updates every 1 second (matching original)
-- **Check-in/Check-out Tracking**: Complete attendance monitoring
-- **Break Duration Calculation**: Automatic break time detection
-- **6+ Hour Gap Detection**: Warns about long breaks (not counted in total)
-- **Cross-midnight Support**: Handles shifts that go past midnight
-- **Total Time Calculation**: Accurate work time tracking
-- **Remaining Time Display**: Shows time left to complete 8 hours
-- **Completion Time Estimation**: Predicts when you'll finish
-- **Button Event Handling**: Refreshes on submit button clicks
-- **Debug Console Logging**: Maintains original debugging features
+## With Plus
 
-### �😄 Emoji Progress System (NEW!)
-The script displays different emojis based on your work progress:
-- **0-1 hours**: 😭 (just started)
-- **1-2 hours**: 😖 (still struggling)
-- **2-3 hours**: 😟 (getting through it)
-- **3-4 hours**: 😓 (halfway point stress)
-- **4-5 hours**: 😌 (finding peace)
-- **5-6 hours**: 🙂 (feeling better)
-- **6-7 hours**: ☺️ (almost there)
-- **7-8 hours**: 😄 (happy to finish)
-- **8-8.5 hours**: 🏃💨 (running to finish)
-- **8.5+ hours**: 🫵🤡 (overtime clown mode)
+Plus is a per-browser licence (or a login on the leaderboard). Everything below uses **only your own data**: the same portal requests your own pages make, with no employee id sent, so the portal answers for whoever is logged in. Nothing is sent anywhere else, and ATC never submits anything on your behalf.
 
-### 🏠🏢 WFH/WFO Hour Tracking (NEW!)
-Automatically distinguishes between Work From Home and Work From Office hours:
-- **Smart Detection**: Identifies WFH sessions via `set-purple` class
-- **Visual Separation**: Color-coded stat cards for WFH (purple 🟣) and WFO (blue 🔵)
-- **Table Badges**: Each session shows 🏠 WFH or 🏢 WFO badge
-- **Adaptive Layout**: Shows detailed breakdown only when WFH hours exist
-- **Real-time Tracking**: Updates WFH/WFO hours live as you work
-- **Modern UI**: Follows 2025 dashboard design best practices
+- **Web Theme**: Timeline, Attendance, Leave Record and every other page follow your Display Theme (Settings › Theme › Web Theme turns it off).
+- **Navbar chip**: your countdown on every page; its popover holds the rest.
+- **Auto shift**: your office start to end, minus today's approved short leave. Achievements and XP milestones use it too.
+- **Missing punches**: a count on the chip and a notice on Attendance, before they become absents.
+- **My requests**: leave, late sitting, early coming, vehicle pass and resignation statuses in one list, with a toast when one changes. "Notify me" adds desktop notifications.
+- **Late-sitting nudge**: 15 minutes past your shift with no request today, a button opens the portal's own Late Sitting form.
+- **My month**: a calendar of the month, attendance % (present ÷ (present + absent), as the Ops Dashboard counts it; holidays don't count), late days, average hours and times, extra hours approved or not, copy and CSV.
+- **Leave**: your balances, and a planner that shows what a range costs, weekend days under the sandwich rule included.
+- **End of shift**: a toast (and a desktop notification, if allowed) at 0:00 and at +10 minutes; the countdown also sits in the tab title.
+- **Today**: your next meeting, and renewals the portal flags (CNIC, vehicle pass).
+- **Ctrl+K**: jump to any portal page by name.
 
-**When WFH Hours Exist:**
-- Total Worked (green)
-- 🏠 Work From Home hours (purple gradient)
-- 🏢 Work From Office hours (blue gradient)
-- Remaining time (orange)
-- Complete At time (purple)
+## Games and progression (Plus)
 
-**When No WFH Hours:**
-- Total Worked (green)
-- Remaining time (orange)
-- Complete At time (purple)
+| Game | Modes |
+|---|---|
+| Snake | Endless, Walled, Levels; skins |
+| 8-Ball, 9-Ball, Snooker, Quick Fire | vs CPU (adaptive), hot-seat, online over the office LAN, tournaments; 10 cues |
+| AimLab | Chaos, Sprint, Endless, Levels, Screen, Target, in 2D and 3D |
+| Keystorm (typing) | Text and Code × Easy, Normal, Hard; ghosts, weak-key drills |
+| Ludo | vs CPU (adaptive), 2–4 player hot-seat |
+| Tetris, Breakout | one mode each |
 
-### ⏰ Live Countdown Timer (NEW!)
-- **Real-time Countdown**: Live HH:MM:SS countdown to completion
-- **"Time Until Freedom"**: GenZ-friendly messaging
-- **Visual Effects**: Pulsing animations and shimmer effects
-- **Auto-celebration**: Changes to celebration mode when complete
-- **Memory Efficient**: Proper cleanup when not needed
+- **XP and levels**: XP for each hour worked and for play. Levels carry an office title: Intern, Associate, Specialist, Senior, Lead, Principal, Director, VP, Partner.
+- **Achievements**: 44 to earn.
+- **Streak**: worked weekdays in a row. Weekends, approved leave and holidays don't break it. Every 5 days in a row banks a **streak freeze** (up to 2) that covers a missed day.
+- **Daily challenge**: one each day, the same for everyone, +50 XP.
+- **Leaderboard**: total XP plus a board per game and tier, synced through a GitHub gist by a bot. Passwords never leave the browser (only a salted hash is sent).
 
-### 📊 Enhanced Features
-- **Real-time Progress Bar**: Visual representation of work completion
-- **Modern Card Layout**: Statistics displayed in beautiful cards
-- **Glassmorphic Table**: Attendance data in a stylish table
-- **Smooth Hover Effects**: Interactive elements with modern transitions
-- **Auto-refresh**: Updates every 1 second (real-time like original)
-- **All Original Features**: Complete backward compatibility maintained
+## Themes
 
-## Installation 📱
+Glassmorphic Aurora, Liquid Glass, Cyberpunk HUD, Just Business and Material You, each with its own settings in Settings › Theme.
 
-### For Chrome Browser Extension Users:
-1. Install a custom CSS/JS injection extension (like "User JavaScript and CSS" or "Stylus")
-2. Copy the entire content from `EnhancedAttendanceTimeChecker.js`
-3. Paste it into the extension as a new script
-4. Set it to run on: `https://globalportal.mtbc.com/#/time-absence/attendence-record`
-5. Save and enable the script
+## For developers
 
-### Manual Installation:
-1. Open Chrome Developer Tools (F12)
-2. Go to the Console tab
-3. Paste the script content
-4. Press Enter to execute
+| Folder | What |
+|---|---|
+| `AttendanceTimeCheckerPlus.js` | The widget (one IIFE; a 30,000-line ceiling) |
+| `ATCShell.js` | The portal-wide companion: chip, Web Theme, portal data |
+| `pool-dev/`, `snake-dev/`, `aim-dev/`, `typist-dev/`, `ludo-dev/`, `cyber-dev/` | Game and theme sources, spliced into the widget by each folder's `reinsert.js` |
+| `shell-dev/` | ATCShell's tools: `host-run.js` (a stand-in portal with the real scripts), `compare.js`, the gap ledger |
+| `mp-server/` | The LAN server for online cue games |
+| `tools/` | `attendance-verify.js` (the attendance day, XP, streaks), `page-perf.js`, `games-key.js` |
 
-## Usage 💻
-
-1. Navigate to your attendance portal: `https://globalportal.mtbc.com/#/time-absence/attendence-record`
-2. The enhanced UI will automatically appear with:
-   - Modern glassmorphic design
-   - Emoji showing your current work mood
-   - Beautiful statistics cards
-   - Progress bar indicating completion
-   - Estimated completion time
-
-## Technical Details 🔧
-
-### CSS Features Used:
-- **Backdrop-filter**: For glassmorphism effects
-- **CSS Grid**: Responsive layout system
-- **CSS Custom Properties**: For consistent theming
-- **Flexbox**: For component alignment
-- **CSS Animations**: Smooth transitions and effects
-
-### JavaScript Enhancements:
-- **Performance Optimized**: Reduced update frequency
-- **Error Handling**: Robust script execution
-- **Memory Efficient**: Clean DOM manipulation
-- **Modern ES6+**: Arrow functions, template literals
-
-### 2025 Design Trends Implemented:
-- ✅ Glassmorphism
-- ✅ Neumorphism elements
-- ✅ Smooth micro-interactions
-- ✅ Progressive enhancement
-- ✅ Accessibility considerations
-- ✅ Mobile-first responsive design
-- ✅ Dark mode support
-
-## Browser Compatibility 🌐
-
-- ✅ Chrome 90+
-- ✅ Firefox 88+
-- ✅ Safari 14+
-- ✅ Edge 90+
-
-## GenZ Features 😎
-
-- **Emoji Progression**: Visual mood indicator
-- **WFH/WFO Tracking**: Hybrid work visibility with modern dashboard UI
-- **Work Type Badges**: 🏠 and 🏢 icons for quick recognition
-- **Color-Coded Cards**: Purple for WFH, Blue for WFO, Green for totals
-- **Smart Display**: Only shows breakdown when relevant
-- **Modern Aesthetics**: Following TikTok/Instagram design trends
-- **Smooth Animations**: Satisfying micro-interactions
-- **Clean Typography**: Easy-to-read Inter font
-- **Color Psychology**: Strategic use of colors for productivity
-
-## Performance 🚄
-
-- **Optimized Updates**: 30-second intervals instead of 1-second
-- **Efficient DOM Manipulation**: Minimal reflows and repaints
-- **CSS-based Animations**: Hardware-accelerated transforms
-- **Lazy Loading**: Styles injected only when needed
-
-## Customization 🎛️
-
-You can easily customize:
-- Emoji progression sequence
-- Color schemes
-- Animation timing
-- Update frequency
-- Visual effects intensity
-- WFH/WFO colors and icons
-
-## Additional Documentation 📚
-
-- **WFH/WFO Feature Guide**: See `WFH_WFO_Feature_Guide.md` for detailed documentation
-- **Quick Start Guide**: Check `WFH_WFO_QUICK_START.md` for fast setup
-- **Testing Guide**: Review `WFH_WFO_TESTING_GUIDE.md` for validation scenarios
-- **Installation Guide**: Full setup instructions in `INSTALLATION.md`
-
----
-
-**Built with ❤️ for the modern workplace** 
-*Combining productivity with personality* 🚀
+Run the verify scripts with a modern Node (`"C:/Program Files/nodejs/node.exe"` here; the `node` on PATH is v10). Each folder's README lists its checks. `docs/archive/` holds older guides kept for history.

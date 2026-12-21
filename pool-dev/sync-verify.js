@@ -110,10 +110,11 @@ async function dispatch(payload, players, opts) {
     let wrotePub = false, wrotePriv = false;
     const fetch = async (url, init) => {
         const store = /logins-gist/.test(url) ? priv : pub;
+        if (/^raw:\/\//.test(url)) return { ok: true, text: async () => pub[url.slice(6)] };
         if (!init || !init.method || init.method === 'GET') {
             const files = {};
-            for (const [name, content] of Object.entries(store)) files[name] = { content };
-            return { ok: true, json: async () => ({ files }) };
+            for (const [name, content] of Object.entries(store)) files[name] = store === pub && o.cut === name ? { content: content.slice(0, 40), truncated: true, raw_url: 'raw://' + name } : { content };
+            return { ok: true, json: async () => ({ files, truncated: store === pub && !!o.truncated }) };
         }
         const body = JSON.parse(init.body);
         for (const [name, file] of Object.entries(body.files)) { if (file === null) delete store[name]; else store[name] = file.content; }
@@ -333,10 +334,11 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         const nc = require('crypto');
         // What the browser sends: PBKDF2(password, 'atc-login:' + lowercase name), never the password.
         const pwOf = (name, password) => nc.pbkdf2Sync(password, 'atc-login:' + name.toLowerCase(), 100000, 32, 'sha256').toString('hex');
-        const TAG = 'c'.repeat(32), NEW_TAG = 'd'.repeat(32), PW = pwOf('Hann', 'pool-shark-7');
+        const NEW_PLUS = 'e'.repeat(64), NEW_TAG = nc.createHash('sha256').update(NEW_PLUS).digest('hex').slice(0, 32);
+        const TAG = 'c'.repeat(32), PW = pwOf('Hann', 'pool-shark-7');
         const unlocked = { gamesUnlock: { n: 1, tags: { [TAG]: { at: 'x', n: 0 } } } };
         const me = extra => [stored({}, Object.assign({ displayName: 'Hann' }, extra))];
-        const call = (event, payload, players, opts) => dispatch(Object.assign({ build_token: 'tok-now' }, payload), players, Object.assign({ event, context: true }, opts));
+        const call = (event, payload, players, opts) => dispatch(Object.assign({ build_token: 'tok-now' }, payload.tag === NEW_TAG && payload.plus === undefined ? { plus: NEW_PLUS } : {}, payload), players, Object.assign({ event, context: true }, opts));
         const ownC2 = { 'owners.json': JSON.stringify({ [PLUS_TAG]: { clientId: 'c2', at: 'x' } }) };
 
         r = await call('login-enroll', { client_id: 'c1', tag: TAG, name: 'Hann', pw: PW }, me(), { gist: unlocked, noPlus: true });
@@ -452,9 +454,34 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         ok('…and no longer with the old one', oldName.status(NEW_TAG).code === 'no_login');
         const twice = await ren({}, renamed.logins);
         ok('a rename sent twice (a resend) is done, not a wrong try', twice.status(TAG).ok === true && !twice.logins);
+        // The rename "already done" shortcut is a password check: it counts and rests (client ids are public).
+        let guess = enrolled.logins;
+        r = await call('login-rename', { client_id: 'c1', name: 'Zed', new_name: 'Hann', pw: PW, new_pw: pwOf('Hann', 'guess-0'), tag: TAG, rid: RID }, me(), { gist: unlocked, logins: guess });
+        ok('the rename shortcut no longer guesses for free: a wrong new_pw counts a failed try on that name', !!r.logins && r.logins.logins.hann.fails.length === 1 && r.status(TAG).ok === false, r.logins && r.logins.logins.hann);
+        guess = r.logins;
+        for (let i = 1; i < 5; i++) guess = (await call('login-rename', { client_id: 'c1', name: 'Zed', new_name: 'Hann', pw: PW, new_pw: pwOf('Hann', 'guess-' + i), tag: TAG, rid: RID }, me(), { gist: unlocked, logins: guess })).logins;
+        r = await call('login-rename', { client_id: 'c1', name: 'Zed', new_name: 'Hann', pw: PW, new_pw: PW, tag: TAG, rid: RID }, me(), { gist: unlocked, logins: guess });
+        ok('…and after 5 the name rests, even for the right password', r.status(TAG).code === 'resting', r.status(TAG));
+        // login: the browser is the one whose secret the request carries
+        r = await call('login', { tag: NEW_TAG, plus: PLUS, rid: RID, name: 'hann', pw: PW }, board, rest);
+        ok('a login naming another browser\'s tag is refused (the tag must match the secret it carries)', r.written === null && r.status(NEW_TAG).code === 'malformed', r.status(NEW_TAG));
+        r = await call('login', { tag: undefined, plus: NEW_PLUS, name: 'hann', pw: PW }, board, rest);
+        ok('…with no tag sent, the secret\'s own tag is the one granted', !!r.written && r.written.gamesUnlock.grants[NEW_TAG].clientId === 'c1');
         let thrown = null;
         try { await dispatch({ tag: NEW_TAG, name: 'Hann', pw: PW, build_token: 'tok-now' }, board, { event: 'login', logins: store, env: { LOGIN_GIST_ID: '' } }); } catch (e) { thrown = e; }
         ok('with no LOGIN_GIST_ID configured, logins fail loudly (the run fails)', !!thrown && /LOGIN_GIST_ID/.test(thrown.message));
+    }
+
+    head('A partial gist, and old status files');
+    {
+        let r = await send(next({}, 1), [stored({})], { truncated: true, catch: true });
+        ok('a truncated gist listing (over 300 files): the run fails and writes nothing', !!r.thrown && /truncated/.test(r.thrown.message) && r.written === null, r.thrown && r.thrown.message);
+        r = await send(next({}, 1), [stored({})], { cut: FILE });
+        ok('a board file over 1 MB (cut in the listing) is read in full from raw_url', !!r.player('c1') && r.player('c1').gameSessions === 101);
+        const old = { at: new Date(Date.now() - 20 * DAY).toISOString(), ok: true }, fresh = { at: new Date().toISOString(), ok: true };
+        const T2 = 'a'.repeat(32), T3 = 'b'.repeat(32), T4 = '9'.repeat(32);
+        r = await dispatch({ tag: T4, rid: 'abcdef12', name: 'nobody', pw: 'f'.repeat(64), build_token: 'tok-now' }, [stored({})], { event: 'login', context: true, files: { ['status-' + T2 + '.json']: JSON.stringify(old), ['status-' + T3 + '.json']: JSON.stringify(fresh), 'status-admin.json': JSON.stringify(old) } });
+        ok('a status write also removes status files untouched for 14 days (not recent ones, not the admin\'s)', !('status-' + T2 + '.json' in r.files) && ('status-' + T3 + '.json' in r.files) && ('status-admin.json' in r.files), Object.keys(r.files).filter(n => /^status-/.test(n)));
     }
 
     head('Plus in the cloud');
@@ -515,7 +542,7 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         const pwOf = (name, password) => nc.pbkdf2Sync(password, 'atc-login:' + name.toLowerCase(), 100000, 32, 'sha256').toString('hex');
         const PW = pwOf('Hann', 'pool-shark-7'), me = [stored({}, { displayName: 'Hann' })];
         const enrolled = await dispatch({ client_id: 'c1', name: 'Hann', pw: PW, build_token: 'tok-now' }, me, { event: 'login-enroll', context: true });
-        r = await dispatch({ tag: CRACK_TAG, rid: RID, name: 'Hann', pw: PW, build_token: 'tok-now' }, me, { event: 'login', context: true, files: Object.assign({}, enrolled.files, banned), logins: enrolled.logins });
+        r = await dispatch({ tag: CRACK_TAG, plus: CRACK, rid: RID, name: 'Hann', pw: PW, build_token: 'tok-now' }, me, { event: 'login', context: true, files: Object.assign({}, enrolled.files, banned), logins: enrolled.logins });
         ok('…nor log in, even with the right password', r.status(CRACK_TAG) && r.status(CRACK_TAG).code === 'banned' && !(r.written && r.written.gamesUnlock.tags[CRACK_TAG]));
 
         r = await dispatch({ tag: CRACK_TAG, build_token: 'tok-now' }, [], { event: 'admin-games-unban', files: banned });
@@ -532,7 +559,7 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
     head('Admin: replies, bans, restores, account bans');
     {
         const nc = require('crypto');
-        const ARID = '0123456789abcdef', T1 = '1'.repeat(32), T2 = '2'.repeat(32), T3 = '3'.repeat(32), T4 = '4'.repeat(32);
+        const tagOf = sec => require('crypto').createHash('sha256').update(sec).digest('hex').slice(0, 32), S1 = '1'.repeat(64), S4 = '4'.repeat(64), ARID = '0123456789abcdef', T1 = tagOf(S1), T2 = '2'.repeat(32), T3 = '3'.repeat(32), T4 = tagOf(S4);
         const adm = (event, extra, players, opts) => dispatch(Object.assign({ admin_key: 'admin', build_token: 'tok-now', rid: ARID }, extra), players || [stored({})], Object.assign({ event, catch: true }, opts));
         const reply = r => { try { return JSON.parse(r.files['status-admin.json']); } catch { return null; } };
         const plusFile = (t, d) => ({ ['plus-' + t + '.json']: JSON.stringify(d) });
@@ -555,7 +582,7 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         const pwOf = (name, password) => nc.pbkdf2Sync(password, 'atc-login:' + name.toLowerCase(), 100000, 32, 'sha256').toString('hex');
         const PW = pwOf('Hann', 'pool-shark-7'), me = [stored({}, { displayName: 'Hann' })];
         const enrolled = await dispatch({ client_id: 'c1', name: 'Hann', pw: PW, build_token: 'tok-now' }, me, { event: 'login-enroll', context: true });
-        r = await dispatch({ tag: T1, rid: ARID, name: 'Hann', pw: PW, build_token: 'tok-now' }, me, { event: 'login', context: true, files: Object.assign({}, enrolled.files, revoked), logins: enrolled.logins });
+        r = await dispatch({ tag: T1, plus: S1, rid: ARID, name: 'Hann', pw: PW, build_token: 'tok-now' }, me, { event: 'login', context: true, files: Object.assign({}, enrolled.files, revoked), logins: enrolled.logins });
         ok('…nor log in with the right password', r.status(T1) && r.status(T1).code === 'revoked' && !(r.written && r.written.gamesUnlock.tags[T1]));
         r = await adm('admin-games-unban', { tag: T1 }, [], { files: revoked });
         ok('unban (the console\'s) lifts bans only: a revoke stays', !!r.files['plus-' + T1 + '.json'] && reply(r).code === 'already');
@@ -587,7 +614,7 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         const after = r.files;
         r = await dispatch({ player: next({}, 0, { displayName: 'Hann' }), build_token: 'tok-now' }, [], { files: after });
         ok('a blocked account\'s next sync is refused', r.warnings.some(w => /blocklisted clientId c1/.test(w)) && !(r.written && r.written.players.some(p => p.clientId === 'c1')));
-        r = await dispatch({ tag: T4, rid: ARID, name: 'Hann', pw: PW, build_token: 'tok-now' }, me, { event: 'login', context: true, files: Object.assign({}, enrolled.files, { 'blocked.json': JSON.stringify({ c1: { at: 'x' } }) }), logins: enrolled.logins });
+        r = await dispatch({ tag: T4, plus: S4, rid: ARID, name: 'Hann', pw: PW, build_token: 'tok-now' }, me, { event: 'login', context: true, files: Object.assign({}, enrolled.files, { 'blocked.json': JSON.stringify({ c1: { at: 'x' } }) }), logins: enrolled.logins });
         ok('…and a blocked account cannot log in, even with its password', r.status(T4) && r.status(T4).code === 'blocked' && !(r.written && r.written.gamesUnlock.tags[T4]));
         r = await adm('admin-account-unban', { client_id: 'c1' }, [], { files: after });
         ok('account unban: off blocked.json, and the browser bans it made are lifted', !JSON.parse(r.files['blocked.json']).c1 && !r.files['plus-' + T2 + '.json'] && !r.files['plus-' + T3 + '.json'] && reply(r).code === 'ok');
