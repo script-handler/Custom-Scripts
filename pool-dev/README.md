@@ -18,6 +18,7 @@ node pool-dev/reinsert.js --check         # exit 1 if either copy differs
 node pool-dev/pool-verify.js              # the splice, the host wiring, the match headless, the CPU and its tiers
 node pool-dev/host-run.js [dir]           # the REAL userscript in Chrome: boot, play, Max, themes, awards
 node pool-dev/host-run.js --open          # the same fake portal in a visible Chrome, to play by hand
+node pool-dev/host-run.js --open --worked=8:30   # checked in 8h30m ago (moods, overtime, the clown)
 node pool-dev/physics-verify.js 2000      # the v2 physics, with a 2000-shot fuzz
 node pool-dev/rules-verify.js 300         # the v2 rules, with 300 whole frames
 node pool-dev/render-verify.js            # the v2 camera and renderer

@@ -16,6 +16,8 @@ const fs = require('fs'), path = require('path'), os = require('os');
 
 const ROOT = path.join(__dirname, '..');
 const OPEN = process.argv.includes('--open');
+// --worked=H:MM sets the page's clock to 09:00 + H:MM, so the 09:00 check-in has worked that long (8:30 = 30 min over an 8h shift).
+const WORKED = (a => a ? a.slice(9).split(':').reduce((s, v, i) => s + v * (i ? 60 : 3600), 0) : -1)(process.argv.find(a => a.startsWith('--worked=')));
 const OUT = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(os.tmpdir(), 'pool-host-run'));
 const PORTAL = 'https://globalportal.mtbc.com/#/time-absence/attendence-record';
 const CHROME = require('./browser').browserPath();     // Chrome, else Edge, or POOL_BROWSER
@@ -58,6 +60,11 @@ function page() {
 <style>body { margin: 0; background: #1b1d2a; } @media (prefers-color-scheme: light) { body { background: #eef1f6; } }</style>
 <body>
 <div class="main-attendance-table"><table><tbody id="rows"></tbody></table></div>
+${WORKED < 0 ? '' : `<script>(() => { // --worked: the page's clock reads 09:00 Pakistan time + WORKED
+    const D = Date, k = new D(new D().toLocaleString('en-US', { timeZone: 'Asia/Karachi' })), t = new D(k); t.setHours(9, 0, 0, 0);
+    const off = t - k + ${WORKED} * 1000;
+    window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + off])); } static now() { return D.now() + off; } };
+})();</script>`}
 <script>
 (function () {
     // Today in Asia/Karachi, the day the widget counts, checked in at 09:00.
