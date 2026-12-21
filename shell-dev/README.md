@@ -4,7 +4,7 @@
 
 - adds a navbar time chip (a split button) whose popover is a mini widget: countdown, wavy shift progress, streak, level and XP
 - replaces the Timeline profile card's Actual/Active row with a time card: a ring, the countdown and four values
-- themes Timeline and Attendance from the widget's own **Display Theme**. This is **Plus**, and its Settings › Theme › **Web Theme** toggle (pref `webTheme`, shown to Plus only) turns it off; off, or without Plus, `unskin()` takes every page mark back off and only the widget is themed (the chip and time card stay). The loader belongs to it too:
+- themes every portal page from the widget's own **Display Theme**: generic, element-keyed rules (GEN_CSS: cards and BS3 boxes, tabs, tables, select2, the date picker, Highcharts; paint only, never layout) on every route, with Timeline, Attendance and Leave Record (`mountLeave`, design `Leave Record v2`, PK offices' block) getting their own designed layers on top. This is **Plus**, and its Settings › Theme › **Web Theme** toggle (pref `webTheme`, shown to Plus only) turns it off; off, or without Plus, `unskin()` takes every page mark back off and only the widget is themed (the chip and time card stay). The loader belongs to it too:
 
   | Display Theme | M3 family | Light/dark |
   |---|---|---|
@@ -24,7 +24,7 @@ It has no settings of its own. It reads `attendancePrefs` and Plus (`ATC.plus`, 
 "C:/Program Files/nodejs/node.exe" shell-dev/bridge.js              # anchors still match the widget?
 "C:/Program Files/nodejs/node.exe" shell-dev/gen-tokens.js          # rebuild ATCShell.js's <gen:tokens> block from ref/design-v2
 "C:/Program Files/nodejs/node.exe" shell-dev/host-run.js [outDir]   # stand-in portal, ~74 checks + PNGs
-"C:/Program Files/nodejs/node.exe" shell-dev/compare.js [outDir] [--only=tl|att] [--themes=my-light,...]   # design | ours report
+"C:/Program Files/nodejs/node.exe" shell-dev/compare.js [outDir] [--only=tl|att|lr] [--themes=my-light,...]   # design | ours report
     # --slugs=1   print each Timeline card's atc-c-<slug> and box (first theme)
     # --eval=f.js print the result of evaluating f.js on our side (first theme), for DOM questions
     # --width=N   render both sides N px wide (laptops: 1366, 1440, 1536)

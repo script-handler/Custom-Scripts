@@ -29,6 +29,7 @@ A row reaches `verified-live` only after `compare.js` (design | ours on the real
 | Laptop layout (1600 / 1440 down) | — | css (compare --width=1366/1536 ✓): time card values drop under the countdown (container query), leads, tabs, spotlight peeks, USA zoom, health, Assign Practice icon-only, Attendance header and legend wrap; widget workspace two columns at 1380 down |
 | Web Theme toggle (Plus): Settings › Theme, page skin on or off | widget setting | done (stand-in ✓): `webTheme` pref, row shown to Plus only; off removes every page mark live (`unskin`) |
 | Loader: EGP's blockUI `images/loading.gif` (and the request widgets' inline copies) → M3 loading indicator, every route | `xLoader` in `x-tokens.css`; m3 loading indicator | css (compare `--loader` ✓, stand-in ✓): contained 72px over a surface veil, uncontained 38px inline; Material/Aurora morph the M3 seven, Cyberpunk its angular set, Business without overshoot |
+| Portal-wide skin: every route, keyed on elements (cards/BS3 boxes, nav-tabs, tables, status cells, select2, autocomplete list, date field add-on + eonasdan popup, Highcharts series/axes/tooltip); paint only | x-tokens roles | css (compare lr ✓ my-dark, aurora-light, cyber: 0 light leftovers); Chart.js canvases won't-do (pixels out of CSS reach, no global) |
 
 ## Timeline
 | Element | Design | Status |
@@ -82,6 +83,15 @@ A row reaches `verified-live` only after `compare.js` (design | ours on the real
 | Table: In/Out icons, WFH / short / extra chips | XTable | css + row tags (compare ✓ extra; WFH/short on the stand-in: the fixture month has none) |
 | Table: leave and absent as merged chips | XTable | injected chip + host note (compare ✓, stand-in ✓) |
 | Pager: connected group, current page filled | Attendance v2 | css (compare ✓) |
+
+## Leave Record
+| Element | Design | Status |
+|---|---|---|
+| Generic skin (tiles, rings, fields, table, pager) | — | css (compare lr ✓) |
+| Header + actions, Balance rings (used ÷ total, days left), 8 month counts | Leave Record v2 (Design canvas; `ref/design-v2/Leave Record v2.dc.html`) | injected (compare lr ✓ my-light/dark, aurora-dark, cyber, biz; 0 light leftovers): read from the host tiles; buttons, Absents › View and Off days › Dates click the host's; Off days hints in the theme tooltip |
+| Filter row as a toolbar card; search + Excel in the list header; host pager | Leave Record v2 | css: the host's own fields (ngModel) stay in place, filled fields shared with Attendance (ATL) |
+| Leave list: dates, type icon, duration, reason, status chip, HR remarks, modified, edit/delete; status chips (All / Approved / Pending / Rejected); empty states | Leave Record v2 | injected (eval ✓ 12/12): cells found by header text; date link, edit, delete forwarded, disabled mirrored; redraws on host change; Web Theme off restores EGP |
+| US / Sri Lanka offices' legacy block | — | won't-do: generic skin only (no capture) |
 
 ## Later phase
 | Element | Design | Status |

@@ -2,7 +2,7 @@
 // (ref/design-v2, React vendored); ours renders the REAL EGP DOM captured to ref/egp/{timeline,attendance}.html with the
 // bridged widget and the local ATCShell.js. Writes PNGs and compare.html to the out dir.
 //
-//   "C:/Program Files/nodejs/node.exe" shell-dev/compare.js [outDir] [--only=tl|att] [--themes=my-light,aurora-dark]
+//   "C:/Program Files/nodejs/node.exe" shell-dev/compare.js [outDir] [--only=tl|att|lr] [--themes=my-light,aurora-dark]
 const { spawn } = require('child_process');
 const { bridge } = require('./bridge');
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -15,7 +15,8 @@ const DESIGN = 'https://design.local/', BASE = 'https://globalportal.mtbc.com/';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const SCREENS = { tl: { file: 'Timeline v2.dc.html', fx: 'timeline.html', hash: '#/home/Timeline', h: 1080 },
-    att: { file: 'Attendance v2.dc.html', fx: 'attendance.html', hash: '#/time-absence/attendence-record', h: 1400 } };
+    att: { file: 'Attendance v2.dc.html', fx: 'attendance.html', hash: '#/time-absence/attendence-record', h: 1400 },
+    lr: { file: 'Leave Record v2.dc.html', fx: 'time-absence-leave-record.html', hash: '#/time-absence/leave-record', h: 1300 } };
 const MAGENTA = { cyberBgPrimary: '#0a0512', cyberBgSecondary: '#170a26', cyberAccent: '#ff2a6d', cyberHighlight: '#d16bff', cyberPanelTint: '#8a2be2', cyberText: '#ffd6e8', cyberGlow: '#ff2a6d', cyberBorder: '#ff5c94' };
 const THEMES = { // design key → widget prefs + browser scheme
     'my-light': [{ displayTheme: 'material' }, 'light'], 'my-dark': [{ displayTheme: 'material' }, 'dark'],
@@ -177,10 +178,14 @@ async function main() {
             await send('Emulation.setDeviceMetricsOverride', { width: VW, height: S.h, deviceScaleFactor: 1, mobile: false });
             await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
             designTheme = th;
-            await send('Page.navigate', { url: DESIGN + encodeURIComponent(S.file) + '?n=' + (++nav) });
-            await until("!!document.querySelector('#dc-root [data-x]')"); await ev('document.fonts.ready.then(() => 1)'); await sleep(1500);
-            const dFile = `design-${sc}-${th}.png`; await shot(dFile, S.h);
-            const cards = Object.entries(CARDS[sc]); for (const [k, [ds]] of cards) await crop(ds, `crop-${k}-${th}-design.png`);
+            // A screen whose design isn't exported yet renders ours only.
+            let dFile = null; const cards = Object.entries(CARDS[sc] || {});
+            if (fs.existsSync(path.join(REF, S.file))) {
+                await send('Page.navigate', { url: DESIGN + encodeURIComponent(S.file) + '?n=' + (++nav) });
+                await until("!!document.querySelector('#dc-root [data-x]')"); await ev('document.fonts.ready.then(() => 1)'); await sleep(1500);
+                dFile = `design-${sc}-${th}.png`; await shot(dFile, S.h);
+                for (const [k, [ds]] of cards) await crop(ds, `crop-${k}-${th}-design.png`);
+            }
             let oFile = null;
             if (hasFx) {
                 await send('Page.navigate', { url: BASE + '?n=' + (++nav) }); await sleep(300);
@@ -233,10 +238,10 @@ async function main() {
             rows.push({ sc, th, dFile, oFile }); console.log(`  ✓ ${sc} ${th}`);
         }
     }
-    const cell = f => f ? `<a href="${f}"><img src="${f}" loading="lazy"></a>` : '<div class="none">no fixture</div>';
+    const cell = (f, why = 'no fixture') => f ? `<a href="${f}"><img src="${f}" loading="lazy"></a>` : `<div class="none">${why}</div>`;
     fs.writeFileSync(path.join(OUT, 'compare.html'), `<!doctype html><meta charset="utf-8"><title>ATC Shell: design vs ours</title>
 <style>body{margin:0;padding:16px;background:#111;color:#eee;font:14px system-ui}h2{margin:24px 0 8px;font-weight:600}.p{display:grid;grid-template-columns:1fr 1fr;gap:8px}.p img{width:100%;display:block;border:1px solid #333}.p span{font-size:12px;color:#999}.none{display:grid;place-items:center;height:200px;border:1px dashed #444;color:#777}</style>
-${rows.map(r => `<h2>${r.sc === 'tl' ? 'Timeline' : 'Attendance'} · ${r.th}</h2><div class="p"><div><span>design</span>${cell(r.dFile)}</div><div><span>ours</span>${cell(r.oFile)}</div></div>`).join('\n')}`);
+${rows.map(r => `<h2>${({ tl: 'Timeline', att: 'Attendance', lr: 'Leave Record' })[r.sc]} · ${r.th}</h2><div class="p"><div><span>design</span>${cell(r.dFile, 'no design export yet')}</div><div><span>ours</span>${cell(r.oFile)}</div></div>`).join('\n')}`);
     // One sheet per theme: every card crop, design | ours, side by side (cards-<theme>.png).
     for (const th of themes) {
         const pairs = Object.keys(CARDS).flatMap(sc => Object.keys(CARDS[sc])).filter(k => fs.existsSync(path.join(OUT, `crop-${k}-${th}-design.png`)));

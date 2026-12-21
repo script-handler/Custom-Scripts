@@ -1,13 +1,13 @@
 // ATCShell.js: portal-wide companion to AttendanceTimeCheckerPlus.js, run by its loadShell() as new Function('ATC', code).
 // Design: ATC Shell v2 (M3 Expressive). Navbar time chip + popover, the Timeline time card, the web theme (Plus, pref
-// webTheme: Timeline, Attendance and the loader follow the widget's Display Theme) and Material You for the widget panel.
+// webTheme: every page and the loader follow the widget's Display Theme) and Material You for the widget panel.
 // ATC is the widget's bridge: prefs() shift() fmt() att() onAtt() plus(); this file adds tick(att) and apply().
 'use strict';
 const D = document, H = D.documentElement, P = () => ATC.prefs();
 const style = (id, css) => { let s = D.getElementById(id); if (css == null) { if (s) s.remove(); return; } if (!s) { s = D.createElement('style'); s.id = id; D.head.appendChild(s); } if (s.textContent !== css) s.textContent = css; };
 const put = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
 const cls = (el, v) => { if (el && el.className !== v) el.className = v; };
-const route = () => ATC.onAtt() ? 'att' : /^#\/home(\/Timeline)?$/i.test(location.hash.split('?')[0]) ? 'tl' : '';
+const route = () => { const h = location.hash.split('?')[0]; return ATC.onAtt() ? 'att' : /^#\/home(\/Timeline)?$/i.test(h) ? 'tl' : /^#\/time-absence\/leave-record$/i.test(h) ? 'lr' : ''; };
 const hms = s => s == null ? '–:––:––' : ATC.fmt(Math.max(0, Math.round(s))).replace(/^0(?=\d)/, '');
 const hm = s => hms(s).replace(/:\d\d$/, '');
 const clock = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -335,6 +335,14 @@ const ICON = { // Material icons, 24px
     add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
     personadd: 'M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0-6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 8c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm-6 4c.22-.72 3.31-2 6-2 2.7 0 5.8 1.29 6 2H9zm-3-3v-3h3v-2H6V7H4v3H1v2h3v3z',
     award: 'M9.68 13.69 12 11.93l2.31 1.76-.88-2.85L15.75 9h-2.84L12 6.19 11.09 9H8.25l2.31 1.84-.88 2.85zM20 10c0-4.42-3.58-8-8-8s-8 3.58-8 8c0 2.03.76 3.87 2 5.28V23l6-2 6 2v-7.72c1.24-1.41 2-3.25 2-5.28zm-8-6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6 2.69-6 6-6zm0 15-4 1.02v-3.1c1.18.68 2.54 1.08 4 1.08s2.82-.4 4-1.08v3.1L12 19z',
+    edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+    del: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+    work: 'M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z',
+    swap: 'M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',
+    sigma: 'M18 4H6v2l6.5 6L6 18v2h12v-3h-7l5-5-5-5h7z',
+    paid: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+    unpaid: 'M7 11v2h10v-2H7zm5-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
+    absent: 'M8.65 5.82a4 4 0 1 1 5.53 5.53L8.65 5.82zM20 17.17c-.02-1.1-.63-2.11-1.61-2.62-.54-.28-1.13-.54-1.77-.76L20 17.17zm1.19 4.02L2.81 2.81 1.39 4.22l8.89 8.89c-1.81.23-3.39.79-4.67 1.45A2.97 2.97 0 0 0 4 17.22V20h13.17l2.61 2.61 1.41-1.42z',
     off: 'M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3 0 1.13-.64 2.11-1.56 2.62l1.45 1.45C23.16 18.16 24 16.68 24 15c0-2.64-2.05-4.78-4.65-4.96zM3 5.27l2.75 2.74C2.56 8.15 0 10.77 0 14c0 3.31 2.69 6 6 6h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z'
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICON[n]}"/></svg>`;
@@ -492,11 +500,11 @@ html[data-x-fam=cyber] ${MSG}{border-radius:var(--x-r-btn);border:1px solid var(
 html[data-x-fam=cyber] ${MSG} ${GIF},html[data-x-fam=biz] ${MSG} ${GIF}{margin-top:6px}
 html[data-x-fam=biz] ${MSG}{background:var(--x-card)!important;border:var(--x-card-border)!important;box-shadow:var(--x-card-shadow);--li:var(--md-sys-color-primary)}`.replace(/html\[data-x-fam/g, 'html[data-atc-web][data-x-fam');
 
-// PORTAL THEME: Timeline and Attendance only (data-att-skin), so untested pages are never half-themed. EGP's own
-// tokens (EnhancedStyle.css :root) are remapped first, then the surfaces those miss. No :has().
+// PORTAL THEME (data-att-skin): every route. EGP's own tokens (EnhancedStyle.css :root) are remapped first, then the
+// surfaces those miss, then GEN_CSS's element rules; Timeline and Attendance add their own on top. No :has().
 const R = 'html[data-att-skin]', RD = 'html[data-att-skin=dark]', NW = ':not(#total-time-summary *)', NWW = `:where(${NW})`, OS = MSC('on-surface'), OSV = MSC('on-surface-variant'), OV = MSC('outline-variant');
 const LAYER = p => `color-mix(in srgb,${OS} ${p}%,transparent)`;
-const AT = `${R} #global-portal #attendence-record-tab`, EV = `${R} #global-portal app-evaluation-widget .emp-info`;
+const AT = `${R} #global-portal #attendence-record-tab`, ATL = `${R} #global-portal :is(#attendence-record-tab,#leave-record-tab)`, EV = `${R} #global-portal app-evaluation-widget .emp-info`;
 // ICONS: EGP's navbar, rail, menu, comment and calendar icons repainted as Material Symbols in theme colours (REPAINT).
 // Keyed by the host's title, so an icon EGP adds later keeps its own drawing until it gets a symbol here.
 const NAV_SYM = [['HR Concern', 'support_agent'], ['Innovate Hub', 'lightbulb'], ['Whistle blower', 'campaign'], ['Join Hands', 'handshake'], ['Reset Password', 'lock_reset'],
@@ -536,14 +544,14 @@ ${R} #global-portal .atc-c-usa .box-widget-title small>iframe{display:none!impor
 ${R} #global-portal .atc-c-usa .box-widget-title{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
 ${R} #global-portal .atc-c-usa .box-widget-title>span{display:flex!important;flex-wrap:wrap;gap:4px!important;margin:0!important;min-width:0}
 /* Attendance, Date From / To: the input sits in an input-group, so it gets the filled field here; the calendar add-on is an icon button. */
-${AT} .form-floating-label>.input-group{position:relative;flex-wrap:nowrap;width:200px}
-${AT} .form-floating-label>.input-group>input{padding-right:48px!important}
-${AT} .form-floating-label>.input-group>input::placeholder{color:transparent!important}${AT} .form-floating-label>.input-group>input:focus::placeholder{color:${OSV}!important}
-${AT} .form-floating-label>.input-group>.input-icon-right{position:absolute;right:6px;top:50%;translate:0 -50%;z-index:3;width:40px;height:40px;display:grid;place-items:center;margin:0!important;padding:0!important;
+${ATL} .form-floating-label>.input-group{position:relative;flex-wrap:nowrap;width:200px}
+${ATL} .form-floating-label>.input-group>input{padding-right:48px!important}
+${ATL} .form-floating-label>.input-group>input::placeholder{color:transparent!important}${ATL} .form-floating-label>.input-group>input:focus::placeholder{color:${OSV}!important}
+${ATL} .form-floating-label>.input-group>.input-icon-right{position:absolute;right:6px;top:50%;translate:0 -50%;z-index:3;width:40px;height:40px;display:grid;place-items:center;margin:0!important;padding:0!important;
  border:0!important;border-radius:50%!important;background:transparent!important;color:${OSV};cursor:pointer;transition:background-color var(--x-effects)}
-${AT} .form-floating-label>.input-group>.input-icon-right:hover{background:${LAYER(8)}!important}
-${AT} .form-floating-label>.input-group>.input-icon-right>i{width:20px;height:20px;font-size:0!important;background:currentColor;-webkit-mask:${SM('calendar_month')} center/20px no-repeat;mask:${SM('calendar_month')} center/20px no-repeat}
-${AT} .form-floating-label>.input-group>.input-icon-right>i::before{content:none!important}
+${ATL} .form-floating-label>.input-group>.input-icon-right:hover{background:${LAYER(8)}!important}
+${ATL} .form-floating-label>.input-group>.input-icon-right>i{width:20px;height:20px;font-size:0!important;background:currentColor;-webkit-mask:${SM('calendar_month')} center/20px no-repeat;mask:${SM('calendar_month')} center/20px no-repeat}
+${ATL} .form-floating-label>.input-group>.input-icon-right>i::before{content:none!important}
 /* MODALS: EGP's fixed greys (#444, #363A40, #666, #333) and light panels, measured on the themed surface (contrast
    audit with every modal open). Text follows the theme everywhere; the white and cream panels give way in dark only. */
 ${R} .modal-content{color:${OS}}
@@ -584,7 +592,7 @@ ${RD} .kb-modal-content :is(.header-titles,.kb-total-label,.kb-cancel-notice,.kb
  ${R} #global-portal .atc-c-performance .justify-content-between{flex-wrap:wrap;row-gap:4px}${R} #global-portal .atc-c-performance .gap-3{gap:8px!important}
  ${R} #global-portal app-health-widget li>span.timline-font-color{font-size:12px!important;letter-spacing:-.01em}${R} #global-portal app-health-widget li>span.d-block{font-size:10px}${R} #global-portal app-health-widget li{min-width:0}
  ${AT} .attendence-inner>.row.mb-2>:nth-child(1){width:260px}${AT} .attendence-inner>.row.mb-2>:nth-child(2){width:190px}
- ${AT} .form-floating-label>.input-group{width:170px}
+ ${ATL} .form-floating-label>.input-group{width:170px}
  ${AT} .attendence-inner>.row:not(.mb-2)>.col-lg-2{width:280px}${AT} .atc-legend{flex-wrap:wrap;row-gap:6px}.atc-lg{height:30px;font-size:12px}
 }
 @media (max-width: 1440px){
@@ -595,6 +603,128 @@ ${RD} .kb-modal-content :is(.header-titles,.kb-total-label,.kb-cancel-notice,.kb
  ${AT} .attendence-inner>.row:not(.mb-2)>.col-lg-2{width:240px}
  ${AT} .attendence-inner>.row.mb-2>:nth-child(1){width:220px}${AT} .attendence-inner>.row.mb-2 .gp-btn-primary{padding:0 18px 0 14px!important}
 }`;
+// GENERIC: keyed on the element, not the page. Paint only (colour, border, radius, icon), never size or layout, so a page
+// nobody checked keeps its shape. Not inside Timeline's widgets, the footer, the module nav, the header or modals (their own rules).
+const PG = `${R} #global-portal`, NB = ':not(.box-widget *,.gp-footer *,.side-nav-tab *,header *,.modal *)';
+// Highcharts (Performance): categorical series in theme order. Chart.js draws on a canvas, out of CSS reach.
+const HC = [MSC('primary'), MSC('tertiary'), MSC('secondary'), 'var(--x-ok)', 'var(--x-tense)', 'var(--x-home)', 'var(--x-void)', 'var(--x-low)'];
+const DTP = `${R} .bootstrap-datetimepicker-widget`;
+const GEN_CSS = `
+${R}{--light-green:var(--x-ok);--light-red:var(--x-danger);--light-orange:var(--x-tense)}
+${PG} :is(.box,.card,.panel)${NB}{background:var(--x-card)!important;border:var(--x-card-border)!important;box-shadow:var(--x-card-shadow)!important;border-radius:var(--x-r-card)!important;color:${OS}}
+${PG} :is(.card-header,.card-footer,.panel-heading,.panel-footer,.box .box-head)${NB}{background:transparent!important;border-color:${OV}!important;color:${OS}!important}
+${PG} :is(.section-heading :is(h1,h2,h3),.card-title,.panel-title)${NB}{color:${OS}!important;font-family:var(--x-font-display);font-variation-settings:var(--x-display-fvs);text-transform:var(--x-title-tt);letter-spacing:var(--x-title-ls)}
+${PG} .table-heading${NB}{background:var(--x-tile-2)!important;color:var(--x-on-tile-2)!important;border-radius:var(--x-r-chip)}
+${PG} .bg-light-grey${NB}{background:var(--x-tile)!important;color:${OS}!important}
+${PG} .new-attendence-box${NB}{background:var(--x-tile)!important;color:${OS}!important;border:var(--x-card-border)!important;border-radius:var(--x-r-card-sm)!important}
+${PG} .alert-success{background:var(--x-ok-container)!important;color:var(--x-on-ok-container)!important;border-color:transparent!important}
+${PG} .alert-danger{background:var(--x-danger-container)!important;color:var(--x-on-danger-container)!important;border-color:transparent!important}
+${PG} .alert-warning{background:var(--x-tense-container)!important;color:var(--x-on-tense-container)!important;border-color:transparent!important}
+${PG} .alert-info{background:var(--x-tile-2)!important;color:var(--x-on-tile-2)!important;border-color:transparent!important}
+${RD} #global-portal .text-success${NW}{color:var(--x-ok)!important}${RD} #global-portal .text-danger${NW}{color:var(--x-danger)!important}${RD} #global-portal .text-warning${NW}{color:var(--x-tense)!important}
+/* Tabs: M3 secondary tabs, the active one underlined in primary. */
+${PG} .nav-tabs${NB} :is(.nav-link,li>a){background:transparent!important;border:0!important;border-radius:var(--x-r-chip) var(--x-r-chip) 0 0!important;color:${OSV}!important;font-weight:600;box-shadow:none!important;transition:background-color var(--x-effects)}
+${PG} .nav-tabs${NB} :is(.nav-link,li>a):hover{background:${LAYER(8)}!important;color:${OS}!important}
+${PG} .nav-tabs${NB} :is(.nav-link.active,li.active>a){color:${MSC('primary')}!important;box-shadow:inset 0 -3px 0 ${MSC('primary')}!important}
+/* Tables outside .emp-list-table. */
+${PG} .table${NW}${NB}>thead>tr>th{background:${MSC('surface-container-high')}!important;color:${OSV}!important;border-color:${OV}!important}
+${PG} .table-bordered${NW} :is(td,th){border-color:${OV}!important}
+${PG} :is(table .clickable,a.clickable)${NW}{color:var(--x-ink)!important}
+${PG} :is(.light-green,.light-orange,.light-red){font-weight:600}
+${PG} .search-box .search-icon svg [fill]:not([fill=none]){fill:${OSV}}
+${R} #suggestions>li:is(.active-item,.hovered-item){background:var(--x-tile-2)!important;color:var(--x-on-tile-2)!important}
+/* Select2. */
+${R} .select2-container .select2-selection{background:transparent!important;border:1px solid ${MSC('outline')}!important;border-radius:var(--x-r-field)!important}
+${R} .select2-container :is(.select2-selection__rendered,.select2-search__field){color:${OS}!important;background:transparent!important}${R} .select2-selection__placeholder{color:${OSV}!important}
+${R} .select2-container .select2-selection__arrow b{border-top-color:${OSV}!important}
+${R} .select2-container:is(.select2-container--focus,.select2-container--open) .select2-selection{border-color:${MSC('primary')}!important}
+${R} .select2-selection__choice{background:var(--x-tile-2)!important;color:var(--x-on-tile-2)!important;border:0!important;border-radius:var(--x-r-chip)!important}${R} .select2-selection__choice__remove{color:inherit!important}
+${R} .select2-dropdown{background:${MSC('surface-container-high')}!important;color:${OS}!important;border-color:${OV}!important;border-radius:var(--x-r-card-sm)!important;overflow:hidden}
+${R} .select2-dropdown .select2-search__field{border:1px solid ${MSC('outline')}!important;border-radius:var(--x-r-field)!important}
+${R} .select2-results__option{color:${OS}}${R} .select2-results__option[aria-selected=true]{background:${LAYER(8)}!important}
+${R} .select2-results__option.select2-results__option--highlighted{background:var(--x-tile-2)!important;color:var(--x-on-tile-2)!important}
+/* Date picker: the field's calendar add-on as an icon, the eonasdan popup on the theme's surface. */
+${PG} .input-group.date>.input-group-addon${NB}{background:transparent!important;border-color:${MSC('outline')}!important;color:${OSV}!important}
+${PG} .input-group.date>.input-group-addon>i.icon-calendar{display:inline-block;width:18px;height:18px;font-size:0!important;vertical-align:middle;background:currentColor;-webkit-mask:${SM('calendar_month')} center/18px no-repeat;mask:${SM('calendar_month')} center/18px no-repeat}
+${PG} .input-group.date>.input-group-addon>i.icon-calendar::before{content:none!important}
+${DTP}{background:${MSC('surface-container-high')}!important;color:${OS}!important;border:1px solid ${OV}!important;border-radius:var(--x-r-card-sm)!important;box-shadow:0 8px 24px -8px rgba(0,0,0,.45)!important}
+${DTP}::before{border-bottom-color:${OV}!important;border-top-color:${OV}!important}${DTP}::after{border-bottom-color:${MSC('surface-container-high')}!important;border-top-color:${MSC('surface-container-high')}!important}
+${DTP} :is(table,tr,td,th){background:transparent!important;color:${OS}!important;border:0!important;text-shadow:none!important}
+${DTP} :is(td.old,td.new,td.disabled,th.disabled,td span.old,td span.disabled){color:${OSV}!important;opacity:.6}
+${DTP} :is(td.day,td.hour,td.minute,td.second,td span,thead tr:first-child th):hover{background:${LAYER(8)}!important;border-radius:var(--x-r-chip)}
+${DTP} :is(td.active,td.active:hover,td span.active,td span.active:hover){background:var(--x-fill)!important;color:var(--x-on-fill)!important;border-radius:var(--x-r-chip)}
+${DTP} td.today::before{border-bottom-color:${MSC('primary')}!important}${DTP} td.active.today::before{border-bottom-color:var(--x-on-fill)!important}
+${DTP} :is(.btn,a[data-action],.picker-switch a){background:transparent!important;color:var(--x-ink)!important;border:0!important;box-shadow:none!important}
+/* Charts. Highcharts writes text styles inline, hence !important on type. */
+${R} :is(.highcharts-background,.highcharts-plot-background){fill:transparent!important}
+${R} .highcharts-grid-line{stroke:${OV}!important}${R} :is(.highcharts-axis-line,.highcharts-tick){stroke:${MSC('outline')}!important}
+${R} .highcharts-container text{fill:${OSV}!important;color:${OSV}!important}
+${R} .highcharts-container :is(.highcharts-title,.highcharts-axis-title,.highcharts-legend-item,.highcharts-data-label,.highcharts-tooltip) text{fill:${OS}!important;color:${OS}!important}
+${R} .highcharts-container .highcharts-legend-item-hidden text{fill:${OV}!important}${R} .highcharts-text-outline{stroke:${MSC('surface-container')}!important}
+${R} .highcharts-tooltip-box{fill:${MSC('surface-container-high')}!important;fill-opacity:.95}
+${R} :is(.highcharts-bar-series,.highcharts-column-series) .highcharts-point{stroke:none}
+${HC.map((c, i) => `${R} :is(.highcharts-series,.highcharts-markers,.highcharts-legend-item).highcharts-color-${i} .highcharts-graph{stroke:${c}}`
+    + `${R} :is(.highcharts-series,.highcharts-markers,.highcharts-legend-item).highcharts-color-${i} .highcharts-point{fill:${c}}`
+    + `${R} .highcharts-tooltip.highcharts-color-${i} .highcharts-tooltip-box{stroke:${c}}`).join('\n')}
+${HC.map((c, i) => `${R} .highcharts-point.highcharts-color-${i}{fill:${c}}`).join('')}`;
+// LEAVE RECORD (design: Leave Record v2). The view's own parts, the host's filter row as a toolbar card, its list block as a card.
+const LR = `${R} #global-portal #leave-record-tab`, HM = `color-mix(in srgb,var(--x-on-hero) 74%,transparent)`;
+const LR_GRID = 'grid-template-columns:150px minmax(170px,1.1fr) 100px minmax(170px,1.4fr) 136px minmax(110px,.9fr) 130px 104px;min-width:1080px';
+const LR_CSS = `
+:is(.atc-lr-top,.atc-lr-lh,.atc-lr-list){display:none}${LR} .atc-lr-top{display:flex;flex-direction:column;gap:16px;margin:0 0 16px}${LR} .atc-lr-lh{display:flex}${LR} .atc-lr-list{display:block}
+.atc-lr-top button,.atc-lr-lh button,.atc-lr-list button{font-family:inherit;cursor:pointer}
+.atc-lr-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+${LR} .atc-lr-h h2{margin:0;font:700 32px/40px var(--x-font-display)!important;font-variation-settings:var(--x-display-fvs);letter-spacing:var(--x-title-ls);text-transform:var(--x-title-tt);text-shadow:var(--x-glow-text);color:${OS}!important}
+.atc-lr-h p{margin:4px 0 0;font-size:14px;line-height:20px;color:${OSV}}.atc-lr-acts{display:flex;flex-wrap:wrap;gap:8px}
+.atc-lr-btn{height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;border:0;border-radius:var(--x-r-btn);clip-path:var(--x-btn-clip);background:var(--x-tile-2);color:var(--x-on-tile-2);font-size:14px;font-weight:600;transition:filter var(--x-effects)}
+.atc-lr-btn svg{width:18px;height:18px}.atc-lr-btn.is-fill{padding-right:22px;background:var(--x-fill);color:var(--x-on-fill);box-shadow:var(--x-glow);font-weight:700}.atc-lr-btn:hover{filter:brightness(1.08)}
+.atc-lr-bento{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}.atc-lr-bento>.atc-bg{padding:20px;gap:16px;min-width:0}.atc-lr-bal{flex:7 1 620px}.atc-lr-mon{flex:5 1 460px}
+.atc-lr-gh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.atc-lr-gh span{font-size:12px;color:${OSV}}.atc-bg.is-hero .atc-lr-gh span{color:${HM}}
+${LR} :is(.atc-lr-gh,.atc-lr-lh) h3{margin:0;font:600 18px/24px var(--x-font-display)!important;font-variation-settings:var(--x-display-fvs);letter-spacing:var(--x-title-ls);text-transform:var(--x-title-tt);color:inherit!important}
+${LR} .atc-lr-lh{color:${OS}}
+.atc-lr-rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.atc-lr-rt{min-width:0;box-sizing:border-box;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:var(--x-r-card-sm);clip-path:var(--x-card-clip);
+ background:color-mix(in srgb,${MSC('surface')} 55%,transparent)}html[data-x-fam=biz] .atc-lr-rt{background:var(--x-tile)}.atc-lr-rt>b{font-size:13px;font-weight:600}
+.atc-lr-ring{position:relative;width:108px;height:108px}.atc-lr-ring svg{display:block;width:108px;height:108px}.atc-lr-ring circle{fill:none;stroke-width:9}.atc-lr-ring .t{stroke:var(--x-track)}
+.atc-lr-ring .a{stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}html[data-x-fam=cyber] .atc-lr-ring .a{stroke-linecap:butt}
+.atc-lr-ring>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.atc-lr-ring>span>b{font:700 26px/30px var(--x-font-num);font-variation-settings:var(--x-num-fvs-sm);color:var(--x-hero-ink);text-shadow:var(--x-glow-text)}.atc-lr-ring>span>i{font-style:normal;font-size:11px;line-height:14px;font-weight:600;color:${HM}}
+.atc-lr-use{display:flex;gap:10px;font-size:12px;color:${HM}}.atc-lr-use b{color:var(--x-on-hero)}
+.atc-lr-link{height:28px;padding:0 12px;border:0;background:transparent;color:var(--x-hero-ink);font-size:12px;font-weight:700;text-decoration:underline}
+.atc-lr-cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.atc-lr-ct{min-width:0;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:8px;border-radius:var(--x-r-card-sm);background:var(--x-tile);clip-path:var(--x-card-clip)}.atc-lr-ct.is-total{background:var(--x-tile-2);color:var(--x-on-tile-2)}
+.atc-lr-ct-h{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px}.atc-lr-ct .atc-v-ico{width:34px;height:34px}
+.atc-lr-ct>b{font:700 28px/32px var(--x-font-num);font-variation-settings:var(--x-num-fvs-sm);font-variant-numeric:tabular-nums;text-shadow:var(--x-glow-text)}
+.atc-lr-ct>span{font-size:12px;line-height:16px;font-weight:600;color:${OSV};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atc-lr-ct.is-total>span{color:inherit}
+.atc-lr-view{height:26px;padding:0 10px;border:1px solid ${OV};border-radius:var(--x-r-chip);background:transparent;color:var(--x-ink);font-size:11px;font-weight:700}
+.atc-v-ico.k-2{background:var(--x-tile-2);color:var(--x-on-tile-2)}.atc-v-ico.k-3{background:var(--x-tile-3);color:var(--x-on-tile-3)}.atc-v-ico.k-fill{background:var(--x-fill);color:var(--x-on-fill)}
+${['ok', 'tense', 'danger', 'void', 'low', 'home'].map(k => `.atc-v-ico.k-${k},.atc-lr-st.k-${k}{background:var(--x-${k}-container);color:var(--x-on-${k}-container)}`).join('')}
+${LR} [data-atc-lr=tools]{--bs-gutter-x:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:0 0 16px!important;padding:16px 20px;background:var(--x-card);border:var(--x-card-border);box-shadow:var(--x-card-shadow);
+ border-radius:var(--x-r-card);clip-path:var(--x-card-clip);backdrop-filter:var(--x-glass-blur)}
+${LR} [data-atc-lr=tools]>[class*=col-]{flex:0 1 240px;width:auto;max-width:none;min-width:180px;padding:0;margin:0!important}${LR} [data-atc-lr=tools]>:last-child{flex:none;min-width:0}
+${LR} [data-atc-lr=tools] .gp-btn-primary{height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 24px 0 18px!important;font-size:15px!important;font-weight:700!important;line-height:1}
+${LR} [data-atc-lr=tools] .gp-btn-primary::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:${MASK('search')};mask:${MASK('search')}}
+${LR} [data-atc-lr=list]{display:flex;flex-wrap:wrap;align-items:center;overflow:hidden;background:var(--x-card);border:var(--x-card-border);box-shadow:var(--x-card-shadow);border-radius:var(--x-r-card);clip-path:var(--x-card-clip);backdrop-filter:var(--x-glass-blur)}
+${LR} .atc-lr-lh{flex:1 1 auto;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px 20px}.atc-lr-n{min-width:28px;height:24px;box-sizing:border-box;padding:0 8px;display:inline-grid;place-items:center;border-radius:var(--x-r-chip);
+ background:var(--x-tile-2);color:var(--x-on-tile-2);font:700 12px/1 var(--x-font-num)}.atc-lr-chips{display:flex;flex-wrap:wrap;gap:8px}.atc-lr-lh .atc-lg{background:transparent;color:inherit}.atc-lr-lh .atc-lg.is-on{background:var(--x-tile-2);color:var(--x-on-tile-2)}
+${LR} [data-atc-lr=list]>.row{--bs-gutter-x:0;flex:0 1 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin:0!important;padding:12px 20px}
+${LR} [data-atc-lr=list]>.row>[class*=col-]{flex:none;width:auto;max-width:none;padding:0}${LR} [data-atc-lr=list]>.row>.col-lg-2{width:300px}${LR} [data-atc-lr=list]>.row .search-box{margin:0!important}
+${LR} [data-atc-lr=list]>.row .gp-btn{height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 18px!important;background:var(--x-tile-2)!important;color:var(--x-on-tile-2)!important;box-shadow:none!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
+${LR} [data-atc-lr=list]>.row .gp-btn>svg{display:none}${LR} [data-atc-lr=list]>.row .gp-btn::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:${MASK('sheet')};mask:${MASK('sheet')}}
+${LR} :is(.atc-lr-list,[data-atc-lr=list]>.d-flex){flex:1 1 100%;min-width:0}${LR} [data-atc-lr=list]>.d-flex{margin:0!important;padding:12px 20px;border-top:1px solid ${OV}}
+.atc-lr-tbl{overflow-x:auto;font-size:13px;line-height:18px;color:${OS}}.atc-lr-g{display:grid;${LR_GRID}}
+.atc-lr-g>div{min-width:0;padding:0 12px;display:flex;flex-direction:column;justify-content:center}.atc-lr-g>div:first-child{padding-left:20px}.atc-lr-g>div:last-child{padding-right:16px;flex-direction:row;align-items:center;justify-content:flex-end}
+.atc-lr-g.is-h>div{height:44px;background:color-mix(in srgb,${OS} 5%,transparent);color:${OSV};font-size:12px;font-weight:600;letter-spacing:var(--x-title-ls);text-transform:var(--x-title-tt)}
+.atc-lr-g.is-r{min-height:60px}.atc-lr-g.is-r>div{border-top:1px solid ${OV}}.atc-lr-g.is-r:hover>div{background:${LAYER(5)}}
+.atc-lr-d{align-self:flex-start;padding:0;border:0;background:transparent;color:var(--x-ink);font-size:13px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.atc-lr-sub{font-size:12px;color:${OSV}}.atc-lr-by{font-weight:600}.atc-lr-num{font-family:var(--x-font-num);font-weight:600;white-space:nowrap}
+.atc-lr-ty{display:inline-flex;align-items:center;gap:10px;font-weight:600}.atc-lr-ty .atc-v-ico{width:30px;height:30px}.atc-lr-ty .atc-v-ico svg{width:16px;height:16px}
+.atc-lr-st{align-self:flex-start;height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:var(--x-r-chip);font-size:12px;font-weight:700;white-space:nowrap}.atc-lr-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.atc-lr-ib{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--x-ink);transition:background-color var(--x-effects)}.atc-lr-ib:hover{background:${LAYER(8)}}
+.atc-lr-ib.is-del{color:var(--x-danger)}.atc-lr-ib:disabled{opacity:.38;cursor:default;background:transparent}.atc-lr-ib svg{width:18px;height:18px}
+.atc-lr-empty{padding:48px 20px;border-top:1px solid ${OV};display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.atc-lr-empty .atc-v-ico{width:72px;height:72px;clip-path:var(--x-sh-i4)}
+.atc-lr-empty b{font:600 16px/22px var(--x-font-display);text-transform:var(--x-title-tt)}.atc-lr-empty span{font-size:13px;color:${OSV}}
+@media (max-width: 1365px){.atc-lr-rings,.atc-lr-cnt{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 const SKIN_CSS = `
 ${R}{--theme-color:var(--x-fill)!important;--primary-color:var(--x-ink);--bg-grey:${MSC('surface-container')};--secondary:var(--x-fill);--color-light_blue:var(--x-tile-2);--color-sky_blue:var(--x-tile);
  --text-primary:var(--x-ink);--text-grey:${OSV};--text-light:${OS};--light:${MSC('surface-container')};--dark:${OS};--bgWhiteSmoke:var(--x-tile);--bgCyanBlue:var(--x-tile);--bgBluishCyan:var(--x-tile);
@@ -977,12 +1107,12 @@ ${AT} .attendence-inner>div:first-child>h5{margin:0!important;font-family:var(--
 ${AT} .attendence-inner>.row.mb-2{--bs-gutter-x:0;display:flex;flex-wrap:nowrap;align-items:center;gap:16px;margin:0 200px 16px 0!important}
 ${AT} .attendence-inner>.row.mb-2>[class*=col-]{flex:none;width:auto;max-width:none;padding:0;margin:0!important}
 ${AT} .attendence-inner>.row.mb-2>:nth-child(1){width:340px}${AT} .attendence-inner>.row.mb-2>:nth-child(2){width:220px}
-${AT} .form-floating-label{position:relative}
-${AT} .form-floating-label>:is(input,select),${AT} .form-floating-label>.input-group>input{box-sizing:border-box;width:100%;height:52px!important;padding:20px 16px 4px!important;border:0!important;border-radius:var(--x-r-card-sm) var(--x-r-card-sm) 4px 4px!important;clip-path:var(--x-btn-clip);
+${ATL} .form-floating-label{position:relative}
+${ATL} .form-floating-label>:is(input,select),${ATL} .form-floating-label>.input-group>input{box-sizing:border-box;width:100%;height:52px!important;padding:20px 16px 4px!important;border:0!important;border-radius:var(--x-r-card-sm) var(--x-r-card-sm) 4px 4px!important;clip-path:var(--x-btn-clip);
  background-color:${MSC('surface-container-highest')}!important;box-shadow:inset 0 -1px 0 ${OSV}!important;font-size:14px!important;line-height:20px;color:${OS}!important;transition:box-shadow var(--x-effects)}
-${AT} .form-floating-label>select{padding-right:40px!important}${AT} .form-floating-label>:is(input,select):focus,${AT} .form-floating-label>.input-group>input:focus{box-shadow:inset 0 -2px 0 ${MSC('primary')}!important}
-${AT} .form-floating-label>label{position:absolute;top:8px!important;left:16px!important;right:auto;margin:0;padding:0!important;transform:none!important;opacity:1;font-size:11px!important;line-height:14px;font-weight:600;color:${OSV}!important;background:transparent!important;pointer-events:none}
-${AT} .form-floating-label:focus-within>label{color:${MSC('primary')}!important}
+${ATL} .form-floating-label>select{padding-right:40px!important}${ATL} .form-floating-label>:is(input,select):focus,${ATL} .form-floating-label>.input-group>input:focus{box-shadow:inset 0 -2px 0 ${MSC('primary')}!important}
+${ATL} .form-floating-label>label{position:absolute;top:8px!important;left:16px!important;right:auto;margin:0;padding:0!important;transform:none!important;opacity:1;font-size:11px!important;line-height:14px;font-weight:600;color:${OSV}!important;background:transparent!important;pointer-events:none}
+${ATL} .form-floating-label:focus-within>label{color:${MSC('primary')}!important}
 ${AT} .attendence-inner>.row.mb-2 .gp-btn-primary{height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 28px 0 22px!important;font-size:16px!important;font-weight:700!important;line-height:1}
 ${AT} .attendence-inner>.row.mb-2 .gp-btn-primary::before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:${MASK('search')};mask:${MASK('search')}}
 ${AT} li[data-atc-xl]{position:absolute;top:6px;right:0;list-style:none}
@@ -1007,10 +1137,10 @@ ${AT} li[data-atc-xl] .gp-btn>svg{display:none}${AT} li[data-atc-xl] .gp-btn::be
 ${AT} .attendence-inner>.row:not(.mb-2){--bs-gutter-x:0;clear:both;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin:0 0 16px!important}
 ${AT} .attendence-inner>.row:not(.mb-2)>[class*=col-]{flex:none;width:auto;max-width:none;padding:0;margin:0}
 ${AT} .attendence-inner>.row:not(.mb-2)>.col-lg-2{width:360px}${AT} .attendence-inner>.row:not(.mb-2)>.col-lg-10{flex:1 1 0;min-width:0}
-${AT} .search-box{margin:0!important}${AT} .custom-search-input::placeholder{text-transform:none}
-${AT} .search-box .custom-search-input{box-sizing:border-box;width:100%!important;height:48px!important;padding:0 16px 0 48px!important;border:0!important;border-radius:var(--x-r-btn)!important;clip-path:var(--x-btn-clip);background-color:${MSC('surface-container-high')}!important;box-shadow:none!important;font-size:15px!important;color:${OS}!important}
-${AT} .search-box .search-icon{position:absolute;left:16px!important;right:auto!important;top:50%!important;transform:translateY(-50%);display:grid;place-items:center;color:${OSV}}
-${AT} .search-box .search-icon svg{width:22px;height:22px}${AT} .search-box .search-icon svg [fill]:not([fill=none]){fill:currentColor}${AT} .search-box .search-icon svg [stroke]:not([stroke=none]){stroke:currentColor}
+${ATL} .search-box{margin:0!important}${ATL} .custom-search-input::placeholder{text-transform:none}
+${ATL} .search-box .custom-search-input{box-sizing:border-box;width:100%!important;height:48px!important;padding:0 16px 0 48px!important;border:0!important;border-radius:var(--x-r-btn)!important;clip-path:var(--x-btn-clip);background-color:${MSC('surface-container-high')}!important;box-shadow:none!important;font-size:15px!important;color:${OS}!important}
+${ATL} .search-box .search-icon{position:absolute;left:16px!important;right:auto!important;top:50%!important;transform:translateY(-50%);display:grid;place-items:center;color:${OSV}}
+${ATL} .search-box .search-icon svg{width:22px;height:22px}${ATL} .search-box .search-icon svg [fill]:not([fill=none]){fill:currentColor}${ATL} .search-box .search-icon svg [stroke]:not([stroke=none]){stroke:currentColor}
 ${AT} .attendence-legends{justify-content:flex-start!important;align-items:center}${AT} .attendence-legends>ul{margin:0;padding:0}
 .atc-legend{display:none}${AT} .atc-legend{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin-left:8px}
 .atc-lg{height:32px;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;padding:0 12px 0 8px;border:1px solid ${OV};border-radius:var(--x-r-chip);font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color var(--x-effects)}
@@ -1061,14 +1191,14 @@ ${AT} .main-attendance-table[data-atc-f=wfh] tbody tr[data-atc-k]:not([data-atc-
 ${AT} .main-attendance-table[data-atc-f=bad] tbody tr[data-atc-k]:not([data-atc-k=total]):not([data-atc-t~=bad]){display:none}
 /* Pager: a connected group, the current page filled; Show as an outlined select. */
 ${AT} .attendance-details-wrapper>.d-flex.justify-content-between{margin-top:10px!important}
-${AT} .pagination{gap:2px!important;margin:0}
-${AT} .pagination .page-link{min-width:36px;width:auto!important;height:36px!important;box-sizing:border-box;display:grid;place-items:center;margin:0!important;padding:0 10px!important;border:0!important;border-radius:var(--x-r-btn-inner)!important;clip-path:var(--x-btn-clip);
+${ATL} .pagination{gap:2px!important;margin:0}
+${ATL} .pagination .page-link{min-width:36px;width:auto!important;height:36px!important;box-sizing:border-box;display:grid;place-items:center;margin:0!important;padding:0 10px!important;border:0!important;border-radius:var(--x-r-btn-inner)!important;clip-path:var(--x-btn-clip);
  background:${MSC('surface-container-highest')}!important;color:${OSV}!important;box-shadow:none!important;font-family:var(--x-font-num);font-size:13px;font-weight:700;text-align:center}
-${AT} .pagination .page-item:first-child .page-link{border-radius:var(--x-r-btn) var(--x-r-btn-inner) var(--x-r-btn-inner) var(--x-r-btn)!important}${AT} .pagination .page-item:last-child .page-link{border-radius:var(--x-r-btn-inner) var(--x-r-btn) var(--x-r-btn) var(--x-r-btn-inner)!important}
-${AT} .pagination input.page-link{width:44px!important;background:var(--x-fill)!important;color:var(--x-on-fill)!important;border-radius:var(--x-r-btn)!important;opacity:1}
-${AT} .pagination button.page-link:disabled{opacity:.5}
-${AT} .form-inline label{margin-right:10px;font-size:12px;font-weight:500;color:${OSV}}
-${AT} .form-inline select{width:auto;height:36px!important;padding:0 28px 0 12px!important;font-size:14px!important;border:1px solid ${MSC('outline')}!important;border-radius:var(--x-r-field)!important}` + ICONS_CSS;
+${ATL} .pagination .page-item:first-child .page-link{border-radius:var(--x-r-btn) var(--x-r-btn-inner) var(--x-r-btn-inner) var(--x-r-btn)!important}${ATL} .pagination .page-item:last-child .page-link{border-radius:var(--x-r-btn-inner) var(--x-r-btn) var(--x-r-btn) var(--x-r-btn-inner)!important}
+${ATL} .pagination input.page-link{width:44px!important;background:var(--x-fill)!important;color:var(--x-on-fill)!important;border-radius:var(--x-r-btn)!important;opacity:1}
+${ATL} .pagination button.page-link:disabled{opacity:.5}
+${ATL} .form-inline label{margin-right:10px;font-size:12px;font-weight:500;color:${OSV}}
+${ATL} .form-inline select{width:auto;height:36px!important;padding:0 28px 0 12px!important;font-size:14px!important;border:1px solid ${MSC('outline')}!important;border-radius:var(--x-r-field)!important}` + GEN_CSS + LR_CSS + ICONS_CSS;
 
 // MATERIAL YOU: a fourth widget theme over the glass base, like Just Business. M3 tokens (Google blue baseline),
 // flat tonal surfaces, M3 shapes and type. Light/dark follows the browser, like the portal.
@@ -1826,7 +1956,7 @@ function mountAtt() {
         const k = JSON.stringify(groups); if (b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = bentoHTML(groups); }
         cols.forEach(c => c.classList.contains('atc-hide') || c.classList.add('atc-hide'));
     }
-    D.querySelectorAll('.side-nav-tab li > a').forEach(a => { const k = /leave/i.test(a.textContent) ? 'busy' : /attend/i.test(a.textContent) ? 'event' : ''; if (k && a.dataset.atcIco !== k) a.dataset.atcIco = k; });
+    navIco();
     const si = inner.querySelector('.custom-search-input'), ph = 'Search date, day or status'; if (si && si.placeholder !== ph) { if (!('atcPh' in si.dataset)) si.dataset.atcPh = si.placeholder; si.placeholder = ph; }
     const tbl = wrap.querySelector('.main-attendance-table'), tb = tbl && tbl.querySelector('tbody');
     if (tb) for (const tr of tb.rows) if (!tr.dataset.atcK) tagRow(tr);
@@ -1847,6 +1977,81 @@ function mountAtt() {
     }
     const pn = D.getElementById('total-time-summary'), two = !!(pn && pn.classList.contains('game-mode-off') && wrap.contains(pn));
     if (wrap.classList.contains('atc-2col') !== two) wrap.classList.toggle('atc-2col', two);
+}
+// LEAVE RECORD (design: Leave Record v2), the PK offices' block: header, Balance rings and the month's counts drawn from the host's
+// tiles; its filter row stays, as a toolbar card; the list drawn from the host table, filtered by status chips. Every link and
+// button clicks the host's own, so its modals open as before. The host nodes stay, hidden.
+const LR_TYPE = [[/casual/i, 'beach', '2'], [/short/i, 'timer', 'low'], [/medic|sick/i, 'heart', 'home'], [/trip|business/i, 'work', 'home'], [/comp/i, 'swap', 'ok'], [/./, 'event', '3']];
+const LR_CNT = [[/absent/i, 'Absents', 'absent', 'danger'], [/unpaid/i, 'Unpaid', 'unpaid', 'tense'], [/paid/i, 'Paid', 'paid', 'ok'], [/unapproved/i, 'Unapproved', 'hour', 'void'],
+    [/short/i, 'Short leave', 'timer', 'low'], [/trip|business/i, 'Business trip', 'work', 'home'], [/comp/i, 'Compensatory', 'swap', 'ok'], [/total/i, 'Total', 'sigma', 'fill']];
+const LR_CHIP = [['', 'All', OSV], ['ok', 'Approved', 'var(--x-ok)'], ['tense', 'Pending', 'var(--x-tense)'], ['danger', 'Rejected', 'var(--x-danger)']];
+const LR_RING = ['var(--x-fill)', 'var(--x-home)', 'var(--x-low)', 'var(--x-ok)'];
+const lrKind = s => /reject/i.test(s) ? 'danger' : /^(approved|confirmed by gm)$/i.test(s) ? 'ok' : 'tense';
+const lrDay = (s, y) => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || ''); if (!m) return s || ''; const d = new Date(+m[3], m[1] - 1, +m[2]);
+    return y ? d.getDate() + ' ' + MON[d.getMonth()] + ' ' + m[3] : 'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()]; };
+const tipA = i => i >= 0 ? ` data-tip="${i}" tabindex="0"` : '';
+const lrTopHTML = d => `<div class="atc-lr-h"><div><h2>Leave record</h2><p>${esc(d.sub)}</p></div><div class="atc-lr-acts">`
+    + d.acts.map(([i, l, ic, p]) => `<button type="button" class="atc-lr-btn${p ? ' is-fill' : ''}" data-fwd="${i}">${icon(ic)}${esc(l)}</button>`).join('') + '</div></div>'
+    + '<div class="atc-lr-bento"><section class="atc-bg is-hero atc-lr-bal" aria-label="Balance"><div class="atc-lr-gh"><h3>Balance</h3><span>Days left this cycle</span></div><div class="atc-lr-rings">'
+    + d.bk.map(b => `<div class="atc-lr-rt"><b>${esc(b.k)}</b><div class="atc-lr-ring" role="img" aria-label="${esc(b.k)}: ${esc(b.left)} left, ${esc(b.used)} of ${esc(b.total)} used"${tipA(b.tl)}>`
+        + `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="40"/>${b.dash ? `<circle class="a" cx="50" cy="50" r="40" style="stroke:${b.c};stroke-dasharray:${b.dash} 251.33"/>` : ''}</svg>`
+        + `<span><b>${esc(b.left)}</b><i>left</i></span></div><div class="atc-lr-use"><span${tipA(b.tu)}>Used <b>${esc(b.used)}</b></span><span${tipA(b.tt)}>of <b>${esc(b.total)}</b></span></div>`
+        + (b.more >= 0 ? `<button type="button" class="atc-lr-link" data-fwd="${b.more}">Dates and reasons</button>` : '') + '</div>').join('')
+    + '</div></section><section class="atc-bg atc-lr-mon" aria-label="This month"><div class="atc-lr-gh"><h3>This month</h3><span>Days and hours</span></div><div class="atc-lr-cnt">'
+    + d.cnt.map(c => `<div class="atc-lr-ct${c.k === 'fill' ? ' is-total' : ''}"><div class="atc-lr-ct-h"><span class="atc-v-ico k-${c.k}" style="clip-path:var(--x-sh-i${c.sh})">${icon(c.ic)}</span>`
+        + (c.v >= 0 ? `<button type="button" class="atc-lr-view" data-fwd="${c.v}" aria-label="Absent dates">View</button>` : '') + `</div><b>${esc(c.n)}</b><span>${esc(c.l)}</span></div>`).join('') + '</div></section></div>';
+const lrIB = (x, l, ic, c = '') => x ? `<button type="button" class="atc-lr-ib${c}" aria-label="${l}" data-fwd="${x[0]}"${x[1] ? ' disabled' : ''}>${icon(ic)}</button>` : '';
+const lrListHTML = d => '<div class="atc-lr-tbl" role="table" aria-label="Leaves"><div class="atc-lr-g is-h" role="row">'
+    + ['Dates', 'Type', 'Duration', 'Reason', 'Status', 'HR remarks', 'Modified', 'Actions'].map(h => `<div role="columnheader">${h}</div>`).join('') + '</div>'
+    + (d.rows.length ? d.rows.map(r => `<div class="atc-lr-g is-r" role="row"><div role="cell">${r.fd >= 0 ? `<button type="button" class="atc-lr-d" data-fwd="${r.fd}" aria-label="Day-by-day details, ${esc(r.from)}">${esc(r.from)}</button>` : `<b>${esc(r.from)}</b>`}`
+        + `${r.to ? `<span class="atc-lr-sub">${esc(r.to)}</span>` : ''}</div><div role="cell"><span class="atc-lr-ty"><span class="atc-v-ico k-${r.tk}" style="clip-path:var(--x-sh-i${r.sh})">${icon(r.ic)}</span>${esc(r.type)}</span></div>`
+        + `<div role="cell" class="atc-lr-num">${esc(r.dur)}</div><div role="cell">${esc(r.reason)}</div><div role="cell"><span class="atc-lr-st k-${r.k}">${esc(r.st)}</span></div>`
+        + `<div role="cell" class="atc-lr-sub">${esc(r.hr)}</div><div role="cell"><span class="atc-lr-by">${esc(r.by)}</span><span class="atc-lr-sub">${esc(r.on)}</span></div>`
+        + `<div role="cell">${lrIB(r.ue, 'Edit leave', 'edit')}${lrIB(r.de, 'Delete leave', 'del', ' is-del')}</div></div>`).join('')
+    : `<div class="atc-lr-empty" role="row"><span class="atc-v-ico" aria-hidden="true">${icon('event')}</span><b>${d.any ? 'No leave with this status' : 'No leave in this range'}</b>`
+        + `<span>${d.any ? 'Pick another status chip.' : 'Try another status or date range, or request time off.'}</span></div>`) + '</div>';
+let lrF = '';
+// One click handler per view part: a status chip sets the filter; [data-fwd=i] clicks the part's i-th host element.
+const lrOn = el => { if (el._atcB) return; el._atcB = 1; el.addEventListener('click', e => { const c = e.target.closest('[data-f]');
+    if (c) { lrF = c.dataset.f; safe('lr', mountLeave); return; } const b = e.target.closest('[data-fwd]'), f = b && el._atcFwd && el._atcFwd[+b.dataset.fwd]; if (f && !b.disabled) { e.preventDefault(); f.click(); } }); };
+const lrPart = (cls, at) => { let e = at.parentElement.querySelector(':scope > .' + cls); if (!e) { e = D.createElement('div'); e.className = cls; lrOn(e); } if (at.previousElementSibling !== e) at.before(e); return e; };
+const lrPut = (e, d, html, fwd, tips) => { e._atcFwd = fwd; e._tips = tips; const k = JSON.stringify(d); if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = html(d); } };
+function navIco() { D.querySelectorAll('.side-nav-tab li > a').forEach(a => { const k = /leave/i.test(a.textContent) ? 'busy' : /attend/i.test(a.textContent) ? 'event' : ''; if (k && a.dataset.atcIco !== k) a.dataset.atcIco = k; }); }
+function mountLeave() {
+    const wrap = D.querySelector('#leave-record-tab .attendance-details-wrapper'), inner = wrap && wrap.querySelector('.attendence-inner'); if (!inner) return;
+    const boxes = inner.querySelector(':scope > .leave-record-boxes'), head = inner.querySelector(':scope > .justify-content-between'), list = inner.querySelector(':scope > div > .emp-list-table');
+    if (!boxes || !head || !list) return; navIco();
+    const title = head.previousElementSibling, tools = boxes.nextElementSibling, lw = list.parentElement;
+    let fwd = [], tips = []; const F = e => e ? fwd.push(e) - 1 : -1, T = e => e && e.textContent.trim() ? tips.push(e) - 1 : -1;
+    const acts = [...head.querySelectorAll('button')].map(b => { const s = txt(b), rq = /request/i.test(s);
+        return [F(b), rq ? 'Request time off' : /off ?day/i.test(s) ? 'Add off day' : /policy/i.test(s) ? 'Leave policy' : s, rq ? 'add' : /off ?day/i.test(s) ? 'event' : /policy/i.test(s) ? 'book' : 'next', rq]; }).sort((a, b) => a[3] - b[3]);
+    const bk = [...boxes.querySelectorAll('.new-attendence-box')].map((b, i) => { const v = {}, p = {};
+        b.querySelectorAll('.attendence-text .d-flex').forEach(r => { const s = r.querySelectorAll('small'); if (s.length > 1) { const k = txt(s[0]).toLowerCase(); v[k] = txt(s[s.length - 1]); p[k] = r.querySelector('.popover-content'); } });
+        const used = parseFloat(v.used) || 0, total = parseFloat(v.total) || 0;
+        return { k: sentence(txt(b.querySelector('small')).replace(/\s*leaves?$/i, '')), used: v.used || '0', total: v.total || '0', left: v.left || '0', c: LR_RING[i % 4], dash: total > 0 ? (251.33 * Math.min(1, used / total)).toFixed(1) : 0,
+            tl: T(p.left), tu: T(p.used), tt: T(p.total), more: F([...b.querySelectorAll('a')].find(a => /dates|reason/i.test(a.textContent))) }; });
+    const cnt = [...boxes.querySelectorAll('.attendence-box')].map((b, i) => { const s = txt(b.querySelector('small')), m = LR_CNT.find(([re]) => re.test(s)) || [0, s, 'event', 'tense'];
+        return { l: m[1], ic: m[2], k: m[3], n: txt(b.querySelector('strong')), sh: i % 6 + 1, v: F(b.querySelector('strong a')) }; });
+    lrPut(lrPart('atc-lr-top', title || head), { sub: txt(head.querySelector('h6')), acts, bk, cnt }, lrTopHTML, fwd, tips);
+    [title, head, boxes].forEach(e => e && !e.classList.contains('atc-hide') && e.classList.add('atc-hide'));
+    if (tools && tools.querySelector('.form-floating-label') && tools.dataset.atcLr !== 'tools') tools.dataset.atcLr = 'tools';
+    if (lw.dataset.atcLr !== 'list') lw.dataset.atcLr = 'list';
+    const si = lw.querySelector('.custom-search-input'), ph = 'Search leaves'; if (si && si.placeholder !== ph) { if (!('atcPh' in si.dataset)) si.dataset.atcPh = si.placeholder; si.placeholder = ph; }
+    // The list: cells found by their header, so a column EGP adds or moves is no matter.
+    fwd = []; tips = [];
+    const hd = [...list.querySelectorAll('thead th')].map(th => txt(th).toLowerCase()), col = (tr, re) => { const i = hd.findIndex(h => re.test(h)); return i < 0 ? null : tr.cells[i]; };
+    const all = [...list.querySelectorAll('tbody tr')].filter(tr => tr.cells.length > 3).map((tr, i) => {
+        const c = re => col(tr, re), from = txt(c(/from/)), to = txt(c(/date to/)), type = txt(c(/type/)), st = txt(c(/status/)), t = LR_TYPE.find(([re]) => re.test(type));
+        const ub = (c(/update|edit/) || tr).querySelector('button'), db = (c(/delete/) || tr).querySelector('button');
+        return { from: lrDay(from), to: to && to !== from ? 'to ' + lrDay(to) : '', type, ic: t[1], tk: t[2], sh: i % 6 + 1, dur: txt(c(/days|hours/)).toLowerCase(), reason: txt(c(/reason/)), st, k: lrKind(st),
+            hr: txt(c(/hr/)), by: txt(c(/modified by/)), on: lrDay(txt(c(/modified date/)), 1), fd: F((c(/from/) || tr).querySelector('a')),
+            ue: ub && c(/update|edit/) ? [F(ub), ub.disabled] : null, de: db && c(/delete/) ? [F(db), db.disabled] : null }; });
+    const rows = all.filter(r => !lrF || r.k === lrF), lh = lrPart('atc-lr-lh', lw.querySelector(':scope > .row') || list);
+    const chips = LR_CHIP.map(([k, l, c]) => [k, l, c, all.filter(r => !k || r.k === k).length]);
+    lrPut(lh, { f: lrF, n: all.length, chips }, d => `<h3>Leaves</h3><span class="atc-lr-n">${d.n}</span><div class="atc-lr-chips" role="group" aria-label="Filter by status">`
+        + d.chips.map(([k, l, c, n], i) => `<button type="button" class="atc-lg${d.f === k ? ' is-on' : ''}" aria-pressed="${d.f === k}" data-f="${k}"><i style="background:${c};clip-path:var(--x-sh-i${i + 1})"></i>${l}<b>${n}</b></button>`).join('') + '</div>', [], []);
+    lrPut(lrPart('atc-lr-list', list), { rows, any: all.length > 0 }, lrListHTML, fwd, tips);
+    if (!list.classList.contains('atc-hide')) list.classList.add('atc-hide');
 }
 // COLUMNS (Timeline): Careers and eGP Knowledge split their row 6/6 (EGP: 7/5); unskin() puts EGP's back.
 const COLS = [['app-career-widget', 'col-md-7', 'col-md-6'], ['do-you-know-on-egp-widget', 'col-md-5', 'col-md-6']];
@@ -1930,7 +2135,8 @@ function paint() {
 // the widget's own theme stay.
 function unskin() {
     tipHide();
-    D.querySelectorAll('.atc-view,.atc-deco,.atc-clk,.atc-n,.atc-hico,.atc-pgrid,.atc-pchip,.atc-since,.atc-bento,.atc-legend,.atc-lchip').forEach(e => e.remove());
+    D.querySelectorAll('.atc-view,.atc-deco,.atc-clk,.atc-n,.atc-hico,.atc-pgrid,.atc-pchip,.atc-since,.atc-bento,.atc-legend,.atc-lchip,.atc-lr-top,.atc-lr-lh,.atc-lr-list').forEach(e => e.remove());
+    D.querySelectorAll('[data-atc-lr]').forEach(e => { delete e.dataset.atcLr; });
     const keep = tcard && tcard.previousElementSibling;
     D.querySelectorAll('.atc-hide').forEach(e => { if (e !== keep) e.classList.remove('atc-hide'); });
     D.querySelectorAll('.atc-over,.atc-2col,.atc-now').forEach(e => e.classList.remove('atc-over', 'atc-2col', 'atc-now'));
@@ -1982,7 +2188,7 @@ ATC.tick = att => {
     const r = route(), p = P(), dark = tokens(), web = p.webTheme !== false && !!(ATC.plus && ATC.plus());
     if (r !== lastRoute) { lastRoute = r; if (!snap || Date.now() - snap.t > 60000) due = 0; }
     if (web !== wasWeb) { wasWeb = web; if (web) H.dataset.atcWeb = ''; else { delete H.dataset.atcWeb; unskin(); } }
-    const sk = r && web ? (dark ? 'dark' : 'light') : '';
+    const sk = web ? (dark ? 'dark' : 'light') : '';
     if ((H.dataset.attSkin || '') !== sk) { if (sk) H.dataset.attSkin = sk; else delete H.dataset.attSkin; }
     if (Date.now() >= due) { due = Date.now() + AGE; pull(); }
     safe('chip', () => mountChip(r !== 'att'));
@@ -1991,6 +2197,7 @@ ATC.tick = att => {
     safe('modal', () => { mountECClose(); unstick(); mhBindJq(); });
     if (web && r === 'tl') [tagCards, renderOver, mountDecor, mountProfileChip, mountProfileGrid, markPrayer, mountCols].forEach(f => safe(f.name, f));
     if (web && r === 'att') safe('att', mountAtt);
+    if (web && r === 'lr') safe('lr', mountLeave);
     safe('liquid', () => { if (p.displayTheme === 'liquid') lgDarkOnly(); liquidSync(p); });
     safe('paint', paint);
 };
