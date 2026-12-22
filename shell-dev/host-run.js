@@ -321,6 +321,15 @@ async function main() {
     const acc = await ev("(() => { const d = document.querySelector('.lg-optics'), seen = s => document.querySelector(s).checkVisibility(); return [!!d, !!d && !d.open, !seen('[data-pref=lgRefract]'), seen('[data-pref=lgPalette]'), !seen('[data-pref=lgAccent]')]; })()");
     ok('Theme tab: Clarity and the sliders sit closed under Glass Optics; Glass Colors only for Custom', acc.every(Boolean), acc);
     ok('…picking Custom shows Glass Colors', await ev("(() => { const s = document.querySelector('[data-pref=lgPalette]'); s.value = 'custom'; return document.querySelector('[data-pref=lgAccent]').checkVisibility(); })()"));
+    const peek = String.raw`(() => { const m = document.getElementById('attendance-settings-modal'), s = m.querySelector('[data-pref=lgRefract]'), row = s.closest('.settings-option'), o = e => +getComputedStyle(e).opacity;
+        const other = [...m.querySelectorAll('.settings-option')].find(r => r !== row && !r.contains(row) && r.checkVisibility());
+        return { overlay: o(document.getElementById('settings-modal-overlay')), row: o(row), other: other ? o(other) : null, bg: getComputedStyle(m).backgroundImage, blur: getComputedStyle(m).backdropFilter }; })()`;
+    await ev("(d => { d.open = true; const s = document.querySelector('[data-pref=lgRefract]'), r = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 4, clientY: r.top + r.height / 2 })); return 1; })(document.querySelector('.lg-optics'))"); await sleep(400);
+    const pk = await ev(peek); await shot('settings-peek');
+    ok('dragging a Settings slider: backdrop and the other rows fade out, the panel loses its glass, the dragged row stays', pk.overlay === 0 && pk.other === 0 && pk.row === 1 && pk.bg === 'none' && pk.blur === 'none', pk);
+    await ev("window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1"); await sleep(500);
+    const pk2 = await ev(peek);
+    ok('…letting go brings everything back', pk2.overlay > 0 && pk2.other === 1 && pk2.row === 1 && pk2.bg !== 'none', pk2);
     const rows = await ev(`(() => { const v = p => document.querySelector('[data-pref=' + p + ']').checkVisibility(), t = document.getElementById('theme-selector'), was = [v('auBg'), v('lgHoverFx'), v('lgPalette')];
         t.value = 'glassmorphic'; t.dispatchEvent(new Event('change')); return was.concat(v('auBg'), v('lgHoverFx'), v('lgPalette')); })()`);
     ok("Aurora's Background rows are hidden under Liquid and show on switching; Hover Effects stays (shared); Liquid's hide", rows.join() === 'false,true,true,true,true,false', rows);

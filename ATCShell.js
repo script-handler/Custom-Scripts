@@ -393,6 +393,19 @@ function openPalette() {
 }
 function closePalette() { if (pal) pal.remove(); }
 D.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K') && ATC.plus && ATC.plus()) { e.preventDefault(); if (pal && pal.isConnected) closePalette(); else openPalette(); } });
+// SETTINGS PEEK: dragging a slider in the widget's Settings fades its backdrop and the dialog away, all but that row (its
+// containers keep their place, without their glass), so the change shows on the page behind; letting go brings it back.
+let peekEnd = null;
+D.addEventListener('pointerdown', e => {
+    const s = e.target.closest && e.target.closest('#attendance-settings-modal input[type=range]'), m = s && s.closest('#attendance-settings-modal'); if (!m) return;
+    if (peekEnd) peekEnd();
+    const row = s.closest('.settings-option') || s.parentElement, path = [], ov = D.getElementById('settings-modal-overlay'), all = [m, ov].filter(Boolean);
+    for (let p = row.parentElement; p && p !== m; p = p.parentElement) path.push(p);
+    row.classList.add('atc-peek-row'); path.forEach(p => p.classList.add('atc-peek-path')); all.forEach(x => { x.classList.remove('atc-peek-out'); x.classList.add('atc-peek'); });
+    peekEnd = () => { peekEnd = null; row.classList.remove('atc-peek-row'); path.forEach(p => p.classList.remove('atc-peek-path'));
+        all.forEach(x => { x.classList.replace('atc-peek', 'atc-peek-out'); setTimeout(() => x.classList.remove('atc-peek-out'), 260); }); };
+}, true);
+['pointerup', 'pointercancel', 'blur'].forEach(t => window.addEventListener(t, () => { if (peekEnd) peekEnd(); }, true));
 // <gen:tokens> from shell-dev/ref/design-v2 by shell-dev/gen-tokens.js; regenerate, don't edit.
 const ROLES = 'primary on-primary primary-container on-primary-container inverse-primary secondary on-secondary secondary-container on-secondary-container tertiary on-tertiary tertiary-container on-tertiary-container error on-error error-container on-error-container surface surface-dim surface-bright surface-container-lowest surface-container-low surface-container surface-container-high surface-container-highest on-surface on-surface-variant outline outline-variant inverse-surface inverse-on-surface scrim shadow'.split(' ');
 const ST = 'ok ok-container on-ok-container danger danger-container on-danger-container low low-container on-low-container tense tense-container on-tense-container void void-container on-void-container home home-container on-home-container'.split(' ');
@@ -769,6 +782,10 @@ html[data-att-skin=dark]{color-scheme:dark}
 .atc-srch kbd{position:relative;height:22px;padding:0 7px;color:inherit;border-radius:min(8px,var(--x-r-btn-c));background:color-mix(in srgb,currentColor 12%,transparent);font:600 11px/22px var(--x-font-num,var(--x-font-body));letter-spacing:.3px;box-shadow:none}
 @media (max-width:1600px){.atc-srch{min-width:0}.atc-srch span{display:none}}@media (max-width:1440px){.atc-srch{width:32px;padding:0;justify-content:center;cursor:pointer}.atc-srch kbd{display:none}}
 .atc-pal li b{flex:1;min-width:0;font-weight:600}.atc-pal-a{flex:none;align-self:center;padding:0 8px;border-radius:10px;font:600 11px/18px var(--x-font-body,inherit);background:var(--md-sys-color-secondary-container,#d3e3fd);color:var(--md-sys-color-on-secondary-container,#041e49)}.atc-pal li[aria-selected] .atc-pal-a{background:var(--md-sys-color-surface,#fff)}
+#settings-modal-overlay:is(.atc-peek,.atc-peek-out),#attendance-settings-modal:is(.atc-peek,.atc-peek-out) *{transition:opacity .18s ease,background-color .18s ease!important}#settings-modal-overlay.atc-peek{opacity:0!important}
+#attendance-settings-modal.atc-peek,#attendance-settings-modal.atc-peek .atc-peek-path{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-mask:none!important;mask:none!important}
+#attendance-settings-modal.atc-peek::before,#attendance-settings-modal.atc-peek::after,#attendance-settings-modal.atc-peek .atc-peek-path::before,#attendance-settings-modal.atc-peek .atc-peek-path::after{opacity:0!important}
+#attendance-settings-modal.atc-peek *:not(.atc-peek-path):not(.atc-peek-row):not(.atc-peek-row *){opacity:0!important}#attendance-settings-modal.atc-peek .atc-peek-row{box-shadow:0 8px 28px rgba(0,0,0,.35)!important}
 .atc-chip.st-over .atc-chip-b>span{color:var(--x-tense)}.atc-chip.st-error .atc-chip-b>span{color:var(--md-sys-color-error)}
 .atc-pop{position:absolute;top:40px;right:0;z-index:1060;width:344px;box-sizing:border-box;padding:calc(16px + var(--x-hazard-h)) 16px 16px;display:flex;flex-direction:column;gap:14px;
  border-radius:var(--x-r-hero);background:var(--x-hero);backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);border:var(--x-card-border);
