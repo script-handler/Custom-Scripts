@@ -137,10 +137,10 @@ async function main() {
     await ev("location.hash = '#/time-absence/attendence-record'; 1");
     ok('full widget boots after in-app navigation', await until("!!document.getElementById('total-time-summary')"));
     const sessions = "(() => { const t = document.querySelector('#total-time-summary .modern-table'); return !!t && /Current/.test(t.textContent) && t.querySelectorAll('tbody tr').length === 2; })()";
-    ok('the panel waits for the report: both sessions shown, not just "Day total"', await until(sessions, 6000));
+    ok('the panel waits for the report: both sessions shown, not just "Day total"', await until(sessions, 6000), await ev("(t => t ? t.innerText.replace(/\\s+/g, ' ').slice(0, 240) : 'no table: ' + (document.getElementById('total-time-summary')?.innerText || 'no panel').replace(/\\s+/g, ' ').slice(0, 200))(document.querySelector('#total-time-summary .modern-table'))"));
     await ev("window.__panel = document.getElementById('total-time-summary'); location.hash = '#/home/Timeline'; 1"); await until("!!document.querySelector('.atc-time')");
     await ev("location.hash = '#/time-absence/attendence-record'; 1");
-    ok('back on Attendance: the same panel (games and all) returns, sessions intact', await until("document.getElementById('total-time-summary') === window.__panel") && await until(sessions, 6000));
+    ok('back on Attendance: the same panel (games and all) returns, sessions intact', await until("document.getElementById('total-time-summary') === window.__panel") && await until(sessions, 6000), await ev("(t => t ? t.innerText.replace(/\\s+/g, ' ').slice(0, 240) : 'no table: ' + (document.getElementById('total-time-summary')?.innerText || 'no panel').replace(/\\s+/g, ' ').slice(0, 200))(document.querySelector('#total-time-summary .modern-table'))"));
     await sleep(1200); let s = await state();
     ok('chip leaves on Attendance; skin stays', !s.chip && s.skin === 'light', s);
     ok('side-nav collapse handle takes the theme (not #1a60a8)', await ev("getComputedStyle(document.querySelector('.collapse-sidebar i')).backgroundColor !== 'rgb(26, 96, 168)'"));
@@ -492,6 +492,23 @@ async function main() {
     await ev("document.querySelector('#total-time-summary .main-attendance-content').dataset.keep = '1'; 1"); await sleep(3000);
     ok('…and with nothing new, no re-render for 3 s', await ev("document.querySelector('#total-time-summary .main-attendance-content')?.dataset.keep === '1'"));
 
+    console.log('\n── Search pill and smart search (every theme, light and dark)');
+    await send('Emulation.setDeviceMetricsOverride', { width: 1700, height: 1000, deviceScaleFactor: 1, mobile: false });
+    for (const th of ['glassmorphic', 'liquid', 'retro-futuristic', 'business', 'material']) for (const sc of ['light', 'dark']) {
+        await scheme(sc); await go(TL, { displayTheme: th }); await until("!!document.querySelector('.gp-main-navbar .atc-srch')", 8000); await sleep(700);
+        const s = await ev("(b => { if (!b) return null; const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), vis: r.left >= 0 && r.right <= innerWidth, text: getComputedStyle(b.querySelector('span')).display !== 'none', next: b.nextElementSibling?.className || '' }; })(document.querySelector('.gp-main-navbar .atc-srch'))");
+        ok(`search pill, ${th} ${sc}: labelled, 32px tall, before the time chip, on screen`, !!s && s.vis && s.text && s.h === 32 && s.w >= 200 && /atc-chip/.test(s.next), s);
+        await zoom(`nav-search-${th}-${sc}`, '.gp-main-navbar .header-icons', 10);
+    }
+    await scheme('light'); await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1000, deviceScaleFactor: 1, mobile: false }); await sleep(400);
+    ok('search pill at 1400 px: icon only, still 32px', await ev("(b => !!b && Math.round(b.getBoundingClientRect().width) === 32 && getComputedStyle(b.querySelector('kbd')).display === 'none')(document.querySelector('.atc-srch'))"));
+    await ev("document.querySelector('.atc-srch').click(); 1"); await sleep(300);
+    await ev("(i => { i.value = 'month'; i.dispatchEvent(new Event('input')); return 1; })(document.querySelector('.atc-pal input'))"); await sleep(200);
+    ok('smart search: "month" puts the My month & leave action first', await ev("(l => !!l && /^Action/.test(l.textContent) && /My month/.test(l.textContent))(document.querySelector('.atc-pal li[aria-selected]'))"), await ev("document.querySelector('.atc-pal ul')?.textContent || null"));
+    await shot('search-palette');
+    await ev("document.querySelector('.atc-pal input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); 1");
+    ok('…Enter runs it: the My Month dialog opens', await until("!!document.querySelector('.atc-mo')", 4000));
+    await ev("document.querySelector('.atc-mo [data-mo=x]')?.click(); 1"); await sleep(300);
     console.log('\n── Portal data (Plus): auto shift, short leave, missing punches');
     const md = n => { const d = new Date(Date.now() - n * 864e5); return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '/' + d.getFullYear(); };
     const sub = () => ev("document.querySelector('.atc-time [data-k=sub]')?.textContent || ''");
@@ -553,14 +570,15 @@ async function main() {
     await go(TL); await until("!!document.querySelector('.atc-chip')"); await sleep(7000);
     ok('…a late-sitting request already made today: no nudge', await ev("(n => !n || n.hidden)(document.querySelector('.atc-pop .atc-nudge'))"));
     await go(ATT); await until("!!document.querySelector('#total-time-summary .modern-table')", 12000);
-    ok('Attendance: "My requests" folded above the Punch Log', await until("(d => !!d && /My requests · 1 pending/.test(d.textContent))(document.querySelector('#total-time-summary .atc-rn details.atc-rq'))", 9000), await ev("document.querySelector('.atc-rn')?.textContent || null"));
+    ok('Attendance: a Requests pill (1 pending) beside My month, its popover lists all 3 by type', await until("(b => !!b && b.querySelector('.atc-rq-n')?.textContent === '1' && !!b.parentElement.querySelector('.atc-mo-open'))(document.querySelector('#total-time-summary .atc-rn-bar .atc-rq-b'))", 9000) && await ev("(b => { b.click(); const p = document.getElementById('atc-rq-pop'); const r = p.matches(':popover-open') && p.querySelectorAll('li .atc-rqi svg').length === 3; p.hidePopover(); return r; })(document.querySelector('.atc-rn .atc-rq-b'))"), await ev("document.querySelector('.atc-rn')?.textContent || null"));
+    await zoom('att-requests', '#total-time-summary .atc-rn', 24); await ev("document.querySelector('.atc-rn .atc-rq-b').click(); 1"); await sleep(300); await shot('att-requests-pop'); await ev("document.getElementById('atc-rq-pop').hidePopover(); 1");
     api.leave = []; api.vp = []; api.ls = []; api.start = '09:00'; api.end = '17:00';
     console.log('\n── My month, leave planner, end-of-shift (Plus)');
     if (new Date().getDate() >= 6) {
         const P = (n, t, k) => ({ Date: md(n), Time: t, Check_Type: k, IsLeave: false, IsAbsent: false });
         api.att = [P(1, '09:00:00', 'In'), P(1, '17:00:00', 'Out'), P(2, '09:40:00', 'In'), P(2, '17:30:00', 'Out'), { Date: md(3), IsAbsent: true, LeaveType: 'Absent' },
             { Date: md(4), IsLeave: true, LeaveType: 'Casual Leave', LeaveStatus: 'Approved' }, Object.assign(P(1, '', ''), { TotalCalculation: { Total_Extrahours: '1' } })];
-        api.bucket = { CasualLeaves: '6/10', CasualShortLeaves: '2/4', CombinedMedicalLeaves: '8/8', TotalOffDays: '1' };
+        api.bucket = { CasualLeaves: 4, CasualShortLeaves: 0, CombinedMedicalLeaves: 3, TotalOffDays: 2, RemainingOffDays: 1 }; // days used, as getLeaveBucket sends them
         await go(TL); await until("!!document.querySelector('.atc-chip')"); await sleep(1500);
         await ev("document.querySelector('.atc-chip-t').click(); 1"); await sleep(300);
         ok('the popover offers My month & leave', await until("(b => !!b && !b.hidden)(document.querySelector('.atc-pop .atc-mo-open'))"));
@@ -570,7 +588,7 @@ async function main() {
         ok('…the calendar marks the days', await ev("['c-present', 'c-late', 'c-absent', 'c-leave'].every(c => !!document.querySelector('.atc-mo .atc-cal .' + c))"));
         await shot('my-month');
         await ev("document.querySelector('.atc-mo [data-mo=leave]').click(); 1");
-        ok('Leave tab: the balances', await until("/6\\/10Casual/.test(document.querySelector('.atc-mo .atc-kps')?.textContent || '')", 6000), await ev("document.querySelector('.atc-mo .atc-kps')?.textContent || null"));
+        ok('Leave tab: the balances, left of the portal totals', await until("/2 \\/ 6Casual left.*12 \\/ 15Medical left.*1 \\/ 2Off days left/.test(document.querySelector('.atc-mo .atc-kps')?.textContent || '')", 6000), await ev("document.querySelector('.atc-mo .atc-kps')?.textContent || null"));
         const fri = (() => { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); return d; })(), mon = new Date(fri.getTime() + 3 * 864e5), iso = d => d.toLocaleDateString('en-CA');
         await ev(`(() => { const m = document.querySelector('.atc-mo'); m.querySelector('[name=lf]').value = '${iso(fri)}'; m.querySelector('[name=lt]').value = '${iso(mon)}'; m.dispatchEvent(new Event('input')); return 1; })()`);
         ok('…the planner: Friday to Monday is 2 weekdays + 2 weekend days (sandwich)', /Counts as 4 days: 2 weekdays \+ 2 weekend days/.test(await ev("document.querySelector('.atc-mo .atc-lp-o')?.textContent || ''")), await ev("document.querySelector('.atc-mo .atc-lp-o')?.textContent || ''"));

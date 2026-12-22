@@ -242,7 +242,7 @@
     // Capped: uncapped it grew linearly and dominated the leaderboard.
     const STREAK_BONUS_MAX_DAYS = 7;
     // Min hours logged before a day counts toward the streak.
-    const STREAK_MIN_HOURS = 1;
+    const STREAK_MIN_HOURS = 1; let streakWaitT = 0, achWaitT = 0; // streakWaitT: when calculateStreak first waited on portal leave data
     // The attendance day: Pakistan's date, still the day before until 5 AM, so a shift that runs
     // past midnight is one day. calculateTotalTime picks it once, with the rows it reads, and passes
     // it with their hours to awardXP; every per-day XP record (hourly XP, milestones, the shift, the
@@ -489,7 +489,15 @@
     function lsJSON(key, fallback) {
         try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (_) { return fallback; }
     }
-    const DAILY = [['g', 5, 'Play 5 games', () => userXP.gameSessions || 0], ['pool', 2, 'Win 2 cue games vs CPU', () => lsInt('poolGamesWon')], ['ludo', 1, 'Win a Ludo game vs CPU', () => lsInt('ludoGamesWon')], ['shift', 1, 'Finish your full shift', () => ((userXP.dayLog || {})[attendanceDay().toDateString()] || {}).s ? 1 : 0]];
+    // TODAY'S TASKS: an easy, a medium and a hard one a day, date-seeded: [goal, label, count, abs]. abs counts the day itself
+    // (hours, the shift); the rest count up from the first look today. 200/300/500 XP: sync.yml's day budget holds the 1,000.
+    const TASK_XP = [200, 300, 500], dayE = () => (userXP.dayLog || {})[attendanceDay().toDateString()] || {}, G = () => userXP.gameSessions || 0, Hr = () => dayE().h || 0;
+    const TASKS = [[[1, 'Play any game', G], [2, 'Work 2 hours', Hr, 1], [3, 'Play 3 games', G]], [[5, 'Play 5 games', G], [1, 'Win a Ludo game', () => lsInt('ludoGamesWon')], [5, 'Work 5 hours', Hr, 1]],
+        [[2, 'Win 2 cue games', () => lsInt('poolGamesWon')], [1, 'Finish your full shift', () => dayE().s ? 1 : 0, 1], [10, 'Play 10 games', G]]];
+    const todayTasks = () => { const day = attendanceDay().toDateString(), h = [...day].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), t = TASKS.map((l, i) => l[(h >>> i * 3) % l.length]); t.day = day; return t; };
+    // A cloud restore raises the counters: the bases rise with them, so no task completes on load.
+    let tkIn = 0; const tasksKeep = f => { if (tkIn) return f(); const t = todayTasks(), pre = t.map(x => x[2]()); tkIn = 1;
+        try { return f(); } finally { tkIn = 0; const ds = lsJSON('atcDaily', {}); if (ds.day === t.day && Array.isArray(ds.base)) { t.forEach((x, i) => { if (!x[3]) ds.base[i] += Math.max(0, x[2]() - pre[i]); }); localStorage.setItem('atcDaily', JSON.stringify(ds)); } } };
     function lsInt(key, fallback = 0) { const n = parseInt(localStorage.getItem(key), 10); return Number.isFinite(n) ? n : fallback; }
     // A whole number kept under one key, as [load, save].
     const lsIntStore = key => [() => lsInt(key), n => localStorage.setItem(key, String(n))];
@@ -697,7 +705,7 @@
     const AC_SYNC_COOLDOWN_MS = 120000; // 2 minutes minimum between syncs
     // Mirrors sync.yml's XP budget: gain is bounded by elapsed days + games + achievements.
     // ~20% looser than the server so the server does the flagging; the client only pauses sync.
-    const AC_MAX_XP_PER_DAY = 720;
+    const AC_MAX_XP_PER_DAY = 1920; // sync.yml's 1600 (with today's tasks' 1,000) + 20%
     const AC_MAX_XP_PER_GAME = 300;
     const AC_MAX_XP_PER_ACHIEVEMENT = 600;
     const AC_XP_BURST_ALLOWANCE = 500;
@@ -766,7 +774,7 @@
             });
             if (!res.ok) throw new Error(`gist fetch ${res.status}`);
             const gist = await res.json();
-            if (gist.truncated) throw new Error('gist truncated'); for (const f of Object.values(gist.files || {})) if (f && f.truncated && f.raw_url) f.content = await (await fetch(f.raw_url, { cache: 'no-store' })).text(); // never a partial board
+            if (gist.truncated) throw new Error('gist truncated'); for (const f of Object.values(gist.files || {})) if (f && f.truncated && f.raw_url) { const r = await fetch(f.raw_url, { cache: 'no-store' }); if (!r.ok) throw new Error('gist raw ' + r.status); f.content = await r.text(); } // never a partial board
             return registryView(gist && gist.files || {});
         } catch (e) {
             console.warn('[Leaderboard] fetchRegistry error:', e);
@@ -1137,7 +1145,8 @@
 
     // Overlay a registry record onto localStorage (XP + game bests). True on success;
     // only writes source values that look valid.
-    function applyPlayerRecordToLocal(rec) {
+    function applyPlayerRecordToLocal(rec) { return tasksKeep(() => applyRecordRaw(rec)); }
+    function applyRecordRaw(rec) {
         if (!rec || typeof rec !== 'object') return false;
 
         userXP.level             = (typeof rec.level === 'number' && rec.level > 0) ? rec.level : (userXP.level || 1);
@@ -1285,7 +1294,8 @@
     // is dropped: attendance XP stands at the higher side, the ledger (syncLedger) goes on top.
     // { restored: the cloud brought something, upload: this browser holds what the gist lacks }.
     const SYNC_DAY_FIELDS = ['consecutiveDays', 'lastAttendanceDate', 'lastShiftCompletedDate', 'lastStreakBonusDate', 'hadStreakReset', 'todayKey', 'todayHours', 'lastHourTracked', 'milestonesReached', 'dayLog'];
-    function cloudReconcile(c) {
+    function cloudReconcile(c) { return tasksKeep(() => cloudReconcileRaw(c)); }
+    function cloudReconcileRaw(c) {
         if (!c || typeof c.totalXP !== 'number' || !xpSystemReady) return { restored: false, upload: false };
         const l = syncLedger(), ids = Array.isArray(c.syncIds) ? c.syncIds : [], sum = o => Object.values(o).reduce((a, b) => a + b, 0), num = v => parseInt(v, 10) || 0;
         // An upload the gist lists is in its figures, and so is everything sent before it.
@@ -1954,7 +1964,7 @@
             modal = document.createElement('div');
             modal.id = 'acct-modal'; modal.className = 'achievements-modal rcv-modal ach-ui';
             modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
-            modal.onkeydown = e => { if (e.key === 'Escape') acctDialogClose(); };
+            modal.onkeydown = e => { if (e.key === 'Escape') { acctDialogClose(); e.stopPropagation(); } };
             document.body.appendChild(modal);
         }
         const esc = v => escapeHtml(String(v || ''));
@@ -19567,8 +19577,6 @@
             e.h = currentHour;
             showXPNotification(`+${xpGained} XP for ${hoursToAward} hour(s)!`, 'hourly');
 
-            checkMilestones(currentHour * 8 / achShiftH(), e);
-
             // Award streak bonus — once per day, and only for a day with real hours, so it can wait
             // for the day's first real hour and still fire exactly once.
             if (userXP.consecutiveDays > 1 && !e.b) {
@@ -19584,6 +19592,8 @@
 
             checkLevelUp();
         }
+        // Milestones on real hours every call: an 8.5h target reaches its last one at 8.5h, between whole-hour ticks.
+        const mN = e.m.length; if (isFinite(hoursWorked)) checkMilestones(hoursWorked * 8 / achShiftH(), e); if (e.m.length > mN) checkLevelUp();
         // The one-day fields mirror today's entry: the Work Rewards display and the cloud record read them.
         userXP.todayKey = today; userXP.todayHours = e.h; userXP.lastHourTracked = e.h; userXP.milestonesReached = e.m;
 
@@ -19633,7 +19643,9 @@
         cursor.setDate(cursor.getDate() + 1);
         while (cursor < currentDate) {
             const dow = cursor.getDay();
-            if (dow !== 0 && dow !== 6 && !(ATC.excused && ATC.excused(cursor.toDateString()))) skippedWorkDays++;
+            const ex = dow === 0 || dow === 6 || (ATC.excused ? ATC.excused(cursor.toDateString()) : gamesOpen() ? null : false);
+            if (ex === null && Date.now() - (streakWaitT || (streakWaitT = Date.now())) < 120000) return; // leave data loading: retry next tick, 2 min at most
+            if (!ex) skippedWorkDays++;
             cursor.setDate(cursor.getDate() + 1);
         }
 
@@ -19682,7 +19694,7 @@
     function checkAchievements(hoursWorked, today) {
         today = today || attendanceDay().toDateString();
         if (typeof hoursWorked !== 'number') hoursWorked = (userXP.dayLog && userXP.dayLog[today] ? userXP.dayLog[today].h : 0);
-
+        if (userPreferences.shiftDuration === 'auto' && gamesOpen() && !ATC.target?.() && Date.now() - (achWaitT || (achWaitT = Date.now())) < 120000) return; // portal target loading: not on the 8h fallback
         const shiftHours = achShiftH();
         const shiftCompletedToday = hoursWorked >= shiftHours;
         const e = dayEntry(today, hoursWorked);
@@ -19868,7 +19880,7 @@
             modal.setAttribute('role', 'dialog');
             modal.setAttribute('aria-modal', 'true');
             modal.setAttribute('aria-label', 'Achievements');
-            modal.onkeydown = e => { if (e.key === 'Escape') closeAchievementsModal(); };
+            modal.onkeydown = e => { if (e.key === 'Escape') { closeAchievementsModal(); e.stopPropagation(); } }; // not on to the game-reset hotkey
             document.body.appendChild(modal);
         }
 
@@ -19969,10 +19981,16 @@
             box.querySelectorAll('button').forEach(b => { b.onclick = () => openAchievementsModal(); });
         }
 
-        const day = attendanceDay().toDateString(), dc = DAILY[[...day].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % DAILY.length], ds = lsJSON('atcDaily', {}); // daily challenge
-        if (ds.day !== day) Object.assign(ds, { day, base: dc[0] === 'shift' ? 0 : dc[3](), done: 0 });
-        const dh = Math.min(dc[1], Math.max(0, dc[3]() - ds.base)); if (dh >= dc[1] && !ds.done) { ds.done = 1; userXP.currentXP += 50; userXP.totalXP += 50; saveUserXP(userXP); showXPNotification(`Daily challenge done: ${dc[2]}! +50 XP`, 'milestone', 'f-ach'); }
-        if (localStorage.getItem('atcDaily') !== JSON.stringify(ds)) localStorage.setItem('atcDaily', JSON.stringify(ds)); put('xp-daily', ds.done ? `Today's challenge done: ${dc[2]} ✓` : `Today's challenge: ${dc[2]} · ${dh}/${dc[1]} · +50 XP`);
+        const tk = todayTasks(), ds = lsJSON('atcDaily', {}); // today's tasks
+        if (ds.day !== tk.day || !Array.isArray(ds.done)) Object.assign(ds, { day: tk.day, base: tk.map(t => t[3] ? 0 : t[2]()), done: [0, 0, 0] });
+        const pr = tk.map((t, i) => Math.min(t[0], Math.max(0, t[2]() - ds.base[i])));
+        tk.forEach((t, i) => { if (pr[i] < t[0] || ds.done[i]) return; ds.done[i] = 1; localStorage.setItem('atcDaily', JSON.stringify(ds)); // saved first: never paid twice
+            userXP.currentXP += TASK_XP[i]; userXP.totalXP += TASK_XP[i]; checkLevelUp(); saveUserXP(userXP); showXPNotification(`Task done: ${t[1]}! +${TASK_XP[i]} XP`, 'milestone', 'f-ach'); });
+        if (localStorage.getItem('atcDaily') !== JSON.stringify(ds)) localStorage.setItem('atcDaily', JSON.stringify(ds));
+        const tb = $('xp-daily'), tp = $('xp-tasks'), tkk = tk.day + pr + ds.done;
+        if (tb && tb.dataset.k !== tkk) { tb.dataset.k = tkk; tb.innerHTML = `<span>Today's tasks</span><span class="xp-tasks-dots">${ds.done.map(d => `<i${d ? ' class="on"' : ''}></i>`).join('')}</span><b>${ds.done.filter(Boolean).length}/3</b>`;
+            if (tp) tp.innerHTML = `<div class="xp-tasks-h"><div><b>Today's tasks</b><span>New every day · up to 1,000 XP</span></div><button type="button" popovertarget="xp-tasks" popovertargetaction="hide" aria-label="Close">✕</button></div>`
+                + tk.map((t, i) => `<div class="xp-task${ds.done[i] ? ' is-done' : ''}"><div><b>${t[1]}</b><span>${['Easy', 'Medium', 'Hard'][i]} · +${TASK_XP[i]} XP</span></div><div class="xp-task-bar" role="progressbar" aria-label="${t[1]}" aria-valuemin="0" aria-valuemax="${t[0]}" aria-valuenow="${pr[i]}"><i style="width:${pr[i] / t[0] * 100}%"></i></div><small>${ds.done[i] ? 'Done ✓' : pr[i] + ' / ' + t[0]}</small></div>`).join(''); }
         const ms = $('xp-next-milestone');
         if (ms) {
             const f = achShiftH() / 8, next = [2, 4, 6, 8].find(h => h * f > userXP.todayHours);
@@ -26551,6 +26569,15 @@
                 font-size: 12px;
                 font-weight: 600;
             }
+            .xp-tasks-b { width: 100%; height: 34px; gap: 8px; padding: 0 12px; justify-content: flex-start; font: 600 12px var(--ach-font); color: inherit; cursor: pointer; }
+            .xp-tasks-b:hover { border-color: var(--ach-accent); } .xp-tasks-b:focus-visible, .xp-tasks button:focus-visible { outline: 2px solid var(--ach-focus); outline-offset: 2px; }
+            .xp-tasks-dots { display: flex; gap: 4px; margin-left: auto; } .xp-tasks-dots i { width: 16px; height: 4px; border-radius: 2px; background: var(--ach-track); } .xp-tasks-dots i.on { background: var(--ach-ok); }
+            .xp-tasks { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(340px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px; border: 1px solid var(--ach-border); border-radius: 16px; background: var(--ach-surface); color: var(--ach-text); box-shadow: var(--ach-shadow); font: 13px/1.35 var(--ach-font); }
+            .xp-tasks::backdrop { background: rgba(0, 0, 0, .25); } .xp-tasks-h { display: flex; gap: 8px; margin-bottom: 4px; } .xp-tasks-h div, .xp-task { display: grid; gap: 4px; flex: 1; }
+            .xp-tasks-h button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: var(--ach-inner); color: inherit; cursor: pointer; } .xp-tasks span, .xp-task small { font-size: 11px; color: var(--ach-muted); }
+            .xp-task { padding: 12px 0 0; margin-top: 12px; border-top: 1px solid var(--ach-inner-border); } .xp-task > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+            .xp-task-bar { height: 6px; border-radius: 3px; background: var(--ach-track); overflow: hidden; } .xp-task-bar i { display: block; height: 100%; border-radius: 3px; background: var(--ach-accent); transition: width .4s; }
+            .xp-task.is-done .xp-task-bar i { background: var(--ach-ok); } .xp-task.is-done b { opacity: .7; }
             .xpr-streak {
                 height: 40px;
                 gap: 8px;
@@ -27724,7 +27751,9 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         if (focus) btn.focus();
     }
     document.addEventListener('click', e => document.querySelectorAll('.att-about:not([hidden])').forEach(p => { if (!p.contains(e.target)) attAboutClose(p); }));
-    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; document.querySelectorAll('.att-about').forEach(p => attAboutClose(p, true)); if (document.querySelector('#attendance-settings-modal.active')) { toggleSettingsModal(); e.stopImmediatePropagation(); } });
+    // Window capture: ahead of Pool's and AimLab's own Escape (also window capture, added later), so a game behind never sees it.
+    window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const ab = [...document.querySelectorAll('.att-about:not([hidden]), [popover]:popover-open')]; ab.forEach(p => p.matches('[popover]') ? p.hidePopover() : attAboutClose(p, true));
+        if (document.querySelector('#attendance-settings-modal.active')) toggleSettingsModal(); else if (!ab.length) return; e.stopImmediatePropagation(); }, true);
 
     function addDeveloperInfo(container) {
         const chips = [['f-xp', 'XP &amp; Levels'], ['f-ach', Object.keys(ACHIEVEMENTS).filter(k => !ACHIEVEMENTS[k].retired).length + ' Achievements'], ['f-cloud', 'Cloud Sync'], ['f-integrity', 'XP Integrity'],
@@ -27813,7 +27842,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             showSettingsTab(modal, settingsTab);
         }
         modal.classList.toggle('active');
-        overlay.classList.toggle('active'); (wasOpen ? document.querySelector('.settings-button') : modal).focus();
+        overlay.classList.toggle('active'); (wasOpen ? document.querySelector('.settings-button') : modal)?.focus();
 
         // Sync once on close (not on every individual setting change)
         if (wasOpen && lbRegistered) {
@@ -28821,7 +28850,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
             // Re-render only when the punches change (first load, a new punch, a check-out); after init renderFullContent keeps the game panel
             const isInitialRender = totalTimeDiv.innerHTML === '';
-            const punchSig = checkInOutList.map(x => x.checkIn + '>' + x.checkOut).join();
+            const punchSig = userPreferences.shiftDuration + '|' + checkInOutList.map(x => x.checkIn + '>' + x.checkOut).join(); // a new shift pick redraws TGT and the ruler too
 
             const shouldRerender = isInitialRender || totalTimeDiv.dataset.punches !== punchSig;
 
@@ -29469,7 +29498,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                             <span><span id="xp-needed">120</span> XP to next level</span>
                         </div>
                     </div>
-                    <div id="xp-next-milestone" class="xpr-row xpr-milestone" style="display: none;"></div><div id="xp-daily" class="xpr-row xpr-milestone"></div>
+                    <div id="xp-next-milestone" class="xpr-row xpr-milestone" style="display: none;"></div><button type="button" id="xp-daily" class="xpr-row xp-tasks-b" popovertarget="xp-tasks" aria-haspopup="dialog"></button><div id="xp-tasks" class="xp-tasks" popover role="dialog" aria-label="Today's tasks"></div>
                     <div class="xpr-row xpr-streak">
                         <span class="xpr-flame">${attIcon('flame', '18px')}</span>
                         <span class="xpr-streak-n"><span id="xp-streak">0</span>-Day Streak</span>
@@ -29747,7 +29776,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     }
 
     // ATCShell.js bridge: read-only views of widget state; the shell adds tick/apply and follows displayTheme.
-    Object.assign(ATC, { prefs: () => userPreferences, shift: getShiftSeconds, fmt: secondsToHHMMSS, att: () => ({ worked: lastTotalWorkedTime, live: lastAttLive }), onAtt, plus: gamesOpen, float: togglePictureInPicture, img: loadImageBlob, title: levelTitle });
+    Object.assign(ATC, { prefs: () => userPreferences, shift: getShiftSeconds, fmt: secondsToHHMMSS, att: () => ({ worked: lastTotalWorkedTime, live: lastAttLive }), onAtt, plus: gamesOpen, float: togglePictureInPicture, img: loadImageBlob, title: levelTitle, calc: insertAndCalculate, face: w => attMood(w, getShiftSeconds()).id, icon: attIcon });
     // A fresh browser off Attendance (no XP/leaderboard init there): take only the account's prefs from the gist, local wins as in applyPlayerRecordToLocal.
     async function prefsFromGist() {
         const prof = lsJSON('atc_lb_profile', null); if (!prof || !prof.registered || lsJSON('attendancePrefs', {}).displayTheme) return;

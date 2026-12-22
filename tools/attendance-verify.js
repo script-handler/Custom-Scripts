@@ -60,7 +60,7 @@ const client = (target, pick) => {
         userXP: { level: 1, currentXP: 0, totalXP: 0, lastHourTracked: -1, todayHours: 0, consecutiveDays: 0, totalWorkDays: 0, gameSessions: 0,
             lastAttendanceDate: null, lastShiftCompletedDate: null, lastStreakBonusDate: null, hadStreakReset: false, longestStreak: 0, achievements: [], milestonesReached: [],
             dayLog: null, todayKey: null },
-        store,
+        store, plus: false,
         userPreferences: { shiftDuration: pick || '8h' },
         ATC: { target: target ? () => target : undefined },
     };
@@ -73,6 +73,7 @@ const client = (target, pick) => {
     const stubs = `
         function showXPNotification(text) { notes.push(text); }
         function checkLevelUp() {}
+        function gamesOpen() { return !!plus; } // Plus: set C.plus = true
         function saveUserXP() {}
         function updateXPDisplay() {}
         function unlockAchievement(id) { if (!userXP.achievements.includes(id)) userXP.achievements.push(id); }
@@ -248,13 +249,14 @@ head("11  The portal's shift");
 head('10  The sync bot');
 {
     const names = ['MAX_XP_PER_DAY', 'MAX_XP_PER_GAME', 'MAX_XP_PER_ACHIEVEMENT', 'XP_BURST_ALLOWANCE', 'xpBudget', 'xpForNextLevel', 'deriveLevel', 'mergeModeBests', 'next_has', 'validatePlayer'];
-    const warnings = [];
-    const ctx = { Date, Math, JSON, Number, Object, Array, String, Set, Map, Infinity, isFinite, core: { warning: w => warnings.push(w), info: () => {} } };
+    // A frozen clock: the bot's "days since the anchor" is a ceil, so 1 ms between building a record and syncing it made a day.
+    const warnings = [], T0 = Date.now(), Frozen = class extends Date { constructor(...a) { if (a.length) super(...a); else super(T0); } static now() { return T0; } };
+    const ctx = { Date: Frozen, Math, JSON, Number, Object, Array, String, Set, Map, Infinity, isFinite, core: { warning: w => warnings.push(w), info: () => {} } };
     vm.createContext(ctx);
     vm.runInContext(names.map(n => lift(BOT, n, 12)).join('\n') + '\nthis.validatePlayer = validatePlayer;', ctx);
     const day = 864e5, iso = ms => new Date(ms).toISOString();
-    const prev = (wd, daysAgo) => ({ clientId: 'c1', displayName: 'T', totalXP: 1000, totalWorkDays: wd, gameSessions: 5, longestStreak: 3, achievements: [], serverSync: iso(Date.now() - daysAgo * day) });
-    const sync = (p, next) => ctx.validatePlayer(Object.assign({}, p, next), p, new Date().toISOString());
+    const prev = (wd, daysAgo) => ({ clientId: 'c1', displayName: 'T', totalXP: 1000, totalWorkDays: wd, gameSessions: 5, longestStreak: 3, achievements: [], serverSync: iso(T0 - daysAgo * day) });
+    const sync = (p, next) => ctx.validatePlayer(Object.assign({}, p, next), p, new Date(T0).toISOString());
     let r = sync(prev(40, 3), { totalWorkDays: 44 });
     ok('3 days on: +4 passes (the days, plus one)', !r.flagged && r.totalWorkDays === 44);
     r = sync(prev(40, 0.2), { totalWorkDays: 42 });
@@ -275,6 +277,25 @@ head('10  The sync bot');
     ok('a count that goes back is restored, not flagged', !r.flagged && r.totalWorkDays === 40);
     r = ctx.validatePlayer({ clientId: 'c2', totalXP: 0, totalWorkDays: 64, gameSessions: 0, achievements: [] }, null, new Date().toISOString());
     ok('a first sync has nothing to compare: taken as sent', !r.flagged && r.totalWorkDays === 64);
+}
+
+head('12  Milestones on real hours; streaks wait for leave data');
+{
+    // An 8.5h portal target: "Full Day" pays at 8.5h worked, which falls between whole-hour ticks.
+    const C = client(8.5 * 3600, 'auto'), m = () => (C.userXP.dayLog[C.attendanceDay().toDateString()] || {}).m || [];
+    for (let h = 1; h <= 8; h++) at(C, 2026, 11, 2, 9 + h, 0, h);
+    const at8 = m().includes(8); at(C, 2026, 11, 2, 17, 30, 8.5);
+    ok('8.5h target: no Full Day at 8h, Full Day at 8.5h', !at8 && m().includes(8), JSON.stringify(m()));
+    // Plus, Tuesday skipped. Leave data says excused: Wednesday continues the streak.
+    const E = client(); E.plus = true; E.ATC.excused = ds => /^Tue/.test(ds);
+    at(E, 2026, 11, 2, 12, 0, 2); at(E, 2026, 11, 4, 12, 0, 2);
+    ok('a skipped Tuesday the portal excuses keeps the streak', E.userXP.consecutiveDays === 2, E.userXP.consecutiveDays);
+    // Leave data not loaded (null): Wednesday waits, then, 2 minutes on, counts Tuesday as missed.
+    const W = client(); W.plus = true; W.ATC.excused = () => null;
+    at(W, 2026, 11, 2, 12, 0, 2); at(W, 2026, 11, 4, 12, 0, 2);
+    const held = W.userXP.consecutiveDays === 1 && /Mon/.test(W.userXP.lastAttendanceDate) && !W.userXP.hadStreakReset;
+    at(W, 2026, 11, 4, 12, 3, 2);
+    ok('unknown leave data: the day waits, then is judged after 2 min', held && W.userXP.hadStreakReset === true && /Wed/.test(W.userXP.lastAttendanceDate), JSON.stringify([held, W.userXP.lastAttendanceDate]));
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

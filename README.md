@@ -43,7 +43,7 @@ Plus is a per-browser licence (or a login on the leaderboard). Everything below 
 - **XP and levels**: XP for each hour worked and for play. Levels carry an office title: Intern, Associate, Specialist, Senior, Lead, Principal, Director, VP, Partner.
 - **Achievements**: 44 to earn.
 - **Streak**: worked weekdays in a row. Weekends, approved leave and holidays don't break it. Every 5 days in a row banks a **streak freeze** (up to 2) that covers a missed day.
-- **Daily challenge**: one each day, the same for everyone, +50 XP.
+- **Today's tasks**: an easy, a medium and a hard task each day, the same for everyone: +200, +300 and +500 XP, with progress bars in a pop-up.
 - **Leaderboard**: total XP plus a board per game and tier, synced through a GitHub gist by a bot. Passwords never leave the browser (only a salted hash is sent).
 
 ## Themes

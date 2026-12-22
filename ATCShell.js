@@ -43,18 +43,18 @@ function times() {
 
 // EGP API (Plus): own data only, the server takes the employee from the login. Cached per login in localStorage, shared by
 // tabs, fetched only while visible; the last value stands on errors. "Login Failed." arrives as HTTP 200: signed out.
-const egpBusy = {}; let egpOut = 0;
+const egpBusy = {}, egpBad = {}; let egpOut = 0;
 function egp(path, body, ttl) {
     const tok = sessionStorage.getItem('authToken'), user = sessionStorage.getItem('authUser') || '';
     if (!tok || !(ATC.plus && ATC.plus()) || Date.now() < egpOut) return null;
     const key = 'atcEgp:' + user + ':' + path + (body ? ':' + JSON.stringify(body) : ''), c = lsJSON(key), day = new Date().toDateString();
-    if (!(c.t && c.day === day && Date.now() - c.t < ttl) && !egpBusy[path] && D.visibilityState === 'visible') {
+    if (!(c.t && c.day === day && Date.now() - c.t < ttl) && !egpBusy[path] && !(egpBad[key] > Date.now()) && (D.visibilityState === 'visible' || egpBg)) {
         egpBusy[path] = 1;
         fetch('/api/' + path, { method: body === null ? 'GET' : 'POST', body: body === null ? undefined : JSON.stringify(body || {}), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, currentUser: user } })
             .then(r => r.ok ? r.text() : Promise.reject(r.status))
             .then(t => { if (/Login Failed/i.test(t.slice(0, 40))) { egpOut = Date.now() + 300000; return; }
                 try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), day, d: JSON.parse(t) })); } catch (_) {} })
-            .catch(e => console.warn('ATCShell: ' + path, e)).finally(() => { delete egpBusy[path]; });
+            .catch(e => { egpBad[key] = Date.now() + 300000; console.warn('ATCShell: ' + path, e); }).finally(() => { delete egpBusy[path]; });
     }
     return c.d === undefined ? null : c.d;
 }
@@ -91,25 +91,25 @@ function missing() {
 const missRow = x => `Missing ${x.k} · ${x.d.toLocaleDateString([], { weekday: 'short', month: 'numeric', day: 'numeric' })}`;
 const missKey = m => m.map(x => +x.d + x.k).join();
 let missN = 0;
-// MY REQUESTS (Plus): own leave, late sitting / early coming, vehicle pass and resignation in one list. A status that
-// differs from the one last seen raises a toast (and a desktop notification when the user allowed them).
+// MY REQUESTS (Plus): own leave, late sitting / early coming and vehicle pass in one list (not resignation: its endpoint
+// answers "Rejected" for everyone who never resigned). A status that differs from the one last seen raises a toast (and a
+// desktop notification when the user allowed them).
 const ECQ = () => { const d = new Date().toLocaleDateString('en-US'); return { Criteria: '1', Date_From: d, Date_To: d }; };
 const reqDay = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString([], { month: 'short', day: 'numeric' }); };
-const reqTone = s => /reject|disregard|cancel/i.test(s) ? 'no' : /unapprov|not approv|pending|discuss|wait|confirmed$/i.test(s) ? 'wait' : /approv|confirmed by gm|issued|complete|deliver/i.test(s) ? 'ok' : 'wait';
+const reqTone = s => /reject|disregard|cancel/i.test(s) ? 'no' : /unapprov|not approv|un ?issued|pending|discuss|wait|confirmed$/i.test(s) ? 'wait' : /approv|confirmed by gm|issue|complete|deliver/i.test(s) ? 'ok' : 'wait';
 function requests() {
     const out = [], arr = x => Array.isArray(x) ? x : [];
     arr(egp('timeandabsence/searchLeaveRecord', LEAVE_Q, 18e5)).forEach(r => out.push({ id: 'lv' + (r.LEAVE_ID || r.LEAVE_DATE_FROM), what: (r.Leave_Type || r.LEAVETYPE || 'Leave') + ' · ' + reqDay(r.LEAVE_DATE_FROM) + (r.LEAVE_DATE_TO && dayOf(r.LEAVE_DATE_TO) !== dayOf(r.LEAVE_DATE_FROM) ? '–' + reqDay(r.LEAVE_DATE_TO) : ''), st: String(r.LEAVE_STATUS || ''), at: r.MODIFIED_DATE || r.LEAVE_DATE_FROM }));
     arr(egp('Home/getEmployeeLateSittingHistory', ECQ(), 18e5)).forEach(r => out.push({ id: 'ls' + r.DATE_FROM + r.REQUEST_TIME, what: 'Late sitting · ' + reqDay(r.DATE_FROM) + (r.REQUEST_TIME ? ' · ' + r.REQUEST_TIME : ''), st: String(r.STATUS || ''), at: r.REQUEST_DATE || r.DATE_FROM }));
     arr(egp('Home/getEmployeeEarlyComingHistory', ECQ(), 18e5)).forEach(r => out.push({ id: 'ec' + r.DATE_FROM + r.REQUEST_TIME, what: 'Early coming · ' + reqDay(r.DATE_FROM) + (r.REQUEST_TIME ? ' · ' + r.REQUEST_TIME : ''), st: String(r.STATUS || ''), at: r.REQUEST_DATE || r.DATE_FROM }));
     arr(egp('Selfcare/getMyVehiclePassRequests', {}, 36e5)).forEach(r => out.push({ id: 'vp' + r.vehicle_id, what: 'Vehicle pass · ' + (r.registration_no || r.vehicle_type || ''), st: String(r.Status_Label || r.STATUS || ''), at: r.Action_Date || r.Created_Date }));
-    const rs = egp('Selfcare/GetStatusOfResignRequest', null, 36e5);
-    if (typeof rs === 'string' && rs.trim() && !/^(null|none|false|0|no record.*)$/i.test(rs.trim())) out.push({ id: 'rs', what: 'Resignation', st: rs.trim(), at: '' });
     return out.filter(x => x.st).sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)).slice(0, 12);
 }
 // Seen statuses per login; the first look only records, so nothing old is announced.
+const reqSeenK = () => 'atcReqSeen:' + (sessionStorage.getItem('authUser') || '');
 function reqWatch(list) {
     if (!list.length) return;
-    const k = 'atcReqSeen:' + (sessionStorage.getItem('authUser') || ''), seen = lsJSON(k), first = !Object.keys(seen).length, news = [];
+    const k = reqSeenK(), seen = lsJSON(k), first = !Object.keys(seen).length, news = [];
     list.forEach(x => { if (!first && seen[x.id] !== undefined && seen[x.id] !== x.st) news.push(x); seen[x.id] = x.st; });
     try { localStorage.setItem(k, JSON.stringify(seen)); } catch (_) {}
     news.forEach(x => { toast(x.what + ': ' + x.st); if (window.Notification && Notification.permission === 'granted' && D.visibilityState !== 'visible') try { new Notification('Request ' + x.st.toLowerCase(), { body: x.what, tag: 'atc-' + x.id }); } catch (_) {} });
@@ -127,11 +127,12 @@ function nudgeDue(tm) {
     const today = new Date().toDateString(), ls = egp('Home/getEmployeeLateSittingHistory', ECQ(), 18e5);
     return Array.isArray(ls) && !ls.some(r => dayOf(r.DATE_FROM) === today);
 }
-function openLateSitting() { sessionStorage.setItem('atcOpenLS', '1'); if (route() !== 'tl') location.hash = '#/home/Timeline'; else lsOpen(); }
+function openLateSitting() { sessionStorage.setItem('atcOpenLS', Date.now()); if (route() !== 'tl') location.hash = '#/home/Timeline'; else lsOpen(); }
 function lsOpen() {
-    if (!sessionStorage.getItem('atcOpenLS')) return;
+    const at = +sessionStorage.getItem('atcOpenLS'); if (!at) return;
     const sel = D.querySelector('#ECLS-Modal select.form-select'), link = D.querySelector('a.sidebar-icons-link[title^="Early Coming"]');
-    if (sel) { sessionStorage.removeItem('atcOpenLS'); sel.value = '2'; sel.dispatchEvent(new Event('change', { bubbles: true })); return; }
+    if (Date.now() - at > 15000) { sessionStorage.removeItem('atcOpenLS'); if (link) delete link.dataset.atcHit; return; } // stale: never steer a form the user opened
+    if (sel) { sessionStorage.removeItem('atcOpenLS'); if (link) delete link.dataset.atcHit; sel.value = '2'; sel.dispatchEvent(new Event('change', { bubbles: true })); return; }
     if (link && !link.dataset.atcHit) { link.dataset.atcHit = '1'; link.click(); }
 }
 
@@ -143,8 +144,9 @@ const okLeave = s => /^(approved|confirmed by gm)$/i.test(String(s || '').trim()
 function monthData(r) {
     const rows = egp('timeandabsence/GetAttendenceLeaveWithRemarks', MONTH_Q(r), r === '3' ? 216e5 : 18e5); if (!Array.isArray(rows)) return null;
     const si = shiftInfo(), start = si ? si.a : null, days = {}, today = new Date().toDateString(), nowS = (Date.now() - new Date().setHours(0, 0, 0, 0)) / 1000;
-    const tot = (rows.find(x => x && x.TotalCalculation) || {}).TotalCalculation || {};
-    rows.forEach(x => { const k = dayOf(x.Date); if (!k) return; const d = days[k] || (days[k] = { k, p: [], lv: null, ab: false, ext: 0, extOk: true });
+    // The month from the range ('1' this month, '3' last), not the rows: a row from another month laid the grid out wrong.
+    const tot = (rows.find(x => x && x.TotalCalculation) || {}).TotalCalculation || {}, now = new Date(), ym = new Date(now.getFullYear(), now.getMonth() - (r === '3' ? 1 : 0), 1);
+    rows.forEach(x => { const k = dayOf(x.Date); if (!k) return; const xd = new Date(k); if (xd.getFullYear() !== ym.getFullYear() || xd.getMonth() !== ym.getMonth()) return; const d = days[k] || (days[k] = { k, p: [], lv: null, ab: false, ext: 0, extOk: true });
         if (x.IsAbsent) d.ab = true;
         else if (x.IsLeave) d.lv = { t: String(x.LeaveType || ''), st: String(x.LeaveStatus || '') };
         else { const t = secOf(x.Time); if (t != null) d.p.push({ t, out: /^o/i.test(String(x.Check_Type || '')) }); }
@@ -161,15 +163,18 @@ function monthData(r) {
     });
     const n = s => list.filter(d => s.includes(d.st)).length, pres = n(['present', 'late']), abs = n(['absent']), late = n(['late']);
     const avg = k => { const v = list.map(d => d[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-    return { list, pres, abs, late, leave: n(['leave']), pct: pres + abs ? pres / (pres + abs) : null, absPct: pres + abs ? abs / (pres + abs) : null, latePct: pres ? late / pres : null,
+    return { ym, list, pres, abs, late, leave: n(['leave']), pct: pres + abs ? pres / (pres + abs) : null, absPct: pres + abs ? abs / (pres + abs) : null, latePct: pres ? late / pres : null,
         hrs: pres ? list.filter(d => d.p.length).reduce((a, d) => a + d.h, 0) / pres : null, in: avg('in'), out: avg('out'), ext: parseFloat(tot.Total_Extrahours) || 0, extNo: list.filter(d => d.ext && !d.extOk).length };
 }
 // STREAKS (the widget's calculateStreak asks): a skipped weekday the portal shows as approved leave, an off day, or no
-// working day at all (no punch, no absent mark: a holiday) doesn't break a streak. Unknown (no data yet): not excused.
+// working day at all (no punch, no absent mark: a holiday) doesn't break a streak. null = not fetched today yet (the
+// cache key has no month, so an older copy may be last month's): the widget waits for it.
+const egpDay = (path, body) => lsJSON('atcEgp:' + (sessionStorage.getItem('authUser') || '') + ':' + path + ':' + JSON.stringify(body)).day === new Date().toDateString();
 ATC.excused = ds => {
-    const d = new Date(ds), now = new Date(); if (isNaN(d)) return false;
+    const d = new Date(ds), now = new Date(); if (isNaN(d) || !(ATC.plus && ATC.plus())) return false;
     const r = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() ? '1' : (now.getMonth() + 11) % 12 === d.getMonth() && now - d < 62 * 864e5 ? '3' : '';
-    const m = r && monthData(r); if (!m || !m.list.length) return false;
+    if (!r) return false;
+    const m = monthData(r); if (!m || !egpDay('timeandabsence/GetAttendenceLeaveWithRemarks', MONTH_Q(r))) return null; if (!m.list.length) return false;
     const x = m.list.find(q => q.k === d.toDateString()); return x ? x.st === 'leave' || x.st === 'off' : true;
 };
 const tod = x => x == null ? '—' : clock(new Date().setHours(0, 0, Math.round(x), 0));
@@ -211,18 +216,20 @@ function moExport(kind) {
 function paintMonth() {
     if (!mo) return; const box = mo.querySelector('.atc-mo-d'), m = monthData(moR), tabs = `<div class="atc-mo-t"><button type="button" data-mo="month" class="${moTab === 'month' ? 'is-on' : ''}">My month</button><button type="button" data-mo="leave" class="${moTab === 'leave' ? 'is-on' : ''}">Leave</button><button type="button" class="atc-mo-x" data-mo="x" aria-label="Close">✕</button></div>`;
     if (moTab === 'leave') {
-        const b = egp('timeandabsence/getLeaveBucket', { EmployeeId: '' }, 36e5) || {}, cell = (k, l) => b[k] == null || b[k] === '' ? '' : `<div class="atc-kp"><b>${String(b[k]).replace(/[<>&]/g, '')}</b><i>${l}</i></div>`;
+        // getLeaveBucket counts days used; the left = the portal's own totals (Leave Record: 6 casual, 1 short, 15 medical) − used.
+        const b = egp('timeandabsence/getLeaveBucket', { EmployeeId: '' }, 36e5) || {}, n = k => b[k] == null || b[k] === '' || isNaN(b[k]) ? null : +b[k];
+        const left = (k, t) => n(k) == null ? null : t - n(k) + ' / ' + t, cell = (v, l) => v == null ? '' : `<div class="atc-kp"><b>${v}</b><i>${l}</i></div>`;
         const lf = mo.querySelector('[name=lf]'), lt = mo.querySelector('[name=lt]'), keep = [lf && lf.value, lt && lt.value];
-        box.innerHTML = tabs + `<div class="atc-kps">${cell('CasualLeaves', 'Casual') + cell('CasualShortLeaves', 'Short') + cell('CombinedMedicalLeaves', 'Medical') + cell('TotalOffDays', 'Off days') || '<p>Balances are loading…</p>'}</div>`
+        box.innerHTML = tabs + `<div class="atc-kps">${cell(left('CasualLeaves', 6), 'Casual left') + cell(left('CasualShortLeaves', 1), 'Short left') + cell(left('CombinedMedicalLeaves', 15), 'Medical left') + cell(n('RemainingOffDays') == null ? null : n('RemainingOffDays') + (n('TotalOffDays') == null ? '' : ' / ' + n('TotalOffDays')), 'Off days left') || (mo.lbTry > 5 ? '<p>No balances from the portal.</p>' : '<p>Balances are loading…</p>')}</div>`
             + `<div class="atc-lp"><b>Plan a leave</b><label>From <input type="date" name="lf" value="${keep[0] || ''}"></label><label>To <input type="date" name="lt" value="${keep[1] || ''}"></label><p class="atc-lp-o">Pick the first and last day.</p>`
             + `<p class="atc-mo-n">Short, earned, off-day and off-site leave don't pull weekends in. The portal confirms the count when you apply.</p><a class="atc-btn" href="#/time-absence/leave-record">Open Leave Record</a></div>`;
         if (keep[0] && keep[1]) mo.dispatchEvent(new Event('input'));
-        if (!Object.keys(b).length) setTimeout(() => { if (mo && mo.isConnected && moTab === 'leave') paintMonth(); }, 1500); return;
+        if (!Object.keys(b).length && (mo.lbTry = (mo.lbTry || 0) + 1) <= 6) setTimeout(() => { if (mo && mo.isConnected && moTab === 'leave') paintMonth(); }, 1500); return;
     }
     const seg = `<div class="atc-mo-s"><button type="button" data-mo="r1" class="${moR === '1' ? 'is-on' : ''}">This month</button><button type="button" data-mo="r3" class="${moR === '3' ? 'is-on' : ''}">Last month</button></div>`;
     if (!m) { box.innerHTML = tabs + seg + '<p class="atc-mo-n">Loading your month…</p>'; setTimeout(() => { if (mo && mo.isConnected) paintMonth(); }, 1500); return; }
     const kp = (v, l, warn) => `<div class="atc-kp${warn ? ' is-warn' : ''}"><b>${v}</b><i>${l}</i></div>`;
-    const tgt = ATC.shift() / 3600, first = m.list.length ? new Date(m.list[0].k) : new Date(), y = first.getFullYear(), mi = first.getMonth(), lead = (new Date(y, mi, 1).getDay() + 6) % 7, nd = new Date(y, mi + 1, 0).getDate();
+    const tgt = ATC.shift() / 3600, first = m.ym, y = first.getFullYear(), mi = first.getMonth(), lead = (new Date(y, mi, 1).getDay() + 6) % 7, nd = new Date(y, mi + 1, 0).getDate();
     const byDay = {}; m.list.forEach(d => { byDay[new Date(d.k).getDate()] = d; });
     let cal = '<div class="atc-cal">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<i>${x}</i>`).join('') + '<span></span>'.repeat(lead);
     for (let i = 1; i <= nd; i++) { const d = byDay[i], st = d ? d.st : 'none', a = d && d.p.length ? Math.min(1, d.h / tgt) : 0;
@@ -239,11 +246,16 @@ const TT = /^⏳ [^·]+ · /;
 function shiftAlerts(tm) {
     const plus = !!(ATC.plus && ATC.plus()), on = plus && (tm.st === 'live' || tm.st === 'over'), t = on ? '⏳ ' + (tm.st === 'over' ? '+' + hm(-tm.left) : hm(tm.left)) + ' · ' : '';
     const base = D.title.replace(TT, ''); if (D.title !== t + base) D.title = t + base;
-    if (!on) return; const k = 'atcAlert:' + new Date().toDateString(), a = lsJSON(k), say = (id, msg) => { if (a[id]) return; a[id] = 1; try { localStorage.setItem(k, JSON.stringify(a)); } catch (_) {}
+    if (!on || P().shiftDuration === 'auto' && ATC.target() == null) return; const k = 'atcAlert:' + new Date().toDateString(), a = lsJSON(k), say = (id, msg) => { if (a[id]) return; a[id] = 1; try { localStorage.setItem(k, JSON.stringify(a)); } catch (_) {}
         toast(msg); if (window.Notification && Notification.permission === 'granted' && D.visibilityState !== 'visible') try { new Notification(msg, { tag: 'atc-' + id }); } catch (_) {} };
     if (tm.left <= 0 && tm.left > -600) say('end', 'Shift complete. Time to head out.'); else if (tm.left <= -600 && tm.left > -1800) say('ot', '10 minutes of overtime. Log it if it counts.');
 }
 
+// HIDDEN TAB: the widget's frame loop (and so ATC.tick) stops; once a minute (the browser's floor) recount, alert and
+// poll request statuses, which may fetch while hidden: the desktop notifications are for exactly this case.
+let egpBg = 0;
+setInterval(() => { if (D.visibilityState !== 'hidden' || !(ATC.plus && ATC.plus())) return; egpBg = 1;
+    safe('bg', () => { if (ATC.onAtt() && ATC.calc) ATC.calc(); shiftAlerts(times()); reqWatch(requests()); }); egpBg = 0; }, 30000);
 // TODAY (Plus): the next meeting today, and renewals the portal flags (CNIC within 30 days, vehicle-pass notices).
 function todayRows() {
     const out = [], arr = x => Array.isArray(x) ? x : [], today = new Date().toDateString(), nowS = (Date.now() - new Date().setHours(0, 0, 0, 0)) / 1000;
@@ -255,6 +267,10 @@ function todayRows() {
 }
 // Ctrl+K (Plus): jump to any portal page. Indexes the menus' links on every page visited (kept per browser), so it
 // learns the pages this user can reach; a few core ones are there from the start.
+// Actions come first when they match; '!n' marks one in the list. Each runs after the click that chose it has finished.
+const PAL_ACT = [['My month & leave', 'Attendance %, calendar, leave balances', () => openMonth()],
+    ['My requests', 'Leave, late sitting, early coming, vehicle pass', () => { const p = D.getElementById('atc-rq-pop'); if (p) p.showPopover(); else if (chip && chip.isConnected) chip.querySelector('.atc-chip-b').click(); else location.hash = '#/time-absence/attendence-record'; }],
+    ['Request late sitting', 'Opens the Early Coming / Late Sitting form', () => openLateSitting()], ['Float the timer', 'An always-on-top window with your countdown', () => (ATC.float || floatWin)()]];
 const PAL_CORE = [['#/home/Timeline', 'Timeline'], ['#/time-absence/attendence-record', 'Attendance Record'], ['#/time-absence/leave-record', 'Leave Record'], ['#/self-care/My-Tailoring-Orders', 'My Tailoring Orders']];
 function palLearn() {
     const k = 'atcRoutes', m = lsJSON(k); let n = 0;
@@ -264,12 +280,13 @@ function palLearn() {
 let pal = null;
 function openPalette() {
     if (!pal) {
-        pal = D.createElement('div'); pal.className = 'atc-pal'; pal.innerHTML = '<div class="atc-pal-d" role="dialog" aria-modal="true" aria-label="Go to a page"><input type="search" placeholder="Go to… (type a page name)" aria-label="Page name"><ul role="listbox"></ul></div>';
+        pal = D.createElement('div'); pal.className = 'atc-pal'; pal.innerHTML = '<div class="atc-pal-d" role="dialog" aria-modal="true" aria-label="Search pages and actions"><input type="search" placeholder="Search pages and actions…" aria-label="Search pages and actions"><ul role="listbox"></ul></div>';
         const inp = pal.querySelector('input'), ul = pal.querySelector('ul');
         const list = () => { const q = inp.value.trim().toLowerCase(), all = Object.assign(Object.fromEntries(PAL_CORE), lsJSON('atcRoutes'));
-            const hit = Object.entries(all).filter(([h, t]) => !q || (t + ' ' + h).toLowerCase().includes(q)).sort((a, b) => a[1].localeCompare(b[1])).slice(0, 12);
-            ul.innerHTML = hit.map(([h, t], i) => `<li role="option" data-h="${esc(h)}"${i ? '' : ' aria-selected="true"'}><b>${esc(t)}</b><i>${esc(h.slice(2))}</i></li>`).join('') || '<li class="is-none">No page matches</li>'; };
-        const go = li => { if (li && li.dataset.h) { location.hash = li.dataset.h; closePalette(); } };
+            const acts = PAL_ACT.map((a, i) => ['!' + i, a[0], a[1]]).filter(([, t, s]) => !q || (t + ' ' + s).toLowerCase().includes(q));
+            const hit = acts.concat(Object.entries(all).filter(([h, t]) => !q || (t + ' ' + h).toLowerCase().includes(q)).sort((a, b) => a[1].localeCompare(b[1])).map(([h, t]) => [h, t, h.slice(2)])).slice(0, 12);
+            ul.innerHTML = hit.map(([h, t, s], i) => `<li role="option" data-h="${esc(h)}"${i ? '' : ' aria-selected="true"'}>${h[0] === '!' ? '<span class="atc-pal-a">Action</span>' : ''}<b>${esc(t)}</b><i>${esc(s)}</i></li>`).join('') || '<li class="is-none">Nothing matches</li>'; };
+        const go = li => { const h = li && li.dataset.h; if (!h) return; closePalette(); if (h[0] === '!') setTimeout(PAL_ACT[+h.slice(1)][2]); else location.hash = h; };
         inp.addEventListener('input', list);
         inp.addEventListener('keydown', e => { const items = [...ul.querySelectorAll('[data-h]')], i = items.findIndex(x => x.getAttribute('aria-selected'));
             if (e.key === 'Escape') { e.stopPropagation(); closePalette(); } else if (e.key === 'Enter') { e.preventDefault(); go(items[i]); }
@@ -531,6 +548,7 @@ function ringHTML(s, st, pO, pI) {
 }
 
 const ICON = { // Material icons, 24px
+    search: 'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14',
     vis: 'M12 6c3.79 0 7.17 2.13 8.82 5.5C19.17 14.87 15.79 17 12 17s-7.17-2.13-8.82-5.5C4.83 8.13 8.21 6 12 6m0-2C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 5c1.38 0 2.5 1.12 2.5 2.5S13.38 14 12 14s-2.5-1.12-2.5-2.5S10.62 9 12 9m0-2c-2.48 0-4.5 2.02-4.5 4.5S9.52 16 12 16s4.5-2.02 4.5-4.5S14.48 7 12 7z',
     visoff: 'M12 6c3.79 0 7.17 2.13 8.82 5.5-.59 1.22-1.42 2.27-2.41 3.12l1.41 1.41c1.39-1.23 2.49-2.77 3.18-4.53C21.27 7.11 17 4 12 4c-1.27 0-2.49.2-3.64.57l1.65 1.65C10.66 6.09 11.32 6 12 6zm-1.07 1.14L13 9.21c.57.25 1.03.71 1.28 1.28l2.07 2.07c.08-.34.14-.7.14-1.07C16.5 9.01 14.48 7 12 7c-.37 0-.72.05-1.07.14zM2.01 3.87l2.68 2.68C3.06 7.83 1.77 9.53 1 11.5 2.73 15.89 7 19 12 19c1.52 0 2.98-.29 4.32-.82l3.42 3.42 1.41-1.41L3.42 2.45 2.01 3.87zm7.5 7.5l2.61 2.61c-.04.01-.08.02-.12.02-1.38 0-2.5-1.12-2.5-2.5 0-.05.01-.08.01-.13zm-3.4-3.4l1.75 1.75c-.23.55-.36 1.15-.36 1.78 0 2.48 2.02 4.5 4.5 4.5.63 0 1.23-.13 1.77-.36l.98.98c-.88.24-1.8.38-2.75.38-3.79 0-7.17-2.13-8.82-5.5.7-1.43 1.72-2.61 2.93-3.53z',
     info: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
@@ -643,15 +661,20 @@ html[data-att-skin=dark]{color-scheme:dark}
 .atc-r.is-wavy .atc-r-wv{display:var(--x-wavy-d)}.atc-r.is-wavy circle.fo{display:var(--x-flat-d)}
 .atc-chip{position:relative;display:flex;gap:2px;height:32px;align-self:center;margin:0 6px 0 2px;font-family:var(--x-font-body);color:var(--md-sys-color-on-surface)}
 .atc-chip>button{position:relative;display:flex;align-items:center;margin:0;border:0;background:var(--x-tile-2);color:var(--x-on-tile-2);cursor:pointer;clip-path:var(--x-btn-clip);box-shadow:var(--x-glow)}
-.atc-chip>button::before,.atc-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity var(--x-effects);pointer-events:none}
-.atc-chip>button:hover::before,.atc-btn:hover::before{opacity:.08}.atc-chip>button:is(:active,:focus-visible)::before,.atc-btn:is(:active,:focus-visible)::before{opacity:.1}
-.atc-chip>button:focus-visible,.atc-btn:focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px}
+.atc-chip>button::before,.atc-srch::before,.atc-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity var(--x-effects);pointer-events:none}
+.atc-chip>button:hover::before,.atc-srch:hover::before,.atc-btn:hover::before{opacity:.08}.atc-chip>button:is(:active,:focus-visible)::before,.atc-srch:is(:active,:focus-visible)::before,.atc-btn:is(:active,:focus-visible)::before{opacity:.1}
+.atc-chip>button:focus-visible,.atc-srch:focus-visible,.atc-btn:focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px}
 .atc-chip-b{gap:6px;padding:0 12px 0 4px;border-radius:var(--x-r-btn-c) var(--x-r-btn-inner) var(--x-r-btn-inner) var(--x-r-btn-c);font:600 13px/20px var(--x-font-body);letter-spacing:.1px;white-space:nowrap;transition:border-radius var(--x-spatial-fast)}
 .atc-chip-b:active{border-radius:var(--x-r-btn-c) min(16px,var(--x-r-btn-c)) min(16px,var(--x-r-btn-c)) var(--x-r-btn-c)}
 .atc-chip-b>span{position:relative;font-family:var(--x-font-num);font-variation-settings:var(--x-num-fvs-sm);font-variant-numeric:tabular-nums}
 .atc-chip-t{width:32px;justify-content:center;padding:0;border-radius:var(--x-r-btn-inner) var(--x-r-btn-c) var(--x-r-btn-c) var(--x-r-btn-inner);transition:border-radius var(--x-spatial)}
 .atc-chip-t svg{width:20px;height:20px;transition:transform var(--x-spatial)}
 .atc-chip.is-open .atc-chip-t{border-radius:var(--x-r-btn-c)}.atc-chip.is-open .atc-chip-t svg{transform:rotate(180deg)}
+.atc-srch{position:relative;display:flex;align-items:center;gap:8px;height:32px;min-width:216px;align-self:center;box-sizing:border-box;margin:0 4px 0 2px;padding:0 5px 0 10px;border:0;border-radius:var(--x-r-btn-c);clip-path:var(--x-btn-clip);background:var(--x-tile-2);color:var(--x-on-tile-2);box-shadow:var(--x-glow);font:500 13px/20px var(--x-font-body);letter-spacing:.1px;white-space:nowrap;cursor:text}
+.atc-srch svg{position:relative;width:18px;height:18px;flex:none}.atc-srch span{position:relative;flex:1;text-align:left;opacity:.72}
+.atc-srch kbd{position:relative;height:22px;padding:0 7px;border-radius:min(8px,var(--x-r-btn-c));background:color-mix(in srgb,currentColor 12%,transparent);font:600 11px/22px var(--x-font-num,var(--x-font-body));letter-spacing:.3px;box-shadow:none}
+@media (max-width:1600px){.atc-srch{min-width:0}.atc-srch span{display:none}}@media (max-width:1440px){.atc-srch{width:32px;padding:0;justify-content:center;cursor:pointer}.atc-srch kbd{display:none}}
+.atc-pal li b{flex:1;min-width:0;font-weight:600}.atc-pal-a{flex:none;align-self:center;padding:0 8px;border-radius:10px;font:600 11px/18px var(--x-font-body,inherit);background:var(--md-sys-color-secondary-container,#d3e3fd);color:var(--md-sys-color-on-secondary-container,#041e49)}.atc-pal li[aria-selected] .atc-pal-a{background:var(--md-sys-color-surface,#fff)}
 .atc-chip.st-over .atc-chip-b>span{color:var(--x-tense)}.atc-chip.st-error .atc-chip-b>span{color:var(--md-sys-color-error)}
 .atc-pop{position:absolute;top:40px;right:0;z-index:1060;width:344px;box-sizing:border-box;padding:calc(16px + var(--x-hazard-h)) 16px 16px;display:flex;flex-direction:column;gap:14px;
  border-radius:var(--x-r-hero);background:var(--x-hero);backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);border:var(--x-card-border);
@@ -661,7 +684,7 @@ html[data-att-skin=dark]{color-scheme:dark}
 .atc-pop[hidden]{display:none}
 .atc-pop-h{display:flex;align-items:center;gap:14px}
 .atc-mood{width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:28px;line-height:1;background:var(--x-tile-2);clip-path:var(--x-sh-mood);animation:atcMood 7s ease-in-out infinite;animation-play-state:var(--x-anim)}
-.atc-mood:empty{display:none}
+.atc-mood:empty{display:none}.atc-mood svg[data-icon^=clown]{width:100%;height:100%}
 .atc-pop-m{flex:1;min-width:0;display:flex;flex-direction:column}
 .atc-k{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--x-hero-ink);white-space:nowrap}
 .atc-big{font-family:var(--x-font-num);font-variation-settings:var(--x-num-fvs);font-size:40px;line-height:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;text-shadow:var(--x-glow-text);white-space:nowrap}
@@ -722,7 +745,14 @@ html[data-att-skin=dark]{color-scheme:dark}
 .atc-st{flex:none;padding:1px 8px;border-radius:10px;font:600 11px/16px var(--x-font-body,inherit);font-style:normal;background:var(--x-tile-2,rgba(127,127,127,.15))}
 .atc-st.is-ok{background:var(--x-ok-container,#C4EED0);color:var(--x-on-ok-container,#072711)}.atc-st.is-no{background:var(--x-danger-container,#FFE2DD);color:var(--x-on-danger-container,#7E0004)}
 .atc-lnk{align-self:flex-start;padding:0;border:0;background:none;color:var(--md-sys-color-primary,inherit);font:600 12px/16px inherit;cursor:pointer;text-decoration:underline}.atc-lnk[hidden]{display:none}
-.atc-rn{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.atc-rn{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.atc-rn-bar{display:flex;gap:8px;flex-wrap:wrap}.atc-rn-bar .atc-btn{width:auto;height:36px;padding:0 14px;font-size:13px}
+.atc-rq-n{min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;font:700 11px/1 var(--x-font-num,inherit);background:var(--md-sys-color-primary,#3b5bdb);color:var(--md-sys-color-on-primary,#fff)}
+.atc-rqp{position:fixed;inset:0;margin:auto;height:fit-content;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);box-sizing:border-box;padding:16px;border:0;border-radius:var(--x-r-hero,20px);background:var(--md-sys-color-surface-container,#fff);color:var(--md-sys-color-on-surface,#1f1f1f);box-shadow:0 12px 40px rgba(0,0,0,.35);font:400 13px/18px var(--x-font-body,system-ui)}
+.atc-rqp:popover-open{display:flex;flex-direction:column;gap:12px}.atc-rqp::backdrop{background:rgba(0,0,0,.25)}.atc-rqp-h{display:flex;align-items:flex-start;gap:8px}.atc-rqp-h>span,.atc-rqt{flex:1;min-width:0;display:flex;flex-direction:column}
+.atc-rqp small{font-size:11px;line-height:15px;color:var(--md-sys-color-on-surface-variant,#5f6368)}.atc-rqp-h button{width:32px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--x-tile-2);color:inherit;cursor:pointer}.atc-rqp-h svg{width:18px;height:18px}
+.atc-rqp ul{margin:0;padding:0;list-style:none;overflow:auto;display:flex;flex-direction:column}.atc-rqp li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--md-sys-color-outline-variant,rgba(127,127,127,.25))}
+.atc-rqi{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--x-tile-2);color:var(--x-on-tile-2)}.atc-rqi svg{width:20px;height:20px}.atc-rqt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atc-rqp-f{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 .atc-toast{position:fixed;left:50%;bottom:24px;z-index:2147483000;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(520px,90vw);padding:10px 16px;border-radius:12px;background:var(--md-sys-color-inverse-surface,#303030);color:var(--md-sys-color-inverse-on-surface,#F2F2F2);font:500 13px/18px var(--x-font-body,system-ui);box-shadow:0 6px 20px rgba(0,0,0,.3);transition:opacity .2s,transform .2s}
 .atc-toast.is-on{opacity:1;transform:translate(-50%,0)}
 .atc-mo-open{width:100%;gap:8px;border:0;cursor:pointer}.atc-mo-open[hidden]{display:none}.atc-rn>.atc-mo-open{align-self:flex-start;width:auto}
@@ -737,14 +767,14 @@ html[data-att-skin=dark]{color-scheme:dark}
 .atc-cal>span{aspect-ratio:1.6;display:grid;place-items:center;border-radius:8px;font:600 12px var(--x-font-num,inherit);background:var(--md-sys-color-surface-container-high,#eef2f6)}.atc-cal>span:empty{background:none}
 .atc-cal .c-present,.atc-cal-k .c-present{background:color-mix(in srgb,var(--x-ok,#1e8a5a) calc(25% + var(--a,1) * 55%),transparent);color:#fff}
 .atc-cal .c-late,.atc-cal-k .c-late{background:color-mix(in srgb,var(--x-tense,#9a5200) calc(30% + var(--a,1) * 50%),transparent);color:#fff}
-.atc-cal .c-leave,.atc-cal-k .c-leave{background:var(--x-home-container,#e0e8ff);color:var(--x-on-home-container,#00397f)}.atc-cal .c-absent,.atc-cal-k .c-absent{background:var(--x-danger-container,#ffe2dd);color:var(--x-on-danger-container,#7e0004)}
+.atc-cal .c-leave,.atc-cal-k .c-leave{background:color-mix(in srgb,#2f6fe0 38%,var(--md-sys-color-surface-container-high,#eef2f6));color:color-mix(in srgb,#0b3a8f 80%,var(--md-sys-color-on-surface,#1b1b1f))}.atc-cal .c-absent,.atc-cal-k .c-absent{background:var(--x-danger-container,#ffe2dd);color:var(--x-on-danger-container,#7e0004)}
 .atc-cal .c-off,.atc-cal-k .c-off{background:var(--x-void-container,#ece4ff);color:var(--x-on-void-container,#401e9c)}
 .atc-cal-k{display:flex;gap:6px;flex-wrap:wrap;font-size:11px}.atc-cal-k span{padding:1px 8px;border-radius:8px}
 .atc-mo-n{margin:0;font-size:11px;line-height:15px;opacity:.7}.atc-lp{display:flex;flex-direction:column;gap:8px}.atc-lp label{display:flex;gap:8px;align-items:center;justify-content:space-between;max-width:280px}
 .atc-lp input{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--md-sys-color-outline-variant,#ccc);background:none;color:inherit}.atc-lp-o{margin:0;font-weight:600}.atc-lp .atc-btn{align-self:flex-start;padding:0 16px}
 .atc-td{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px}.atc-td[hidden]{display:none}.atc-td ul{margin:0;padding:0 0 0 16px}
 .atc-pal{position:fixed;inset:0;z-index:2147482500;display:flex;justify-content:center;align-items:flex-start;padding-top:14vh;background:rgba(0,0,0,.35);font:400 14px/20px var(--x-font-body,system-ui)}
-.atc-pal-d{width:min(560px,92vw);border-radius:16px;overflow:hidden;background:var(--md-sys-color-surface-container-high,#fff);color:var(--md-sys-color-on-surface,#1f1f1f);box-shadow:0 16px 48px rgba(0,0,0,.4)}
+.atc-pal-d{width:min(560px,92vw);border-radius:var(--x-r-hero,16px);overflow:hidden;background:var(--md-sys-color-surface-container-high,#fff);color:var(--md-sys-color-on-surface,#1f1f1f);box-shadow:0 16px 48px rgba(0,0,0,.4)}
 .atc-pal input{width:100%;box-sizing:border-box;padding:14px 18px;border:0;border-bottom:1px solid var(--md-sys-color-outline-variant,#ddd);background:none;color:inherit;font:500 16px/22px inherit;outline:none}
 .atc-pal ul{margin:0;padding:6px;list-style:none;max-height:50vh;overflow:auto}.atc-pal li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;cursor:pointer}
 .atc-pal li i{font-style:normal;font-size:12px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atc-pal li[aria-selected],.atc-pal li:hover{background:var(--md-sys-color-secondary-container,#d3e3fd)}.atc-pal li.is-none{opacity:.6;cursor:default}`;
@@ -1886,6 +1916,17 @@ function liquidSync(p) {
 // or the shell's own (floatWin) under a widget that has none. Angular may re-render the header,
 // so it is re-mounted when detached.
 let chip = null, pop = null, tcard = null, mring = null;
+// SEARCH PILL (Plus): the visible way into Ctrl+K, left of the time chip on every page. Drawn from the chip's own tokens,
+// so every theme shapes it the same way; it narrows to the icon when the navbar is tight.
+let srch = null;
+function mountSearch(on) {
+    const host = on && D.querySelector('.gp-main-navbar .header-icons');
+    if (!host) { if (srch) srch.remove(); return; }
+    if (!srch) { srch = D.createElement('button'); srch.type = 'button'; srch.className = 'atc-srch'; srch.title = 'Search pages and actions (Ctrl+K)'; srch.setAttribute('aria-label', 'Search pages and actions'); srch.setAttribute('aria-keyshortcuts', 'Control+K');
+        srch.innerHTML = `${icon('search')}<span>Search pages &amp; actions</span><kbd>${/Mac/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd>`; srch.addEventListener('click', e => { e.stopPropagation(); openPalette(); }); }
+    const at = chip && chip.isConnected && chip.parentNode === host ? chip : null;
+    if (at ? srch.nextSibling !== at : srch.parentNode !== host || host.firstChild !== srch) at ? at.before(srch) : host.prepend(srch);
+}
 function mountChip(on) {
     const host = on && D.querySelector('.gp-main-navbar .header-icons');
     if (!host) { if (chip) chip.remove(); return; }
@@ -1893,7 +1934,7 @@ function mountChip(on) {
         chip = D.createElement('div'); chip.setAttribute('role', 'group'); chip.setAttribute('aria-label', "Today's time");
         chip.innerHTML = `<button type="button" class="atc-chip-b" aria-haspopup="dialog" aria-expanded="false">${ring(24)}<span data-k="chip">—</span><b class="atc-miss" hidden></b></button>`
             + `<button type="button" class="atc-chip-t" aria-haspopup="dialog" aria-expanded="false" aria-label="Open today's time">${icon('down')}</button>`
-            + `<div class="atc-pop" role="dialog" aria-label="Today's time" hidden><div class="atc-pop-h"><div class="atc-mood" data-k="mood"></div>`
+            + `<div class="atc-pop" role="dialog" aria-label="Today's time" hidden><div class="atc-pop-h"><div class="atc-mood"></div>`
             + `<div class="atc-pop-m"><span class="atc-k" data-k="head"></span><span class="atc-big" data-k="big"></span></div><div class="atc-pop-e"><span data-k="endl"></span><b data-k="end"></b></div></div>`
             + `<div class="atc-wv" role="progressbar" aria-label="Shift progress"><div class="atc-wv-a"></div><div class="atc-wv-t"></div><div class="atc-wv-s"></div></div>`
             + `<div class="atc-err">${icon('off')}<span>Couldn't reach attendance. Times are hidden, not stale.</span></div>`
@@ -1969,8 +2010,14 @@ function paintReq(onAtt) {
     const t = onAtt && plusNow && D.querySelector('#total-time-summary .modern-table');
     if (!t) { if (rnote) { rnote.remove(); rnote = null; } return; }
     if (!rnote) { rnote = D.createElement('div'); rnote.className = 'atc-rn'; rnote.addEventListener('click', reqAct); }
-    if (rnote.dataset.sig !== k) { rnote.dataset.sig = k; const pend = reqL.filter(x => reqTone(x.st) === 'wait').length;
-        rnote.innerHTML = `<button type="button" class="atc-btn is-tonal atc-mo-open" data-act="month">${sym('calendar_month')}<span>My month &amp; leave</span></button>` + (nudge ? NUDGE_HTML.replace(' hidden', '') : '') + (todL.length ? `<div class="atc-td"><b>Today</b><ul>${tdRows}</ul></div>` : '') + (reqL.length ? `<details class="atc-rq"><summary>My requests${pend ? ' · ' + pend + ' pending' : ''}</summary><ul>${rows}</ul></details>` : ''); }
+    // One row of two pills (My month, Requests + pending count); the requests open in a popover, by type, newest first.
+    if (rnote.dataset.sig !== k + canAsk) { rnote.dataset.sig = k + canAsk; const pend = reqL.filter(x => reqTone(x.st) === 'wait').length, IC = { lv: 'event_busy', ls: 'more_time', ec: 'more_time', vp: 'id_card' };
+        const items = reqL.map(x => { const [a, ...b] = x.what.split(' · '); return `<li><span class="atc-rqi">${sym(IC[x.id.slice(0, 2)] || 'receipt_long')}</span><span class="atc-rqt"><b>${esc(a)}</b><small>${esc(b.join(' · '))}</small></span><i class="atc-st is-${reqTone(x.st)}">${esc(x.st)}</i></li>`; }).join('');
+        rnote.innerHTML = `<div class="atc-rn-bar"><button type="button" class="atc-btn is-tonal atc-mo-open" data-act="month">${sym('calendar_month')}<span>My month &amp; leave</span></button>`
+            + (reqL.length ? `<button type="button" class="atc-btn is-tonal atc-rq-b" popovertarget="atc-rq-pop" aria-haspopup="dialog">${sym('receipt_long')}<span>Requests</span>${pend ? `<b class="atc-rq-n" title="${pend} pending">${pend}</b>` : ''}</button>` : '') + '</div>'
+            + (nudge ? NUDGE_HTML.replace(' hidden', '') : '') + (todL.length ? `<div class="atc-td"><b>Today</b><ul>${tdRows}</ul></div>` : '')
+            + (reqL.length ? `<div id="atc-rq-pop" class="atc-rqp" popover role="dialog" aria-label="My requests"><div class="atc-rqp-h"><span><b>My requests</b><small>Leave, late sitting, early coming and vehicle passes${pend ? ' · ' + pend + ' pending' : ''}</small></span><button type="button" popovertarget="atc-rq-pop" popovertargetaction="hide" aria-label="Close">${sym('close')}</button></div><ul>${items}</ul>`
+                + `<div class="atc-rqp-f">${canAsk ? '<button type="button" class="atc-lnk" data-act="notify">Notify me when a status changes</button>' : ''}<a class="atc-lnk" href="#/time-absence/leave-record">Leave Record</a></div></div>` : ''); }
     const before = mnote && mnote.isConnected ? mnote : t; if (rnote.nextElementSibling !== before) before.before(rnote);
 }
 
@@ -2450,6 +2497,9 @@ function paint() {
         if (!pop.hidden) {
             const x = lsJSON('userXP'); Object.assign(txt, { streak: (x.consecutiveDays || 0) + '-day streak', lv: String(x.level || 1), lvl: 'Level ' + (x.level || 1) + (ATC.title ? ' · ' + ATC.title(x.level) : ''), xp: (x.totalXP || 0).toLocaleString() + ' XP' });
             cls(pop, 'atc-pop st-' + st); pop.querySelectorAll('[data-k]').forEach(el => put(el, txt[el.dataset.k]));
+            // The widget's own face while checked in (its mood path, clowns in overtime); the emoji otherwise.
+            const fc = pop.querySelector('.atc-mood'), fid = txt.mood && /live|over/.test(st) && ATC.face && ATC.icon ? ATC.face(act) : '';
+            if (fc.dataset.m !== (fid || txt.mood)) { fc.dataset.m = fid || txt.mood; if (fid) fc.innerHTML = ATC.icon(fid, '1em'); else fc.textContent = txt.mood; }
             const wv = pop.querySelector('.atc-wv'), w = pO.toFixed(4); cls(wv, 'atc-wv' + (wavy ? ' is-live' : ''));
             if (wv.style.getPropertyValue('--wp') !== w) { wv.style.setProperty('--wp', w); wv.setAttribute('aria-valuenow', Math.round(pO * 100)); }
         }
@@ -2540,7 +2590,7 @@ ATC.tick = att => {
     const sk = web ? (dark ? 'dark' : 'light') : '';
     if ((H.dataset.attSkin || '') !== sk) { if (sk) H.dataset.attSkin = sk; else delete H.dataset.attSkin; }
     if (Date.now() >= due) { due = Date.now() + AGE; pull(); }
-    safe('chip', () => mountChip(r !== 'att'));
+    safe('chip', () => mountChip(r !== 'att')); safe('srch', () => mountSearch(!!(ATC.plus && ATC.plus())));
     safe('time', () => mountTime(r === 'tl' && !!(snap && snap.act != null)));
     safe('panel', () => mountPanel(att && p.displayTheme === 'material'));
     safe('miss', () => paintMiss(r === 'att')); safe('req', () => paintReq(r === 'att')); safe('alerts', () => shiftAlerts(times())); safe('auto', autoLabel); if (r === 'tl') safe('ls', lsOpen);
