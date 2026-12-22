@@ -1487,6 +1487,7 @@ ${R} :is(.dropdown-item,.close,.btn-close){color:${OS}!important;text-shadow:non
 ${R} :is(#calendar,.fc){background:transparent!important}${R} .fc :is(td,th,.fc-widget-content,.fc-widget-header){border-color:${OV}!important}
 ${R} .fc-disabled-day{background:${LAYER(4)}!important}${R} .fc-button{background:var(--x-tile-2)!important;color:var(--x-on-tile-2)!important;border:0!important;text-shadow:none!important;box-shadow:none!important}
 ${R} #global-portal .side-nav-tab{background:var(--x-card)!important;border:var(--x-card-border)!important;border-radius:var(--x-r-card);box-shadow:var(--x-card-shadow);padding:6px;overflow:hidden}
+${R} #global-portal .side-nav-tab .nav{display:block}${R} #global-portal .side-nav-tab .nav>ul{width:100%;margin:0}${R} #global-portal .side-nav-tab ul>li>a{width:100%;box-sizing:border-box} /* Bootstrap's .nav is a flex row: the list shrank to its text, leaving the column's right side empty */
 ${R} #global-portal .side-nav-tab *{border:0!important;box-shadow:none!important}${R} #global-portal .side-nav-tab :is(li,.ui-state-default){background:transparent!important;margin-bottom:2px}
 ${R} #global-portal .side-nav-tab ul>li>a{color:${OSV}!important;border-radius:var(--x-r-card-sm)!important;font-weight:600;transition:background-color var(--x-effects)}
 ${R} #global-portal .side-nav-tab ul>li>a:hover{background:${LAYER(8)}}${R} #global-portal .side-nav-tab ul>li>a i{color:var(--x-ink)!important}
