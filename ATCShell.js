@@ -270,8 +270,10 @@ function todayRows() {
 // learns the pages this user can reach; a few core ones are there from the start.
 // SEARCH INDEX (Plus): what an ordinary PK employee can open in EGP, read from C-Third-option 12/22 (menus, sidebars, routes,
 // their *ngIf gates). [label, target, where, synonyms]. Target: '#/…' a page; 'tl:<title>' a Timeline sidebar pop-up;
-// 'hd:<title>' a header icon pop-up; '!…' an ATC action. Permission-only pages stay out: their menu links are learned
-// (palLearn) by whoever can see them. US/SL pages and ones whose portal links are commented out are left out.
+// 'tx:<text>[|<text>]' a Timeline link or button by its text (PDFs, widget buttons); 'hd:<title>' a header icon pop-up; '!…' an ATC action. A 5th item is the portal's own gate for that link, read off
+// palMe(): shown only to those it lets in, hidden until getName has loaded. US/SL pages, HR/admin/lead tooling and links
+// the portal has commented out are left out (other menu links are still learned by whoever sees them: palLearn).
+const PE = n => m => m.p.has(n), OF = (...o) => m => o.includes(m.o);
 const PAL_IDX = [
     ['My month & leave', '!month', 'ATC', 'attendance percent calendar leave balance casual medical short left planner sandwich'],
     ['My requests', '!req', 'ATC', 'request status pending approved leave status late sitting early coming vehicle pass'],
@@ -289,6 +291,15 @@ const PAL_IDX = [
     ['Card Request', 'tl:Card Request', 'Pop-up', 'employee card id card business card visiting card access card lost card'],
     ['Early Coming / Late Sitting', 'tl:Early Coming / Late Sitting Approval', 'Pop-up', 'ecls early coming late sitting overtime extra hours approval'],
     ['Make a Call', 'tl:Make a Call', 'Pop-up', 'call dial phone extension ring'],
+    ['Team Info', 'tl:Team Info', 'Pop-up', 'my team team members coworkers colleagues lead manager supervisor'],
+    ['Medical Request', 'tl:Medical Request', 'Pop-up', 'medical request doctor clinic medicine reimbursement sick', OF('507')],
+    ['Employee Handbook', 'tx:Employee Handbook', 'Timeline · PDF', 'handbook policy rules employee manual hr policy guide code of conduct'],
+    ['AI Resume Generator', 'tx:AI Resume Generator', 'Timeline', 'resume cv ai resume generate resume biodata', m => ['500', '507', '509'].includes(m.o) && !['5133', '5134', '50030', '50038'].includes(m.d)],
+    ['Anniversary Certificate', 'tx:Aniversary Certificate', 'Timeline', 'anniversary certificate work anniversary years of service'],
+    ['QA Manual', 'tx:Qa Manual', 'Timeline · PDF', 'qa manual quality policy document qa policy', m => m.d === '5002'],
+    ['Job Description (JD)', 'tx:JD', 'Profile card', 'jd job description role responsibilities duties'],
+    ['Bank Login', 'tx:Alfalah Login|HBL Login', 'Profile card', 'bank net banking internet banking alfalah hbl salary account'],
+    ['My Documents (missing / expired)', 'tx:Missing/Expired', 'Timeline', 'documents missing documents expired documents cnic copy degree upload documents'],
     ['Personal Information', '#/personal-info', 'Profile', 'edit profile my info contact details address cnic next of kin emergency contact family bank account passport update details'],
     ['Performance History', '#/self-care/EmployeePerformanceHistory', 'Self-Care', 'performance appraisal review kpi evaluation rating my score'],
     ['Saved Resumes', '#/self-care/Saved-resumes', 'Self-Care', 'resume cv resume builder biodata curriculum vitae'],
@@ -297,13 +308,20 @@ const PAL_IDX = [
     ['Food Selection Report', '#/self-care/FoodSelection', 'Self-Care', 'lunch choice meal selection food order'],
     ['Insight Newsletter', '#/self-care/insight', 'Self-Care', 'insight newsletter daily news updates announcements bulletin'],
     ['Access Rights Request', '#/self-care/AccessRequest', 'Self-Care', 'access request permissions it access usb email access website unblock system access'],
-    ['Provident Fund', '#/Pakbenefits/ProvidentFund', 'Benefits', 'pf provident fund pf balance pf loan retirement savings'],
-    ['Advance Salary', '#/Pakbenefits/AdvanceSalaryDetails', 'Benefits', 'advance salary salary advance loan cash advance'],
-    ['Dental Appointments', '#/Pakbenefits/viewDentalAppointments', 'Benefits · Bagh, Karachi', 'dentist dental teeth clinic my appointments'],
-    ['Book a Dental Appointment', '#/Pakbenefits/scheduleDentalAppointments', 'Benefits · Bagh, Karachi', 'dentist dental teeth book appointment clinic schedule'],
-    ['Salon Appointment', '#/self-care/add-appointment-male', 'Self-Care · Bagh', 'salon barber haircut shave booking grooming'],
-    ['Parlor Appointment', '#/self-care/add-appointment-female', 'Self-Care · Bagh', 'salon beauty parlor beautician booking haircut makeup'],
-    ['My Salon Appointments', '#/self-care/view-cancel-salon-appointment', 'Self-Care · Bagh', 'salon barber parlor cancel booking my appointments'],
+    ['Provident Fund', '#/Pakbenefits/ProvidentFund', 'Benefits', 'pf provident fund pf balance pf loan retirement savings', PE('PF Detail')],
+    ['Advance Salary', '#/Pakbenefits/AdvanceSalaryDetails', 'Benefits', 'advance salary salary advance loan cash advance', PE('PF Detail')],
+    ['Dental Appointments', '#/Pakbenefits/viewDentalAppointments', 'Benefits', 'dentist dental teeth clinic my appointments', OF('507', '509')],
+    ['Book a Dental Appointment', '#/Pakbenefits/scheduleDentalAppointments', 'Benefits', 'dentist dental teeth book appointment clinic schedule', OF('507', '509')],
+    ['Salon Appointment', '#/self-care/add-appointment-male', 'Self-Care', 'salon barber haircut shave booking grooming', m => m.o === '507' && !m.f],
+    ['Parlor Appointment', '#/self-care/add-appointment-female', 'Self-Care', 'salon beauty parlor beautician booking haircut makeup', m => m.o === '507' && m.f && !m.pr],
+    ['My Salon Appointments', '#/self-care/view-cancel-salon-appointment', 'Self-Care', 'salon barber parlor cancel booking my appointments', OF('507')],
+    ['Vehicle Entry Pass Request', '#/self-care/vehicle-pass-request', 'Self-Care', 'vehicle pass car sticker parking vehicle sticker gate pass bike sticker', PE('Vehicle Entry pass request')],
+    ['Transportation Membership', '#/self-care/Transportation-membership', 'Self-Care', 'transport van pick and drop commute shuttle bus', PE('Transportation')],
+    ['Gym Attendance', '#/self-care/gymAttendance', 'Self-Care', 'gym fitness workout exercise', m => m.p.has('GYM') && !['507', '508'].includes(m.o)],
+    ['Reserve Conference Room', '#/self-care/Reserve-Conference-Room', 'Self-Care', 'conference room meeting room book room boardroom room booking reservation', m => (m.p.has('Conference Room Scheduler TL') || m.p.has('Conference Room Scheduler MO')) && m.o !== '508'],
+    ['View Room Reservations', '#/self-care/Cancel-Conference-Room', 'Self-Care', 'conference room meeting room cancel booking reservations minutes of meeting', m => (m.p.has('Conference Room Scheduler TL') || m.p.has('Conference Room Scheduler MO')) && m.o !== '508'],
+    ['Employee Card Request', '#/self-care/EmployeeCardRequest', 'Self-Care', 'employee card id card access card card replacement lost card office card', PE('EMP Card Request')],
+    ['Business Card Request', '#/self-care/Employee-Businesscard-Request', 'Self-Care', 'business card visiting card card print name card', m => m.p.has('Business Card') && m.p.has('Business Card Request')],
     ['Question of the Day Results', '#/learning/question-of-the-day-result', 'Learning', 'learning quiz qotd daily question trivia'],
     ['Company Policies', '#/policies', 'Policies', 'policy policies handbook rules sop guidelines code of conduct'],
     ['Careers', '#/careers/careers', 'Careers', 'jobs vacancies openings internal jobs apply internal movement'],
@@ -312,7 +330,7 @@ const PAL_IDX = [
     ['Photo Gallery', '#/home/Photo-Gallery', 'Home', 'photos pictures albums event photos images gallery'],
     ['Market Place', '#/home/Market-Place', 'Home', 'marketplace buy sell classifieds ads second hand olx'],
     ['Car Pooling', '#/home/Car-Pooling', 'Home', 'carpool commute ride lift travel together'],
-    ['Ride Share', '#/home/Ride-Share', 'Home · Islamabad, Karachi', 'carpool lift commute bike ride car ride travel together'],
+    ['Ride Share', '#/home/Ride-Share', 'Home', 'carpool lift commute bike ride car ride travel together', OF('500', '509')],
     ['Umrah Lucky Draw', '#/home/umrah-luckydraw', 'Home', 'umrah hajj pilgrimage ballot raffle lucky draw'],
     ['Boutique Shop', '#/boutique/user/product', 'Boutique', 'boutique store shop buy clothes products cart shopping'],
     ['HR Concern', 'hd:HR Concern', 'Header', 'hr complaint grievance raise issue hr issue report problem'],
@@ -325,16 +343,22 @@ const PAL_IDX = [
     ['Open WeSoft', 'hd:Open WeSoft', 'Header', 'wesoft websoft securesoft sso']];
 const PAL_FN = { '!month': () => openMonth(), '!ls': () => openLateSitting(), '!float': () => (ATC.float || floatWin)(),
     '!req': () => { const p = D.getElementById('atc-rq-pop'); if (p) p.showPopover(); else if (chip && chip.isConnected) chip.querySelector('.atc-chip-b').click(); else location.hash = '#/time-absence/attendence-record'; } };
-// A Timeline sidebar pop-up: from another page, go to Timeline and click the portal's own link once it is drawn (15 s).
-function tlGo(title) { sessionStorage.setItem('atcOpenTl', JSON.stringify({ title, at: Date.now() })); if (route() !== 'tl') location.hash = '#/home/Timeline'; else tlClick(); }
+// Who may see what: the portal's own getName, the caller's claims (permissions, office, gender, probation), as its menus read them.
+const palMe = () => { const r = egp('Home/getName', null, 216e5); return r && Array.isArray(r.userPermissions) ? { p: new Set(r.userPermissions), o: String(r.office_id || ''), d: String(r.deptID || ''), f: r.gender === 'F', pr: !!r.probationCompleted } : null; };
+// On Timeline: a sidebar pop-up by its title, or a link/button by its text. From another page, go there and click the
+// portal's own control once it is drawn; after 15 s, say it isn't offered (the portal hides some by office, network, date).
+function tlGo(spec, label) { sessionStorage.setItem('atcOpenTl', JSON.stringify({ spec, label, at: Date.now() })); if (route() !== 'tl') location.hash = '#/home/Timeline'; else tlClick(); }
 function tlClick() {
-    let o = null; try { o = JSON.parse(sessionStorage.getItem('atcOpenTl')); } catch (_) {} if (!o) return;
-    if (Date.now() - o.at > 15000) return sessionStorage.removeItem('atcOpenTl');
-    const a = D.querySelector(`a.sidebar-icons-link[title="${CSS.escape(o.title)}"]`); if (a) { sessionStorage.removeItem('atcOpenTl'); a.click(); }
+    let o = null; try { o = JSON.parse(sessionStorage.getItem('atcOpenTl')); } catch (_) {} if (!o) return; if (!o.spec) { sessionStorage.removeItem('atcOpenTl'); return; }
+    if (Date.now() - o.at > 15000) { sessionStorage.removeItem('atcOpenTl'); toast((o.label || 'That') + " isn't shown to you on Timeline right now"); return; }
+    const v = o.spec.slice(3), txt = v.toLowerCase().split('|'), seen = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+    const hit = o.spec.startsWith('tl:') ? D.querySelector(`a.sidebar-icons-link[title="${CSS.escape(v)}"]`)
+        : [...D.querySelectorAll('a, button')].filter(e => txt.includes((e.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase())).sort((x, y) => seen(y) - seen(x))[0];
+    if (hit) { sessionStorage.removeItem('atcOpenTl'); hit.click(); }
 }
-function palRun(h) {
+function palRun(h, label) {
     if (h[0] === '#') { location.hash = h; return; }
-    if (h.startsWith('tl:')) { tlGo(h.slice(3)); return; }
+    if (h.startsWith('tl:') || h.startsWith('tx:')) { tlGo(h, label); return; }
     if (h.startsWith('hd:')) { const a = D.querySelector(`a.icon-link[title="${CSS.escape(h.slice(3))}"]`); if (a) a.click(); else toast(h.slice(3) + " isn't in this page's header"); return; }
     (PAL_FN[h] || (() => {}))();
 }
@@ -349,14 +373,14 @@ function openPalette() {
         pal = D.createElement('div'); pal.className = 'atc-pal'; pal.innerHTML = '<div class="atc-pal-d" role="dialog" aria-modal="true" aria-label="Search pages and actions"><input type="search" placeholder="Search pages and actions…" aria-label="Search pages and actions"><ul role="listbox"></ul></div>';
         const inp = pal.querySelector('input'), ul = pal.querySelector('ul');
         // Every typed word must match the name, place or synonyms; a hit in the name ranks first. Empty: the index's own order.
-        const list = () => { const q = inp.value.trim().toLowerCase(), ws = q.split(/\s+/).filter(Boolean), seen = new Set(), rows = [];
-            PAL_IDX.concat(Object.entries(lsJSON('atcRoutes')).map(([h, t]) => [t, h, 'Visited page', ''])).forEach(([t, h, s, k]) => {
-                const key = h.toLowerCase(); if (seen.has(key)) return; seen.add(key);
+        const list = () => { const q = inp.value.trim().toLowerCase(), ws = q.split(/\s+/).filter(Boolean), seen = new Set(), rows = [], me = palMe();
+            PAL_IDX.concat(Object.entries(lsJSON('atcRoutes')).map(([h, t]) => [t, h, 'Visited page', ''])).forEach(([t, h, s, k, gate]) => {
+                const key = h.toLowerCase(); if (seen.has(key) || gate && !(me && gate(me))) return; seen.add(key);
                 const T = t.toLowerCase(), hay = T + ' ' + s.toLowerCase() + ' ' + k + ' ' + key;
                 if (ws.every(w => hay.includes(w))) rows.push([!q ? 0 : T.startsWith(q) ? 4 : T.includes(q) ? 3 : ws.every(w => T.includes(w)) ? 2 : 1, t, h, s, rows.length]); });
             if (q) rows.sort((a, b) => b[0] - a[0] || a[4] - b[4]);
             ul.innerHTML = rows.slice(0, 12).map(([, t, h, s], i) => `<li role="option" data-h="${esc(h)}"${i ? '' : ' aria-selected="true"'}>${h[0] === '#' ? '' : '<span class="atc-pal-a">' + (h[0] === '!' ? 'ATC' : 'Opens') + '</span>'}<b>${esc(t)}</b><i>${esc(s)}</i></li>`).join('') || '<li class="is-none">Nothing matches</li>'; };
-        const go = li => { const h = li && li.dataset.h; if (!h) return; closePalette(); setTimeout(() => palRun(h)); };
+        const go = li => { const h = li && li.dataset.h; if (!h) return; const label = li.querySelector('b')?.textContent || ''; closePalette(); setTimeout(() => palRun(h, label)); };
         inp.addEventListener('input', list);
         inp.addEventListener('keydown', e => { const items = [...ul.querySelectorAll('[data-h]')], i = items.findIndex(x => x.getAttribute('aria-selected'));
             if (e.key === 'Escape') { e.stopPropagation(); closePalette(); } else if (e.key === 'Enter') { e.preventDefault(); go(items[i]); }
@@ -2069,7 +2093,7 @@ function reqAct(e) {
 }
 let reqT = 0, reqL = [], nudge = false, rnote = null, todL = [];
 function paintReq(onAtt) {
-    if (Date.now() - reqT > 5000) { reqT = Date.now(); const plus = !!(ATC.plus && ATC.plus()); reqL = plus ? requests() : []; reqWatch(reqL); nudge = plus && nudgeDue(times()); todL = plus ? todayRows() : []; if (plus) palLearn(); }
+    if (Date.now() - reqT > 5000) { reqT = Date.now(); const plus = !!(ATC.plus && ATC.plus()); reqL = plus ? requests() : []; reqWatch(reqL); nudge = plus && nudgeDue(times()); todL = plus ? todayRows() : []; if (plus) { palLearn(); palMe(); } }
     const tdRows = todL.map(t => `<li>${esc(t)}</li>`).join(''), rows = reqL.map(x => `<li><span>${esc(x.what)}</span><i class="atc-st is-${reqTone(x.st)}">${esc(x.st)}</i></li>`).join(''), k = rows + nudge + tdRows;
     const canAsk = !!window.Notification && Notification.permission === 'default', plusNow = !!(ATC.plus && ATC.plus());
     if (chip && chip.isConnected) {

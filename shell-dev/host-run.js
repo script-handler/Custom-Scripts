@@ -12,7 +12,7 @@ const OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'shell-host-r
 const BASE = 'https://globalportal.mtbc.com/', TL = BASE + '#/home/Timeline';
 const CHROME = require('../pool-dev/browser').browserPath();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const api = { checkout: '-', start: '09:00', end: '17:00', leave: [], miss: [], ls: [], ec: [], vp: [], rs: '', att: [], bucket: {}, meet: [], cnic: 0, notices: [], loginFailed: false };
+const api = { checkout: '-', start: '09:00', end: '17:00', leave: [], miss: [], ls: [], ec: [], vp: [], rs: '', att: [], bucket: {}, meet: [], cnic: 0, notices: [], me: { userPermissions: [], office_id: '500', gender: 'M', probationCompleted: true }, loginFailed: false };
 
 const css = ['bootstrap5/css/bootstrap.min.css', 'css/style.css', 'css/EnhancedStyle.css'].map(f => { try { return fs.readFileSync(path.join(EGP, f), 'utf8'); } catch (_) { console.log('  (missing ' + f + ')'); return ''; } }).join('\n');
 const icons = ['Assign Practice', '☆', '◎', '⚑', '⚙'].map((t, i) => `<div class="${i ? 'bg-icon' : 'bg-iconWider'} cursor-pointer"><a class="icon-link">${t}</a></div>`).join('');
@@ -75,9 +75,9 @@ async function main() {
         if (m.method === 'Fetch.requestPaused') {
             const u = m.params.request.url, rid = m.params.requestId;
             if (u.includes('/api/Home/getDashboardPerformanceRecord')) { hits.api++; reply(rid, 'application/json', JSON.stringify({ _ActualActiveTime: [{ Actual_Time: '4.5', Actual_Time2: '', Active_Time: '4.05' }], _Total_Checkin_Hours: [{ checkin: '1:55 PM', checkout: api.checkout }], _ShiftUser: [{ shift_name: 'Morning' }] })); }
-            else if (/\/api\/(Home\/getLastCheckins|timeandabsence\/searchLeaveRecord|Home\/getMissingCheckinout|Home\/getEmployee(LateSitting|EarlyComing)History|Selfcare\/getMyVehiclePassRequests|Selfcare\/GetStatusOfResignRequest|timeandabsence\/GetAttendenceLeaveWithRemarks|timeandabsence\/getLeaveBucket|Home\/getUpcomingMeetings|Home\/CheckCNICExpiry|Selfcare\/getMyVehiclePassNotices)/.test(u)) { hits.egp++;
+            else if (/\/api\/(Home\/getLastCheckins|timeandabsence\/searchLeaveRecord|Home\/getMissingCheckinout|Home\/getEmployee(LateSitting|EarlyComing)History|Selfcare\/getMyVehiclePassRequests|Selfcare\/GetStatusOfResignRequest|timeandabsence\/GetAttendenceLeaveWithRemarks|timeandabsence\/getLeaveBucket|Home\/getUpcomingMeetings|Home\/CheckCNICExpiry|Selfcare\/getMyVehiclePassNotices|Home\/getName)/.test(u)) { hits.egp++;
                 reply(rid, 'application/json', api.loginFailed ? '"Login Failed."' : JSON.stringify(/getLastCheckins/.test(u) ? { office_start_timings: api.start, office_end_timings: api.end, total_hour: '4' }
-                    : /searchLeaveRecord/.test(u) ? api.leave : /LateSitting/.test(u) ? api.ls : /EarlyComing/.test(u) ? api.ec : /VehiclePassRequests/.test(u) ? api.vp : /Resign/.test(u) ? api.rs : /GetAttendenceLeaveWithRemarks/.test(u) ? api.att : /getLeaveBucket/.test(u) ? api.bucket : /getUpcomingMeetings/.test(u) ? api.meet : /CheckCNICExpiry/.test(u) ? api.cnic : /VehiclePassNotices/.test(u) ? api.notices
+                    : /searchLeaveRecord/.test(u) ? api.leave : /LateSitting/.test(u) ? api.ls : /EarlyComing/.test(u) ? api.ec : /VehiclePassRequests/.test(u) ? api.vp : /Resign/.test(u) ? api.rs : /GetAttendenceLeaveWithRemarks/.test(u) ? api.att : /getLeaveBucket/.test(u) ? api.bucket : /getUpcomingMeetings/.test(u) ? api.meet : /CheckCNICExpiry/.test(u) ? api.cnic : /VehiclePassNotices/.test(u) ? api.notices : /getName/.test(u) ? api.me
                     : { MissingCheckinout: String(api.miss.length), listMissingChecks: api.miss })); }
             else if (u.startsWith(BASE)) reply(rid, 'text/html; charset=utf-8', page());
             else if (u.includes('/ATCShell.js')) { hits.shell++; reply(rid, 'text/plain', fs.readFileSync(path.join(ROOT, 'ATCShell.js'), 'utf8')); }
@@ -507,9 +507,18 @@ async function main() {
     ok('smart search: "month" puts the My month & leave action first', await ev("(l => !!l && /^ATC/.test(l.textContent) && /My month/.test(l.textContent))(document.querySelector('.atc-pal li[aria-selected]'))"), await ev("document.querySelector('.atc-pal ul')?.textContent || null"));
     await shot('search-palette');
     const palTop = async q => ev(`(i => { i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input')); return document.querySelector('.atc-pal li[aria-selected] b')?.textContent || null; })(document.querySelector('.atc-pal input'))`);
-    const palWant = { resign: 'Resignation', appraisal: 'Performance History', payslip: 'Salary Details', 'apply leave': 'Add Leave', password: 'Reset Password', lunch: 'Food Menu & Break Timings' }, palGot = {};
+    const palWant = { resign: 'Resignation', appraisal: 'Performance History', payslip: 'Salary Details', 'apply leave': 'Add Leave', password: 'Reset Password', lunch: 'Food Menu & Break Timings', handbook: 'Employee Handbook', team: 'Team Info', jd: 'Job Description (JD)' }, palGot = {};
     for (const q of Object.keys(palWant)) palGot[q] = await palTop(q);
     ok('the index finds employee flows by synonym: ' + Object.keys(palWant).join(', '), Object.keys(palWant).every(q => palGot[q] === palWant[q]), palGot);
+    const palHas = async q => ev(`(i => { i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input')); return [...document.querySelectorAll('.atc-pal li b')].map(b => b.textContent); })(document.querySelector('.atc-pal input'))`);
+    const g0 = { gym: await palHas('gym'), pf: await palHas('provident'), dental: await palHas('dentist') };
+    ok('gated pages stay hidden without the permission or office (Islamabad, no GYM / PF Detail)', !g0.gym.includes('Gym Attendance') && !g0.pf.includes('Provident Fund') && g0.pf.includes('Provident Fund (quick view)') && !g0.dental.length, g0);
+    await ev("document.querySelector('.atc-pal input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1");
+    api.me = { userPermissions: ['GYM', 'PF Detail', 'Conference Room Scheduler TL'], office_id: '509', gender: 'M', probationCompleted: true };
+    await ev("Object.keys(localStorage).filter(k => k.includes('Home/getName')).forEach(k => localStorage.removeItem(k)); document.querySelector('.atc-srch').click(); 1"); await sleep(1200);
+    const g1 = { gym: await palHas('gym'), pf: await palHas('provident'), dental: await palHas('dentist'), room: await palHas('book room'), salon: await palHas('barber') };
+    ok('…and appear for those the portal lets in (Karachi, GYM, PF Detail, Scheduler TL); Bagh salon still hidden', g1.gym.includes('Gym Attendance') && g1.pf.includes('Provident Fund') && g1.dental.includes('Dental Appointments') && g1.room.includes('Reserve Conference Room') && !g1.salon.includes('Salon Appointment'), g1);
+    api.me = { userPermissions: [], office_id: '500', gender: 'M', probationCompleted: true };
     await ev("(i => { i.value = 'month'; i.dispatchEvent(new Event('input')); return 1; })(document.querySelector('.atc-pal input'))");
     await ev("document.querySelector('.atc-pal input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); 1");
     ok('…Enter runs it: the My Month dialog opens', await until("!!document.querySelector('.atc-mo')", 4000));
