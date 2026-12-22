@@ -504,8 +504,13 @@ async function main() {
     ok('search pill at 1400 px: icon only, still 32px', await ev("(b => !!b && Math.round(b.getBoundingClientRect().width) === 32 && getComputedStyle(b.querySelector('kbd')).display === 'none')(document.querySelector('.atc-srch'))"));
     await ev("document.querySelector('.atc-srch').click(); 1"); await sleep(300);
     await ev("(i => { i.value = 'month'; i.dispatchEvent(new Event('input')); return 1; })(document.querySelector('.atc-pal input'))"); await sleep(200);
-    ok('smart search: "month" puts the My month & leave action first', await ev("(l => !!l && /^Action/.test(l.textContent) && /My month/.test(l.textContent))(document.querySelector('.atc-pal li[aria-selected]'))"), await ev("document.querySelector('.atc-pal ul')?.textContent || null"));
+    ok('smart search: "month" puts the My month & leave action first', await ev("(l => !!l && /^ATC/.test(l.textContent) && /My month/.test(l.textContent))(document.querySelector('.atc-pal li[aria-selected]'))"), await ev("document.querySelector('.atc-pal ul')?.textContent || null"));
     await shot('search-palette');
+    const palTop = async q => ev(`(i => { i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input')); return document.querySelector('.atc-pal li[aria-selected] b')?.textContent || null; })(document.querySelector('.atc-pal input'))`);
+    const palWant = { resign: 'Resignation', appraisal: 'Performance History', payslip: 'Salary Details', 'apply leave': 'Add Leave', password: 'Reset Password', lunch: 'Food Menu & Break Timings' }, palGot = {};
+    for (const q of Object.keys(palWant)) palGot[q] = await palTop(q);
+    ok('the index finds employee flows by synonym: ' + Object.keys(palWant).join(', '), Object.keys(palWant).every(q => palGot[q] === palWant[q]), palGot);
+    await ev("(i => { i.value = 'month'; i.dispatchEvent(new Event('input')); return 1; })(document.querySelector('.atc-pal input'))");
     await ev("document.querySelector('.atc-pal input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); 1");
     ok('…Enter runs it: the My Month dialog opens', await until("!!document.querySelector('.atc-mo')", 4000));
     await ev("document.querySelector('.atc-mo [data-mo=x]')?.click(); 1"); await sleep(300);
@@ -588,7 +593,7 @@ async function main() {
         ok('…the calendar marks the days', await ev("['c-present', 'c-late', 'c-absent', 'c-leave'].every(c => !!document.querySelector('.atc-mo .atc-cal .' + c))"));
         await shot('my-month');
         await ev("document.querySelector('.atc-mo [data-mo=leave]').click(); 1");
-        ok('Leave tab: the balances, left of the portal totals', await until("/2 \\/ 6Casual left.*12 \\/ 15Medical left.*1 \\/ 2Off days left/.test(document.querySelector('.atc-mo .atc-kps')?.textContent || '')", 6000), await ev("document.querySelector('.atc-mo .atc-kps')?.textContent || null"));
+        ok('Leave tab: the balances, left of the portal totals', await until("/Casual2 leftUsed 4 of 6.*Medical12 leftUsed 3 of 15.*Off days1 leftUsed 1 of 2/.test(document.querySelector('.atc-mo .atc-kps')?.textContent || '')", 6000), await ev("document.querySelector('.atc-mo .atc-kps')?.textContent || null"));
         const fri = (() => { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); return d; })(), mon = new Date(fri.getTime() + 3 * 864e5), iso = d => d.toLocaleDateString('en-CA');
         await ev(`(() => { const m = document.querySelector('.atc-mo'); m.querySelector('[name=lf]').value = '${iso(fri)}'; m.querySelector('[name=lt]').value = '${iso(mon)}'; m.dispatchEvent(new Event('input')); return 1; })()`);
         ok('…the planner: Friday to Monday is 2 weekdays + 2 weekend days (sandwich)', /Counts as 4 days: 2 weekdays \+ 2 weekend days/.test(await ev("document.querySelector('.atc-mo .atc-lp-o')?.textContent || ''")), await ev("document.querySelector('.atc-mo .atc-lp-o')?.textContent || ''"));

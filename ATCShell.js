@@ -218,9 +218,10 @@ function paintMonth() {
     if (moTab === 'leave') {
         // getLeaveBucket counts days used; the left = the portal's own totals (Leave Record: 6 casual, 1 short, 15 medical) − used.
         const b = egp('timeandabsence/getLeaveBucket', { EmployeeId: '' }, 36e5) || {}, n = k => b[k] == null || b[k] === '' || isNaN(b[k]) ? null : +b[k];
-        const left = (k, t) => n(k) == null ? null : t - n(k) + ' / ' + t, cell = (v, l) => v == null ? '' : `<div class="atc-kp"><b>${v}</b><i>${l}</i></div>`;
+        // As the portal's Leave Record shows it: "10.5 left", "Used 4.5 of 15", and a bar of what is left.
+        const nf = x => +x.toFixed(2), bal = (l, used, tot) => used == null || tot == null ? '' : `<div class="atc-kp atc-bal"><i>${l}</i><b>${nf(tot - used)} <small>left</small></b><span>Used ${nf(used)} of ${tot}</span><u style="--p:${tot > 0 ? Math.max(0, Math.min(1, (tot - used) / tot)) : 0}"></u></div>`;
         const lf = mo.querySelector('[name=lf]'), lt = mo.querySelector('[name=lt]'), keep = [lf && lf.value, lt && lt.value];
-        box.innerHTML = tabs + `<div class="atc-kps">${cell(left('CasualLeaves', 6), 'Casual left') + cell(left('CasualShortLeaves', 1), 'Short left') + cell(left('CombinedMedicalLeaves', 15), 'Medical left') + cell(n('RemainingOffDays') == null ? null : n('RemainingOffDays') + (n('TotalOffDays') == null ? '' : ' / ' + n('TotalOffDays')), 'Off days left') || (mo.lbTry > 5 ? '<p>No balances from the portal.</p>' : '<p>Balances are loading…</p>')}</div>`
+        box.innerHTML = tabs + `<div class="atc-kps">${bal('Casual', n('CasualLeaves'), 6) + bal('Short', n('CasualShortLeaves'), 1) + bal('Medical', n('CombinedMedicalLeaves'), 15) + bal('Off days', n('TotalOffDays') == null || n('RemainingOffDays') == null ? null : n('TotalOffDays') - n('RemainingOffDays'), n('TotalOffDays')) || (mo.lbTry > 5 ? '<p>No balances from the portal.</p>' : '<p>Balances are loading…</p>')}</div>`
             + `<div class="atc-lp"><b>Plan a leave</b><label>From <input type="date" name="lf" value="${keep[0] || ''}"></label><label>To <input type="date" name="lt" value="${keep[1] || ''}"></label><p class="atc-lp-o">Pick the first and last day.</p>`
             + `<p class="atc-mo-n">Short, earned, off-day and off-site leave don't pull weekends in. The portal confirms the count when you apply.</p><a class="atc-btn" href="#/time-absence/leave-record">Open Leave Record</a></div>`;
         if (keep[0] && keep[1]) mo.dispatchEvent(new Event('input'));
@@ -267,11 +268,76 @@ function todayRows() {
 }
 // Ctrl+K (Plus): jump to any portal page. Indexes the menus' links on every page visited (kept per browser), so it
 // learns the pages this user can reach; a few core ones are there from the start.
-// Actions come first when they match; '!n' marks one in the list. Each runs after the click that chose it has finished.
-const PAL_ACT = [['My month & leave', 'Attendance %, calendar, leave balances', () => openMonth()],
-    ['My requests', 'Leave, late sitting, early coming, vehicle pass', () => { const p = D.getElementById('atc-rq-pop'); if (p) p.showPopover(); else if (chip && chip.isConnected) chip.querySelector('.atc-chip-b').click(); else location.hash = '#/time-absence/attendence-record'; }],
-    ['Request late sitting', 'Opens the Early Coming / Late Sitting form', () => openLateSitting()], ['Float the timer', 'An always-on-top window with your countdown', () => (ATC.float || floatWin)()]];
-const PAL_CORE = [['#/home/Timeline', 'Timeline'], ['#/time-absence/attendence-record', 'Attendance Record'], ['#/time-absence/leave-record', 'Leave Record'], ['#/self-care/My-Tailoring-Orders', 'My Tailoring Orders']];
+// SEARCH INDEX (Plus): what an ordinary PK employee can open in EGP, read from C-Third-option 12/22 (menus, sidebars, routes,
+// their *ngIf gates). [label, target, where, synonyms]. Target: '#/…' a page; 'tl:<title>' a Timeline sidebar pop-up;
+// 'hd:<title>' a header icon pop-up; '!…' an ATC action. Permission-only pages stay out: their menu links are learned
+// (palLearn) by whoever can see them. US/SL pages and ones whose portal links are commented out are left out.
+const PAL_IDX = [
+    ['My month & leave', '!month', 'ATC', 'attendance percent calendar leave balance casual medical short left planner sandwich'],
+    ['My requests', '!req', 'ATC', 'request status pending approved leave status late sitting early coming vehicle pass'],
+    ['Request late sitting', '!ls', 'ATC', 'late sitting overtime extra hours stay late ecls'],
+    ['Float the timer', '!float', 'ATC', 'picture in picture always on top countdown window timer'],
+    ['Timeline', '#/home/Timeline', 'Home', 'home dashboard feed news widgets main page start'],
+    ['Attendance Record', '#/time-absence/attendence-record', 'Time & Absence', 'attendance check in check out punches timesheet clock in working hours late history'],
+    ['Leave Record', '#/time-absence/leave-record', 'Time & Absence', 'leaves leave balance leave history holidays time off vacation absences'],
+    ['Add Leave', 'tl:Add Leave', 'Pop-up', 'apply leave leave request time off vacation holiday sick leave casual medical short leave absence'],
+    ['Resignation', 'tl:Resignation', 'Pop-up', 'resign quit notice period leaving exit separation leave company'],
+    ['Salary Details', 'tl:Salary Details', 'Pop-up', 'salary payslip pay slip salary slip pay wages salary breakdown'],
+    ['Report Payroll Issue', 'tl:Report Payroll Issue', 'Pop-up · days 3–25', 'payroll inquiry salary issue salary complaint deduction query payroll concern'],
+    ['Provident Fund (quick view)', 'tl:Provident Fund Details', 'Pop-up', 'pf provident fund pf balance retirement fund pf loan'],
+    ['Letter Request', 'tl:Letter Request', 'Pop-up', 'letter experience letter salary certificate noc employment letter bank letter visa letter certificate'],
+    ['Card Request', 'tl:Card Request', 'Pop-up', 'employee card id card business card visiting card access card lost card'],
+    ['Early Coming / Late Sitting', 'tl:Early Coming / Late Sitting Approval', 'Pop-up', 'ecls early coming late sitting overtime extra hours approval'],
+    ['Make a Call', 'tl:Make a Call', 'Pop-up', 'call dial phone extension ring'],
+    ['Personal Information', '#/personal-info', 'Profile', 'edit profile my info contact details address cnic next of kin emergency contact family bank account passport update details'],
+    ['Performance History', '#/self-care/EmployeePerformanceHistory', 'Self-Care', 'performance appraisal review kpi evaluation rating my score'],
+    ['Saved Resumes', '#/self-care/Saved-resumes', 'Self-Care', 'resume cv resume builder biodata curriculum vitae'],
+    ['My Tailoring Orders', '#/self-care/My-Tailoring-Orders', 'Self-Care', 'tailor tailoring stitching uniform clothes suit darzi'],
+    ['Food Menu & Break Timings', '#/self-care/FoodMenu', 'Self-Care', 'food lunch menu meal cafeteria canteen break time prayer timings'],
+    ['Food Selection Report', '#/self-care/FoodSelection', 'Self-Care', 'lunch choice meal selection food order'],
+    ['Insight Newsletter', '#/self-care/insight', 'Self-Care', 'insight newsletter daily news updates announcements bulletin'],
+    ['Access Rights Request', '#/self-care/AccessRequest', 'Self-Care', 'access request permissions it access usb email access website unblock system access'],
+    ['Provident Fund', '#/Pakbenefits/ProvidentFund', 'Benefits', 'pf provident fund pf balance pf loan retirement savings'],
+    ['Advance Salary', '#/Pakbenefits/AdvanceSalaryDetails', 'Benefits', 'advance salary salary advance loan cash advance'],
+    ['Dental Appointments', '#/Pakbenefits/viewDentalAppointments', 'Benefits · Bagh, Karachi', 'dentist dental teeth clinic my appointments'],
+    ['Book a Dental Appointment', '#/Pakbenefits/scheduleDentalAppointments', 'Benefits · Bagh, Karachi', 'dentist dental teeth book appointment clinic schedule'],
+    ['Salon Appointment', '#/self-care/add-appointment-male', 'Self-Care · Bagh', 'salon barber haircut shave booking grooming'],
+    ['Parlor Appointment', '#/self-care/add-appointment-female', 'Self-Care · Bagh', 'salon beauty parlor beautician booking haircut makeup'],
+    ['My Salon Appointments', '#/self-care/view-cancel-salon-appointment', 'Self-Care · Bagh', 'salon barber parlor cancel booking my appointments'],
+    ['Question of the Day Results', '#/learning/question-of-the-day-result', 'Learning', 'learning quiz qotd daily question trivia'],
+    ['Company Policies', '#/policies', 'Policies', 'policy policies handbook rules sop guidelines code of conduct'],
+    ['Careers', '#/careers/careers', 'Careers', 'jobs vacancies openings internal jobs apply internal movement'],
+    ['Referral Form', '#/careers/referral-form', 'Careers', 'refer a friend referral recommend candidate refer and earn'],
+    ['Wall of Fame', '#/home/Wall-Of-Fame', 'Home', 'awards recognition employee of the month team of the month achievers winners'],
+    ['Photo Gallery', '#/home/Photo-Gallery', 'Home', 'photos pictures albums event photos images gallery'],
+    ['Market Place', '#/home/Market-Place', 'Home', 'marketplace buy sell classifieds ads second hand olx'],
+    ['Car Pooling', '#/home/Car-Pooling', 'Home', 'carpool commute ride lift travel together'],
+    ['Ride Share', '#/home/Ride-Share', 'Home · Islamabad, Karachi', 'carpool lift commute bike ride car ride travel together'],
+    ['Umrah Lucky Draw', '#/home/umrah-luckydraw', 'Home', 'umrah hajj pilgrimage ballot raffle lucky draw'],
+    ['Boutique Shop', '#/boutique/user/product', 'Boutique', 'boutique store shop buy clothes products cart shopping'],
+    ['HR Concern', 'hd:HR Concern', 'Header', 'hr complaint grievance raise issue hr issue report problem'],
+    ['Innovate Hub', 'hd:Innovate Hub', 'Header', 'idea suggestion innovation suggest improvement'],
+    ['Whistle Blower', 'hd:Whistle blower', 'Header', 'report misconduct anonymous report fraud complaint'],
+    ['Join Hands', 'hd:Join Hands', 'Header', 'feedback survey opinion suggestion'],
+    ['Reset Password', 'hd:Reset Password', 'Header', 'change password password login credentials'],
+    ['Directory', 'hd:Directory', 'Header', 'extensions phone directory contacts phone numbers email list seat'],
+    ['Access Request Form', 'hd:Access Request Form', 'Header', 'system access it access permissions request ms form'],
+    ['Open WeSoft', 'hd:Open WeSoft', 'Header', 'wesoft websoft securesoft sso']];
+const PAL_FN = { '!month': () => openMonth(), '!ls': () => openLateSitting(), '!float': () => (ATC.float || floatWin)(),
+    '!req': () => { const p = D.getElementById('atc-rq-pop'); if (p) p.showPopover(); else if (chip && chip.isConnected) chip.querySelector('.atc-chip-b').click(); else location.hash = '#/time-absence/attendence-record'; } };
+// A Timeline sidebar pop-up: from another page, go to Timeline and click the portal's own link once it is drawn (15 s).
+function tlGo(title) { sessionStorage.setItem('atcOpenTl', JSON.stringify({ title, at: Date.now() })); if (route() !== 'tl') location.hash = '#/home/Timeline'; else tlClick(); }
+function tlClick() {
+    let o = null; try { o = JSON.parse(sessionStorage.getItem('atcOpenTl')); } catch (_) {} if (!o) return;
+    if (Date.now() - o.at > 15000) return sessionStorage.removeItem('atcOpenTl');
+    const a = D.querySelector(`a.sidebar-icons-link[title="${CSS.escape(o.title)}"]`); if (a) { sessionStorage.removeItem('atcOpenTl'); a.click(); }
+}
+function palRun(h) {
+    if (h[0] === '#') { location.hash = h; return; }
+    if (h.startsWith('tl:')) { tlGo(h.slice(3)); return; }
+    if (h.startsWith('hd:')) { const a = D.querySelector(`a.icon-link[title="${CSS.escape(h.slice(3))}"]`); if (a) a.click(); else toast(h.slice(3) + " isn't in this page's header"); return; }
+    (PAL_FN[h] || (() => {}))();
+}
 function palLearn() {
     const k = 'atcRoutes', m = lsJSON(k); let n = 0;
     D.querySelectorAll('a[href^="#/"]').forEach(a => { const h = a.getAttribute('href').split('?')[0], t = (a.textContent || a.title || '').replace(/\s+/g, ' ').trim(); if (t && t.length < 60 && h.length < 120 && m[h] !== t) { m[h] = t; n++; } });
@@ -282,11 +348,15 @@ function openPalette() {
     if (!pal) {
         pal = D.createElement('div'); pal.className = 'atc-pal'; pal.innerHTML = '<div class="atc-pal-d" role="dialog" aria-modal="true" aria-label="Search pages and actions"><input type="search" placeholder="Search pages and actions…" aria-label="Search pages and actions"><ul role="listbox"></ul></div>';
         const inp = pal.querySelector('input'), ul = pal.querySelector('ul');
-        const list = () => { const q = inp.value.trim().toLowerCase(), all = Object.assign(Object.fromEntries(PAL_CORE), lsJSON('atcRoutes'));
-            const acts = PAL_ACT.map((a, i) => ['!' + i, a[0], a[1]]).filter(([, t, s]) => !q || (t + ' ' + s).toLowerCase().includes(q));
-            const hit = acts.concat(Object.entries(all).filter(([h, t]) => !q || (t + ' ' + h).toLowerCase().includes(q)).sort((a, b) => a[1].localeCompare(b[1])).map(([h, t]) => [h, t, h.slice(2)])).slice(0, 12);
-            ul.innerHTML = hit.map(([h, t, s], i) => `<li role="option" data-h="${esc(h)}"${i ? '' : ' aria-selected="true"'}>${h[0] === '!' ? '<span class="atc-pal-a">Action</span>' : ''}<b>${esc(t)}</b><i>${esc(s)}</i></li>`).join('') || '<li class="is-none">Nothing matches</li>'; };
-        const go = li => { const h = li && li.dataset.h; if (!h) return; closePalette(); if (h[0] === '!') setTimeout(PAL_ACT[+h.slice(1)][2]); else location.hash = h; };
+        // Every typed word must match the name, place or synonyms; a hit in the name ranks first. Empty: the index's own order.
+        const list = () => { const q = inp.value.trim().toLowerCase(), ws = q.split(/\s+/).filter(Boolean), seen = new Set(), rows = [];
+            PAL_IDX.concat(Object.entries(lsJSON('atcRoutes')).map(([h, t]) => [t, h, 'Visited page', ''])).forEach(([t, h, s, k]) => {
+                const key = h.toLowerCase(); if (seen.has(key)) return; seen.add(key);
+                const T = t.toLowerCase(), hay = T + ' ' + s.toLowerCase() + ' ' + k + ' ' + key;
+                if (ws.every(w => hay.includes(w))) rows.push([!q ? 0 : T.startsWith(q) ? 4 : T.includes(q) ? 3 : ws.every(w => T.includes(w)) ? 2 : 1, t, h, s, rows.length]); });
+            if (q) rows.sort((a, b) => b[0] - a[0] || a[4] - b[4]);
+            ul.innerHTML = rows.slice(0, 12).map(([, t, h, s], i) => `<li role="option" data-h="${esc(h)}"${i ? '' : ' aria-selected="true"'}>${h[0] === '#' ? '' : '<span class="atc-pal-a">' + (h[0] === '!' ? 'ATC' : 'Opens') + '</span>'}<b>${esc(t)}</b><i>${esc(s)}</i></li>`).join('') || '<li class="is-none">Nothing matches</li>'; };
+        const go = li => { const h = li && li.dataset.h; if (!h) return; closePalette(); setTimeout(() => palRun(h)); };
         inp.addEventListener('input', list);
         inp.addEventListener('keydown', e => { const items = [...ul.querySelectorAll('[data-h]')], i = items.findIndex(x => x.getAttribute('aria-selected'));
             if (e.key === 'Escape') { e.stopPropagation(); closePalette(); } else if (e.key === 'Enter') { e.preventDefault(); go(items[i]); }
@@ -762,7 +832,8 @@ html[data-att-skin=dark]{color-scheme:dark}
 .atc-mo-t button.is-on,.atc-mo-s button.is-on{background:var(--md-sys-color-secondary-container,#d3e3fd);color:var(--md-sys-color-on-secondary-container,#041e49);border-color:transparent}
 .atc-mo-t .atc-mo-x{margin-left:auto;border:0;font-size:16px;padding:4px 10px}.atc-mo-b .atc-btn{flex:1;border:0;cursor:pointer;height:36px;font-size:13px}
 .atc-kps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.atc-kp{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:var(--md-sys-color-surface-container-high,#eef2f6)}
-.atc-kp b{font:700 20px/26px var(--x-font-num,inherit)}.atc-kp i{font-style:normal;font-size:11px;line-height:15px;opacity:.75}.atc-kp.is-warn b{color:var(--x-tense,#b3261e)}
+.atc-kp b{font:700 20px/26px var(--x-font-num,inherit)}.atc-bal{gap:2px}.atc-bal b small{font:600 12px/16px var(--x-font-body,inherit);opacity:.75}.atc-bal span{font-size:11px;line-height:15px;opacity:.75}
+.atc-bal u{display:block;height:4px;margin-top:6px;border-radius:2px;background:linear-gradient(90deg,var(--md-sys-color-primary,#3b5bdb) calc(var(--p) * 100%),var(--md-sys-color-surface-container-highest,rgba(127,127,127,.25)) 0)}.atc-kp i{font-style:normal;font-size:11px;line-height:15px;opacity:.75}.atc-kp.is-warn b{color:var(--x-tense,#b3261e)}
 .atc-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.atc-cal>i{font-style:normal;font-size:11px;opacity:.6}
 .atc-cal>span{aspect-ratio:1.6;display:grid;place-items:center;border-radius:8px;font:600 12px var(--x-font-num,inherit);background:var(--md-sys-color-surface-container-high,#eef2f6)}.atc-cal>span:empty{background:none}
 .atc-cal .c-present,.atc-cal-k .c-present{background:color-mix(in srgb,var(--x-ok,#1e8a5a) calc(25% + var(--a,1) * 55%),transparent);color:#fff}
@@ -2593,7 +2664,7 @@ ATC.tick = att => {
     safe('chip', () => mountChip(r !== 'att')); safe('srch', () => mountSearch(!!(ATC.plus && ATC.plus())));
     safe('time', () => mountTime(r === 'tl' && !!(snap && snap.act != null)));
     safe('panel', () => mountPanel(att && p.displayTheme === 'material'));
-    safe('miss', () => paintMiss(r === 'att')); safe('req', () => paintReq(r === 'att')); safe('alerts', () => shiftAlerts(times())); safe('auto', autoLabel); if (r === 'tl') safe('ls', lsOpen);
+    safe('miss', () => paintMiss(r === 'att')); safe('req', () => paintReq(r === 'att')); safe('alerts', () => shiftAlerts(times())); safe('auto', autoLabel); if (r === 'tl') { safe('ls', lsOpen); safe('tlpop', tlClick); }
     safe('modal', () => { mountECClose(); mountPopClose(); unstick(); mhBindJq(); });
     if (web && r === 'tl') [tagCards, renderOver, mountDecor, mountProfileChip, mountProfileGrid, markPrayer, mountCols].forEach(f => safe(f.name, f));
     if (web && r === 'att') safe('att', mountAtt);
