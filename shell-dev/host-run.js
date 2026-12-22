@@ -102,7 +102,7 @@ async function main() {
     const ok = (n, c, d) => { if (c) { pass++; console.log('  ✓ ' + n); } else { fail++; console.log('  ✗ ' + n + (d !== undefined ? ' — ' + JSON.stringify(d) : '')); } };
     const state = () => ev(`(() => { const H = document.documentElement, q = x => document.querySelector(x), cs = getComputedStyle(H), r = q('.atc-time .atc-r');
         return { skin: H.dataset.attSkin || '', theme: H.dataset.atcTheme || '', fam: H.dataset.xFam || '', primary: cs.getPropertyValue('--md-sys-color-primary').trim().toLowerCase(),
-            chip: !!q('.gp-main-navbar .header-icons > .atc-chip:first-child'), time: !!q('app-personal-info-widget .atc-time'), st: (q('.atc-time')?.className || '').replace('atc-time ', ''),
+            chip: !!q('.gp-main-navbar .header-icons > .atc-chip:first-child, .gp-main-navbar .header-icons > .atc-srch:first-child + .atc-chip'), time: !!q('app-personal-info-widget .atc-time'), st: (q('.atc-time')?.className || '').replace('atc-time ', ''),
             hostHidden: [...document.querySelectorAll('app-personal-info-widget .time-check')].filter(r => /Actual Time/.test(r.textContent)).every(r => getComputedStyle(r).display === 'none'),
             pO: r && +r.getAttribute('aria-valuenow'), wavy: !!(r && r.classList.contains('is-wavy')), act: q('.atc-time [data-k=act]')?.textContent, big: q('.atc-time [data-k=big]')?.textContent,
             avatar: q('.Profile-img') ? getComputedStyle(q('.Profile-img')).clipPath.slice(0, 8) : '',
