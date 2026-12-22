@@ -324,10 +324,10 @@ async function main() {
     const peek = String.raw`(() => { const m = document.getElementById('attendance-settings-modal'), s = m.querySelector('[data-pref=lgRefract]'), row = s.closest('.settings-option'), o = e => +getComputedStyle(e).opacity;
         const other = [...m.querySelectorAll('.settings-option')].find(r => r !== row && !r.contains(row) && r.checkVisibility());
         return { overlay: o(document.getElementById('settings-modal-overlay')), row: o(row), other: other ? o(other) : null, bg: getComputedStyle(m).backgroundImage, blur: getComputedStyle(m).backdropFilter }; })()`;
-    await ev("(d => { d.open = true; const s = document.querySelector('[data-pref=lgRefract]'), r = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 4, clientY: r.top + r.height / 2 })); return 1; })(document.querySelector('.lg-optics'))"); await sleep(400);
+    await ev("(d => { d.open = true; const s = document.querySelector('[data-pref=lgRefract]'); s.scrollIntoView({ block: 'center' }); const r = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 4, clientY: r.top + r.height / 2 })); return 1; })(document.querySelector('.lg-optics'))"); await until("+getComputedStyle(document.getElementById('settings-modal-overlay')).opacity === 0", 3000); await sleep(200);
     const pk = await ev(peek); await shot('settings-peek');
     ok('dragging a Settings slider: backdrop and the other rows fade out, the panel loses its glass, the dragged row stays', pk.overlay === 0 && pk.other === 0 && pk.row === 1 && pk.bg === 'none' && pk.blur === 'none', pk);
-    await ev("window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1"); await sleep(500);
+    await ev("window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1"); await until("+getComputedStyle(document.getElementById('settings-modal-overlay')).opacity > 0.9", 3000);
     const pk2 = await ev(peek);
     ok('…letting go brings everything back', pk2.overlay > 0 && pk2.other === 1 && pk2.row === 1 && pk2.bg !== 'none', pk2);
     const rows = await ev(`(() => { const v = p => document.querySelector('[data-pref=' + p + ']').checkVisibility(), t = document.getElementById('theme-selector'), was = [v('auBg'), v('lgHoverFx'), v('lgPalette')];
@@ -342,7 +342,7 @@ async function main() {
     }
     for (const th of ['glassmorphic', 'liquid']) {
         await go(BASE + '#/time-absence/attendence-record', { displayTheme: th, lgBg: 'mesh' }); await until("!!document.querySelector('.side-nav-tab')"); await sleep(600);
-        ok(`${th}: the side nav stays position:fixed (EGP's), so the page isn't pushed down`, await ev("getComputedStyle(document.querySelector('#global-portal .side-nav-tab')).position === 'fixed'"));
+        ok(`${th}: the side nav keeps EGP's own position (fixed, or absolute as .admin-nav-tab on Time & Absence), so the page isn't pushed down`, await ev("['fixed', 'absolute'].includes(getComputedStyle(document.querySelector('#global-portal .side-nav-tab')).position)"));
     }
     await scheme('dark');
     // PERF=1: main-thread cost per second on Timeline at 4× CPU throttle while a real mouse crosses the cards (hover, spotlight) and
