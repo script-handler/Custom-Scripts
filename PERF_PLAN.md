@@ -92,3 +92,15 @@ Plan fixes 2–5 are on hold until the user reports how the portal feels:
 5. adaptive DPR and glow caching
 
 Headless doesn't show GPU compositing cost, so if the heavy themes still feel slow on real hardware, check GPU cost in Chrome's Performance panel on the real machine.
+
+## Liquid Glass, Clear Crystal (2026-12-23)
+
+Main-thread busy ms/s at 4x CPU throttle, Violet, against the version before (`tools/cyber-perf.js --theme=liquid --base=<checkout>`, 2 rounds). *Moving* = pointer moving and the page scrolling, which wake the glass engine. Graphics-card time isn't in these numbers; the frame rate was the same in every row.
+
+| Page | Before, idle | Now, idle | Before, moving | Now, moving |
+|---|---|---|---|---|
+| Timeline | 108 | 104 | 220 | 201 |
+| Attendance, Game Mode off | 254 | 136 | 299 | 255 |
+| Attendance, Game Mode on | 241 | 140 | 395 | 284 |
+
+Endless animations on Attendance went from 2 to 0 (the moving timeline stripes among them); Timeline keeps 1.

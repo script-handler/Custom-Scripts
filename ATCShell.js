@@ -1981,6 +1981,7 @@ ${TG} .ws-day .modern-table{border-radius:0;${FLAT}}${TG} .ws-day .modern-table 
 ${TG} :is(.ws-tot,.ws-hint){border:0;border-radius:0;background:none;box-shadow:0 -1px 0 var(--lg-hair)}
 ${TG} :is(.xpr-info,.xpr-row,.xpr-stat,.xp-achievements){border:0;border-radius:0;background:none;box-shadow:0 -1px 0 var(--lg-hair)}${TG} .xpr-stat-v{color:#FFFFFF}
 ${TG} .ws-row.is-me,${TG} button.ws-row.is-me{border-color:transparent;background:${W(.16)};${SQ(14)}}${TG} button.ws-row:hover{${SQ(14)}}${TG} .ws-row em{background:none;box-shadow:${HAIR}}
+${TG} :is(.settings-button,.developer-info,.pip-button,.desk-kebab){backdrop-filter:none;-webkit-backdrop-filter:none}
 ${TG} .att-about :is(.att-about-chips span,.att-about-ver){${SQ(12)}}
 ${TG} .ws-join-in{border:0;color:#FFFFFF;background:${W(.09)};box-shadow:${HAIR};${SQ(14)}}
 ${TG} .ach-ui,html.atc-liquid .ach-ui{--ach-surface:var(--x-pop);--ach-panel:var(--x-pop);--ach-blur:none;--ach-border:var(--lg-hair);--ach-shadow:var(--lg-line),0 24px 60px -12px rgba(0,0,0,.75);

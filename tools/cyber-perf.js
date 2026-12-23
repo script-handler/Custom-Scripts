@@ -1,10 +1,12 @@
-// Main-thread cost of the Cyberpunk theme with the real widget AND shell (page-perf.js loads the widget alone), at 4x CPU throttle:
+// Main-thread cost of the Cyberpunk theme with the real widget AND shell (page-perf.js loads the widget alone), at 4x CPU throttle;
+// --theme=liquid measures Liquid Glass instead (Violet: idle, then with the pointer moving and the page scrolling, which wake its engine):
 // each Effects level against another checkout (--base=<dir>, e.g. git archive HEAD | tar -x -C <dir>). Motion is on whatever the machine says.
 //   "C:/Program Files/nodejs/node.exe" tools/cyber-perf.js [--base=<dir>] [--rounds=2]
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, execSync } = require('child_process');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1], base = arg('base'), rounds = +arg('rounds') || 2, SECS = 3, sleep = ms => new Promise(r => setTimeout(r, ms));
 const now = require('../shell-dev/host-run').answer, old = base && require(path.resolve(base, 'shell-dev/host-run')).answer;
-const CFG = [...(old ? [['before', old, {}]] : []), ['perf', now, { cyFx: 'perf' }], ['calm', now, { cyFx: 'calm' }], ['full', now, { cyFx: 'full' }]];
+const LQ = arg('theme') === 'liquid', TH = LQ ? { displayTheme: 'liquid', lgV: 1, lgPalette: 'violet' } : { displayTheme: 'retro-futuristic' };
+const CFG = LQ ? [...(old ? [['before', old, {}]] : []), ['now', now, {}]] : [...(old ? [['before', old, {}]] : []), ['perf', now, { cyFx: 'perf' }], ['calm', now, { cyFx: 'calm' }], ['full', now, { cyFx: 'full' }]];
 const URL0 = 'https://globalportal.mtbc.com/', SCENE = { timeline: ['#/home/Timeline', {}], 'game mode off': ['#/time-absence/attendence-record', { gameModeHidden: false }], 'game mode on': ['#/time-absence/attendence-record', { gameModeHidden: true }] };
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(f => fs.existsSync(f));
 (async () => {
@@ -23,14 +25,16 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
     const M = async () => Object.fromEntries((await send('Performance.getMetrics')).result.metrics.map(x => [x.name, x.value]));
     for (let k = 0; k < rounds; k++) for (const [sc, [hash, extra]] of Object.entries(SCENE)) for (const [name, ans, pr] of k % 2 ? [...CFG].reverse() : CFG) {
         answer = ans; await send('Emulation.setCPUThrottlingRate', { rate: 1 });
-        await ev(`localStorage.setItem('attendancePrefs', ${JSON.stringify(JSON.stringify({ displayTheme: 'retro-futuristic', ...extra, ...pr }))}); localStorage.setItem('atc_games_ok', String(Date.now() + 864e5)); localStorage.setItem('atc_games_secret', 'harness'); location.hash = ${JSON.stringify(hash)}; 1`);
-        await send('Page.reload'); await sleep(2600); const fam = await ev('document.documentElement.dataset.xFam + (document.documentElement.dataset.attSkin ? "" : " NO SKIN")'); if (fam !== 'cyber') throw new Error(name + ' ' + sc + ': ' + fam);
+        await ev(`localStorage.setItem('attendancePrefs', ${JSON.stringify(JSON.stringify({ ...TH, ...extra, ...pr }))}); localStorage.setItem('atc_games_ok', String(Date.now() + 864e5)); localStorage.setItem('atc_games_secret', 'harness'); location.hash = ${JSON.stringify(hash)}; 1`);
+        await send('Page.reload'); await sleep(2600); const fam = await ev('document.documentElement.dataset.xFam + (document.documentElement.dataset.attSkin ? "" : " NO SKIN")'); if (fam !== (LQ ? 'lg' : 'cyber')) throw new Error(name + ' ' + sc + ': ' + fam);
         await send('Emulation.setCPUThrottlingRate', { rate: 4 }); await sleep(400);
-        await ev('window.__f = []; (function f(t) { __f.push(t); window.__r = requestAnimationFrame(f); })(performance.now()); 1'); const a = await M(), t0 = Date.now(); await sleep(SECS * 1000); const b = await M(), s = (Date.now() - t0) / 1000;
+        if (LQ && !await ev("document.documentElement.classList.contains('lg-gl')")) throw new Error(name + ' ' + sc + ': the engine is not running');
+        for (const act of LQ ? ['idle', 'moving'] : ['']) {
+        await ev('window.__f = []; (function f(t) { __f.push(t); window.__r = requestAnimationFrame(f); })(performance.now()); 1'); const a = await M(), t0 = Date.now(); if (act === 'moving') for (let i = 0; Date.now() - t0 < SECS * 1000; i++) { send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 120 + i * 53 % 1300, y: 120 + i * 31 % 700 }); if (i % 8 === 7) ev('scrollBy(0, ' + (i % 16 === 7 ? 60 : -60) + '); 1'); await sleep(33); } else await sleep(SECS * 1000); const b = await M(), s = (Date.now() - t0) / 1000;
         const r = await ev("(() => { cancelAnimationFrame(__r); const d = __f.slice(2).map((x, i) => x - __f[i + 1]).sort((x, y) => x - y); return { fps: Math.round(__f.length / " + SECS + "), p95: d[Math.floor(d.length * .95)], anim: document.getAnimations().filter(x => x.playState === 'running' && x.effect.getTiming().iterations === Infinity).length }; })()");
-        const per = q => (b[q] - a[q]) / s * 1000, o = (sum[sc + '|' + name] = sum[sc + '|' + name] || []); o.push({ task: per('TaskDuration'), style: per('RecalcStyleDuration') + per('LayoutDuration'), script: per('ScriptDuration'), ...r });
+        const per = q => (b[q] - a[q]) / s * 1000, key = (act ? sc + ', ' + act : sc) + '|' + name, o = (sum[key] = sum[key] || []); o.push({ task: per('TaskDuration'), style: per('RecalcStyleDuration') + per('LayoutDuration'), script: per('ScriptDuration'), ...r }); }
     }
-    console.log('scene          level    busy ms/s  style+layout  script   fps  p95 ms  endless   (each round)');
-    for (const [k, o] of Object.entries(sum)) { const [sc, n] = k.split('|'), av = q => o.reduce((x, y) => x + y[q], 0) / o.length; console.log(sc.padEnd(15) + n.padEnd(9) + String(Math.round(av('task'))).padStart(8) + String(Math.round(av('style'))).padStart(13) + String(Math.round(av('script'))).padStart(9) + String(Math.round(av('fps'))).padStart(6) + av('p95').toFixed(1).padStart(8) + String(o[0].anim).padStart(8) + '    ' + o.map(x => Math.round(x.task)).join(' / ')); }
+    console.log('scene                  level    busy ms/s  style+layout  script   fps  p95 ms  endless   (each round)');
+    for (const [k, o] of Object.entries(sum)) { const [sc, n] = k.split('|'), av = q => o.reduce((x, y) => x + y[q], 0) / o.length; console.log(sc.padEnd(23) + n.padEnd(9) + String(Math.round(av('task'))).padStart(8) + String(Math.round(av('style'))).padStart(13) + String(Math.round(av('script'))).padStart(9) + String(Math.round(av('fps'))).padStart(6) + av('p95').toFixed(1).padStart(8) + String(o[0].anim).padStart(8) + '    ' + o.map(x => Math.round(x.task)).join(' / ')); }
     process.exit(0);
 })().catch(e => { console.log('✗ ' + e.message); process.exit(1); });
