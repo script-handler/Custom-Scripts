@@ -672,8 +672,8 @@ function m3Scheme(seed, style, d, lv = 0) {
     const at = (t, bg, k) => tcon(bg, t) >= ratio(k) ? t : fgT(bg, ratio(k));
     // An accent and its container: the container may move for contrast, the accent stays 5 tones off it (darker in light, lighter in dark).
     const grp = (n, p, a, b, onK = 6) => { const ct = lv ? bgFix(at(b, hs, 1.5)) : b, t = bgFix(at(d ? Math.max(a, Math.min(100, ct + 5)) : Math.min(a, Math.max(0, ct - 5)), hs, 4.5));
-        c[n] = p(t); c['on-' + n] = p(fgT(t, ratio(6))); c[n + '-container'] = p(ct); c['on-' + n + '-container'] = p(fgT(ct, ratio(onK))); };
-    grp('primary', P, neu ? T(40, 80) : v === 'soft' ? T(tMax(P), 80) : bold ? tMax(P, 0, d ? (cy ? 88 : 98) : isYel(P.h) ? 25 : 98) : tMax(P, 0, cy ? 88 : 98),
+        c[n] = p(t); c['on-' + n] = p(fgT(t, ratio(6))); c[n + '-container'] = p(ct); c['on-' + n + '-container'] = p(fgT(ct, ratio(onK))); return ct; };
+    const ct = grp('primary', P, neu ? T(40, 80) : v === 'soft' ? T(tMax(P), 80) : bold ? tMax(P, 0, d ? (cy ? 88 : 98) : isYel(P.h) ? 25 : 98) : tMax(P, 0, cy ? 88 : 98),
         neu ? T(90, 30) : v === 'soft' ? (d ? tMin(P, 35, 93) : tMax(P, 0, 90)) : bold ? (d ? tMin(P, 30, 93) : tMax(P, 78, cy ? 88 : 90)) : d ? tMin(P, 66, 93) : tMax(P, 66, cy ? 88 : 93));
     grp('secondary', S, neu ? (d ? tMin(S, 0, 98) : tMax(S)) : vib ? tMax(S, 0, T(98, 90)) : d ? 80 : tMax(S), vib ? (d ? tMin(S, 30, 40) : tMax(S, 84, 90)) : bold ? (d ? 15 : tMax(S, 90, 95)) : T(90, 25));
     const qc = isCyan(Q.h); grp('tertiary', Q, vib || bold ? tMax(Q, 0, qc ? 88 : T(100, 98)) : tMax(Q, 0, T(100, 98)), neu ? tMax(Q, 0, T(96, 93)) : v === 'soft' ? tMax(Q, 0, T(100, 93)) : bold ? tMax(Q, 75, qc ? 88 : T(100, 93)) : tMax(Q, T(72, 0), T(100, 93)));
@@ -685,7 +685,10 @@ function m3Scheme(seed, style, d, lv = 0) {
     c['inverse-on-surface'] = N(fgT(T(4, 98), ratio(7))); c['inverse-primary'] = P(at(tMax(P), T(4, 98), 6)); c.scrim = c.shadow = '#000000';
     const st = { danger: c.error, 'danger-container': c['error-container'], 'on-danger-container': c['on-error-container'] };
     for (const k in MY_ST) { const p = tpal(...harm(hctOf(MY_ST[k]), s)), b = T(87, 25); st[k] = p(at(T(40, 80), hs, 4.5)); st[k + '-container'] = p(b); st['on-' + k + '-container'] = p(fgT(b, ratio(7))); }
-    return { c, st, x: { ink: c.primary, fill: c.primary, 'on-fill': c['on-primary'], track: c['secondary-container'], 'state-ink': c['on-surface'] } };
+    // On the hero (primary-container): tiles step away from its ink, muted text and status colours stay on the ink's side.
+    const hi = fgT(ct, ratio(6)), dn = hi < ct, ht = fgT(ct, ratio(4.5)), hm = ht < ct === dn ? ht : hi, hero = { 'hero-tile': P(clampT(ct + (dn ? 6 : -6), 0, 100)), 'hero-mute': P(hm), 'hero-danger': E(hm) };
+    for (const k in MY_ST) hero['hero-' + k] = tpal(...harm(hctOf(MY_ST[k]), s))(hm);
+    return { c, st, x: { ink: c.primary, fill: c.primary, 'on-fill': c['on-primary'], track: c['secondary-container'], 'state-ink': c['on-surface'], ...hero } };
 }
 // Desk Card image → up to four seeds, as Android's wallpaper picker: a hue histogram scored like MCU Score (share in ±14°, chroma toward 48),
 // then the best that sit furthest apart in hue (90° down to 15°)
@@ -1196,7 +1199,7 @@ ${HC.map((c, i) => `${R} :is(.highcharts-series,.highcharts-markers,.highcharts-
     + `${R} .highcharts-tooltip.highcharts-color-${i} .highcharts-tooltip-box{stroke:${c}}`).join('\n')}
 ${HC.map((c, i) => `${R} .highcharts-point.highcharts-color-${i}{fill:${c}}`).join('')}`;
 // LEAVE RECORD (design: Leave Record v2). The view's own parts, the host's filter row as a toolbar card, its list block as a card.
-const LR = `${R} #global-portal #leave-record-tab`, HM = `color-mix(in srgb,var(--x-on-hero) 74%,transparent)`;
+const LR = `${R} #global-portal #leave-record-tab`, HM = `var(--x-hero-mute,color-mix(in srgb,var(--x-on-hero) 74%,transparent))`;
 const LR_GRID = 'grid-template-columns:150px minmax(170px,1.1fr) 100px minmax(170px,1.4fr) 136px minmax(110px,.9fr) 130px 104px;min-width:1080px';
 const LR_CSS = `
 :is(.atc-lr-top,.atc-lr-lh,.atc-lr-list){display:none}${LR} .atc-lr-top{display:flex;flex-direction:column;gap:16px;margin:0 0 16px}${LR} .atc-lr-lh{display:flex}${LR} .atc-lr-list{display:block}
@@ -1769,7 +1772,7 @@ const LIN = (bar, fill, card) => `${bar}{position:relative;height:6px!important;
     + `${bar}::after{content:"";display:block;position:absolute;right:0;top:0;width:6px;height:6px;border-radius:50%;background:var(--att-accent);opacity:1;animation:none}${bar}::before{display:none}`
     + `${fill}{position:relative;box-sizing:border-box;height:6px;min-width:4px;border-radius:3px;border-right:4px solid ${MSC(card)};background:var(--att-accent)!important;background-clip:padding-box!important;box-shadow:none!important;animation:none!important;transition:width var(--x-spatial)}${fill}::before,${fill}::after{display:none}`;
 // On the hero colour, primary, tracks and secondary text come from its own on-colour.
-const ONH = MSC('on-primary-container'), HERO = `--md-sys-color-primary:${ONH};--md-sys-color-on-primary:${MSC('primary-container')};--md-sys-color-secondary:${ONH};--md-sys-color-on-surface:${ONH};--md-sys-color-on-surface-variant:color-mix(in srgb,${ONH} 82%,transparent);--x-ink:${ONH};--x-fill:${ONH};--x-on-fill:${MSC('primary-container')};--x-track:color-mix(in srgb,${ONH} 20%,transparent);--x-tile-2:color-mix(in srgb,${ONH} 13%,transparent);--x-on-tile-2:${ONH}`;
+const ONH = MSC('on-primary-container'), HERO = `--md-sys-color-primary:${ONH};--md-sys-color-on-primary:${MSC('primary-container')};--md-sys-color-secondary:${ONH};--md-sys-color-on-surface:${ONH};--md-sys-color-on-surface-variant:var(--x-hero-mute);--md-sys-color-error:var(--x-hero-danger);--x-tile:var(--x-hero-tile);${['danger', ...Object.keys(MY_ST)].map(k => `--x-${k}:var(--x-hero-${k});`).join('')}--x-ink:${ONH};--x-fill:${ONH};--x-on-fill:${MSC('primary-container')};--x-track:color-mix(in srgb,${ONH} 20%,transparent);--x-tile-2:color-mix(in srgb,${ONH} 13%,transparent);--x-on-tile-2:${ONH}`;
 const DECO = (s, shape, box, ink) => `${s}::after{content:"";position:absolute;${box};background:${ink};opacity:.08;clip-path:var(--x-sh-${shape});pointer-events:none}`;
 const MAT_CSS = `
 ${T},${MS}{${MAT_VARS}}html[data-x-dark] :is(${T},${MS}){--att-scheme:dark;color-scheme:dark}
@@ -1881,8 +1884,9 @@ ${GROUP('.atc-seg', 'button', '[aria-pressed=true]')}.atc-seg button[aria-presse
 .atc-hue::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:44px;border:3px solid ${MSC('surface-container')};border-radius:8px;background:var(--th);box-shadow:0 0 0 2px var(--att-text)}.atc-hue::-moz-range-thumb{width:8px;height:38px;border:3px solid ${MSC('surface-container')};border-radius:8px;background:var(--th)}
 html.atc-mat .xp-milestone-notification{background:${MSC('inverse-surface')};color:${MSC('inverse-on-surface')};border:0;border-radius:16px;font-family:${MYF};box-shadow:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3)}
 html.atc-mat :is(.atc-pop,.atc-c-careers,.atc-c-profile,.atc-bg.is-hero,.atc-lr-bal){${HERO}}
+html.atc-mat app-food-menu-widget .highlighted-content{color:${MSC('on-secondary-container')}!important}
 html.atc-mat .atc-k{font-size:13px;letter-spacing:0;text-transform:none}${T} .ws-slot .att-ico{opacity:.6}${T} .ws-slot:is(.is-past,.is-now) .att-ico{opacity:1}
-html.atc-mat .atc-c-profile .atc-time{background:color-mix(in srgb,${ONH} 10%,transparent)}
+html.atc-mat :is(.atc-c-profile .atc-time,.atc-lr-rt,.atc-pop .atc-btn.is-tonal){background:var(--x-tile)}
 html.atc-mat :is(.atc-bg-tiles,.atc-lr-cnt){gap:2px;border-radius:20px;overflow:hidden}html.atc-mat :is(.atc-bt,.atc-lr-ct){border-radius:4px}
 html.atc-mat :is(.atc-bg:not(.is-hero) .atc-bt,.atc-lr-ct:not(.is-total),.atc-lr-ty,app-health-widget li){--x-tile-2:${MSC('primary-container')};--x-on-tile-2:${ONH}}html.atc-mat .atc-lg.is-on{border-radius:999px}
 ${LR} .atc-lr-tbl{padding:0 12px 4px}${LR} .atc-lr-g{margin-bottom:2px}${LR} .atc-lr-g.is-h>div{height:34px;background:none}${LR} .atc-lr-g.is-r>div{border:0;background-color:var(--x-tile)}${LR} .atc-lr-g.is-r:hover>div{background-image:${LAY(6)};background-color:var(--x-tile)}

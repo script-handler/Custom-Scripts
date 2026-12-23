@@ -205,6 +205,16 @@ async function main() {
     ok('Mode Dark under a light OS: dark tokens and dark skin', await ev("document.documentElement.hasAttribute('data-x-dark') && document.documentElement.dataset.attSkin === 'dark'"));
     await ev(themeTab); ok('Mode Dark under a light OS: every settings label is light text', await ev("[...document.querySelectorAll('#attendance-settings-modal .settings-option-label')].every(e => getComputedStyle(e).color === getComputedStyle(document.querySelector('#attendance-settings-modal')).color)"));
     await shot('att-my-teal-bright-dark');
+    // Lowest text contrast on the hero bento card, each text against its tile or the card.
+    const heroCon = String.raw`(() => { const v = c => c.match(/[\d.]+/g).slice(0, 3).map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4), l = c => { const [r, g, b] = v(c); return .2126 * r + .7152 * g + .0722 * b + .05; };
+        const h = document.querySelector('.atc-bg.is-hero'); if (!h) return 0; return Math.min(...[...h.querySelectorAll('.atc-v-t,.atc-bg-n,.atc-bt-v,.atc-bt-v small,.atc-bt-k,.atc-bt-d')].filter(e => e.textContent).map(e => {
+            const a = l(getComputedStyle(e).color), b = l(getComputedStyle(e.closest('.atc-bt') || h).backgroundColor); return Math.max(a, b) / Math.min(a, b); })); })()`;
+    for (const [st, mode, lv] of [['bright', 'dark', ''], ['soft', 'dark', ''], ['bold', 'dark', 'high'], ['soft', 'light', 'medium']]) {
+        await my('light', { myColor: 'purple', myStyle: st, myMode: mode, myContrast: lv || 'standard' });
+        // The stand-in has no summary columns: EGP's markup for one.
+        await ev(`document.querySelector('.attendence-inner').insertAdjacentHTML('afterbegin', '<div class="row mb-2"><div class="col-3"><h6>Last Working Day (Dec 22)</h6><div class="attendence-outer">' + ['Last Check-In|07:59 AM', 'Last Check-Out|05:29 PM', 'Total Hours|9.5'].map(x => x.split('|')).map(([k, v]) => '<div class="attendence-box"><small>' + k + '</small><strong>' + v + '</strong></div>').join('') + '</div></div></div>')`);
+        await until("!!document.querySelector('.atc-bg.is-hero .atc-bt')");
+        const r = await ev(heroCon); ok(`hero card text reads on its tiles: ${st} ${mode} ${lv || 'standard'} (contrast ≥ 4.5)`, r >= 4.5, r); }
     await my('dark', { myColor: 'custom', mySeed: '#FF6F00', myStyle: 'bold', myMode: 'light' });
     ok('Mode Light under a dark OS, Custom seed · Bold: light tokens, primary #994817', !(await ev("document.documentElement.hasAttribute('data-x-dark')")) && await role('primary') === '#994817', await role('primary'));
     await my('light', { myColor: 'baseline', myStyle: 'tonal' }); ok('unknown saved colour and style fall back to Blue · Soft', await role('primary') === '#495F8B', await role('primary'));
