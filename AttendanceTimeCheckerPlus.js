@@ -20884,7 +20884,7 @@
                the team's board on the left; rewards and the desk card on the right. */
             #total-time-summary { display: grid; grid-template-columns: 320px minmax(0, 1fr) 320px; gap: 16px; padding: 20px; max-width: 1296px; align-items: stretch; }
             #total-time-summary > .left-panel, #total-time-summary > .right-panel, #total-time-summary > .ws-center { width: auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-            #total-time-summary > .game-mode-hidden { display: none !important; }
+            #total-time-summary > .game-mode-hidden, #total-time-summary.game-mode-off > :is(.left-panel, .right-panel) { display: none !important; } /* by the widget's own class: a rebuilt panel has no mark yet */
             #total-time-summary > .pip-placeholder { grid-column: 1 / -1; }
             #total-time-summary > .pip-hidden { display: none !important; }
             #total-time-summary .left-panel .snake-game-container { padding: 12px; border-radius: 22px; }
@@ -29786,7 +29786,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         if (cp && typeof cp === 'object') { const m = prefsMigrate({ ...cp, ...lsJSON('attendancePrefs', {}) }); localStorage.setItem('attendancePrefs', JSON.stringify(m)); userPreferences = { ...userPreferences, ...m }; applyPreferences(); }
     }
     function loadShell() {
-        const url = localStorage.getItem('atcShellUrl') || 'https://raw.githubusercontent.com/script-handler/Custom-Scripts/refs/heads/main/ATCShell.js?v=' + BUILD_LABEL;
+        const url = localStorage.getItem('atcShellUrl') || 'https://raw.githubusercontent.com/script-handler/Custom-Scripts/refs/heads/main/ATCShell.js?v=' + Date.now(); // never a cached shell under a newer widget
         fetch(url).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(code => { new Function('ATC', code)(ATC); ATC.apply?.(); })
             .catch(e => console.warn('ATCShell:', e));
     }

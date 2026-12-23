@@ -539,6 +539,17 @@ async function main() {
     await ev("document.querySelector('#total-time-summary .main-attendance-content').dataset.keep = '1'; 1"); await sleep(3000);
     ok('…and with nothing new, no re-render for 3 s', await ev("document.querySelector('#total-time-summary .main-attendance-content')?.dataset.keep === '1'"));
 
+    const hid = "['.left-panel', '.right-panel'].every(q => { const e = document.querySelector('#total-time-summary ' + q); return e && e.getBoundingClientRect().height === 0; })";
+    await go(ATT, { displayTheme: 'material', gameModeHidden: false }); await until("!!document.querySelector('#total-time-summary .modern-table') && !!document.querySelector('#total-time-summary .right-panel')", 12000); await sleep(1500);
+    ok('Game Mode off: both side panels hidden, the countdown card still filled', await ev(hid) && await ev("getComputedStyle(document.querySelector('#total-time-summary .ws-time')).backgroundColor !== 'rgba(0, 0, 0, 0)'"));
+    await ev("window.__rp = document.querySelector('#total-time-summary .right-panel'); document.getElementById('rows').insertAdjacentHTML('beforeend', row(9, at(2), 'Out')); 1");
+    ok('…a new punch rebuilds the right panel, and it stays hidden', await until("document.querySelector('#total-time-summary .right-panel') !== window.__rp", 5000) && (await sleep(500), await ev(hid)));
+    await ev("location.hash = '#/home/Timeline'; 1"); await sleep(1500); await ev("location.hash = '#/time-absence/attendence-record'; 1"); await until("!!document.querySelector('#total-time-summary .ws-time')"); await sleep(3000);
+    ok('…also after Timeline and back', await ev(hid)); await ev("(b => { b.className = 'gp-btn gp-btn-primary'; document.body.append(b); b.click(); })(document.createElement('button')); 1"); await sleep(1500);
+    ok('…and after Submit', await ev(hid)); await ev("document.getElementById('game-mode-emoji-toggle').click(); 1"); await sleep(900);
+    ok('Game Mode on again: both side panels show', await ev("['.left-panel', '.right-panel'].every(q => document.querySelector('#total-time-summary ' + q).getBoundingClientRect().height > 100)"));
+    ok('the shell is fetched with a fresh URL, never a cached copy', await ev("performance.getEntriesByType('resource').some(e => /ATCShell\\.js\\?v=\\d{13}$/.test(e.name))"));
+
     console.log('\n── Search pill and smart search (every theme, light and dark)');
     await send('Emulation.setDeviceMetricsOverride', { width: 1700, height: 1000, deviceScaleFactor: 1, mobile: false });
     for (const th of ['glassmorphic', 'liquid', 'retro-futuristic', 'business', 'material']) for (const sc of ['light', 'dark']) {
