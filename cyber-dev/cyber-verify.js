@@ -139,15 +139,12 @@ ok((decls['--rt-glow'] || []).every(v => v.indexOf('--rt-glow-rgb') !== -1),
    '--rt-glow derives from --rt-glow-rgb');
 
 // The one deliberate exception, asserted rather than assumed: --rt-bk-c is the
-// corner-bracket colour, and the stat cards retint it per card so each panel
-// keeps its own identity. Brackets are decoration and never carry text, so an
-// accent-derived bracket cannot hide information. The DEFAULT still comes from
-// the Border swatch, and the real frame tokens above stay independent.
+// corner-bracket colour. It comes from the Border swatch and nothing retints it
+// (the stat cards that did are gone).
 ok((decls['--rt-bk-c'] || []).some(v => /--rt-border-(color|rgb)/.test(v)),
    '--rt-bk-c defaults to the Border swatch');
 const bkOverrides = (decls['--rt-bk-c'] || []).filter(v => !/--rt-border-(color|rgb)/.test(v));
-eq(bkOverrides.length, 3,
-   'exactly three per-card bracket retints (decorative, never load-bearing for text)');
+eq(bkOverrides.length, 0, 'no rule retints the brackets');
 
 // ── KNOCKED-OUT TYPE ────────────────────────────────────────────────
 // Solid plates with inverted glyphs are what give the theme real mass rather
@@ -351,7 +348,6 @@ group('C3. the redesign\'s motifs are declared AND consumed');
 const MOTIFS = [
     ['--rt-aberr',        'chromatic aberration'],
     ['--rt-comb',         'the fine tick comb'],
-    ['--rt-dashrule',     'the segmented underline'],
     ['--rt-chevron-fill', 'the positive chevron meter fill'],
     ['--rt-studs',        'the frame edge studs'],
     ['--rt-grid-sq',      'the square console grid']
@@ -381,19 +377,8 @@ ok(!!titleRule, 'the title rule is present');
 ok(titleRule && !/background:\s*var\(--rt-text\)/.test(titleRule[1]),
    'the title is open type, not a --rt-text plate');
 
-// Every shape carries the mirrored clip, or alternating panels would fall
-// back to an invalid value and render unclipped for that shape only.
-const SHAPES = ['notched', 'chamfered', 'stepped', 'rounded'];
-SHAPES.forEach(function (s) {
-    const re = new RegExp('rt-shape-' + s + '\\s*\\{([\\s\\S]*?)\\}');
-    const m = s === 'notched'
-        ? /\.retro-theme,\s*\.retro-theme\.rt-shape-notched\s*\{([\s\S]*?)\}/.exec(cssCode)
-        : re.exec(cssCode);
-    ok(!!m && /--rt-clip-alt\s*:/.test(m[1]),
-       'shape "' + s + '" declares --rt-clip-alt');
-});
-ok(/clip-path:\s*var\(--rt-clip-alt\)/.test(cssCode),
-   '--rt-clip-alt is actually used to alternate a panel');
+// The old widget layout (stat cards, quote box, image box) is gone from the host; no rule may target it again.
+ok(!/\.(stat-card|time-stats|stat-label|stat-value|quotes-container|quote-text|image-box-container|completion-message|ib-[a-z]+)\b/.test(cssCode), 'no rule targets the removed widget layout');
 
 // ══════════════════════════════════════════════════════════════════
 group('C4. Cyberpunk-only markup is hidden in Glassmorphic');
@@ -667,7 +652,10 @@ const shadowDecls = cssCode.match(/(?:box-shadow|text-shadow)\s*:[^;]+;/g) || []
 const dropShadows = extractCalls(cssCode, 'drop-shadow');
 const glowShadows = glowTokenDecls.concat(shadowDecls).concat(dropShadows)
     .filter(s => s.indexOf('--rt-glow-k') !== -1);
-ok(glowShadows.length >= 11,
+// The widget's cards draw their glow in ATCShell.js (GLOW), off the same scale.
+const shellGlow = (fs.readFileSync(path.join(__dirname, '..', 'ATCShell.js'), 'utf8').match(/\$\{GLOW\(/g) || []).length;
+ok(shellGlow >= 4, 'the widget layer in ATCShell glows on the same scale', 'found ' + shellGlow);
+ok(glowShadows.length + shellGlow >= 11,
    'the glow control reaches a meaningful number of shadows',
    'found ' + glowShadows.length);
 
@@ -800,7 +788,7 @@ ok(!/(^|[^-])filter:/.test(containerRule),
    'the container declares no filter (it would reparent #aim-results and .lb-ach-popover)');
 // Same hazard for the side panels, which hold #aim-results directly.
 const sidePanelRule = (cssCode.match(
-    /\.attendance-summary\.retro-theme \.snake-game-container,[\s\S]*?\}/) || [''])[0];
+    /\.attendance-summary\.retro-theme \.snake-game-container\s*\{[^}]*\}/) || [''])[0];
 ok(sidePanelRule.length > 0, 'the side-panel rule was found');
 ok(!/(^|[^-])filter:\s*var\(--rt-outline\)/.test(sidePanelRule),
    'the side panels declare no outline filter (they contain the fixed-position game results)');
@@ -808,14 +796,15 @@ ok(!/clip-path/.test(sidePanelRule),
    'the side panels are never clipped (game canvases, trays and popovers escape their box)');
 const tableRules = (cssCode.match(/\.attendance-summary\.retro-theme \.modern-table\s*\{/g) || []).length;
 eq(tableRules, 1, 'exactly one .modern-table base rule (the duplicate reset radius and cancelled its own clip)');
-ok(/animation:\s*rtCardShimmer/.test(cssCode), 'the card shimmer runs a transform-only keyframe');
-const shimmerRule = (cssCode.match(
-    /\.attendance-summary\.retro-theme \.stat-card::before\s*\{[^}]*\}/) || [''])[0];
-ok(shimmerRule.length > 0, 'the cyberpunk .stat-card::before rule exists');
-ok(/opacity:\s*0\.55/.test(shimmerRule),
-   'the card shimmer is visible without hover (the base glass rule sets opacity:0, which is why it read as "not animating")');
-ok(/\.stat-card:hover::before\s*\{[^}]*opacity:\s*1/.test(cssCode),
-   'hover still brightens the shimmer');
+// Effects: outside Full the endless motion and the CRT layer are off.
+const fxGate = (cssCode.match(/html:not\(\[data-cy-fx="full"\]\)[^{]*\{[^}]*\}/g) || []);
+ok(fxGate.some(r => /::after[^{]*\{[^}]*display:\s*none\s*!important/.test(r)), 'Calm and Performance drop the CRT layer');
+ok(fxGate.some(r => /animation:\s*none\s*!important/.test(r)), 'Calm and Performance stop the endless animations');
+{   // every element an endless animation is declared on must be named in the gate
+    const gated = fxGate.join(' '), endless = [...cssCode.matchAll(/([^{}]+)\{[^{}]*animation:[^;]*infinite/g)].map(x => x[1].trim()).filter(x => !x.startsWith('html:not') && !x.startsWith('@'));
+    const loose = endless.filter(x => { const c = x.replace(/::?(before|after)/g, '').trim().split(/\s+/).pop().match(/\.[\w-]+/g); return !c || !c.some(k => new RegExp('\\' + k + '(?![\\w-])').test(gated)); });
+    ok(endless.length > 5 && loose.length === 0, 'every endless animation in the theme is covered by the Effects gate', loose.join(' | ').slice(0, 300));
+}
 
 // ══════════════════════════════════════════════════════════════════
 group('E. host wiring');
@@ -893,8 +882,7 @@ const rightPanel = (host.match(/const rightPanelHTML = `[\s\S]*?\n        `;/) |
 ok(leftPanel.length > 0 && rightPanel.length > 0, 'both side-panel templates were found');
 // v8 shipped the Cyberpunk rework; Pool v2's tier boards took v9, snooker's progression v10, the cues v11.
 eq(host.indexOf("const BUILD_LABEL = 'v11'") !== -1, true, 'BUILD_LABEL bumped to v11');
-ok((host.match(/\.attendance-summary\.retro-theme \.stat-card::before\s*\{/g) || []).length === 1,
-   'only one .retro-theme .stat-card::before rule in the file (the orphan outside the block is gone)');
+ok(!/class="[^"]*\b(stat-card|quotes-container|image-box-container)\b/.test(host), 'the host renders none of the removed layout');
 
 // ══════════════════════════════════════════════════════════════════
 group('F. modules load and behave');
@@ -912,10 +900,9 @@ if (m) {
     // -- panel shape --
     group('G. panel shape');
     eq(JSON.stringify(m.CYBER_PANEL_SHAPES),
-       JSON.stringify(['notched', 'chamfered', 'stepped', 'rounded']),
-       'CYBER_PANEL_SHAPES is the documented roster, asymmetric shapes first');
-    eq(m.CYBER_PANEL_SHAPES[0], 'notched',
-       'the shipped shape is the asymmetric one — symmetry is most of what reads as sci-fi');
+       JSON.stringify(['chamfered', 'notched', 'stepped', 'rounded']),
+       'CYBER_PANEL_SHAPES is the documented roster, the default first');
+    eq(m.CYBER_PANEL_SHAPES[0], 'chamfered', 'the shipped shape is Chamfered (Night City)');
     m.CYBER_PANEL_SHAPES.forEach(function (s) {
         const re = new RegExp('\\.rt-shape-' + s + '\\s*\\{[^}]*--rt-radius');
         ok(re.test(cssCode), '.rt-shape-' + s + ' declares --rt-radius');
@@ -930,10 +917,10 @@ if (m) {
     ok(m.container.classList.contains('rt-shape-chamfered'), 'applyCyberShape sets the chosen shape');
     ok(!m.container.classList.contains('rt-shape-rounded'), 'applyCyberShape clears the previous shape');
     global.userPreferences.cyberPanelShape = 'nonsense';
-    eq(m.cyberPanelShape(), 'notched',
-       'an unknown shape falls back to notched, never to no shape at all');
+    eq(m.cyberPanelShape(), 'chamfered',
+       'an unknown shape falls back to the default, never to no shape at all');
     m.applyCyberShape(m.container);
-    ok(m.container.classList.contains('rt-shape-notched'), 'the fallback shape is actually applied');
+    ok(m.container.classList.contains('rt-shape-chamfered'), 'the fallback shape is actually applied');
     // The fallback must match what the bare .retro-theme block declares, or an
     // unknown value renders with one shape's tokens and no shape's class.
     const bareShape = (cssCode.match(
@@ -1069,7 +1056,7 @@ if (m) {
     // second implementation that could disagree with it.
     ok(!!m.CYBER_PALETTES, 'CYBER_PALETTES is exported');
     const paletteKeys = Object.keys(m.CYBER_PALETTES || {});
-    eq(paletteKeys.length, 6, 'there are six built-in palettes', 'got ' + paletteKeys.length);
+    eq(paletteKeys.length, 9, 'there are nine built-in palettes', 'got ' + paletteKeys.length);
     const PALETTE_SWATCH_PREFS = ['cyberBgPrimary', 'cyberBgSecondary', 'cyberAccent',
         'cyberHighlight', 'cyberPanelTint', 'cyberText', 'cyberGlow', 'cyberBorder'];
     // Mirrors cyberWorstContrast()'s own logic but takes an explicit palette
@@ -1154,18 +1141,36 @@ if (m) {
         ok(new RegExp('\\b' + t.pref + ':').test(prefsLiteral),
            t.pref + ' has a default in userPreferences');
     });
-    ['cyberGlowIntensity', 'cyberPanelShape'].forEach(function (p) {
+    ['cyberGlowIntensity', 'cyberPanelShape', 'cyFx', 'cyV'].forEach(function (p) {
         ok(new RegExp('\\b' + p + ':').test(prefsLiteral), p + ' has a default in userPreferences');
     });
-    // An upgrade that silently restyles the widget reads as a bug.
-    ok(/cyberText:\s*'#fff200'/.test(prefsLiteral), 'cyberText defaults to the existing yellow');
-    ok(/cyberGlow:\s*'#fff200'/.test(prefsLiteral), 'cyberGlow defaults to the existing yellow');
-    ok(/cyberBorder:\s*'#fff200'/.test(prefsLiteral), 'cyberBorder defaults to the existing yellow');
-    ok(/cyberPanelShape:\s*'notched'/.test(prefsLiteral),
-       'cyberPanelShape defaults to notched (the asymmetric shape)');
+    // The shipped defaults are the Night City palette; existing users move by cyMove, below.
+    const night = m.CYBER_PALETTES.nightCity;
+    m.CYBER_TOKENS.forEach(function (t) {
+        ok(new RegExp('\\b' + t.pref + ":\\s*'" + night[t.pref] + "'").test(prefsLiteral), t.pref + ' defaults to Night City');
+        eq(t.fallback, night[t.pref], t.pref + ' falls back to Night City in the token map');
+    });
+    ok(/cyberPanelShape:\s*'chamfered'/.test(prefsLiteral), 'cyberPanelShape defaults to chamfered');
+    ok(/cyFx:\s*'calm'/.test(prefsLiteral), 'Effects defaults to Calm');
+
+    // -- the one-time move to Night City --
+    const moveSrc = (host.match(/    function cyMove\(p\) \{[\s\S]*?return p; \}\n(?=    function)/) || [''])[0];
+    ok(moveSrc.length > 0, 'cyMove was found');
+    if (moveSrc) {
+        const cyMove = new Function('CYBER_PALETTES', moveSrc + '; return cyMove;')(m.CYBER_PALETTES);
+        const OLD = m.CYBER_PALETTES.yellowCyan, keys = m.CYBER_TOKENS.map(t => t.pref), pick = p => { const o = {}; keys.forEach(k => { o[k] = p[k]; }); return o; };
+        const isNight = p => keys.every(k => p[k] === night[k]);
+        let r = cyMove(Object.assign(pick(OLD), { cyberPanelShape: 'notched' }));
+        ok(isNight(r) && r.cyberPanelShape === 'chamfered' && r.cyV === 1, 'untouched colours move to Night City, notched to chamfered');
+        r = cyMove(Object.assign(pick(OLD), { cyberPanelShape: 'rounded' })); ok(isNight(r) && r.cyberPanelShape === 'rounded', 'a shape the user picked stays');
+        r = cyMove(Object.assign(pick(OLD), { cyberAccent: '#123456', cyberPanelShape: 'notched' })); ok(r.cyberAccent === '#123456' && r.cyberText === OLD.cyberText && r.cyberPanelShape === 'notched' && r.cyV === 1, 'one changed colour keeps the whole set');
+        r = cyMove({ cyberAccent: '#123456' }); ok(r.cyberText === OLD.cyberText && r.cyberPanelShape === 'notched', 'gaps in a changed set fill from the old default, not the new one');
+        r = cyMove(Object.assign(pick(OLD), { cyV: 1 })); ok(r.cyberText === OLD.cyberText, 'Yellow / Cyan chosen after the move stays');
+        r = cyMove({ displayTheme: 'liquid' }); ok(r.cyV === undefined && Object.keys(r).length === 1, 'prefs with no Cyberpunk colours are left alone');
+    }
 
     // Every picker in the settings row must correspond to a real pref.
-    const row = (host.match(/<div class="cyber-color-pickers">[\s\S]*?<\/div>/) || [''])[0];
+    const row = (host.match(/<div class="cyber-color-pickers">[\s\S]*?<\/div>/g) || []).find(r => r.indexOf('cyberBgPrimary') !== -1) || ''; // Liquid's row comes first
     const pickerPrefs = (row.match(/data-pref="([a-zA-Z]+)"/g) || [])
         .map(s => s.replace(/data-pref="|"/g, ''));
     ok(pickerPrefs.length === 8, 'the colour row renders eight swatches', 'got ' + pickerPrefs.length);
@@ -1180,8 +1185,8 @@ if (m) {
     near(m.contrastRatio('#000000', '#ffffff'), 21, 1e-6, 'black on white is 21:1');
     near(m.contrastRatio('#ffffff', '#000000'), 21, 1e-6, 'the ratio is symmetric');
     near(m.contrastRatio('#777777', '#777777'), 1, 1e-6, 'a colour against itself is 1:1');
-    ok(m.contrastRatio('#fff200', '#07091a') > 4.5,
-       'the default yellow on the default background passes AA');
+    ok(m.contrastRatio('#f6ece8', '#0a0608') > 4.5,
+       'the default text on the default background passes AA');
 
     global.userPreferences.cyberText = '#fff200';
     ok(m.cyberTextContrast() > 4.5, 'cyberTextContrast agrees for the shipped palette');

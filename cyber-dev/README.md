@@ -22,6 +22,13 @@ chaining). The default `node` here is 10 — use the Volta image, the way
 "$LOCALAPPDATA/Volta/tools/image/node/22.22.2/node.exe" cyber-dev/cyber-verify.js
 ```
 
+**Since 2026-12-23 (Night City) this folder is only part of the theme.** It holds the tokens, the palettes,
+the HUD extras shown at Effects › Full, and the colours the games read. The widget's cards, header, tables and
+buttons are drawn by `CYW_CSS` in `ATCShell.js`, over this stylesheet. The old stat cards, quote box and image box
+are deleted, so `cyber-harness.html` still shows that old layout: judge the look with `shell-dev/stand-in.js` or
+`shell-dev/compare.js`, not the harness. The visual rules below describe the older passes; where they differ,
+the Cyberpunk row in `shell-dev/README.md` wins.
+
 ### Source — spliced at two separate sentinel pairs
 
 | File | Purpose |
@@ -222,13 +229,9 @@ one token outlines every shape without needing a wrapper element.
 
 ## Things not to break
 
-- **The colour defaults must not change.** `cyberText`/`cyberGlow`/`cyberBorder` all
-  default to `#fff200`, so an existing user keeps their yellow HUD — now changeable. The
-  suite asserts each default.
-
-  **`cyberPanelShape` is a deliberate exception, and it is `notched`, not `rounded`.**
-  Pass 2 moved it, because reshaping the panels *was* the request; pass 3 left it there.
-  Noted because the rule above used to be absolute and the old wording outlived the change.
+- **The defaults are the Night City palette and `chamfered`.** They changed once, on request, with
+  `cyMove()` in the widget: prefs still on the old yellow/cyan set move over once (`cyV`), and any
+  changed colour keeps the user's whole set. Change them again only with another such step.
 - **The emoji tint filter id is spelled in two files.** `CYBER_EMOJI_FILTER_ID` in
   `cyber-hud.js` builds it; `url(#…)` in `cyber-theme.css` reaches it. Nothing links them but
   a matching string, and a mismatch is silent — Chrome ignores an unresolvable filter

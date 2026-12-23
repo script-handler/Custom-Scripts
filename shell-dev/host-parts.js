@@ -4,7 +4,7 @@
 //   "C:/Program Files/nodejs/node.exe" shell-dev/host-parts.js [browsers] [outDir]
 const fs = require('fs'), path = require('path'), os = require('os'), { spawn } = require('child_process');
 const FILE = path.join(__dirname, 'host-run.js'), MARK = "    console.log('\\n── ";
-const GROUPS = /^(Timeline, Glass|Every theme|Material You|Cyberpunk, user|Glassmorphic palettes|Modals in dark|Popovers over|A modal inside|Portal data)/;
+const GROUPS = /^(Timeline, Glass|Every theme|Material You|Cyberpunk, user|Glassmorphic palettes|Modals in dark|Clear Crystal|Popovers over|A modal inside|Portal data)/;
 if (process.env.HOST_PART) { // a child: the cut-down source, compiled under host-run's own name
     const Module = require('module'), cut = fs.readFileSync(FILE, 'utf8').split(MARK), [a, b] = process.env.HOST_PART.split('-').map(Number), last = cut.length - 1;
     const at = cut[last].indexOf('\n    console.log(`\\n${fail'), tail = cut[last].slice(at); if (at < 0) throw new Error('host-run.js: no summary line'); cut[last] = cut[last].slice(0, at);

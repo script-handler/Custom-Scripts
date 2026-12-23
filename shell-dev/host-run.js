@@ -61,6 +61,7 @@ function answer(u) {
                     : { MissingCheckinout: String(api.miss.length), listMissingChecks: api.miss }), 'egp'];
     if (u.startsWith(BASE)) return ['text/html; charset=utf-8', page()];
     if (u.includes('/ATCShell.js')) return ['text/plain', fs.readFileSync(path.join(ROOT, 'ATCShell.js'), 'utf8'), 'shell'];
+    if (u.includes('/atc-white.svg')) return ['image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><path fill="#fff" d="M0 0h1600v1000H0z"/></svg>'];
     if (u.includes('/glass-theme-bg/')) { const f = u.split('/glass-theme-bg/')[1]; return [f.endsWith('.png') ? 'image/png' : 'image/jpeg', fs.readFileSync(path.join(ROOT, 'glass-theme-bg', f))]; }
     return null;
 }
@@ -93,7 +94,7 @@ async function main() {
     await send('Runtime.enable'); await send('Page.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
     await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1000, deviceScaleFactor: 1, mobile: false });
     const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.result && r.result.exceptionDetails) throw new Error(x.slice(0, 90) + ': ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text)); return r.result?.result?.value; };
-    const scheme = v => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: v }] });
+    const scheme = (v, rm = 'no-preference') => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: v }, { name: 'prefers-reduced-motion', value: rm }] }); // not this machine's own motion setting
     const until = async (x, ms = 8000) => { for (let t = 0; t < ms; t += 150) { if (await ev(x)) return true; await sleep(150); } return false; };
     const shot = async name => { const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1400, height: Math.min(1700, await ev('document.documentElement.scrollHeight')), scale: 1 } }); fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from(r.result.data, 'base64')); };
     // plus: a stored Plus grant (the gist can't answer here, so it stands); the web theme is Plus.
@@ -116,7 +117,7 @@ async function main() {
         const r = await send('Page.captureScreenshot', { format: 'png', clip: { ...b, scale: 3 } }); if (!r.result) { console.log(`  (zoom ${name} not captured: ${JSON.stringify(r.error)} clip ${JSON.stringify(b)})`); return; } fs.writeFileSync(path.join(OUT, 'zoom-' + name + '.png'), Buffer.from(r.result.data, 'base64')); };
     // The open popover sits under the chip at the header's right end.
     const popShot = async name => { const r = await send('Page.captureScreenshot', { format: 'png', clip: { x: 900, y: 0, width: 500, height: 440, scale: 2 } }); fs.writeFileSync(path.join(OUT, 'pop-' + name + '.png'), Buffer.from(r.result.data, 'base64')); };
-    const PRIMARY = { glassmorphic: ['#47709b', '#84a3c5'], material: ['#495f8b', '#b6c6ed'], business: ['#1e88e5', '#1e88e5'], 'retro-futuristic': ['#fff200', '#fff200'], liquid: ['#b9defb', '#b9defb'] };
+    const PRIMARY = { glassmorphic: ['#47709b', '#84a3c5'], material: ['#495f8b', '#b6c6ed'], business: ['#1e88e5', '#1e88e5'], 'retro-futuristic': ['#5ef6ff', '#5ef6ff'], liquid: ['#d3cbf5', '#d3cbf5'] };
 
     const ATT = BASE + '#/time-absence/attendence-record', PRIMARY_CLASSIC = ['#6d5bd0', '#8b78f0'];
     // One pass per theme and scheme over Timeline and Attendance.
@@ -219,31 +220,45 @@ async function main() {
     ok('Mode Light under a dark OS, Custom seed · Bold: light tokens, primary #994817', !(await ev("document.documentElement.hasAttribute('data-x-dark')")) && await role('primary') === '#994817', await role('primary'));
     await my('light', { myColor: 'baseline', myStyle: 'tonal' }); ok('unknown saved colour and style fall back to Blue · Soft', await role('primary') === '#495F8B', await role('primary'));
     }
-    console.log('\n── Cyberpunk, user palette (Magenta Noir)');
+    console.log('\n── Cyberpunk, user palette (Magenta Noir)'); await scheme('dark'); // host-parts gives this section its own browser
     await go(TL, { displayTheme: 'retro-futuristic', cyberBgPrimary: '#0a0512', cyberBgSecondary: '#170a26', cyberAccent: '#ff2a6d', cyberHighlight: '#d16bff', cyberPanelTint: '#8a2be2', cyberText: '#ffd6e8', cyberGlow: '#ff2a6d', cyberBorder: '#ff5c94' });
     await until("!!document.querySelector('.atc-time')"); await sleep(400); s = await state();
-    ok('Cyberpunk scheme is built from the widget palette (primary #ff2a6d, page bg #0a0512)', s.primary === '#ff2a6d' && s.bodyBg === 'rgb(10, 5, 18)', s);
+    ok('Cyberpunk scheme is built from the widget palette (primary = Highlight #d16bff, page bg #0a0512)', s.primary === '#d16bff' && s.bodyBg === 'rgb(10, 5, 18)', s);
     await shot('tl-cyber-magenta'); await zoom('time-cyber-magenta', '.atc-time');
     console.log('\n── Cyberpunk motion, portal background, settings drawer');
-    await go(TL, { displayTheme: 'retro-futuristic' }); await until("!!document.querySelector('.atc-time')"); await sleep(800);
+    await go(TL, { displayTheme: 'retro-futuristic', cyFx: 'full' }); await until("!!document.querySelector('.atc-time')"); await sleep(800);
     const anims = "document.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName)";
     const run = await ev(anims);
-    ok('Timeline: hazard crawl, scan sweep, title glitch and grid drift run', ['atcCyCrawl', 'atcCySweep', 'atcCyGlitch', 'atcCyGrid'].every(n => run.includes(n)), [...new Set(run)]);
+    ok('Effects Full, Timeline: hazard crawl, scan sweep, title glitch and grid drift run', ['atcCyCrawl', 'atcCySweep', 'atcCyGlitch', 'atcCyGrid'].every(n => run.includes(n)), [...new Set(run)]);
     ok('…and pause with --x-anim (Just Business-style paused)', await ev("(() => { document.documentElement.style.setProperty('--x-anim', 'paused'); const n = document.getAnimations().filter(a => /^atcCy/.test(a.animationName) && a.playState === 'running' && a.effect.getTiming().iterations === Infinity).length; document.documentElement.style.removeProperty('--x-anim'); return n === 0; })()"));
+    await scheme('dark', 'reduce'); const cyNames = "[...new Set([...document.querySelectorAll('*')].flatMap(e => [null, '::before', '::after'].map(q => getComputedStyle(e, q).animationName)).filter(n => /^atcCy/.test(n)))]";
+    await go(TL, { displayTheme: 'retro-futuristic', cyFx: 'full' }); await until("!!document.querySelector('.atc-time')"); await sleep(800);
+    { const n = await ev(anims); ok('reduced motion, Full: the portal still moves', ['atcCyCrawl', 'atcCySweep', 'atcCyGlitch', 'atcCyGrid'].every(k => n.includes(k)), n); }
+    await go(TL, { displayTheme: 'retro-futuristic', cyFx: 'calm' }); await until("!!document.querySelector('.atc-time')"); { const n = await ev(cyNames); ok('reduced motion, Calm: no Cyberpunk animation', n.length === 0, n); } await scheme('dark');
+    const endless = "[...new Set(document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).map(a => a.animationName))]";
+    for (const fx of ['calm', 'perf']) { await go(TL, { displayTheme: 'retro-futuristic', cyFx: fx }); await until("!!document.querySelector('.atc-time')"); await sleep(900); const n = await ev(endless); ok(`Effects ${fx}, Timeline: no endless animation`, n.length === 0, n); }
+    ok('Effects perf: flat background, no card glow', await ev("(() => { const c = getComputedStyle(document.documentElement); return c.getPropertyValue('--x-mesh-d').trim() === 'none' && /transparent$/.test(c.getPropertyValue('--x-hero-shadow').trim()); })()"));
     await go(TL, { displayTheme: 'retro-futuristic', cyBg: 'image', cyBgUrl: 'https://example.com/hud.png', cyBgDim: 0.4 }); await until("!!document.querySelector('.atc-time')"); await sleep(800);
     ok('portal image: the page mesh is the image under scanlines and a 40% dim', await ev("(() => { const m = getComputedStyle(document.documentElement).getPropertyValue('--x-mesh'); return m.includes('hud.png') && m.includes('repeating-linear-gradient') && m.includes('0.40'); })()"));
     await shot('tl-cyber-image');
     await go(ATT, { displayTheme: 'retro-futuristic', cyberAccent: '#121212' }); await until("!!document.getElementById('total-time-summary')"); await sleep(1200);
     ok('settings drawer: chamfered, rows not cards, Portal Background row shown, contrast guard still fails dark-on-dark', await ev(String.raw`(() => { document.querySelector('#total-time-summary .settings-button').click(); document.querySelector('.settings-tab[data-settings-tab=theme]')?.click();
         const m = document.querySelector('.settings-modal'), o = [...m.querySelectorAll('.settings-option')].find(e => e.offsetParent), pb = m.querySelector('[data-pref=cyBg]'), ch = m.querySelector('.cyber-contrast-chip');
-        return getComputedStyle(m).clipPath.startsWith('polygon') && getComputedStyle(o).backgroundColor === 'rgba(0, 0, 0, 0)' && !!pb && !!pb.offsetParent && !!m.querySelector('#cyber-bg-file-btn') && !!ch && ch.classList.contains('is-fail'); })()`));
+        return (getComputedStyle(m).cornerShape || '').includes('superellipse(0)') && getComputedStyle(o).backgroundColor === 'rgba(0, 0, 0, 0)' && !!pb && !!pb.offsetParent && !!m.querySelector('#cyber-bg-file-btn') && !!ch && ch.classList.contains('is-fail'); })()`));
     await sleep(600); await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1400, height: 1000, scale: 1 } }).then(x => fs.writeFileSync(path.join(OUT, 'settings-cyber.png'), Buffer.from(x.result.data, 'base64')));
-    await go(ATT, { displayTheme: 'retro-futuristic' }); await until("!!document.getElementById('total-time-summary')"); await sleep(1200);
+    await go(ATT, { displayTheme: 'retro-futuristic', gameModeHidden: false, cyberPanelShape: 'notched', cyberBgPrimary: '#07091a', cyberBgSecondary: '#11142b', cyberAccent: '#fff200', cyberHighlight: '#00e5ff', cyberPanelTint: '#00e5ff', cyberText: '#fff200', cyberGlow: '#fff200', cyberBorder: '#fff200' }); await until("!!document.getElementById('total-time-summary')"); await sleep(1200);
+    ok('the old default colours open as Night City, Chamfered, Calm', await ev("(() => { const c = getComputedStyle(document.documentElement), t = document.getElementById('total-time-summary'); return c.getPropertyValue('--rt-border-color').trim() === '#ff3b4e' && t.classList.contains('rt-shape-chamfered') && document.documentElement.dataset.cyFx === 'calm'; })()"));
+    ok('Game Mode off: the title stops before the buttons, no label is cut, the day total is whole', await ev("(() => { const q = s => document.querySelector('#total-time-summary ' + s), t = q('.summary-title').getBoundingClientRect(), b = q('.bottom-control-bar').getBoundingClientRect(), d = [...document.querySelectorAll('#total-time-summary :is(.ws-big,.ws-at b,.ws-total-row td,.ws-rewards *)')].filter(e => e.offsetParent && !e.children.length); return t.right <= b.left + 1 && d.length > 3 && d.every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline'); })()"));
+    { const n = await ev(endless); ok('Effects calm, Attendance: no endless animation', n.length === 0, n); }
     await ev("document.querySelector('#total-time-summary .settings-button').click(); document.querySelector('.settings-tab[data-settings-tab=theme]')?.click(); 1"); await sleep(700);
+    ok('Settings: nine palette cards, Night City marked, Effects as three buttons on Calm', await ev("(() => { const c = [...document.querySelectorAll('.cyber-palette-btn')], g = document.querySelector('.atc-cyfx'); return c.length === 9 && c.filter(b => b.classList.contains('active')).map(b => b.dataset.palette).join() === 'nightCity' && g.children.length === 3 && g.querySelector('[aria-pressed=true]').dataset.v === 'calm'; })()"));
     await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1400, height: 1000, scale: 1 } }).then(x => fs.writeFileSync(path.join(OUT, 'settings-cyber-default.png'), Buffer.from(x.result.data, 'base64')));
-    const bp = "[...document.querySelectorAll('#total-time-summary td.rt-tbl-foot, #total-time-summary .progress-bar > .progress-fill, #total-time-summary .rt-sec-fill')].map(e => getComputedStyle(e).backgroundPositionX)";
+    await ev("document.querySelector('.atc-cyfx [data-v=full]').click(); 1"); await sleep(900);
+    ok('Effects Full from Settings: saved and applied at once', await ev("document.documentElement.dataset.cyFx === 'full' && JSON.parse(localStorage.getItem('attendancePrefs')).cyFx === 'full'"));
+    await go(ATT, { displayTheme: 'retro-futuristic', cyFx: 'full', gameModeHidden: true }); await until("!!document.querySelector('#total-time-summary .progress-fill')"); await sleep(1200); // Game Mode off hides the meter
+    const bp = "[...document.querySelectorAll('#total-time-summary .progress-bar > .progress-fill, #total-time-summary .rt-hazard-strip')].map(e => getComputedStyle(e).backgroundPositionX)";
     const b1 = await ev(bp); await sleep(400); const b2 = await ev(bp);
-    ok('widget: the Day-total stripe, the meter chevrons and the Punch Log hazard crawl', b1.length === 3 && b1.every((v, i) => v !== b2[i]), [b1, b2]);
+    ok('widget, Full: the meter chevrons and the hazard strip crawl', b1.length === 2 && b1.every((v, i) => v !== b2[i]), [b1, b2]);
     console.log('\n── Glassmorphic palettes');
     const contr = String.raw`(() => { const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue('--md-sys-color-' + n).trim(), L = h => { const q = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; },
         C = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -367,7 +382,7 @@ async function main() {
     }
     await ev("document.querySelector('#total-time-summary .settings-button').click(); document.querySelector('[data-settings-tab=theme]').click(); 1"); await sleep(500); await zoom('lg-settings', '.settings-modal', 8);
     const acc = await ev("(() => { const d = document.querySelector('.lg-optics'), seen = s => document.querySelector(s).checkVisibility(); return [!!d, !!d && !d.open, !seen('[data-pref=lgRefract]'), seen('[data-pref=lgPalette]'), !seen('[data-pref=lgAccent]')]; })()");
-    ok('Theme tab: Clarity and the sliders sit closed under Glass Optics; Glass Colors only for Custom', acc.every(Boolean), acc);
+    ok('Theme tab: the sliders sit closed under Glass Optics; Glass Colors only for Custom', acc.every(Boolean), acc);
     ok('…picking Custom shows Glass Colors', await ev("(() => { const s = document.querySelector('[data-pref=lgPalette]'); s.value = 'custom'; return document.querySelector('[data-pref=lgAccent]').checkVisibility(); })()"));
     const peek = String.raw`(() => { const m = document.getElementById('attendance-settings-modal'), s = m.querySelector('[data-pref=lgRefract]'), row = s.closest('.settings-option'), o = e => +getComputedStyle(e).opacity;
         const other = [...m.querySelectorAll('.settings-option')].find(r => r !== row && !r.contains(row) && r.checkVisibility());
@@ -409,6 +424,33 @@ async function main() {
             await send('Emulation.setCPUThrottlingRate', { rate: 1 });
         }
     }
+    await scheme('light');
+    console.log('\n── Clear Crystal (Liquid Glass: no frost, readable over any wallpaper)'); await scheme('dark'); // host-parts gives this section its own browser
+    { const w = fs.readFileSync(path.join(ROOT, 'AttendanceTimeCheckerPlus.js'), 'utf8'), i = w.indexOf('function lgMove(p)'), lgMove = new Function(w.slice(i, w.indexOf('    function loadPreferences', i)) + 'return lgMove;')();
+        const def = { lgAccent: '#64B5F6', lgInk: '#101B2D', lgHi: '#F4F8FF', lgClarity: 'regular', lgBg: 'auto', lgBgUrl: '', lgBgDim: .15, lgRefract: 1, lgEdge: 1, lgChroma: 1, lgFrost: 1.6, lgTint: 1, lgSpec: 1, lgLegible: 1 }, to = p => lgMove({ ...p }).lgPalette;
+        const got = [to({ lgPalette: 'ocean', ...def }), to({ lgPalette: 'ocean', ...def, lgBg: 'image' }), to({ lgPalette: 'ocean', ...def, lgFrost: 2 }), to({ lgPalette: 'graphite', ...def }), to({ lgPalette: 'ocean', lgV: 1, ...def }), to({ displayTheme: 'material' }), { lgPalette: 'violet', lgV: 1, ...lgMove({ lgPalette: 'ocean', ...def }) }.lgPalette, { lgPalette: 'graphite', lgV: 1, ...lgMove({}) }.lgPalette];
+        ok('untouched Arctic moves to Violet once; a changed Arctic, another palette and a later pick stay; the cloud copy merges the same way', got.join() === 'violet,ocean,ocean,graphite,ocean,,violet,graphite', got); }
+    // Glass alone (Teal's and Dusk's images are on another site, blocked here; liquid-contrast.js covers every palette by calculation): the page's own paint hidden, the canvas pixels inside every slab against 88% white type. Rims (14 px) carry no text.
+    const glassLow = async () => { await ev("(() => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}body *:not(#atc-lg-canvas){opacity:0!important}'; document.head.append(s); })()"); await sleep(700);
+        const shotB = (await send('Page.captureScreenshot', { format: 'png' })).result.data;
+        const r = await ev("(async () => { const i = new Image(); i.src = 'data:image/png;base64," + shotB + "'; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); const li = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; let low = 99, n = 0; for (const e of document.querySelectorAll('.box-widget:not(.box-widget .box-widget),.main-attendance-table,#total-time-summary:not(.game-mode-off) :is(.ws-card,.xpr),#total-time-summary.game-mode-off')) { const b = e.getBoundingClientRect(), x = Math.round(b.left + 16), y = Math.round(Math.max(b.top + 16, 64)), w = Math.round(b.width - 32), h = Math.round(Math.min(b.bottom - 16, innerHeight) - y); if (w < 20 || h < 10 || x < 0) continue; n++; const d = c.getImageData(x, y, w, h).data, v = []; for (let k = 0; k < d.length; k += 28) v.push(.2126 * li(d[k]) + .7152 * li(d[k + 1]) + .0722 * li(d[k + 2])); v.sort((p, q) => q - p); low = Math.min(low, .8 / (v[Math.floor(v.length * .02)] + .05)); } document.getElementById('bare').remove(); return { low: +low.toFixed(2), n }; })()"); return r; };
+    for (const [name, prefs] of [...['violet', 'ocean', 'graphite', 'green'].map(k => [k, { lgPalette: k }]), ['a pure white image', { lgBg: 'image', lgBgUrl: 'https://example.com/atc-white.svg', lgBgDim: 0 }]]) {
+        await go(TL, { displayTheme: 'liquid', ...prefs }); const on = await until("document.documentElement.classList.contains('lg-gl')", 8000); await sleep(500);
+        if (!on) { ok(name + ': the engine draws the glass', false, 'no lg-gl'); continue; }
+        const g = await glassLow(); ok(name + ': secondary text on every card is 4.5:1 or better on the real pixels', g.n > 3 && g.low >= 4.5, g); }
+    const BLUR = "[...document.querySelectorAll('body *')].filter(e => e.checkVisibility() && /blur/.test(getComputedStyle(e).backdropFilter)).map(e => e.className || e.tagName).slice(0, 5)";
+    const PILL = "[...document.querySelectorAll('body *')].filter(e => { if (!e.checkVisibility() || e.closest('.toggle-switch,.navbar-brand,.atc-r')) return false; const b = e.getBoundingClientRect(), c = getComputedStyle(e), r = parseFloat(c.borderTopLeftRadius) || 0; return b.height >= 22 && b.width > b.height * 1.3 && r >= b.height / 2 - .5 && !/superellipse\\(2\\)|squircle/.test(c.cornerShape || '') && (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none' || c.boxShadow !== 'none'); }).map(e => e.className || e.tagName).slice(0, 5)";
+    await go(TL, { displayTheme: 'liquid' }); await until("document.documentElement.classList.contains('lg-gl')", 8000); await sleep(600);
+    { const b = await ev(BLUR), q = await ev(PILL); ok('Timeline: nothing is frosted, no pill shapes', !b.length && !q.length, [b, q]); }
+    for (const gm of [true, false]) { await go(ATT, { displayTheme: 'liquid', gameModeHidden: gm }); await until("!!document.querySelector('#total-time-summary .ws-time') && document.documentElement.classList.contains('lg-gl')", 9000); await sleep(1200);
+        const b = await ev(BLUR), q = await ev(PILL); ok('Attendance, Game Mode ' + (gm ? 'on' : 'off') + ': nothing is frosted, no pill shapes', !b.length && !q.length, [b, q]);
+        ok(gm ? '…each card is its own slab, the panel around them is not' : '…the panel is the one slab', await ev("(() => { const v = e => getComputedStyle(e).getPropertyValue('--lg').trim(), t = document.getElementById('total-time-summary'), k = t.querySelector('.ws-time'); return " + (gm ? "v(k) === 'card' && getComputedStyle(t).paddingTop === '0px'" : "v(t) === 'card' && v(k) === 'none'") + "; })()")); await shot('att-crystal-' + (gm ? 'on' : 'off')); }
+    for (const th of ['liquid', 'glassmorphic', 'business']) { await go(ATT, { displayTheme: th, gameModeHidden: false }); await until("!!document.querySelector('#total-time-summary .ws-rewards em')", 9000); await sleep(900);
+        ok(th + ', Rewards row: the XP and the achievements do not overlap', await ev("(() => { const r = q => document.querySelector('#total-time-summary ' + q).getBoundingClientRect(), a = r('.ws-rw-xp em'), b = r('.ws-rw-ach'); return a.width > 0 && b.width > 0 && (a.bottom <= b.top + 1 || b.bottom <= a.top + 1 || a.right <= b.left || b.right <= a.left); })()")); }
+    await go(ATT, { displayTheme: 'liquid' }); await until("!!document.getElementById('total-time-summary')"); await sleep(1200); await ev("document.querySelector('#total-time-summary .settings-button').click(); document.querySelector('.settings-tab[data-settings-tab=theme]')?.click(); 1"); await sleep(600);
+    ok('Settings: seven palette cards with Violet marked, five Glass Optics sliders, Shade never under 100%', await ev("(() => { const g = document.querySelector('.atc-lgp'), r = [...document.querySelectorAll('.lg-optics input[type=range]')].filter(e => /^lg/.test(e.dataset.pref)); return g.children.length === 7 && g.querySelector('[aria-pressed=true]').dataset.v === 'violet' && r.length === 5 && document.querySelector('[data-pref=lgLegible]').min === '1' && !document.querySelector('[data-pref=lgClarity],[data-pref=lgFrost],[data-pref=lgTint]'); })()"));
+    await ev("document.querySelector('.atc-lgp [data-v=ocean]').click(); 1"); await sleep(900);
+    ok('…picking Arctic applies at once, is saved, and stays after a reload', await ev("document.documentElement.style && JSON.parse(localStorage.getItem('attendancePrefs')).lgPalette === 'ocean' && document.querySelector('.atc-lgp [aria-pressed=true]').dataset.v === 'ocean'") && (await send('Page.reload'), await until("!!document.getElementById('total-time-summary')"), await sleep(1200), await ev("JSON.parse(localStorage.getItem('attendancePrefs')).lgPalette === 'ocean'")));
     await scheme('light');
     console.log('\n── Popovers over glass cards (each glass card is a stacking context)');
     // EGP's ngx-popover (absolute, z-index 999999) inside one card, reaching over the next one; hovered with the real mouse.

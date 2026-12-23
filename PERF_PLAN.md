@@ -33,6 +33,18 @@ Script time rose to ~290 ms/s. That's the synthetic 2,000 events a second now be
 
 `verify-all` shows no new failures. The 6 failures that predate this work remain, plus Snooker's "time-sliced" CPU timing check, which has failed in earlier runs too and depends on machine load.
 
+## Cyberpunk Night City (2026-12-23)
+
+`page-perf.js` loads the widget without `ATCShell.js`, so `tools/cyber-perf.js` measures Cyberpunk with both, idle, at 4x CPU throttle, against another checkout (`--base=`). Main-thread busy ms per second, two rounds averaged:
+
+| | Before | Performance | Calm (default) | Full |
+|---|---|---|---|---|
+| Timeline | 156 | 61 | 78 | 175 |
+| Attendance, Game Mode off | 334 | 160 | 157 | 307 |
+| Attendance, Game Mode on | 396 | 167 | 181 | 384 |
+
+Performance and Calm run no endless animations. Performance also drops glow and the drawn background, which cost the GPU rather than the main thread and are not in these numbers.
+
 ## Also fixed
 
 **Co-Workers "+N" backdrop** (`ATCShell.js`):

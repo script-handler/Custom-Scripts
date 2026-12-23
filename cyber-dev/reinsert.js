@@ -42,9 +42,11 @@ const BLOCKS = [
 ];
 
 const trim = s => s.replace(/\r\n/g, '\n').replace(/\n+$/, '');
-const crlf = s => s.replace(/\r?\n/g, '\r\n');
 
 let src     = fs.readFileSync(TARGET, 'utf8');
+// The block takes the target's own line endings.
+const EOL   = src.includes('\r\n') ? '\r\n' : '\n';
+const toEol = s => s.replace(/\r?\n/g, EOL);
 let changed = 0;
 let skipped = 0;
 
@@ -69,7 +71,7 @@ for (const spec of BLOCKS) {
         process.exit(1);
     }
 
-    const block = crlf(paths.map(p => trim(fs.readFileSync(p, 'utf8'))).join('\n\n'));
+    const block = toEol(paths.map(p => trim(fs.readFileSync(p, 'utf8'))).join('\n\n'));
 
     if (spec.inTemplateLiteral) {
         // These would terminate the template literal or start an interpolation.
@@ -122,7 +124,7 @@ for (const spec of BLOCKS) {
         continue;
     }
 
-    src = src.slice(0, bodyStart) + block + '\r\n' + src.slice(closeAt);
+    src = src.slice(0, bodyStart) + block + EOL + src.slice(closeAt);
 
     const delta = trim(block).split('\n').length - trim(oldBlock).split('\n').length;
     console.log('✓ ' + spec.name + ': replaced (' + (delta >= 0 ? '+' : '') + delta + ' lines)');

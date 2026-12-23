@@ -429,24 +429,24 @@
         // 'adaptive' | 'easy' | 'normal' | 'hard'; adaptive promotes on win rate — see ludoDifficultyTier
         ludoDifficulty: 'adaptive',
         // Cyberpunk HUD customizable colors (only applied when displayTheme === 'retro-futuristic')
-        cyberBgPrimary: '#07091a',
-        cyberBgSecondary: '#11142b',
-        cyberAccent: '#fff200',
-        cyberHighlight: '#00e5ff',
-        cyberPanelTint: '#00e5ff',  // tint for inner glass panels (table, side containers)
+        cyberBgPrimary: '#0a0608',
+        cyberBgSecondary: '#160b10',
+        cyberAccent: '#fcee0a',
+        cyberHighlight: '#5ef6ff',
+        cyberPanelTint: '#ff3b4e',  // tint for inner glass panels (table, side containers)
         // Legibility swatches — NOT derived from cyberAccent or either bg, and the only
         // source for type/bloom/frame colour. See CYBER_TOKENS.
-        cyberText: '#fff200',       // all type
-        cyberGlow: '#fff200',       // every bloom / glow / drop-shadow
-        cyberBorder: '#fff200',     // frames, corner brackets, grid, scanlines
+        cyberText: '#f6ece8',       // all type
+        cyberGlow: '#ff3b4e',       // every bloom / glow / drop-shadow
+        cyberBorder: '#ff3b4e',     // frames, corner brackets, grid, scanlines
         cyberGlowIntensity: 0.6,    // 0–1 multiplier on every glow
-        // 'notched' | 'chamfered' | 'stepped' | 'rounded' — see CYBER_PANEL_SHAPES
-        cyberPanelShape: 'notched',
+        // 'chamfered' | 'notched' | 'stepped' | 'rounded' — see CYBER_PANEL_SHAPES; cyFx: 'perf' | 'calm' | 'full'
+        cyberPanelShape: 'chamfered', cyFx: 'calm', cyV: 1,
         cyberBgImage: '',       // URL for custom background image
         cyberBgOpacity: 0.15,   // 0–1 opacity for background image overlay
         // Liquid Glass (ATCShell.js): a palette or 'custom' (the three colours); background 'auto' (the palette's image, if any) | 'mesh' | 'image' (lgBgUrl: a URL, or 'idb:<stamp>' for the file in IndexedDB 'liquid'); optics multipliers
-        lgPalette: 'ocean', lgAccent: '#64B5F6', lgInk: '#101B2D', lgHi: '#F4F8FF', lgClarity: 'regular', lgBg: 'auto', lgBgUrl: '', lgBgDim: 0.15, lgHoverFx: true,
-        lgRefract: 1, lgEdge: 1, lgChroma: 1, lgFrost: 1.6, lgTint: 1, lgSpec: 1, lgLegible: 1,
+        lgPalette: 'violet', lgV: 1, lgAccent: '#64B5F6', lgInk: '#101B2D', lgHi: '#F4F8FF', lgBg: 'auto', lgBgUrl: '', lgBgDim: 0.15, lgHoverFx: true,
+        lgRefract: 1, lgEdge: 1, lgChroma: 1, lgSpec: 1, lgLegible: 1,
         auBg: 'mesh', auBgUrl: '', auBgDim: 0.15, auBgV: 2, auPalette: 'glacier', cyBg: 'grid', cyBgUrl: '', cyBgDim: 0.35, myColor: 'blue', mySeed: '#1A73E8', myStyle: 'soft', myMode: 'auto', myContrast: 'std' // my*: Material You's seed (ATCShell MY_SEEDS | 'custom' | 'image'…'image4'), intensity, light/dark, contrast; auPalette: Aurora's colours (ATCShell AU_PAL); cy*: Cyberpunk's portal background ('grid' | 'image', file: IndexedDB 'cyber'). Glassmorphic Aurora's background, as Liquid's ('auto': aurora-glass.png; file: IndexedDB 'aurora'); Hover Effects is lgHoverFx for both
     };
 
@@ -512,7 +512,13 @@
 
     // Saved prefs, before they merge over the defaults. auBgV 1 moved the old default 'mesh' to the aurora image ('auto');
     // mesh is the default again, so v1's 'auto' goes back once (v2). Saved before v1: kept as chosen. shiftV: the old 8h default becomes 'auto' once.
-    function prefsMigrate(p) { if (p && (p.auBgV || 0) < 2) { if (p.auBgV === 1 && p.auBg === 'auto') p.auBg = 'mesh'; p.auBgV = 2; } if (p && !p.shiftV) { if (p.shiftDuration === '8h') p.shiftDuration = 'auto'; p.shiftV = 1; } return p; }
+    function prefsMigrate(p) { if (p && (p.auBgV || 0) < 2) { if (p.auBgV === 1 && p.auBg === 'auto') p.auBg = 'mesh'; p.auBgV = 2; } if (p && !p.shiftV) { if (p.shiftDuration === '8h') p.shiftDuration = 'auto'; p.shiftV = 1; } if (p) lgMove(cyMove(p)); return p; }
+    // lgV: Liquid Glass's old default, Arctic, becomes Violet once if no other Liquid setting was changed. Prefs without Liquid keys stay as they are (the cloud copy decides).
+    function lgMove(p) { const was = { lgAccent: '#64B5F6', lgInk: '#101B2D', lgHi: '#F4F8FF', lgClarity: 'regular', lgBg: 'auto', lgBgUrl: '', lgBgDim: .15, lgRefract: 1, lgEdge: 1, lgChroma: 1, lgFrost: 1.6, lgTint: 1, lgSpec: 1, lgLegible: 1 }, ks = Object.keys(was);
+        if (p.lgV || (!p.lgPalette && !ks.some(k => p[k] !== undefined))) return p; if ((p.lgPalette || 'ocean') === 'ocean') p.lgPalette = ks.every(k => p[k] === undefined || p[k] === was[k]) ? 'violet' : 'ocean'; p.lgV = 1; return p; }
+    // cyV: Cyberpunk's old default (all eight colours as shipped) becomes Night City once, its notched shape Chamfered. Any other pick stays, gaps filled from the old set.
+    function cyMove(p) { if (p.cyV) return p; const was = { cyberBgPrimary: '#07091a', cyberBgSecondary: '#11142b', cyberAccent: '#fff200', cyberHighlight: '#00e5ff', cyberPanelTint: '#00e5ff', cyberText: '#fff200', cyberGlow: '#fff200', cyberBorder: '#fff200' }, ks = Object.keys(was), same = ks.every(k => !p[k] || String(p[k]).toLowerCase() === was[k]); if (!ks.some(k => p[k])) return p;
+        ks.forEach(k => { if (same) p[k] = CYBER_PALETTES.nightCity[k]; else if (!p[k]) p[k] = was[k]; }); if (same && (p.cyberPanelShape || 'notched') === 'notched') p.cyberPanelShape = 'chamfered'; else if (!p.cyberPanelShape) p.cyberPanelShape = 'notched'; p.cyV = 1; return p; }
     function loadPreferences() { userPreferences = { ...userPreferences, ...prefsMigrate(lsJSON('attendancePrefs', {})) }; }
     function savePreferences() { localStorage.setItem('attendancePrefs', JSON.stringify(userPreferences)); }
 
@@ -1283,7 +1289,7 @@
         if (rec.userPreferences && typeof rec.userPreferences === 'object') {
             // Merge cloud prefs into local (cloud values fill in missing keys; local takes precedence if already set)
             let localPrefs = lsJSON('attendancePrefs', {});
-            const merged = prefsMigrate({ ...rec.userPreferences, ...localPrefs });
+            const merged = prefsMigrate({ ...rec.userPreferences, ...lgMove(cyMove(localPrefs)) });
             localStorage.setItem('attendancePrefs', JSON.stringify(merged));
             try { userPreferences = { ...userPreferences, ...merged }; } catch (_) {}
         }
@@ -20937,7 +20943,6 @@
             #total-time-summary.game-mode-off :is(.ws-line-off, .ws-sessions) { display: inline; }
             #total-time-summary.game-mode-off :is(.ws-hint, .ws-tl.is-time, .ws-rewards, .ws-out-live b) { display: flex; }
             #total-time-summary.game-mode-off .ws-total-row.is-multi { display: table-row; }
-            #total-time-summary.retro-theme .ws-total-row { display: none; }   /* Cyberpunk has its own DAY TOTAL footer */
             #total-time-summary.game-mode-off .ws-path { position: relative; display: block; margin-bottom: -8px; }
             #total-time-summary.game-mode-off .ws-slot { position: absolute; top: 50%; left: var(--x); transform: translate(-50%, -50%); }
             .ws-out-live b { align-items: center; gap: 6px; color: var(--att-ok); font-weight: 600; }
@@ -20945,14 +20950,14 @@
             .attendance-summary:not(.retro-theme) .ws-total-row td { height: 44px; background: var(--att-inner); font-size: 13px; font-weight: 700; color: var(--att-text); }
             .ws-sessions { font-size: 12px; font-weight: 400; color: var(--att-muted); }
             .ws-hint { min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px dashed var(--att-inner-b); align-items: center; justify-content: center; text-align: center; font-size: 12px; color: var(--att-muted); }
-            .ws-rewards { margin-top: auto; height: 50px; box-sizing: border-box; padding-top: 14px; border-top: 1px solid var(--att-inner-b); align-items: center; gap: 16px; font-size: 12px; color: var(--att-muted); }
+            .ws-rewards { margin-top: auto; flex-wrap: wrap; row-gap: 10px; box-sizing: border-box; padding-top: 14px; border-top: 1px solid var(--att-inner-b); align-items: center; gap: 16px; font-size: 12px; color: var(--att-muted); }
             .ws-rw-streak { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--att-text); white-space: nowrap; }
-            .ws-rw-xp { flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+            .ws-rw-xp { order: 3; flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: 10px; }
             .ws-rw-xp b { height: 28px; padding: 0 12px; border-radius: 14px; display: flex; align-items: center; background: var(--att-accent); color: var(--att-on-accent); white-space: nowrap; }
             .ws-rw-xp > span { flex-grow: 1; height: 6px; border-radius: 3px; background: var(--att-track); overflow: hidden; }
             .ws-rw-xp i { display: block; height: 100%; border-radius: 3px; background: var(--att-accent); }
             .ws-rw-xp em { font-style: normal; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-            .ws-rw-ach { white-space: nowrap; }
+            .ws-rw-ach { margin-left: auto; white-space: nowrap; }
 
             /* GAMES (design: the workspace's left card). Colours are tokens, so Cyberpunk's !important look stays. */
             #total-time-summary .snake-game-container { padding: 12px; display: flex; flex-direction: column; gap: 10px; border-radius: 22px; background: var(--att-card); border: 1px solid var(--att-border); box-shadow: var(--att-shadow); backdrop-filter: blur(18px); color: var(--att-text); font-family: 'Sora', system-ui, sans-serif; }
@@ -20990,11 +20995,11 @@
             #total-time-summary .snake-btn:not(.is-icon) .att-ico { display: none; }
             #total-time-summary :is(.snake-btn, .game-switch-btn, .game-score-btn):focus-visible { outline: 2px solid var(--att-ink); outline-offset: 2px; }
 
-            /* The left column's board: the top five where the open game files its scores. */
+            /* The left column's board: the team by total XP. */
             .ws-board { flex-grow: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
             .ws-board-head { height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
             .ws-board-head > span { display: flex; align-items: center; gap: 8px; }
-            .ws-board-sub { font-size: 11px; font-weight: 400; color: var(--att-muted); }
+            .ws-board-sub { white-space: nowrap; margin-right: 4px; font-size: 11px; font-weight: 400; color: var(--att-muted); }
             .ws-row { height: 40px; box-sizing: border-box; padding: 0 8px; border-radius: 10px; display: flex; align-items: center; gap: 10px; border: 1px solid transparent; font-size: 13px; font-weight: 600; }
             .ws-row.is-me { background: var(--att-inner); border-color: var(--att-accent); }
             .ws-row i { width: 16px; font-style: normal; font-size: 12px; font-weight: 700; color: var(--att-muted); font-variant-numeric: tabular-nums; }
@@ -21033,7 +21038,8 @@
             .rcv-modal .rcv-done { display: flex; flex-direction: column; gap: 12px; }
             .rcv-modal .rcv-row { display: flex; gap: 8px; }
             .rcv-modal .rcv-row > * { flex: 1 1 0; }
-            /* Six rows (6 × 40 + 5 × 2 gap), then it scrolls: taller, it stretches the column beside it. */
+            /* Asks for six rows (6 × 40 + 5 × 2 gap), so it never stretches the column beside it; a longer list grows into the card, then scrolls. */
+            .ws-board-rows.is-long { flex: 1 1 0; min-height: 250px; max-height: none; }
             .ws-board-rows { min-height: 0; max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
             .ws-board-rows::-webkit-scrollbar { width: 6px; }
             .ws-board-rows::-webkit-scrollbar-track { background: transparent; }
@@ -21723,32 +21729,32 @@
 
             .retro-theme {
                 /* -- STRUCTURE (user-set) -- */
-                --rt-bg-1: #07091a;
-                --rt-bg-2: #11142b;
+                --rt-bg-1: #0a0608;
+                --rt-bg-2: #160b10;
                 --rt-panel: rgba(6, 7, 16, 0.82);
                 --rt-panel-strong: rgba(4, 5, 12, 0.94);
 
                 /* -- ACCENTS (user-set) -- */
-                --rt-accent: #fff200;
-                --rt-accent-rgb: 255, 242, 0;
+                --rt-accent: #fcee0a;
+                --rt-accent-rgb: 252, 238, 10;
                 /* Highlight + Panel need pre-JS defaults, or every consumer is invalid.
                    Panel has no -rgb companion: nothing takes it at partial alpha. */
-                --rt-cyber-hl: var(--rt-cyan, #00e5ff);
-                --rt-cyber-hl-rgb: var(--rt-cyan-rgb, 0, 229, 255);
-                --rt-cyber-panel: var(--rt-cyan, #00e5ff);
+                --rt-cyber-hl: var(--rt-cyan, #5ef6ff);
+                --rt-cyber-hl-rgb: var(--rt-cyan-rgb, 94, 246, 255);
+                --rt-cyber-panel: var(--rt-cyan, #5ef6ff);
 
                 /* -- LEGIBILITY (user-set, independent of everything above) -- */
-                --rt-text: #fff200;
-                --rt-text-rgb: 255, 242, 0;
-                --rt-glow-color: #fff200;
-                --rt-glow-rgb: 255, 242, 0;
-                --rt-border-color: #fff200;
-                --rt-border-rgb: 255, 242, 0;
+                --rt-text: #f6ece8;
+                --rt-text-rgb: 246, 236, 232;
+                --rt-glow-color: #ff3b4e;
+                --rt-glow-rgb: 255, 59, 78;
+                --rt-border-color: #ff3b4e;
+                --rt-border-rgb: 255, 59, 78;
 
                 /* Pre-JS fallback for Highlight and Panel only, never painted directly.
                    No other fixed hue exists: one no swatch can reach cannot be fixed. */
-                --rt-cyan: #00e5ff;
-                --rt-cyan-rgb: 0, 229, 255;
+                --rt-cyan: #5ef6ff;
+                --rt-cyan-rgb: 94, 246, 255;
 
                 /* -- SEMANTIC ROLES -- accent marks what is TARGETED (remaining, live),
                    data marks what is MEASURED (worked, elapsed, logged). */
@@ -21818,12 +21824,6 @@
                     rgba(var(--rt-border-rgb), 0.40) 3px 4px,
                     transparent 4px 7px);
 
-                /* Coarse 4px dash — segmented underline. */
-                --rt-dashrule: repeating-linear-gradient(
-                    90deg,
-                    var(--rt-border-color) 0 4px,
-                    transparent 4px 8px);
-
                 /* POSITIVE chevron: this one IS the meter fill. One 16px period, which
                    rtHazardCrawl walks exactly. */
                 --rt-chevron-fill: repeating-linear-gradient(
@@ -21844,8 +21844,6 @@
                clip-path clips overflow AND box-shadow, so it goes only on elements with
                nothing escaping their box; the container takes border-radius only. */
 
-            /* Default is notched. */
-            .retro-theme,
             .retro-theme.rt-shape-notched {
                 --rt-radius: 0px;
                 --rt-radius-sm: 0px;
@@ -21859,18 +21857,11 @@
                     calc(100% - var(--rt-cut)) 100%,
                     0 100%
                 );
-                /* Same step mirrored into the top-left; neighbouring panels alternate clip / clip-alt. */
-                --rt-clip-alt: polygon(
-                    var(--rt-cut) 0,
-                    100% 0,
-                    100% 100%,
-                    0 100%,
-                    0 var(--rt-cut),
-                    var(--rt-cut) var(--rt-cut)
-                );
                 --rt-bk-inset: 3px;
             }
 
+            /* The default. */
+            .retro-theme,
             .retro-theme.rt-shape-chamfered {
                 --rt-radius: 2px;
                 --rt-radius-sm: 2px;
@@ -21883,15 +21874,6 @@
                     100% 100%,
                     var(--rt-cut) 100%,
                     0 calc(100% - var(--rt-cut))
-                );
-                /* The other diagonal: top-left and bottom-right. */
-                --rt-clip-alt: polygon(
-                    var(--rt-cut) 0,
-                    100% 0,
-                    100% calc(100% - var(--rt-cut)),
-                    calc(100% - var(--rt-cut)) 100%,
-                    0 100%,
-                    0 var(--rt-cut)
                 );
                 --rt-bk-inset: 3px;
             }
@@ -21911,17 +21893,6 @@
                     100% 100%,
                     0 100%
                 );
-                /* Terraced, mirrored to the top-left. */
-                --rt-clip-alt: polygon(
-                    calc(var(--rt-cut) * 2) 0,
-                    100% 0,
-                    100% 100%,
-                    0 100%,
-                    0 calc(var(--rt-cut) * 2),
-                    var(--rt-cut) calc(var(--rt-cut) * 2),
-                    var(--rt-cut) var(--rt-cut),
-                    calc(var(--rt-cut) * 2) var(--rt-cut)
-                );
                 --rt-bk-inset: 3px;
             }
 
@@ -21930,7 +21901,6 @@
                 --rt-radius-sm: 10px;
                 --rt-cut: 0px;
                 --rt-clip: none;
-                --rt-clip-alt: none;
                 --rt-bk-inset: 7px;
             }
 
@@ -21995,14 +21965,6 @@
                     linear-gradient(var(--rt-data), var(--rt-data))
                         right 0 bottom 68px / 5px 90px no-repeat;
 
-                /* Faint lattice for panel backdrops. */
-                --rt-hex:
-                    repeating-linear-gradient(60deg,
-                        var(--rt-grid) 0 1px, transparent 1px 22px),
-                    repeating-linear-gradient(-60deg,
-                        var(--rt-grid) 0 1px, transparent 1px 22px),
-                    repeating-linear-gradient(0deg,
-                        var(--rt-grid) 0 1px, transparent 1px 19px);
             }
 
             /* KEYFRAMES — rt-prefixed to avoid the glassmorphic set. Transform, opacity,
@@ -22031,20 +21993,6 @@
             @keyframes rtEdgeCrawl {
                 0%   { background-position-x: 0, 0, 0; }
                 100% { background-position-x: 22px, 0, 0; }
-            }
-
-            @keyframes rtPanelSweep {
-                0%   { transform: translateY(-110%); opacity: 0; }
-                8%   { opacity: 0.9; }
-                55%  { opacity: 0.5; }
-                100% { transform: translateY(360%); opacity: 0; }
-            }
-
-            /* Replaces the inherited glass cardShimmer, which animated left and so
-               triggered layout every frame. */
-            @keyframes rtCardShimmer {
-                0%   { transform: translateX(-100%); }
-                100% { transform: translateX(220%); }
             }
 
             @keyframes rtSecSweep {
@@ -22110,19 +22058,6 @@
                 0%, 46%   { opacity: 1; }
                 50%, 96%  { opacity: 0.25; }
                 100%      { opacity: 1; }
-            }
-
-            /* For the compact-PiP display (outside this block). Filter only, so it
-               composites over the declared shadow and follows the Glow tokens. */
-            @keyframes rtGlowBreathe {
-                0%, 100% {
-                    filter: drop-shadow(0 0 calc(12px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.45 * var(--rt-glow-k))));
-                }
-                50% {
-                    filter: drop-shadow(0 0 calc(34px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.85 * var(--rt-glow-k))));
-                }
             }
 
             /* MAIN CONTAINER — never a filter: it would become the containing block
@@ -22207,9 +22142,7 @@
 
             .attendance-summary.retro-theme .summary-header,
             .attendance-summary.retro-theme .modern-table,
-            .attendance-summary.retro-theme .time-stats,
             .attendance-summary.retro-theme .progress-bar,
-            .attendance-summary.retro-theme .completion-message,
             .attendance-summary.retro-theme .left-panel,
             .attendance-summary.retro-theme .right-panel {
                 position: relative;
@@ -22233,21 +22166,10 @@
             /* Boot-in scan reveal. Added on entering the theme and on Game
                Mode toggle, removed on a timer so it can re-trigger. */
             .attendance-summary.retro-theme.rt-booting .modern-table,
-            .attendance-summary.retro-theme.rt-booting .stat-card,
             .attendance-summary.retro-theme.rt-booting .progress-bar,
             .attendance-summary.retro-theme.rt-booting .snake-game-container,
-            .attendance-summary.retro-theme.rt-booting .quotes-container,
-            .attendance-summary.retro-theme.rt-booting .xpr,
-            .attendance-summary.retro-theme.rt-booting .image-box-container {
+            .attendance-summary.retro-theme.rt-booting .xpr {
                 animation: rtBoot 500ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
-            }
-
-            .attendance-summary.retro-theme.rt-booting .stat-card:nth-of-type(2) {
-                animation-delay: 70ms;
-            }
-
-            .attendance-summary.retro-theme.rt-booting .stat-card:nth-of-type(3) {
-                animation-delay: 140ms;
             }
 
             /* TITLE — aberrated display type, NOT a knocked-out plate, which would
@@ -22643,134 +22565,6 @@
             /* STAT CARDS — glow is a filter: an animated box-shadow would override
                every declared shadow layer. */
 
-            .attendance-summary.retro-theme .stat-card {
-                background:
-                    var(--rt-brackets),
-                    var(--rt-hazard-dim) right 0 top 0 / 26px 4px no-repeat,
-                    /* Segmented underline — coarse 4px dash, not a solid rule. */
-                    var(--rt-dashrule) left 14px bottom 11px / calc(100% - 28px) 3px no-repeat,
-                    var(--rt-panel) !important;
-                border: 0 !important;
-                border-radius: var(--rt-radius-sm) !important;
-                padding-bottom: 26px !important;
-                clip-path: var(--rt-clip);
-                box-shadow: none !important;
-                backdrop-filter: none !important;
-                -webkit-backdrop-filter: none !important;
-                position: relative !important;
-                overflow: hidden;
-                transform: none;
-                transition: transform 0.18s ease, filter 90ms linear;
-                filter:
-                    var(--rt-outline)
-                    drop-shadow(0 0 calc(6px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.55 * var(--rt-glow-k))));
-            }
-
-            .attendance-summary.retro-theme .stat-card:hover {
-                transform: translateY(-2px);
-            }
-
-            /* Hover shimmer, retargeted off the glass keyframe that animated left.
-               The base glass rule sets opacity:0 and reveals it only on hover. */
-            .attendance-summary.retro-theme .stat-card::before {
-                left: 0 !important;
-                width: 42% !important;
-                height: 2px !important;
-                background: linear-gradient(
-                    90deg,
-                    transparent,
-                    var(--rt-cyber-hl),
-                    var(--rt-accent),
-                    var(--rt-cyber-panel),
-                    transparent
-                ) !important;
-                animation: rtCardShimmer 1.6s ease-in-out infinite !important;
-                transform: translateX(-100%);
-                z-index: 3;
-                opacity: 0.55 !important;
-            }
-
-            .attendance-summary.retro-theme .stat-card:hover::before {
-                opacity: 1 !important;
-            }
-
-            /* Sensor sweep, staggered per card. */
-            .attendance-summary.retro-theme .stat-card::after {
-                content: '';
-                position: absolute;
-                inset: 0 0 auto 0;
-                height: 34%;
-                background: linear-gradient(
-                    180deg,
-                    transparent,
-                    rgba(var(--rt-cyber-hl-rgb), 0.15),
-                    transparent
-                );
-                animation: rtPanelSweep 5.5s ease-in-out infinite;
-                pointer-events: none;
-                z-index: 1;
-                opacity: 0;
-            }
-
-            .attendance-summary.retro-theme .stat-card:nth-of-type(2)::after {
-                animation-delay: 1.8s;
-            }
-
-            .attendance-summary.retro-theme .stat-card:nth-of-type(3)::after {
-                animation-delay: 3.6s;
-            }
-
-            /* Per-card identity lives in bracket, border and hazard tab, never in the
-               type: a dark Highlight must not be able to hide a number. */
-            .attendance-summary.retro-theme .stat-card.worked-time-card {
-                --rt-bk-c: var(--rt-data);
-                border: 1px solid rgba(var(--rt-data-rgb), 0.35) !important;
-            }
-
-            .attendance-summary.retro-theme .stat-card.completion-time-card {
-                --rt-bk-c: var(--rt-cyber-panel);
-                border: 1px solid rgba(var(--rt-border-rgb), 0.22) !important;
-                clip-path: var(--rt-clip-alt);
-            }
-
-            /* THE HERO CARD — time remaining gets the emphasis; the flanking cards are
-               reference values and stay quiet. */
-            .attendance-summary.retro-theme .stat-card.remaining-time-card {
-                --rt-bk-c: var(--rt-accent);
-                background:
-                    var(--rt-brackets),
-                    var(--rt-hazard) right 0 top 0 / 26px 4px no-repeat,
-                    var(--rt-dashrule) left 14px bottom 11px / calc(100% - 28px) 3px no-repeat,
-                    linear-gradient(180deg,
-                        rgba(var(--rt-accent-rgb), 0.16),
-                        rgba(var(--rt-accent-rgb), 0.02)),
-                    var(--rt-panel) !important;
-                border: 1px solid var(--rt-accent) !important;
-            }
-
-            .attendance-summary.retro-theme .stat-card.remaining-time-card .stat-value {
-                font-size: 1.9rem !important;
-                text-shadow:
-                    0 0 calc(8px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.95 * var(--rt-glow-k))),
-                    0 0 calc(30px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.55 * var(--rt-glow-k))) !important;
-            }
-
-            /* Host sublabel: a caption, so it must not compete with the number. */
-            .attendance-summary.retro-theme .remaining-desc {
-                font-family: 'Rajdhani', sans-serif !important;
-                font-weight: 600 !important;
-                font-size: 0.56rem !important;
-                letter-spacing: 0.17em !important;
-                text-transform: uppercase !important;
-                color: var(--rt-text-faint) !important;
-                text-shadow: none !important;
-                position: relative;
-                z-index: 2;
-            }
-
             /* Blinking live tell on the hero card. Its own element: ::before is the
                shimmer and ::after the sensor sweep, both already taken on every card. */
             .attendance-summary.retro-theme .rt-live {
@@ -22785,36 +22579,6 @@
                 pointer-events: none;
                 user-select: none;
                 z-index: 3;
-            }
-
-            /* Solid knocked-out label plate. */
-            .attendance-summary.retro-theme .stat-label {
-                font-family: 'Orbitron', sans-serif !important;
-                font-weight: 700 !important;
-                letter-spacing: 0.16em !important;
-                text-transform: uppercase !important;
-                font-size: 0.56rem !important;
-                background: var(--rt-text);
-                color: var(--rt-bg-1) !important;
-                text-shadow: none !important;
-                padding: 2px 9px 2px 7px !important;
-                clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-                position: relative;
-                z-index: 2;
-                align-self: flex-start;
-            }
-
-            .attendance-summary.retro-theme .stat-value,
-            .attendance-summary.retro-theme .worked-time,
-            .attendance-summary.retro-theme .remaining-time,
-            .attendance-summary.retro-theme .completion-time {
-                color: var(--rt-text) !important;
-                font-family: 'Share Tech Mono', monospace !important;
-                font-weight: 700 !important;
-                letter-spacing: 0.02em !important;
-                text-shadow: var(--rt-glow) !important;
-                position: relative;
-                z-index: 2;
             }
 
             /* DAY TIMELINE — hour ruler, tick comb, chevron fill and a hard playhead,
@@ -22977,30 +22741,11 @@
 
             /* COMPLETION MESSAGE */
 
-            .attendance-summary.retro-theme .completion-message {
-                background:
-                    var(--rt-hazard) left top / 100% 4px no-repeat,
-                    var(--rt-panel) !important;
-                border: 0 !important;
-                border-radius: var(--rt-radius-sm) !important;
-                clip-path: var(--rt-clip);
-                filter: var(--rt-outline);
-                color: var(--rt-text) !important;
-                font-family: 'Orbitron', sans-serif !important;
-                font-weight: 700 !important;
-                letter-spacing: 0.06em !important;
-                text-shadow: var(--rt-glow) !important;
-                box-shadow: none !important;
-                padding-top: 13px !important;
-            }
-
             /* SIDE PANELS — border-radius only, never clip-path or filter: these hold
                game canvases, trays, popovers and the two position:fixed elements
                (.lb-ach-popover). */
 
-            .attendance-summary.retro-theme .snake-game-container,
-            .attendance-summary.retro-theme .quotes-container,
-            .attendance-summary.retro-theme .image-box-container {
+            .attendance-summary.retro-theme .snake-game-container {
                 background:
                     var(--rt-brackets),
                     var(--rt-hazard-dim) left top / 3px 100% no-repeat,
@@ -23015,8 +22760,7 @@
                 z-index: 1;
             }
 
-            .attendance-summary.retro-theme .snake-game-title,
-            .attendance-summary.retro-theme .quotes-title {
+            .attendance-summary.retro-theme .snake-game-title {
                 color: var(--rt-text) !important;
                 font-family: 'Orbitron', sans-serif !important;
                 letter-spacing: 0.12em !important;
@@ -23039,180 +22783,8 @@
 
             /* QUOTES */
 
-            .attendance-summary.retro-theme .quote-text {
-                color: var(--rt-text) !important;
-            }
-
-            .attendance-summary.retro-theme .quote-author {
-                color: var(--rt-text-dim) !important;
-                font-family: 'Share Tech Mono', monospace !important;
-            }
-
-            .attendance-summary.retro-theme .quote-add-btn {
-                background: transparent !important;
-                border: 1px solid var(--rt-border) !important;
-                border-radius: 0 !important;
-                color: var(--rt-text) !important;
-            }
-
-            .attendance-summary.retro-theme .quote-add-btn:hover {
-                background: var(--rt-text) !important;
-                color: var(--rt-bg-1) !important;
-            }
-
             /* IMAGE BOX — selected states invert to a text fill like every toggle;
                Remove takes the accent because the theme has no fixed red. */
-
-            .attendance-summary.retro-theme .image-display {
-                background: var(--rt-bg-1) !important;
-                border-radius: var(--rt-radius) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-kebab,
-            .attendance-summary.retro-theme .ib-hint {
-                background: var(--rt-panel-strong) !important;
-                border: 1px solid var(--rt-border) !important;
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-text) !important;
-                backdrop-filter: none;
-                -webkit-backdrop-filter: none;
-            }
-
-            .attendance-summary.retro-theme .ib-kebab:hover {
-                border-color: var(--rt-border-strong) !important;
-                box-shadow: var(--rt-glow-soft);
-            }
-
-            .attendance-summary.retro-theme .ib-hint {
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                font-size: 10px;
-            }
-
-            .attendance-summary.retro-theme .ib-drag .ib-stage::after {
-                border: 1px dashed var(--rt-border-strong);
-                border-radius: var(--rt-radius);
-                background: rgba(var(--rt-text-rgb), 0.08);
-            }
-
-            .attendance-summary.retro-theme .ib-drop {
-                background: transparent !important;
-                border: 1px dashed var(--rt-border) !important;
-                border-radius: var(--rt-radius) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-drop:hover,
-            .attendance-summary.retro-theme .ib-drag .ib-drop {
-                border-color: var(--rt-border-strong) !important;
-                background: rgba(var(--rt-text-rgb), 0.05) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-drop-icon {
-                background: transparent !important;
-                border: 1px solid var(--rt-border);
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-accent) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-drop-title {
-                color: var(--rt-text) !important;
-                font-family: 'Orbitron', sans-serif;
-                font-size: 12px;
-                letter-spacing: 0.12em;
-                text-transform: uppercase;
-                text-shadow: var(--rt-glow-soft);
-            }
-
-            .attendance-summary.retro-theme .ib-drop-note,
-            .attendance-summary.retro-theme .ib-menu-label,
-            .attendance-summary.retro-theme .ib-mi-state {
-                color: var(--rt-text-dim) !important;
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.08em;
-            }
-
-            .attendance-summary.retro-theme .ib-link-btn {
-                color: var(--rt-text) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-browse,
-            .attendance-summary.retro-theme .ib-undo {
-                background: var(--rt-text) !important;
-                color: var(--rt-bg-1) !important;
-                border-radius: var(--rt-radius) !important;
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-            }
-
-            .attendance-summary.retro-theme .ib-browse:hover,
-            .attendance-summary.retro-theme .ib-undo:hover {
-                box-shadow: var(--rt-glow-soft);
-            }
-
-            .attendance-summary.retro-theme .ib-menu,
-            .attendance-summary.retro-theme .ib-toast {
-                background: var(--rt-panel-strong) !important;
-                border: 1px solid var(--rt-border-strong) !important;
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-text) !important;
-                backdrop-filter: none;
-                -webkit-backdrop-filter: none;
-                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-toast {
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.08em;
-            }
-
-            .attendance-summary.retro-theme .ib-ratio {
-                background: transparent !important;
-                border: 1px solid var(--rt-border) !important;
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-text) !important;
-                font-family: 'Share Tech Mono', monospace;
-            }
-
-            .attendance-summary.retro-theme .ib-ratio[aria-pressed="true"] {
-                background: var(--rt-text) !important;
-                border-color: var(--rt-text) !important;
-                color: var(--rt-bg-1) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-sep {
-                background: var(--rt-border) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-mi {
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-text) !important;
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.04em;
-            }
-
-            .attendance-summary.retro-theme .ib-mi:hover,
-            .attendance-summary.retro-theme .ib-mi:focus-visible {
-                background: rgba(var(--rt-text-rgb), 0.12) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-mi-danger {
-                color: var(--rt-accent) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-mi-danger:hover,
-            .attendance-summary.retro-theme .ib-mi-danger:focus-visible {
-                background: rgba(var(--rt-accent-rgb), 0.14) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-kebab:focus-visible,
-            .attendance-summary.retro-theme .ib-browse:focus-visible,
-            .attendance-summary.retro-theme .ib-link-btn:focus-visible,
-            .attendance-summary.retro-theme .ib-ratio:focus-visible,
-            .attendance-summary.retro-theme .ib-undo:focus-visible {
-                outline-color: var(--rt-border-strong);
-            }
 
             /* GAME CONTROLS */
 
@@ -23276,6 +22848,19 @@
             .cyber-contrast-chip.is-pass { color: #05ffa1; }
             .cyber-contrast-chip.is-warn { color: #ffb300; }
             .cyber-contrast-chip.is-fail { color: #ff2a6d; }
+
+            /* EFFECTS (cyFx, on <html> as data-cy-fx): the endless motion and the CRT layer belong to Full.
+               Calm and Performance keep the boot-in only; Performance also writes --rt-glow-k: 0. */
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme::before,
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme::after,
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme :is(.rt-sweep, .rt-ticker, .rt-hazard-strip, .rt-ticks) {
+                display: none !important;
+            }
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme :is(.summary-title, .progress-fill, .rt-tbl-foot, .rt-code, .rt-live, .rt-sec-fill, .rt-ticker-run, .ws-tl-work),
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme :is(.summary-title, .rt-sec)::before,
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme :is(.summary-title, .progress-fill, .rt-sec)::after {
+                animation: none !important;
+            }
             /* ═══ END CYBERPUNK HUD THEME ═══ */
 
             /* ═══ POOL THEME — generated from pool-dev/pool-theme.css, do not edit here ═══ */
@@ -27779,11 +27364,11 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 </div>`;
     }
     // A theme's own rows (data-theme-dependent: its theme, or several space-separated) show only under it (updateThemeDependentOptions).
-    // A slider row: frost reads in px, the rest as a percentage of the design's value.
+    // A slider row: a percentage of the design's value.
     const lgRow = (th = 'liquid') => ` data-theme-dependent="${th}"` + (th.split(' ').includes(userPreferences.displayTheme) ? '' : ' style="display:none;"');
-    const rngOut = (pref, v) => pref === 'lgFrost' ? v + 'px' : Math.round(v * 100) + '%';
+    const rngOut = (pref, v) => Math.round(v * 100) + '%';
     function rng(pref, label, min, max, step, th) {
-        const v = +userPreferences[pref];
+        const v = Math.min(max, Math.max(min, +userPreferences[pref]));
         return `<div class="settings-option"${lgRow(th)}><span class="settings-option-label">${label}</span><label class="cyber-bg-opacity-label"><input type="range" data-pref="${pref}" min="${min}" max="${max}" step="${step}" value="${v}"><span>${rngOut(pref, v)}</span></label></div>`;
     }
     // A glass theme's background (Liquid: lg* prefs, Aurora: au*): the Background select, its image buttons and status, and the dim.
@@ -27863,59 +27448,58 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 ${sel('myStyle', 'Intensity', [['neutral', 'Neutral'], ['soft', 'Soft'], ['bright', 'Bright'], ['bold', 'Bold']], { def: 'soft', row: lgRow('material'), icon: 'sparkle' })}${sel('myMode', 'Mode', [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark']], { row: lgRow('material'), icon: 'monitor' })}${sel('myContrast', 'Contrast', [['std', 'Standard'], ['medium', 'Medium'], ['high', 'High']], { row: lgRow('material'), icon: 'f-theme' })}
                 ${sel('auPalette', 'Palette', [['glacier', 'Glacier'], ['sage', 'Sage'], ['clay', 'Clay'], ['graphite', 'Graphite'], ['tide', 'Tide'], ['classic', 'Classic']], { row: lgRow('glassmorphic'), icon: 'f-skins' })}
                 ${bgRows('au', 'glassmorphic', [['mesh', 'Aurora mesh'], ['auto', 'Aurora glass image'], ['image', 'My image — the URL or file below']])}
-                ${sel('lgPalette', 'Palette', [['ocean', 'Arctic'], ['violet', 'Violet'], ['graphite', 'Graphite'], ['teal', 'Teal'], ['green', 'Green'], ['dusk', 'Dusk'], ['custom', 'Custom — the colours below']], { row: lgRow(), icon: 'f-skins' })}
+                ${sel('lgPalette', 'Palette', [['violet', 'Violet'], ['ocean', 'Arctic'], ['graphite', 'Graphite'], ['teal', 'Teal'], ['green', 'Green'], ['dusk', 'Dusk'], ['custom', 'Custom — the colours below']], { row: lgRow(), icon: 'f-skins' })}
                 <div class="settings-option lg-colors"${lgRow()}><span class="settings-option-label">${attIcon('f-theme')} Glass Colors</span><div class="cyber-color-pickers">${[['lgAccent', 'Accent'], ['lgInk', 'Tint'], ['lgHi', 'Highlight']].map(([k, t]) => `<label><input type="color" data-pref="${k}" value="${userPreferences[k]}"><span>${t}</span></label>`).join('')}</div></div>
                 ${bgRows('lg', 'liquid', [['auto', 'Palette image (Custom: mesh)'], ['mesh', 'Mesh'], ['image', 'My image — the URL or file below']])}
                 <div class="settings-option"${lgRow('glassmorphic liquid')}><span class="settings-option-label">${attIcon('wave')} Hover Effects</span><div class="toggle-switch ${userPreferences.lgHoverFx !== false ? 'active' : ''}" data-pref="lgHoverFx"></div></div>
-                <details class="lg-optics"${lgRow()}><summary class="settings-option"><span class="settings-option-label">${attIcon('sparkle')} Glass Optics</span><small>Clarity, refraction, frost…</small></summary>
-                ${sel('lgClarity', 'Clarity', [['regular', 'Regular — light frost'], ['clear', 'Clear']], { row: lgRow() })}
-                ${[['lgRefract', 'Refraction', 0, 2, .05], ['lgEdge', 'Edge Thickness', .5, 1.6, .05], ['lgChroma', 'Dispersion', 0, 2, .05], ['lgFrost', 'Frost', 0, 4, .1], ['lgTint', 'Tint', 0, 1.5, .05], ['lgSpec', 'Highlights', 0, 2, .05], ['lgLegible', 'Legibility Boost', 0, 1.5, .05]].map(a => rng(...a)).join('')}</details>
-                <div class="settings-subhead"${lgRow('retro-futuristic')}>Colours</div><div class="settings-option cyber-color-row" data-theme-dependent="retro-futuristic" style="${userPreferences.displayTheme === 'retro-futuristic' ? '' : 'display:none;'}">
+                <details class="lg-optics"${lgRow()}><summary class="settings-option"><span class="settings-option-label">${attIcon('sparkle')} Glass Optics</span><small>Refraction, edge, shade…</small></summary>
+                ${[['lgRefract', 'Refraction', 0, 2, .05], ['lgEdge', 'Edge Thickness', .5, 1.6, .05], ['lgChroma', 'Dispersion', 0, 2, .05], ['lgSpec', 'Highlights', 0, 2, .05], ['lgLegible', 'Shade', 1, 1.5, .05]].map(a => rng(...a)).join('')}</details>
+                ${sel('cyFx', 'Effects', [['perf', 'Performance'], ['calm', 'Calm'], ['full', 'Full']], { def: 'calm', row: lgRow('retro-futuristic'), icon: 'sparkle' })}
+                <div class="settings-subhead"${lgRow('retro-futuristic')}>Colours</div><div class="settings-option cyber-color-row cy-pals"${lgRow('retro-futuristic')}>
                     <span class="settings-option-label">${attIcon('f-skins')} Palette</span>
                     <div class="cyber-palette-swatches" id="cyber-palette-swatches">
                         ${Object.keys(CYBER_PALETTES).map(key => {
                             const p = CYBER_PALETTES[key];
-                            return `<button type="button" class="cyber-palette-btn" data-palette="${key}" title="${escapeHtml(p.label)}" style="background: linear-gradient(135deg, ${p.cyberAccent}, ${p.cyberHighlight});"></button>`;
+                            return `<button type="button" class="cyber-palette-btn${cyberIsPalette(p) ? ' active' : ''}" data-palette="${key}" title="${escapeHtml(p.label)}" style="--b:${p.cyberBgPrimary};--b2:${p.cyberBgSecondary};--a:${p.cyberAccent};--h:${p.cyberHighlight};--f:${p.cyberBorder};--t:${p.cyberText}"><i></i><span>${escapeHtml(p.label)}</span></button>`;
                         }).join('')}
                     </div>
                 </div>
-                <div class="settings-option cyber-color-row" data-theme-dependent="retro-futuristic" style="${userPreferences.displayTheme === 'retro-futuristic' ? '' : 'display:none;'}">
-                    <span class="settings-option-label">${attIcon('f-theme')} Cyberpunk Colors</span>
+                <details class="lg-optics"${lgRow('retro-futuristic')}><summary class="settings-option"><span class="settings-option-label">${attIcon('f-theme')} Custom Colours</span><small>Text, frames, accents…</small></summary><div class="settings-option cyber-color-row">
                     <div class="cyber-color-pickers">
                         <label title="Background primary">
-                            <input type="color" data-pref="cyberBgPrimary" value="${userPreferences.cyberBgPrimary || '#07091a'}">
+                            <input type="color" data-pref="cyberBgPrimary" value="${userPreferences.cyberBgPrimary || '#0a0608'}">
                             <span>BG 1</span>
                         </label>
                         <label title="Background secondary">
-                            <input type="color" data-pref="cyberBgSecondary" value="${userPreferences.cyberBgSecondary || '#11142b'}">
+                            <input type="color" data-pref="cyberBgSecondary" value="${userPreferences.cyberBgSecondary || '#160b10'}">
                             <span>BG 2</span>
                         </label>
                         <label title="Accent (text glow, titles)">
-                            <input type="color" data-pref="cyberAccent" value="${userPreferences.cyberAccent || '#fff200'}">
+                            <input type="color" data-pref="cyberAccent" value="${userPreferences.cyberAccent || '#fcee0a'}">
                             <span>Accent</span>
                         </label>
                         <label title="Highlight (buttons, progress)">
-                            <input type="color" data-pref="cyberHighlight" value="${userPreferences.cyberHighlight || '#00e5ff'}">
+                            <input type="color" data-pref="cyberHighlight" value="${userPreferences.cyberHighlight || '#5ef6ff'}">
                             <span>Highlight</span>
                         </label>
-                        <label title="Inner panel glass tint (table, side containers)">
-                            <input type="color" data-pref="cyberPanelTint" value="${userPreferences.cyberPanelTint || '#00e5ff'}">
+                        <label title="Panel — the light on the page background">
+                            <input type="color" data-pref="cyberPanelTint" value="${userPreferences.cyberPanelTint || '#ff3b4e'}">
                             <span>Panel</span>
                         </label>
                         <label title="Text — every piece of type. Independent of Accent and both backgrounds, on purpose.">
-                            <input type="color" data-pref="cyberText" value="${userPreferences.cyberText || '#fff200'}">
+                            <input type="color" data-pref="cyberText" value="${userPreferences.cyberText || '#f6ece8'}">
                             <span>Text</span>
                         </label>
                         <label title="Glow — every bloom and drop-shadow">
-                            <input type="color" data-pref="cyberGlow" value="${userPreferences.cyberGlow || '#fff200'}">
+                            <input type="color" data-pref="cyberGlow" value="${userPreferences.cyberGlow || '#ff3b4e'}">
                             <span>Glow</span>
                         </label>
                         <label title="Border — frames, corner brackets, grid and scanlines">
-                            <input type="color" data-pref="cyberBorder" value="${userPreferences.cyberBorder || '#fff200'}">
+                            <input type="color" data-pref="cyberBorder" value="${userPreferences.cyberBorder || '#ff3b4e'}">
                             <span>Border</span>
                         </label>
                     </div>
-                </div>
+                </div></details>
                 <div class="settings-option cyber-color-row" data-theme-dependent="retro-futuristic" style="${userPreferences.displayTheme === 'retro-futuristic' ? '' : 'display:none;'}">
                     <span class="settings-option-label">${attIcon('u-tip')} Glow Intensity</span>
                     <div class="cyber-bg-controls">
@@ -27929,8 +27513,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 <div class="settings-option cyber-color-row" data-theme-dependent="retro-futuristic" style="${userPreferences.displayTheme === 'retro-futuristic' ? '' : 'display:none;'}">
                     <span class="settings-option-label">${attIcon('setsquare')} Panel Shape</span>
                     <select class="settings-select" data-pref="cyberPanelShape">
-                        <option value="notched" ${(userPreferences.cyberPanelShape || 'notched') === 'notched' ? 'selected' : ''}>Notched — step cut</option>
-                        <option value="chamfered" ${userPreferences.cyberPanelShape === 'chamfered' ? 'selected' : ''}>Chamfered — cut corners</option>
+                        <option value="chamfered" ${(userPreferences.cyberPanelShape || 'chamfered') === 'chamfered' ? 'selected' : ''}>Chamfered — cut corners</option>
+                        <option value="notched" ${userPreferences.cyberPanelShape === 'notched' ? 'selected' : ''}>Notched — step cut</option>
                         <option value="stepped" ${userPreferences.cyberPanelShape === 'stepped' ? 'selected' : ''}>Stepped — terraced</option>
                         <option value="rounded" ${userPreferences.cyberPanelShape === 'rounded' ? 'selected' : ''}>Rounded — soft</option>
                     </select>
@@ -28090,7 +27674,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 userPreferences[pref] = this.value;
                 if (pref.startsWith('lg')) modal.querySelector('[data-pref="lgPalette"]').value = userPreferences.lgPalette = 'custom'; else if (pref === 'mySeed') modal.querySelector('[data-pref="myColor"]').value = userPreferences.myColor = 'custom';
                 applyPreferences(); // live preview while sliding
-                updateCyberContrastChip(modal);
+                updateCyberContrastChip(modal); modal.querySelectorAll('.cyber-palette-btn').forEach(b => b.classList.toggle('active', cyberIsPalette(CYBER_PALETTES[b.dataset.palette])));
             });
             picker.addEventListener('change', function() {
                 const pref = this.getAttribute('data-pref');
@@ -28215,10 +27799,9 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     // applyPreferences() can call in wherever this block lands.
     // ============================================================
 
-    // Panel geometries, most-cyberpunk first. Unknown values fall back to
-    // 'notched' (the asymmetric default) so the container always has a shape
+    // Panel geometries, the default first. Unknown values fall back to it so the container always has a shape
     // class; without one, --rt-radius and --rt-clip are never set.
-    const CYBER_PANEL_SHAPES = ['notched', 'chamfered', 'stepped', 'rounded'];
+    const CYBER_PANEL_SHAPES = ['chamfered', 'notched', 'stepped', 'rounded'];
 
     // ------------------------------------------------------------------
     // The token map: pref name -> the CSS custom properties it drives.
@@ -28231,19 +27814,19 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     // ------------------------------------------------------------------
     const CYBER_TOKENS = [
         // -- STRUCTURE --
-        { pref: 'cyberBgPrimary',   varName: '--rt-bg-1',        fallback: '#07091a' },
-        { pref: 'cyberBgSecondary', varName: '--rt-bg-2',        fallback: '#11142b' },
+        { pref: 'cyberBgPrimary',   varName: '--rt-bg-1',        fallback: '#0a0608' },
+        { pref: 'cyberBgSecondary', varName: '--rt-bg-2',        fallback: '#160b10' },
         // -- ACCENTS --
-        { pref: 'cyberAccent',      varName: '--rt-accent',      fallback: '#fff200', rgb: true },
-        { pref: 'cyberHighlight',   varName: '--rt-cyber-hl',    fallback: '#00e5ff', rgb: true },
+        { pref: 'cyberAccent',      varName: '--rt-accent',      fallback: '#fcee0a', rgb: true },
+        { pref: 'cyberHighlight',   varName: '--rt-cyber-hl',    fallback: '#5ef6ff', rgb: true },
         // No 'rgb': nothing consumes var(--rt-cyber-panel-rgb).
-        { pref: 'cyberPanelTint',   varName: '--rt-cyber-panel', fallback: '#00e5ff' },
+        { pref: 'cyberPanelTint',   varName: '--rt-cyber-panel', fallback: '#ff3b4e' },
         // -- LEGIBILITY: never linked to an accent or background, or a dark
         //    pick puts dark text on a dark panel with no way to undo it.
-        { pref: 'cyberText',        varName: '--rt-text',         fallback: '#fff200', rgb: true },
-        { pref: 'cyberGlow',        varName: '--rt-glow-color',   fallback: '#fff200', rgb: true,
+        { pref: 'cyberText',        varName: '--rt-text',         fallback: '#f6ece8', rgb: true },
+        { pref: 'cyberGlow',        varName: '--rt-glow-color',   fallback: '#ff3b4e', rgb: true,
           rgbName: '--rt-glow-rgb' },
-        { pref: 'cyberBorder',      varName: '--rt-border-color', fallback: '#fff200', rgb: true,
+        { pref: 'cyberBorder',      varName: '--rt-border-color', fallback: '#ff3b4e', rgb: true,
           rgbName: '--rt-border-rgb' }
     ];
 
@@ -28280,7 +27863,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         // declared inside .retro-theme, only what is mirrored onto
         // documentElement.
         const mul = userPreferences.cyberGlowIntensity;
-        const safeMul = mul === undefined ? CYBER_GLOW_DEFAULT : Number(mul);
+        const safeMul = userPreferences.cyFx === 'perf' ? 0 : mul === undefined ? CYBER_GLOW_DEFAULT : Number(mul);
         el.style.setProperty('--rt-glow-mul', String(safeMul));
         el.style.setProperty('--rt-glow-k', String(cyberGlowScale(safeMul)));
     }
@@ -28323,7 +27906,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     function cyberPanelShape() {
         const s = userPreferences.cyberPanelShape;
         // Fallback must match the shape the bare .retro-theme block declares.
-        return CYBER_PANEL_SHAPES.indexOf(s) === -1 ? 'notched' : s;
+        return CYBER_PANEL_SHAPES.indexOf(s) === -1 ? CYBER_PANEL_SHAPES[0] : s;
     }
 
     function applyCyberShape(el) {
@@ -28364,21 +27947,21 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     // coloured readout must add its swatch here. Each is checked against the
     // darker background stop, the worst case along the gradient.
     const CYBER_TEXT_SWATCHES = [
-        { pref: 'cyberText',      label: 'Text',      fallback: '#fff200' },
-        { pref: 'cyberAccent',    label: 'Accent',    fallback: '#fff200' },
-        { pref: 'cyberHighlight', label: 'Highlight', fallback: '#00e5ff' }
+        { pref: 'cyberText',      label: 'Text',      fallback: '#f6ece8' },
+        { pref: 'cyberAccent',    label: 'Accent',    fallback: '#fcee0a' },
+        { pref: 'cyberHighlight', label: 'Highlight', fallback: '#5ef6ff' }
     ];
 
     function cyberSwatchContrast(pref, fallback) {
         const hex = userPreferences[pref] || fallback;
-        const bg1 = userPreferences.cyberBgPrimary || '#07091a';
-        const bg2 = userPreferences.cyberBgSecondary || '#11142b';
+        const bg1 = userPreferences.cyberBgPrimary || '#0a0608';
+        const bg2 = userPreferences.cyberBgSecondary || '#160b10';
         return Math.min(contrastRatio(hex, bg1), contrastRatio(hex, bg2));
     }
 
     // Text alone; the chip reports the worst swatch.
     function cyberTextContrast() {
-        return cyberSwatchContrast('cyberText', '#fff200');
+        return cyberSwatchContrast('cyberText', '#f6ece8');
     }
 
     // The worst offender, by name, so the warning is actionable.
@@ -28448,12 +28031,21 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     }
 
     // ------------------------------------------------------------------
-    // PALETTES: six built-in swatch sets, defined once and shared by the
+    // PALETTES: nine built-in swatch sets, defined once and shared by the
     // settings modal and the dev harness. Each is a complete hand-picked set
     // of all eight swatches, never derived from one seed hue, and each must
     // pass the contrast guard (section H4).
     // ------------------------------------------------------------------
     const CYBER_PALETTES = {
+        nightCity:   { label: 'Night City', cyberBgPrimary: '#0a0608', cyberBgSecondary: '#160b10',
+                       cyberAccent: '#fcee0a', cyberHighlight: '#5ef6ff', cyberPanelTint: '#ff3b4e',
+                       cyberText: '#f6ece8', cyberGlow: '#ff3b4e', cyberBorder: '#ff3b4e' },
+        netrunner:   { label: 'Netrunner', cyberBgPrimary: '#050916', cyberBgSecondary: '#0a1230',
+                       cyberAccent: '#ff3d94', cyberHighlight: '#25e4ff', cyberPanelTint: '#7a5cff',
+                       cyberText: '#e6f4ff', cyberGlow: '#25e4ff', cyberBorder: '#25e4ff' },
+        tactical:    { label: 'Tactical', cyberBgPrimary: '#070809', cyberBgSecondary: '#101214',
+                       cyberAccent: '#f5f01c', cyberHighlight: '#dfe5e9', cyberPanelTint: '#8a949c',
+                       cyberText: '#f1f3f4', cyberGlow: '#9aa4ab', cyberBorder: '#9aa4ab' },
         yellowCyan:  { label: 'Yellow / Cyan', cyberBgPrimary: '#07091a', cyberBgSecondary: '#11142b',
                        cyberAccent: '#fff200', cyberHighlight: '#00e5ff', cyberPanelTint: '#00e5ff',
                        cyberText: '#fff200', cyberGlow: '#fff200', cyberBorder: '#fff200' },
@@ -28475,6 +28067,11 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                        cyberAccent: '#c88bf5', cyberHighlight: '#e3b8ff', cyberPanelTint: '#7c3aed',
                        cyberText: '#ecdcff', cyberGlow: '#c77dff', cyberBorder: '#9d4edd' }
     };
+
+    // True while all eight swatches are the palette's own.
+    function cyberIsPalette(p) {
+        return CYBER_TOKENS.every(function (t) { return String(userPreferences[t.pref] || t.fallback).toLowerCase() === p[t.pref]; });
+    }
 
     // The whole Cyberpunk presentation pass; applyPreferences() delegates here.
     function applyCyberpunkTheme(container) {
@@ -28897,7 +28494,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             const doc = w.document, b = doc.body, q = sel => doc.querySelector(sel);
             isPipActive = true;
             doc.title = 'Time until freedom';
-            doc.head.innerHTML = `<meta name="color-scheme" content="light dark"><style>@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;700&family=Chakra+Petch:wght@700&display=swap');${ATT_PIP_CSS}</style>`;
+            doc.head.innerHTML = `<meta name="color-scheme" content="light dark"><style>@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;700&family=Chakra+Petch:wght@700&family=Oxanium:wght@700&display=swap');${ATT_PIP_CSS}</style>`;
             b.innerHTML = '<main><button type="button" class="mood" title="Close the floating window" aria-label="Close the floating window"></button><span class="txt"><span class="time"></span><span class="label"></span></span>' +
                 '<span class="rail" role="progressbar" aria-label="Shift progress" aria-valuemin="0" aria-valuemax="100"><i></i></span></main>';
             q('.mood').onclick = () => w.close();
@@ -29053,7 +28650,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             rcv.title = bare ? 'Set a password to log in anywhere' : 'Change password';
             rcv.setAttribute('aria-label', rcv.title);
         }
-        if (list.innerHTML !== html) list.innerHTML = html;
+        if (list.innerHTML !== html) { list.innerHTML = html; list.classList.toggle('is-long', list.children.length > 6); }
         const me = list.querySelector('.ws-row.is-me'), rank = me ? String(Array.prototype.indexOf.call(list.children, me)) : '';
         if (me && list.dataset.meRank !== rank) { list.dataset.meRank = rank; list.scrollTop = +rank * (list.children[0].offsetHeight + 2); }
     }
@@ -29364,7 +28961,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
 
                 <section class="ws-card ws-board" aria-label="Leaderboard">
-                    <div class="ws-board-head"><span>${attIcon('g-board')} Leaderboard</span><span class="ws-board-tools"><span class="ws-board-sub">Total XP</span><button type="button" class="ws-board-sync ws-board-rcv" onclick="window.atcAccountDialog()" title="Password" aria-label="Password" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"></path></svg></button><button type="button" class="ws-board-sync ws-board-out" onclick="window.atcAccountDialog('logout')" title="Log out" aria-label="Log out" hidden>${achSvg('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', 16, 2)}</button><button type="button" class="ws-board-sync" onclick="window.lbSync()" title="Sync and refresh" aria-label="Sync and refresh">${attIcon('f-cloud', '18px')}</button></span></div>
+                    <div class="ws-board-head"><span>${attIcon('g-board')} Leaderboard</span><span class="ws-board-tools"><span class="ws-board-sub" title="Total XP">XP</span><button type="button" class="ws-board-sync ws-board-rcv" onclick="window.atcAccountDialog()" title="Password" aria-label="Password" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"></path></svg></button><button type="button" class="ws-board-sync ws-board-out" onclick="window.atcAccountDialog('logout')" title="Log out" aria-label="Log out" hidden>${achSvg('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', 16, 2)}</button><button type="button" class="ws-board-sync" onclick="window.lbSync()" title="Sync and refresh" aria-label="Sync and refresh">${attIcon('f-cloud', '18px')}</button></span></div>
                     <div class="ws-board-rows"></div>
                 </section>
             </div>
@@ -29700,7 +29297,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     async function prefsFromGist() {
         const prof = lsJSON('atc_lb_profile', null); if (!prof || !prof.registered || lsJSON('attendancePrefs', {}).displayTheme) return;
         const rec = (((await fetchRegistry()) || {}).players || []).find(p => p.clientId === prof.clientId), cp = rec && rec.userPreferences;
-        if (cp && typeof cp === 'object') { const m = prefsMigrate({ ...cp, ...lsJSON('attendancePrefs', {}) }); localStorage.setItem('attendancePrefs', JSON.stringify(m)); userPreferences = { ...userPreferences, ...m }; applyPreferences(); }
+        if (cp && typeof cp === 'object') { const m = prefsMigrate({ ...cp, ...lgMove(cyMove(lsJSON('attendancePrefs', {}))) }); localStorage.setItem('attendancePrefs', JSON.stringify(m)); userPreferences = { ...userPreferences, ...m }; applyPreferences(); }
     }
     function loadShell() {
         const url = localStorage.getItem('atcShellUrl') || 'https://raw.githubusercontent.com/script-handler/Custom-Scripts/refs/heads/main/ATCShell.js?v=' + Date.now(); // never a cached shell under a newer widget

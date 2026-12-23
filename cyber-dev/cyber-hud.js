@@ -9,10 +9,9 @@
     // applyPreferences() can call in wherever this block lands.
     // ============================================================
 
-    // Panel geometries, most-cyberpunk first. Unknown values fall back to
-    // 'notched' (the asymmetric default) so the container always has a shape
+    // Panel geometries, the default first. Unknown values fall back to it so the container always has a shape
     // class; without one, --rt-radius and --rt-clip are never set.
-    const CYBER_PANEL_SHAPES = ['notched', 'chamfered', 'stepped', 'rounded'];
+    const CYBER_PANEL_SHAPES = ['chamfered', 'notched', 'stepped', 'rounded'];
 
     // ------------------------------------------------------------------
     // The token map: pref name -> the CSS custom properties it drives.
@@ -25,19 +24,19 @@
     // ------------------------------------------------------------------
     const CYBER_TOKENS = [
         // -- STRUCTURE --
-        { pref: 'cyberBgPrimary',   varName: '--rt-bg-1',        fallback: '#07091a' },
-        { pref: 'cyberBgSecondary', varName: '--rt-bg-2',        fallback: '#11142b' },
+        { pref: 'cyberBgPrimary',   varName: '--rt-bg-1',        fallback: '#0a0608' },
+        { pref: 'cyberBgSecondary', varName: '--rt-bg-2',        fallback: '#160b10' },
         // -- ACCENTS --
-        { pref: 'cyberAccent',      varName: '--rt-accent',      fallback: '#fff200', rgb: true },
-        { pref: 'cyberHighlight',   varName: '--rt-cyber-hl',    fallback: '#00e5ff', rgb: true },
+        { pref: 'cyberAccent',      varName: '--rt-accent',      fallback: '#fcee0a', rgb: true },
+        { pref: 'cyberHighlight',   varName: '--rt-cyber-hl',    fallback: '#5ef6ff', rgb: true },
         // No 'rgb': nothing consumes var(--rt-cyber-panel-rgb).
-        { pref: 'cyberPanelTint',   varName: '--rt-cyber-panel', fallback: '#00e5ff' },
+        { pref: 'cyberPanelTint',   varName: '--rt-cyber-panel', fallback: '#ff3b4e' },
         // -- LEGIBILITY: never linked to an accent or background, or a dark
         //    pick puts dark text on a dark panel with no way to undo it.
-        { pref: 'cyberText',        varName: '--rt-text',         fallback: '#fff200', rgb: true },
-        { pref: 'cyberGlow',        varName: '--rt-glow-color',   fallback: '#fff200', rgb: true,
+        { pref: 'cyberText',        varName: '--rt-text',         fallback: '#f6ece8', rgb: true },
+        { pref: 'cyberGlow',        varName: '--rt-glow-color',   fallback: '#ff3b4e', rgb: true,
           rgbName: '--rt-glow-rgb' },
-        { pref: 'cyberBorder',      varName: '--rt-border-color', fallback: '#fff200', rgb: true,
+        { pref: 'cyberBorder',      varName: '--rt-border-color', fallback: '#ff3b4e', rgb: true,
           rgbName: '--rt-border-rgb' }
     ];
 
@@ -74,7 +73,7 @@
         // declared inside .retro-theme, only what is mirrored onto
         // documentElement.
         const mul = userPreferences.cyberGlowIntensity;
-        const safeMul = mul === undefined ? CYBER_GLOW_DEFAULT : Number(mul);
+        const safeMul = userPreferences.cyFx === 'perf' ? 0 : mul === undefined ? CYBER_GLOW_DEFAULT : Number(mul);
         el.style.setProperty('--rt-glow-mul', String(safeMul));
         el.style.setProperty('--rt-glow-k', String(cyberGlowScale(safeMul)));
     }
@@ -117,7 +116,7 @@
     function cyberPanelShape() {
         const s = userPreferences.cyberPanelShape;
         // Fallback must match the shape the bare .retro-theme block declares.
-        return CYBER_PANEL_SHAPES.indexOf(s) === -1 ? 'notched' : s;
+        return CYBER_PANEL_SHAPES.indexOf(s) === -1 ? CYBER_PANEL_SHAPES[0] : s;
     }
 
     function applyCyberShape(el) {
@@ -158,21 +157,21 @@
     // coloured readout must add its swatch here. Each is checked against the
     // darker background stop, the worst case along the gradient.
     const CYBER_TEXT_SWATCHES = [
-        { pref: 'cyberText',      label: 'Text',      fallback: '#fff200' },
-        { pref: 'cyberAccent',    label: 'Accent',    fallback: '#fff200' },
-        { pref: 'cyberHighlight', label: 'Highlight', fallback: '#00e5ff' }
+        { pref: 'cyberText',      label: 'Text',      fallback: '#f6ece8' },
+        { pref: 'cyberAccent',    label: 'Accent',    fallback: '#fcee0a' },
+        { pref: 'cyberHighlight', label: 'Highlight', fallback: '#5ef6ff' }
     ];
 
     function cyberSwatchContrast(pref, fallback) {
         const hex = userPreferences[pref] || fallback;
-        const bg1 = userPreferences.cyberBgPrimary || '#07091a';
-        const bg2 = userPreferences.cyberBgSecondary || '#11142b';
+        const bg1 = userPreferences.cyberBgPrimary || '#0a0608';
+        const bg2 = userPreferences.cyberBgSecondary || '#160b10';
         return Math.min(contrastRatio(hex, bg1), contrastRatio(hex, bg2));
     }
 
     // Text alone; the chip reports the worst swatch.
     function cyberTextContrast() {
-        return cyberSwatchContrast('cyberText', '#fff200');
+        return cyberSwatchContrast('cyberText', '#f6ece8');
     }
 
     // The worst offender, by name, so the warning is actionable.
@@ -242,12 +241,21 @@
     }
 
     // ------------------------------------------------------------------
-    // PALETTES: six built-in swatch sets, defined once and shared by the
+    // PALETTES: nine built-in swatch sets, defined once and shared by the
     // settings modal and the dev harness. Each is a complete hand-picked set
     // of all eight swatches, never derived from one seed hue, and each must
     // pass the contrast guard (section H4).
     // ------------------------------------------------------------------
     const CYBER_PALETTES = {
+        nightCity:   { label: 'Night City', cyberBgPrimary: '#0a0608', cyberBgSecondary: '#160b10',
+                       cyberAccent: '#fcee0a', cyberHighlight: '#5ef6ff', cyberPanelTint: '#ff3b4e',
+                       cyberText: '#f6ece8', cyberGlow: '#ff3b4e', cyberBorder: '#ff3b4e' },
+        netrunner:   { label: 'Netrunner', cyberBgPrimary: '#050916', cyberBgSecondary: '#0a1230',
+                       cyberAccent: '#ff3d94', cyberHighlight: '#25e4ff', cyberPanelTint: '#7a5cff',
+                       cyberText: '#e6f4ff', cyberGlow: '#25e4ff', cyberBorder: '#25e4ff' },
+        tactical:    { label: 'Tactical', cyberBgPrimary: '#070809', cyberBgSecondary: '#101214',
+                       cyberAccent: '#f5f01c', cyberHighlight: '#dfe5e9', cyberPanelTint: '#8a949c',
+                       cyberText: '#f1f3f4', cyberGlow: '#9aa4ab', cyberBorder: '#9aa4ab' },
         yellowCyan:  { label: 'Yellow / Cyan', cyberBgPrimary: '#07091a', cyberBgSecondary: '#11142b',
                        cyberAccent: '#fff200', cyberHighlight: '#00e5ff', cyberPanelTint: '#00e5ff',
                        cyberText: '#fff200', cyberGlow: '#fff200', cyberBorder: '#fff200' },
@@ -269,6 +277,11 @@
                        cyberAccent: '#c88bf5', cyberHighlight: '#e3b8ff', cyberPanelTint: '#7c3aed',
                        cyberText: '#ecdcff', cyberGlow: '#c77dff', cyberBorder: '#9d4edd' }
     };
+
+    // True while all eight swatches are the palette's own.
+    function cyberIsPalette(p) {
+        return CYBER_TOKENS.every(function (t) { return String(userPreferences[t.pref] || t.fallback).toLowerCase() === p[t.pref]; });
+    }
 
     // The whole Cyberpunk presentation pass; applyPreferences() delegates here.
     function applyCyberpunkTheme(container) {

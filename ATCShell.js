@@ -484,9 +484,7 @@ const SH_KEYS = ['avatar', 'avatar-2', 'i1', 'i2', 'i3', 'i4', 'i5', 'i6', 'badg
 // The drifting mesh: four [r, g, b, a] blobs at these corners, over an optional base layer.
 const meshOf = (at, stops, base) => stops.map(([r, gg, b, a], i) => `radial-gradient(${at[i]}, rgba(${r},${gg},${b},${a}) 0, transparent ${base ? 60 : 70}%)`).join(',') + (base ? ',' + base : '');
 const MESH_AT = ['42% 52% at 12% 8%', '40% 50% at 88% 4%', '46% 56% at 78% 92%', '40% 48% at 20% 96%'];
-// Liquid's glass bevel: top and bottom edge lines, a lit top-left and a softer bottom-right, and a faint dispersion fringe at the sides.
 const W = a => `rgba(255,255,255,${a})`;
-const BEVEL = (fringe, k = 1) => `inset 0 1px .5px ${W(.7 * k)},inset 0 -1px .5px ${W(.22 * k)},inset 12px 14px 24px -18px ${W(.42 * k)},inset -14px -16px 28px -20px ${W(.3 * k)},inset 3px 0 6px -4px rgba(255,138,160,${.3 * k}),inset -3px 0 6px -4px ${rgba(fringe, .34 * k)}`;
 // Glassmorphic Aurora: frosted glass (heavy blur, more fill than Liquid) over its mesh, following the browser's light/dark.
 // P: a palette (AU_PAL); none is Classic, the original violet/blue/pink aurora.
 const AURORA = (d, P) => {
@@ -536,71 +534,80 @@ const BIZ = { page: '#EEF2F6', region: 'transparent', 'r-region': '0px', card: '
     sh: ['circle', 'circle', 'square', 'square', 'square', 'square', 'square', 'square', 'circle', 'circle', 'circle'],
     'font-display': "'Segoe UI','Roboto Flex','Roboto',sans-serif", 'font-num': "'Segoe UI','Roboto Flex','Roboto',sans-serif", 'font-body': "'Segoe UI','Roboto Flex',sans-serif",
     'num-fvs': 'normal', 'num-fvs-sm': 'normal', 'display-fvs': 'normal', spatial: '0ms linear', 'spatial-fast': '0ms linear', effects: '0ms linear', 'wavy-d': 'none', 'flat-d': 'inline', anim: 'paused' };
-// Cyberpunk: M3 roles and the HUD's component tokens from the 8 widget colours (design: cyberScheme in x-schemes.js).
+// Cyberpunk: M3 roles and the HUD's component tokens from the 8 widget colours, one meaning each: Border frames, Highlight is what is
+// active or measured (and the main button), Accent the countdown (--x-cd), Panel the page's horizon light, Text all type. Danger is a solid red plate, never a frame.
 const CY = ['cyberBgPrimary', 'cyberBgSecondary', 'cyberAccent', 'cyberHighlight', 'cyberPanelTint', 'cyberText', 'cyberGlow', 'cyberBorder'];
-const CY_DEF = ['#07091a', '#11142b', '#fff200', '#00e5ff', '#00e5ff', '#fff200', '#fff200', '#fff200'];
-const CY_ST = { ok: '#00F0A8', danger: '#FF5A6E', low: '#00E5FF', tense: '#F8E71C', void: '#B388FF', home: '#FF2BD6' };
+const CY_DEF = ['#0a0608', '#160b10', '#fcee0a', '#5ef6ff', '#ff3b4e', '#f6ece8', '#ff3b4e', '#ff3b4e'];
+const CY_ST = { ok: '#2BE5A0', low: '#6FC3FF', tense: '#FFB23E', void: '#C09BFF', home: '#FF9ADB' };
+// Panel Shape as corner-shape: the shape and its four radii. Borders and shadows follow it, which a clip-path cuts off; without it, the clip.
+const BEV = CSS.supports('corner-shape', 'bevel'), CY_CUT = { chamfered: ['bevel', n => `0 ${n}px 0 ${n}px`], notched: ['notch', n => `0 0 ${n}px 0`], stepped: ['notch', n => `0 ${n * .7}px 0 ${n * .7}px`], rounded: ['round', n => n * .8 + 'px'] };
+const cyFx = p => /^(perf|full)$/.test(p.cyFx) ? p.cyFx : 'calm', cyCut = p => CY_CUT[p.cyberPanelShape] || CY_CUT.chamfered;
+// The page background: a grid floor running to a lit horizon and a few circuit traces, drawn once from the palette.
+function cyScene(bg, line, hi, glow) {
+    const Y = 610, L = []; for (let i = -16; i <= 16; i++) L.push(`M${800 + i * 34} ${Y}L${800 + i * 250} 900`); for (let k = 0; k <= 9; k++) { const y = (Y + 290 * (k / 9) ** 2.1).toFixed(1); L.push(`M0 ${y}H1600`); }
+    const T = ['M0 96H210L250 136H430', 'M0 150H120L176 206V330', 'M1600 84H1380L1330 134H1190', 'M1600 214H1500L1452 262V420', 'M1600 330H1556L1530 356V470'], N = [[430, 136], [176, 330], [1190, 134], [1452, 420], [1530, 470]];
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMax slice'><defs><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.15'/><stop offset='1' stop-color='#fff'/></linearGradient><mask id='m'><rect y='${Y}' width='1600' height='290' fill='url(#f)'/></mask><radialGradient id='g'><stop offset='0' stop-color='${glow}' stop-opacity='.26'/><stop offset='1' stop-color='${glow}' stop-opacity='0'/></radialGradient></defs>`
+        + `<ellipse cx='800' cy='${Y}' rx='900' ry='210' fill='url(#g)'/><path d='${L.join('')}' fill='none' stroke='${line}' stroke-opacity='.34' mask='url(#m)'/><path d='M0 ${Y}H1600' stroke='${line}' stroke-opacity='.5'/>`
+        + `<g fill='none' stroke='${hi}' stroke-opacity='.28'><path d='${T.join('')}'/></g><g fill='${hi}' fill-opacity='.55'>${N.map(([x, y]) => `<rect x='${x - 3}' y='${y - 3}' width='6' height='6'/>`).join('')}</g></svg>`;
+    return `radial-gradient(60% 42% at 86% 0%,${rgba(glow, .16)},transparent 70%),url("data:image/svg+xml,${encodeURIComponent(svg)}") center bottom/cover no-repeat,${bg}`;
+}
 function cyber(p) {
-    const [bg, bg2, acc, hi, tint, text, glow, border] = CY.map((k, i) => /^#[0-9a-f]{6}$/i.test(p[k]) ? p[k] : CY_DEF[i]), gi = Math.max(0, Math.min(1, +p.cyberGlowIntensity || .6)) / .6;
-    const shi = mix(tint, bg2, .16);
-    // Muted text leans on the highlight; the default palette types in its accent, so there it is the highlight alone.
-    const base = text.toLowerCase() === acc.toLowerCase() ? hi : mix(hi, text, .5);
-    let w = .72, osv; do { osv = mix(base, bg, w); w += .02; } while (w < 1 && contrast(osv, shi) < 4.6);
-    const c = { primary: acc, 'on-primary': bg, 'primary-container': mix(acc, bg, .18), 'on-primary-container': acc, 'inverse-primary': mix(acc, bg, .6),
-        secondary: hi, 'on-secondary': bg, 'secondary-container': mix(hi, bg, .18), 'on-secondary-container': hi, tertiary: mix(tint, '#FFFFFF', .75), 'on-tertiary': bg,
-        'tertiary-container': mix(tint, bg, .28), 'on-tertiary-container': mix(tint, '#FFFFFF', .35), error: '#FF5A6E', 'on-error': bg, 'error-container': mix('#FF5A6E', bg, .16), 'on-error-container': '#FF5A6E',
-        surface: bg, 'surface-dim': bg, 'surface-bright': mix(tint, bg2, .2), 'surface-container-lowest': mix(bg, '#000000', .7), 'surface-container-low': mix(bg2, bg, .5), 'surface-container': bg2,
-        'surface-container-high': mix(tint, bg2, .08), 'surface-container-highest': shi, 'on-surface': text, 'on-surface-variant': osv, outline: mix(border, bg, .7), 'outline-variant': mix(border, bg, .3),
+    const [bg, bg2, acc, hi0, panel, text, glow, border] = CY.map((k, i) => /^#[0-9a-f]{6}$/i.test(p[k]) ? p[k] : CY_DEF[i]), fx = cyFx(p), perf = fx === 'perf', full = fx === 'full';
+    const gi = perf ? 0 : Math.max(0, Math.min(1, isFinite(+p.cyberGlowIntensity) ? +p.cyberGlowIntensity : .6)) / .6, W1 = '#FFFFFF', shi = mix(border, bg2, .14), hi = lift(hi0, shi, W1), cd = lift(acc, shi, W1);
+    let w = .62, osv; do { osv = mix(text, bg2, w); w += .02; } while (w < 1 && contrast(osv, shi) < 4.6);
+    const on = f => contrast(bg, f) >= 4.5 ? bg : contrast(W1, f) > contrast('#000000', f) ? W1 : '#000000', tint = (x, a) => mix(x, bg2, a), type = f => lift(text, f, W1), PL = '#D3122B';
+    const c = { primary: hi, 'on-primary': on(hi), 'primary-container': tint(hi, .16), 'on-primary-container': lift(hi, tint(hi, .16), W1), 'inverse-primary': mix(hi, bg, .6),
+        secondary: mix(text, bg2, .82), 'on-secondary': bg, 'secondary-container': tint(border, .2), 'on-secondary-container': type(tint(border, .2)), tertiary: lift(mix(hi, text, .4), shi, W1), 'on-tertiary': bg,
+        'tertiary-container': tint(text, .14), 'on-tertiary-container': type(tint(text, .14)), error: lift('#FF8A96', shi, W1), 'on-error': '#2A0006', 'error-container': PL, 'on-error-container': W1,
+        surface: bg, 'surface-dim': bg, 'surface-bright': tint(border, .22), 'surface-container-lowest': mix(bg, '#000000', .7), 'surface-container-low': mix(bg2, bg, .5), 'surface-container': bg2,
+        'surface-container-high': tint(border, .08), 'surface-container-highest': shi, 'on-surface': type(shi), 'on-surface-variant': osv, outline: mix(border, bg, .62), 'outline-variant': mix(border, bg, .3),
         'inverse-surface': text, 'inverse-on-surface': bg, scrim: '#000000', shadow: '#000000' };
-    const st = {}; for (const k in CY_ST) { st[k] = CY_ST[k]; st[k + '-container'] = mix(CY_ST[k], bg, .16); st['on-' + k + '-container'] = CY_ST[k]; }
-    const x = { ink: acc, fill: acc, 'on-fill': bg, track: mix(hi, bg2, .22), 'state-ink': text, page: bg, region: rgba(bg2, .55), 'r-region': '4px', card: rgba(bg2, .92),
-        'card-border': `1px solid ${rgba(border, .45)}`, 'card-shadow': `inset 0 0 18px ${rgba(acc, .1)}`, 'r-card': '2px', 'r-card-sm': '2px',
-        'card-clip': 'polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)',
-        hero: `repeating-linear-gradient(0deg,${rgba(hi, .07)} 0 1px,transparent 1px 3px),linear-gradient(135deg,${rgba(hi, .2)},transparent 55%),${bg2}`, 'on-hero': text, 'hero-ink': acc,
-        'hero-shadow': `inset 0 0 0 1px ${rgba(border, .7)},inset 0 0 28px ${rgba(acc, .18)}`, 'r-hero': '2px', hazard: `repeating-linear-gradient(-45deg,${acc} 0 6px,transparent 6px 12px)`, 'hazard-h': '6px',
-        mesh: `radial-gradient(60% 40% at 50% -10%,${rgba(hi, .22)} 0,transparent 70%)`, 'mesh-d': 'block', glass: rgba(bg2, .82), 'glass-blur': 'blur(16px)', nav: bg, 'nav-border': rgba(border, .6),
-        tile: rgba(hi, .1), 'tile-2': c['primary-container'], 'on-tile-2': acc, 'tile-3': c['secondary-container'], 'on-tile-3': hi, 'r-btn': '2px', 'r-btn-inner': '2px', 'r-chip': '2px', 'r-field': '2px',
-        'btn-clip': 'polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)',
-        sh: ['gem', 'diamond', 'slanted', 'diamond', 'pixel-circle', 'gem', 'pixel-triangle', 'pentagon', 'burst', 'pixel-circle', 'gem'],
-        'font-display': "'Chakra Petch',sans-serif", 'font-num': "'Share Tech Mono','Orbitron',monospace", 'num-fvs': 'normal', 'num-fvs-sm': 'normal', 'display-fvs': 'normal',
-        'title-tt': 'uppercase', 'title-ls': '.08em', spatial: SPR.sf, 'spatial-fast': SPR.sf, effects: SPR.xf,
-        glow: `0 0 12px ${rgba(glow, Math.min(1, .55 * gi).toFixed(2))}`, 'glow-text': `0 0 10px ${rgba(glow, Math.min(1, .6 * gi).toFixed(2))}` };
+    const st = { danger: c.error, 'danger-container': PL, 'on-danger-container': W1 }; for (const k in CY_ST) { const b = mix(CY_ST[k], bg, .16); st[k] = lift(CY_ST[k], shi, W1); st[k + '-container'] = b; st['on-' + k + '-container'] = lift(CY_ST[k], b, W1); }
+    const [cs, cut] = cyCut(p), R = n => BEV || cs === 'round' ? cut(n) : '2px', clip = n => BEV || cs === 'round' ? 'none' : `polygon(0 0,calc(100% - ${n}px) 0,100% ${n}px,100% 100%,${n}px 100%,0 calc(100% - ${n}px))`, no = '0 0 0 transparent';
+    const x = { cd, cs, ink: hi, fill: hi, 'on-fill': on(hi), track: tint(border, .26), 'state-ink': c['on-surface'], page: bg, region: 'transparent', 'r-region': '0px', card: perf ? bg2 : rgba(bg2, .93),
+        'card-border': `1px solid ${rgba(border, .42)}`, 'card-shadow': no, 'r-card': R(16), 'r-card-sm': R(10), 'card-clip': clip(14),
+        hero: `linear-gradient(180deg,${rgba(border, .2)},transparent 150px),${bg2}`, 'on-hero': c['on-surface'], 'hero-ink': hi, 'hero-mute': osv, 'hero-shadow': gi ? `0 0 ${Math.round(26 * gi)}px -10px ${rgba(glow, Math.min(1, .8 * gi).toFixed(2))}` : no, 'r-hero': R(22),
+        hazard: full ? `repeating-linear-gradient(-45deg,${border} 0 6px,transparent 6px 12px)` : `linear-gradient(90deg,${border} 0 72px,transparent 0)`, 'hazard-h': full ? '6px' : '3px',
+        mesh: perf ? 'none' : cyScene(bg, border, hi, panel), 'mesh-d': perf && p.cyBg !== 'image' ? 'none' : 'block', drift: full ? 'atcDrift 36s ease-in-out infinite alternate' : 'none', glass: bg2, 'glass-blur': 'none', nav: bg, 'nav-border': rgba(border, .55),
+        tile: tint(border, .1), 'tile-2': c['primary-container'], 'on-tile-2': c['on-primary-container'], 'tile-3': tint(text, .08), 'on-tile-3': c['on-surface'], 'r-btn': R(8), 'r-btn-inner': '0px', 'r-chip': R(6), 'r-field': '0px', 'btn-clip': clip(7),
+        anim: full ? 'running' : 'paused', sh: ['gem', 'diamond', 'slanted', 'diamond', 'pixel-circle', 'gem', 'pixel-triangle', 'pentagon', 'burst', 'pixel-circle', 'gem'],
+        'font-display': CYD, 'font-num': CYD, 'num-fvs': 'normal', 'num-fvs-sm': 'normal', 'display-fvs': 'normal', 'title-tt': 'none', 'title-ls': '.03em', spatial: SPR.sf, 'spatial-fast': SPR.sf, effects: SPR.xf,
+        glow: gi ? `0 0 ${Math.round(12 * gi)}px ${rgba(hi, Math.min(1, .4 * gi).toFixed(2))}` : no, 'glow-text': no };
     return { c, st, x };
 }
-// LIQUID GLASS (design: Liquid Glass): clear bevelled glass tinted with the palette's ink over its drifting mesh, or over the user's
-// image (lgEngine bends it). One look whatever the OS scheme: ink glass, white type. Presets (Liquid-Settings PALETTES): accent,
-// ink, highlight, then the mesh's deep, mid and light, the palette's own background image (Background › Palette image) and a second
-// accent in another hue (status, secondary). Custom takes the widget's three colours and derives the rest. Ocean is the Arctic set.
+// LIQUID GLASS (Clear Crystal): sharp see-through slabs, never frosted (Aurora is the frosted one). The edge bends the wallpaper (lgEngine) and
+// bright spots behind type are shaded, not blurred. One look whatever the OS scheme. Presets: accent, ink, highlight, then the mesh's deep, mid
+// and light, the palette's image (Background › Palette image) and a second accent for status. Custom takes the widget's three colours.
 const LG_GH = 'https://raw.githubusercontent.com/', LG_BG = LG_GH + 'script-handler/Custom-Scripts/main/glass-theme-bg/', LG_DL = LG_GH + 'dusklinux/images/main/dark/';
 const LG_PAL = { ocean: ['#64B5F6', '#101B2D', '#F4F8FF', '#192A40', '#2A4566', '#A6C8E8', LG_BG + 'ocean-glass.png', '#4DD0C8'], violet: ['#6A50E0', '#140A30', '#F1EDFF', '#3A23A8', '#6B50E2', '#BFB2FB', LG_BG + 'violet-glass.png', '#F0A6CA'],
     graphite: ['#5B616B', '#0D0F12', '#F2F3F5', '#2B2E34', '#4B5059', '#B9BEC6', LG_BG + 'dark-graphite.jpg', '#7FC8D6'], teal: ['#007888', '#03222A', '#E6FBFC', '#056573', '#0F8E9C', '#97DCE0', LG_DL + '0005.jpg', '#FFC38A'],
     green: ['#2F7A5E', '#04140F', '#E4F4EC', '#1B4A3B', '#3F806A', '#9CCDB7', LG_BG + 'green.png', '#E3D27A'], dusk: ['#B05A16', '#10122E', '#FFF3E6', '#1D2A72', '#35499F', '#F4B784', LG_DL + '0003.jpg', '#8FB4FF'] };
 const LG_ST = { ok: '#7FE0B4', danger: '#FF9DA8', low: '#9CC4FF', tense: '#FFC68C', void: '#C9B8FF', home: '#FFB1C8' };
-const LG_KEYS = ['lgPalette', 'lgAccent', 'lgInk', 'lgHi', 'lgClarity', 'lgTint', 'lgFrost', 'lgBg', 'lgBgUrl'];
-const lgPal = p => { const b = LG_PAL[p.lgPalette] || LG_PAL.ocean; if (p.lgPalette !== 'custom') return b;
+const LG_KEYS = ['lgPalette', 'lgAccent', 'lgInk', 'lgHi', 'lgBg', 'lgBgUrl'];
+// Squircle corners where the browser has them, tighter round ones elsewhere (the engine draws the same curve).
+const SQC = CSS.supports('corner-shape', 'squircle'), LGR = n => (SQC ? n : Math.round(n * .7)) + 'px', SQ = (n, i = '!important') => `border-radius:${LGR(n)}${i}${SQC ? ';corner-shape:squircle' + i : ''}`;
+// The brightest the shaded glass gets over pure white (the shader's l' = T(1-e^(-l/T)), T = .36): every text colour is lifted to 4.5:1 on it.
+const LG_CAP = '#565656';
+const lgPal = p => { const b = LG_PAL[p.lgPalette] || LG_PAL.violet; if (p.lgPalette !== 'custom') return b;
     const [acc, ink, hi] = ['lgAccent', 'lgInk', 'lgHi'].map((k, i) => /^#[0-9a-f]{6}$/i.test(p[k]) ? p[k] : b[i]); return [acc, ink, hi, mix(acc, ink, .6), acc, mix(acc, '#FFFFFF', .55), '', mix(acc, hi, .45)]; };
-// Restraint: surfaces are the palette's dark colours with saturation capped, tinted toward the highlight (frost; over an image,
-// darker and denser so type holds); the accent is for what you act on, the second accent for status, tiles faint, outlines neutral.
+// Restraint: glass and outlines are neutral, main buttons white, the accent only tints numbers and the shade, the second accent is status.
 function liquid(p) {
-    const [acc, ink0, hi, deep0, mid0, light, img, sec] = lgPal(p), clear = p.lgClarity === 'clear', fr = Math.max(0, +p.lgFrost || 1.6) / 1.6;
-    const onImg = p.lgBg !== 'mesh' && !!((p.lgBg === 'image' && p.lgBgUrl) || img), k = Math.max(0, +p.lgTint || 1) * (onImg ? 1.35 : 1);
-    const ink = calm(ink0, .5), deep = calm(deep0, .45), mid = calm(mid0, .4), sur = onImg ? ink : mix(hi, ink, .14);
-    const bg = mix(deep, ink, .3), pri = mix(acc, '#FFFFFF', .45), osv = mix(hi, ink, .72), warm = LG_ST.tense, onFill = contrast(acc, '#FFFFFF') >= 3 ? '#FFFFFF' : ink;
+    const [acc, ink0, hi, deep0, mid0, light, img, sec0] = lgPal(p), onImg = p.lgBg !== 'mesh' && !!((p.lgBg === 'image' && p.lgBgUrl) || img), up = c => lift(c, LG_CAP, '#FFFFFF', 4.6), dark = c => { while (lum(c) > .02) c = mix(c, '#000000', .85); return c; }; // a light Custom tint would wash the type out
+    const ink = dark(calm(ink0, .5)), deep = calm(deep0, .45), mid = calm(mid0, .4), bg = mix(deep, ink, .3), pri = up(mix(acc, '#FFFFFF', .45)), osv = mix('#FFFFFF', ink, .88), sec = up(sec0), warm = up(LG_ST.tense), bad = up(LG_ST.danger), see = rgba(ink, onImg ? .7 : .4);
     const c = { primary: pri, 'on-primary': ink, 'primary-container': mix(acc, ink, .5), 'on-primary-container': hi, 'inverse-primary': acc,
         secondary: sec, 'on-secondary': ink, 'secondary-container': mix(mid, ink, .35), 'on-secondary-container': hi, tertiary: warm, 'on-tertiary': ink,
-        'tertiary-container': mix(warm, ink, .3), 'on-tertiary-container': '#FFF1D6', error: LG_ST.danger, 'on-error': ink, 'error-container': mix(LG_ST.danger, ink, .3), 'on-error-container': '#FFE0E3',
+        'tertiary-container': mix(warm, ink, .3), 'on-tertiary-container': '#FFF1D6', error: bad, 'on-error': ink, 'error-container': mix(bad, ink, .3), 'on-error-container': '#FFE0E3',
         surface: bg, 'surface-dim': bg, 'surface-bright': mix(mid, ink, .35), 'surface-container-lowest': ink, 'surface-container-low': mix(deep, ink, .2), 'surface-container': mix(deep, ink, .3),
         'surface-container-high': mix(deep, ink, .4), 'surface-container-highest': mix(mid, ink, .4), 'on-surface': '#FFFFFF', 'on-surface-variant': osv, outline: calm(mix(hi, ink, .45), .2),
-        'outline-variant': rgba(hi, .12), 'inverse-surface': hi, 'inverse-on-surface': ink, scrim: '#000000', shadow: '#000000' };
-    const st = {}; for (const s in LG_ST) { st[s] = LG_ST[s]; st[s + '-container'] = mix(LG_ST[s], ink, .28); st['on-' + s + '-container'] = mix(LG_ST[s], '#FFFFFF', .45); }
-    const x = { ink: pri, fill: acc, 'on-fill': onFill, track: rgba(hi, .18), 'state-ink': '#FFFFFF', page: bg, region: 'transparent', 'r-region': '0px',
-        card: rgba(sur, Math.min(.95, (clear ? .1 : .3) * k).toFixed(3)), 'card-border': `1px solid ${W(.16)}`, 'card-shadow': 'var(--lg-drop)', 'r-card': '24px', 'r-card-sm': '16px',
-        hero: `linear-gradient(135deg,${rgba(light, .16)},${rgba(light, .03)} 60%),${rgba(sur, (.3 * k).toFixed(3))}`, 'on-hero': '#FFFFFF', 'hero-ink': hi, 'hero-shadow': 'var(--lg-drop)', 'r-hero': '24px',
-        mesh: meshOf(MESH_AT, [[...hex(acc), .22], [...hex(sec), .16], [...hex(light), .12], [...hex(acc), .1]], `linear-gradient(160deg,${mix(deep, ink, .5)},${ink})`), 'mesh-d': 'block',
-        glass: rgba(sur, (.34 * k).toFixed(3)), 'glass-blur': `blur(${((clear ? 3 : 7) * fr).toFixed(1)}px) saturate(120%)`, nav: rgba(ink, (.5 * k).toFixed(3)), 'nav-border': W(.12),
-        tile: W(.07), 'tile-2': rgba(acc, .14), 'on-tile-2': pri, 'tile-3': rgba(sec, .14), 'on-tile-3': sec, 'r-btn': '999px', 'r-btn-inner': '12px', 'r-chip': '999px', 'r-field': '16px',
+        'outline-variant': W(.16), 'inverse-surface': hi, 'inverse-on-surface': ink, scrim: '#000000', shadow: '#000000' };
+    const st = {}; for (const k in LG_ST) { const v = up(LG_ST[k]); st[k] = v; st[k + '-container'] = mix(LG_ST[k], ink, .28); st['on-' + k + '-container'] = mix(LG_ST[k], '#FFFFFF', .45); }
+    const x = { ink: pri, fill: '#FFFFFF', 'on-fill': mix(ink, '#000000', .8), 'lg-acc': acc, track: W(.2), 'state-ink': '#FFFFFF', page: bg, region: 'transparent', 'r-region': '0px',
+        card: see, 'card-border': `1px solid ${W(.16)}`, 'card-shadow': 'var(--lg-line),var(--lg-drop)', 'r-card': LGR(32), 'r-card-sm': LGR(20), hero: see, 'on-hero': '#FFFFFF', 'hero-ink': hi, 'hero-shadow': 'var(--lg-line),var(--lg-drop)', 'r-hero': LGR(32),
+        mesh: meshOf(MESH_AT, [[...hex(acc), .3], [...hex(sec0), .16], [...hex(light), .12], [...hex(acc), .14]], `linear-gradient(160deg,${mix(deep, ink, .5)},${ink})`), 'mesh-d': 'block',
+        glass: see, 'glass-blur': 'none', pop: dark(calm(mix(deep, ink, .16), .38)), nav: see, 'nav-border': W(.16),
+        tile: W(.07), 'tile-2': W(.1), 'on-tile-2': '#FFFFFF', 'tile-3': W(.1), 'on-tile-3': sec, 'r-btn': LGR(16), 'r-btn-inner': LGR(12), 'r-chip': LGR(12), 'r-field': LGR(16),
         sh: Array(11).fill('circle'), 'font-display': "'Sora','Roboto Flex',sans-serif", 'font-num': "'Sora','Roboto Flex',sans-serif", 'num-fvs': 'normal', 'num-fvs-sm': 'normal', 'display-fvs': 'normal', 'title-ls': '-.01em',
-        spatial: SPR.ss, 'spatial-fast': SPR.sd, effects: SPR.xs, drift: 'atcDrift 36s ease-in-out infinite alternate', 'lg-bevel': BEVEL(mix(acc, '#FFFFFF', .6)) };
+        spatial: SPR.ss, 'spatial-fast': SPR.sd, effects: SPR.xs, drift: 'atcDrift 36s ease-in-out infinite alternate' };
     return { c, st, x };
 }
 // MATERIAL YOU dynamic colour: a compact port of Material Color Utilities (Apache-2.0): CAM16/HCT, tonal palettes and the 2025
@@ -701,7 +708,7 @@ function seedsFromImage(img) {
     return out.map(x => x.hex);
 }
 const FONT = { my: 'family=Google+Sans+Flex:opsz,wght,ROND@6..144,400..800,0..100', aurora: 'family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Sora:wght@400;500;600;700',
-    cyber: 'family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono' };
+    cyber: 'family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Oxanium:wght@500..800&family=Rajdhani:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono' }; // the last two: the games
 FONT.lg = FONT.aurora;
 // Material You seeds (Settings › Colour): swatches, Custom (mySeed), or one of the Desk Card image's four (atcMySeedImg).
 const MY_SEEDS = { blue: '#1A73E8', purple: '#7E57C2', teal: '#009688', green: '#43A047', amber: '#F9A825', red: '#E53935', pink: '#D81B60' };
@@ -717,7 +724,7 @@ let tokKey = '', isDark = false;
 function tokens() {
     const p = P(), fam = famOf(p.displayTheme), myd = fam === 'my' ? { light: 0, dark: 1 }[p.myMode] : undefined, seed = fam === 'my' && mySeedOf(p);
     const dark = fam === 'cyber' || fam === 'lg' || (fam !== 'biz' && (myd === undefined ? MQ.matches : !!myd));
-    const key = fam + dark + (fam === 'cyber' ? CY.map(k => p[k]).join() + p.cyberGlowIntensity : fam === 'lg' ? LG_KEYS.map(k => p[k]).join() : fam === 'aurora' ? p.auPalette : seed ? seed + p.myStyle + myLevel(p) : '');
+    const key = fam + dark + (fam === 'cyber' ? CY.map(k => p[k]).join() + [p.cyberGlowIntensity, cyFx(p), p.cyberPanelShape, p.cyBg] : fam === 'lg' ? LG_KEYS.map(k => p[k]).join() : fam === 'aurora' ? p.auPalette : seed ? seed + p.myStyle + myLevel(p) : '');
     if (key === tokKey) return dark; tokKey = key;
     let c = {}, st = {}, x, aur = null; const ap = fam === 'aurora' && auPal(p);
     if (fam === 'cyber' || fam === 'lg') ({ c, st, x } = (fam === 'lg' ? liquid : cyber)(p));
@@ -727,7 +734,7 @@ function tokens() {
         const [ink, fill, onFill, track] = v.slice(ROLES.length + ST.length); x = { ink, fill, 'on-fill': onFill, track, 'state-ink': c['on-surface'], ...(fam === 'aurora' ? AURORA(dark) : fam === 'biz' ? BIZ : {}) }; }
     const t = { ...DEF, ...x };
     const vars = Object.entries(c).map(([k, v]) => `--md-sys-color-${k}:${v}`).concat(Object.entries(st).map(([k, v]) => `--x-${k}:${v}`),
-        Object.entries(t).filter(([k]) => k !== 'sh').map(([k, v]) => `--x-${k}:${v}`), t.sh.map((n, i) => `--x-sh-${SH_KEYS[i]}:${sh(n, fam === 'biz' || fam === 'lg')}`), [`--x-wave:${WAVE}`, `--x-map:${mapFilter(c.primary)}`]);
+        Object.entries(t).filter(([k]) => k !== 'sh').map(([k, v]) => `--x-${k}:${v}`), t.sh.map((n, i) => `--x-sh-${SH_KEYS[i]}:${sh(n, fam === 'biz' || fam === 'lg')}`), [`--x-wave:${WAVE}`, `--x-map:${fam === 'cyber' ? 'grayscale(.85) brightness(.62) contrast(1.25)' : mapFilter(c.primary)}`]);
     // A palette also recolours the widget panel (its --aurora-* and --att-* tokens) and the float.
     const AW = 'html[data-atc-theme=glassmorphic] .attendance-summary:not(.retro-theme)', mc = (n, a) => `color-mix(in srgb,${MSC(n)} ${a}%,transparent)`;
     style('atc-x-tokens', `html{${vars.join(';')}}` + (aur ? `:root:root{${aur.map((v, i) => `--aurora-${i + 1}:${v}`).join(';')}}${AW}{--att-panel:${MSC('surface')};--att-text:${MSC('on-surface')};--att-muted:${MSC('on-surface-variant')};`
@@ -1021,12 +1028,12 @@ html[data-x-fam=${f}] ${GIF}{clip-path:${sh(s[0])};animation:atcLi-${f} ${s.leng
 html[data-x-fam] ${GIF}{content:url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");box-sizing:border-box;width:38px!important;height:38px!important;margin:5px;vertical-align:middle;border:0;background:var(--li,var(--md-sys-color-primary))}
 html[data-x-fam=aurora]{--li:linear-gradient(135deg,var(--md-sys-color-primary),var(--md-sys-color-tertiary))}html[data-x-fam=lg]{--li:var(--md-sys-color-primary)}
 html[data-x-fam] .blockUI.blockOverlay{background:var(--md-sys-color-surface)!important}
-html[data-x-fam=aurora] .blockUI.blockOverlay,html[data-x-fam=lg] .blockUI.blockOverlay{backdrop-filter:blur(8px)}
+html[data-x-fam=aurora] .blockUI.blockOverlay{backdrop-filter:blur(8px)}
 html[data-x-fam] ${MSG}{top:50%!important;left:50%!important;width:72px!important;height:72px!important;translate:-50% -50%;box-sizing:border-box;border-radius:50%;background:var(--md-sys-color-primary-container)!important;--li:var(--md-sys-color-on-primary-container)}
 html[data-x-fam] ${MSG} ${GIF}{display:block;width:57px!important;height:57px!important;margin:7px auto 0}
 html[data-x-fam=aurora] ${MSG}{background:var(--x-glass)!important;border:var(--x-card-border)!important;box-shadow:var(--x-card-shadow);backdrop-filter:var(--x-glass-blur);--li:linear-gradient(135deg,var(--md-sys-color-primary),var(--md-sys-color-tertiary))}
 html[data-x-fam=aurora] ${MSG} ${GIF}{margin-top:6px}
-html[data-x-fam=lg] ${MSG}{background:var(--x-glass)!important;border:0!important;box-shadow:var(--x-lg-bevel),var(--lg-drop);backdrop-filter:var(--x-glass-blur)}html[data-x-fam=lg] ${MSG} ${GIF}{margin-top:6px}
+html[data-x-fam=lg] ${MSG}{background:var(--x-pop)!important;border:0!important;box-shadow:var(--lg-line),var(--lg-drop)}html[data-x-fam=lg] ${MSG} ${GIF}{margin-top:6px}
 html[data-x-fam=cyber] ${MSG}{border-radius:var(--x-r-btn);border:1px solid var(--md-sys-color-outline)!important;box-shadow:var(--x-glow);--li:var(--md-sys-color-primary)}
 html[data-x-fam=cyber] ${MSG} ${GIF},html[data-x-fam=biz] ${MSG} ${GIF}{margin-top:6px}
 html[data-x-fam=biz] ${MSG}{background:var(--x-card)!important;border:var(--x-card-border)!important;box-shadow:var(--x-card-shadow);--li:var(--md-sys-color-primary)}`.replace(/html\[data-x-fam/g, 'html[data-atc-web][data-x-fam');
@@ -1752,7 +1759,7 @@ const MI = (d, x = '') => `<path d='${d}'/>${x}`, MYI = {
     smile: MI('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm3.5 6.5a5.5 5.5 0 0 0 5.11-3.5H6.89A5.5 5.5 0 0 0 12 17.5z'),
     'f-shifts': MI('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z'), 'f-cloud': MI('M19.35 10.04A7.49 7.49 0 0 0 5.35 8.04 6 6 0 0 0 6 20h13a5 5 0 0 0 .35-9.96z') };
 MYI['g-board'] = MYI.trophy; MYI.spark = MYI.sparkle; MYI.gear = MYI['u-settings']; MYI.check = MI('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z');
-const MYI_CSS = Object.entries(MYI).map(([k, v]) => { const u = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${v}</svg>`)}") center/100% no-repeat`, q = `html.atc-mat ${k === 'smile' ? '#attendance-settings-modal' : ':is(#total-time-summary,#attendance-settings-modal)'} svg[data-icon=${k}]`; // smile is also a mood face
+const MYI_CSS = Object.entries(MYI).map(([k, v]) => { const u = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${v}</svg>`)}") center/100% no-repeat`, q = `html:is(.atc-mat,.atc-cy,.atc-liquid) ${k === 'smile' ? '#attendance-settings-modal' : ':is(#total-time-summary,#attendance-settings-modal)'} svg[data-icon=${k}]`; // smile is also a mood face
     return `${q}{background:currentColor;-webkit-mask:${u};mask:${u}}${q}>*{display:none}`; }).join('');
 
 // MATERIAL YOU: the widget panel on the M3 roles tokens() writes. Expressive layout: a primary-container hero for the countdown, tinted
@@ -1901,96 +1908,109 @@ ${AT} .main-attendance-table tbody tr:first-child>td:first-child{border-top-left
 ${AT} .main-attendance-table tbody tr:last-child>td:first-child{border-bottom-left-radius:16px}${AT} .main-attendance-table tbody tr:last-child>td:last-child{border-bottom-right-radius:16px}
 ${MYI_CSS}`;
 
-// LIQUID GLASS surfaces (design: Liquid Glass · Materials), injected for that theme only. CSS glass: a top sheen over the ink tint,
-// backdrop blur, the bevel, a 1.2px rim (::before) and a drop shadow. --lg names a surface's kind for lgEngine; while it runs
-// (html.lg-gl) the canvas draws body, rim and shadow and the CSS fill steps aside. Hover (off with html.lg-nofx):
-// cards brighten their rim under a cursor spotlight (--mx/--my) with one sheen sweep; controls scale on a spring, shimmer and press.
-// No card lift: a transform transition on a backdrop-filtered card restyles every frame (≈200 ms/s at 4× throttle, PERF=1 host-run).
+// LIQUID GLASS surfaces, injected for that theme only. --lg names a surface's kind for lgEngine; while it runs (html.lg-gl) the canvas draws the
+// slab and its shadow, and the CSS fill steps aside. Without it (mesh, no WebGL, an unreadable image) the same slab is a clear dark fill with a
+// lit edge. No blur on any card. What opens over other text (popovers, Settings, toasts) is solid dark glass (--x-pop).
 const L = 'html[data-att-skin][data-x-fam=lg]', LH = L + ':not(.lg-nofx)', LGL = L + '.lg-gl', LP = L + ' #global-portal', LA = LP + ' #attendence-record-tab';
 const LG_CARD = [`${LP} .box-widget:not(.box-widget .box-widget)`, `${LP} .gp-footer .footer-col`, `${L} .atc-bg`, `${LP} .side-nav-tab`, `${L} #sidebarNav`, `${LA} .main-attendance-table`];
 const LG_TILE = [`${L} .atc-bt`, `${L} .attendence-outer .attendence-box`, `${L} app-health-widget li`, `${L} .box-widget .highlighted-content`];
 const LG_CTRL = [`${LA} .pagination .page-link`, `${L} .atc-lg`, `${LA} li[data-atc-xl] .gp-btn`];
 const LG_FILL = [`${LP} :is(.gp-btn-primary,.btn-primary)${NW}`, `${LA} .pagination :is(.page-item.active .page-link,input.page-link)`, `${L} .atc-lg.is-on`];
 const LG_FIELD = [`${LA} .form-floating-label>:is(input,select)`, `${LA} .form-floating-label>.input-group>input`, `${LA} .search-box .custom-search-input`];
-const LG_BAR = [`${L} nav.gp-main-navbar`], LG_HOV = LG_CARD.slice(0, 3), LG_RIM = LG_CARD.slice(0, 5), LG_KNOB = LG_CTRL.concat(LG_FILL);
+const LG_BAR = [`${L} nav.gp-main-navbar`], LG_HOV = LG_CARD.slice(0, 3), LG_KNOB = LG_CTRL.concat(LG_FILL);
 const J = (a, s = '', f = x => x) => a.map(x => f(x) + s).join(','), hov = s => s.replace(L, LH), onGL = s => s.replace(L, LGL);
-const SHEEN = 'linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.04))';
-const LG_CSS = `
+const LG_FLAT = LG_TILE.filter(t => !/attendence-box/.test(t)).concat(`${L} .atc-lr-rt`, `${L} .atc-lr-ct`), LG_SLAB = LG_CARD.concat(LG_TILE[1], `${LP} #leave-record-tab [data-atc-lr=tools]`, `${LP} #leave-record-tab [data-atc-lr=list]`);
+const LG_CHIP = [`${L} .atc-lg:not(.is-on)`, LG_CTRL[2], `${L} .atc-lr-acts .atc-lr-btn:not(.is-fill)`], LGC = 'background:transparent!important;box-shadow:none!important', HAIR = 'inset 0 0 0 1px var(--lg-hair)', TOPLIT = `linear-gradient(180deg,${W(.07)},transparent 40%)`;
+const LG_CSS = () => `
 @property --lg-spot{syntax:'<number>';inherits:false;initial-value:0}@property --mx{syntax:'<length-percentage>';inherits:false;initial-value:50%}@property --my{syntax:'<length-percentage>';inherits:false;initial-value:0%}
-html[data-x-fam=lg]{--lg-spring:cubic-bezier(.34,1.45,.55,1);--lg-ease:cubic-bezier(.22,.8,.3,1);--lg-drop:0 1px 1px rgba(0,0,0,.25),0 12px 28px -12px rgba(0,0,0,.55),0 34px 70px -34px rgba(0,0,0,.65);
- --lg-drop-h:0 2px 2px rgba(0,0,0,.22),0 18px 36px -14px rgba(0,0,0,.6),0 44px 90px -36px rgba(0,0,0,.7);
- --lg-bead:inset 0 1px .5px rgba(255,255,255,.6),inset 0 -1px .5px rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.09),inset 6px 8px 14px -12px rgba(255,255,255,.35)}
-${J(LG_CARD)}{--lg:card;--lg-tint:ink .3;isolation:isolate;border:0!important;box-shadow:var(--x-lg-bevel),var(--lg-drop)!important;backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);
- background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,calc(var(--lg-spot) * .1)),transparent 70%),${SHEEN},var(--lg-base,var(--x-card))!important}
-${J(LG_HOV.concat(LG_CARD[5]))}{position:relative}${L} :is(.atc-c-profile,.atc-c-careers,.atc-bg.is-hero){--lg-base:var(--x-hero)}
-${J(LG_RIM, '::before')}{--mx:inherit;--my:inherit;--lg-spot:inherit;content:"";position:absolute;inset:0;height:auto;z-index:1;border-radius:inherit;padding:1.2px;pointer-events:none;
- background:radial-gradient(170px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,calc(var(--lg-spot) * .95)),transparent 70%),linear-gradient(135deg,rgba(255,255,255,.82),rgba(255,255,255,.28) 15%,rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.3) 86%,rgba(255,255,255,.72));
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-${J(LG_HOV, '::after')}{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.12) 48%,rgba(255,255,255,.03) 54%,transparent 62%) 130% 0/260% 100% no-repeat}
-${J(LG_HOV, ':hover', hov)}{box-shadow:var(--x-lg-bevel),var(--lg-drop-h)!important;--lg-spot:1}
-${J(LG_HOV, ':hover::after', hov)}{background-position:-30% 0;transition:background-position .8s var(--lg-ease)}
-${J(LG_TILE)}{--lg:bead;--lg-tint:ink .2;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03))!important;border:0!important;box-shadow:var(--lg-bead),0 3px 8px -4px rgba(0,0,0,.35)!important}
-${J(LG_FIELD)}{--lg:control;--lg-tint:ink .26;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),var(--x-glass)!important;box-shadow:var(--lg-bead)!important;backdrop-filter:blur(3px) saturate(120%)}
-${J(LG_FIELD, ':focus')}{box-shadow:var(--lg-bead),0 0 0 3px color-mix(in srgb,${MSC('inverse-surface')} 45%,transparent)!important}
-${J(LG_KNOB)}{position:relative;overflow:hidden;isolation:isolate;border:0!important;transition:transform .3s var(--lg-spring)}
-${J(LG_CTRL)}{--lg:control;--lg-tint:ink .22;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04)),var(--x-glass)!important;box-shadow:var(--lg-bead)!important;color:${OS}!important}
-${J(LG_FILL)}{--lg:control;--lg-tint:accent .8;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--x-fill)!important;color:var(--x-on-fill)!important;box-shadow:var(--lg-bead),0 8px 20px -8px var(--x-fill)!important}
-${J(LG_KNOB, '::after')}{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%);transform:translateX(-130%)}
-${J(LG_KNOB, ':hover::after', hov)}{transform:translateX(130%);transition:transform .75s var(--lg-ease)}
-${J(LG_KNOB, ':hover', hov)}{transform:scale(1.04)}${J(LG_KNOB, ':active', hov)}{transform:scale(.95);transition-duration:.12s}
-${J(LG_BAR)}{--lg:bar;--lg-tint:ink .3;background:${SHEEN},var(--x-nav)!important;backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);box-shadow:inset 0 -1px 0 rgba(255,255,255,.14),var(--lg-drop)!important}
-/* Liquid's own icons, tabs and rail (design: .ico, .seg/.c-on, .ib): round glossy beads over their tone colour, pill tabs, the active one an accent bead. */
-${L} :is(.atc-v-ico,.atc-hico,.atc-mood,.atc-lv){background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 62%)!important;box-shadow:var(--lg-bead)}
-${LP} :is(.box-widget,.gp-footer) :is(button.nav-link,.box-widget-title-new){background:rgba(255,255,255,.07)!important;border-radius:999px!important;clip-path:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-${LP} :is(.box-widget,.gp-footer) :is(button.nav-link.active,.box-widget-title-new.active,span.selected){background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--x-fill)!important;color:var(--x-on-fill)!important;box-shadow:var(--lg-bead)!important}
-${L} .header-icons :is(.bg-icon,.bg-iconEmp,.bg-iconWider) .icon-link{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))!important;box-shadow:var(--lg-bead)}
-${L} #sidebarNav .sidebar-icons-link:is(:hover,.selected){background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--x-fill)!important;box-shadow:var(--lg-bead)}
-${J(LG_CARD.concat(LG_TILE, LG_CTRL, LG_FILL, LG_FIELD, LG_BAR), '', onGL)}{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-${J(LG_RIM, '::before', onGL)},${LGL} body::before{display:none}${LGL}{background:var(--x-page)}${LGL} body{background:transparent!important}`;
+html[data-x-fam=lg]{--lg-spring:cubic-bezier(.34,1.45,.55,1);--lg-hair:${W(.16)};--lg-line:inset 0 1px 0 ${W(.42)},inset 0 0 0 1px ${W(.14)};--lg-drop:0 1px 2px rgba(0,0,0,.35),0 18px 40px -20px rgba(0,0,0,.65)}
+${SQC ? cutSel().map(s => `html[data-x-fam=lg] ${s}{corner-shape:squircle}`).join('') : ''}
+${J(LG_SLAB)}{--lg:card;isolation:isolate;border:0!important;box-shadow:var(--lg-line),var(--lg-drop)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;${SQ(32)};
+ background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,calc(var(--lg-spot) * .08)),transparent 70%),var(--x-card)!important}
+${LG_TILE[1]}{${SQ(28)}}${J(LG_HOV.concat(LG_CARD[5]))}{position:relative}${J(LG_HOV, ':hover', hov)}{--lg-spot:1}
+${J(LG_FLAT)}{background:none!important;border:0!important;box-shadow:none!important}
+${J(LG_FIELD)}{--lg:control;background:var(--x-glass)!important;border:0!important;box-shadow:${HAIR}!important;color:${OS}!important;${SQ(16)}}
+${J(LG_FIELD, ':focus')}{box-shadow:0 0 0 2px #FFFFFF!important}
+${J(LG_KNOB)}{border:0!important;transition:transform .3s var(--lg-spring)}${J(LG_KNOB, ':hover', hov)}{transform:scale(1.04)}${J(LG_KNOB, ':active', hov)}{transform:scale(.96);transition-duration:.12s}
+${J(LG_CTRL)}{background:none!important;box-shadow:${HAIR}!important;color:${OS}!important;${SQ(14)}}
+${J(LG_CHIP)}{--lg:control;background:var(--x-glass)!important}${LP} #leave-record-tab :is([data-atc-lr=tools] :is(input,select),.search-box input){background:${W(.09)}!important;box-shadow:${HAIR}!important;${SQ(16)}}
+${J(LG_FILL)}{background:var(--x-fill)!important;color:var(--x-on-fill)!important;box-shadow:0 6px 18px -8px rgba(0,0,0,.6)!important;${SQ(16)}}
+${J(LG_BAR)}{--lg:bar;background:var(--x-nav)!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 -1px 0 var(--lg-hair),var(--lg-drop)!important}
+${LP} :is(.box-widget,.gp-footer) :is(button.nav-link,.box-widget-title-new){background:none!important;clip-path:none!important;box-shadow:${HAIR}!important;color:${OS}!important;${SQ(14)}}
+${LP} :is(.box-widget,.gp-footer) :is(button.nav-link.active,.box-widget-title-new.active,span.selected){background:var(--x-fill)!important;color:var(--x-on-fill)!important;box-shadow:none!important;${SQ(14)}}
+${L} .atc-v-seg>span:not(.is-on){background:${W(.1)};color:#FFFFFF}${LP} .box-widget.atc-c-recognition button.nav-link.nav-link.active{background:none!important;box-shadow:none!important;color:#FFFFFF!important}
+/* Type on the bare wallpaper carries its own shade. */
+${L} .atc-lg-meta{padding:4px 12px;background:rgba(0,0,0,.5);color:#FFFFFF;${SQ(12)}}
+${LA} .attendence-inner>div:first-child>h5,${L} .atc-lr-h :is(h2,p),${LP} .body_content>.justify-content-between:first-child .justify-content-end{text-shadow:0 0 2px rgba(0,0,0,.7),0 1px 4px rgba(0,0,0,.6),0 2px 22px rgba(0,0,0,.75)!important}
+${L} .header-icons :is(.bg-icon,.bg-iconEmp,.bg-iconWider) .icon-link{background:${W(.1)}!important;box-shadow:${HAIR}}
+${L} #sidebarNav .sidebar-icons-link:is(:hover,.selected){background:${W(.16)}!important;color:#FFFFFF!important;${SQ(12)}}
+${LA}#attendence-record-tab .main-attendance-table>table thead :is(tr,th){background:rgba(0,0,0,.24)!important}
+html[data-x-fam=lg] .atc-pop{background:${TOPLIT},var(--x-pop);border:0;box-shadow:var(--lg-line),0 24px 60px -12px rgba(0,0,0,.75);${SQ(28)}}
+html[data-x-fam=lg] .atc-pal-d{background:${TOPLIT},var(--x-pop);box-shadow:var(--lg-line),0 24px 60px -12px rgba(0,0,0,.75)}
+${L} .atc-c-profile .atc-time{background:none;border:0;border-radius:0;box-shadow:inset 0 1px 0 var(--lg-hair)}
+${J(LG_SLAB.concat(LG_FIELD, LG_BAR), '', onGL)}{${LGC}}${J(LG_CHIP, '', onGL)}{background:transparent!important}${LGL} body::before{display:none}${LGL}{background:var(--x-page)}${LGL} body{background:transparent!important}`;
 // The widget panel under Liquid: its --att-* tokens from the palette (always dark), so the float follows; a glass panel with bead cards.
 const TL = '#total-time-summary.lg-theme', TG = 'html[data-atc-theme=liquid] #total-time-summary';
-const LSM = 'html.atc-liquid .settings-modal', INK = a => `color-mix(in srgb,${MSC('surface-container-lowest')} ${a}%,transparent)`; // Liquid's ink (its surface-container-lowest) at a%
+const LSM = 'html.atc-liquid .settings-modal';
+// Game Mode on: every card is its own slab, the panel around them none. Off: the panel is the one slab. Inside a slab: type, hairlines, controls.
+const LW_ON = `${TG}:not(.game-mode-off)`, LW_OFF = `${TG}.game-mode-off`, LW_SLAB = `${LW_ON} :is(.ws-card,.ws-head,.snake-game-container,.xpr,.desk:not(.has-img)),${LW_OFF}`, LW_BEAD = `${TG} :is(.ws-head .settings-button,.ws-head .developer-info,.snake-btn:not(.is-primary),.game-switch-btn.active)`;
+const PRISM = 'linear-gradient(90deg,#FFFFFF,#FFFFFF calc(100% - 56px),#A6ECFF calc(100% - 40px),#B9AEFF calc(100% - 26px),#FFB3DC calc(100% - 13px),#FFDDA3)', FLAT = 'border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none';
 const LGW_CSS = `
-${TL}{--att-panel:${MSC('surface-container')};--att-border:rgba(255,255,255,.16);--att-shadow:var(--lg-drop);--att-text:#FFFFFF;--att-muted:${OSV};--att-accent:var(--x-fill);--att-on-accent:var(--x-on-fill);--att-ink:${MSC('primary')};
- --att-track:var(--x-track);--att-inner:rgba(255,255,255,.07);--att-inner-b:rgba(255,255,255,.12);--att-display:'Sora',system-ui,sans-serif;--att-scheme:dark;--att-card:var(--x-glass);--att-ok:var(--x-ok);
+${TL}{--att-panel:var(--x-pop);--att-border:var(--lg-hair);--att-shadow:var(--lg-line),var(--lg-drop);--att-text:#FFFFFF;--att-muted:${OSV};--att-accent:var(--x-fill);--att-on-accent:var(--x-on-fill);--att-ink:#FFFFFF;
+ --att-track:var(--x-track);--att-inner:${W(.09)};--att-inner-b:var(--lg-hair);--att-display:'Sora',system-ui,sans-serif;--att-scheme:dark;--att-card:var(--x-card);--att-ok:var(--x-ok);
  --att-danger:var(--x-danger);--att-low:var(--x-low);--att-tense:var(--x-tense);--att-void:var(--x-void);--att-up:var(--x-ok);--att-run:var(--x-tense);--att-home:var(--x-home);color-scheme:dark}
-${TG}:is(*,:hover){--lg:card;--lg-tint:ink .3;background:${SHEEN},var(--x-card);border:0;border-radius:28px;box-shadow:var(--x-lg-bevel),var(--lg-drop);backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);color:var(--att-text);font-family:'Sora',system-ui,sans-serif}
+${TG}:is(*,:hover){color:var(--att-text);font-family:'Sora',system-ui,sans-serif}${LW_ON}:is(*,:hover){padding:0;${FLAT}}${LW_OFF}:is(*,:hover){padding:0;${SQ(36)}}${LW_OFF}>.ws-center{padding:24px 26px;${FLAT}}
 ${TG}::before,${TG} .rt-sweep{display:none}
-${TG} .ws-card{--lg:bead;--lg-tint:ink .2;border:0;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));box-shadow:var(--lg-bead),0 3px 8px -4px rgba(0,0,0,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
-${TG} .ws-head .pip-button{border:0;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--x-fill);color:var(--x-on-fill);box-shadow:var(--lg-bead)}
-${TG} .ws-head :is(.settings-button,.developer-info){border:0;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));box-shadow:var(--lg-bead)}
-${TG} .modern-table{border:0;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:var(--lg-bead)}
-html.lg-gl ${TG}:is(*,:hover),html.lg-gl ${TG} .ws-card{background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-${TG} .ach-ui,html.atc-liquid .ach-ui{--ach-surface:${MSC('surface-container')};--ach-panel:${SHEEN},var(--x-glass);--ach-blur:var(--x-glass-blur);--ach-border:rgba(255,255,255,.16);--ach-shadow:var(--x-lg-bevel),var(--lg-drop);
- --ach-text:#FFFFFF;--ach-muted:${OSV};--ach-accent:var(--x-fill);--ach-on-accent:var(--x-on-fill);--ach-ink:${MSC('primary')};--ach-inner:rgba(255,255,255,.07);--ach-inner-border:rgba(255,255,255,.12);--ach-track:var(--x-track);--ach-ok:var(--x-ok);--ach-focus:${MSC('inverse-surface')}}
-${TG} :is(.snake-game-container,.ws-card,.xpr,.desk:not(.has-img)){--lg:card;--lg-tint:ink .12;border:0;border-radius:22px;background:${SHEEN},${W(.05)};box-shadow:var(--x-lg-bevel),0 10px 24px -14px rgba(0,0,0,.6)}
-${TG}.game-mode-off .ws-card{--lg:none;border-radius:0;background:none;box-shadow:none}
-${TG} :is(.snake-btn,.desk-ghost,.cyber-bg-btn){border:0;border-radius:999px;color:#FFFFFF;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04)),${W(.04)};box-shadow:var(--lg-bead);transition:transform .3s var(--lg-spring)}
-${TG} :is(.snake-btn.is-primary,.desk-primary,.lb-register-btn){border:0;border-radius:999px;color:var(--x-on-fill);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--x-fill);box-shadow:var(--lg-bead),0 8px 20px -8px var(--x-fill)}
-${TG} .game-switch-btn{border:0;border-radius:999px;background:transparent;box-shadow:none;transition:transform .3s var(--lg-spring)}
-${TG} .game-switch-btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:var(--lg-bead)}
-${TG} .game-switch-btn.active{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--x-fill);box-shadow:var(--lg-bead)}
-${TG} .ws-join-in{border:0;border-radius:16px;color:#FFFFFF;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),${W(.05)};box-shadow:var(--lg-bead)}
-html:not(.lg-nofx) ${TG} :is(.snake-btn,.desk-ghost,.desk-primary,.lb-register-btn,.game-switch-btn):hover{transform:scale(1.04)}html:not(.lg-nofx) ${TG} :is(.snake-btn,.desk-primary,.lb-register-btn,.game-switch-btn):active{transform:scale(.95);transition-duration:.12s}
-/* The settings modal (design: Liquid · Settings): a glass dialog, a segmented tab strip, rows as glass beads, the bead switch, glass fields. */
-html.atc-liquid .settings-modal-overlay{background:${INK(35)};backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-${LSM}{--att-accent:var(--x-fill);--att-on-accent:var(--x-on-fill);border:0;border-radius:34px;color:#FFFFFF;font-family:'Sora',system-ui,sans-serif;background:${SHEEN},${INK(55)};backdrop-filter:blur(24px) saturate(120%);-webkit-backdrop-filter:blur(24px) saturate(120%);box-shadow:var(--x-lg-bevel),var(--lg-drop)}
-${LSM} .settings-title{background:none;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-weight:600;letter-spacing:-.01em}
-${LSM} .settings-tabs{width:max-content;max-width:100%;gap:2px;padding:3px;border-radius:999px;background:${INK(26)};box-shadow:inset 0 1px 3px rgba(0,0,0,.4),inset 0 -1px .5px rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07)}
-${LSM} .settings-tab{border:0;border-radius:999px;background:transparent;color:${OSV}}${LSM} .settings-tab:hover{color:#FFFFFF}
-${LSM} .settings-tab.is-active{color:#FFFFFF;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));box-shadow:var(--lg-bead),0 2px 6px -2px rgba(0,0,0,.45)}
-${LSM} .settings-option{border:0;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));box-shadow:var(--lg-bead),0 3px 8px -4px rgba(0,0,0,.35)}
-${LSM} .settings-option:hover{transform:none;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))}${LSM} .settings-option-label{color:#FFFFFF}
-${LSM} .toggle-switch{width:56px;height:32px;flex:none;border-radius:999px;background:${INK(45)};box-shadow:var(--lg-bead),inset 0 2px 6px rgba(0,0,0,.35)}${LSM} .toggle-switch.active{background:var(--x-fill)}
-${LSM} .toggle-switch::after{top:3px;left:3px;width:26px;height:26px;background:radial-gradient(circle at 35% 28%,#FFFFFF 0%,#F3F6FB 55%,#D3DAE6 100%);box-shadow:inset 0 -2px 3px rgba(0,0,0,.14),inset 0 1px 0 #FFFFFF,0 3px 8px rgba(0,0,0,.4);transition:transform .45s var(--lg-spring)}
-${LSM} .toggle-switch.active::after{transform:translateX(24px)}
-${LSM} .settings-select{border:0;border-radius:16px;color:#FFFFFF;background-color:transparent;background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:var(--lg-bead),0 4px 12px -6px rgba(0,0,0,.5)}${LSM} .settings-select option{background:${MSC('surface-container-high')};color:#FFFFFF}
-${LSM} .cyber-color-pickers input[type=color]{width:40px;height:40px;border:0;border-radius:50%;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -3px 6px rgba(0,0,0,.25),0 4px 12px -4px rgba(0,0,0,.5)}${LSM} .cyber-color-pickers input[type=color]::-webkit-color-swatch{border-radius:50%}
-${LSM} input[type=range]{accent-color:var(--x-fill)}
-${LSM} .close-modal-button{border:0;border-radius:999px;color:var(--x-on-fill);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--x-fill);box-shadow:var(--lg-bead),0 8px 20px -8px var(--x-fill)}
-.lg-optics>summary{cursor:pointer;gap:12px}.lg-optics>summary::-webkit-details-marker{display:none}.lg-optics>summary small{margin-left:auto;opacity:.6;font-size:.75rem}
+${LW_SLAB}{--lg:card;border:0;background:var(--x-card);box-shadow:var(--lg-line),var(--lg-drop);backdrop-filter:none;-webkit-backdrop-filter:none}
+${LW_ON} :is(.ws-card,.ws-head,.snake-game-container,.xpr,.desk){${SQ(32)}}${LW_ON} .ws-head{height:auto;padding:14px 20px}${LW_ON} .xpr{padding:18px 20px}${LW_ON} .left-panel .snake-game-container{padding:14px 16px}
+${LW_OFF} .ws-card{--lg:none;${FLAT}}${LW_OFF} .ws-day{border-top:1px solid var(--lg-hair)}
+${LW_BEAD}{--lg:bead;border:0;background:${W(.09)};box-shadow:${HAIR};color:#FFFFFF}
+${TG} :is(.ws-head .settings-button,.ws-head .developer-info,.ws-head .pip-button,.snake-btn,.desk-ghost,.desk-primary,.lb-register-btn,.game-switch-btn,.xp-achievements-view-all){${SQ(16)}}
+html.lg-gl :is(${LW_SLAB}),html.lg-gl :is(${LW_BEAD}){background:transparent;box-shadow:none}html.lg-gl :is(${LW_BEAD}){box-shadow:${HAIR}}
+${TG} :is(.snake-btn,.game-switch-btn,.desk-ghost,.desk-primary,.lb-register-btn){transition:transform .3s var(--lg-spring)}
+${TG} :is(.snake-btn.is-primary,.ws-head .pip-button,.desk-primary,.lb-register-btn,.xp-achievements-view-all){border:0;background:var(--x-fill);color:var(--x-on-fill);box-shadow:0 6px 18px -8px rgba(0,0,0,.6)}
+${TG} :is(.desk-ghost,.cyber-bg-btn){border:0;background:none;box-shadow:${HAIR};color:#FFFFFF}
+${TG} .game-switcher{padding:0;${FLAT}}${TG} .game-switch-btn:not(.active){border:0;background:transparent;box-shadow:none;color:#FFFFFF;opacity:.78}${TG} .game-switch-btn:not(.active):hover{background:${W(.12)};opacity:1}
+${TG} :is(.snake-mode-chip,.game-score-btn,.ws-pill,.xpr-level,.ws-rw-xp b){border:0;background:none;box-shadow:${HAIR};color:#FFFFFF;${SQ(12)}}
+${TG} .ws-board-sync{border:0;box-shadow:${HAIR};color:#FFFFFF;${SQ(10)}}
+${TG} .ws-head .summary-title{font-size:22px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}${LW_OFF} .ws-head .summary-title{font-size:19px}
+${TG} .ws-big{font-size:68px;font-weight:500;letter-spacing:-.05em}${LW_OFF} .ws-big{font-size:58px}${TG} .ws-at b{font-weight:600}
+${TG} .ws-time .progress-fill,${TG} .ws-rw-xp i,${TG} .xpr-bar>*{background:${PRISM}!important;box-shadow:none}
+${TG} .ws-tl-work{background:#FFFFFF;animation:none}${TG} .ws-tl-bar{background:${W(.07)};border:0;box-shadow:${HAIR};${SQ(10)}}${TG} .ws-tl-shift{background:${W(.07)};border-color:${W(.6)}}
+${TG} .ws-day .modern-table{border-radius:0;${FLAT}}${TG} .ws-day .modern-table :is(thead,tr,th,td),${TG} .ws-total-row td{background:none}
+${TG} :is(.ws-tot,.ws-hint){border:0;border-radius:0;background:none;box-shadow:0 -1px 0 var(--lg-hair)}
+${TG} :is(.xpr-info,.xpr-row,.xpr-stat,.xp-achievements){border:0;border-radius:0;background:none;box-shadow:0 -1px 0 var(--lg-hair)}${TG} .xpr-stat-v{color:#FFFFFF}
+${TG} .ws-row.is-me,${TG} button.ws-row.is-me{border-color:transparent;background:${W(.16)};${SQ(14)}}${TG} button.ws-row:hover{${SQ(14)}}${TG} .ws-row em{background:none;box-shadow:${HAIR}}
+${TG} .att-about :is(.att-about-chips span,.att-about-ver){${SQ(12)}}
+${TG} .ws-join-in{border:0;color:#FFFFFF;background:${W(.09)};box-shadow:${HAIR};${SQ(14)}}
+${TG} .ach-ui,html.atc-liquid .ach-ui{--ach-surface:var(--x-pop);--ach-panel:var(--x-pop);--ach-blur:none;--ach-border:var(--lg-hair);--ach-shadow:var(--lg-line),0 24px 60px -12px rgba(0,0,0,.75);
+ --ach-text:#FFFFFF;--ach-muted:${OSV};--ach-accent:var(--x-fill);--ach-on-accent:var(--x-on-fill);--ach-ink:#FFFFFF;--ach-inner:${W(.07)};--ach-inner-border:var(--lg-hair);--ach-track:var(--x-track);--ach-ok:var(--x-ok);--ach-focus:#FFFFFF}
+html:not(.lg-nofx) ${TG} :is(.snake-btn,.desk-ghost,.desk-primary,.lb-register-btn,.game-switch-btn):hover{transform:scale(1.04)}html:not(.lg-nofx) ${TG} :is(.snake-btn,.desk-primary,.lb-register-btn,.game-switch-btn):active{transform:scale(.96);transition-duration:.12s}
+/* pop-ups: solid dark glass */
+html.atc-liquid .xp-milestone-notification{padding:12px 18px;border:0;background:${TOPLIT},var(--x-pop);box-shadow:var(--lg-line),0 16px 40px -12px rgba(0,0,0,.7);backdrop-filter:none;-webkit-backdrop-filter:none;color:#FFFFFF;font:600 14px/20px 'Sora',system-ui,sans-serif;text-shadow:none;${SQ(18)}}
+html.atc-liquid .ach-toast{${SQ(22)}}
+/* Settings: a solid dark slab (it opens over text), rows on hairlines, white where something is chosen. */
+html.atc-liquid .settings-modal-overlay{background:rgba(0,0,0,.6);backdrop-filter:none;-webkit-backdrop-filter:none}
+${LSM}{--att-accent:var(--x-fill);--att-on-accent:var(--x-on-fill);border:0;color:#FFFFFF;font-family:'Sora',system-ui,sans-serif;background:${TOPLIT},var(--x-pop);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:var(--lg-line),0 32px 80px -16px rgba(0,0,0,.8);${SQ(40)}}
+${LSM} .settings-title{background:none;color:#FFFFFF;-webkit-text-fill-color:#FFFFFF;font-weight:600;letter-spacing:-.02em}
+${LSM} .settings-tabs{width:max-content;max-width:100%;gap:4px;padding:0;border:0;background:none;box-shadow:none}
+${LSM} .settings-tab{border:0;background:transparent;color:${OSV};${SQ(14)}}${LSM} .settings-tab:hover{color:#FFFFFF;background:${W(.08)}}${LSM} .settings-tab.is-active{color:var(--x-on-fill);background:var(--x-fill);box-shadow:none}
+${LSM} .settings-option{column-gap:16px;border:0;border-radius:0;margin:0;background:none;box-shadow:0 1px 0 var(--lg-hair)}${LSM} .settings-option:hover{transform:none;background:${W(.04)}}${LSM} .settings-option-label{color:#FFFFFF}${LSM} .settings-option>:is(.toggle-switch,select){flex:none}${LSM} svg:is([data-icon=image],[data-icon=wave]){filter:grayscale(1)}
+${LSM} .toggle-switch{width:52px;height:30px;flex:none;border-radius:999px;background:${W(.12)};box-shadow:${HAIR}}${LSM} .toggle-switch.active{background:var(--x-fill)}
+${LSM} .toggle-switch::after{top:3px;left:3px;width:24px;height:24px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .45s var(--lg-spring)}${LSM} .toggle-switch.active::after{transform:translateX(22px);background:var(--x-on-fill)}
+${LSM} .settings-select,${LSM} .cyber-bg-btn{border:0;color:#FFFFFF;background-color:${W(.07)};box-shadow:${HAIR};${SQ(14)}}${LSM} .settings-select option{background:var(--x-pop);color:#FFFFFF}
+${LSM} .cyber-color-pickers input[type=color]{width:40px;height:40px;border:0;box-shadow:${HAIR};${SQ(14)}}${LSM} input[type=range]{accent-color:#FFFFFF}
+${LSM} .close-modal-button{border:0;color:var(--x-on-fill);background:var(--x-fill);box-shadow:none;${SQ(18)}}
+.lg-optics>summary{cursor:pointer;gap:12px}.lg-optics>summary::-webkit-details-marker{display:none}.lg-optics>summary small{margin-left:auto;opacity:.75;font-size:.75rem}
 .lg-optics>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 3px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}
 .lg-optics[open]>summary::after{rotate:-135deg;margin-bottom:-3px}.lg-optics>.settings-option:not(summary){margin-left:16px}
+/* Palette cards: the wallpaper's colours behind a small clear slab. */
+${LSM} .settings-option:has(>.atc-lgp){flex-wrap:wrap;row-gap:12px}${LSM} .settings-option:has(>.atc-lgp)>select{display:none}
+.atc-lgp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.atc-lgp button{position:relative;height:76px;padding:0;overflow:hidden;border:0;cursor:pointer;background:var(--sw);color:#FFFFFF;box-shadow:${HAIR};${SQ(20)}}
+.atc-lgp button::before{content:"";position:absolute;left:12px;right:12px;top:12px;height:24px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 0 ${W(.7)},inset 0 0 0 1px ${W(.28)};${SQ(12)}}
+.atc-lgp button span{position:absolute;left:12px;right:8px;bottom:9px;text-align:left;font:600 13px/18px 'Sora',system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.atc-lgp button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #FFFFFF}.atc-lgp button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 .settings-modal:not(:has([data-pref=lgPalette] option[value=custom]:checked)) .lg-colors{display:none!important}`;
 // GLASSMORPHIC AURORA surfaces: classic frosted glassmorphism, apart from Liquid's clear bevelled glass. A light gradient over the tint,
 // heavy blur, a uniform 1px white border and a soft palette glow; on hover the palette's hairline fades in along the card's
@@ -2008,62 +2028,174 @@ ${J(LG_FILL, '', toA)}{background:linear-gradient(135deg,${MSC('primary')},${MSC
 ${J(LG_BAR, '', toA)}{backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);border-bottom:1px solid rgba(255,255,255,.1)!important}
 ${J(LG_CARD, '', toAL)}{border-color:rgba(255,255,255,.75)!important;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.15) 55%),var(--lg-base,var(--x-card))!important;
  box-shadow:inset 0 1px 0 #FFFFFF,0 8px 24px var(--x-au-sh),0 22px 50px -24px var(--x-au-glow-l)!important}${J(LG_TILE, '', toAL)}{background:rgba(255,255,255,.45)!important;border-color:rgba(255,255,255,.8)!important}`;
-// CYBERPUNK motion (web theme): the hazard bands crawl one stripe period, a scan line runs down the hero cards, the titles glitch in
-// short bursts, cards boot in once, the HUD grid drifts one cell. Infinite ones follow --x-anim and the widget's calm-while-playing;
-// none under reduced motion (the grid stays, still). Transform, opacity or a band's background-position only.
-const C = 'html[data-att-skin][data-x-fam=cyber]', HZ = '16.97px', CA = a => `color-mix(in srgb,${MSC('primary')} ${a}%,transparent)`, CS2 = a => `color-mix(in srgb,${MSC('secondary')} ${a}%,transparent)`;
-const CY_TITLES = `${C} #global-portal #attendence-record-tab .attendence-inner>div:first-child>h5,${C} app-personal-info-widget figcaption h5 b`;
-const CY_CARDS = `${C} #global-portal :is(.box-widget:not(.box-widget .box-widget),.atc-bg,.main-attendance-table,.gp-footer .footer-col)`;
-const GLITCH = (x, s) => `transform:${x};text-shadow:${s ? `2px 0 ${CA(70)},-2px 0 ${CS2(60)}` : 'var(--x-glow-text)'}`;
-const CY_CSS = `
-${C} body::after{content:"";position:fixed;left:0;right:0;top:-40px;bottom:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,${CS2(7)} 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,${CS2(7)} 0 1px,transparent 1px 40px);-webkit-mask:linear-gradient(180deg,#000,transparent 80%);mask:linear-gradient(180deg,#000,transparent 80%)}
+// CYBERPUNK on the web theme's pages. Effects (cyFx, data-cy-fx): Calm glitches once on load and on hover and boots the cards in; Full adds
+// the crawling hazard band, the scan line, the drifting grid and the title bursts; Performance has none of it. Endless ones follow --x-anim
+// and the widget's calm-while-playing. Full moves even under reduced motion (picking it is asking for it); Calm obeys it. Transform, opacity or a band's background-position only.
+const CYD = "'Oxanium','Chakra Petch',sans-serif", CYL = "'Rajdhani','Chakra Petch',sans-serif";
+const C = 'html[data-att-skin][data-x-fam=cyber]', CFX = v => `${C}[data-cy-fx=${v}]`, HZ = '16.97px', CS2 = a => `color-mix(in srgb,${MSC('primary')} ${a}%,transparent)`, CA = CS2, FR = a => `color-mix(in srgb,var(--rt-border-color) ${a}%,transparent)`;
+const CY_TITLES = s => `${s} #global-portal #attendence-record-tab .attendence-inner>div:first-child>h5,${s} app-personal-info-widget figcaption h5 b`;
+const CY_CARDS = s => `${s} #global-portal :is(.box-widget:not(.box-widget .box-widget),.atc-bg,.main-attendance-table,.gp-footer .footer-col)`;
+const GLITCH = (x, s) => `transform:${x};text-shadow:${s ? `2px 0 ${CS2(80)},-2px 0 ${FR(90)}` : 'none'}`;
+const CY_CSS = () => `
+/* Every surface that cut its corners with a clip takes the palette's corner shape instead. */
+${BEV ? cutSel().map(s => `html[data-x-fam=cyber] ${s}{corner-shape:var(--x-cs)}`).join('') : ''}
+html[data-x-fam=cyber] .atc-chip-b{border-radius:0 0 0 8px;corner-shape:var(--x-cs)}html[data-x-fam=cyber] .atc-chip-t{border-radius:0 8px 0 0;corner-shape:var(--x-cs)}
+html[data-x-fam=cyber] :is(.atc-k,.atc-btn,.atc-chip-b,.atc-srch){font-family:${CYL};font-weight:700}html[data-x-fam=cyber] .atc-k{font-size:13px;letter-spacing:.08em}html[data-x-fam=cyber] :is(.atc-chip-b,.atc-srch,.atc-btn){font-size:15px}
+html[data-x-fam=cyber] :is(.atc-pop,.atc-time) :is(.atc-k,.atc-big){color:var(--x-cd)}html[data-x-fam=cyber] :is(.atc-pop,.atc-time) .atc-big{text-shadow:0 0 calc(26px*var(--rt-glow-k,.6)) color-mix(in srgb,var(--x-cd) calc(80%*var(--rt-glow-k,.6)),transparent)}
+html[data-x-fam=cyber]:root{--x-r-btn-c:0px 8px 0px 8px}html[data-x-fam=cyber] :is(.atc-srch,.atc-chip>button,.atc-btn.is-tonal){box-shadow:none}
+/* pop-ups: one dark plate; the kind shows on its edge */
+html.atc-cy .xp-milestone-notification{padding:12px 18px;background:linear-gradient(180deg,${FR(12)},transparent),${MSC('surface-container')};border:1px solid ${FR(60)};border-left:4px solid var(--x-cd);${BEV ? 'border-radius:0 12px 0 0;corner-shape:bevel' : 'border-radius:0'};box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--rt-text);font:700 16px/20px ${CYL};text-shadow:none}
+html.atc-cy .ach-toast{border-radius:0 12px 0 12px;corner-shape:bevel;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 ${C} app-personal-info-widget figcaption h5 b{display:inline-block}
-@media (prefers-reduced-motion:no-preference){
+${C} .emp-list-table .table-theme th{font-family:${CYL};font-size:14px;letter-spacing:.08em}
+${CFX('full')} body::after{content:"";position:fixed;left:0;right:0;top:-40px;bottom:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,${FR(7)} 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,${FR(7)} 0 1px,transparent 1px 40px);-webkit-mask:linear-gradient(180deg,#000,transparent 80%);mask:linear-gradient(180deg,#000,transparent 80%)}
 @keyframes atcCyCrawl{to{background-position-x:${HZ}}}
 @keyframes atcCyGrid{to{transform:translateY(40px)}}
 @keyframes atcCySweep{0%{transform:translateY(-100%);opacity:0}5%,34%{opacity:1}40%,100%{transform:translateY(0);opacity:0}}
 @keyframes atcCyGlitch{0%,88%,97%,100%{${GLITCH('none')}}89%{${GLITCH('translate(-2px,1px) skewX(-1.4deg)', 1)}}91%{${GLITCH('translate(2px,-1px) skewX(1.2deg)', 1)}}93%{${GLITCH('translate(-1px,0)', 1)}}95%{${GLITCH('translate(1px,1px) skewX(.8deg)')}}}
-@keyframes atcCyBoot{0%{opacity:0;transform:translateY(6px) scaleY(.94);filter:brightness(2.4) saturate(.2)}40%{opacity:1;filter:brightness(1.4) saturate(.7)}100%{opacity:1;transform:none;filter:none}}
-${C} body::after{animation:atcCyGrid 8s linear infinite;animation-play-state:var(--x-anim);will-change:transform}
-${C} :is(.atc-c-profile,.atc-bg.is-hero)::before,html[data-x-fam=cyber] .atc-pop::before{background-size:${HZ} 100%;animation:atcCyCrawl 1.6s linear infinite;animation-play-state:var(--x-anim)}
-${C} :is(.atc-c-profile,.atc-bg.is-hero)::after{content:"";position:absolute;left:0;right:0;top:0;height:100%;z-index:1;pointer-events:none;opacity:0;transform:translateY(-100%);
+${['atcCyHit', 'atcCyHov'].map(n => `@keyframes ${n}{0%,100%{${GLITCH('none')}}20%{${GLITCH('translate(-3px,1px) skewX(-3deg)', 1)}}45%{${GLITCH('translate(3px,-1px) skewX(2deg)', 1)}}70%{${GLITCH('translate(-1px,0)', 1)}}}`).join('')}
+@keyframes atcCyBoot{0%{opacity:0;transform:translateY(6px)}40%{opacity:1}100%{opacity:1;transform:none}}
+${CFX('full')} body::after{animation:atcCyGrid 8s linear infinite;animation-play-state:var(--x-anim);will-change:transform}
+${CFX('full')} :is(.atc-c-profile,.atc-bg.is-hero)::before,html[data-x-fam=cyber][data-cy-fx=full] .atc-pop::before{background-size:${HZ} 100%;animation:atcCyCrawl 1.6s linear infinite;animation-play-state:var(--x-anim)}
+${CFX('full')} :is(.atc-c-profile,.atc-bg.is-hero)::after{content:"";position:absolute;left:0;right:0;top:0;height:100%;z-index:1;pointer-events:none;opacity:0;transform:translateY(-100%);
  background:linear-gradient(180deg,transparent calc(100% - 44px),${CS2(14)} calc(100% - 2px),${CS2(60)});animation:atcCySweep 6s ease-in-out 1.2s infinite;animation-play-state:var(--x-anim)}
-${CY_TITLES}{animation:atcCyGlitch 7s steps(1,end) infinite;animation-play-state:var(--x-anim)}
-${CY_CARDS}{animation:atcCyBoot .5s cubic-bezier(.2,.7,.2,1) backwards}
-${C} #global-portal .row>:nth-child(2) :is(.box-widget,.atc-bg){animation-delay:70ms}${C} #global-portal .row>:nth-child(3) :is(.box-widget,.atc-bg){animation-delay:140ms}${C} #global-portal .row>:nth-child(n+4) :is(.box-widget,.atc-bg){animation-delay:210ms}
-}`;
-// CYBERPUNK SETTINGS (design: MK-IV 2b, "HUD drawer, not a grey sheet"): a chamfered dark drawer with an accent edge bar, rows not
-// cards, group rules, square value chips and toggles, chamfered swatches, a bar-thumb slider and a parallelogram primary button.
-const CSM = 'html[data-atc-theme=retro-futuristic] .settings-modal', CF = "'Rajdhani','Chakra Petch',sans-serif", CHAM = n => `polygon(0 0,calc(100% - ${n}px) 0,100% ${n}px,100% 100%,${n}px 100%,0 calc(100% - ${n}px))`;
+${CY_TITLES(CFX('full'))}{animation:atcCyGlitch 7s steps(1,end) infinite;animation-play-state:var(--x-anim)}
+@media (prefers-reduced-motion:no-preference){${CY_TITLES(CFX('calm'))}{animation:atcCyHit .45s steps(1,end) .5s}${CFX('calm')} #global-portal #attendence-record-tab .attendence-inner>div:first-child>h5:hover,${CFX('calm')} app-personal-info-widget figcaption h5 b:hover{animation:atcCyHov .35s steps(1,end)}
+${CY_CARDS(CFX('calm'))}{animation:atcCyBoot .4s cubic-bezier(.2,.7,.2,1) backwards}}
+${CY_CARDS(CFX('full'))}{animation:atcCyBoot .4s cubic-bezier(.2,.7,.2,1) backwards}
+${C} #global-portal .row>:nth-child(2) :is(.box-widget,.atc-bg){animation-delay:60ms}${C} #global-portal .row>:nth-child(3) :is(.box-widget,.atc-bg){animation-delay:120ms}${C} #global-portal .row>:nth-child(n+4) :is(.box-widget,.atc-bg){animation-delay:180ms}`;
+// The selectors whose rule cuts or rounds a card, a button or a chip with the shared tokens, read from the skin itself.
+let cutS = null;
+const splitSel = t => { const o = ['']; let d = 0; for (const ch of t) { if (ch === '(') d++; else if (ch === ')') d--; if (ch === ',' && !d) o.push(''); else o[o.length - 1] += ch; } return o; };
+const cutSel = () => cutS || (cutS = [...new Set([...(BASE_CSS + SKIN_CSS).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*var\(--x-(?:card-clip|btn-clip|r-(?:card|card-sm|btn|hero|chip))\)/g)].flatMap(m => splitSel(m[1])).map(x => x.trim().replace(/^html\[data-att-skin\]\s*/, '')).filter(x => x && !/^(html|@|:root)/.test(x)))]);
+// CYBERPUNK WIDGET: today's cards on the palette. Frames are thin and dim; the countdown is the one lit block; cyan is what is running or chosen.
+const Y = 'html.atc-cy #total-time-summary.retro-theme', YT = a => `color-mix(in srgb,var(--rt-text) ${a}%,transparent)`, YH = a => `color-mix(in srgb,var(--rt-cyber-hl) ${a}%,transparent)`, YA = a => `color-mix(in srgb,var(--rt-accent) ${a}%,transparent)`;
+const YC = (...r) => BEV ? `border-radius:var(--cy-r${r[0]})!important;corner-shape:var(--x-cs);clip-path:none!important` : `border-radius:2px!important;clip-path:var(--cy-c${r[0]})!important`;
+const GLOW = (px, col, a) => `0 0 calc(${px}px*var(--rt-glow-k)) color-mix(in srgb,${col} calc(${a}%*var(--rt-glow-k)),transparent)`;
+const CYW_CSS = () => { const [cs, cut] = cyCut(P()), sz = [6, 8, 12, 16, 24]; return `
+html.atc-cy{${sz.map(n => `--cy-r${n}:${cut(n)};--cy-c${n}:${cs === 'round' ? 'none' : `polygon(0 0,calc(100% - ${n}px) 0,100% ${n}px,100% 100%,${n}px 100%,0 calc(100% - ${n}px))`}`).join(';')}}
+${Y}{--att-panel:var(--rt-bg-2);--att-card:var(--rt-bg-2);--att-border:${FR(42)};--att-shadow:none;--att-text:var(--rt-text);--att-muted:var(--md-sys-color-on-surface-variant);--att-accent:var(--md-sys-color-primary);--att-on-accent:var(--md-sys-color-on-primary);--att-ink:var(--md-sys-color-primary);
+ --att-track:${FR(22)};--att-inner:${FR(8)};--att-inner-b:${FR(28)};--att-display:${CYD};--att-ok:var(--x-ok);--att-danger:var(--x-danger);--att-low:var(--x-low);--att-tense:var(--x-tense);--att-void:var(--x-void);--att-up:var(--x-ok);--att-run:var(--x-tense);--att-home:var(--x-home)}
+${Y}:is(*,:hover){background:linear-gradient(180deg,${FR(7)},transparent 160px),var(--rt-bg-1)!important;border:1px solid ${FR(75)}!important;${YC(24)};box-shadow:${GLOW(30, 'var(--rt-glow-color)', 70)}!important}
+${Y} :is(.ws-head,.ws-card,.xpr,.desk,.ws-rewards,.snake-game-header) :is(*,::before,::after){text-shadow:none!important}
+${Y} :is(.ws-card,.xpr,.snake-game-container,.desk-body){position:relative;background:linear-gradient(180deg,${FR(9)},transparent 90px),var(--rt-bg-2)!important;border:1px solid ${FR(42)}!important;${YC(16)};box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--rt-text);font-family:${CYL}}
+${Y} .desk-body{position:absolute}
+${Y} :is(.ws-card,.xpr)::before{content:"";position:absolute;left:-1px;top:20px;width:3px;height:28px;background:var(--rt-border-color)}
+${Y} :is(.ws-card,.ws-rewards,.xpr,.desk,.ws-head) :is(button,input,textarea,span,b,em,i,small,p,label,figcaption,blockquote,a){font-family:inherit}
+${Y}.game-mode-off>.ws-center{padding:18px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none}${Y}.game-mode-off .ws-card{padding:16px 18px}
+/* header: the title gives way to the buttons, never runs under them */
+${Y} .ws-head{container-type:inline-size;gap:14px;padding:0;font-family:${CYL}}${Y} .rt-subcode,${Y} .rt-live{display:none}
+${Y} .ws-head .emoji-display{width:56px;height:56px;font-size:38px;background:${YH(10)};border:1px solid ${YH(60)};${YC(12)};filter:none!important}
+${Y} .ws-head .summary-title{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 24px/30px ${CYD}!important;letter-spacing:.03em!important;text-transform:none!important;color:var(--rt-text)!important}
+${Y} .ws-sub{font:600 15px/20px ${CYL};color:var(--att-muted)}
+${Y} .ws-head :is(.settings-button,.developer-info){width:40px;height:40px;background:${FR(10)}!important;border:1px solid ${FR(50)}!important;${YC(8)};color:var(--rt-text)!important}${Y} .ws-head :is(.settings-button,.developer-info):hover{background:${FR(26)}!important;color:var(--rt-text)!important}
+${Y} .ws-head .pip-button{height:40px;padding:0 16px 0 12px;background:var(--att-accent)!important;border:0!important;${YC(8)};color:var(--att-on-accent)!important;font:700 16px/20px ${CYL}!important;letter-spacing:.02em!important;text-transform:none!important}
+${Y} .ws-head .pip-button:hover{background:color-mix(in srgb,var(--att-accent) 82%,#FFFFFF)!important;color:var(--att-on-accent)!important}
+@container (max-width:520px){${Y} .ws-head .pip-text{display:none}${Y} .ws-head .pip-button{width:40px;padding:0;justify-content:center}${Y} .ws-head .summary-title{font-size:21px!important;line-height:26px!important}}
+@container (max-width:440px){${Y} .ws-head .emoji-display{width:48px;height:48px;font-size:32px}${Y} .ws-head .summary-title{font-size:19px!important;line-height:21px!important;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
+/* the countdown: the one lit block. Its barcode is today's punches (cyBar). */
+${Y} .ws-time{container-type:inline-size;padding:18px 20px;background:linear-gradient(100deg,${YA(17)},${YA(3)} 75%),var(--rt-bg-2)!important;border:1px solid var(--x-cd)!important;${YC(24)};box-shadow:${GLOW(28, 'var(--x-cd)', 70)}!important;--ws-tone:var(--x-cd)!important;--ws-fill:var(--att-accent)!important}
+${Y} .ws-time::before{background:var(--x-cd)}${Y} .ws-time::after{content:"";position:absolute;right:34px;top:10px;width:96px;height:10px;background:var(--cy-bar,none) right/auto 100% no-repeat;opacity:.8;pointer-events:none}
+${Y} .ws-time-top{align-items:flex-end;padding-top:4px}${Y} .ws-k{font:700 15px/20px ${CYL};letter-spacing:.08em;text-transform:none;color:var(--x-cd)}
+${Y} .ws-big{font:700 clamp(38px,15cqi,68px)/1.02 ${CYD}!important;letter-spacing:-.01em;white-space:nowrap;color:var(--x-cd)!important;text-shadow:${GLOW(30, 'var(--x-cd)', 90)}!important}
+${Y} .ws-at{font:600 15px/20px ${CYL};color:var(--att-muted);white-space:nowrap}${Y} .ws-at b{font:700 clamp(17px,5.4cqi,24px)/1.2 ${CYD};color:var(--rt-text)}
+${Y} .ws-slot.is-now{background:${YH(14)};border:1px solid var(--att-accent);border-radius:8px;corner-shape:bevel}
+${Y} .rt-hud-rail{gap:10px;margin:0 0 8px}${Y} .rt-code{font:600 13px/16px ${CYL};letter-spacing:.04em;color:var(--att-muted)}${Y} .rt-code.is-block{padding:2px 10px 2px 8px;background:var(--x-cd);color:var(--rt-bg-1);font-weight:700}
+html.atc-cy:not([data-cy-fx=full]) #total-time-summary.retro-theme .rt-hud-rail>:nth-child(n+5){display:none}
+${Y} .rt-ruler{font:600 12px/14px ${CYL};color:var(--att-muted)}${Y} .ws-time .progress-bar{height:10px;border-color:${FR(45)}!important}${Y} .ws-time .progress-bar::after{background:#FFFFFF}
+/* today: status, timeline, punch log, totals */
+${Y} .ws-day-head{font:700 19px/24px ${CYD};letter-spacing:.02em}${Y} .ws-sessions{font:600 15px/20px ${CYL};color:var(--att-accent)}
+${Y} .ws-pill{background:${YH(12)};border:1px solid ${YH(55)};${YC(8)};color:var(--att-accent);font:700 15px/20px ${CYL};white-space:nowrap;flex:none}
+${Y} .ws-tl-bar{border-radius:0;background:${FR(8)};border:1px solid ${FR(42)}}${Y} .ws-tl-shift{background:${YA(8)};border-color:${YA(75)}}${Y} .ws-tl-work{border-radius:0;background-color:var(--att-accent);background-image:none;box-shadow:${GLOW(14, 'var(--att-accent)', 80)}}
+html.atc-cy[data-cy-fx=full] #total-time-summary.retro-theme .ws-tl-work{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.28) 0 4px,transparent 4px 8px)}
+${Y} .ws-tl-now{background:#FFFFFF}${Y} .ws-tl-ticks span{font:600 12px/14px ${CYL};color:var(--att-muted)}
+${Y} .ws-day .modern-table{margin:0;table-layout:fixed;background:none!important;clip-path:none!important;filter:none!important;border-collapse:separate;border-spacing:0 4px;overflow:visible}
+${Y} .modern-table caption.rt-sec{background:none;border:0;color:var(--rt-text)}${Y} .rt-sec-row{padding:0 0 4px}${Y} .rt-sec-glyph{height:12px;background:var(--rt-border-color);box-shadow:none}${Y} .rt-sec-fill{height:1px;background:${FR(30)};animation:none}
+${Y} .rt-sec-name{font:700 16px/20px ${CYD};letter-spacing:.02em;text-transform:none}${Y} .rt-sec-meta{font:600 13px/16px ${CYL};letter-spacing:.02em;text-transform:none;color:var(--att-muted)}${Y}.game-mode-off .modern-table caption.rt-sec,${Y} .modern-table tr:has(>.rt-tbl-foot){display:none}
+${Y} .modern-table :is(thead,tr,th){background:none!important;border:0!important}
+${Y} .modern-table th{padding:2px 6px 2px 12px!important;text-align:left;font:600 14px/18px ${CYL}!important;letter-spacing:.02em!important;text-transform:none!important;color:var(--att-muted)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}${Y} .modern-table th:first-child{width:34px}
+${Y} .modern-table tbody td{height:40px;padding:0 6px 0 12px!important;text-align:left;font:600 16px/20px ${CYD}!important;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--rt-text)!important;background:${FR(8)}!important;border:0!important}
+${Y} .modern-table tbody td:first-child{border-left:2px solid ${FR(65)}!important;color:var(--att-muted)!important}${Y} .modern-table tbody td:nth-child(4){color:var(--att-accent)!important}${Y} .modern-table tbody td:nth-child(5){color:var(--att-muted)!important}
+${Y} .modern-table tbody tr.rt-active td{background:${YH(14)}!important;color:var(--rt-text)!important}${Y} .modern-table tbody tr.rt-active td:first-child{border-left:3px solid var(--att-accent)!important}${Y} .modern-table tbody tr.rt-active td:nth-child(4){color:var(--att-accent)!important}
+${Y} .modern-table tbody tr:hover td{background:${FR(16)}!important}${Y} .modern-table td.gap-warning{background:var(--x-tense-container)!important;color:var(--x-on-tense-container)!important;white-space:normal}
+${Y} .ws-out-live b{font:700 15px/20px ${CYL};color:var(--att-accent)}${Y} .ws-out-live b::before{border-radius:0;background:var(--att-accent)}
+${Y} .ws-total-row td{height:30px;padding:0 6px 0 12px!important;border:0!important;font:600 15px/20px ${CYD}!important;font-variant-numeric:tabular-nums;color:var(--att-muted)!important;white-space:nowrap}
+${Y} :is(.ws-hint,.ws-tot,.xpr-row,.xpr-stat,.xp-achievements){background:${FR(8)};border:1px solid ${FR(26)};border-radius:0;box-shadow:none}${Y} .ws-hint{font:600 15px/20px ${CYL};color:var(--att-muted)}
+${Y} .ws-totals{container-type:inline-size;gap:8px}${Y} .ws-tot{min-width:0;padding:0 0 0 14px;overflow:hidden;font:600 14px/18px ${CYL};white-space:nowrap}${Y} .ws-tot b{font:700 clamp(13px,4.6cqi,20px)/24px ${CYD};color:var(--rt-text);overflow:hidden;text-overflow:ellipsis}${Y} .ws-tot:first-child b{color:var(--att-accent)}
+${Y} .ws-rewards{height:auto;padding:12px 14px;flex-wrap:wrap;justify-content:space-between;gap:10px 14px;background:${FR(8)};border:1px solid ${FR(26)};font:600 15px/20px ${CYL};color:var(--att-muted)}${Y} .ws-rw-streak{font:700 16px/20px ${CYL}}
+${Y} .ws-rw-xp{order:3;flex:1 0 100%}${Y} .ws-rw-xp b,${Y} .xpr-level{height:28px;padding:0 12px;background:var(--x-cd);color:var(--rt-bg-1);${YC(8)};font:700 15px/20px ${CYL}}${Y} .ws-rw-xp>span{min-width:60px}${Y} .ws-rw-xp em{font:600 15px/20px ${CYL}}
+${Y} :is(.ws-rw-xp>span,.xpr-bar){border-radius:0;background:${YA(20)}}${Y} :is(.ws-rw-xp i,.xpr-fill){border-radius:0;background:var(--x-cd);box-shadow:none}
+${Y} .rt-ticker-run{font:600 13px/16px ${CYL};letter-spacing:.04em;color:var(--att-muted)}
+/* rewards, leaderboard, desk */
+html.atc-cy .ach-ui{--ach-font:${CYL};--ach-display:${CYD};--ach-muted:var(--md-sys-color-on-surface-variant);--ach-accent:var(--md-sys-color-primary);--ach-on-accent:var(--md-sys-color-on-primary);--ach-ink:var(--md-sys-color-primary);--ach-bar:var(--x-cd);--ach-ok:var(--x-ok);--ach-focus:var(--md-sys-color-primary)}
+${Y} .xpr-title>span,${Y} .ws-board-head>span:first-child,${Y} .snake-game-title{font:700 17px/22px ${CYD}!important;letter-spacing:.02em!important;text-transform:none!important}${Y} .snake-game-title{min-width:0;border:0!important;padding:0!important;font-size:15px!important;letter-spacing:0!important}
+${Y} .xpr-title,${Y} .ws-board-head>span:first-child>svg,${Y} .snake-game-title>svg{color:var(--att-accent)}${Y} .xpr-title>span{color:var(--rt-text)}
+${Y} :is(.xpr-info,.xpr-row,.xpr-streak-n,.xpr-muted,.xp-achievements,.ws-join,.ws-board-sub,.ws-board-empty){font-size:14px;font-weight:600}${Y} .xpr-stat-l{font:600 14px/18px ${CYL}}${Y} .xpr-stat-v{font:700 22px/26px ${CYD};color:var(--rt-text)}
+${Y} :is(.xp-achievements-view-all,.desk-primary,.lb-register-btn){background:var(--att-accent);border:0;${YC(8)};color:var(--att-on-accent);font:700 15px/20px ${CYL};box-shadow:none}${Y} .desk-ghost{background:${FR(12)};border:1px solid ${FR(45)};${YC(8)};color:var(--rt-text);font:700 15px/20px ${CYL}}
+${Y} :is(.ws-join-in,.desk-edit textarea,.desk-edit input){border-radius:0;background:${FR(8)};border:1px solid ${FR(42)};color:var(--rt-text);font:600 15px/20px ${CYL}}${Y} .ws-join-in:focus{outline:1px solid var(--att-accent);outline-offset:0;border-color:var(--att-accent)}${Y} .ws-board-sync{border-radius:0}
+${Y} .desk-qbg{display:none}${Y} .desk-q blockquote{font:600 21px/28px ${CYD};font-style:normal}${Y} .desk.has-img .desk-q blockquote{font-size:16px;line-height:22px}${Y} .desk-q figcaption{font:600 14px/18px ${CYL}}${Y} .desk-q svg{color:var(--att-accent)}
+${Y} :is(.desk-menu,.desk-toast,.desk-empty){border-radius:0}${Y} .desk-kebab{border-radius:0;backdrop-filter:none;background:var(--rt-bg-1);border-color:${FR(50)}}${Y} .desk-mi{font:600 15px/20px ${CYL}}
+/* game tabs and buttons; the games draw themselves */
+${Y} .game-switch-btn,${Y} .snake-btn{background:${FR(12)}!important;border:1px solid ${FR(45)}!important;${YC(8)};color:var(--rt-text)!important}${Y} .snake-btn{font:700 15px/20px ${CYL}!important;letter-spacing:.02em!important;text-shadow:none!important}
+${Y} :is(.game-switch-btn,.snake-btn):hover{background:${FR(26)}!important;color:var(--rt-text)!important}${Y} .game-switch-btn.active,${Y} .snake-btn.is-primary{background:var(--att-accent)!important;border-color:var(--att-accent)!important;color:var(--att-on-accent)!important}
+${Y} .snake-btn.is-primary:hover{background:color-mix(in srgb,var(--att-accent) 82%,#FFFFFF)!important;color:var(--att-on-accent)!important}${Y} .game-switch-btn svg{width:22px;height:22px}${Y} .game-switcher{padding-top:0}
+${Y} :is(.snake-mode-chip,.game-score-btn,.snake-score){border-radius:0;font:600 14px/18px ${CYL}!important}${Y} .snake-canvas{border:1px solid ${FR(42)}!important}
+${Y} :is(.pip-ph-back){background:var(--att-accent);box-shadow:none;color:var(--att-on-accent);${YC(8)};font:700 15px/20px ${CYL}}
+/* Performance: no shadow, blur or filter on the panel's own cards */
+html.atc-cy[data-cy-fx=perf] #total-time-summary.retro-theme:is(*,:hover),html.atc-cy[data-cy-fx=perf] #total-time-summary.retro-theme :is(.ws-card,.ws-tl-work,.progress-fill,.ws-big,.emoji-display,.rt-sec-glyph){box-shadow:none!important;text-shadow:none!important;filter:none!important}
+@media (prefers-reduced-motion:no-preference){html.atc-cy[data-cy-fx=calm] #total-time-summary.retro-theme .summary-title{animation:atcCyHit .45s steps(1,end) .5s!important}html.atc-cy[data-cy-fx=calm] #total-time-summary.retro-theme :is(.summary-title,.ws-big):hover{animation:atcCyHov .35s steps(1,end)!important}
+html.atc-cy[data-cy-fx=calm] #total-time-summary.retro-theme.cy-over .ws-big{animation:atcCyHit .45s steps(1,end) 3}}
+html.atc-cy[data-cy-fx=full] #total-time-summary.retro-theme.cy-over .ws-big{animation:atcCyHit .45s steps(1,end) 3}`; };
+// Today's punches as a barcode: each digit is a bar and a gap. Rewritten only when a punch is added.
+let cyBarK = '';
+function cyBar(on) {
+    if (!on) { if (cyBarK) { cyBarK = ''; style('atc-cy-bar', null); } return; }
+    const w = D.getElementById('total-time-summary'); if (!w) return; w.classList.toggle('cy-over', times().st === 'over');
+    const k = [...w.querySelectorAll('.modern-table tbody tr>td:nth-child(2),.modern-table tbody tr>td:nth-child(3)')].map(t => t.textContent.replace(/\D/g, '')).join('').slice(0, 24); if (!k || k === cyBarK) return; cyBarK = k;
+    let x = 0; const st = []; for (const d of k) { const b = 1 + d % 3, g = 1 + (d > 4); st.push(`currentColor ${x}px ${x + b}px`, `transparent ${x + b}px ${x + b + g}px`); x += b + g; }
+    style('atc-cy-bar', `${Y} .ws-time{--cy-bar:linear-gradient(90deg,${st.join(',').replace(/currentColor/g, 'var(--x-cd)')},transparent ${x}px)}`);
+}
+// CYBERPUNK SETTINGS (after Cybersense): a cut dark frame, tabs under a thin line, rows not cards, cut fields and toggles, a bar-thumb slider,
+// the palettes as cards drawn from their own colours, Effects as a button group.
+const CSM = 'html[data-atc-theme=retro-futuristic] .settings-modal', CF = CYL, CHAM = n => `polygon(0 0,calc(100% - ${n}px) 0,100% ${n}px,100% 100%,${n}px 100%,0 calc(100% - ${n}px))`, CUT = n => BEV ? `border-radius:0 ${n}px 0 ${n}px;corner-shape:bevel` : `border-radius:0;clip-path:${CHAM(n)}`;
 const CYS_CSS = `
 html[data-atc-theme=retro-futuristic] .settings-modal-overlay{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px),rgba(0,0,0,.6);backdrop-filter:none;-webkit-backdrop-filter:none}
-${CSM}{min-width:420px;padding:0 0 4px;border:1px solid ${W(.16)};border-radius:0;background:${MSC('surface-container-lowest')};backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:${W(.85)};font-family:${CF};clip-path:${CHAM(22)};transition:opacity .18s linear,transform .18s ease-out,visibility .18s}
-${CSM}::before{content:"";position:absolute;left:0;top:44px;width:3px;height:70px;background:${MSC('primary')};box-shadow:0 0 14px ${MSC('primary')}}
+${CSM}{min-width:420px;padding:0 0 4px;border:1px solid ${FR(70)};background:linear-gradient(180deg,${FR(10)},transparent 180px),${MSC('surface')};backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 24px 60px rgba(0,0,0,.6);color:var(--rt-text);font-family:${CF};${CUT(22)};transition:opacity .18s linear,transform .18s ease-out,visibility .18s}
+${CSM}::before{content:"";position:absolute;left:-1px;top:44px;width:3px;height:56px;background:var(--rt-border-color)}
 ${CSM} .settings-title{display:flex;align-items:center;margin:0 0 4px;padding:13px 18px;border-bottom:1px solid ${W(.13)};background:none;-webkit-text-fill-color:currentColor;color:#FFFFFF;text-shadow:none;font-size:0;line-height:1.2}
-${CSM} .settings-title::before{content:"Settings";font:800 13px 'Orbitron',sans-serif;letter-spacing:.2em;text-transform:uppercase}${CSM} .settings-title::after{content:"CFG.V8";margin-left:auto;font:400 9.5px 'Share Tech Mono',monospace;letter-spacing:.1em;color:${W(.33)}}
+${CSM} .settings-title::before{content:"Settings";font:700 20px/26px ${CYD};letter-spacing:.02em}
 ${CSM} .settings-tabs{gap:0;margin:0 18px 4px;border-bottom:1px solid ${W(.09)}}
-${CSM} .settings-tab{margin-bottom:-1px;padding:9px 12px 8px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:${W(.45)};font:700 11px ${CF};letter-spacing:.16em;text-transform:uppercase}
-${CSM} .settings-tab:hover{color:${W(.85)}}${CSM} .settings-tab.is-active{background:transparent;color:#FFFFFF;border-color:transparent;border-bottom-color:${MSC('primary')}}${CSM} .settings-tab:focus-visible{outline:1px solid ${MSC('primary')};outline-offset:-2px}
+${CSM} .settings-tab{margin-bottom:-1px;padding:9px 12px 8px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:${MSC('on-surface-variant')};font:700 15px/20px ${CF};letter-spacing:.02em}
+${CSM} .settings-tab:hover{color:${W(.85)}}${CSM} .settings-tab.is-active{background:${CA(12)};color:${MSC('primary')};border-color:transparent;border-bottom-color:${MSC('primary')}}${CSM} .settings-tab:focus-visible{outline:1px solid ${MSC('primary')};outline-offset:-2px}
 ${CSM} .att-ico{filter:grayscale(1) brightness(1.8);opacity:.7}${CSM} :is(.settings-option-label,.settings-subhead,.close-modal-button)>.att-ico{display:none}
-${CSM} .settings-subhead{display:flex;align-items:center;gap:9px;margin:0;padding:11px 18px 7px;color:${W(.34)};font:600 9px ${CF};letter-spacing:.24em;text-transform:uppercase}${CSM} .settings-subhead::after{content:"";flex:1;height:1px;background:${W(.09)}}
+${CSM} .settings-subhead{display:flex;align-items:center;gap:9px;margin:0;padding:14px 18px 7px;color:var(--rt-text);font:700 15px/18px ${CYD};letter-spacing:.02em;text-transform:none}${CSM} .settings-subhead::after{content:"";flex:1;height:1px;background:${FR(55)}}
 ${CSM} .settings-option{gap:12px;margin:0;padding:9px 18px;border:0;border-top:1px solid ${W(.05)};border-radius:0;background:transparent;box-shadow:none;transition:background .15s}${CSM} .settings-option:hover{background:${W(.03)};transform:none}
-${CSM} .settings-option-label{color:${W(.85)};font:600 12px/1.35 ${CF};letter-spacing:.1em;text-transform:uppercase}
-${CSM} .settings-option-label small{display:block;margin-top:2px;font:400 10px 'Share Tech Mono',monospace!important;letter-spacing:.08em;text-transform:none;color:${W(.45)};opacity:1!important}
-${CSM} .settings-select{min-width:96px;padding:5px 10px;border:1px solid ${CA(50)};border-radius:0;background:${CA(6)};color:#FFFFFF;font:400 11px 'Share Tech Mono',monospace;letter-spacing:.06em;text-align:right;text-align-last:right;box-shadow:none}
-${CSM} .settings-select:hover{background:${CA(12)};border-color:${MSC('primary')}}${CSM} .settings-select:focus{border-color:${MSC('primary')};box-shadow:0 0 0 1px ${MSC('primary')}}${CSM} .settings-select option{background:${MSC('surface-container')};color:#FFFFFF}
+${CSM} .settings-option-label{color:var(--rt-text);font:600 16px/20px ${CF};letter-spacing:.01em}
+${CSM} .settings-option-label small{display:block;margin-top:2px;font:600 13px/16px ${CF}!important;color:${MSC('on-surface-variant')};opacity:1!important}
+${CSM} .settings-select{min-width:96px;padding:6px 12px;border:1px solid ${FR(60)};${CUT(7)};background:${FR(10)};color:var(--rt-text);font:600 15px/20px ${CF};text-align:right;text-align-last:right;box-shadow:none}
+${CSM} .settings-select:hover{background:${FR(18)};border-color:var(--rt-border-color)}${CSM} .settings-select:focus{border-color:${MSC('primary')};box-shadow:0 0 0 1px ${MSC('primary')}}${CSM} .settings-select option{background:${MSC('surface-container')};color:#FFFFFF}
 ${CSM} .toggle-switch{flex:none;width:36px;height:18px;border-radius:0;background:${W(.06)};box-shadow:inset 0 0 0 1px ${W(.2)}}${CSM} .toggle-switch.active{background:${CA(22)};box-shadow:inset 0 0 0 1px ${MSC('primary')}}
 ${CSM} .toggle-switch::after{top:3px;left:3px;width:12px;height:12px;border-radius:0;background:${W(.55)};box-shadow:none;transition:transform .15s linear}${CSM} .toggle-switch.active::after{transform:translateX(18px);background:${MSC('primary')};box-shadow:0 0 8px ${MSC('primary')}}
-${CSM} .cyber-color-pickers label{color:${W(.45)};font:400 9px 'Share Tech Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
-${CSM} .cyber-color-pickers input[type=color]{width:30px;height:30px;border:1px solid ${W(.2)};border-radius:0;clip-path:${CHAM(6)}}${CSM} .cyber-color-pickers input[type=color]::-webkit-color-swatch{border:0;border-radius:0}
-${CSM} .cyber-palette-btn{width:34px;height:24px;border:1px solid ${W(.2)};border-radius:0;clip-path:${CHAM(6)};transform:none}${CSM} .cyber-palette-btn:hover{transform:none;border-color:${W(.5)}}${CSM} .cyber-palette-btn.active{transform:none;border-color:#FFFFFF;box-shadow:inset 0 0 0 2px ${MSC('surface-container-lowest')}}
+${CSM} .cyber-color-pickers label{color:${MSC('on-surface-variant')};font:600 13px/16px ${CF}}
+${CSM} .cyber-color-pickers input[type=color]{width:30px;height:30px;border:1px solid ${W(.2)};${CUT(6)}}${CSM} .cyber-color-pickers input[type=color]::-webkit-color-swatch{border:0;border-radius:0}
+${CSM} .cy-pals{display:block}${CSM} .cy-pals>.settings-option-label{display:none}${CSM} .cyber-palette-swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+${CSM} .cyber-palette-btn{position:relative;display:block;width:auto;height:74px;padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--f) 65%,transparent);${CUT(10)};background:linear-gradient(180deg,color-mix(in srgb,var(--f) 26%,transparent),transparent 60%),var(--b);transform:none;transition:border-color .15s}
+${CSM} .cyber-palette-btn i{position:absolute;left:10px;right:10px;top:10px;height:28px;background:linear-gradient(var(--a),var(--a)) 0 0/46% 14px no-repeat,linear-gradient(var(--h),var(--h)) 0 100%/72% 6px no-repeat,linear-gradient(color-mix(in srgb,var(--f) 34%,transparent),color-mix(in srgb,var(--f) 34%,transparent)) 0 100%/100% 6px no-repeat}
+${CSM} .cyber-palette-btn span{position:absolute;left:10px;right:8px;bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font:700 14px/18px ${CF};color:var(--t)}
+${CSM} .cyber-palette-btn:hover{transform:none;border-color:var(--f)}${CSM} .cyber-palette-btn.active{transform:none;border:2px solid var(--h);box-shadow:none}${CSM} .cyber-palette-btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+html.atc-cy .settings-option:has(>.atc-cyfx)>select{display:none}.atc-cyfx{display:flex;margin-left:auto}.atc-cyfx button{height:34px;padding:0 14px;border:1px solid ${FR(60)};border-left-width:0;border-radius:0;background:${FR(10)};color:var(--rt-text);font:700 15px/20px ${CF};cursor:pointer}
+.atc-cyfx button:first-child{border-left-width:1px}.atc-cyfx button:last-child{border-radius:0 8px 0 0;corner-shape:bevel}.atc-cyfx button:hover{background:${FR(22)}}.atc-cyfx button[aria-pressed=true]{background:${MSC('primary')};border-color:${MSC('primary')};color:${MSC('on-primary')}}.atc-cyfx button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+${CSM} .lg-optics>summary{cursor:pointer;list-style:none}${CSM} .lg-optics>summary::-webkit-details-marker{display:none}${CSM} .lg-optics>summary small{margin-left:auto;font:600 13px/16px ${CF};color:${MSC('on-surface-variant')};opacity:1}
+${CSM} .lg-optics>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 3px 0;border:solid ${MSC('primary')};border-width:0 2px 2px 0;rotate:45deg}${CSM} .lg-optics[open]>summary::after{rotate:-135deg;margin-bottom:-3px}
 ${CSM} input[type=range]{-webkit-appearance:none;appearance:none;height:14px;background:transparent}${CSM} input[type=range]::-webkit-slider-runnable-track{height:6px;background:${CA(16)};border:1px solid ${W(.08)}}
 ${CSM} input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:14px;margin-top:-5px;border:0;border-radius:0;background:#FFFFFF;box-shadow:0 0 10px #FFFFFF}
-${CSM} .cyber-bg-opacity-label{font:400 11px 'Share Tech Mono',monospace;color:${MSC('primary')}}
-${CSM} .cyber-bg-btn{padding:6px 10px;border:1px solid ${W(.2)};border-radius:0;background:transparent;color:${W(.7)};font:700 10.5px ${CF};letter-spacing:.14em;text-transform:uppercase;box-shadow:none}${CSM} .cyber-bg-btn:hover{color:#FFFFFF;border-color:${W(.45)};background:transparent;transform:none}
-${CSM} .close-modal-button{display:block;width:calc(100% - 36px);margin:14px 18px 12px;padding:11px 0;border:0;border-radius:0;background:${MSC('primary')};color:${MSC('on-primary')};font:700 11.5px ${CF};letter-spacing:.16em;text-transform:uppercase;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:none;transition:background .15s}
+${CSM} .cyber-bg-opacity-label{font:600 15px/20px ${CF};color:${MSC('primary')}}${CSM} .cyber-contrast-chip{font:600 14px/18px ${CF}}
+${CSM} .cyber-bg-btn{padding:6px 12px;border:1px solid ${FR(50)};${CUT(7)};background:${FR(10)};color:var(--rt-text);font:700 14px/18px ${CF};box-shadow:none}${CSM} .cyber-bg-btn:hover{color:#FFFFFF;border-color:var(--rt-border-color);background:${FR(22)};transform:none}
+${CSM} .close-modal-button{display:block;width:calc(100% - 36px);margin:14px 18px 12px;padding:11px 0;border:0;border-radius:0;background:${MSC('primary')};color:${MSC('on-primary')};font:700 16px/20px ${CF};letter-spacing:.02em;${CUT(10)};box-shadow:none;transition:background .15s}
 ${CSM} .close-modal-button:hover{background:#FFFFFF;color:#07080B;transform:none;box-shadow:none}
-@media (prefers-reduced-motion:no-preference){@keyframes atcCySetBoot{0%{opacity:0;transform:translate(-50%,-50%) scaleY(.94);filter:brightness(2.4) saturate(.2)}40%{opacity:1;filter:brightness(1.4) saturate(.7)}100%{transform:translate(-50%,-50%);filter:none}}
-${CSM}.active{animation:atcCySetBoot .45s cubic-bezier(.2,.7,.2,1) backwards}}`;
+@keyframes atcCySetBoot{0%{opacity:0;transform:translate(-50%,-50%) scaleY(.96)}100%{transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion:no-preference){html[data-cy-fx=calm][data-atc-theme=retro-futuristic] .settings-modal.active{animation:atcCySetBoot .25s cubic-bezier(.2,.7,.2,1) backwards}}
+html[data-cy-fx=full][data-atc-theme=retro-futuristic] .settings-modal.active{animation:atcCySetBoot .25s cubic-bezier(.2,.7,.2,1) backwards}`;
 // Liquid Glass is dark glass under either OS scheme: the widget sheet's OS-light rules (panel, games, modal) get a zero-specificity
 // :where(html:not(.atc-liquid)) guard, once per sheet, so the cascade among them is unchanged.
 function lgDarkOnly() {
@@ -2083,48 +2215,42 @@ D.addEventListener('pointermove', e => {
     lgEv = e;
 }, { passive: true });
 
-// LIQUID ENGINE (design: LiquidStage, WebGL1), only for a glass theme's image background (Liquid or Aurora). The image is drawn into a texture; every --lg
-// surface is a quad over it: rounded-rect SDF → bevel height (steep at the rim, flat inside) → normal → Snell refraction (n 1.5) → the
-// image sampled at the bent spot once per colour channel. Glass in glass bends its parent's composite; specular light is an additive
-// pass. Page content stays above the canvas, so type is never bent. Renders on demand (pointer, scroll, resize, surface transitions,
-// DOM changes) with a short tail, then idles.
+// LIQUID ENGINE (WebGL1), only for Liquid with an image background. The image is drawn into a texture; every --lg surface is a quad over it: squircle
+// SDF → a flat middle and a rounded rim that looks into the slab, sampled in seven steps from red to blue, so the wallpaper bends and splits at the
+// edge and stays sharp inside. Brightness is then capped (LG_CAP), which keeps type readable over any image. Glass on glass bends its parent's
+// composite; the edge light is an additive pass. Page content stays above the canvas, so type is never bent. Renders on demand (pointer, scroll,
+// resize, surface transitions, DOM changes) with a short tail, then idles.
 const VSF = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const FS_BG = `precision highp float;uniform vec2 u_res;uniform float u_dpr;uniform vec2 u_par;uniform sampler2D u_img;uniform vec2 u_imgSize;uniform float u_imgDim;uniform vec2 u_mouse;uniform float u_mouseOn;uniform vec3 u_glint;
+const FS_BG = `precision highp float;uniform vec2 u_res;uniform float u_dpr;uniform vec2 u_par;uniform sampler2D u_img;uniform vec2 u_imgSize;uniform float u_imgDim;uniform vec2 u_mouse;uniform float u_mouseOn;uniform vec3 u_glint;uniform float u_grade;
 void main(){vec2 p=vec2(gl_FragCoord.x,u_res.y*u_dpr-gl_FragCoord.y)/u_dpr;float sc=max(u_res.x/u_imgSize.x,u_res.y/u_imgSize.y)*1.06;vec2 sz=u_imgSize*sc;vec2 o=(u_res-sz)*.5+u_par*vec2(-18.,-12.);
-vec3 col=texture2D(u_img,clamp((p-o)/sz,0.,1.)).rgb*(1.-u_imgDim);col+=u_glint*.07*u_mouseOn*exp(-dot(p-u_mouse,p-u_mouse)/67600.);gl_FragColor=vec4(col,1.);}`;
+vec3 col=texture2D(u_img,clamp((p-o)/sz,0.,1.)).rgb*(1.-u_imgDim);float y=dot(col,vec3(.299,.587,.114));col=mix(col,mix(vec3(y),col,.92)*pow(max(y,.001),.75),u_grade);col+=u_glint*.05*u_mouseOn*exp(-dot(p-u_mouse,p-u_mouse)/67600.);gl_FragColor=vec4(col,1.);}`;
 const FS_COPY = 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_dev;void main(){gl_FragColor=texture2D(u_tex,gl_FragCoord.xy/u_dev);}';
-const VSP = `attribute vec2 a_pos;attribute vec4 a_rect;attribute vec4 a_geo;attribute vec4 a_tint;attribute vec2 a_fx;attribute vec4 a_clip;uniform vec2 u_res;
-varying vec2 v_p;varying vec4 v_rect;varying vec4 v_geo;varying vec4 v_tint;varying vec2 v_fx;varying vec4 v_clip;
-void main(){v_p=a_pos;v_rect=a_rect;v_geo=a_geo;v_tint=a_tint;v_fx=a_fx;v_clip=a_clip;gl_Position=vec4(a_pos.x/u_res.x*2.-1.,1.-a_pos.y/u_res.y*2.,0.,1.);}`;
-// h(s) = H·(1-(1-s/B)^4)^¼ across the bevel B from the rim; the normal comes from its slope along the SDF gradient.
-const OPTICS = `precision highp float;varying vec2 v_p;varying vec4 v_rect;varying vec4 v_geo;varying vec4 v_tint;varying vec2 v_fx;varying vec4 v_clip;
-float sdr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-vec2 sgrad(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;vec2 g=(q.x>0.&&q.y>0.)?normalize(q):(q.x>q.y?vec2(1.,0.):vec2(0.,1.));return g*vec2(p.x<0.?-1.:1.,p.y<0.?-1.:1.);}
-struct Surf{float d;float s;float x;float hgt;float slope;vec2 g;vec3 N;float r;};
-Surf surf(){Surf S;vec2 lp=v_p-v_rect.xy;vec2 hs=v_rect.zw;S.r=min(v_geo.x,min(hs.x,hs.y));S.d=sdr(lp,hs,S.r);S.s=-S.d;float B=max(min(v_geo.y,min(hs.x,hs.y)-.5),1.);
-S.x=clamp(S.s/B,0.,1.);float u=1.-S.x;float u4=u*u*u*u;float H=v_geo.z;S.hgt=H*pow(max(1.-u4,0.),.25);S.slope=clamp(H/B*pow(max(1.-u4,1e-3),-.75)*u*u*u,-5.,5.);
-S.g=sgrad(lp,hs,S.r);S.N=normalize(vec3(S.g*S.slope,1.));return S;}
+const VSP = `attribute vec2 a_pos;attribute vec4 a_rect;attribute vec3 a_geo;attribute vec2 a_fx;attribute vec4 a_clip;uniform vec2 u_res;
+varying vec2 v_p;varying vec4 v_rect;varying vec3 v_geo;varying vec2 v_fx;varying vec4 v_clip;
+void main(){v_p=a_pos;v_rect=a_rect;v_geo=a_geo;v_fx=a_fx;v_clip=a_clip;gl_Position=vec4(a_pos.x/u_res.x*2.-1.,1.-a_pos.y/u_res.y*2.,0.,1.);}`;
+// geo: corner radius, edge width, bend in px. The corner is CSS corner-shape:squircle (an L4 norm, its distance corrected by the gradient) or a circle.
+const OPTICS = `precision highp float;varying vec2 v_p;varying vec4 v_rect;varying vec3 v_geo;varying vec2 v_fx;varying vec4 v_clip;
+float sdr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;if(q.x>0.&&q.y>0.){${SQC ? 'vec2 a=q*q;float n=max(sqrt(sqrt(dot(a,a))),.001);return(n-r)/max(length(q*a)/(n*n*n),.5);' : 'return length(q)-r;'}}return max(q.x,q.y)-r;}
+vec2 sgrad(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;vec2 g=(q.x>0.&&q.y>0.)?normalize(${SQC ? 'q*q*q' : 'q'}):(q.x>q.y?vec2(1.,0.):vec2(0.,1.));return g*vec2(p.x<0.?-1.:1.,p.y<0.?-1.:1.);}
+struct Surf{float d;float x;vec2 g;float r;float f;};
+Surf surf(){Surf S;vec2 lp=v_p-v_rect.xy;vec2 hs=v_rect.zw;S.r=min(v_geo.x,min(hs.x,hs.y));S.d=sdr(lp,hs,S.r);S.x=clamp(-S.d/max(min(v_geo.y,min(hs.x,hs.y)-.5),1.),0.,1.);S.g=sgrad(lp,hs,S.r);S.f=dot(S.g,normalize(vec2(-.55,-.83)));return S;}
 bool clipped(){return v_p.x<v_clip.x||v_p.y<v_clip.y||v_p.x>v_clip.z||v_p.y>v_clip.w;}`;
-const FS_GLASS = OPTICS + `uniform sampler2D u_bg;uniform vec2 u_res;uniform float u_chroma;uniform float u_str;uniform float u_frostK;uniform float u_tintK;uniform float u_adaptK;uniform vec3 u_ink;
+const FS_GLASS = OPTICS + `uniform sampler2D u_bg;uniform vec2 u_res;uniform float u_chroma;uniform float u_str;uniform float u_cap;uniform vec3 u_hue;
 vec3 bgAt(vec2 q){return texture2D(u_bg,vec2(q.x/u_res.x,1.-q.y/u_res.y)).rgb;}
-void main(){if(clipped())discard;Surf S=surf();vec2 lp=v_p-v_rect.xy;vec2 hs=v_rect.zw;float shadowA=0.;
-if(v_fx.x>0.){float ds=sdr(lp-vec2(0.,8.),hs,S.r);shadowA=v_fx.x*(1.-smoothstep(-6.,22.,ds));}
-float cov=clamp(.5-S.d,0.,1.);if(cov<=0.){gl_FragColor=vec4(0.,0.,0.,shadowA);return;}
-vec3 T=refract(vec3(0.,0.,-1.),S.N,1./1.5);float travel=abs(v_geo.z)*.35+abs(S.hgt);vec2 off=T.xy/max(-T.z,.3)*travel*u_str;off-=lp*.018*smoothstep(0.,1.,S.x);vec2 pG=v_p+off;
-vec3 col=vec3(bgAt(v_p+off*(1.+u_chroma)).r,bgAt(pG).g,bgAt(v_p+off*(1.-u_chroma)).b);float fr=v_geo.w*u_frostK;
-if(fr>.01){vec3 acc=bgAt(pG+vec2(fr,fr))+bgAt(pG+vec2(-fr,fr))+bgAt(pG+vec2(fr,-fr))+bgAt(pG+vec2(-fr,-fr));col=mix(col,acc*.25,.55);}
-col=mix(col,v_tint.rgb,clamp(v_tint.a*u_tintK,0.,1.));float lum=dot(col,vec3(.299,.587,.114));float dk=step(v_tint.r+v_tint.g+v_tint.b,.6);
-col=mix(col,mix(v_tint.rgb*.7,u_ink*.9,dk),smoothstep(.28,.85,lum)*mix(.25,.5,dk)*u_adaptK);float facing=dot(S.g,normalize(vec2(-.55,-.83)));col*=1.02+.1*(1.-S.x)*facing;
-gl_FragColor=vec4(col*cov,cov)+vec4(0.,0.,0.,shadowA)*(1.-cov);}`;
-const FS_SPEC = OPTICS + `uniform vec2 u_mouse;uniform float u_mouseOn;uniform float u_specK;uniform vec3 u_specCol;
+void main(){if(clipped())discard;Surf S=surf();float cov=clamp(.5-S.d,0.,1.);float ds=sdr(v_p-v_rect.xy-vec2(0.,9.),v_rect.zw,S.r);
+float sh=clamp(v_fx.x*(1.-smoothstep(-8.,24.,ds))+.22*(1.-smoothstep(0.,1.8,S.d)),0.,1.);float ca=.07*exp(-pow((S.d-4.)/4.,2.))*pow(max(-S.f,0.),2.)*step(.15,v_fx.x);
+if(cov<=0.){gl_FragColor=vec4(vec3(.85,.95,1.)*ca,sh);return;}
+float e=1.-S.x;vec2 off=-S.g*v_geo.z*(1.-sqrt(max(1.-e*e,0.)))*u_str;vec3 col=vec3(0.);vec3 ws=vec3(0.);
+if(S.x>=1.)col=bgAt(v_p);else{for(int i=0;i<7;i++){float t=float(i)/3.-1.;vec3 w=clamp(vec3(.2-t*1.25,1.-abs(t)*1.35,.2+t*1.25),0.,1.);col+=w*bgAt(v_p+off*(1.+u_chroma*t));ws+=w;}col/=ws;}
+const vec3 Y=vec3(.299,.587,.114);float l=dot(col,Y);float lc=u_cap*(1.-exp(-l/u_cap));vec3 sg=mix(col*lc/max(l,.001),u_hue*lc,.6*smoothstep(.12,.7,l));
+col=mix(col,sg,mix(.45,1.,smoothstep(0.,.55,S.x)))*(1.+.22*e*e*S.f);gl_FragColor=vec4(col*cov,cov)+vec4(0.,0.,0.,sh)*(1.-cov);}`;
+const FS_SPEC = OPTICS + `uniform vec2 u_mouse;uniform float u_mouseOn;uniform float u_specK;
 void main(){if(clipped())discard;Surf S=surf();float cov=clamp(.5-S.d,0.,1.);if(cov<=0.){gl_FragColor=vec4(0.);return;}
-vec3 V=vec3(0.,0.,1.);vec3 L1=normalize(vec3(-.55,-.83,.75));vec3 L2=normalize(vec3(.6,.8,.9));
-float sp=pow(max(dot(S.N,normalize(L1+V)),0.),90.)*.85+pow(max(dot(S.N,normalize(L2+V)),0.),90.)*.3;float facing=dot(S.g,normalize(vec2(-.55,-.83)));
-float rim=(1.-smoothstep(0.,1.4,S.s))*(.18+.55*max(facing,0.)+.22*max(-facing,0.));float fres=pow(1.-S.N.z,2.5)*.22;vec3 Lm=normalize(vec3(u_mouse-v_p,170.));
-float ml=u_mouseOn*(pow(max(dot(S.N,normalize(Lm+V)),0.),50.)*.55*(1.-S.x)+.035*exp(-dot(u_mouse-v_p,u_mouse-v_p)/16900.));gl_FragColor=vec4(u_specCol*(sp+rim+fres+ml)*v_fx.y*u_specK*cov,0.);}`;
-// Surface kinds: bevel width, glass height (bend), frost share, shadow, highlight share, quad padding.
-const KINDS = { card: [26, 30, 1, .24, 1, 26], bar: [20, 24, 1, .2, 1, 22], control: [12, 14, .35, .18, .9, 12], bead: [10, 10, 0, .1, .7, 10] };
-const LG_SEL = J(LG_CARD.concat(LG_TILE, LG_CTRL, LG_FILL, LG_FIELD, LG_BAR), '', s => s.replace(L, '')) + `,${TG},${TG} .ws-card`;
+float a=max(S.f,0.),b=max(-S.f,0.);float rim=(1.-smoothstep(.1,1.3,-S.d))*(.14+.62*a*a+.4*b*b*b);float ed=1.-S.x;
+float ml=u_mouseOn*ed*.5*exp(-dot(u_mouse-v_p,u_mouse-v_p)/14400.);gl_FragColor=vec4(mix(vec3(1.),vec3(.72,.92,1.),b)*(rim+.05*ed*ed*a+ml)*v_fx.y*u_specK*cov,0.);}`;
+// Surface kinds: edge width, bend, shadow, highlight share, quad padding.
+const KINDS = { card: [15, 40, .34, 1, 30], bar: [9, 22, .22, .5, 28], control: [9, 18, .16, .7, 16], bead: [9, 20, .1, .8, 14] };
+const LG_SEL = J(LG_SLAB.concat(LG_FIELD, LG_BAR, LG_CHIP), '', s => s.replace(L, '')) + `,${LW_SLAB},${LW_BEAD}`;
 const hv = h => hex(h).map(v => v / 255);
 function lgEngine(cv, o) {
     let gl = null; try { gl = cv.getContext('webgl', { alpha: false, antialias: false }); } catch (_) {} if (!gl) return null;
@@ -2132,24 +2258,23 @@ function lgEngine(cv, o) {
     const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p);
         if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
     let G; try { G = { bg: prog(VSF, FS_BG), copy: prog(VSF, FS_COPY), glass: prog(VSP, FS_GLASS), spec: prog(VSP, FS_SPEC) }; } catch (e) { console.warn('ATCShell liquid:', e); return null; }
-    const S = 20, full = gl.createBuffer(), vbuf = gl.createBuffer(), tex = gl.createTexture(), fbo = gl.createFramebuffer(), tex2 = gl.createTexture(), fbo2 = gl.createFramebuffer(), imgTex = gl.createTexture();
+    const S = 15, full = gl.createBuffer(), vbuf = gl.createBuffer(), tex = gl.createTexture(), fbo = gl.createFramebuffer(), tex2 = gl.createTexture(), fbo2 = gl.createFramebuffer(), imgTex = gl.createTexture();
     gl.bindBuffer(gl.ARRAY_BUFFER, full); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const texP = () => [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
     let data = new Float32Array(S * 6 * 64), count = 0, split = 0, W = 0, Hh = 0, dpr = 1, raf = 0, until = 0, lost = false, dirty = true, surfaces = [], set = new Set(), pal = null, url = '';
     const img = { ready: false, w: 1, h: 1 }, par = { x: 0, y: 0, tx: 0, ty: 0 }, mouse = { x: -9999, y: -9999, on: 0, onT: 0 };
-    const tint = s => { const m = /^([a-z]+)\s+([\d.]+)$/.exec(s.trim()); if (!m) return [...pal.ink, .2]; const c = pal[m[1]] || pal.ink; return [...c, Math.min(.95, m[2] * (m[1] === 'ink' ? 1.4 : 1))]; };
     function scan() {
         surfaces = []; D.querySelectorAll(LG_SEL).forEach(el => { const cs = getComputedStyle(el), k = KINDS[cs.getPropertyValue('--lg').trim()]; if (!k) return;
-            surfaces.push({ el, k, bar: k === KINDS.bar, tint: tint(cs.getPropertyValue('--lg-tint')), rad: parseFloat(cs.borderTopLeftRadius) || 0, pct: cs.borderTopLeftRadius.indexOf('%') > 0, level: 0 }); });
+            surfaces.push({ el, k, bar: k === KINDS.bar, rad: parseFloat(cs.borderTopLeftRadius) || 0, pct: cs.borderTopLeftRadius.indexOf('%') > 0, level: 0 }); });
         set = new Set(surfaces.map(s => s.el)); surfaces.forEach(s => { for (let a = s.el.parentElement; a; a = a.parentElement) if (set.has(a)) { s.level = 1; break; } });
         surfaces.sort((a, b) => a.level - b.level); dirty = false;
     }
     function quad(r, s, clip) {
         if ((count + 6) * S > data.length) { const nd = new Float32Array(data.length * 2); nd.set(data); data = nd; }
-        const [kb, kh, kf, ksh, ksp, pad] = s.k, b = o.bevel, hw = r.width / 2, hh = r.height / 2, sc = s.el.offsetWidth ? r.width / s.el.offsetWidth : 1;
-        const rad = Math.min(s.pct ? s.rad / 100 * Math.min(r.width, r.height) : s.rad * sc, hw, hh), bev = Math.min(kb * b, Math.max(rad, kb * b * .6));
+        const [kb, kh, ksh, ksp, pad] = s.k, b = o.bevel, hw = r.width / 2, hh = r.height / 2, sc = s.el.offsetWidth ? r.width / s.el.offsetWidth : 1;
+        const rad = Math.min(s.pct ? s.rad / 100 * Math.min(r.width, r.height) : s.rad * sc, hw, hh), bev = Math.min(kb * b, Math.max(rad, 4));
         const x0 = r.left - pad, y0 = r.top - pad, x1 = r.right + pad, y1 = r.bottom + pad + (ksh ? 8 : 0), pts = [x0, y0, x1, y0, x0, y1, x0, y1, x1, y0, x1, y1];
-        for (let i = 0; i < 6; i++) data.set([pts[i * 2], pts[i * 2 + 1], r.left + hw, r.top + hh, hw, hh, rad, bev, kh * b, kf, ...s.tint, ksh, ksp, ...clip], (count + i) * S);
+        for (let i = 0; i < 6; i++) data.set([pts[i * 2], pts[i * 2 + 1], r.left + hw, r.top + hh, hw, hh, rad, bev, kh * b, ksh, ksp, ...clip], (count + i) * S);
         count += 6;
     }
     function collect() {
@@ -2158,7 +2283,7 @@ function lgEngine(cv, o) {
         for (const s of surfaces) {
             if (!s.el.isConnected) { dirty = true; continue; }
             if (s.level && split < 0) split = count;
-            const r = s.el.getBoundingClientRect(), pad = s.k[5];
+            const r = s.el.getBoundingClientRect(), pad = s.k[4];
             if (r.width < 2 || r.height < 2 || r.right < -pad || r.bottom < top - pad || r.left > W + pad || r.top > Hh + pad) continue;
             quad(r, s, [-1e5, s.bar ? -1e5 : top, 1e5, 1e5]);
         }
@@ -2171,7 +2296,7 @@ function lgEngine(cv, o) {
             gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); });
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
-    const attribs = g => { gl.bindBuffer(gl.ARRAY_BUFFER, vbuf); let off = 0; [['a_pos', 2], ['a_rect', 4], ['a_geo', 4], ['a_tint', 4], ['a_fx', 2], ['a_clip', 4]].forEach(([n, z]) => {
+    const attribs = g => { gl.bindBuffer(gl.ARRAY_BUFFER, vbuf); let off = 0; [['a_pos', 2], ['a_rect', 4], ['a_geo', 3], ['a_fx', 2], ['a_clip', 4]].forEach(([n, z]) => {
         const l = gl.getAttribLocation(g.p, n); if (l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, z, gl.FLOAT, false, S * 4, off * 4); } off += z; }); };
     const fullQ = g => { gl.bindBuffer(gl.ARRAY_BUFFER, full); const l = gl.getAttribLocation(g.p, 'a'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); };
     function copyTo(f, t) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.useProgram(G.copy.p); fullQ(G.copy);
@@ -2179,10 +2304,10 @@ function lgEngine(cv, o) {
     function glass(t, first, n) {
         if (n <= 0) return; const u = G.glass.u, v = G.spec.u;
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.glass.p); attribs(G.glass);
-        gl.uniform1i(u.u_bg, 0); gl.uniform2f(u.u_res, W, Hh); gl.uniform1f(u.u_chroma, .055 * o.chroma); gl.uniform1f(u.u_str, o.strength); gl.uniform1f(u.u_frostK, o.clear ? 0 : o.frost);
-        gl.uniform1f(u.u_tintK, (o.clear ? .45 : 1) * o.tint); gl.uniform1f(u.u_adaptK, o.adapt); gl.uniform3fv(u.u_ink, pal.ink); gl.drawArrays(gl.TRIANGLES, first, n);
+        gl.uniform1i(u.u_bg, 0); gl.uniform2f(u.u_res, W, Hh); gl.uniform1f(u.u_chroma, .22 * o.chroma); gl.uniform1f(u.u_str, o.strength);
+        gl.uniform1f(u.u_cap, .36 / (1 + 1.6 * (o.shade - 1))); gl.uniform3fv(u.u_hue, pal.hue); gl.drawArrays(gl.TRIANGLES, first, n);
         gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(G.spec.p); attribs(G.spec);
-        gl.uniform2f(v.u_res, W, Hh); gl.uniform2f(v.u_mouse, mouse.x, mouse.y); gl.uniform1f(v.u_mouseOn, mouse.on); gl.uniform1f(v.u_specK, o.spec); gl.uniform3fv(v.u_specCol, pal.hi);
+        gl.uniform2f(v.u_res, W, Hh); gl.uniform2f(v.u_mouse, mouse.x, mouse.y); gl.uniform1f(v.u_mouseOn, mouse.on); gl.uniform1f(v.u_specK, o.spec);
         gl.drawArrays(gl.TRIANGLES, first, n); gl.disable(gl.BLEND);
     }
     function frame(now) {
@@ -2191,7 +2316,7 @@ function lgEngine(cv, o) {
         collect();
         const b = G.bg.u; gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.useProgram(G.bg.p); fullQ(G.bg);
         gl.uniform2f(b.u_res, W, Hh); gl.uniform1f(b.u_dpr, dpr); gl.uniform2f(b.u_par, par.x, par.y); gl.uniform2f(b.u_mouse, mouse.x, mouse.y); gl.uniform1f(b.u_mouseOn, mouse.on);
-        gl.uniform3fv(b.u_glint, pal.hi); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, imgTex); gl.uniform1i(b.u_img, 1); gl.uniform2f(b.u_imgSize, img.w, img.h); gl.uniform1f(b.u_imgDim, o.dim);
+        gl.uniform3fv(b.u_glint, pal.hi); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, imgTex); gl.uniform1i(b.u_img, 1); gl.uniform2f(b.u_imgSize, img.w, img.h); gl.uniform1f(b.u_imgDim, o.dim); gl.uniform1f(b.u_grade, o.grade ? 1 : 0);
         gl.activeTexture(gl.TEXTURE0); gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindBuffer(gl.ARRAY_BUFFER, vbuf); gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, Math.max(count, 6) * S), gl.DYNAMIC_DRAW);
         copyTo(fbo2, tex); glass(tex, 0, split); copyTo(null, tex2); glass(tex2, split, count - split);
@@ -2200,7 +2325,7 @@ function lgEngine(cv, o) {
     function kick(ms) { until = Math.max(until, performance.now() + ms); if (!raf && !D.hidden && !lost && img.ready) raf = requestAnimationFrame(frame); }
     // Hover Effects off (o.fx false), or over the widget panel (its games), the pointer never wakes the engine.
     const onMove = e => { if (!o.fx || (e.target.closest && e.target.closest('#total-time-summary'))) return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.onT = 1; par.tx = Math.max(-1, Math.min(1, (e.clientX / (W || 1) - .5) * 2)); par.ty = Math.max(-1, Math.min(1, (e.clientY / (Hh || 1) - .5) * 2)); kick(300); };
-    const onLeave = () => { mouse.onT = 0; par.tx = par.ty = 0; kick(300); }, onRun = e => { if (set.has(e.target)) kick(650); }, onTick = () => kick(150), onAct = () => { dirty = true; kick(400); };
+    const onLeave = () => { mouse.onT = 0; par.tx = par.ty = 0; kick(300); }, onRun = e => { if (!set.has(e.target)) return; if (/radius/.test(e.propertyName)) dirty = true; kick(650); }, onTick = () => kick(150), onAct = () => { dirty = true; kick(400); };
     const onVis = () => { if (D.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(0); }, onLost = e => { e.preventDefault(); lost = true; H.classList.remove('lg-gl'); o.say('The graphics context was lost: showing plain glass'); };
     // Elements added, removed or reclassed can move surfaces; text ticking (the clocks) and ring redraws (fixed-size boxes) can't.
     const mo = new MutationObserver(ms => { if (ms.some(m => !(m.target.closest && m.target.closest('.atc-r')) && (m.type === 'attributes' || [...m.addedNodes, ...m.removedNodes].some(n => n.nodeType === 1)))) { dirty = true; kick(0); } }); mo.observe(D.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
@@ -2209,7 +2334,7 @@ function lgEngine(cv, o) {
     EV.forEach(([t, n, f, c]) => t.addEventListener(n, f, c));
     gl.bindTexture(gl.TEXTURE_2D, imgTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
     return {
-        set(n) { Object.assign(o, n); pal = { ink: hv(o.ink), accent: hv(o.accent), hi: hv(o.hi), white: [1, 1, 1] }; if (!o.fx) mouse.on = mouse.onT = par.x = par.y = par.tx = par.ty = 0; dirty = true; kick(0); },
+        set(n) { Object.assign(o, n); const a = hv(o.accent), y = Math.max(.12, .299 * a[0] + .587 * a[1] + .114 * a[2]); pal = { hi: hv(o.hi), hue: a.map(v => .35 + .65 * v / y) }; if (!o.fx) mouse.on = mouse.onT = par.x = par.y = par.tx = par.ty = 0; dirty = true; kick(0); },
         image(u) {
             if (u === url) return; url = u; img.ready = false; H.classList.remove('lg-gl'); o.say('Loading…'); const im = new Image();
             if (!/^(blob:|data:)/.test(u)) im.crossOrigin = 'anonymous';
@@ -2228,8 +2353,8 @@ function lgEngine(cv, o) {
 const GLASS = { liquid: 'lg', glassmorphic: 'au', 'retro-futuristic': 'cy' }, GLASS_DB = { lg: 'liquid', au: 'aurora', cy: 'cyber' };
 let lgE = null, lgSrc = '', lgObj = '', lgOpt = '', lgMsg = '';
 const lgOpts = p => { const n = (v, d) => isFinite(+v) && v !== '' ? +v : d, fx = p.lgHoverFx !== false;
-    const [accent, ink0, hi] = lgPal(p), ink = calm(ink0, .5);
-    return { accent, ink, hi, fx, clear: p.lgClarity === 'clear', strength: n(p.lgRefract, 1), bevel: n(p.lgEdge, 1), chroma: n(p.lgChroma, 1), frost: n(p.lgFrost, 1.6), tint: n(p.lgTint, 1), spec: n(p.lgSpec, 1), adapt: n(p.lgLegible, 1), dim: n(p.lgBgDim, .15) }; };
+    const [accent, , hi] = lgPal(p);
+    return { accent, hi, fx, grade: !(p.lgBg === 'image' && p.lgBgUrl), strength: n(p.lgRefract, 1), bevel: n(p.lgEdge, 1), chroma: n(p.lgChroma, 1), spec: n(p.lgSpec, 1), shade: Math.min(1.5, Math.max(1, n(p.lgLegible, 1))), dim: n(p.lgBgDim, .15) }; };
 // src is "<theme key>|<url or idb:stamp>".
 function lgLoad(src) {
     if (lgObj.startsWith('blob:')) URL.revokeObjectURL(lgObj); lgObj = ''; lgMsg = '';
@@ -2253,7 +2378,7 @@ function liquidSync(p) {
     const k = GLASS[p.displayTheme], bg = k && p[k + 'Bg'], img = !k || bg === 'mesh' ? '' : (bg === 'image' && p[k + 'BgUrl']) || (k === 'lg' ? lgPal(p)[6] : k === 'au' ? LG_BG + 'aurora-glass.png' : '') || '';
     const on = !!img && !!H.dataset.attSkin, src = on ? k + '|' + img : '';
     if (src !== lgSrc) { lgSrc = src; lgLoad(src); }
-    const dim = Math.max(0, Math.min(.9, +(k && p[k + 'BgDim']) || 0)).toFixed(2);
+    const dim = Math.max(k === 'lg' && !(bg === 'image' && p.lgBgUrl) ? .4 : 0, Math.min(.9, +(k && p[k + 'BgDim']) || 0)).toFixed(2);
     style('atc-lg-bg', on && lgObj ? `html[data-att-skin]{--x-mesh:${k === 'cy' ? 'repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),' : ''}linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url("${lgObj.replace(/"/g, '%22')}") center/cover no-repeat}` : null);
     const o = lgE && k === 'lg' && JSON.stringify(lgOpts(p)); if (o && o !== lgOpt) { lgOpt = o; lgE.set(lgOpts(p)); }
     if (k) put(D.querySelector(`[data-bg-status=${k}]`), lgMsg);
@@ -2326,7 +2451,7 @@ const overEl = (s, cls, label) => { let w = s.parentElement.querySelector(':scop
 const pressed = (w, v) => w.querySelectorAll('button').forEach(b => { const on = String(b.dataset.v === v); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
 function mountMyPicker(on) {
     const s = mySel('myColor'); if (!s) return;
-    if (!on) { D.querySelectorAll('#attendance-settings-modal .atc-over').forEach(w => w.remove()); return; }
+    if (!on) { D.querySelectorAll('#attendance-settings-modal .atc-over:not(.atc-cyfx,.atc-lgp)').forEach(w => w.remove()); return; }
     const p = P(), hx = myHexes(), sig = [p.myStyle, isDark, hx, p.mySeed].join(), w = overEl(s, 'atc-myp', 'Material colour');
     if (!w.onclick) w.onclick = e => { const b = e.target.closest('button'); if (b) { fire(s, b.dataset.v, 'change'); pressed(w, s.value); } };
     if (w.dataset.sig !== sig) { w.dataset.sig = sig;
@@ -2344,6 +2469,21 @@ function mountMyPicker(on) {
         hue.oninput = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; hue.style.setProperty('--th', hexAt()); fire(ci, hexAt(), 'input'); }); }; hue.onchange = () => { cancelAnimationFrame(raf); raf = 0; fire(ci, hexAt(), 'change'); }; }
     if (D.activeElement !== hue && okHex(p.mySeed)) { const h = String(Math.round(hctOf(p.mySeed)[0]) % 360); if (hue.value !== h) hue.value = h; hue.style.setProperty('--th', p.mySeed); }
 }
+// CYBERPUNK SETTINGS: Effects as a button group over its select. The palette cards are the widget's own buttons, drawn by CYS_CSS.
+function mountCyPicker(on) {
+    const q = mySel('cyFx'); if (!q) return; if (!on) { const w = q.parentElement.querySelector('.atc-cyfx'); if (w) w.remove(); return; }
+    const g = overEl(q, 'atc-cyfx', 'Effects'); if (!g.onclick) { g.innerHTML = [...q.options].map(o => `<button type="button" data-v="${o.value}">${o.textContent}</button>`).join(''); g.onclick = e => { const b = e.target.closest('button'); if (b) { fire(q, b.dataset.v, 'change'); pressed(g, q.value); } }; }
+    pressed(g, q.value);
+}
+// LIQUID SETTINGS: the palettes as cards over their select, each in its wallpaper's colours.
+function mountLgPicker(on) {
+    const q = mySel('lgPalette'); if (!q) return; if (!on) { const w = q.parentElement.querySelector('.atc-lgp'); if (w) w.remove(); return; }
+    const p = P(), sig = [p.lgAccent, p.lgInk, p.lgHi].join(), g = overEl(q, 'atc-lgp', 'Palette'); if (!g.onclick) g.onclick = e => { const b = e.target.closest('button'); if (b) { fire(q, b.dataset.v, 'change'); pressed(g, q.value); } };
+    if (g.dataset.sig !== sig) { g.dataset.sig = sig; g.innerHTML = [...q.options].map(o => { const [a, ink, , deep, mid, light] = lgPal({ ...p, lgPalette: o.value }); return `<button type="button" data-v="${o.value}" style="--sw:radial-gradient(90% 120% at 85% 0%,${light},transparent 55%),radial-gradient(110% 130% at 25% 10%,${a},transparent 65%),linear-gradient(160deg,${mid},${deep} 45%,${ink})"><span>${o.textContent.split(' — ')[0]}</span></button>`; }).join(''); }
+    pressed(g, q.value);
+}
+// Opening Settings mounts the theme controls on the next frame, not at the next one-second tick (the plain selects would flash).
+D.addEventListener('click', e => { if (e.target.closest && e.target.closest('.settings-button,.settings-tab')) requestAnimationFrame(() => { const t = P().displayTheme; safe('panel', () => { mountMyPicker(t === 'material'); mountCyPicker(t === 'retro-futuristic'); mountLgPicker(t === 'liquid'); }); }); });
 // FROM MY DESK IMAGE: up to four seeds from the Desk Card image, cached (atcMySeedImg) for pages without the widget.
 let myImgAt = '', myImgMiss = 0;
 function mySeedImg() {
@@ -2977,7 +3117,7 @@ ATC.tick = att => {
     safe('chip', () => mountChip(r !== 'att')); safe('srch', () => mountSearch(!!(ATC.plus && ATC.plus())));
     safe('time', () => mountTime(r === 'tl' && !!(snap && snap.act != null)));
     safe('panel', () => { const mat = p.displayTheme === 'material', tt = att && D.getElementById('total-time-summary');
-        mountPanel(att && mat); mountMyPicker(mat); mySeedImg(); if (tt) tt.classList.toggle('atc-live', mat && times().live); });
+        mountPanel(att && mat); mountMyPicker(mat); mySeedImg(); const cy = p.displayTheme === 'retro-futuristic'; mountCyPicker(cy); mountLgPicker(p.displayTheme === 'liquid'); cyBar(att && cy); if (tt) tt.classList.toggle('atc-live', mat && times().live); });
     safe('miss', () => paintMiss(r === 'att')); safe('req', () => paintReq(r === 'att')); safe('alerts', () => shiftAlerts(times())); safe('auto', autoLabel); if (r === 'tl') { safe('ls', lsOpen); safe('tlpop', tlClick); }
     safe('modal', () => { mountECClose(); mountPopClose(); unstick(); mhBindJq(); });
     if (web && r === 'tl') [tagCards, renderOver, mountDecor, mountProfileChip, mountProfileGrid, markPrayer, mountCols].forEach(f => safe(f.name, f));
@@ -2993,9 +3133,8 @@ ATC.vars = () => { const cs = getComputedStyle(H), v = n => cs.getPropertyValue(
         low: v('--x-low'), tense: v('--x-tense'), void: v('--x-void'), up: v('--x-ok'), run: v('--x-tense'), home: v('--x-home') }; };
 ATC.apply = () => {
     const p = P(), mat = p.displayTheme === 'material', lg = p.displayTheme === 'liquid', glass = lg || p.displayTheme === 'glassmorphic';
-    H.dataset.atcTheme = p.displayTheme; H.classList.toggle('atc-mat', mat); H.classList.toggle('atc-liquid', lg); H.classList.toggle('lg-nofx', p.lgHoverFx === false);
+    H.dataset.atcTheme = p.displayTheme; H.classList.toggle('atc-mat', mat); H.classList.toggle('atc-liquid', lg); const cy = p.displayTheme === 'retro-futuristic'; H.classList.toggle('atc-cy', cy); if (cy) H.dataset.cyFx = cyFx(p); else delete H.dataset.cyFx; H.classList.toggle('lg-nofx', p.lgHoverFx === false);
     if (lg) safe('lgDark', lgDarkOnly);
-    style('atc-cy-css', p.displayTheme === 'retro-futuristic' ? CY_CSS + CYS_CSS : null);
-    style('atc-base-css', BASE_CSS); style('atc-loader-css', LOADER_CSS); style('atc-skin-css', SKIN_CSS); style('atc-mat-css', mat ? MAT_CSS : null); style('atc-lg-css', lg ? LG_CSS + LGW_CSS : glass ? AU_CSS : null);
+        style('atc-base-css', BASE_CSS); style('atc-loader-css', LOADER_CSS); style('atc-skin-css', SKIN_CSS); style('atc-cy-css', cy ? CY_CSS() + MYI_CSS + CYS_CSS + CYW_CSS() : null); style('atc-mat-css', mat ? MAT_CSS : null); style('atc-lg-css', lg ? LG_CSS() + MYI_CSS + LGW_CSS : glass ? AU_CSS : null);
     ATC.tick(ATC.onAtt());
 };

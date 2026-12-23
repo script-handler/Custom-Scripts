@@ -15,32 +15,32 @@
 
             .retro-theme {
                 /* -- STRUCTURE (user-set) -- */
-                --rt-bg-1: #07091a;
-                --rt-bg-2: #11142b;
+                --rt-bg-1: #0a0608;
+                --rt-bg-2: #160b10;
                 --rt-panel: rgba(6, 7, 16, 0.82);
                 --rt-panel-strong: rgba(4, 5, 12, 0.94);
 
                 /* -- ACCENTS (user-set) -- */
-                --rt-accent: #fff200;
-                --rt-accent-rgb: 255, 242, 0;
+                --rt-accent: #fcee0a;
+                --rt-accent-rgb: 252, 238, 10;
                 /* Highlight + Panel need pre-JS defaults, or every consumer is invalid.
                    Panel has no -rgb companion: nothing takes it at partial alpha. */
-                --rt-cyber-hl: var(--rt-cyan, #00e5ff);
-                --rt-cyber-hl-rgb: var(--rt-cyan-rgb, 0, 229, 255);
-                --rt-cyber-panel: var(--rt-cyan, #00e5ff);
+                --rt-cyber-hl: var(--rt-cyan, #5ef6ff);
+                --rt-cyber-hl-rgb: var(--rt-cyan-rgb, 94, 246, 255);
+                --rt-cyber-panel: var(--rt-cyan, #5ef6ff);
 
                 /* -- LEGIBILITY (user-set, independent of everything above) -- */
-                --rt-text: #fff200;
-                --rt-text-rgb: 255, 242, 0;
-                --rt-glow-color: #fff200;
-                --rt-glow-rgb: 255, 242, 0;
-                --rt-border-color: #fff200;
-                --rt-border-rgb: 255, 242, 0;
+                --rt-text: #f6ece8;
+                --rt-text-rgb: 246, 236, 232;
+                --rt-glow-color: #ff3b4e;
+                --rt-glow-rgb: 255, 59, 78;
+                --rt-border-color: #ff3b4e;
+                --rt-border-rgb: 255, 59, 78;
 
                 /* Pre-JS fallback for Highlight and Panel only, never painted directly.
                    No other fixed hue exists: one no swatch can reach cannot be fixed. */
-                --rt-cyan: #00e5ff;
-                --rt-cyan-rgb: 0, 229, 255;
+                --rt-cyan: #5ef6ff;
+                --rt-cyan-rgb: 94, 246, 255;
 
                 /* -- SEMANTIC ROLES -- accent marks what is TARGETED (remaining, live),
                    data marks what is MEASURED (worked, elapsed, logged). */
@@ -110,12 +110,6 @@
                     rgba(var(--rt-border-rgb), 0.40) 3px 4px,
                     transparent 4px 7px);
 
-                /* Coarse 4px dash — segmented underline. */
-                --rt-dashrule: repeating-linear-gradient(
-                    90deg,
-                    var(--rt-border-color) 0 4px,
-                    transparent 4px 8px);
-
                 /* POSITIVE chevron: this one IS the meter fill. One 16px period, which
                    rtHazardCrawl walks exactly. */
                 --rt-chevron-fill: repeating-linear-gradient(
@@ -136,8 +130,6 @@
                clip-path clips overflow AND box-shadow, so it goes only on elements with
                nothing escaping their box; the container takes border-radius only. */
 
-            /* Default is notched. */
-            .retro-theme,
             .retro-theme.rt-shape-notched {
                 --rt-radius: 0px;
                 --rt-radius-sm: 0px;
@@ -151,18 +143,11 @@
                     calc(100% - var(--rt-cut)) 100%,
                     0 100%
                 );
-                /* Same step mirrored into the top-left; neighbouring panels alternate clip / clip-alt. */
-                --rt-clip-alt: polygon(
-                    var(--rt-cut) 0,
-                    100% 0,
-                    100% 100%,
-                    0 100%,
-                    0 var(--rt-cut),
-                    var(--rt-cut) var(--rt-cut)
-                );
                 --rt-bk-inset: 3px;
             }
 
+            /* The default. */
+            .retro-theme,
             .retro-theme.rt-shape-chamfered {
                 --rt-radius: 2px;
                 --rt-radius-sm: 2px;
@@ -175,15 +160,6 @@
                     100% 100%,
                     var(--rt-cut) 100%,
                     0 calc(100% - var(--rt-cut))
-                );
-                /* The other diagonal: top-left and bottom-right. */
-                --rt-clip-alt: polygon(
-                    var(--rt-cut) 0,
-                    100% 0,
-                    100% calc(100% - var(--rt-cut)),
-                    calc(100% - var(--rt-cut)) 100%,
-                    0 100%,
-                    0 var(--rt-cut)
                 );
                 --rt-bk-inset: 3px;
             }
@@ -203,17 +179,6 @@
                     100% 100%,
                     0 100%
                 );
-                /* Terraced, mirrored to the top-left. */
-                --rt-clip-alt: polygon(
-                    calc(var(--rt-cut) * 2) 0,
-                    100% 0,
-                    100% 100%,
-                    0 100%,
-                    0 calc(var(--rt-cut) * 2),
-                    var(--rt-cut) calc(var(--rt-cut) * 2),
-                    var(--rt-cut) var(--rt-cut),
-                    calc(var(--rt-cut) * 2) var(--rt-cut)
-                );
                 --rt-bk-inset: 3px;
             }
 
@@ -222,7 +187,6 @@
                 --rt-radius-sm: 10px;
                 --rt-cut: 0px;
                 --rt-clip: none;
-                --rt-clip-alt: none;
                 --rt-bk-inset: 7px;
             }
 
@@ -287,14 +251,6 @@
                     linear-gradient(var(--rt-data), var(--rt-data))
                         right 0 bottom 68px / 5px 90px no-repeat;
 
-                /* Faint lattice for panel backdrops. */
-                --rt-hex:
-                    repeating-linear-gradient(60deg,
-                        var(--rt-grid) 0 1px, transparent 1px 22px),
-                    repeating-linear-gradient(-60deg,
-                        var(--rt-grid) 0 1px, transparent 1px 22px),
-                    repeating-linear-gradient(0deg,
-                        var(--rt-grid) 0 1px, transparent 1px 19px);
             }
 
             /* KEYFRAMES — rt-prefixed to avoid the glassmorphic set. Transform, opacity,
@@ -323,20 +279,6 @@
             @keyframes rtEdgeCrawl {
                 0%   { background-position-x: 0, 0, 0; }
                 100% { background-position-x: 22px, 0, 0; }
-            }
-
-            @keyframes rtPanelSweep {
-                0%   { transform: translateY(-110%); opacity: 0; }
-                8%   { opacity: 0.9; }
-                55%  { opacity: 0.5; }
-                100% { transform: translateY(360%); opacity: 0; }
-            }
-
-            /* Replaces the inherited glass cardShimmer, which animated left and so
-               triggered layout every frame. */
-            @keyframes rtCardShimmer {
-                0%   { transform: translateX(-100%); }
-                100% { transform: translateX(220%); }
             }
 
             @keyframes rtSecSweep {
@@ -402,19 +344,6 @@
                 0%, 46%   { opacity: 1; }
                 50%, 96%  { opacity: 0.25; }
                 100%      { opacity: 1; }
-            }
-
-            /* For the compact-PiP display (outside this block). Filter only, so it
-               composites over the declared shadow and follows the Glow tokens. */
-            @keyframes rtGlowBreathe {
-                0%, 100% {
-                    filter: drop-shadow(0 0 calc(12px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.45 * var(--rt-glow-k))));
-                }
-                50% {
-                    filter: drop-shadow(0 0 calc(34px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.85 * var(--rt-glow-k))));
-                }
             }
 
             /* MAIN CONTAINER — never a filter: it would become the containing block
@@ -499,9 +428,7 @@
 
             .attendance-summary.retro-theme .summary-header,
             .attendance-summary.retro-theme .modern-table,
-            .attendance-summary.retro-theme .time-stats,
             .attendance-summary.retro-theme .progress-bar,
-            .attendance-summary.retro-theme .completion-message,
             .attendance-summary.retro-theme .left-panel,
             .attendance-summary.retro-theme .right-panel {
                 position: relative;
@@ -525,21 +452,10 @@
             /* Boot-in scan reveal. Added on entering the theme and on Game
                Mode toggle, removed on a timer so it can re-trigger. */
             .attendance-summary.retro-theme.rt-booting .modern-table,
-            .attendance-summary.retro-theme.rt-booting .stat-card,
             .attendance-summary.retro-theme.rt-booting .progress-bar,
             .attendance-summary.retro-theme.rt-booting .snake-game-container,
-            .attendance-summary.retro-theme.rt-booting .quotes-container,
-            .attendance-summary.retro-theme.rt-booting .xpr,
-            .attendance-summary.retro-theme.rt-booting .image-box-container {
+            .attendance-summary.retro-theme.rt-booting .xpr {
                 animation: rtBoot 500ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
-            }
-
-            .attendance-summary.retro-theme.rt-booting .stat-card:nth-of-type(2) {
-                animation-delay: 70ms;
-            }
-
-            .attendance-summary.retro-theme.rt-booting .stat-card:nth-of-type(3) {
-                animation-delay: 140ms;
             }
 
             /* TITLE — aberrated display type, NOT a knocked-out plate, which would
@@ -935,134 +851,6 @@
             /* STAT CARDS — glow is a filter: an animated box-shadow would override
                every declared shadow layer. */
 
-            .attendance-summary.retro-theme .stat-card {
-                background:
-                    var(--rt-brackets),
-                    var(--rt-hazard-dim) right 0 top 0 / 26px 4px no-repeat,
-                    /* Segmented underline — coarse 4px dash, not a solid rule. */
-                    var(--rt-dashrule) left 14px bottom 11px / calc(100% - 28px) 3px no-repeat,
-                    var(--rt-panel) !important;
-                border: 0 !important;
-                border-radius: var(--rt-radius-sm) !important;
-                padding-bottom: 26px !important;
-                clip-path: var(--rt-clip);
-                box-shadow: none !important;
-                backdrop-filter: none !important;
-                -webkit-backdrop-filter: none !important;
-                position: relative !important;
-                overflow: hidden;
-                transform: none;
-                transition: transform 0.18s ease, filter 90ms linear;
-                filter:
-                    var(--rt-outline)
-                    drop-shadow(0 0 calc(6px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.55 * var(--rt-glow-k))));
-            }
-
-            .attendance-summary.retro-theme .stat-card:hover {
-                transform: translateY(-2px);
-            }
-
-            /* Hover shimmer, retargeted off the glass keyframe that animated left.
-               The base glass rule sets opacity:0 and reveals it only on hover. */
-            .attendance-summary.retro-theme .stat-card::before {
-                left: 0 !important;
-                width: 42% !important;
-                height: 2px !important;
-                background: linear-gradient(
-                    90deg,
-                    transparent,
-                    var(--rt-cyber-hl),
-                    var(--rt-accent),
-                    var(--rt-cyber-panel),
-                    transparent
-                ) !important;
-                animation: rtCardShimmer 1.6s ease-in-out infinite !important;
-                transform: translateX(-100%);
-                z-index: 3;
-                opacity: 0.55 !important;
-            }
-
-            .attendance-summary.retro-theme .stat-card:hover::before {
-                opacity: 1 !important;
-            }
-
-            /* Sensor sweep, staggered per card. */
-            .attendance-summary.retro-theme .stat-card::after {
-                content: '';
-                position: absolute;
-                inset: 0 0 auto 0;
-                height: 34%;
-                background: linear-gradient(
-                    180deg,
-                    transparent,
-                    rgba(var(--rt-cyber-hl-rgb), 0.15),
-                    transparent
-                );
-                animation: rtPanelSweep 5.5s ease-in-out infinite;
-                pointer-events: none;
-                z-index: 1;
-                opacity: 0;
-            }
-
-            .attendance-summary.retro-theme .stat-card:nth-of-type(2)::after {
-                animation-delay: 1.8s;
-            }
-
-            .attendance-summary.retro-theme .stat-card:nth-of-type(3)::after {
-                animation-delay: 3.6s;
-            }
-
-            /* Per-card identity lives in bracket, border and hazard tab, never in the
-               type: a dark Highlight must not be able to hide a number. */
-            .attendance-summary.retro-theme .stat-card.worked-time-card {
-                --rt-bk-c: var(--rt-data);
-                border: 1px solid rgba(var(--rt-data-rgb), 0.35) !important;
-            }
-
-            .attendance-summary.retro-theme .stat-card.completion-time-card {
-                --rt-bk-c: var(--rt-cyber-panel);
-                border: 1px solid rgba(var(--rt-border-rgb), 0.22) !important;
-                clip-path: var(--rt-clip-alt);
-            }
-
-            /* THE HERO CARD — time remaining gets the emphasis; the flanking cards are
-               reference values and stay quiet. */
-            .attendance-summary.retro-theme .stat-card.remaining-time-card {
-                --rt-bk-c: var(--rt-accent);
-                background:
-                    var(--rt-brackets),
-                    var(--rt-hazard) right 0 top 0 / 26px 4px no-repeat,
-                    var(--rt-dashrule) left 14px bottom 11px / calc(100% - 28px) 3px no-repeat,
-                    linear-gradient(180deg,
-                        rgba(var(--rt-accent-rgb), 0.16),
-                        rgba(var(--rt-accent-rgb), 0.02)),
-                    var(--rt-panel) !important;
-                border: 1px solid var(--rt-accent) !important;
-            }
-
-            .attendance-summary.retro-theme .stat-card.remaining-time-card .stat-value {
-                font-size: 1.9rem !important;
-                text-shadow:
-                    0 0 calc(8px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.95 * var(--rt-glow-k))),
-                    0 0 calc(30px * var(--rt-glow-k))
-                        rgba(var(--rt-glow-rgb), calc(0.55 * var(--rt-glow-k))) !important;
-            }
-
-            /* Host sublabel: a caption, so it must not compete with the number. */
-            .attendance-summary.retro-theme .remaining-desc {
-                font-family: 'Rajdhani', sans-serif !important;
-                font-weight: 600 !important;
-                font-size: 0.56rem !important;
-                letter-spacing: 0.17em !important;
-                text-transform: uppercase !important;
-                color: var(--rt-text-faint) !important;
-                text-shadow: none !important;
-                position: relative;
-                z-index: 2;
-            }
-
             /* Blinking live tell on the hero card. Its own element: ::before is the
                shimmer and ::after the sensor sweep, both already taken on every card. */
             .attendance-summary.retro-theme .rt-live {
@@ -1077,36 +865,6 @@
                 pointer-events: none;
                 user-select: none;
                 z-index: 3;
-            }
-
-            /* Solid knocked-out label plate. */
-            .attendance-summary.retro-theme .stat-label {
-                font-family: 'Orbitron', sans-serif !important;
-                font-weight: 700 !important;
-                letter-spacing: 0.16em !important;
-                text-transform: uppercase !important;
-                font-size: 0.56rem !important;
-                background: var(--rt-text);
-                color: var(--rt-bg-1) !important;
-                text-shadow: none !important;
-                padding: 2px 9px 2px 7px !important;
-                clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-                position: relative;
-                z-index: 2;
-                align-self: flex-start;
-            }
-
-            .attendance-summary.retro-theme .stat-value,
-            .attendance-summary.retro-theme .worked-time,
-            .attendance-summary.retro-theme .remaining-time,
-            .attendance-summary.retro-theme .completion-time {
-                color: var(--rt-text) !important;
-                font-family: 'Share Tech Mono', monospace !important;
-                font-weight: 700 !important;
-                letter-spacing: 0.02em !important;
-                text-shadow: var(--rt-glow) !important;
-                position: relative;
-                z-index: 2;
             }
 
             /* DAY TIMELINE — hour ruler, tick comb, chevron fill and a hard playhead,
@@ -1269,30 +1027,11 @@
 
             /* COMPLETION MESSAGE */
 
-            .attendance-summary.retro-theme .completion-message {
-                background:
-                    var(--rt-hazard) left top / 100% 4px no-repeat,
-                    var(--rt-panel) !important;
-                border: 0 !important;
-                border-radius: var(--rt-radius-sm) !important;
-                clip-path: var(--rt-clip);
-                filter: var(--rt-outline);
-                color: var(--rt-text) !important;
-                font-family: 'Orbitron', sans-serif !important;
-                font-weight: 700 !important;
-                letter-spacing: 0.06em !important;
-                text-shadow: var(--rt-glow) !important;
-                box-shadow: none !important;
-                padding-top: 13px !important;
-            }
-
             /* SIDE PANELS — border-radius only, never clip-path or filter: these hold
                game canvases, trays, popovers and the two position:fixed elements
                (.lb-ach-popover). */
 
-            .attendance-summary.retro-theme .snake-game-container,
-            .attendance-summary.retro-theme .quotes-container,
-            .attendance-summary.retro-theme .image-box-container {
+            .attendance-summary.retro-theme .snake-game-container {
                 background:
                     var(--rt-brackets),
                     var(--rt-hazard-dim) left top / 3px 100% no-repeat,
@@ -1307,8 +1046,7 @@
                 z-index: 1;
             }
 
-            .attendance-summary.retro-theme .snake-game-title,
-            .attendance-summary.retro-theme .quotes-title {
+            .attendance-summary.retro-theme .snake-game-title {
                 color: var(--rt-text) !important;
                 font-family: 'Orbitron', sans-serif !important;
                 letter-spacing: 0.12em !important;
@@ -1331,180 +1069,8 @@
 
             /* QUOTES */
 
-            .attendance-summary.retro-theme .quote-text {
-                color: var(--rt-text) !important;
-            }
-
-            .attendance-summary.retro-theme .quote-author {
-                color: var(--rt-text-dim) !important;
-                font-family: 'Share Tech Mono', monospace !important;
-            }
-
-            .attendance-summary.retro-theme .quote-add-btn {
-                background: transparent !important;
-                border: 1px solid var(--rt-border) !important;
-                border-radius: 0 !important;
-                color: var(--rt-text) !important;
-            }
-
-            .attendance-summary.retro-theme .quote-add-btn:hover {
-                background: var(--rt-text) !important;
-                color: var(--rt-bg-1) !important;
-            }
-
             /* IMAGE BOX — selected states invert to a text fill like every toggle;
                Remove takes the accent because the theme has no fixed red. */
-
-            .attendance-summary.retro-theme .image-display {
-                background: var(--rt-bg-1) !important;
-                border-radius: var(--rt-radius) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-kebab,
-            .attendance-summary.retro-theme .ib-hint {
-                background: var(--rt-panel-strong) !important;
-                border: 1px solid var(--rt-border) !important;
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-text) !important;
-                backdrop-filter: none;
-                -webkit-backdrop-filter: none;
-            }
-
-            .attendance-summary.retro-theme .ib-kebab:hover {
-                border-color: var(--rt-border-strong) !important;
-                box-shadow: var(--rt-glow-soft);
-            }
-
-            .attendance-summary.retro-theme .ib-hint {
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                font-size: 10px;
-            }
-
-            .attendance-summary.retro-theme .ib-drag .ib-stage::after {
-                border: 1px dashed var(--rt-border-strong);
-                border-radius: var(--rt-radius);
-                background: rgba(var(--rt-text-rgb), 0.08);
-            }
-
-            .attendance-summary.retro-theme .ib-drop {
-                background: transparent !important;
-                border: 1px dashed var(--rt-border) !important;
-                border-radius: var(--rt-radius) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-drop:hover,
-            .attendance-summary.retro-theme .ib-drag .ib-drop {
-                border-color: var(--rt-border-strong) !important;
-                background: rgba(var(--rt-text-rgb), 0.05) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-drop-icon {
-                background: transparent !important;
-                border: 1px solid var(--rt-border);
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-accent) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-drop-title {
-                color: var(--rt-text) !important;
-                font-family: 'Orbitron', sans-serif;
-                font-size: 12px;
-                letter-spacing: 0.12em;
-                text-transform: uppercase;
-                text-shadow: var(--rt-glow-soft);
-            }
-
-            .attendance-summary.retro-theme .ib-drop-note,
-            .attendance-summary.retro-theme .ib-menu-label,
-            .attendance-summary.retro-theme .ib-mi-state {
-                color: var(--rt-text-dim) !important;
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.08em;
-            }
-
-            .attendance-summary.retro-theme .ib-link-btn {
-                color: var(--rt-text) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-browse,
-            .attendance-summary.retro-theme .ib-undo {
-                background: var(--rt-text) !important;
-                color: var(--rt-bg-1) !important;
-                border-radius: var(--rt-radius) !important;
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-            }
-
-            .attendance-summary.retro-theme .ib-browse:hover,
-            .attendance-summary.retro-theme .ib-undo:hover {
-                box-shadow: var(--rt-glow-soft);
-            }
-
-            .attendance-summary.retro-theme .ib-menu,
-            .attendance-summary.retro-theme .ib-toast {
-                background: var(--rt-panel-strong) !important;
-                border: 1px solid var(--rt-border-strong) !important;
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-text) !important;
-                backdrop-filter: none;
-                -webkit-backdrop-filter: none;
-                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-toast {
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.08em;
-            }
-
-            .attendance-summary.retro-theme .ib-ratio {
-                background: transparent !important;
-                border: 1px solid var(--rt-border) !important;
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-text) !important;
-                font-family: 'Share Tech Mono', monospace;
-            }
-
-            .attendance-summary.retro-theme .ib-ratio[aria-pressed="true"] {
-                background: var(--rt-text) !important;
-                border-color: var(--rt-text) !important;
-                color: var(--rt-bg-1) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-sep {
-                background: var(--rt-border) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-mi {
-                border-radius: var(--rt-radius) !important;
-                color: var(--rt-text) !important;
-                font-family: 'Share Tech Mono', monospace;
-                letter-spacing: 0.04em;
-            }
-
-            .attendance-summary.retro-theme .ib-mi:hover,
-            .attendance-summary.retro-theme .ib-mi:focus-visible {
-                background: rgba(var(--rt-text-rgb), 0.12) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-mi-danger {
-                color: var(--rt-accent) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-mi-danger:hover,
-            .attendance-summary.retro-theme .ib-mi-danger:focus-visible {
-                background: rgba(var(--rt-accent-rgb), 0.14) !important;
-            }
-
-            .attendance-summary.retro-theme .ib-kebab:focus-visible,
-            .attendance-summary.retro-theme .ib-browse:focus-visible,
-            .attendance-summary.retro-theme .ib-link-btn:focus-visible,
-            .attendance-summary.retro-theme .ib-ratio:focus-visible,
-            .attendance-summary.retro-theme .ib-undo:focus-visible {
-                outline-color: var(--rt-border-strong);
-            }
 
             /* GAME CONTROLS */
 
@@ -1568,3 +1134,16 @@
             .cyber-contrast-chip.is-pass { color: #05ffa1; }
             .cyber-contrast-chip.is-warn { color: #ffb300; }
             .cyber-contrast-chip.is-fail { color: #ff2a6d; }
+
+            /* EFFECTS (cyFx, on <html> as data-cy-fx): the endless motion and the CRT layer belong to Full.
+               Calm and Performance keep the boot-in only; Performance also writes --rt-glow-k: 0. */
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme::before,
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme::after,
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme :is(.rt-sweep, .rt-ticker, .rt-hazard-strip, .rt-ticks) {
+                display: none !important;
+            }
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme :is(.summary-title, .progress-fill, .rt-tbl-foot, .rt-code, .rt-live, .rt-sec-fill, .rt-ticker-run, .ws-tl-work),
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme :is(.summary-title, .rt-sec)::before,
+            html:not([data-cy-fx="full"]) .attendance-summary.retro-theme :is(.summary-title, .progress-fill, .rt-sec)::after {
+                animation: none !important;
+            }

@@ -10,14 +10,14 @@ const FILES = ['cyber-hud.js'];
 
 const DEFAULT_PREFS = {
     displayTheme: 'retro-futuristic',
-    cyberBgPrimary: '#07091a',
-    cyberBgSecondary: '#11142b',
-    cyberAccent: '#fff200',
-    cyberHighlight: '#00e5ff',
-    cyberPanelTint: '#00e5ff',
-    cyberText: '#fff200',
-    cyberGlow: '#fff200',
-    cyberBorder: '#fff200',
+    cyberBgPrimary: '#0a0608',
+    cyberBgSecondary: '#160b10',
+    cyberAccent: '#fcee0a',
+    cyberHighlight: '#5ef6ff',
+    cyberPanelTint: '#ff3b4e',
+    cyberText: '#f6ece8',
+    cyberGlow: '#ff3b4e',
+    cyberBorder: '#ff3b4e',
     cyberGlowIntensity: 0.6,
     cyberPanelShape: 'rounded',
     gameFps: 60
@@ -149,7 +149,7 @@ const EXPORTS = [
     'relativeLuminance', 'contrastRatio', 'cyberTextContrast', 'cyberSwatchContrast',
     'cyberWorstContrast', 'CYBER_TEXT_SWATCHES', 'updateCyberContrastChip',
     'updateCyberTitleGhosts', 'triggerCyberBoot',
-    'applyCyberpunkTheme', 'clearCyberpunkTheme'
+    'cyberIsPalette', 'applyCyberpunkTheme', 'clearCyberpunkTheme'
 ];
 
 function load(prefs) {

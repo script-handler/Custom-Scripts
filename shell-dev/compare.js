@@ -22,7 +22,8 @@ const THEMES = { // design key → widget prefs + browser scheme
     'my-light': [{ displayTheme: 'material' }, 'light'], 'my-dark': [{ displayTheme: 'material' }, 'dark'],
     'aurora-light': [{ displayTheme: 'glassmorphic' }, 'light'], 'aurora-dark': [{ displayTheme: 'glassmorphic' }, 'dark'],
     'cyber-yellow-cyan': [{ displayTheme: 'retro-futuristic' }, 'dark'], 'cyber-magenta-noir': [{ displayTheme: 'retro-futuristic', ...MAGENTA }, 'dark'],
-    'biz-light': [{ displayTheme: 'business' }, 'light'] };
+    'biz-light': [{ displayTheme: 'business' }, 'light'],
+    'lg-violet': [{ displayTheme: 'liquid', lgV: 1, lgPalette: 'violet' }, 'dark'], 'lg-arctic': [{ displayTheme: 'liquid', lgV: 1, lgPalette: 'ocean' }, 'dark'] }; // lg-*: ours only, no design side
 // Dark-theme audit: visible elements still drawing a light border, background or hr (EGP's hard-coded whites).
 const AUDIT = `(() => {
   const lum = c => { const m = /rgba?\\(([\\d.]+), ([\\d.]+), ([\\d.]+)(?:, ([\\d.]+))?/.exec(c); if (!m || (m[4] !== undefined && +m[4] < .35)) return 0; if (Math.max(m[1], m[2], m[3]) - Math.min(m[1], m[2], m[3]) > 40) return 0; return (.2126 * m[1] + .7152 * m[2] + .0722 * m[3]) / 255; };
@@ -114,7 +115,7 @@ const CARDS = { tl: { profile: ['section[aria-label="Profile"]', '.atc-c-profile
     nav: ['-', '.gp-main-navbar .header-icons'], rail: ['-', '#sidebarNav'], usa: ['-', '.atc-c-usa'] },
     att: { bento: ['div[style*="1.15fr 1.15fr"]', '.atc-bento'], table: ['[role=table]', '.main-attendance-table'], fields: ['-', '#attendence-record-tab .attendence-inner > .row.mb-2'] } };
 const VW = +flag('width') || 1920; // --width=1366: a laptop viewport (both sides)
-const themes = (flag('themes') || Object.keys(THEMES).join(',')).split(','), screens = (flag('only') || 'tl,att').split(',');
+const themes = (flag('themes') || Object.keys(THEMES).filter(t => !t.startsWith('lg-')).join(',')).split(','), screens = (flag('only') || 'tl,att').split(',');
 
 const VENDOR = { 'react@18.3.1/umd/react.production.min.js': 'react.production.min.js', 'react-dom@18.3.1/umd/react-dom.production.min.js': 'react-dom.production.min.js' };
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
@@ -157,6 +158,7 @@ async function main() {
             return reply(rid, TYPE[path.extname(f)] || 'text/plain', body);
         }
         if (u.includes('/api/Home/getDashboardPerformanceRecord')) return reply(rid, 'application/json', JSON.stringify({ _ActualActiveTime: [{ Actual_Time: '4.5', Active_Time: '4.05' }], _Total_Checkin_Hours: [{ checkin: '7:59 AM', checkout: '-' }] }));
+        if (u.includes('/glass-theme-bg/')) { const g = path.join(ROOT, 'glass-theme-bg', path.basename(u.split('?')[0])); return reply(rid, g.endsWith('.png') ? 'image/png' : 'image/jpeg', fs.readFileSync(g)); }
         if (u.includes('/ATCShell.js')) return reply(rid, 'text/plain', fs.readFileSync(path.join(ROOT, 'ATCShell.js'), 'utf8'));
         if (u.startsWith(BASE) && /^https:\/\/globalportal\.mtbc\.com\/(\?[^#]*)?(#.*)?$/.test(u)) { const fx = /fx=(\w+)/.exec(u); return reply(rid, 'text/html; charset=utf-8', fx ? fixture(SCREENS[fx[1]].fx) : '<!doctype html><title>blank</title>'); }
         if (/\/api\/|^https:\/\/api\.github\.com\//.test(u)) return send('Fetch.failRequest', { requestId: rid, errorReason: 'BlockedByClient' });
@@ -180,7 +182,7 @@ async function main() {
             designTheme = th;
             // A screen whose design isn't exported yet renders ours only.
             let dFile = null; const cards = Object.entries(CARDS[sc] || {});
-            if (fs.existsSync(path.join(REF, S.file))) {
+            if (!th.startsWith('lg-') && fs.existsSync(path.join(REF, S.file))) {
                 await send('Page.navigate', { url: DESIGN + encodeURIComponent(S.file) + '?n=' + (++nav) });
                 await until("!!document.querySelector('#dc-root [data-x]')"); await ev('document.fonts.ready.then(() => 1)'); await sleep(1500);
                 dFile = `design-${sc}-${th}.png`; await shot(dFile, S.h);
