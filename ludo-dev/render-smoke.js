@@ -25,7 +25,7 @@ console.log('\n── Render smoke ───────────────
 
 const L = load();
 
-['cpu2', 'pvp2', 'pvp3', 'pvp4'].forEach(m => {
+['cpu2', 'cpu3', 'cpu4', 'pvp2', 'pvp3', 'pvp4'].forEach(m => {
     t(`renders in ${m}`, () => { L.ludoSetMode(m); L.ludoRender(); });
 });
 
@@ -71,6 +71,14 @@ t('every token position resolves to finite coordinates', () => {
 t('highlighting each seat in turn renders', () => {
     L.ludoSetMode('pvp4');
     for (let i = 0; i < 4; i++) { L.turn = i; L.ludoRender(); }
+});
+
+t('renders an online game: names, an away seat, a reaction', () => {
+    L.room = { id: 'x', n: 1, live: true, size: 3, host: 0, you: 1, rules: {}, seats: [{ name: 'Ayesha', state: 'here' }, { name: 'You', state: 'here' }, { name: 'A very long name indeed', state: 'away' }] };
+    L.active = [0, 1, 2]; L.turn = 0; L.mode = 'net'; L.ludoResetTokens(); L.startOnline();
+    L.ludoNet.said[0] = { text: 'GG', at: Date.now() };
+    L.ludoRender();
+    L.room = null; L.ludoSetMode('cpu2');
 });
 
 console.log(`\n  fill=${calls.fill} stroke=${calls.stroke} fillRect=${calls.fillRect} ` +

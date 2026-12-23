@@ -1,41 +1,25 @@
     // ═══════════════════════════════════════════════════════════════════
-    // LUDO GAME
+    // LUDO GAME (ludo-core: rules, ludo-ui: canvas, ludo-net: online tables and the menu)
     // ═══════════════════════════════════════════════════════════════════
-    // 15×15 grid, 20px cells → a 300×300 board inside a 344×416 canvas,
-    // leaving 58px HUD strips top and bottom. Everything is canvas-drawn so the
-    // ⛶ Max modal (which relocates only the <canvas>) keeps the whole UI.
+    // 15×15 grid, 20px cells → a 300×300 board inside a 344×416 canvas, leaving 58px HUD strips top and bottom
 
     const LUDO_GRID       = 15;
     const LUDO_CELL       = 20;
     const LUDO_BOARD      = LUDO_GRID * LUDO_CELL;            // 300
-    // 58 keeps the dice's turn-ring (r=19) clear of the board frame, which is
-    // inset 8px above LUDO_BOARD_Y. At 52 the ring clipped the frame.
     const LUDO_STRIP_H    = 58;                               // HUD strip, top and bottom
-    // 344 rather than Pool's 368: the board then fills 87% of the width instead
-    // of 81%, which matters in a ~300px panel column. Still leaves room for two
-    // 122px player chips either side of the dice.
     const LUDO_CANVAS_W   = 344;
     const LUDO_CANVAS_H   = LUDO_BOARD + LUDO_STRIP_H * 2;    // 404
     const LUDO_BOARD_X    = (LUDO_CANVAS_W - LUDO_BOARD) / 2; // 34
     const LUDO_BOARD_Y    = LUDO_STRIP_H;
 
     const LUDO_TURN_CLOCK   = 20;    // seconds per turn
-    const LUDO_DICE_MS      = 620;   // dice tumble
+    const LUDO_DICE_MS      = 700;   // dice tumble
     const LUDO_HOP_MS       = 95;    // per square hopped
     const LUDO_AUTOPLAY_MS  = 420;   // pause before auto-playing a forced move
     const LUDO_PASS_MS      = 850;   // "no moves" banner dwell
     const LUDO_CPU_THINK_MS = 520;   // CPU hesitation, so it reads as deliberate
 
-    // The 52-square shared ring, walked clockwise from Blue's start square.
-    // Built from segments rather than a 52-entry literal so the walk is legible
-    // and each turn of the cross is checkable by eye.
-    //
-    // NOTE: four consecutive pairs are DIAGONAL neighbours, not orthogonal —
-    // 4→5, 17→18, 30→31 and 43→44. That is correct: the track wraps around the
-    // outer corner of each 6×6 base (e.g. (6,5)→(5,6) rounds Blue's corner at
-    // (5,5)), which is how a physical Ludo board is laid out. Anything that
-    // walks the ring cell-by-cell — the hop animation especially — must tolerate
-    // a diagonal step and must not assume |Δr|+|Δc| === 1.
+    // The 52-square shared ring, clockwise from Blue's start. 4→5, 17→18, 30→31 and 43→44 are diagonal steps.
     const LUDO_RING = (() => {
         const seg = (r0, c0, r1, c1) => {
             const dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0);
@@ -61,13 +45,10 @@
         ];
     })();
 
-    // Turn order is clockwise: Blue(TL) → Red(TR) → Green(BR) → Yellow(BL).
-    // startIndex values are 13 apart, so every colour walks 51 shared squares
-    // (steps 0–50) and arrives at its own gate exactly one step before its home
-    // column — verified: (start + 50) % 52 is the gate cell for all four.
+    // Turn order is clockwise; starts are 13 apart, so every colour walks 51 shared squares.
     const LUDO_COLORS = [
         {
-            key: 'blue',  label: 'Blue',  hex: '#2196f3', deep: '#1565c0',
+            key: 'blue',  label: 'Blue',  hex: '#3a7fe0', deep: '#1d4f9f', lite: '#a9c9f7',
             startIndex: 0,
             quad:      { r0:  0, c0:  0, r1:  6, c1:  6 },
             basePanel: { r0:  1, c0:  1, r1:  5, c1:  5 },
@@ -76,7 +57,7 @@
             apex:      [{ r: 6, c: 6 }, { r: 9, c: 6 }],   // left triangle
         },
         {
-            key: 'red',   label: 'Red',   hex: '#f44336', deep: '#c62828',
+            key: 'red',   label: 'Red',   hex: '#e54b42', deep: '#a12a26', lite: '#f7b4ae',
             startIndex: 13,
             quad:      { r0:  0, c0:  9, r1:  6, c1: 15 },
             basePanel: { r0:  1, c0: 10, r1:  5, c1: 14 },
@@ -85,7 +66,7 @@
             apex:      [{ r: 6, c: 6 }, { r: 6, c: 9 }],   // top triangle
         },
         {
-            key: 'green', label: 'Green', hex: '#4caf50', deep: '#2e7d32',
+            key: 'green', label: 'Green', hex: '#36a566', deep: '#1b6b3d', lite: '#a5dcbb',
             startIndex: 26,
             quad:      { r0:  9, c0:  9, r1: 15, c1: 15 },
             basePanel: { r0: 10, c0: 10, r1: 14, c1: 14 },
@@ -94,7 +75,7 @@
             apex:      [{ r: 6, c: 9 }, { r: 9, c: 9 }],   // right triangle
         },
         {
-            key: 'yellow', label: 'Yellow', hex: '#fdd835', deep: '#f9a825',
+            key: 'yellow', label: 'Yellow', hex: '#f3b92f', deep: '#b57b0c', lite: '#fbe2a0',
             startIndex: 39,
             quad:      { r0:  9, c0:  0, r1: 15, c1:  6 },
             basePanel: { r0: 10, c0:  1, r1: 14, c1:  5 },
@@ -116,11 +97,7 @@
 
     const LUDO_HOME_STEP = 56;   // 51 ring squares (0–50) + 5 home column (51–55) + centre
 
-    // Dice ACCUMULATE before anything moves: a 6 buys another roll, not another
-    // turn. A sequence therefore hands the player up to three values to spend
-    // however they choose — 6,6,5 can release two tokens and advance a third.
-    // Capped at 3: with threeSixes on the third 6 forfeits anyway, and with it
-    // off this cap is the only thing stopping the sequence running forever.
+    // Dice accumulate before anything moves: a 6 buys another roll, up to three values to spend.
     const LUDO_MAX_DICE = 3;
 
     // ── State ──────────────────────────────────────────────────────────
@@ -129,7 +106,8 @@
     let ludoTurn      = 0;        // index into ludoActive
     let ludoMessage   = '';
     let ludoCpuTier   = 'normal';
-    let ludoMode      = 'cpu2';   // cpu2 | pvp2 | pvp3 | pvp4
+    let ludoMode      = 'cpu2';   // cpu2–4 | pvp2–4 | net
+    let ludoRoom      = null;     // the online game being played (ludo-net.js)
     let ludoDebugRing = false;    // harness-only: overlay ring indices
 
     let ludoRoll       = 0;       // 0 = not rolled yet this turn
@@ -138,15 +116,11 @@
     let ludoPlacements = [];      // colour indices, in finishing order
     let ludoStats      = {};      // ci -> { captures, lost }
 
-    // Every face rolled by the player currently to move, and a snapshot of the
-    // turn that just ended. Without this a roll that produces no legal move —
-    // the common "needed a 6, got a 4" case — passes the turn with nothing on
-    // screen to say what was rolled. The HUD shows the snapshot as dimmed dice.
+    // This turn's faces, and the last turn's (the HUD's dimmed dice).
     let ludoTurnRolls  = [];      // faces rolled so far this turn
     let ludoRecap      = null;    // { ci, faces } from the last completed turn
 
-    // Values rolled this sequence and not yet spent, and whether anything this
-    // turn (a capture or a token reaching home) has earned a fresh sequence.
+    // Values not yet spent, and whether a capture or a token home has earned a fresh sequence.
     let ludoPool       = [];
     let ludoTurnEarned = false;
 
@@ -170,17 +144,13 @@
     }
 
     // ── Rules ──────────────────────────────────────────────────────────
-    // Read straight off userPreferences so the ⚙️ toggles take effect mid-match.
-    // Defaults match Ludo Star: blocks / three-sixes / exact-home on, free
-    // release off. `typeof` guard keeps the headless tests independent of the host.
+    // ⚙️'s toggles, live mid-match; online, the host's rules for everyone.
     function ludoRules() {
+        if (ludoRoom) return ludoRoom.rules;
         const P = (typeof userPreferences === 'object' && userPreferences) ? userPreferences : {};
         return {
             blocks:      P.ludoBlocks      !== false,
-            // Whether a block also seals the track. On (the Ludo Star rule) a
-            // pair sitting directly in front of a token leaves it with no legal
-            // roll at all until the pair moves; off, you may hop over a block
-            // but still may not land on it.
+            // On: a block also seals the track. Off: hop over it, never land on it.
             blockPassing: P.ludoBlockPassing !== false,
             threeSixes:  P.ludoThreeSixes  !== false,
             exactHome:   P.ludoExactHome   !== false,
@@ -192,17 +162,7 @@
         return 1 + Math.floor(Math.random() * 6);
     }
 
-    // Ring squares carrying 2+ tokens of one colour other than `forCi`.
-    // Counted per (colour, square) because two different colours may legitimately
-    // share a safe square — that pair is not a block.
-    //
-    // Safe squares can NEVER block. A ★/start square is shared ground: nothing
-    // can be captured there, so several colours are expected to stand on it. If
-    // a pair there also sealed the track, a colour's own start square — which it
-    // refills every time it releases a token — would become a permanent wall
-    // across the one route every opponent must take. In PvCPU that stranded
-    // Blue's tokens on Green's doorstep until they were picked off: from ring 24,
-    // only a roll of 1 was ever legal.
+    // Ring squares holding 2+ tokens of one other colour. Safe squares never block: a refilled start would wall the track.
     function ludoBlockRings(forCi) {
         const per = {};
         ludoTokens.forEach(t => {
@@ -219,8 +179,7 @@
         return blocked;
     }
 
-    // Opponent tokens sitting on the square `ci` is about to land on. Empty on a
-    // ★/start square and anywhere off the shared ring — home columns are private.
+    // Opponent tokens on the square `ci` lands on; none on a safe square or in a home column.
     function ludoCaptures(ci, to) {
         if (to > 50) return [];
         const ri = ludoStepToRing(ci, to);
@@ -229,8 +188,7 @@
             t.ci !== ci && !t.inBase && !t.home && ludoStepToRing(t.ci, t.step) === ri);
     }
 
-    // Every move `ci` may legally make with `roll`.
-    // { token, from, to, release, captures, finishes }
+    // Every move `ci` may legally make with `roll`. { token, from, to, release, captures, finishes }
     function ludoLegalMoves(ci, roll) {
         if (!roll) return [];
         const R = ludoRules();
@@ -250,10 +208,7 @@
                     if (R.exactHome) return;    // must land exactly on 56
                     to = LUDO_HOME_STEP;        // otherwise an overshoot still finishes
                 }
-                // A block bars passage too, unless jumping is allowed. Only ring
-                // squares strictly after the current one and up to the
-                // destination count; home-column squares (>50) are never blocked.
-                // Landing is barred either way, by the check just below.
+                // A block bars passage too, unless jumping is allowed.
                 if (R.blockPassing) {
                     for (let s = t.step + 1; s <= Math.min(to, 50); s++) {
                         if (blocked.has(ludoStepToRing(ci, s))) return;
@@ -292,8 +247,6 @@
         if (t.home && ludoTokensHome(ci) === 4 && ludoPlacements.indexOf(ci) === -1) {
             ludoPlacements.push(ci);
         }
-        // Spend the die this move used. Moves built by ludoLegalMoves alone
-        // carry no value, so direct callers (tests) are unaffected.
         if (move.value) ludoConsumeValue(move.value);
         return { captured: caps.length, finished: t.home };
     }
@@ -301,8 +254,7 @@
     const ludoTokensHome = ci => ludoTokens.filter(t => t.ci === ci && t.home).length;
 
     // ── Dice pool ──────────────────────────────────────────────────────
-    // Every legal (token, value) pair across the distinct values still unspent.
-    // Each move carries the value it would consume.
+    // Every legal (token, value) pair across the distinct unspent values.
     function ludoPoolMoves(ci) {
         const seen = {}, out = [];
         ludoPool.forEach(v => {
@@ -313,8 +265,7 @@
         return out;
     }
 
-    // Which unspent values this particular token could legally use. Drives the
-    // tap-a-token popover.
+    // The unspent values this token could use (the die popover).
     function ludoValuesForToken(ci, token) {
         const out = [];
         ludoPoolMoves(ci).forEach(m => {
@@ -328,15 +279,12 @@
         if (i !== -1) ludoPool.splice(i, 1);
     }
 
-    // A 6 no longer grants an extra turn — it granted an extra die back in the
-    // roll phase. Only a capture or a token reaching home buys a fresh sequence.
+    // Only a capture or a token reaching home buys a fresh sequence.
     function ludoEarnsAnotherRoll(result) {
         return !!(result && (result.captured > 0 || result.finished));
     }
 
     function ludoAdvanceTurn() {
-        // The turn is handing over, so freeze what this player rolled. Extra
-        // sequences never reach here, which is why a 6,6,5 turn recaps as all three.
         if (ludoActive.length && ludoTurnRolls.length) {
             ludoRecap = { ci: ludoActive[ludoTurn], faces: ludoTurnRolls.slice() };
         }
@@ -353,8 +301,7 @@
         } while (ludoTokensHome(ludoActive[ludoTurn]) === 4 && ++guard < ludoActive.length);
     }
 
-    // The match is over as soon as only one player still has tokens to bring home
-    // (or, in 2P, as soon as the first player finishes).
+    // Over once only one player still has tokens to bring home.
     function ludoCheckGameOver() {
         const unfinished = ludoActive.filter(ci => ludoTokensHome(ci) < 4);
         if (ludoPlacements.length === 0) return false;
@@ -362,28 +309,19 @@
     }
 
     // ── Turn flow ──────────────────────────────────────────────────────
-    // Split out from the animation layer so it can be exercised headlessly.
-    // Call ludoRegisterRoll when the dice settles, then ludoFinishMove once the
-    // hop animation for the chosen move has completed.
+    // No animation here, so it runs headlessly: ludoRegisterRoll as the die settles, ludoFinishMove after the hop.
 
-    // Banks the settled face. Returns one of:
-    //   { rollAgain } — it was a 6, so roll once more before moving anything
-    //   { voided }    — three sixes; the whole sequence is forfeited
-    //   { passed }    — nothing in the pool can be played, turn handed over
-    //   { moves }     — the pool is final, here is everything playable
+    // Banks the face → { rollAgain } a 6 · { voided } three sixes · { passed } nothing playable · { moves }.
     function ludoRegisterRoll(ci, roll) {
         const R = ludoRules();
         const done = (extra) => Object.assign(
             { voided: false, rollAgain: false, passed: false, moves: [] }, extra);
 
         ludoRoll = roll;
-        // Recorded before the three-sixes check so the voided third 6 still
-        // shows up in the recap — it was rolled, it just did not count.
         ludoTurnRolls.push(roll);
         ludoSixStreak = roll === 6 ? ludoSixStreak + 1 : 0;
 
-        // Three consecutive 6s forfeit the whole sequence, including any values
-        // already banked. That is the risk that balances accumulating.
+        // Three 6s in a row forfeit the whole sequence.
         if (R.threeSixes && ludoSixStreak >= 3) {
             ludoPool = [];
             ludoRoll = 0;
@@ -408,8 +346,7 @@
         return done({ moves });
     }
 
-    // Called once a move has been committed. Decides whether the player keeps
-    // spending the pool, earns a fresh sequence, or hands over.
+    // After a move: keep spending, a fresh sequence, or hand over.
     function ludoFinishMove(result) {
         if (ludoEarnsAnotherRoll(result)) ludoTurnEarned = true;
 
@@ -438,22 +375,18 @@
     }
 
     // ── Modes ──────────────────────────────────────────────────────────
-    // PvCPU is 2P only — the scorer is written against a single opponent.
-    // 2P uses the diagonal pair so neither side starts closer to the other.
-    const LUDO_MODES = ['cpu2', 'pvp2', 'pvp3', 'pvp4'];
-    const LUDO_MODE_COLORS = {
-        cpu2: [0, 2],
-        pvp2: [0, 2],
-        pvp3: [0, 1, 2],
-        pvp4: [0, 1, 2, 3],
-    };
+    // <kind><players>: vs CPUs or sharing the screen. 2P is the diagonal pair, so neither starts closer.
+    const LUDO_MODES = ['cpu2', 'cpu3', 'cpu4', 'pvp2', 'pvp3', 'pvp4'];
+    const LUDO_MODE_COLORS = {};
+    LUDO_MODES.forEach(m => { LUDO_MODE_COLORS[m] = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }[m[3]]; });
     const LUDO_MODE_LABEL = {
-        cpu2: 'PvCPU', pvp2: 'PvP 2P', pvp3: 'PvP 3P', pvp4: 'PvP 4P',
+        cpu2: 'Vs CPU', cpu3: 'Vs 2 CPUs', cpu4: 'Vs 3 CPUs', pvp2: '2 Players', pvp3: '3 Players', pvp4: '4 Players', net: 'Online',
     };
 
-    // In PvCPU the human is Blue and the CPU is Green.
+    // Against CPUs the human is Blue.
     const LUDO_HUMAN_CI = 0;
-    const ludoIsCPUSeat = ci => ludoMode === 'cpu2' && ci !== LUDO_HUMAN_CI;
+    const ludoVsCPU = () => ludoMode.slice(0, 3) === 'cpu';
+    const ludoIsCPUSeat = ci => ludoVsCPU() && ci !== LUDO_HUMAN_CI;
 
     function ludoSetMode(m) {
         if (LUDO_MODE_COLORS[m] === undefined) return;
@@ -463,25 +396,8 @@
         ludoResetTokens();
     }
 
-    function cycleLudoMode() {
-        ludoSetMode(LUDO_MODES[(LUDO_MODES.indexOf(ludoMode) + 1) % LUDO_MODES.length]);
-        return ludoMode;
-    }
-
     // ── CPU ────────────────────────────────────────────────────────────
-    // Difficulty adapts to the player's recorded win rate against the CPU, so a
-    // struggling player is eased off and a dominant one is pushed. Locked in at
-    // match start (ludoCpuTier) so it cannot shift mid-game.
-    //
-    // Adapting *silently* was the mistake. Win more than 65% and the CPU is
-    // promoted to 'hard', where ludoScoreMove starts subtracting 60 for landing
-    // anywhere you can reach — so it stops parking in front of you and starts
-    // converting nearly every chance it gets. Measured against a casual player
-    // that is a 12% win rate. The only notice you get is a four-letter chip on
-    // the scoreboard. Play well and the game quietly turns on you, which reads
-    // exactly like being cheated, because in the sense that matters it is.
-    // ludoDifficulty pins a tier; 'adaptive' (the default) keeps the old
-    // behaviour for anyone who wants the ladder.
+    // ⚙️ pins a tier; 'adaptive' follows the win rate. Locked at match start (ludoCpuTier).
     const LUDO_TIERS = ['easy', 'normal', 'hard'];
     function ludoDifficultyTier(rec) {
         const P = (typeof userPreferences === 'object' && userPreferences) ? userPreferences : {};
@@ -495,9 +411,7 @@
         return 'hard';
     }
 
-    // Would landing on ring square `ri` put us within a single roll of an
-    // opponent sitting behind us? Only counts opponents that could actually
-    // reach it — one already past its gate turns inward instead.
+    // Is ring square `ri` within one roll of an opponent that could still reach it?
     function ludoUnderThreat(ci, ri) {
         return ludoTokens.some(t => {
             if (t.ci === ci || t.inBase || t.home) return false;
@@ -524,8 +438,7 @@
                 ludoStepToRing(t.ci, t.step) === ri);
             if (pairsUp) s += 35;                 // forms a block
 
-            // Only 'hard' looks at what the move exposes; 'normal' plays the
-            // same priorities but blind to danger.
+            // Only 'hard' sees danger.
             if (tier === 'hard' && !LUDO_SAFE_RING.has(ri) && ludoUnderThreat(ci, ri)) {
                 s -= 60;
             }
@@ -547,8 +460,7 @@
         return best;
     }
 
-    // Final standings: finishers in the order they finished, then everyone else
-    // ranked by tokens home, then by total distance travelled.
+    // Finishers in order, then the rest by tokens home, then distance.
     function ludoStandings() {
         const rest = ludoActive
             .filter(ci => ludoPlacements.indexOf(ci) === -1)
@@ -563,9 +475,7 @@
         return ludoPlacements.concat(rest);
     }
 
-    // -- Step ? board cell ----------------------------------------------
-    // Pure position logic, kept here because the rules engine depends on it.
-    // Everything pixel-based lives in ludo-ui.js.
+    // ── Step → board cell ──────────────────────────────────────────────
 
     // Returns null at step 56 (the centre), which occupies no single cell.
     function ludoStepToCell(ci, step) {
@@ -576,7 +486,7 @@
         return null;                                                   // home
     }
 
-    // step ? ring index, or -1 when off the shared ring (base/home column/home).
+    // step → ring index, or -1 off the shared ring (base, home column, home).
     function ludoStepToRing(ci, step) {
         if (step < 0 || step > 50) return -1;
         return (LUDO_COLORS[ci].startIndex + step) % 52;

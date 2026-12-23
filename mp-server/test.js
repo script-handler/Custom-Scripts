@@ -24,7 +24,7 @@ function client(port, id, key, name, plus, build = 2) {
             setTimeout(() => { const j = waiters.indexOf(w); if (j >= 0) { waiters.splice(j, 1); r(null); } }, ms);
         }),
         none: async (t, ms = 150) => { await wait(ms); return !inbox.some(m => m.t === t); },
-        close: () => new Promise(r => { ws.onclose = r; ws.close(); }),
+        close: () => new Promise(r => { if (ws.readyState === 3) return r(); ws.onclose = r; ws.close(); }),
     };
     ws.onmessage = e => {
         const m = JSON.parse(e.data), i = waiters.findIndex(w => w.t === m.t);
@@ -36,7 +36,7 @@ function client(port, id, key, name, plus, build = 2) {
 }
 
 (async () => {
-    const s = createServer({ log: false, holdMs: 400, challengeMs: 300 });
+    const s = createServer({ log: false, holdMs: 400, challengeMs: 300, ludoClockMs: 300, ludoAbsentMs: 0 });
     const port = await s.listen(0, '127.0.0.1');
     const KA = 'key-aaaaaaaaaaaaaaaa', KB = 'key-bbbbbbbbbbbbbbbb';
 
@@ -173,6 +173,93 @@ function client(port, id, key, name, plus, build = 2) {
         req.end();
     });
     ok(code !== 101, 'foreign origin refused (' + code + ')');
+
+    console.log('ludo tables');
+    {
+        const L = (c, m) => c.send(Object.assign({ t: 'ludo' }, m));
+        // The next Ludo message of a kind, others skipped; null after ms.
+        const got = async (c, a, ms = 1000, pred = () => true) => {
+            for (const end = Date.now() + ms; ;) {
+                const i = c.inbox.findIndex(m => m.t === 'ludo' && m.a === a && pred(m));
+                if (i >= 0) return c.inbox.splice(i, 1)[0];
+                if (Date.now() > end) return null;
+                await wait(5);
+            }
+        };
+        const clear = (...cs) => cs.forEach(c => { c.inbox.length = 0; });
+        const d = await client(port, 'client-dddd', 'key-dddddddddddddddd', 'Dee').ready;
+        ok(!!(await got(d, 'tables')), 'a new tab is told the open tables');
+        clear(a, c3, d);
+        L(a, { a: 'host', size: 3, rules: { blocks: false, junk: 1 } });
+        let t = await got(a, 'table');
+        ok(t && !t.live && t.size === 3 && t.you === 0 && t.rules.blocks === false && t.rules.exactHome === true && !('junk' in t.rules), 'opened, with cleaned rules');
+        const open = await got(c3, 'tables', 1000, m => m.list.length === 1);
+        ok(open && open.list[0].host === 'Ali' && open.list[0].names.length === 1, 'the others see it');
+        c3.send({ t: 'challenge', to: 'client-aaaa', game: 'pool' });
+        ok((await c3.next('error')).code === 'challenge', 'a seated player cannot be challenged to Pool');
+        L(c3, { a: 'begin' });
+        L(c3, { a: 'join', id: t.id });
+        ok((await got(c3, 'table')).seats.length === 2, 'joined');
+        L(c3, { a: 'begin' });
+        ok(!(await got(c3, 'table', 150, m => m.live)), 'only the host starts it early');
+        clear(a, c3, d);
+        L(a, { a: 'begin' });
+        const ta = await got(a, 'table'), tc = await got(c3, 'table');
+        ok(ta && tc && ta.live && ta.n === 1 && ta.seats.length === 3 && ta.seats.filter(s => s.state === 'cpu').length === 1 && ta.you !== tc.you, 'started: a CPU fills the last seat');
+        ok(ta.seats[ta.you].name === 'Ali' && ta.seats[tc.you].name === 'Cy', 'each knows its seat');
+        L(d, { a: 'join', id: t.id });
+        ok(!!(await got(d, 'note')), 'a started table cannot be joined');
+
+        L(a, { a: 'roll', n: 1, have: 0 });
+        let ea = await got(a, 'log'), ec = await got(c3, 'log');
+        ok(ea && ec && ea.i === 0 && ea.s === ta.you && ea.m.k === 'r' && ea.m.v >= 1 && ea.m.v <= 6 && ea.m.v === ec.m.v, 'a roll is the server\'s, the same for all');
+        L(a, { a: 'roll', n: 1, have: 0 }); L(a, { a: 'roll', n: 7, have: 1 }); L(d, { a: 'roll', n: 1, have: 1 });
+        ok(!(await got(c3, 'log', 150)), 'a doubled roll, another game\'s and an outsider\'s are dropped');
+        L(a, { a: 'move', n: 1, have: 1, i: 9, v: 3 }); L(a, { a: 'move', n: 1, have: 1, i: 1, v: 3.5 });
+        ok(!(await got(c3, 'log', 150)), 'a malformed move is dropped');
+        L(a, { a: 'move', n: 1, have: 1, i: 2, v: 6 });
+        ea = await got(c3, 'log');
+        ok(ea && ea.m.k === 'm' && ea.m.i === 2 && ea.m.v === 6, 'a move is passed on');
+        const cpu = ta.seats.findIndex(s => s.state === 'cpu');
+        L(c3, { a: 'auto', n: 1, have: 2, s: ta.you });
+        ok(!(await got(a, 'log', 100, m => m.i === 2)), 'a present player is not played for inside the clock');
+        L(c3, { a: 'auto', n: 1, have: 2, s: cpu });
+        ok((await got(a, 'log', 500, m => m.i === 2)).m.k === 'a', 'a CPU seat is');
+        await wait(320);
+        L(c3, { a: 'auto', n: 1, have: 3, s: ta.you });
+        ok(!!(await got(c3, 'log', 500, m => m.i === 3)), 'and a player out of time');
+        L(a, { a: 'say', text: 'GG' });
+        const sd = await got(c3, 'say');
+        ok(sd && sd.s === ta.you && sd.text === 'GG', 'a reaction carries its seat');
+
+        clear(a, c3);
+        await c3.close();
+        ok((await got(a, 'seats')).seats[tc.you].state === 'away', 'a dropped tab keeps its seat');
+        const c4 = await client(port, 'client-cccc', 'key-cccccccccccccccc', 'Cy').ready;
+        const back = await got(c4, 'table');
+        ok(back && back.live && back.you === tc.you && back.log.length === 4, 'back in it, with the whole log');
+        ok((await got(a, 'seats')).seats[tc.you].state === 'here', 'the others see it return');
+
+        L(a, { a: 'again' });
+        ok(!(await got(a, 'table', 150)), 'no rematch while the game is on');
+        L(a, { a: 'over', n: 1, win: 0 });
+        L(a, { a: 'again' });
+        ok(!(await got(a, 'table', 150)), '…nor on one player\'s word');
+        L(c4, { a: 'over', n: 1, win: 0 });
+        await wait(30);
+        L(a, { a: 'again' });
+        t = await got(c4, 'table');
+        ok(t && t.n === 2 && t.log.length === 0, 'two agree: the host deals the next game');
+        clear(a, c4);
+        L(c4, { a: 'leave' });
+        ok((await got(a, 'closed')).reason === 'left' && s.state.ludo.size === 0, 'the last opponent leaving closes the table');
+
+        L(d, { a: 'host', size: 2 });
+        t = await got(d, 'table', 1000, m => !m.live);
+        await d.close(); await wait(50);
+        ok(s.state.ludo.size === 0 && !s.state.clients.has('client-dddd'), 'an open table goes with its only player');
+        await c4.close();
+    }
 
     console.log('flood');
     const f = await client(port, 'client-ffff', 'key-ffffffffffffffff', 'F').ready;

@@ -209,6 +209,10 @@ const send = (player, players, opts) => dispatch({ player, build_token: 'tok-now
     ok('…with a warning, and the player is not flagged', r.warnings.some(w => /gameModeBests clamp for Ayesha: pool tier wins \+4 vs 3 games/.test(w)) && !r.player('c1').flagged);
     r = await send(next({ 'pool:pro': 50, 'ludo:hard': 1 }, 1), [stored({ 'pool:pro': 0, 'ludo:hard': 0 })]);
     ok('each game is bounded on its own: Ludo\'s one win stands while Pool\'s fifty go', r.player('c1').gameModeBests['ludo:hard'] === 1 && r.player('c1').gameModeBests['pool:pro'] === 0);
+    r = await send(next({ 'ludo:online': 4 }, 2), [stored({ 'ludo:online': 1 })]);
+    ok('Ludo\'s online wins too: +3 in 2 games goes back to what was stored', r.player('c1').gameModeBests['ludo:online'] === 1);
+    r = await send(next({ 'ludo:online': 3 }, 2), [stored({ 'ludo:online': 1 })]);
+    ok('…+2 in 2 games stands', r.player('c1').gameModeBests['ludo:online'] === 3);
     r = await send(next({ 'pool:pro': 9 }, 0, { gameSessions: 90 }), [stored({ 'pool:pro': 2 })]);
     ok('a rewound session count buys no wins', r.player('c1').gameModeBests['pool:pro'] === 2);
     r = await send(next({ 'pool:cpu': 400, 'pool:hard': 12 }, 0), [stored(undefined)]);

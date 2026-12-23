@@ -1,4 +1,4 @@
-// The LAN game server for online Pool and Snooker: a lobby, challenges, and rooms that
+// The LAN game server for online Pool, Snooker and Ludo (tables: ludo.js): a lobby, challenges, and rooms that
 // relay shot inputs between two portal tabs. The engine is deterministic, so a move is a
 // few hundred bytes (the strike, a placement, a choice); nothing streams ball positions.
 //
@@ -34,6 +34,7 @@ const https = require('https');
 const os = require('os');
 const crypto = require('crypto');
 const { upgrade } = require('./ws');
+const createLudo = require('./ludo');
 
 const DEFAULTS = {
     port: 7777,
@@ -63,11 +64,16 @@ function createServer(opts = {}) {
     const send = (c, msg) => { if (c && c.ws) c.ws.send(JSON.stringify(msg)); };
     const cleanName = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 24) || 'Player';
     const shortId = () => crypto.randomBytes(4).toString('hex');
+    // One line, 30 characters (an emoji is one).
+    const sayText = t => Array.from(String(t || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 30).join('');
+    const busy = c => !!(c.room || c.ludo);
 
     function lobby() {
-        const players = [...clients.values()].filter(c => c.ws).map(c => ({ id: c.id, name: c.name, status: c.room ? 'playing' : 'idle' }));
+        const players = [...clients.values()].filter(c => c.ws).map(c => ({ id: c.id, name: c.name, status: busy(c) ? 'playing' : 'idle' }));
         clients.forEach(c => send(c, { t: 'lobby', players }));
     }
+
+    const ludo = createLudo({ o, clients, send, lobby, say, shortId, sayText });
 
     function startRoom(ch) {
         const a = clients.get(ch.from), b = clients.get(ch.to);
@@ -93,7 +99,7 @@ function createServer(opts = {}) {
             const c = clients.get(id);
             if (!c || c.room !== room.id) return;
             c.room = null;
-            if (c.ws) send(c, { t: 'closed', reason, by }); else clients.delete(id);
+            if (c.ws) send(c, { t: 'closed', reason, by }); else if (!c.ludo) clients.delete(id);
         });
         say('room', room.id, 'closed:', reason);
         lobby();
@@ -141,6 +147,7 @@ function createServer(opts = {}) {
             send(other(room, id), { t: 'peer', state: 'back' });
             say(c.name, 'rejoined', room.id);
         }
+        ludo.onHello(c);
         say('hello', c.name, ws.ip);
         lobby();
     }
@@ -157,10 +164,11 @@ function createServer(opts = {}) {
         const inRoom = room && m.room === room.id;
 
         switch (m.t) {
+        case 'ludo': return ludo.onMessage(c, m);
         case 'challenge': {
             const to = clients.get(m.to);
             if (!to || !to.ws || to.id === c.id) return send(c, { t: 'error', code: 'challenge', msg: 'player is not online' });
-            if (c.room || to.room) return send(c, { t: 'error', code: 'challenge', msg: 'already in a match' });
+            if (busy(c) || busy(to)) return send(c, { t: 'error', code: 'challenge', msg: 'already in a match' });
             if (m.game === 'nine' && to.build < 2) return send(c, { t: 'error', code: 'challenge', msg: to.name + ' needs the latest update for 9-Ball' });
             const ch = { id: shortId(), from: c.id, to: to.id, game: ['snooker', 'nine'].includes(m.game) ? m.game : 'pool',
                 bestOf: [1, 3, 5].includes(m.bestOf) ? m.bestOf : 1, reds: [15, 10, 6].includes(m.reds) ? m.reds : 15, call: m.call === true, guides: m.guides !== false };
@@ -179,7 +187,7 @@ function createServer(opts = {}) {
             clearTimeout(ch.timer); challenges.delete(ch.id);
             const accept = m.t === 'answer' && m.accept === true;
             const a = clients.get(ch.from), b = clients.get(ch.to);
-            if (accept && a && a.ws && b && b.ws && !a.room && !b.room) { dropChallenges(a.id); dropChallenges(b.id); startRoom(ch); return; }
+            if (accept && a && a.ws && b && b.ws && !busy(a) && !busy(b)) { dropChallenges(a.id); dropChallenges(b.id); startRoom(ch); return; }
             const state = m.t === 'cancel' ? 'cancelled' : accept ? 'unavailable' : 'declined';
             [a, b].forEach(x => send(x, { t: 'challenge', id: ch.id, state }));
             return;
@@ -199,8 +207,8 @@ function createServer(opts = {}) {
             if (inRoom) send(other(room, c.id), { t: 'aim', aim: m.aim, power: m.power, tip: m.tip });
             return;
         case 'say': {
-            // One line, 30 characters (an emoji is one), at most one a second; never logged.
-            const text = Array.from(String(m.text || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 30).join('');
+            // At most one a second; never logged.
+            const text = sayText(m.text);
             if (!inRoom || !text || Date.now() - (c.sayAt || 0) < 1000) return;
             c.sayAt = Date.now();
             send(other(room, c.id), { t: 'say', text, seat: room.ids.indexOf(c.id) + 1 });
@@ -226,11 +234,11 @@ function createServer(opts = {}) {
         if (!c || c.ws !== ws) return;
         c.ws = null;
         dropChallenges(c.id);
-        const room = c.room && rooms.get(c.room);
+        const room = c.room && rooms.get(c.room), held = ludo.onClose(c);
         if (room) {
             send(other(room, c.id), { t: 'peer', state: 'away', holdMs: o.holdMs });
             room.away.set(c.id, setTimeout(() => closeRoom(room, 'timeout', room.ids.indexOf(c.id) + 1), o.holdMs));
-        } else clients.delete(c.id);
+        } else if (!held) clients.delete(c.id);
         say('bye', c.name);
         lobby();
     }
@@ -258,7 +266,7 @@ function createServer(opts = {}) {
     const onRequest = (req, res) => {
         if (req.url.startsWith('/health')) {
             res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-            res.end(JSON.stringify({ ok: true, players: [...clients.values()].filter(c => c.ws).length, rooms: rooms.size }));
+            res.end(JSON.stringify({ ok: true, players: [...clients.values()].filter(c => c.ws).length, rooms: rooms.size, ludo: ludo.tables.size }));
             return;
         }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -270,8 +278,8 @@ function createServer(opts = {}) {
     return {
         server: srv,
         listen: (port = o.port, host = '0.0.0.0') => new Promise(r => srv.listen(port, host, () => r(srv.address().port))),
-        close: () => new Promise(r => { rooms.forEach(rm => closeRoom(rm, 'shutdown')); challenges.forEach(ch => clearTimeout(ch.timer)); clients.forEach(c => c.ws && c.ws.close()); srv.close(() => r()); }),
-        state: { clients, rooms, challenges },
+        close: () => new Promise(r => { rooms.forEach(rm => closeRoom(rm, 'shutdown')); ludo.closeAll(); challenges.forEach(ch => clearTimeout(ch.timer)); clients.forEach(c => c.ws && c.ws.close()); srv.close(() => r()); }),
+        state: { clients, rooms, challenges, ludo: ludo.tables },
     };
 }
 

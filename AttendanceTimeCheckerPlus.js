@@ -492,7 +492,7 @@
     // TODAY'S TASKS: an easy, a medium and a hard one a day, date-seeded: [goal, label, count, abs]. abs counts the day itself
     // (hours, the shift); the rest count up from the first look today. 200/300/500 XP: sync.yml's day budget holds the 1,000.
     const TASK_XP = [200, 300, 500], dayE = () => (userXP.dayLog || {})[attendanceDay().toDateString()] || {}, G = () => userXP.gameSessions || 0, Hr = () => dayE().h || 0;
-    const TASKS = [[[1, 'Play any game', G], [2, 'Work 2 hours', Hr, 1], [3, 'Play 3 games', G]], [[5, 'Play 5 games', G], [1, 'Win a Ludo game', () => lsInt('ludoGamesWon')], [5, 'Work 5 hours', Hr, 1]],
+    const TASKS = [[[1, 'Play any game', G], [2, 'Work 2 hours', Hr, 1], [3, 'Play 3 games', G]], [[5, 'Play 5 games', G], [1, 'Win a Ludo game', () => lsInt('ludoGamesWon') + ((lsJSON('ludoNetRecord', {}) || {}).wins || 0)], [5, 'Work 5 hours', Hr, 1]],
         [[2, 'Win 2 cue games', () => lsInt('poolGamesWon')], [1, 'Finish your full shift', () => dayE().s ? 1 : 0, 1], [10, 'Play 10 games', G]]];
     const todayTasks = () => { const day = attendanceDay().toDateString(), h = [...day].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), t = TASKS.map((l, i) => l[(h >>> i * 3) % l.length]); t.day = day; return t; };
     // A cloud restore raises the counters: the bases rise with them, so no task completes on load.
@@ -728,7 +728,7 @@
     const ACCOUNT_KEYS = ['userXP', '_xpSig', 'atc_lb_profile', SYNC_LEDGER_KEY, 'snakeHighScore', 'snakeHighScores', 'snakeLevelsBest', 'flappyHighScore', 'tetrisHighScore',
         'breakoutHighScore', 'aimChaosHighScore', 'reflexHighScores', 'prayerCount', 'customQuotes', 'poolGamesWon', 'poolWinsByMode', 'poolWinsByTier', 'poolRecord',
         'poolCueRecord', 'poolCpuRecord', 'poolNetRecord', 'snookerRecord', 'snookerWinsByMode', 'snookerWinsByTier', 'snookerHighBreak', 'snookerCpuRecord',
-        'snookerNetRecord', 'nineRecord', 'nineWinsByMode', 'nineWinsByTier', 'nineCpuRecord', 'nineNetRecord', 'poolQuickBest', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord', 'keystorm'];
+        'snookerNetRecord', 'nineRecord', 'nineWinsByMode', 'nineWinsByTier', 'nineCpuRecord', 'nineNetRecord', 'poolQuickBest', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord', 'ludoNetRecord', 'keystorm'];
 
     let lbClientId = null;
     let lbDisplayName = '';
@@ -919,6 +919,7 @@
         // Read inline, not via ludoLoadWinsByTier(): that lives in the Ludo block, which may not be
         // loaded when collectGameModeBests runs.
         putAll('ludo:', 'ludoWinsByTier', ['easy', 'normal', 'hard']);
+        put('ludo:online', (lsJSON('ludoNetRecord', {}) || {}).wins);
         // Keystorm (typist-dev): each tier's best score, Text and Code.
         const ksB = (lsJSON('keystorm', {}) || {}).bests || {};
         ['easy', 'normal', 'hard'].forEach(t => { put('typist:' + t, (ksB['text|' + t] || {}).score); put('typist:' + t + 'Code', (ksB['code|' + t] || {}).score); });
@@ -958,7 +959,7 @@
             poolCpuRecord: lsJSON('poolCpuRecord', null), snookerCpuRecord: lsJSON('snookerCpuRecord', null),
             poolNetRecord: lsJSON('poolNetRecord', null), snookerNetRecord: lsJSON('snookerNetRecord', null),
             // Ludo W/L vs CPU; also drives the adaptive difficulty tier, so a fresh browser restores it.
-            ludoRecord: lsJSON('ludoRecord', { wins: 0, losses: 0 }),
+            ludoRecord: lsJSON('ludoRecord', { wins: 0, losses: 0 }), ludoNetRecord: lsJSON('ludoNetRecord', null),
             reflexHighScores: lsJSON('reflexHighScores', null),
             prayerCount: lsInt('prayerCount'),
             // An upload lives in this browser's IndexedDB only: sync its absence, not the marker.
@@ -1244,7 +1245,7 @@
         // The W/L records and the wins per cue, each field only raised.
         const seats = ['p1Wins', 'p1Losses', 'p2Wins', 'p2Losses'];
         const wl = ['wins', 'losses'];
-        [['poolRecord', seats], ['snookerRecord', seats], ['ludoRecord', wl], ['poolCpuRecord', wl], ['snookerCpuRecord', wl], ['poolNetRecord', wl], ['snookerNetRecord', wl],
+        [['poolRecord', seats], ['snookerRecord', seats], ['ludoRecord', wl], ['ludoNetRecord', wl], ['poolCpuRecord', wl], ['snookerCpuRecord', wl], ['poolNetRecord', wl], ['snookerNetRecord', wl],
             ['poolCueRecord', PQ_SET.map(q => q.id)]].forEach(([key, fields]) => {
             const r = rec[key];
             if (r && typeof r === 'object') lsRaise(key, fields, f => r[f], true);
@@ -2129,13 +2130,12 @@
                     modes: { pro: 'Pro', hard: 'Hard', normal: 'Normal', easy: 'Easy', cpu: 'All-time', pvp: 'Hot-seat', online: 'Online' },
                     notes: { cpu: 'every CPU win, all tiers', online: 'frames won against colleagues online' } },
         quick:    { icon: 'f-shifts', label: 'Quick Fire', unit: 'pts', modes: { best: 'Best run' }, notes: { best: 'a 2:00 run: 100 a pot × the multiplier' } },
-        // Ludo ranks by CPU tier, not game mode (hot-seat wins are never recorded: ludoSaveWins runs
-        // only under 'if (vsCPU)'). 'cpu' is the pre-split total — real wins whose difficulty was never
-        // recorded, so they rank on their own board rather than an unmeasured tier.
+        // Ludo ranks by CPU tier, and online wins; hot-seat wins are never recorded. 'cpu' is the
+        // pre-split total: older wins have no known tier.
         ludo:     { icon: 'g-ludo', label: 'Ludo',     unit: 'wins',
                     modes: { hard: 'Hard', normal: 'Normal', easy: 'Easy',
-                             cpu: 'All-time' },
-                    notes: { cpu: 'every CPU win — older wins predate the difficulty split' } }
+                             cpu: 'All-time', online: 'Online' },
+                    notes: { cpu: 'every CPU win — older wins predate the difficulty split', online: 'games won against colleagues online' } }
     };
 
     // No gameModeBests (client has not run this build): fall back to the legacy scalar for each
@@ -2241,7 +2241,7 @@
                 : poolMode === 'cpu' && LB_BOARDS.pool.modes[poolCpuTier] ? poolCpuTier : 'cpu';
             // Ludo splits by CPU tier; ludoCpuTier locks at match start and decides where a win is filed,
             // so the board shown is always the one being played for.
-            if (game === 'ludo')   return LB_BOARDS.ludo.modes[ludoCpuTier] ? ludoCpuTier : 'normal';
+            if (game === 'ludo')   return ludoMode === 'net' ? 'online' : LB_BOARDS.ludo.modes[ludoCpuTier] ? ludoCpuTier : 'normal';
             // Snooker shares pool's panel, mode and tier lock.
             if (game === 'snooker' || game === 'nine') return poolMode === 'pvp' ? 'pvp' : poolMode === 'net' ? 'online'
                 : poolMode === 'cpu' && LB_BOARDS[game].modes[poolCpuTier] ? poolCpuTier : 'cpu';
@@ -10129,6 +10129,7 @@
         transport: null,
         plusProof: null,          // test seam: async () => this browser's Plus secret (else the host's plusProof)
         on: {},
+        hold: false,             // Ludo's online game is on: keep trying as long as for a room
     };
     const poolNetBump = () => { poolNet.rev++; };
     const poolNetGame = g => (g === 'snooker' || g === 'nine' ? g : 'pool');
@@ -10188,17 +10189,18 @@
             close: () => {
                 if (N.ws !== sock) return;
                 N.ws = null; clearInterval(N.beat); N.beat = null;
-                if (!N.wanted) { N.state = 'off'; poolNetBump(); return; }
+                if (!N.wanted) { N.state = 'off'; poolNetLudoLost(); poolNetBump(); return; }
                 N.state = 'down';
                 if (!N.downAt) N.downAt = Date.now();
                 if (!N.everOpen) N.err = "Can't reach the server. Open " + poolNetCertPage() + ' once and accept its certificate, then Connect';
-                if (!N.everOpen ? N.tries >= POOL_NET_FIRST_TRIES : Date.now() - N.downAt > (N.room ? POOL_NET_HOLD_MS : POOL_NET_LOST_MS)) {
+                if (!N.everOpen ? N.tries >= POOL_NET_FIRST_TRIES : Date.now() - N.downAt > (N.room || N.hold ? POOL_NET_HOLD_MS : POOL_NET_LOST_MS)) {
                     // Give up: off, so the button offers Connect, with the reason. A room the server
                     // has dropped by now ends as its timeout would.
                     N.wanted = false; N.state = 'off';
                     if (N.everOpen) N.err = 'Lost the server. Connect to try again';
                     const r = N.room;
                     if (r) { poolNetEnd(); if (N.on.closed) N.on.closed({ reason: 'lost', room: r }); }
+                    poolNetLudoLost();
                     poolNetBump();
                     return;
                 }
@@ -10211,6 +10213,7 @@
         catch (e) { N.state = 'down'; N.err = 'Bad server address'; N.wanted = false; poolNetBump(); return; }
         N.ws = sock;
     }
+    const poolNetLudoLost = () => { if (poolNet.on.ludo) poolNet.on.ludo({ a: 'closed', reason: 'lost' }); };
     function poolNetSocket(url, h) {
         const ws = new WebSocket(url);
         ws.onopen = h.open;
@@ -10225,6 +10228,7 @@
         clearInterval(N.beat); N.beat = null;
         if (N.ws) { const ws = N.ws; N.ws = null; try { ws.close(); } catch (_) {} }
         N.state = 'off'; N.lobby = []; N.invites = []; N.outgoing = null;
+        poolNetLudoLost();
         poolNetBump();
     }
     const poolNetRaw = msg => { if (poolNet.ws && poolNet.state === 'open') poolNet.ws.send(JSON.stringify(msg)); };
@@ -10299,6 +10303,7 @@
             if (on.closed) on.closed({ reason: m.reason, by: m.by, room: r });
             break;
         }
+        case 'ludo': if (on.ludo) on.ludo(m); break;     // ludo-net.js
         case 'error':
             if (m.code === 'identity') { try { localStorage.removeItem(POOL_NET_ID_KEY); localStorage.removeItem(POOL_NET_SECRET_KEY); } catch (_) {} N.id = N.key = ''; poolNetConnect(); return; }
             if (m.code === 'replaced') { N.wanted = false; N.err = 'Online in another tab'; }
@@ -12081,7 +12086,7 @@
         poolAttach();
         poolSyncChrome();
         // Online: the engine's hooks, and the server you used last time.
-        poolNet.on = { start: poolNetStart, closed: poolNetClosed };
+        Object.assign(poolNet.on, { start: poolNetStart, closed: poolNetClosed });
         if (userPreferences.poolNetAuto && userPreferences.poolNetServer && poolNet.state === 'off' && !poolNet.wanted) poolNetConnect(userPreferences.poolNetServer);
     }
 
@@ -12979,20 +12984,17 @@
             case 'lose': arp([392, 330, 262], 260, 140, 0.06); break;
             case 'century': arp([784, 988, 1175, 1568], 180, 70, 0.06); break;
             case 'champion': arp([523, 659, 784, 659, 784, 1047], 240, 150, 0.07); break;
+            case 'dice': [0, 70, 150, 260, 400, 560].forEach((at, i) => sfxNoise(26, 0.26 - i * 0.03, 'bandpass', 1500 + (i % 3) * 420, 2.2, at)); break;
+            case 'hop': sfxTone(430 + 210 * k, 60, 'triangle', 0.075); break;
+            case 'capture': sfxTone(640, 210, 'square', 0.05, 170); sfxNoise(120, 0.2, 'lowpass', 720, 0.8, 30); break;
+            case 'home': arp([784, 1047, 1319], 170, 75, 0.06); break;
         }
     }
 
-    // SHARED MAXIMIZE-TO-MODAL HELPER (Pool + Ludo)
-    // Two ways in:
-    //   canvas (Ludo)  an invisible placeholder keeps the panel from collapsing; overlay + panel
-    //                  are built, the real canvas moves across, its backing store scales 2x, and
-    //                  everything is restored on close. The renderer derives its scale from
-    //                  canvas.width (ludoRender / LUDO_CANVAS_W).
-    //   cfg.build      (Pool) the game brings its own Max layout: it gets the overlay and an
-    //                  empty panel (plus cfg.panelClass) to fill, and cfg.unbuild() on close.
-    //                  No header, no placeholder, no canvas handling.
-    // Both get the backdrop click and Escape to close. State is keyed by canvasId (any element
-    // id), so two games cannot cross wires. Returns the new maximized state.
+    // SHARED MAXIMIZE-TO-MODAL HELPER (Pool, AimLab, Keystorm, Ludo)
+    // The game brings its own Max layout: cfg.build(panel) fills an empty panel (plus cfg.panelClass),
+    // cfg.unbuild() undoes it. The backdrop click and Escape close. Keyed by canvasId (any element id);
+    // returns the new maximized state.
     const _gameMaxModals = {};
 
     function toggleGameMaxModal(cfg) {
@@ -13020,104 +13022,12 @@
                 if (e.key === 'Escape') { if (cfg.onToggle) cfg.onToggle(); else toggleGameMaxModal(cfg); }
             };
             document.addEventListener('keydown', overlay._escHandler);
-            _gameMaxModals[cfg.canvasId] = { overlay, placeholder: null, original: null, unbuild: cfg.unbuild };
-            return true;
-        }
-
-        if (!openState) {
-            const gameContainer = canvas.closest('.snake-game-container') || canvas.parentElement;
-
-            const placeholder = document.createElement('div');
-            placeholder.style.cssText =
-                'width:' + canvas.offsetWidth + 'px;height:' + canvas.offsetHeight + 'px;visibility:hidden;';
-            gameContainer.insertBefore(placeholder, canvas);
-
-            const overlay = document.createElement('div');
-            overlay.id = cfg.canvasId + '-max-overlay';
-            overlay.className = 'pool-modal-overlay';
-
-            const panel = document.createElement('div');
-            panel.className = 'pool-modal-panel';
-
-            const header = document.createElement('div');
-            header.className = 'pool-modal-header';
-            const titleEl = document.createElement('span');
-            titleEl.className = 'pool-modal-title';
-            titleEl.innerHTML = (cfg.icon ? attIcon(cfg.icon) + ' ' : '') + escapeHtml(cfg.title);
-            header.appendChild(titleEl);
-            const closeBtn = document.createElement('button');
-            closeBtn.className = 'pool-modal-close';
-            closeBtn.textContent = '✕';
-            closeBtn.onclick = () => { if (cfg.onToggle) cfg.onToggle(); else toggleGameMaxModal(cfg); };
-            header.appendChild(closeBtn);
-
-            const canvasWrap = document.createElement('div');
-            canvasWrap.className = 'pool-modal-canvas-wrap';
-
-            const original = {
-                bufferWidth: canvas.width,
-                bufferHeight: canvas.height,
-                width: canvas.style.width,
-                height: canvas.style.height,
-                maxWidth: canvas.style.maxWidth,
-                transform: canvas.style.transform,
-                transformOrigin: canvas.style.transformOrigin,
-                parent: gameContainer,
-            };
-            const k = cfg.scale || 2;
-            canvas.width = cfg.bufferW * k;
-            canvas.height = cfg.bufferH * k;
-            canvas.style.width = '100%';
-            canvas.style.height = 'auto';
-            canvas.style.maxWidth = '100%';
-            canvas.style.transform = '';
-            canvas.style.transformOrigin = '';
-            canvasWrap.appendChild(canvas);
-
-            panel.appendChild(header);
-            panel.appendChild(canvasWrap);
-            overlay.appendChild(panel);
-            document.body.appendChild(overlay);
-
-            requestAnimationFrame(() => {
-                overlay.classList.add('active');
-                panel.classList.add('active');
-            });
-
-            overlay.addEventListener('click', function(e) {
-                if (e.target === overlay) { if (cfg.onToggle) cfg.onToggle(); else toggleGameMaxModal(cfg); }
-            });
-
-            overlay._escHandler = function(e) {
-                if (e.key === 'Escape') { if (cfg.onToggle) cfg.onToggle(); else toggleGameMaxModal(cfg); }
-            };
-            document.addEventListener('keydown', overlay._escHandler);
-
-            _gameMaxModals[cfg.canvasId] = { overlay, placeholder, original };
+            _gameMaxModals[cfg.canvasId] = { overlay, unbuild: cfg.unbuild };
             return true;
         }
 
         const overlay = openState.overlay;
-        const placeholder = openState.placeholder;
-        const original = openState.original;
         if (openState.unbuild) openState.unbuild();
-
-        if (original) {
-            // Restore buffer size first, then CSS styles
-            canvas.width = original.bufferWidth;
-            canvas.height = original.bufferHeight;
-            canvas.style.width = original.width;
-            canvas.style.height = original.height;
-            canvas.style.maxWidth = original.maxWidth;
-            canvas.style.transform = original.transform;
-            canvas.style.transformOrigin = original.transformOrigin;
-            if (placeholder && original.parent) {
-                original.parent.insertBefore(canvas, placeholder);
-            }
-        }
-        if (placeholder && placeholder.parentNode) {
-            placeholder.parentNode.removeChild(placeholder);
-        }
         if (overlay._escHandler) {
             document.removeEventListener('keydown', overlay._escHandler);
         }
@@ -17317,44 +17227,29 @@
         if (hdr) hdr.textContent = prayerCount;
     }
 
+    // ═══ LUDO ENGINE — generated from ludo-dev/, do not edit here ═══
     // ═══════════════════════════════════════════════════════════════════
-    // LUDO GAME
+    // LUDO GAME (ludo-core: rules, ludo-ui: canvas, ludo-net: online tables and the menu)
     // ═══════════════════════════════════════════════════════════════════
-    // 15×15 grid, 20px cells → a 300×300 board inside a 344×416 canvas,
-    // leaving 58px HUD strips top and bottom. Everything is canvas-drawn so the
-    // ⛶ Max modal (which relocates only the <canvas>) keeps the whole UI.
+    // 15×15 grid, 20px cells → a 300×300 board inside a 344×416 canvas, leaving 58px HUD strips top and bottom
 
     const LUDO_GRID       = 15;
     const LUDO_CELL       = 20;
     const LUDO_BOARD      = LUDO_GRID * LUDO_CELL;            // 300
-    // 58 keeps the dice's turn-ring (r=19) clear of the board frame, which is
-    // inset 8px above LUDO_BOARD_Y. At 52 the ring clipped the frame.
     const LUDO_STRIP_H    = 58;                               // HUD strip, top and bottom
-    // 344 rather than Pool's 368: the board then fills 87% of the width instead
-    // of 81%, which matters in a ~300px panel column. Still leaves room for two
-    // 122px player chips either side of the dice.
     const LUDO_CANVAS_W   = 344;
     const LUDO_CANVAS_H   = LUDO_BOARD + LUDO_STRIP_H * 2;    // 404
     const LUDO_BOARD_X    = (LUDO_CANVAS_W - LUDO_BOARD) / 2; // 34
     const LUDO_BOARD_Y    = LUDO_STRIP_H;
 
     const LUDO_TURN_CLOCK   = 20;    // seconds per turn
-    const LUDO_DICE_MS      = 620;   // dice tumble
+    const LUDO_DICE_MS      = 700;   // dice tumble
     const LUDO_HOP_MS       = 95;    // per square hopped
     const LUDO_AUTOPLAY_MS  = 420;   // pause before auto-playing a forced move
     const LUDO_PASS_MS      = 850;   // "no moves" banner dwell
     const LUDO_CPU_THINK_MS = 520;   // CPU hesitation, so it reads as deliberate
 
-    // The 52-square shared ring, walked clockwise from Blue's start square.
-    // Built from segments rather than a 52-entry literal so the walk is legible
-    // and each turn of the cross is checkable by eye.
-    //
-    // NOTE: four consecutive pairs are DIAGONAL neighbours, not orthogonal —
-    // 4→5, 17→18, 30→31 and 43→44. That is correct: the track wraps around the
-    // outer corner of each 6×6 base (e.g. (6,5)→(5,6) rounds Blue's corner at
-    // (5,5)), which is how a physical Ludo board is laid out. Anything that
-    // walks the ring cell-by-cell — the hop animation especially — must tolerate
-    // a diagonal step and must not assume |Δr|+|Δc| === 1.
+    // The 52-square shared ring, clockwise from Blue's start. 4→5, 17→18, 30→31 and 43→44 are diagonal steps.
     const LUDO_RING = (() => {
         const seg = (r0, c0, r1, c1) => {
             const dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0);
@@ -17380,13 +17275,10 @@
         ];
     })();
 
-    // Turn order is clockwise: Blue(TL) → Red(TR) → Green(BR) → Yellow(BL).
-    // startIndex values are 13 apart, so every colour walks 51 shared squares
-    // (steps 0–50) and arrives at its own gate exactly one step before its home
-    // column — verified: (start + 50) % 52 is the gate cell for all four.
+    // Turn order is clockwise; starts are 13 apart, so every colour walks 51 shared squares.
     const LUDO_COLORS = [
         {
-            key: 'blue',  label: 'Blue',  hex: '#2196f3', deep: '#1565c0',
+            key: 'blue',  label: 'Blue',  hex: '#3a7fe0', deep: '#1d4f9f', lite: '#a9c9f7',
             startIndex: 0,
             quad:      { r0:  0, c0:  0, r1:  6, c1:  6 },
             basePanel: { r0:  1, c0:  1, r1:  5, c1:  5 },
@@ -17395,7 +17287,7 @@
             apex:      [{ r: 6, c: 6 }, { r: 9, c: 6 }],   // left triangle
         },
         {
-            key: 'red',   label: 'Red',   hex: '#f44336', deep: '#c62828',
+            key: 'red',   label: 'Red',   hex: '#e54b42', deep: '#a12a26', lite: '#f7b4ae',
             startIndex: 13,
             quad:      { r0:  0, c0:  9, r1:  6, c1: 15 },
             basePanel: { r0:  1, c0: 10, r1:  5, c1: 14 },
@@ -17404,7 +17296,7 @@
             apex:      [{ r: 6, c: 6 }, { r: 6, c: 9 }],   // top triangle
         },
         {
-            key: 'green', label: 'Green', hex: '#4caf50', deep: '#2e7d32',
+            key: 'green', label: 'Green', hex: '#36a566', deep: '#1b6b3d', lite: '#a5dcbb',
             startIndex: 26,
             quad:      { r0:  9, c0:  9, r1: 15, c1: 15 },
             basePanel: { r0: 10, c0: 10, r1: 14, c1: 14 },
@@ -17413,7 +17305,7 @@
             apex:      [{ r: 6, c: 9 }, { r: 9, c: 9 }],   // right triangle
         },
         {
-            key: 'yellow', label: 'Yellow', hex: '#fdd835', deep: '#f9a825',
+            key: 'yellow', label: 'Yellow', hex: '#f3b92f', deep: '#b57b0c', lite: '#fbe2a0',
             startIndex: 39,
             quad:      { r0:  9, c0:  0, r1: 15, c1:  6 },
             basePanel: { r0: 10, c0:  1, r1: 14, c1:  5 },
@@ -17435,11 +17327,7 @@
 
     const LUDO_HOME_STEP = 56;   // 51 ring squares (0–50) + 5 home column (51–55) + centre
 
-    // Dice ACCUMULATE before anything moves: a 6 buys another roll, not another
-    // turn. A sequence therefore hands the player up to three values to spend
-    // however they choose — 6,6,5 can release two tokens and advance a third.
-    // Capped at 3: with threeSixes on the third 6 forfeits anyway, and with it
-    // off this cap is the only thing stopping the sequence running forever.
+    // Dice accumulate before anything moves: a 6 buys another roll, up to three values to spend.
     const LUDO_MAX_DICE = 3;
 
     // ── State ──────────────────────────────────────────────────────────
@@ -17448,7 +17336,8 @@
     let ludoTurn      = 0;        // index into ludoActive
     let ludoMessage   = '';
     let ludoCpuTier   = 'normal';
-    let ludoMode      = 'cpu2';   // cpu2 | pvp2 | pvp3 | pvp4
+    let ludoMode      = 'cpu2';   // cpu2–4 | pvp2–4 | net
+    let ludoRoom      = null;     // the online game being played (ludo-net.js)
     let ludoDebugRing = false;    // harness-only: overlay ring indices
 
     let ludoRoll       = 0;       // 0 = not rolled yet this turn
@@ -17457,15 +17346,11 @@
     let ludoPlacements = [];      // colour indices, in finishing order
     let ludoStats      = {};      // ci -> { captures, lost }
 
-    // Every face rolled by the player currently to move, and a snapshot of the
-    // turn that just ended. Without this a roll that produces no legal move —
-    // the common "needed a 6, got a 4" case — passes the turn with nothing on
-    // screen to say what was rolled. The HUD shows the snapshot as dimmed dice.
+    // This turn's faces, and the last turn's (the HUD's dimmed dice).
     let ludoTurnRolls  = [];      // faces rolled so far this turn
     let ludoRecap      = null;    // { ci, faces } from the last completed turn
 
-    // Values rolled this sequence and not yet spent, and whether anything this
-    // turn (a capture or a token reaching home) has earned a fresh sequence.
+    // Values not yet spent, and whether a capture or a token home has earned a fresh sequence.
     let ludoPool       = [];
     let ludoTurnEarned = false;
 
@@ -17489,17 +17374,13 @@
     }
 
     // ── Rules ──────────────────────────────────────────────────────────
-    // Read straight off userPreferences so the ⚙️ toggles take effect mid-match.
-    // Defaults match Ludo Star: blocks / three-sixes / exact-home on, free
-    // release off. `typeof` guard keeps the headless tests independent of the host.
+    // ⚙️'s toggles, live mid-match; online, the host's rules for everyone.
     function ludoRules() {
+        if (ludoRoom) return ludoRoom.rules;
         const P = (typeof userPreferences === 'object' && userPreferences) ? userPreferences : {};
         return {
             blocks:      P.ludoBlocks      !== false,
-            // Whether a block also seals the track. On (the Ludo Star rule) a
-            // pair sitting directly in front of a token leaves it with no legal
-            // roll at all until the pair moves; off, you may hop over a block
-            // but still may not land on it.
+            // On: a block also seals the track. Off: hop over it, never land on it.
             blockPassing: P.ludoBlockPassing !== false,
             threeSixes:  P.ludoThreeSixes  !== false,
             exactHome:   P.ludoExactHome   !== false,
@@ -17511,17 +17392,7 @@
         return 1 + Math.floor(Math.random() * 6);
     }
 
-    // Ring squares carrying 2+ tokens of one colour other than `forCi`.
-    // Counted per (colour, square) because two different colours may legitimately
-    // share a safe square — that pair is not a block.
-    //
-    // Safe squares can NEVER block. A ★/start square is shared ground: nothing
-    // can be captured there, so several colours are expected to stand on it. If
-    // a pair there also sealed the track, a colour's own start square — which it
-    // refills every time it releases a token — would become a permanent wall
-    // across the one route every opponent must take. In PvCPU that stranded
-    // Blue's tokens on Green's doorstep until they were picked off: from ring 24,
-    // only a roll of 1 was ever legal.
+    // Ring squares holding 2+ tokens of one other colour. Safe squares never block: a refilled start would wall the track.
     function ludoBlockRings(forCi) {
         const per = {};
         ludoTokens.forEach(t => {
@@ -17538,8 +17409,7 @@
         return blocked;
     }
 
-    // Opponent tokens sitting on the square `ci` is about to land on. Empty on a
-    // ★/start square and anywhere off the shared ring — home columns are private.
+    // Opponent tokens on the square `ci` lands on; none on a safe square or in a home column.
     function ludoCaptures(ci, to) {
         if (to > 50) return [];
         const ri = ludoStepToRing(ci, to);
@@ -17548,8 +17418,7 @@
             t.ci !== ci && !t.inBase && !t.home && ludoStepToRing(t.ci, t.step) === ri);
     }
 
-    // Every move `ci` may legally make with `roll`.
-    // { token, from, to, release, captures, finishes }
+    // Every move `ci` may legally make with `roll`. { token, from, to, release, captures, finishes }
     function ludoLegalMoves(ci, roll) {
         if (!roll) return [];
         const R = ludoRules();
@@ -17569,10 +17438,7 @@
                     if (R.exactHome) return;    // must land exactly on 56
                     to = LUDO_HOME_STEP;        // otherwise an overshoot still finishes
                 }
-                // A block bars passage too, unless jumping is allowed. Only ring
-                // squares strictly after the current one and up to the
-                // destination count; home-column squares (>50) are never blocked.
-                // Landing is barred either way, by the check just below.
+                // A block bars passage too, unless jumping is allowed.
                 if (R.blockPassing) {
                     for (let s = t.step + 1; s <= Math.min(to, 50); s++) {
                         if (blocked.has(ludoStepToRing(ci, s))) return;
@@ -17611,8 +17477,6 @@
         if (t.home && ludoTokensHome(ci) === 4 && ludoPlacements.indexOf(ci) === -1) {
             ludoPlacements.push(ci);
         }
-        // Spend the die this move used. Moves built by ludoLegalMoves alone
-        // carry no value, so direct callers (tests) are unaffected.
         if (move.value) ludoConsumeValue(move.value);
         return { captured: caps.length, finished: t.home };
     }
@@ -17620,8 +17484,7 @@
     const ludoTokensHome = ci => ludoTokens.filter(t => t.ci === ci && t.home).length;
 
     // ── Dice pool ──────────────────────────────────────────────────────
-    // Every legal (token, value) pair across the distinct values still unspent.
-    // Each move carries the value it would consume.
+    // Every legal (token, value) pair across the distinct unspent values.
     function ludoPoolMoves(ci) {
         const seen = {}, out = [];
         ludoPool.forEach(v => {
@@ -17632,8 +17495,7 @@
         return out;
     }
 
-    // Which unspent values this particular token could legally use. Drives the
-    // tap-a-token popover.
+    // The unspent values this token could use (the die popover).
     function ludoValuesForToken(ci, token) {
         const out = [];
         ludoPoolMoves(ci).forEach(m => {
@@ -17647,15 +17509,12 @@
         if (i !== -1) ludoPool.splice(i, 1);
     }
 
-    // A 6 no longer grants an extra turn — it granted an extra die back in the
-    // roll phase. Only a capture or a token reaching home buys a fresh sequence.
+    // Only a capture or a token reaching home buys a fresh sequence.
     function ludoEarnsAnotherRoll(result) {
         return !!(result && (result.captured > 0 || result.finished));
     }
 
     function ludoAdvanceTurn() {
-        // The turn is handing over, so freeze what this player rolled. Extra
-        // sequences never reach here, which is why a 6,6,5 turn recaps as all three.
         if (ludoActive.length && ludoTurnRolls.length) {
             ludoRecap = { ci: ludoActive[ludoTurn], faces: ludoTurnRolls.slice() };
         }
@@ -17672,8 +17531,7 @@
         } while (ludoTokensHome(ludoActive[ludoTurn]) === 4 && ++guard < ludoActive.length);
     }
 
-    // The match is over as soon as only one player still has tokens to bring home
-    // (or, in 2P, as soon as the first player finishes).
+    // Over once only one player still has tokens to bring home.
     function ludoCheckGameOver() {
         const unfinished = ludoActive.filter(ci => ludoTokensHome(ci) < 4);
         if (ludoPlacements.length === 0) return false;
@@ -17681,28 +17539,19 @@
     }
 
     // ── Turn flow ──────────────────────────────────────────────────────
-    // Split out from the animation layer so it can be exercised headlessly.
-    // Call ludoRegisterRoll when the dice settles, then ludoFinishMove once the
-    // hop animation for the chosen move has completed.
+    // No animation here, so it runs headlessly: ludoRegisterRoll as the die settles, ludoFinishMove after the hop.
 
-    // Banks the settled face. Returns one of:
-    //   { rollAgain } — it was a 6, so roll once more before moving anything
-    //   { voided }    — three sixes; the whole sequence is forfeited
-    //   { passed }    — nothing in the pool can be played, turn handed over
-    //   { moves }     — the pool is final, here is everything playable
+    // Banks the face → { rollAgain } a 6 · { voided } three sixes · { passed } nothing playable · { moves }.
     function ludoRegisterRoll(ci, roll) {
         const R = ludoRules();
         const done = (extra) => Object.assign(
             { voided: false, rollAgain: false, passed: false, moves: [] }, extra);
 
         ludoRoll = roll;
-        // Recorded before the three-sixes check so the voided third 6 still
-        // shows up in the recap — it was rolled, it just did not count.
         ludoTurnRolls.push(roll);
         ludoSixStreak = roll === 6 ? ludoSixStreak + 1 : 0;
 
-        // Three consecutive 6s forfeit the whole sequence, including any values
-        // already banked. That is the risk that balances accumulating.
+        // Three 6s in a row forfeit the whole sequence.
         if (R.threeSixes && ludoSixStreak >= 3) {
             ludoPool = [];
             ludoRoll = 0;
@@ -17727,8 +17576,7 @@
         return done({ moves });
     }
 
-    // Called once a move has been committed. Decides whether the player keeps
-    // spending the pool, earns a fresh sequence, or hands over.
+    // After a move: keep spending, a fresh sequence, or hand over.
     function ludoFinishMove(result) {
         if (ludoEarnsAnotherRoll(result)) ludoTurnEarned = true;
 
@@ -17757,22 +17605,18 @@
     }
 
     // ── Modes ──────────────────────────────────────────────────────────
-    // PvCPU is 2P only — the scorer is written against a single opponent.
-    // 2P uses the diagonal pair so neither side starts closer to the other.
-    const LUDO_MODES = ['cpu2', 'pvp2', 'pvp3', 'pvp4'];
-    const LUDO_MODE_COLORS = {
-        cpu2: [0, 2],
-        pvp2: [0, 2],
-        pvp3: [0, 1, 2],
-        pvp4: [0, 1, 2, 3],
-    };
+    // <kind><players>: vs CPUs or sharing the screen. 2P is the diagonal pair, so neither starts closer.
+    const LUDO_MODES = ['cpu2', 'cpu3', 'cpu4', 'pvp2', 'pvp3', 'pvp4'];
+    const LUDO_MODE_COLORS = {};
+    LUDO_MODES.forEach(m => { LUDO_MODE_COLORS[m] = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }[m[3]]; });
     const LUDO_MODE_LABEL = {
-        cpu2: 'PvCPU', pvp2: 'PvP 2P', pvp3: 'PvP 3P', pvp4: 'PvP 4P',
+        cpu2: 'Vs CPU', cpu3: 'Vs 2 CPUs', cpu4: 'Vs 3 CPUs', pvp2: '2 Players', pvp3: '3 Players', pvp4: '4 Players', net: 'Online',
     };
 
-    // In PvCPU the human is Blue and the CPU is Green.
+    // Against CPUs the human is Blue.
     const LUDO_HUMAN_CI = 0;
-    const ludoIsCPUSeat = ci => ludoMode === 'cpu2' && ci !== LUDO_HUMAN_CI;
+    const ludoVsCPU = () => ludoMode.slice(0, 3) === 'cpu';
+    const ludoIsCPUSeat = ci => ludoVsCPU() && ci !== LUDO_HUMAN_CI;
 
     function ludoSetMode(m) {
         if (LUDO_MODE_COLORS[m] === undefined) return;
@@ -17782,25 +17626,8 @@
         ludoResetTokens();
     }
 
-    function cycleLudoMode() {
-        ludoSetMode(LUDO_MODES[(LUDO_MODES.indexOf(ludoMode) + 1) % LUDO_MODES.length]);
-        return ludoMode;
-    }
-
     // ── CPU ────────────────────────────────────────────────────────────
-    // Difficulty adapts to the player's recorded win rate against the CPU, so a
-    // struggling player is eased off and a dominant one is pushed. Locked in at
-    // match start (ludoCpuTier) so it cannot shift mid-game.
-    //
-    // Adapting *silently* was the mistake. Win more than 65% and the CPU is
-    // promoted to 'hard', where ludoScoreMove starts subtracting 60 for landing
-    // anywhere you can reach — so it stops parking in front of you and starts
-    // converting nearly every chance it gets. Measured against a casual player
-    // that is a 12% win rate. The only notice you get is a four-letter chip on
-    // the scoreboard. Play well and the game quietly turns on you, which reads
-    // exactly like being cheated, because in the sense that matters it is.
-    // ludoDifficulty pins a tier; 'adaptive' (the default) keeps the old
-    // behaviour for anyone who wants the ladder.
+    // ⚙️ pins a tier; 'adaptive' follows the win rate. Locked at match start (ludoCpuTier).
     const LUDO_TIERS = ['easy', 'normal', 'hard'];
     function ludoDifficultyTier(rec) {
         const P = (typeof userPreferences === 'object' && userPreferences) ? userPreferences : {};
@@ -17814,9 +17641,7 @@
         return 'hard';
     }
 
-    // Would landing on ring square `ri` put us within a single roll of an
-    // opponent sitting behind us? Only counts opponents that could actually
-    // reach it — one already past its gate turns inward instead.
+    // Is ring square `ri` within one roll of an opponent that could still reach it?
     function ludoUnderThreat(ci, ri) {
         return ludoTokens.some(t => {
             if (t.ci === ci || t.inBase || t.home) return false;
@@ -17843,8 +17668,7 @@
                 ludoStepToRing(t.ci, t.step) === ri);
             if (pairsUp) s += 35;                 // forms a block
 
-            // Only 'hard' looks at what the move exposes; 'normal' plays the
-            // same priorities but blind to danger.
+            // Only 'hard' sees danger.
             if (tier === 'hard' && !LUDO_SAFE_RING.has(ri) && ludoUnderThreat(ci, ri)) {
                 s -= 60;
             }
@@ -17866,8 +17690,7 @@
         return best;
     }
 
-    // Final standings: finishers in the order they finished, then everyone else
-    // ranked by tokens home, then by total distance travelled.
+    // Finishers in order, then the rest by tokens home, then distance.
     function ludoStandings() {
         const rest = ludoActive
             .filter(ci => ludoPlacements.indexOf(ci) === -1)
@@ -17882,9 +17705,7 @@
         return ludoPlacements.concat(rest);
     }
 
-    // -- Step ? board cell ----------------------------------------------
-    // Pure position logic, kept here because the rules engine depends on it.
-    // Everything pixel-based lives in ludo-ui.js.
+    // ── Step → board cell ──────────────────────────────────────────────
 
     // Returns null at step 56 (the centre), which occupies no single cell.
     function ludoStepToCell(ci, step) {
@@ -17895,7 +17716,7 @@
         return null;                                                   // home
     }
 
-    // step ? ring index, or -1 when off the shared ring (base/home column/home).
+    // step → ring index, or -1 off the shared ring (base, home column, home).
     function ludoStepToRing(ci, step) {
         if (step < 0 || step > 50) return -1;
         return (LUDO_COLORS[ci].startIndex + step) % 52;
@@ -17904,43 +17725,20 @@
     // ═══════════════════════════════════════════════════════════════════
     // LUDO — presentation and interaction
     // ═══════════════════════════════════════════════════════════════════
-    // Concatenated after ludo-core.js. Everything here is canvas-drawn: the ⛶ Max
-    // modal relocates only the <canvas>, so a DOM-based HUD would vanish inside it.
-    //
-    // Layout — 344 × 416:
-    //   0–58     top strip     two player chips, dice between them
-    //   58–358   board         300 × 300, inset 22px each side, wooden frame
-    //   358–416  bottom strip  the other two chips
-    // Each chip sits in the strip on its own quadrant's side, and the dice
-    // renders in whichever strip belongs to the player to move, so the eye is
-    // drawn to the right half of the board — same idea as Ludo Star. Which
-    // quadrant is where depends on the board rotation; see ludoSeat below.
+    // Canvas-drawn, in fixed 344 × 416 space: a 58px strip of player chips and the dice, the
+    // 300px board, another strip. Chips and dice sit on their quadrant's side (ludoSeat).
 
     // ── Board rotation ─────────────────────────────────────────────────
-    // Players want their own colour nearest them, so the board can be turned in
-    // quarter-turns. Two rules keep this from breaking anything:
-    //
-    //   1. Rotate COORDINATES, never the model. ludoStepToCell, the ring indices
-    //      and every rule still speak unrotated grid space, so a turn cannot
-    //      change what is legal — only where it is painted. Everything funnels
-    //      through ludoPointXY, so board, tokens, ghosts, the hop animation and
-    //      hit-testing all follow from that one function.
-    //   2. Never rotate the canvas context. ctx.rotate would carry the dice
-    //      pips, chip labels and stack badges over with it and leave them
-    //      upside down; only positions should move, not glyphs.
-    //
-    // 0..3 counter-clockwise quarter-turns, so Blue's quadrant walks
-    // top-left → bottom-left → bottom-right → top-right.
+    // Quarter-turns, counter-clockwise. Coordinates rotate (ludoPointXY), never the model or the
+    // canvas, so rules and glyphs are untouched. Online, your colour always sits bottom-left.
     function ludoRotation() {
+        if (ludoRoom) return (ludoMe() + 1) % 4;
         const P = (typeof userPreferences === 'object' && userPreferences) ? userPreferences : {};
-        const raw = P.ludoRotation;
-        const n = typeof raw === 'number' ? raw : parseInt(raw, 10);
+        const n = parseInt(P.ludoRotation, 10);
         return Number.isFinite(n) ? ((n % 4) + 4) % 4 : 0;
     }
 
-    // (gr, gc) are grid-LINE coordinates in [0, LUDO_GRID] rather than cell
-    // indices, so this serves cell corners, cell centres (x.5), base slots and
-    // the board centre alike. The centre (7.5, 7.5) is a fixed point.
+    // Grid-line coordinates in [0, LUDO_GRID]: corners, cell centres (x.5) and base slots alike.
     function ludoRotateGrid(gr, gc) {
         const G = LUDO_GRID;
         switch (ludoRotation()) {
@@ -17951,18 +17749,11 @@
         }
     }
 
-    // Which HUD strip a colour's chip belongs in, derived from where its
-    // quadrant actually ended up rather than a fixed table — so the chips, the
-    // dice and the roll recap all follow the board round. A quarter-turn is a
-    // bijection on quadrants, so the four seats always land in four distinct
-    // (strip, side) slots and can never collide.
+    // The HUD slot a colour's chip belongs in, from where its quadrant ended up.
     function ludoSeat(ci) {
         const q = LUDO_COLORS[ci].quad;
         const p = ludoRotateGrid((q.r0 + q.r1) / 2, (q.c0 + q.c1) / 2);
-        return {
-            strip: p.r < LUDO_GRID / 2 ? 'top'  : 'bottom',
-            side:  p.c < LUDO_GRID / 2 ? 'left' : 'right',
-        };
+        return { strip: p.r < LUDO_GRID / 2 ? 'top' : 'bottom', side: p.c < LUDO_GRID / 2 ? 'left' : 'right' };
     }
 
     // ── Interaction state ──────────────────────────────────────────────
@@ -17970,6 +17761,8 @@
     let ludoAnimFrame  = null;
     let ludoLastFrame  = 0;
     let ludoDiceFace   = 1;
+    let ludoDiceTo     = 0;        // the face this tumble lands on
+    let ludoDiceTurns  = [2, 2];   // and its turns about each axis
     let ludoDiceSpin   = 0;        // ms left of the tumble
     let ludoTurnLeft   = LUDO_TURN_CLOCK;
     let ludoLegal      = [];       // legal moves for the current roll
@@ -17982,16 +17775,15 @@
     let ludoAwarded    = false;    // endLudoGame idempotency guard
     let ludoStarted    = false;
     let ludoCanvasEl   = null;
+    let ludoFx         = [];       // particles
+    let ludoFly        = new Map();// captured token → { x, y, t } on its way back to base
+    let ludoInk        = '255,255,255';   // the theme's text colour
 
-    // Timers run off the animation loop rather than setTimeout, so cancelling
-    // ludoAnimFrame in cleanupCurrentGame stops absolutely everything. A stray
-    // setTimeout would keep firing after the player switched tabs.
+    // Loop-driven, so cancelling the frame stops every timer too.
     function ludoAfter(ms, fn) { ludoPending = { ms, fn }; }
     function ludoClearPending() { ludoPending = null; }
 
     // ── Pixel geometry ─────────────────────────────────────────────────
-    // ludoPointXY takes grid-line coords (base slots, triangle vertices);
-    // ludoCellCenter takes a cell index and returns the middle of that cell.
     function ludoPointXY(r, c) {
         const p = ludoRotateGrid(r, c);
         return { x: LUDO_BOARD_X + p.c * LUDO_CELL, y: LUDO_BOARD_Y + p.r * LUDO_CELL };
@@ -18000,57 +17792,42 @@
         return ludoPointXY(r + 0.5, c + 0.5);
     }
 
-    // Axis-aligned rect spanning grid lines [r0,r1] × [c0,c1]. A quarter-turn
-    // keeps a rect axis-aligned but moves which corner is which, so derive it
-    // from both rotated corners instead of assuming (r0,c0) is still top-left.
+    // The rect spanning grid lines [r0,r1] × [c0,c1], from both rotated corners.
     function ludoRectXY(r0, c0, r1, c1) {
         const a = ludoPointXY(r0, c0), b = ludoPointXY(r1, c1);
-        return {
-            x: Math.min(a.x, b.x), y: Math.min(a.y, b.y),
-            w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y),
-        };
+        return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
     }
 
-    // Where token `i` of colour `ci` sits at an arbitrary step, including the
-    // base (-1) and the centre (56). Used for both drawing and hop interpolation.
+    // Where token `i` of colour `ci` sits at any step, base (-1) and centre (56) included.
     function ludoPosForStep(ci, i, step) {
-        const col = LUDO_COLORS[ci];
+        const col = LUDO_COLORS[ci], mid = ludoPointXY(7.5, 7.5);
         if (step >= LUDO_HOME_STEP) {
-            // Fanned along the colour's own triangle so four tokens stay distinct.
-            const mid = ludoPointXY(7.5, 7.5);
-            const a   = ludoPointXY((col.apex[0].r + col.apex[1].r) / 2,
-                                    (col.apex[0].c + col.apex[1].c) / 2);
-            const k   = 0.30 + i * 0.16;
-            return { x: mid.x + (a.x - mid.x) * k, y: mid.y + (a.y - mid.y) * k };
+            // A row across the wide end of its own triangle.
+            const a = ludoPointXY((col.apex[0].r + col.apex[1].r) / 2, (col.apex[0].c + col.apex[1].c) / 2);
+            const dx = (a.x - mid.x) / 30, dy = (a.y - mid.y) / 30, off = (i - 1.5) * 9;
+            return { x: mid.x + dx * 21 - dy * off, y: mid.y + dy * 21 + dx * off };
         }
-        if (step < 0) {
-            const s = col.baseSlots[i];
-            return ludoPointXY(s.r, s.c);
-        }
+        if (step < 0) return ludoPointXY(col.baseSlots[i].r, col.baseSlots[i].c);
         const cell = ludoStepToCell(ci, step);
-        return cell ? ludoCellCenter(cell.r, cell.c) : ludoPointXY(7.5, 7.5);
+        return cell ? ludoCellCenter(cell.r, cell.c) : mid;
     }
 
     function ludoTokenXY(t) {
         return ludoPosForStep(t.ci, t.i, t.home ? LUDO_HOME_STEP : (t.inBase ? -1 : t.step));
     }
 
-    // Inactive quadrants: wash the hue out toward the colour's own luminance,
-    // then lift toward paper. Blending straight to grey turned red into mud and
-    // yellow into olive, which read as "dirty" rather than "not in play".
-    function ludoDim(hex) {
-        const n = parseInt(hex.slice(1), 16);
-        const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        const soft = v => {
-            const desat = v * 0.25 + lum * 0.75;
-            return Math.round(desat + (235 - desat) * 0.45);
-        };
-        return `rgb(${soft(r)},${soft(g)},${soft(b)})`;
+    // ── Colour ─────────────────────────────────────────────────────────
+    function ludoMix(a, b, k) {
+        const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
+        return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join('');
     }
-
     const ludoIsActive = ci => ludoActive.indexOf(ci) !== -1;
     const ludoCurrentCi = () => ludoActive[ludoTurn];
+    // A colour's tones; a seat nobody plays fades into the board.
+    function ludoTone(ci) {
+        const c = LUDO_COLORS[ci], f = (h, k) => ludoMix(h, '#ddd3c0', k);
+        return ludoIsActive(ci) ? c : { hex: f(c.hex, 0.78), deep: f(c.deep, 0.72), lite: f(c.lite, 0.7) };
+    }
 
     function ludoRoundRect(ctx, x, y, w, h, r) {
         const k = Math.min(r, w / 2, h / 2);
@@ -18062,9 +17839,15 @@
         ctx.arcTo(x,     y,     x + w, y,     k);
         ctx.closePath();
     }
+    function ludoBox(ctx, x, y, w, h, r, fill) { ctx.fillStyle = fill; ludoRoundRect(ctx, x, y, w, h, r); ctx.fill(); }
+    function ludoDot(ctx, x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
+    function ludoFade(ctx, x0, y0, x1, y1, stops) {
+        const g = ctx.createLinearGradient(x0, y0, x1, y1);
+        stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s));
+        return g;
+    }
 
-    // Tokens sharing a square are spread apart and badged with a count, so a
-    // block never looks like a single piece.
+    // Tokens sharing a square spread apart; the last of them carries the count.
     function ludoComputeLayout() {
         const groups = new Map();
         ludoTokens.forEach(t => {
@@ -18075,283 +17858,200 @@
         });
         const pos = new Map();
         groups.forEach(list => {
-            const n = list.length;
+            const n = list.length, spread = Math.min(7, 14 / n);
             list.forEach((entry, idx) => {
-                if (n === 1) {
-                    pos.set(entry.t, { x: entry.p.x, y: entry.p.y, scale: 1, stack: 1, idx: 0 });
-                    return;
-                }
-                const spread = Math.min(4.5, 11 / n);
                 const off = (idx - (n - 1) / 2) * spread;
-                pos.set(entry.t, {
-                    x: entry.p.x + off, y: entry.p.y - Math.abs(off) * 0.35,
-                    scale: 0.82, stack: n, idx,
-                });
+                pos.set(entry.t, { x: entry.p.x + off, y: entry.p.y, scale: entry.t.home ? 0.6 : n > 1 ? 0.84 : 1, stack: n, idx });
             });
         });
         return pos;
     }
 
     // ── Board ──────────────────────────────────────────────────────────
-    function ludoDrawFrame(ctx) {
-        const pad = 9;
-        const x = LUDO_BOARD_X - pad, y = LUDO_BOARD_Y - pad;
-        const s = LUDO_BOARD + pad * 2;
+    const LUDO_IVORY = '#f5eee0', LUDO_IVORY_EDGE = '#cbbd9f', LUDO_PAPER = '#fffdf8';
 
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.55)';
-        ctx.shadowBlur = 14;
-        ctx.shadowOffsetY = 4;
-        const g = ctx.createLinearGradient(x, y, x + s, y + s);
-        g.addColorStop(0,    '#4a3324');
-        g.addColorStop(0.5,  '#33221a');
-        g.addColorStop(1,    '#241610');
-        ctx.fillStyle = g;
-        ludoRoundRect(ctx, x, y, s, s, 14);
-        ctx.fill();
-        ctx.restore();
-
-        // Inner bevel — a light top edge and a dark bottom edge reads as depth.
-        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
-        ctx.lineWidth = 1;
-        ludoRoundRect(ctx, x + 1.5, y + 1.5, s - 3, s - 3, 12);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-        ludoRoundRect(ctx, LUDO_BOARD_X - 1.5, LUDO_BOARD_Y - 1.5,
-                      LUDO_BOARD + 3, LUDO_BOARD + 3, 4);
-        ctx.stroke();
-    }
-
-    function ludoDrawCell(ctx, r, c, fill, stroke) {
+    // A raised tile: its edge shows along the bottom.
+    function ludoDrawCell(ctx, r, c, fill, edge) {
         const q = ludoRectXY(r, c, r + 1, c + 1);
-        ctx.fillStyle = fill;
-        ctx.fillRect(q.x, q.y, q.w, q.h);
-        if (stroke) {
-            ctx.strokeStyle = stroke;
-            ctx.lineWidth = 1;
-            ctx.strokeRect(q.x + 0.5, q.y + 0.5, q.w - 1, q.h - 1);
-        }
+        ludoBox(ctx, q.x + 0.8, q.y + 0.8, q.w - 1.6, q.h - 1.6, 4, edge);
+        ludoBox(ctx, q.x + 0.8, q.y + 0.8, q.w - 1.6, q.h - 3.2, 4, fill);
     }
 
     function ludoDrawStar(ctx, r, c, colour) {
-        const p = ludoCellCenter(r, c);
-        const R = LUDO_CELL * 0.33, r2 = R * 0.45;
+        const p = ludoCellCenter(r, c), R = LUDO_CELL * 0.34;
         ctx.beginPath();
         for (let i = 0; i < 10; i++) {
-            const rad = i % 2 ? r2 : R;
-            const a = -Math.PI / 2 + i * Math.PI / 5;
-            const x = p.x + Math.cos(a) * rad, y = p.y + Math.sin(a) * rad;
-            i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+            const rad = i % 2 ? R * 0.46 : R, a = -Math.PI / 2 + i * Math.PI / 5;
+            ctx[i ? 'lineTo' : 'moveTo'](p.x + Math.cos(a) * rad, p.y - 0.8 + Math.sin(a) * rad);
         }
         ctx.closePath();
         ctx.fillStyle = colour;
         ctx.fill();
     }
 
-    // Arrow on each start square showing which way that colour travels.
+    // Each start square's arrow, its heading taken from the drawn squares so it turns with the board.
     function ludoDrawStartArrow(ctx, ci) {
-        const col  = LUDO_COLORS[ci];
-        const cur  = LUDO_RING[col.startIndex];
-        const next = LUDO_RING[(col.startIndex + 1) % 52];
-        // Take the heading from the two squares' *drawn* positions, so the arrow
-        // turns with the board instead of always pointing the unrotated way.
-        // No start square sits on one of the four diagonal corner turns, so this
-        // is always exactly horizontal or vertical.
-        const p  = ludoCellCenter(cur.r, cur.c);
-        const n  = ludoCellCenter(next.r, next.c);
-        const L  = LUDO_CELL * 0.30;
-
+        const at = LUDO_COLORS[ci].startIndex, cur = LUDO_RING[at], next = LUDO_RING[(at + 1) % 52];
+        const p = ludoCellCenter(cur.r, cur.c), n = ludoCellCenter(next.r, next.c), L = LUDO_CELL * 0.28;
         ctx.save();
-        ctx.translate(p.x, p.y);
+        ctx.translate(p.x, p.y - 0.8);
         ctx.rotate(Math.atan2(n.y - p.y, n.x - p.x));
         ctx.beginPath();
-        ctx.moveTo(L, 0);
-        ctx.lineTo(-L * 0.65, -L * 0.8);
-        ctx.lineTo(-L * 0.2, 0);
-        ctx.lineTo(-L * 0.65, L * 0.8);
+        ctx.moveTo(L, 0); ctx.lineTo(-L * 0.65, -L * 0.85); ctx.lineTo(-L * 0.2, 0); ctx.lineTo(-L * 0.65, L * 0.85);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.restore();
     }
 
+    // The still board, painted once per size, rotation and set of colours, then copied each frame.
+    const ludoCache = { key: '', cv: null };
     function ludoDrawBoard(ctx) {
-        const S = LUDO_CELL;
-        ludoDrawFrame(ctx);
+        const w = ludoCanvasEl ? ludoCanvasEl.width : 0;
+        if (!w || typeof document === 'undefined' || !document.createElement) ludoPaintBoard(ctx);
+        else {
+            const key = [w, ludoRotation(), ludoActive.join('')].join('|');
+            if (ludoCache.key !== key) {
+                const cv = document.createElement('canvas'), s = w / LUDO_CANVAS_W;
+                cv.width = w; cv.height = Math.round(LUDO_CANVAS_H * s);
+                const g = cv.getContext('2d');
+                g.setTransform(s, 0, 0, s, 0, 0);
+                ludoPaintBoard(g);
+                ludoCache.key = key; ludoCache.cv = cv;
+            }
+            ctx.drawImage(ludoCache.cv, 0, 0, LUDO_CANVAS_W, LUDO_CANVAS_H);
+        }
+        if (!ludoDebugRing) return;
+        ctx.font = '8px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c2185b';
+        LUDO_RING.forEach((cell, idx) => { const p = ludoCellCenter(cell.r, cell.c); ctx.fillText(String(idx), p.x, p.y); });
+    }
 
-        ctx.fillStyle = '#fbfcfe';
-        ctx.fillRect(LUDO_BOARD_X, LUDO_BOARD_Y, LUDO_BOARD, LUDO_BOARD);
+    function ludoPaintBoard(ctx) {
+        const X = LUDO_BOARD_X, Y = LUDO_BOARD_Y, B = LUDO_BOARD, P = 8;
+        // The slab and its recessed tray.
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.34)'; ctx.shadowBlur = 9; ctx.shadowOffsetY = 3;
+        ludoBox(ctx, X - P, Y - P + 2, B + P * 2, B + P * 2, 18, LUDO_IVORY_EDGE);
+        ctx.restore();
+        ludoBox(ctx, X - P, Y - P, B + P * 2, B + P * 2, 18, LUDO_IVORY);
+        ludoBox(ctx, X - 1.5, Y - 1.5, B + 3, B + 3, 13, '#d9ccb1');
 
-        // Quadrants and their base panels
         LUDO_COLORS.forEach((col, ci) => {
-            const on   = ludoIsActive(ci);
-            const tint = on ? col.hex : ludoDim(col.hex);
-            const deep = on ? col.deep : ludoDim(col.deep);
-            const q = col.quad, b = col.basePanel;
-            const qr = ludoRectXY(q.r0, q.c0, q.r1, q.c1);
-
-            ctx.fillStyle = tint;
-            ctx.fillRect(qr.x, qr.y, qr.w, qr.h);
-
-            const br = ludoRectXY(b.r0, b.c0, b.r1, b.c1);
-            ctx.fillStyle = '#fbfcfe';
-            ludoRoundRect(ctx, br.x, br.y, br.w, br.h, 8);
-            ctx.fill();
-            ctx.strokeStyle = deep;
-            ctx.lineWidth = 2;
-            ludoRoundRect(ctx, br.x + 1, br.y + 1, br.w - 2, br.h - 2, 7);
-            ctx.stroke();
-
+            const T = ludoTone(ci), q = ludoRectXY(col.quad.r0, col.quad.c0, col.quad.r1, col.quad.c1);
+            const b = ludoRectXY(col.basePanel.r0, col.basePanel.c0, col.basePanel.r1, col.basePanel.c1);
+            ludoBox(ctx, q.x + 0.8, q.y + 0.8, q.w - 1.6, q.h - 1.6, 12, T.deep);
+            ludoBox(ctx, q.x + 0.8, q.y + 0.8, q.w - 1.6, q.h - 4.2, 12, ludoFade(ctx, 0, q.y, 0, q.y + q.h, [ludoMix(T.hex, '#ffffff', 0.1), T.hex, ludoMix(T.hex, T.deep, 0.25)]));
+            // The yard is cut in: shaded along its top edge.
+            ludoBox(ctx, b.x - 1, b.y - 2, b.w + 2, b.h + 3, 17, ludoMix(T.hex, T.deep, 0.75));
+            ludoBox(ctx, b.x - 1, b.y + 0.5, b.w + 2, b.h + 1.5, 16, LUDO_PAPER);
             col.baseSlots.forEach(s => {
                 const p = ludoPointXY(s.r, s.c);
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, S * 0.42, 0, Math.PI * 2);
-                ctx.fillStyle = on ? 'rgba(0,0,0,0.07)' : 'rgba(0,0,0,0.04)';
-                ctx.fill();
-                ctx.strokeStyle = tint;
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
+                ludoDot(ctx, p.x, p.y, 11.5, ludoMix(T.lite, T.hex, 0.45));
+                ludoDot(ctx, p.x, p.y + 1, 10.5, T.lite);
             });
+            col.homeCol.forEach(cell => ludoDrawCell(ctx, cell.r, cell.c, T.hex, T.deep));
         });
 
-        // Ring squares — start squares wear their owner's colour
         LUDO_RING.forEach((cell, idx) => {
-            const owner = LUDO_START_OWNER[idx];
-            let fill = '#ffffff';
-            if (owner !== undefined) {
-                fill = ludoIsActive(owner) ? LUDO_COLORS[owner].hex : ludoDim(LUDO_COLORS[owner].hex);
-            }
-            ludoDrawCell(ctx, cell.r, cell.c, fill, 'rgba(40,50,70,0.28)');
+            const owner = LUDO_START_OWNER[idx], T = owner === undefined ? null : ludoTone(owner);
+            ludoDrawCell(ctx, cell.r, cell.c, T ? T.hex : LUDO_PAPER, T ? T.deep : LUDO_IVORY_EDGE);
         });
-
         LUDO_SAFE_RING.forEach(idx => {
-            if (LUDO_START_OWNER[idx] !== undefined) return;
-            const cell = LUDO_RING[idx];
-            ludoDrawStar(ctx, cell.r, cell.c, 'rgba(60,72,96,0.40)');
+            if (LUDO_START_OWNER[idx] === undefined) ludoDrawStar(ctx, LUDO_RING[idx].r, LUDO_RING[idx].c, '#b9a47a');
         });
         LUDO_COLORS.forEach((col, ci) => ludoDrawStartArrow(ctx, ci));
 
-        // Home columns
+        // The centre: four triangles, each darkening toward the middle.
+        const mid = ludoPointXY(7.5, 7.5), cr = ludoRectXY(6, 6, 9, 9);
+        ludoBox(ctx, cr.x + 0.4, cr.y + 0.4, cr.w - 0.8, cr.h - 0.8, 3, LUDO_PAPER);
         LUDO_COLORS.forEach((col, ci) => {
-            const tint = ludoIsActive(ci) ? col.hex : ludoDim(col.hex);
-            col.homeCol.forEach(cell => ludoDrawCell(ctx, cell.r, cell.c, tint, 'rgba(40,50,70,0.28)'));
-        });
-
-        // Centre pinwheel
-        const mid = ludoPointXY(7.5, 7.5);
-        LUDO_COLORS.forEach((col, ci) => {
-            const a = ludoPointXY(col.apex[0].r, col.apex[0].c);
-            const b = ludoPointXY(col.apex[1].r, col.apex[1].c);
+            const T = ludoTone(ci), pt = v => { const p = ludoPointXY(v.r, v.c); return { x: p.x + (mid.x - p.x) * 0.055, y: p.y + (mid.y - p.y) * 0.055 }; };
+            const a = pt(col.apex[0]), b = pt(col.apex[1]);
             ctx.beginPath();
             ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(mid.x, mid.y);
             ctx.closePath();
-            ctx.fillStyle = ludoIsActive(ci) ? col.hex : ludoDim(col.hex);
+            ctx.fillStyle = ludoFade(ctx, (a.x + b.x) / 2, (a.y + b.y) / 2, mid.x, mid.y, [T.hex, ludoMix(T.hex, T.deep, 0.7)]);
             ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = LUDO_PAPER; ctx.lineWidth = 1.4;
             ctx.stroke();
         });
-        ctx.strokeStyle = 'rgba(40,50,70,0.35)';
-        ctx.lineWidth = 1.5;
-        const cr = ludoRectXY(6, 6, 9, 9);
-        ctx.strokeRect(cr.x, cr.y, cr.w, cr.h);
+    }
 
-        if (ludoDebugRing) {
-            ctx.font = '8px monospace';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#c2185b';
-            LUDO_RING.forEach((cell, idx) => {
-                const p = ludoCellCenter(cell.r, cell.c);
-                ctx.fillText(String(idx), p.x, p.y);
-            });
-        }
+    // The yard of the player to move breathes a pale outline.
+    function ludoDrawTurnGlow(ctx) {
+        if (!ludoStarted || ludoPhase === 'over') return;
+        const q = LUDO_COLORS[ludoCurrentCi()].quad, r = ludoRectXY(q.r0, q.c0, q.r1, q.c1);
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.62 + Math.sin(ludoPulse * 4) * 0.28).toFixed(3) + ')';
+        ctx.lineWidth = 2.4;
+        ludoRoundRect(ctx, r.x + 3.6, r.y + 3.6, r.w - 7.2, r.h - 8.6, 9.5);
+        ctx.stroke();
     }
 
     // ── Tokens ─────────────────────────────────────────────────────────
-    // Concentric-ring piece: coloured body, white band, coloured pip. Reads
-    // clearly at 20px and matches the look players expect from Ludo Star.
-    function ludoDrawToken(ctx, x, y, ci, opt) {
-        const o    = opt || {};
-        const col  = LUDO_COLORS[ci];
-        const on   = ludoIsActive(ci);
-        const body = on ? col.hex : ludoDim(col.hex);
-        const deep = on ? col.deep : ludoDim(col.deep);
-        const R    = LUDO_CELL * 0.40 * (o.scale || 1);
+    // A pawn standing on (x, y): R is its foot's half-width, `lift` how far it is off the board.
+    function ludoDrawPawn(ctx, x, y, R, T, lift) {
+        const up = lift || 0, k = Math.max(0.5, 1 - up / 40);
+        ctx.beginPath();
+        ctx.ellipse(x + up * 0.12, y + R * 0.7, R * 1.02 * k, R * 0.4 * k, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(48,34,12,' + (0.32 * k).toFixed(3) + ')';
+        ctx.fill();
+        y -= up;
+        const body = () => {
+            ctx.beginPath();
+            ctx.moveTo(x - R * 0.86, y + R * 0.52);
+            ctx.quadraticCurveTo(x - R * 0.3, y + R * 0.12, x - R * 0.27, y - R * 0.5);
+            ctx.lineTo(x + R * 0.27, y - R * 0.5);
+            ctx.quadraticCurveTo(x + R * 0.3, y + R * 0.12, x + R * 0.86, y + R * 0.52);
+            ctx.quadraticCurveTo(x, y + R * 1.22, x - R * 0.86, y + R * 0.52);
+            ctx.closePath();
+        };
+        const head = () => { ctx.beginPath(); ctx.arc(x, y - R * 0.86, R * 0.56, 0, Math.PI * 2); };
+        // A white rim keeps it clear of its own colour's squares.
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.4, R * 0.3); ctx.lineJoin = 'round';
+        body(); ctx.stroke(); head(); ctx.stroke();
+        body(); ctx.fillStyle = ludoFade(ctx, x - R * 0.8, 0, x + R * 0.8, 0, [ludoMix(T.hex, T.lite, 0.45), T.hex, T.deep]); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x, y - R * 0.42, R * 0.44, R * 0.15, 0, 0, Math.PI * 2);
+        ctx.fillStyle = T.deep; ctx.fill();
+        const g = ctx.createRadialGradient(x - R * 0.2, y - R * 1.06, R * 0.06, x, y - R * 0.86, R * 0.6);
+        g.addColorStop(0, T.lite); g.addColorStop(0.45, T.hex); g.addColorStop(1, T.deep);
+        head(); ctx.fillStyle = g; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x - R * 0.2, y - R * 1.08, R * 0.15, R * 0.1, -0.6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+    }
 
-        // Destination marker. Drawn as a dashed ring in the mover's own colour
-        // rather than a translucent white disc — most of the track is white, and
-        // a white ghost was simply invisible on it.
+    function ludoDrawToken(ctx, x, y, ci, opt) {
+        const o = opt || {}, T = ludoTone(ci), R = LUDO_CELL * 0.39 * (o.scale || 1);
+        ctx.save();
         if (o.ghost) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(x, y, R * 0.86, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255,255,255,0.62)';
-            ctx.fill();
+            // Where a move lands: a dashed ring in the mover's colour.
+            ludoDot(ctx, x, y - 0.8, R, 'rgba(255,255,255,0.7)');
             ctx.setLineDash([3.5, 2.5]);
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = deep;
-            ctx.stroke();
+            ctx.lineWidth = 1.8; ctx.strokeStyle = T.deep; ctx.stroke();
             ctx.setLineDash([]);
-            ctx.beginPath();
-            ctx.arc(x, y, R * 0.30, 0, Math.PI * 2);
-            ctx.fillStyle = body;
-            ctx.fill();
+            ludoDot(ctx, x, y - 0.8, R * 0.34, T.hex);
             ctx.restore();
             return;
         }
-
-        ctx.save();
-
-        {
-            ctx.beginPath();
-            ctx.ellipse(x, y + R * 0.62, R * 0.82, R * 0.30, 0, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(0,0,0,0.28)';
-            ctx.fill();
-        }
         if (o.glow) {
-            ctx.beginPath();
-            ctx.arc(x, y, R + 3.5 + Math.sin(ludoPulse * 5) * 1.2, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255,214,64,0.45)';
-            ctx.fill();
+            const g = 1.28 + Math.sin(ludoPulse * 5) * 0.12;
+            ctx.beginPath(); ctx.ellipse(x, y + R * 0.55, R * g, R * g * 0.56, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,196,41,0.55)'; ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.stroke();
         }
-
-        ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2);
-        ctx.fillStyle = body; ctx.fill();
-        ctx.lineWidth = 1.4; ctx.strokeStyle = deep;
-        ctx.stroke();
-
-        ctx.beginPath(); ctx.arc(x, y, R * 0.62, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-
-        ctx.beginPath(); ctx.arc(x, y, R * 0.34, 0, Math.PI * 2);
-        ctx.fillStyle = body; ctx.fill();
-
-        {
-            ctx.beginPath();
-            ctx.arc(x - R * 0.30, y - R * 0.34, R * 0.24, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255,255,255,0.55)';
-            ctx.fill();
-        }
-
+        ludoDrawPawn(ctx, x, y, R, T, o.lift);
         if (o.stack > 1) {
-            ctx.beginPath();
-            ctx.arc(x + R * 0.75, y - R * 0.75, R * 0.46, 0, Math.PI * 2);
-            ctx.fillStyle = '#1d2740'; ctx.fill();
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
-            ctx.font = `bold ${Math.round(R * 0.66)}px system-ui, sans-serif`;
+            ludoDot(ctx, x + R * 0.95, y - R * 1.2, 4.6, '#ffffff');
+            ludoDot(ctx, x + R * 0.95, y - R * 1.2, 3.9, '#2a2536');
+            ctx.font = 'bold 6.5px system-ui, sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillStyle = '#ffffff';
-            ctx.fillText(String(o.stack), x + R * 0.75, y - R * 0.72);
+            ctx.fillText(String(o.stack), x + R * 0.95, y - R * 1.2 + 0.4);
         }
         ctx.restore();
     }
 
     // ── Die-choice popover ─────────────────────────────────────────────
-    // With more than one value unspent, tapping a token asks which die to
-    // spend on it. One layout function serves both the draw and the hit-test,
-    // so they cannot drift apart.
+    // Which die to spend on the tapped token. The draw and the hit-test share this layout.
     const LUDO_POP_D   = 22;
     const LUDO_POP_GAP = 5;
     const LUDO_POP_PAD = 5;
@@ -18366,7 +18066,7 @@
         const h = LUDO_POP_D + LUDO_POP_PAD * 2;
         const p = ludoRenderPos.get(ludoPopover.token) || ludoTokenXY(ludoPopover.token);
 
-        let y = p.y - LUDO_CELL * 0.7 - h;
+        let y = p.y - LUDO_CELL - h;
         if (y < LUDO_BOARD_Y + 2) y = p.y + LUDO_CELL * 0.7;   // flip below near the top edge
         const x = Math.max(LUDO_BOARD_X + 2,
                   Math.min(p.x - w / 2, LUDO_BOARD_X + LUDO_BOARD - w - 2));
@@ -18385,105 +18085,114 @@
         const L = ludoPopoverLayout();
         if (!L) return;
         const anchor = ludoRenderPos.get(ludoPopover.token) || ludoTokenXY(ludoPopover.token);
-
+        const below = L.y > anchor.y, ty = below ? L.y : L.y + L.h, tx = Math.max(L.x + 8, Math.min(anchor.x, L.x + L.w - 8));
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.55)';
-        ctx.shadowBlur = 8;
-        ctx.fillStyle = 'rgba(14,19,38,0.96)';
-        ludoRoundRect(ctx, L.x, L.y, L.w, L.h, 8);
-        ctx.fill();
+        ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 8;
+        ludoBox(ctx, L.x, L.y, L.w, L.h, 9, '#2a2536');
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = LUDO_COLORS[ludoPopover.token.ci].hex;
-        ctx.lineWidth = 1.5;
-        ludoRoundRect(ctx, L.x, L.y, L.w, L.h, 8);
-        ctx.stroke();
-
-        // Little tail pointing at the token it belongs to.
-        const below = L.y > anchor.y;
-        const ty = below ? L.y : L.y + L.h;
-        const tx = Math.max(L.x + 8, Math.min(anchor.x, L.x + L.w - 8));
         ctx.beginPath();
-        ctx.moveTo(tx - 5, ty);
-        ctx.lineTo(tx + 5, ty);
-        ctx.lineTo(tx, ty + (below ? -5 : 5));
+        ctx.moveTo(tx - 5, ty); ctx.lineTo(tx + 5, ty); ctx.lineTo(tx, ty + (below ? -5 : 5));
         ctx.closePath();
-        ctx.fillStyle = 'rgba(14,19,38,0.96)';
         ctx.fill();
-
         L.cells.forEach(c => ludoDrawMiniDie(ctx, c.x, c.y, LUDO_POP_D, c.value, true));
         ctx.restore();
     }
 
-    // Bouncing chevron over a token that can legally move.
+    // Bouncing chevron over a token that can move.
     function ludoDrawMarker(ctx, x, y) {
-        const bob = Math.sin(ludoPulse * 6) * 2.2;
-        const yy  = y - LUDO_CELL * 0.78 + bob;
+        const yy = y - LUDO_CELL * 1.02 + Math.sin(ludoPulse * 6) * 1.8;
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(x - 5, yy - 4);
-        ctx.lineTo(x + 5, yy - 4);
-        ctx.lineTo(x, yy + 3.5);
+        ctx.moveTo(x - 4.6, yy - 4); ctx.lineTo(x + 4.6, yy - 4); ctx.lineTo(x, yy + 2.6);
         ctx.closePath();
-        ctx.fillStyle = '#3ddc6b';
-        ctx.shadowColor = 'rgba(0,0,0,0.5)';
-        ctx.shadowBlur = 3;
-        ctx.fill();
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#2a2536'; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.fillStyle = '#ffc429'; ctx.fill();
         ctx.restore();
     }
 
     function ludoDrawTokens(ctx) {
         ludoRenderPos = ludoComputeLayout();
+        const mine = ludoMine(ludoCurrentCi());
 
-        // Ghost previews. With three unspent dice and four tokens there can be
-        // a dozen destinations, so only show them when the choice is narrow:
-        // one die left, or a token already picked. Otherwise the glow and the
-        // chevron are enough to say which tokens can move at all.
+        // Destinations, while the choice is narrow: one value left, or a token already picked.
         if (ludoPhase === 'awaitMove') {
             const distinct = ludoPool.filter((v, i) => ludoPool.indexOf(v) === i).length;
             const ghosts = ludoPopover
                 ? ludoLegal.filter(m => m.token === ludoPopover.token)
-                : (distinct <= 1 ? ludoLegal : []);
+                : (distinct <= 1 && mine ? ludoLegal : []);
             ghosts.forEach(m => {
                 const p = ludoPosForStep(m.token.ci, m.token.i, m.to);
-                ludoDrawToken(ctx, p.x, p.y, m.token.ci, { ghost: true, scale: 0.9 });
+                ludoDrawToken(ctx, p.x, p.y, m.token.ci, { ghost: true, scale: m.finishes ? 0.6 : 0.95 });
             });
         }
 
+        // Back to front, so a pawn's head covers the square behind it.
         const hopTok = ludoHop && ludoHop.move.token;
-        ludoTokens.forEach(t => {
-            if (t === hopTok) return;                    // drawn separately, on top
-            const p = ludoRenderPos.get(t);
-            const movable = ludoPhase === 'awaitMove' && ludoLegal.some(m => m.token === t);
-            ludoDrawToken(ctx, p.x, p.y, t.ci, {
-                scale: p.scale, stack: p.idx === p.stack - 1 ? p.stack : 1, glow: movable,
+        const can = t => ludoPhase === 'awaitMove' && ludoLegal.some(m => m.token === t);
+        ludoTokens.filter(t => t !== hopTok && !ludoFly.has(t))
+            .sort((a, b) => ludoRenderPos.get(a).y - ludoRenderPos.get(b).y)
+            .forEach(t => {
+                const p = ludoRenderPos.get(t);
+                ludoDrawToken(ctx, p.x, p.y, t.ci, { scale: p.scale, stack: p.idx === p.stack - 1 ? p.stack : 1, glow: can(t) });
             });
+        ludoFly.forEach((f, t) => {
+            const p = ludoRenderPos.get(t), k = f.t / LUDO_FLY_MS, e = k * k * (3 - 2 * k);
+            ludoDrawToken(ctx, f.x + (p.x - f.x) * e, f.y + (p.y - f.y) * e, t.ci, { lift: Math.sin(k * Math.PI) * 30 });
         });
-
         if (hopTok) {
             const p = ludoHopXY();
-            ludoDrawToken(ctx, p.x, p.y, hopTok.ci, { scale: 1.08 });
+            ludoDrawToken(ctx, p.x, p.y, hopTok.ci, { scale: 1.08, lift: p.lift });
         }
-        if (ludoPhase === 'awaitMove') {
-            ludoLegal.forEach(m => {
-                const p = ludoRenderPos.get(m.token);
-                if (p) ludoDrawMarker(ctx, p.x, p.y);
-            });
+        if (ludoPhase === 'awaitMove' && mine) {
+            ludoTokens.filter(can).forEach(t => { const p = ludoRenderPos.get(t); ludoDrawMarker(ctx, p.x, p.y); });
         }
     }
 
-    // Interpolated position mid-hop, with a small parabolic lift per square.
+    // Position mid-hop; `lift` is its height over the square.
     function ludoHopXY() {
-        const h  = ludoHop;
-        const t  = h.move.token;
+        const h  = ludoHop, t = h.move.token;
         const fromStep = h.idx === 0 ? (h.move.release ? -1 : h.move.from) : h.path[h.idx - 1];
-        const toStep   = h.path[h.idx];
-        const a = ludoPosForStep(t.ci, t.i, fromStep);
-        const b = ludoPosForStep(t.ci, t.i, toStep);
+        const a = ludoPosForStep(t.ci, t.i, fromStep), b = ludoPosForStep(t.ci, t.i, h.path[h.idx]);
         const k = Math.min(1, h.t / LUDO_HOP_MS);
-        return {
-            x: a.x + (b.x - a.x) * k,
-            y: a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * 6,
-        };
+        return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, lift: Math.sin(k * Math.PI) * 8 };
+    }
+
+    // ── Effects ────────────────────────────────────────────────────────
+    const LUDO_FLY_MS = 460;
+    // No particles for reduced motion, or while an online game catches up.
+    const ludoCalm = () => ludoNet.ff || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function ludoSfx(name, k) { if (typeof sfxPlay === 'function' && !ludoNet.ff) sfxPlay(name, k); }
+
+    function ludoBurst(x, y, cols, n, pow) {
+        if (ludoCalm()) return;
+        for (let i = 0; i < n; i++) {
+            const a = Math.random() * Math.PI * 2, v = pow * (0.35 + Math.random() * 0.65);
+            ludoFx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - pow * 0.5, t: 0, ttl: 480 + Math.random() * 380, c: cols[i % cols.length], r: 1.3 + Math.random() * 1.7 });
+        }
+    }
+    function ludoConfetti(cols) {
+        if (ludoCalm()) return;
+        for (let i = 0; i < 70; i++) {
+            ludoFx.push({ x: LUDO_BOARD_X + Math.random() * LUDO_BOARD, y: LUDO_BOARD_Y - Math.random() * 90, vx: (Math.random() - 0.5) * 30, vy: 40 + Math.random() * 60,
+                t: 0, ttl: 2600 + Math.random() * 900, c: cols[i % cols.length], r: 2 + Math.random() * 1.6, sq: Math.random() * 6 });
+        }
+    }
+    function ludoStepFx(dt) {
+        ludoFly.forEach((f, t) => { f.t += dt; if (f.t >= LUDO_FLY_MS) ludoFly.delete(t); });
+        if (!ludoFx.length) return;
+        const s = dt / 1000;
+        ludoFx = ludoFx.filter(p => { p.t += dt; p.vy += (p.sq ? 26 : 210) * s; p.x += p.vx * s; p.y += p.vy * s; return p.t < p.ttl; });
+    }
+    function ludoDrawFx(ctx) {
+        if (!ludoFx.length) return;
+        ctx.save();
+        ludoFx.forEach(p => {
+            ctx.globalAlpha = Math.min(1, (p.ttl - p.t) / 260);
+            if (p.sq) { ctx.fillStyle = p.c; const w = p.r * 2 * Math.abs(Math.cos(p.t / 130 + p.sq)); ctx.fillRect(p.x - w / 2, p.y - p.r, w, p.r * 1.7); }
+            else ludoDot(ctx, p.x, p.y, p.r, p.c);
+        });
+        ctx.restore();
     }
 
     // ── Dice ───────────────────────────────────────────────────────────
@@ -18495,313 +18204,256 @@
         5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
         6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
     };
+    // Each face's normal and its two in-plane axes (y down, z toward you); opposite faces add up to 7.
+    const LUDO_CUBE = {
+        1: [[0, 0, 1], [1, 0, 0], [0, 1, 0]],  6: [[0, 0, -1], [-1, 0, 0], [0, 1, 0]],
+        2: [[0, -1, 0], [1, 0, 0], [0, 0, 1]], 5: [[0, 1, 0], [1, 0, 0], [0, 0, -1]],
+        3: [[1, 0, 0], [0, 0, -1], [0, 1, 0]], 4: [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],
+    };
+    // The turn about x and y that brings each face to the front.
+    const LUDO_FACE_ROT = { 1: [0, 0], 6: [0, Math.PI], 2: [-Math.PI / 2, 0], 5: [Math.PI / 2, 0], 3: [0, -Math.PI / 2], 4: [0, Math.PI / 2] };
+    const LUDO_DICE_TILT = [-0.27, -0.23];     // at rest it leans a little, so its top and one side show
 
-    function ludoDrawDice(ctx, cx, cy, size, face, opts) {
-        const o = opts || {};
-        // Breathing scale while it waits for a tap — a clearer affordance than a
-        // text label, and it costs no vertical room inside the 58px strip.
-        const grow = o.glow ? 1 + Math.sin(ludoPulse * 4) * 0.055 : 1;
-        const half = (size * grow) / 2;
-        ctx.save();
-        ctx.translate(cx, cy);
-        if (o.spin) ctx.rotate(Math.sin(ludoPulse * 22) * 0.28);
-
-        if (o.glow) {
-            ctx.shadowColor = 'rgba(255,206,64,0.95)';
-            ctx.shadowBlur = 10 + Math.sin(ludoPulse * 4) * 4;
-        }
-        const g = ctx.createLinearGradient(-half, -half, half, half);
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(1, '#dfe4ec');
-        ctx.fillStyle = g;
-        ludoRoundRect(ctx, -half, -half, size, size, size * 0.22);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = o.glow ? '#ffce40' : 'rgba(0,0,0,0.32)';
-        ctx.lineWidth = o.glow ? 2 : 1;
-        ludoRoundRect(ctx, -half, -half, size, size, size * 0.22);
-        ctx.stroke();
-
-        const pr = half * 0.20, sp = half * 0.52;
-        ctx.fillStyle = '#26304a';
-        (LUDO_PIPS[face] || LUDO_PIPS[1]).forEach(([px, py]) => {
-            ctx.beginPath();
-            ctx.arc(px * sp, py * sp, pr, 0, Math.PI * 2);
-            ctx.fill();
-        });
-        ctx.restore();
+    function ludoDrawPips(ctx, face, h, k) {
+        (LUDO_PIPS[face] || []).forEach(p => ludoDot(ctx, p[0] * h * 0.52, p[1] * h * 0.52, h * k, '#2a2536'));
     }
 
-    // Depleting ring around the dice — the turn clock.
+    // A real cube: `spin` runs 1 → 0 through the tumble and ends exactly on the face.
+    function ludoDrawDice(ctx, cx, cy, size, face, opts) {
+        const o = opts || {}, k = o.spin || 0, e = k * k;
+        const h = size / 2 * (o.glow ? 1 + Math.sin(ludoPulse * 4) * 0.05 : 1), rest = LUDO_FACE_ROT[face] || LUDO_FACE_ROT[1];
+        const lift = Math.abs(Math.sin(k * Math.PI * 2.5)) * k * 12;
+        const ax = rest[0] + e * ludoDiceTurns[0] * Math.PI * 2, ay = rest[1] + e * ludoDiceTurns[1] * Math.PI * 2;
+        const rx = (v, a) => [v[0], v[1] * Math.cos(a) - v[2] * Math.sin(a), v[1] * Math.sin(a) + v[2] * Math.cos(a)];
+        const ry = (v, a) => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], v[2] * Math.cos(a) - v[0] * Math.sin(a)];
+        const turn = v => rx(ry(rx(ry(v, ay), ax), LUDO_DICE_TILT[1]), LUDO_DICE_TILT[0]);
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + h * 1.12, h * (1.1 - lift * 0.03), h * 0.3, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,' + (0.26 - lift * 0.012).toFixed(3) + ')';
+        ctx.fill();
+        cy -= lift;
+        [1, 2, 3, 4, 5, 6].forEach(f => {
+            const [n, u, v] = LUDO_CUBE[f].map(turn);
+            if (n[2] < 0.03) return;
+            // Lit from above, slightly left.
+            const lit = Math.max(0, Math.min(1, 0.42 + n[2] * 0.4 - n[1] * 0.34 - n[0] * 0.12)), s = h * 0.92;
+            ctx.save();
+            ctx.transform(u[0], u[1], v[0], v[1], cx + n[0] * s, cy + n[1] * s);
+            ludoBox(ctx, -s, -s, s * 2, s * 2, s * 0.16, ludoMix('#b9ad97', '#ffffff', lit * 0.75));
+            ludoBox(ctx, -s * 0.96, -s * 0.96, s * 1.92, s * 1.92, s * 0.42, ludoMix('#cfc4ae', '#ffffff', lit));
+            ludoDrawPips(ctx, f, s, f === 1 ? 0.27 : 0.19);
+            ctx.restore();
+        });
+    }
+
+    // The turn clock: a ring that runs down around the dice.
     function ludoDrawTurnRing(ctx, cx, cy, radius) {
-        const frac = Math.max(0, ludoTurnLeft / LUDO_TURN_CLOCK);
+        const frac = Math.max(0, ludoTurnLeft / LUDO_TURN_CLOCK), low = frac < 0.25;
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255,255,255,0.13)';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(' + ludoInk + ',0.14)';
+        ctx.lineWidth = 2.6;
         ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-        ctx.strokeStyle = frac > 0.5 ? '#3ddc6b' : frac > 0.22 ? '#ffce40' : '#ff5d5d';
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.stroke();
+        if (ludoStarted) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+            ctx.strokeStyle = low ? '#e5484d' : LUDO_COLORS[ludoCurrentCi()].hex;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        }
         ctx.restore();
     }
 
     // ── HUD ────────────────────────────────────────────────────────────
-    // Strip layout. The chip is 88 wide rather than 122 so the roll recap fits
-    // between it and the live dice (ring spans centre ± 19) even in 3P/4P,
-    // where two players share a strip.
+    // 88 wide, so three recap dice fit between a chip and the dice's ring (centre ± 19).
     const LUDO_CHIP_W    = 88;
     const LUDO_CHIP_H    = 38;
     const LUDO_CHIP_PAD  = 6;
-    const LUDO_RECAP_GAP = 6;    // chip → recap; keeps the recap clear of the dice ring
+    const LUDO_RECAP_GAP = 6;
     const ludoChipX = side =>
         side === 'left' ? LUDO_CHIP_PAD : LUDO_CANVAS_W - LUDO_CHIP_W - LUDO_CHIP_PAD;
 
-    function ludoDrawChip(ctx, ci, x, y, isCurrent) {
-        const col  = LUDO_COLORS[ci];
-        const home = ludoTokensHome(ci);
-        const isCPU = ludoIsCPUSeat(ci);
-        const w = LUDO_CHIP_W, h = LUDO_CHIP_H;
-
-        if (isCurrent) {
-            ctx.fillStyle = 'rgba(255,255,255,0.11)';
-            ludoRoundRect(ctx, x, y, w, h, 9);
-            ctx.fill();
-            ctx.strokeStyle = col.hex;
-            ctx.lineWidth = 1.5;
-            ludoRoundRect(ctx, x + 0.75, y + 0.75, w - 1.5, h - 1.5, 9);
-            ctx.stroke();
-        }
-
-        const cy = y + h / 2;
-        ctx.beginPath();
-        ctx.arc(x + 14, cy, 8, 0, Math.PI * 2);
-        ctx.fillStyle = col.hex;
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = col.deep;
-        ctx.stroke();
-        if (isCurrent) {
-            ctx.beginPath();
-            ctx.arc(x + 14, cy, 11 + Math.sin(ludoPulse * 4) * 0.9, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-        }
-
-        // Name at 11px, CPU tier trailing it at 8px. Right-aligning the tier
-        // would collide with the recap, and "CPU · normal" as one 11px string
-        // overflowed the 88px chip.
-        const name = isCPU ? 'CPU' : col.label;
-        ctx.font = isCurrent ? 'bold 11px system-ui, sans-serif' : '11px system-ui, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = isCurrent ? '#ffffff' : 'rgba(255,255,255,0.66)';
-        ctx.fillText(name, x + 26, cy - 1);
-        if (isCPU) {
-            const nameW = ctx.measureText(name).width;
-            ctx.font = '8px system-ui, sans-serif';
-            ctx.fillStyle = 'rgba(255,255,255,0.42)';
-            ctx.fillText(ludoCpuTier, x + 26 + nameW + 5, cy - 1);
-        }
-
-        for (let k = 0; k < 4; k++) {
-            ctx.beginPath();
-            ctx.arc(x + 29 + k * 8.5, cy + 9, 3, 0, Math.PI * 2);
-            ctx.fillStyle = k < home ? col.hex : 'rgba(255,255,255,0.20)';
-            ctx.fill();
-        }
+    // A seat's name: online the player's, else the CPU or the colour.
+    function ludoName(ci, short) {
+        if (ludoRoom) { const s = ludoRoom.seats[ludoActive.indexOf(ci)]; return s ? s.name : ''; }
+        return !ludoIsCPUSeat(ci) ? LUDO_COLORS[ci].label : short || ludoActive.length < 3 ? 'CPU' : LUDO_COLORS[ci].label + ' CPU';
+    }
+    function ludoFit(ctx, text, w) {
+        if (ctx.measureText(text).width <= w) return text;
+        const a = Array.from(text);
+        while (a.length > 1 && ctx.measureText(a.join('') + '…').width > w) a.pop();
+        return a.join('') + '…';
     }
 
-    // Small die used for the unspent pool (bright) and the recap (dimmed).
-    // Pips need real contrast at this size — a pale face with near-black pips
-    // stays countable where a low global alpha turned them to mush.
+    // A chip's: the whole name, else the first word of it (a size down if need be), else cut.
+    function ludoFitName(ctx, name, w) {
+        const first = name.split(' ')[0];
+        if (ctx.measureText(first).width > w) ctx.font = '600 10px system-ui, sans-serif';
+        return ctx.measureText(name).width > w && ctx.measureText(first).width <= w ? first : ludoFit(ctx, name, w);
+    }
+
+    function ludoDrawChip(ctx, ci, x, y, isCurrent) {
+        const col  = LUDO_COLORS[ci], home = ludoTokensHome(ci), cy = y + LUDO_CHIP_H / 2;
+        const seat = ludoRoom ? ludoRoom.seats[ludoActive.indexOf(ci)] : null, gone = seat && seat.state === 'away';
+        ludoBox(ctx, x, y, LUDO_CHIP_W, LUDO_CHIP_H, 12, 'rgba(' + ludoInk + (isCurrent ? ',0.12)' : ',0.05)'));
+        if (isCurrent) {
+            ctx.strokeStyle = col.hex; ctx.lineWidth = 1.8;
+            ludoRoundRect(ctx, x + 0.9, y + 0.9, LUDO_CHIP_W - 1.8, LUDO_CHIP_H - 1.8, 11);
+            ctx.stroke();
+        }
+        ludoDrawPawn(ctx, x + 14, cy + 3.5, 8, col);
+
+        ctx.font = (isCurrent ? 'bold ' : '600 ') + '11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = 'rgba(' + ludoInk + (isCurrent ? ',1)' : ',0.72)');
+        const name = ludoFitName(ctx, ludoName(ci, true), LUDO_CHIP_W - 31), tag = seat ? '' : ludoIsCPUSeat(ci) ? ludoCpuTier : '';
+        ctx.fillText(name, x + 27, cy - 1.5);
+        if (tag) {
+            const nameW = ctx.measureText(name).width;
+            ctx.font = '8px system-ui, sans-serif';
+            ctx.fillStyle = 'rgba(' + ludoInk + ',0.6)';
+            ctx.fillText(ludoFit(ctx, tag, LUDO_CHIP_W - 36 - nameW), x + 27 + nameW + 4, cy - 1.5);
+        }
+        if (gone) {
+            ctx.font = '8.5px system-ui, sans-serif';
+            ctx.fillStyle = 'rgba(' + ludoInk + ',0.7)';
+            ctx.fillText(ludoFit(ctx, 'reconnecting…', LUDO_CHIP_W - 32), x + 27, cy + 11);
+            return;
+        }
+        for (let k = 0; k < 4; k++) ludoDot(ctx, x + 30.5 + k * 9, cy + 8.5, 3.1, k < home ? col.hex : 'rgba(' + ludoInk + ',0.2)');
+    }
+
+    // The unspent pool (bright), and the recap (dimmed).
     function ludoDrawMiniDie(ctx, cx, cy, size, face, bright) {
         const half = size / 2;
         ctx.save();
-        ctx.globalAlpha = bright ? 1 : 0.78;
-        if (bright) {
-            ctx.shadowColor = 'rgba(255,206,64,0.55)';
-            ctx.shadowBlur = 5;
-        }
-        ludoRoundRect(ctx, cx - half, cy - half, size, size, size * 0.24);
-        ctx.fillStyle = bright ? '#ffffff' : '#c6cde4';
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = bright ? '#ffce40' : 'rgba(255,255,255,0.34)';
-        ctx.lineWidth = bright ? 1.5 : 1;
-        ludoRoundRect(ctx, cx - half, cy - half, size, size, size * 0.24);
-        ctx.stroke();
-        const pr = Math.max(1.05, half * 0.235), sp = half * 0.50;
-        ctx.fillStyle = '#141a2e';
-        (LUDO_PIPS[face] || []).forEach(p => {
-            ctx.beginPath();
-            ctx.arc(cx + p[0] * sp, cy + p[1] * sp, pr, 0, Math.PI * 2);
-            ctx.fill();
-        });
+        ctx.globalAlpha = bright ? 1 : 0.7;
+        ludoBox(ctx, cx - half, cy - half, size, size, size * 0.26, bright ? '#c9bda6' : '#aba493');
+        ludoBox(ctx, cx - half, cy - half, size, size - 1.2, size * 0.26, bright ? '#ffffff' : '#e3dccd');
+        if (bright) { ctx.strokeStyle = '#ffc429'; ctx.lineWidth = 1.4; ludoRoundRect(ctx, cx - half, cy - half, size, size, size * 0.26); ctx.stroke(); }
+        ctx.translate(cx, cy - 0.5);
+        ludoDrawPips(ctx, face, half, 0.22);
         ctx.restore();
     }
 
-    // Unspent dice for the player to move, parked between their chip and the
-    // live dice. Sits on the current player's own side, and the recap sits on
-    // its owner's side — those are always different seats, so they never clash.
-    function ludoDrawPool(ctx, strip) {
-        if (!ludoStarted || ludoPhase === 'over' || !ludoPool.length) return;
-        const cur  = ludoCurrentCi();
-        const seat = ludoSeat(cur);
+    // A row of small dice beside a seat's chip.
+    function ludoDrawDiceRow(ctx, ci, strip, faces, bright) {
+        const seat = ludoSeat(ci);
         if (seat.strip !== strip) return;
-
-        const D = 15, GAP = 2;
-        const w  = ludoPool.length * D + (ludoPool.length - 1) * GAP;
-        const y0 = strip === 'top' ? 0 : LUDO_CANVAS_H - LUDO_STRIP_H;
-        const cy = y0 + LUDO_STRIP_H / 2;
+        const D = faces.length <= 3 ? 15 : 11, GAP = 2, w = faces.length * D + (faces.length - 1) * GAP;   // <= 50
+        const cy = (strip === 'top' ? 0 : LUDO_CANVAS_H - LUDO_STRIP_H) + LUDO_STRIP_H / 2;
         const x0 = seat.side === 'left'
             ? ludoChipX('left') + LUDO_CHIP_W + LUDO_RECAP_GAP
             : ludoChipX('right') - LUDO_RECAP_GAP - w;
-
-        ludoPool.forEach((v, k) =>
-            ludoDrawMiniDie(ctx, x0 + k * (D + GAP) + D / 2, cy, D, v, true));
-    }
-
-    // What the previous player rolled, parked beside their own chip. Cleared
-    // the moment the next roll starts (see ludoDoRoll).
-    function ludoDrawRecap(ctx, strip) {
-        if (!ludoRecap || !ludoRecap.faces.length) return;
-        const seat = ludoSeat(ludoRecap.ci);
-        if (seat.strip !== strip || !ludoIsActive(ludoRecap.ci)) return;
-
-        // At most 4, most recent first-to-last. Three sixes is the natural
-        // maximum; longer runs only come from capture chains.
-        const faces = ludoRecap.faces.slice(-4);
-        const D = faces.length <= 3 ? 15 : 11;
-        const GAP = 2;
-        const w = faces.length * D + (faces.length - 1) * GAP;   // <= 50
-        const y0 = strip === 'top' ? 0 : LUDO_CANVAS_H - LUDO_STRIP_H;
-        const cy = y0 + LUDO_STRIP_H / 2;
-        const x0 = seat.side === 'left'
-            ? ludoChipX('left') + LUDO_CHIP_W + LUDO_RECAP_GAP
-            : ludoChipX('right') - LUDO_RECAP_GAP - w;
-
-        faces.forEach((f, k) => ludoDrawMiniDie(ctx, x0 + k * (D + GAP) + D / 2, cy, D, f));
+        faces.forEach((f, k) => ludoDrawMiniDie(ctx, x0 + k * (D + GAP) + D / 2, cy, D, f, bright));
     }
 
     function ludoDrawHud(ctx) {
-        const cur = ludoCurrentCi();
-        const curStrip = ludoPhase === 'over' ? null : ludoSeat(cur).strip;
-
+        const cur = ludoCurrentCi(), over = ludoPhase === 'over', curStrip = over ? null : ludoSeat(cur).strip;
         ['top', 'bottom'].forEach(strip => {
             const y0 = strip === 'top' ? 0 : LUDO_CANVAS_H - LUDO_STRIP_H;
             ludoActive.forEach(ci => {
                 const seat = ludoSeat(ci);
-                if (seat.strip !== strip) return;
-                ludoDrawChip(ctx, ci, ludoChipX(seat.side),
-                             y0 + (LUDO_STRIP_H - LUDO_CHIP_H) / 2,
-                             ci === cur && ludoPhase !== 'over');
+                if (seat.strip === strip) ludoDrawChip(ctx, ci, ludoChipX(seat.side), y0 + (LUDO_STRIP_H - LUDO_CHIP_H) / 2, ci === cur && !over);
             });
-
-            ludoDrawRecap(ctx, strip);
-            ludoDrawPool(ctx, strip);
-
+            if (ludoRecap && ludoRecap.faces.length && ludoIsActive(ludoRecap.ci)) ludoDrawDiceRow(ctx, ludoRecap.ci, strip, ludoRecap.faces.slice(-4), false);
+            if (ludoStarted && !over && ludoPool.length) ludoDrawDiceRow(ctx, cur, strip, ludoPool, true);
             if (strip === curStrip) {
                 const cx = LUDO_CANVAS_W / 2, cy = y0 + LUDO_STRIP_H / 2;
-                ludoDrawTurnRing(ctx, cx, cy, 19);
-                ludoDrawDice(ctx, cx, cy, 28, ludoDiceFace, {
-                    glow: ludoPhase === 'awaitRoll' && !ludoIsCPUSeat(cur),
-                    spin: ludoPhase === 'rolling',
+                ludoDrawTurnRing(ctx, cx, cy, 18.5);
+                ludoDrawDice(ctx, cx, cy, 21, ludoPhase === 'rolling' ? ludoDiceTo : ludoDiceFace, {
+                    glow: ludoPhase === 'awaitRoll' && ludoMine(cur),
+                    spin: ludoPhase === 'rolling' ? ludoDiceSpin / LUDO_DICE_MS : 0,
                 });
             }
+        });
+        // Online: what each player just said, by their chip.
+        ludoActive.forEach(ci => {
+            const said = ludoRoom && ludoNet.said[ci];
+            if (!said || Date.now() - said.at > 4000) return;
+            const seat = ludoSeat(ci), top = seat.strip === 'top';
+            ctx.font = '600 12px system-ui, sans-serif';
+            const text = ludoFit(ctx, said.text, LUDO_CANVAS_W / 2 - 32), w = ctx.measureText(text).width + 18, x = seat.side === 'left' ? 10 : LUDO_CANVAS_W - 10 - w, y = top ? LUDO_STRIP_H - 6 : LUDO_CANVAS_H - LUDO_STRIP_H - 18;
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 6;
+            ludoBox(ctx, x, y, w, 24, 12, '#ffffff');
+            ctx.restore();
+            ctx.fillStyle = '#2a2536'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(text, x + w / 2, y + 12.5);
         });
     }
 
     function ludoDrawBanner(ctx) {
         if (!ludoBanner) return;
-        const fade = Math.min(1, ludoBanner.ttl / 260);
-        const text = ludoBanner.text;
         ctx.save();
-        ctx.globalAlpha = fade;
+        ctx.globalAlpha = Math.min(1, ludoBanner.ttl / 260);
         ctx.font = 'bold 13px system-ui, sans-serif';
-        const w = ctx.measureText(text).width + 26;
-        const x = (LUDO_CANVAS_W - w) / 2, y = LUDO_CANVAS_H / 2 - 17;
-        ctx.fillStyle = ludoBanner.tone === 'bad' ? 'rgba(150,32,42,0.94)'
-                      : ludoBanner.tone === 'good' ? 'rgba(24,120,62,0.94)'
-                      : 'rgba(24,32,54,0.94)';
-        ludoRoundRect(ctx, x, y, w, 34, 9);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        const text = ludoFit(ctx, ludoBanner.text, LUDO_CANVAS_W - 60), w = ctx.measureText(text).width + 32, x = (LUDO_CANVAS_W - w) / 2, y = LUDO_CANVAS_H / 2 - 17;
+        ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2;
+        ludoBox(ctx, x, y, w, 34, 17, ludoBanner.tone === 'bad' ? '#a12a26' : ludoBanner.tone === 'good' ? '#1b6b3d' : '#2a2536');
+        ctx.shadowColor = 'transparent';
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(text, LUDO_CANVAS_W / 2, y + 17);
+        ctx.fillText(text, LUDO_CANVAS_W / 2, y + 17.5);
         ctx.restore();
+    }
+
+    // A card over the dimmed board: the start screen and the standings.
+    function ludoCard(ctx, w, h) {
+        const x = (LUDO_CANVAS_W - w) / 2, y = LUDO_BOARD_Y + (LUDO_BOARD - h) / 2;
+        ludoBox(ctx, LUDO_BOARD_X - 8, LUDO_BOARD_Y - 8, LUDO_BOARD + 16, LUDO_BOARD + 18, 18, 'rgba(28,23,40,0.55)');
+        ludoBox(ctx, x, y + 2, w, h, 16, LUDO_IVORY_EDGE);
+        ludoBox(ctx, x, y, w, h, 16, LUDO_PAPER);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        return { x, y };
     }
 
     function ludoDrawIdle(ctx) {
         if (ludoStarted) return;
         ctx.save();
-        ctx.fillStyle = 'rgba(8,12,24,0.62)';
-        ctx.fillRect(LUDO_BOARD_X, LUDO_BOARD_Y, LUDO_BOARD, LUDO_BOARD);
-        ctx.fillStyle = '#ffffff';
+        const { y } = ludoCard(ctx, 184, 92), cx = LUDO_CANVAS_W / 2;
+        LUDO_COLORS.forEach((c, i) => { if (ludoIsActive(i)) ludoDrawPawn(ctx, cx + (ludoActive.indexOf(i) - (ludoActive.length - 1) / 2) * 24, y + 27, 8.5, c); });
+        ctx.fillStyle = '#2a2536';
         ctx.font = 'bold 15px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ludoIconText(ctx, 'g-ludo', LUDO_MODE_LABEL[ludoMode],
-                     LUDO_CANVAS_W / 2, LUDO_BOARD_Y + LUDO_BOARD / 2 - 10, 20);
-        ctx.font = '11px system-ui, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.70)';
-        ctx.fillText('Press Play to start',
-                     LUDO_CANVAS_W / 2, LUDO_BOARD_Y + LUDO_BOARD / 2 + 12);
+        ctx.fillText(LUDO_MODE_LABEL[ludoMode], cx, y + 52);
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.fillStyle = '#6b6353';
+        ctx.fillText('Tap the board to play', cx, y + 72);
         ctx.restore();
     }
 
     function ludoDrawGameOver(ctx) {
         if (ludoPhase !== 'over') return;
-        const order = ludoStandings();
-        const h = 34 + order.length * 20 + 30;
-        const w = 190;
-        const x = (LUDO_CANVAS_W - w) / 2, y = LUDO_BOARD_Y + (LUDO_BOARD - h) / 2;
-
+        const order = ludoStandings(), w = 212, h = 72 + order.length * 24;
         ctx.save();
-        ctx.fillStyle = 'rgba(8,12,24,0.78)';
-        ctx.fillRect(LUDO_BOARD_X, LUDO_BOARD_Y, LUDO_BOARD, LUDO_BOARD);
-        ctx.fillStyle = 'rgba(20,27,48,0.98)';
-        ludoRoundRect(ctx, x, y, w, h, 12);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = 'bold 14px system-ui, sans-serif';
-        ctx.fillStyle = '#ffd166';
-        ludoIconText(ctx, 'trophy', LUDO_COLORS[order[0]].label + ' wins', x + w / 2, y + 20, 18);
-
+        const { x, y } = ludoCard(ctx, w, h);
+        ctx.font = 'bold 15px system-ui, sans-serif';
+        ctx.fillStyle = '#2a2536';
+        ludoIconText(ctx, 'trophy', ludoFit(ctx, ludoName(order[0]), 120) + ' wins', x + w / 2, y + 24, 18);
         order.forEach((ci, k) => {
-            const ry = y + 44 + k * 20;
-            ctx.beginPath();
-            ctx.arc(x + 22, ry, 6, 0, Math.PI * 2);
-            ctx.fillStyle = LUDO_COLORS[ci].hex;
-            ctx.fill();
-            ctx.font = '11px system-ui, sans-serif';
+            const ry = y + 53 + k * 24;
+            if (ludoMine(ci) && (ludoRoom || ludoVsCPU())) ludoBox(ctx, x + 10, ry - 11, w - 20, 22, 8, LUDO_IVORY);
+            ludoDrawPawn(ctx, x + 40, ry + 2.5, 6.5, LUDO_COLORS[ci]);
+            ctx.font = '600 11.5px system-ui, sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillStyle = 'rgba(255,255,255,0.86)';
-            ctx.fillText(`${k + 1}. ${ludoIsCPUSeat(ci) ? 'CPU' : LUDO_COLORS[ci].label}`, x + 34, ry);
+            ctx.fillStyle = '#6b6353';
+            ctx.fillText(String(k + 1), x + 19, ry);
+            ctx.fillStyle = '#2a2536';
+            const at = ludoTokensHome(ci) + '/4 home';
+            ctx.fillText(ludoFit(ctx, ludoName(ci), w - 80 - ctx.measureText(at).width), x + 54, ry);
             ctx.textAlign = 'right';
-            ctx.fillStyle = 'rgba(255,255,255,0.52)';
-            ctx.fillText(`${ludoTokensHome(ci)}/4`, x + w - 16, ry);
+            ctx.fillStyle = '#6b6353';
+            ctx.fillText(at, x + w - 18, ry);
         });
-
         ctx.textAlign = 'center';
-        ctx.font = '10px system-ui, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.55)';
-        ctx.fillText('Press Play for a new match', x + w / 2, y + h - 14);
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.fillStyle = '#6b6353';
+        ctx.fillText(ludoFit(ctx, ludoNetAgainText() || 'Tap to play again', w - 28), x + w / 2, y + h - 17);
         ctx.restore();
     }
 
@@ -18810,20 +18462,19 @@
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
 
-        // Everything below draws in fixed 344×416 space. The ⛶ Max modal doubles
-        // the backing store, so derive the scale from it — same trick
-        // drawPoolFrame uses via canvas.width / POOL_W — and the board redraws
-        // crisp at 2× instead of in a quarter of the canvas.
+        // Drawn in 344×416 space; the backing store (2×, or 4× in Max) sets the scale.
         const s = (canvas.width || LUDO_CANVAS_W) / LUDO_CANVAS_W;
         ctx.setTransform(s, 0, 0, s, 0, 0);
 
         ctx.clearRect(0, 0, LUDO_CANVAS_W, LUDO_CANVAS_H);
         ludoDrawBoard(ctx);
+        ludoDrawTurnGlow(ctx);
         ludoDrawTokens(ctx);
         ludoDrawPopover(ctx);
         ludoDrawHud(ctx);
         ludoDrawIdle(ctx);
         ludoDrawGameOver(ctx);
+        ludoDrawFx(ctx);
         ludoDrawBanner(ctx);
     }
 
@@ -18832,8 +18483,7 @@
         ludoBanner = { text, tone: tone || 'info', ttl: ms || 900 };
     }
 
-    // Also used to start a follow-up sequence (after a 6, or after a capture),
-    // neither of which advances the turn — that is core's job.
+    // Starts a turn, or a follow-up roll after a 6 or a capture.
     function ludoBeginTurn() {
         if (ludoPhase === 'over') return;
         ludoPhase    = 'awaitRoll';
@@ -18842,11 +18492,10 @@
         ludoHop      = null;
         ludoPopover  = null;
         updateLudoScoreboard();
-        if (ludoIsCPUSeat(ludoCurrentCi())) ludoAfter(LUDO_CPU_THINK_MS, ludoDoRoll);
+        if (ludoIsCPUSeat(ludoCurrentCi())) ludoAfter(LUDO_CPU_THINK_MS, () => ludoDoRoll());
     }
 
-    // CPU spends the pool greedily; a human with exactly one option gets it
-    // played for them. Otherwise we wait for a tap.
+    // The CPU spends the pool greedily; a player's only option is played for them (online, on every tab).
     function ludoAwaitMove(moves) {
         ludoLegal   = moves;
         ludoPhase   = 'awaitMove';
@@ -18865,8 +18514,12 @@
         }
     }
 
-    function ludoDoRoll() {
+    // `face`: online, the server's roll.
+    function ludoDoRoll(face) {
         if (ludoPhase !== 'awaitRoll') return;
+        ludoDiceTo = face || ludoRollDice();
+        ludoDiceTurns = [1, 2].map(() => (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 2)));
+        ludoSfx('dice');
         ludoRecap = null;                 // last turn's dice clear as the new roll starts
         ludoPhase = 'rolling';
         ludoDiceSpin = LUDO_DICE_MS;
@@ -18874,11 +18527,13 @@
 
     function ludoSettleRoll() {
         const ci = ludoCurrentCi();
-        ludoDiceFace = ludoRollDice();
-        ludoLogRoll(ci, ludoDiceFace);          // audit trail; see ludoDiceStats
+        ludoDiceFace = ludoDiceTo || ludoRollDice();
+        ludoDiceTo = 0;
+        if (!ludoRoom) ludoLogRoll(ci, ludoDiceFace);          // audit trail; see ludoDiceStats
         const res = ludoRegisterRoll(ci, ludoDiceFace);
 
         if (res.voided) {
+            ludoSfx('foul');
             ludoSay('Three sixes — turn lost', 'bad', LUDO_PASS_MS);
             ludoAfter(LUDO_PASS_MS, ludoBeginTurn);
             return;
@@ -18890,11 +18545,8 @@
             return;
         }
         if (res.passed) {
-            // Name the numbers. "No moves" alone left the player guessing what
-            // they had rolled, which is the complaint the recap fixes.
             const stuck = ludoTokens.filter(t => t.ci === ci).every(t => t.inBase || t.home);
-            // Read the faces off the recap: the pass path already advanced the
-            // turn, which clears ludoTurnRolls into exactly that snapshot.
+            // The turn has already passed, so its faces are in the recap.
             const faces = (ludoRecap && ludoRecap.ci === ci && ludoRecap.faces.length)
                 ? ludoRecap.faces : [ludoDiceFace];
             const rolled = faces.slice(-LUDO_MAX_DICE).join(', ');
@@ -18924,11 +18576,20 @@
         const move = ludoHop.move;
         ludoHop = null;
 
+        const at     = ludoPosForStep(move.token.ci, move.token.i, move.to), T = LUDO_COLORS[move.token.ci];
+        const taken  = move.captures.map(t => ({ t, p: ludoRenderPos.get(t) || ludoTokenXY(t) }));
         const result = ludoApplyMove(move);        // also spends move.value
         const after  = ludoFinishMove(result);
+        if (result.captured) {
+            if (!ludoCalm()) taken.forEach(c => ludoFly.set(c.t, { x: c.p.x, y: c.p.y, t: 0 }));
+            ludoBurst(at.x, at.y, [T.hex, T.lite, LUDO_COLORS[taken[0].t.ci].hex, '#ffffff'], 20, 95);
+            ludoSfx('capture');
+        } else if (result.finished) { ludoBurst(at.x, at.y, [T.hex, T.lite, '#ffc429'], 24, 80); ludoSfx('home'); }
 
         if (after.gameOver) {
             ludoPhase = 'over';
+            ludoOverAt = Date.now();
+            ludoConfetti([0, 1, 2, 3].map(i => LUDO_COLORS[i].hex));
             endLudoGame();
             updateLudoScoreboard();
             return;
@@ -18954,6 +18615,7 @@
     // ── Loop ───────────────────────────────────────────────────────────
     function ludoUpdate(dt) {
         ludoPulse += dt / 1000;
+        ludoStepFx(dt);
 
         if (ludoBanner) {
             ludoBanner.ttl -= dt;
@@ -18969,7 +18631,6 @@
         }
         if (ludoDiceSpin > 0) {
             ludoDiceSpin -= dt;
-            ludoDiceFace = 1 + Math.floor(Math.random() * 6);   // tumble flicker
             if (ludoDiceSpin <= 0) { ludoDiceSpin = 0; ludoSettleRoll(); }
         }
         if (ludoHop) {
@@ -18977,28 +18638,37 @@
             while (ludoHop && ludoHop.t >= LUDO_HOP_MS) {
                 ludoHop.t -= LUDO_HOP_MS;
                 ludoHop.idx++;
+                ludoSfx('hop', ludoHop.idx / ludoHop.path.length);
                 if (ludoHop.idx >= ludoHop.path.length) { ludoCompleteMove(); break; }
             }
         }
+        if (ludoRoom) ludoNetTick(dt);
         if ((ludoPhase === 'awaitRoll' || ludoPhase === 'awaitMove') && ludoStarted) {
             ludoTurnLeft -= dt / 1000;
-            if (ludoTurnLeft <= 0) { ludoTurnLeft = LUDO_TURN_CLOCK; ludoTimeout(); }
+            if (ludoTurnLeft <= 0) {
+                if (ludoRoom) ludoTurnLeft = 0;          // ludoNetTick acts on it
+                else { ludoTurnLeft = LUDO_TURN_CLOCK; ludoTimeout(); }
+            }
         }
     }
 
+    // Full rate only while something moves: 30 fps for the glow and the clock, a slow tick when still.
     function ludoLoop(now) {
         ludoAnimFrame = requestAnimationFrame(ludoLoop);
-        const interval = (typeof getFrameInterval === 'function') ? getFrameInterval() : 1000 / 60;
+        const moving = ludoHop || ludoDiceSpin > 0 || ludoFx.length || ludoFly.size || ludoBanner;
+        const interval = moving ? ((typeof getFrameInterval === 'function') ? getFrameInterval() : 1000 / 60) : !ludoStarted || ludoPhase === 'over' ? 300 : 32;
         const elapsed = now - ludoLastFrame;
         if (elapsed < interval) return;
         ludoLastFrame = now;
+        if (Date.now() - ludoInkAt > 2000) ludoReadInk();      // a theme change
+        if (ludoRoom) ludoNetCatchUp();
         ludoUpdate(Math.min(elapsed, 100));
         ludoRender();
+        ludoMenuSync();
     }
 
     // ── Input ──────────────────────────────────────────────────────────
-    // Scale-aware, exactly as handlePoolMouseDown does: the canvas is laid out
-    // with width:100% so rect.width rarely equals LUDO_CANVAS_W.
+    // Scaled: the canvas is laid out at width:100%.
     function ludoEventXY(e) {
         const canvas = ludoCanvasEl || document.getElementById('ludo-canvas');
         if (!canvas) return null;
@@ -19020,20 +18690,29 @@
         return Math.abs(p.x - LUDO_CANVAS_W / 2) <= 22 && Math.abs(p.y - cy) <= 22;
     }
 
+    const ludoChoose = m => { if (ludoRoom) ludoNetSend('move', { i: m.token.i, v: m.value }); else ludoPlayMove(m); };
+
     function handleLudoPointerDown(e) {
-        if (!ludoStarted || ludoPhase === 'over') return;
         const p = ludoEventXY(e);
         if (!p) return;
+        if (!ludoStarted || ludoPhase === 'over') {
+            // The card's tap; a moment's pause so the winning move's tap cannot restart it.
+            if (e.preventDefault) e.preventDefault();
+            if (!ludoStarted || Date.now() - ludoOverAt > 900) startLudoGame();
+            return;
+        }
         const ci = ludoCurrentCi();
-        if (ludoIsCPUSeat(ci)) return;               // hands off during the CPU's turn
+        if (!ludoMine(ci)) return;                   // hands off during another seat's turn
 
         if (ludoPhase === 'awaitRoll' && ludoDiceHit(p)) {
             if (e.preventDefault) e.preventDefault();
+            if (ludoRoom) { ludoNetSend('roll'); return; }
             ludoClearPending();
             ludoDoRoll();
             return;
         }
-        if (ludoPhase !== 'awaitMove') return;
+        // Online, an only move plays itself on every tab.
+        if (ludoPhase !== 'awaitMove' || (ludoRoom && ludoLegal.length < 2)) return;
 
         // An open popover owns the next tap: either it picks a die, or it closes.
         if (ludoPopover) {
@@ -19045,7 +18724,7 @@
             ludoPopover = null;
             if (hit) {
                 const m = ludoLegal.filter(x => x.token === token && x.value === hit.value)[0];
-                if (m) { if (e.preventDefault) e.preventDefault(); ludoPlayMove(m); }
+                if (m) { if (e.preventDefault) e.preventDefault(); ludoChoose(m); }
                 return;
             }
             // fall through — a tap outside dismisses, and may select another token
@@ -19066,21 +18745,14 @@
         const values = ludoValuesForToken(best.ci, best);
         if (values.length <= 1) {
             const m = ludoLegal.filter(x => x.token === best)[0];
-            if (m) ludoPlayMove(m);
+            if (m) ludoChoose(m);
         } else {
             ludoPopover = { token: best };
         }
     }
 
     // ── Host panel glue ────────────────────────────────────────────────
-    // The board is entirely canvas-drawn, but the widget's game header expects a
-    // scoreboard strip like every other game. Called only at state transitions,
-    // never per frame — this writes to the DOM.
-    // The tier decides both the XP multiplier and, now, which leaderboard the
-    // win lands on — so it belongs on the scoreboard rather than only on the
-    // canvas chip. Icons are duplicated in the host's LB_BOARDS labels; the
-    // engine can't reach the host's tables, and two emoji is a cheaper coupling
-    // than a lookup that has to exist in the standalone harness too.
+    // The header's scoreboard. Called at state changes only: it writes to the DOM.
     const LUDO_TIER_ICON = { easy: 'easy', normal: 'normal', hard: 'hard' };
     // The host's colour icons (attIcon / attIconText); the standalone harness has none and shows text.
     const ludoIco = id => typeof attIcon === 'function' ? attIcon(id) + ' ' : '';
@@ -19088,58 +18760,58 @@
         if (typeof attIconText === 'function') attIconText(ctx, id, text, x, y, n); else ctx.fillText(text, x, y);
     }
 
+    let ludoInkAt = 0;
+    function ludoReadInk() {
+        ludoInkAt = Date.now();
+        const rgb = ludoCanvasEl && typeof getComputedStyle === 'function' ? /(\d+)[, ]+(\d+)[, ]+(\d+)/.exec(getComputedStyle(ludoCanvasEl).color || '') : null;
+        if (rgb) ludoInk = rgb.slice(1, 4).join();
+    }
     function updateLudoScoreboard() {
-        const modeEl = document.getElementById('ludo-mode-label');
-        const homeEl = document.getElementById('ludo-home-label');
+        const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; return el; };
+        ludoReadInk();
+        set('ludo-mode-btn', ludoIco('swap') + LUDO_MODE_LABEL[ludoMode]);
+        const tier = LUDO_TIER_ICON[ludoCpuTier] ? ludoCpuTier : 'normal', tierEl = set('ludo-tier-label', ludoIco(LUDO_TIER_ICON[tier]) + tier);
+        if (tierEl) tierEl.style.display = ludoVsCPU() ? '' : 'none';
+        set('ludo-home-label', ludoIco('home') + ludoTokensHome(ludoMe()) + '/4');
         const turnEl = document.getElementById('ludo-turn-label');
-        const tierEl = document.getElementById('ludo-tier-label');
-        if (modeEl) modeEl.textContent = LUDO_MODE_LABEL[ludoMode] || 'Ludo';
-        if (tierEl) {
-            // Hot-seat has no CPU, so naming a tier there would be a number the
-            // player cannot act on next to a board it does not feed.
-            const vsCPU = ludoMode === 'cpu2';
-            tierEl.style.display = vsCPU ? '' : 'none';
-            if (vsCPU) {
-                const tier = LUDO_TIER_ICON[ludoCpuTier] ? ludoCpuTier : 'normal';
-                tierEl.innerHTML = ludoIco(LUDO_TIER_ICON[tier]) + tier;
-            }
-        }
-        if (homeEl) homeEl.innerHTML = ludoIco('home') + ludoTokensHome(LUDO_HUMAN_CI) + '/4';
         if (!turnEl) return;
-        if (ludoPhase === 'over') {
-            const winner = ludoStandings()[0];
-            turnEl.textContent = ludoIsCPUSeat(winner)
-                ? 'CPU wins!' : LUDO_COLORS[winner].label + ' wins!';
-        } else if (!ludoStarted) {
-            turnEl.textContent = 'Press Play';
-        } else {
-            const ci = ludoCurrentCi();
-            turnEl.textContent = 'Turn: ' + (ludoIsCPUSeat(ci) ? 'CPU' : LUDO_COLORS[ci].label);
-        }
+        const cut = ci => { const a = Array.from(ludoName(ci)); return a.length > 10 ? a.slice(0, 9).join('') + '…' : a.join(''); };
+        turnEl.textContent = ludoPhase === 'over' ? cut(ludoStandings()[0]) + ' wins!' : !ludoStarted ? 'Press Play'
+            : ludoMine(ludoCurrentCi()) && (ludoRoom || ludoVsCPU()) ? 'Your turn' : 'Turn: ' + cut(ludoCurrentCi());
     }
 
-    // ⛶ Max. Delegates to the host's shared modal helper; the standalone harness
-    // has no such helper, so this is a no-op there and the harness uses its own
-    // fullscreen button instead.
-    let ludoMaximized = false;
+    // ⛶ Max: the whole panel (board, menu, buttons) moves into the host's modal, theme tokens and all.
+    let ludoMaximized = false, ludoOverAt = 0;
+    const LUDO_SCALE = 2, LUDO_MAX_SCALE = 4;
+    function ludoSizeCanvas(k) { if (ludoCanvasEl) { ludoCanvasEl.width = LUDO_CANVAS_W * k; ludoCanvasEl.height = LUDO_CANVAS_H * k; } }
     function toggleLudoMaximize() {
-        if (typeof toggleGameMaxModal !== 'function') return;
+        const root = document.getElementById('ludo-root');
+        if (typeof toggleGameMaxModal !== 'function' || !root) return;
         ludoMaximized = toggleGameMaxModal({
-            canvasId: 'ludo-canvas',
-            title: 'Ludo',
-            icon: 'g-ludo',
-            bufferW: LUDO_CANVAS_W,
-            bufferH: LUDO_CANVAS_H,
+            canvasId: 'ludo-root', title: 'Ludo', panelClass: 'ludo-max', onToggle: toggleLudoMaximize,
+            build: panel => {
+                const cs = getComputedStyle(root), hold = document.createElement('div');
+                panel.style.fontFamily = cs.fontFamily;
+                ['panel', 'border', 'text', 'muted', 'accent', 'on-accent', 'ink', 'inner', 'inner-b', 'danger'].forEach(k => panel.style.setProperty('--att-' + k, cs.getPropertyValue('--att-' + k)));
+                hold.id = 'ludo-hold'; hold.style.height = root.offsetHeight + 'px';
+                root.parentNode.insertBefore(hold, root);
+                panel.appendChild(root);
+                ludoSizeCanvas(LUDO_MAX_SCALE);
+            },
+            unbuild: () => {
+                const hold = document.getElementById('ludo-hold');
+                if (hold) { hold.parentNode.insertBefore(root, hold); hold.parentNode.removeChild(hold); }
+                ludoSizeCanvas(LUDO_SCALE);
+            },
         });
+        const btn = document.getElementById('ludo-max-btn');
+        if (btn) btn.textContent = ludoMaximized ? '✕ Close' : '⛶ Max';
+        updateLudoScoreboard();
         ludoRender();
     }
 
     // ── Dice audit log ─────────────────────────────────────────────────
-    // Tallies every settled roll per colour and persists it, so the die can be
-    // audited from real play instead of taken on trust. Simulations can always
-    // be dismissed as "not the real game" — this is the real game. One small
-    // localStorage write per roll; it reads nothing back into the engine and
-    // cannot influence a roll.
+    // Every settled offline roll per colour, so the die can be audited from real play.
     function ludoLogRoll(ci, face) {
         try {
             const log = JSON.parse(localStorage.getItem('ludoDiceLog') || '{}');
@@ -19149,8 +18821,7 @@
         } catch (err) { /* quota or private mode — auditing is strictly optional */ }
     }
 
-    // Returns one row per colour: how many times it rolled, and each face as a
-    // percentage. A fair die converges on 16.67% everywhere.
+    // One row per colour: its rolls, and each face as a percentage.
     function ludoDiceStats() {
         let log = {};
         try { log = JSON.parse(localStorage.getItem('ludoDiceLog') || '{}'); } catch (err) { /* ignore */ }
@@ -19169,10 +18840,7 @@
         return out;
     }
 
-    // One-line version for the settings panel. An audit that needs a console is
-    // an audit nobody runs, and "check it yourself" is not a real offer if the
-    // checking is the hard part. Six rate only, because that is the number every
-    // rigged-dice report is actually about.
+    // One line of six rates, for ⚙️.
     function ludoDiceSummary() {
         let log = {};
         try { log = JSON.parse(localStorage.getItem('ludoDiceLog') || '{}'); } catch (err) { /* ignore */ }
@@ -19209,22 +18877,7 @@
         try { localStorage.setItem('ludoRecord', JSON.stringify(rec)); } catch (err) { /* quota */ }
     }
 
-    // Wins split by the tier the match was actually played at.
-    //
-    // ludoGamesWon is one flat total, so a hundred wins against `easy` and a
-    // hundred against `hard` rank identically on a shared board — and since
-    // ludoDifficulty is a settings dropdown, `easy` is a two-click route to the
-    // top of it. Splitting the count is what makes the board mean something.
-    //
-    // The tier recorded is ludoCpuTier, which is locked at match start, so
-    // changing the setting mid-match cannot reclassify a win that is already
-    // half-played. XP already scales the same way (×0.6 / ×1.0 / ×1.35), so the
-    // two now agree about what an easy win is worth.
-    //
-    // Deliberately NOT seeded from ludoGamesWon: those wins predate the split and
-    // their difficulty was never recorded anywhere. Inventing one would put
-    // fabricated numbers on a board that exists to stop exactly that. They stay
-    // in ludoGamesWon and rank on the All-time board instead.
+    // Wins by the tier locked at match start. Never seeded from ludoGamesWon: older wins have no known tier.
     function ludoLoadWinsByTier() {
         const out = { easy: 0, normal: 0, hard: 0 };
         try {
@@ -19239,40 +18892,48 @@
         try { localStorage.setItem('ludoWinsByTier', JSON.stringify(byTier)); }
         catch (err) { /* quota */ }
     }
-    // Guarded on the tier being a real one: an unrecognised value must not
-    // silently open a fourth bucket that nothing reads.
     function ludoRecordTierWin(tier) {
         if (LUDO_TIERS.indexOf(tier) === -1) return;
         const byTier = ludoLoadWinsByTier();
         byTier[tier]++;
         ludoSaveWinsByTier(byTier);
     }
-    function ludoTierWins(tier) { return ludoLoadWinsByTier()[tier] || 0; }
+    // Online games won and lost: { wins, losses }.
+    function ludoLoadNetRecord() {
+        try { return JSON.parse(localStorage.getItem('ludoNetRecord') || 'null') || { wins: 0, losses: 0 }; }
+        catch (err) { return { wins: 0, losses: 0 }; }
+    }
+    function ludoTierWins(tier) { return (tier === 'online' ? ludoLoadNetRecord().wins : ludoLoadWinsByTier()[tier]) || 0; }
 
-    // Idempotent: guarded on ludoAwarded so replaying the end state, or pressing
-    // ▶ Play on a finished board, cannot pay out twice.
+    // Pays once (ludoAwarded; online, also once across a reload: ludoNetOnce).
     function endLudoGame() {
         if (ludoAwarded) return;
         ludoAwarded = true;
         ludoGameOver = true;
 
         const order   = ludoStandings();
-        const me      = LUDO_HUMAN_CI;
+        const me      = ludoMe();
         const place   = order.indexOf(me);
-        const vsCPU   = ludoMode === 'cpu2';
+        const vsCPU   = ludoVsCPU(), online = !!ludoRoom;
         const home    = ludoTokensHome(me);
         const caps    = (ludoStats[me] && ludoStats[me].captures) || 0;
         const lost    = (ludoStats[me] && ludoStats[me].lost) || 0;
         const won     = place === 0;
         const bigBoard = ludoActive.length >= 3;
 
+        if (online) {
+            ludoNetVerdict();
+            if (!ludoNetOnce()) return 0;
+            const rec = ludoLoadNetRecord();
+            rec[won ? 'wins' : 'losses']++;
+            try { localStorage.setItem('ludoNetRecord', JSON.stringify(rec)); } catch (err) { /* quota */ }
+        }
+        if (online || vsCPU) ludoSfx(won ? 'win' : 'lose'); else ludoSfx('win');
         if (vsCPU) {
             const rec = ludoLoadRecord();
             if (won) {
                 rec.wins++;
                 ludoSaveWins(ludoLoadWins() + 1);
-                // Same guard as the two lines above it: hot-seat never gets here,
-                // so a tier bucket can only ever be moved by a CPU match.
                 ludoRecordTierWin(ludoCpuTier);
             }
             else rec.losses++;
@@ -19280,10 +18941,10 @@
         }
 
         let xp;
-        if (!vsCPU) {
+        if (!vsCPU && !online) {
             xp = 20;                                    // hot-seat: nothing to beat
         } else {
-            const mult = { easy: 0.6, normal: 1.0, hard: 1.35 }[ludoCpuTier] || 1;
+            const mult = online ? 1 : { easy: 0.6, normal: 1.0, hard: 1.35 }[ludoCpuTier] || 1;
             xp = (won ? 90 : place === 1 && bigBoard ? 40 : 15)
                + Math.min(32, home * 8)
                + Math.min(18, caps * 3);
@@ -19295,34 +18956,45 @@
             awardGameXP('ludo', {
                 won, placement: place + 1, players: ludoActive.length,
                 tokensHome: home, captures: caps, tokensLost: lost,
-                tier: ludoCpuTier, vsCPU, xp,
+                tier: ludoCpuTier, vsCPU, online, xp,
                 gamesWon: ludoLoadWins(),
             });
         }
+        if (typeof refreshGameScoreBtn === 'function') refreshGameScoreBtn('ludo');
         return xp;
     }
 
     function initLudoGame() {
         ludoCanvasEl = document.getElementById('ludo-canvas');
         if (!ludoCanvasEl) return;
-        ludoCanvasEl.width  = LUDO_CANVAS_W;
-        ludoCanvasEl.height = LUDO_CANVAS_H;
+        ludoSizeCanvas(LUDO_SCALE);
         ludoCanvasEl.addEventListener('mousedown', handleLudoPointerDown);
         ludoCanvasEl.addEventListener('touchstart', handleLudoPointerDown, { passive: false });
-        ludoSetMode(ludoMode);
-        ludoCpuTier = ludoDifficultyTier(ludoLoadRecord());
-        ludoStarted = false;
-        ludoPhase   = 'idle';
+        ludoMenuBind();
+        ludoNetInit();
+        // An online game kept running while another panel was up.
+        if (!ludoRoom) {
+            const P = typeof userPreferences === 'object' && userPreferences ? userPreferences : {};
+            ludoSetMode(LUDO_MODE_COLORS[P.ludoLastMode] && ludoMode === 'cpu2' ? P.ludoLastMode : ludoMode);
+            ludoCpuTier = ludoDifficultyTier(ludoLoadRecord());
+            ludoStarted = false;
+            ludoPhase   = 'idle';
+        }
         updateLudoScoreboard();
         if (!ludoAnimFrame) { ludoLastFrame = 0; ludoAnimFrame = requestAnimationFrame(ludoLoop); }
     }
 
-    function resetLudoGame() {
+    // The board cleared, whatever the mode.
+    function ludoClearBoard() {
         ludoClearPending();
         ludoResetTokens();
         ludoStarted  = false;
         ludoAwarded  = false;
         ludoPhase    = 'idle';
+        ludoTurn     = 0;
+        ludoFx       = [];
+        ludoFly.clear();
+        ludoDiceTo   = 0;
         ludoHop      = null;
         ludoLegal    = [];
         ludoBanner   = null;
@@ -19330,13 +19002,22 @@
         ludoDiceFace = 1;
         ludoTurnLeft = LUDO_TURN_CLOCK;
         ludoPopover  = null;
+    }
+
+    // Reset and Escape leave an online game alone; its way out is the menu.
+    function resetLudoGame() {
+        if (ludoRoom && !ludoRoom.closed) { ludoMenuOpen(true); return; }
+        if (ludoRoom) { ludoRoom = null; ludoSetMode('cpu2'); }
+        ludoClearBoard();
+        ludoCpuTier = ludoDifficultyTier(ludoLoadRecord());
         updateLudoScoreboard();
         ludoRender();
     }
 
     function startLudoGame() {
-        // Force a clean slate if the previous match finished — this is what stops
-        // ▶ Play from re-awarding XP on a completed board.
+        if (ludoRoom && !ludoRoom.closed) { ludoNetAgain(); return; }
+        ludoMenuOpen(false);
+        // A finished match resets first, so ▶ Play cannot pay it again.
         if (ludoGameOver || ludoPhase === 'over' || ludoAwarded) resetLudoGame();
         if (ludoStarted && ludoPhase !== 'idle') return;
         ludoResetTokens();
@@ -19348,11 +19029,10 @@
     }
 
     function cleanupLudoGame() {
-        // Close the Max modal first: it has moved the canvas out of the panel,
-        // and switching game while it is open would strand it on the overlay.
+        // Max first: it holds the panel.
         if (ludoMaximized) toggleLudoMaximize();
         if (ludoAnimFrame) { cancelAnimationFrame(ludoAnimFrame); ludoAnimFrame = null; }
-        ludoClearPending();
+        if (!ludoRoom) ludoClearPending();                 // an online game goes on from where it is
         if (ludoCanvasEl) {
             ludoCanvasEl.removeEventListener('mousedown', handleLudoPointerDown);
             ludoCanvasEl.removeEventListener('touchstart', handleLudoPointerDown);
@@ -19361,13 +19041,290 @@
         ludoPopover  = null;
     }
 
-    function cycleLudoModeAndReset() {
-        cycleLudoMode();
-        resetLudoGame();
-        ludoCpuTier = ludoDifficultyTier(ludoLoadRecord());
-        updateLudoScoreboard();
-        return LUDO_MODE_LABEL[ludoMode];
+    // ═══════════════════════════════════════════════════════════════════
+    // LUDO — online tables and the game menu
+    // ═══════════════════════════════════════════════════════════════════
+    // Over Pool's connection (poolNet) to mp-server/ludo.js. The server rolls the dice and keeps one
+    // ordered log per game; every tab, the player's own included, moves only by playing that log
+    // through ludo-core's rules. An entry that is not legal where it lands is skipped by all alike.
+
+    const ludoNet = {
+        tables: null,            // open tables: [{ id, host, size, names, rules }]; null: not told yet
+        table: null,             // ours, waiting or playing: { id, n, live, size, host, you, seats, rules }
+        log: [], at: 0,          // this game's entries { s, m }, and how many are played here
+        sent: -1, wait: 0,       // the log length our last input was for; ms with nothing to play
+        said: {}, note: '', rev: 0,
+        ff: false,               // catching up: no sound, no particles
+    };
+    const ludoMe = () => (ludoRoom ? ludoActive[ludoRoom.you] : LUDO_HUMAN_CI);
+    const ludoMine = ci => (ludoRoom ? ci === ludoMe() : !ludoIsCPUSeat(ci));
+    const ludoNetUp = () => typeof poolNet === 'object' && poolNet.state === 'open';
+    const ludoNetRaw = (a, m) => { if (ludoNetUp()) poolNetRaw(Object.assign({ t: 'ludo', a }, m)); };
+    // Filed once per browser, a reload's replay included.
+    const ludoNetOnce = () => typeof poolNetMarkAwarded !== 'function' || poolNetMarkAwarded('ludo-' + ludoRoom.id, ludoRoom.n);
+
+    function ludoNetInit() {
+        if (typeof poolNet !== 'object') return;
+        poolNet.on.ludo = ludoNetOn;
+        if (ludoNetUp()) ludoNetRaw('sync');
+        else if (userPreferences.poolNetAuto && userPreferences.poolNetServer && poolNet.state === 'off' && !poolNet.wanted) poolNetConnect(userPreferences.poolNetServer);
     }
+
+    function ludoNetOn(m) {
+        const N = ludoNet, T = N.table;
+        N.rev++;
+        switch (m.a) {
+        case 'tables': {
+            N.tables = m.list || [];
+            if (T && m.you !== T.id) ludoNetClosed('gone');
+            const btn = document.getElementById('ludo-mode-btn');
+            if (btn && btn.classList) btn.classList.toggle('has-table', !N.table && N.tables.length > 0);
+            break;
+        }
+        case 'table': {
+            const fresh = m.live && !(ludoRoom && !ludoRoom.closed && ludoRoom.id === m.id && ludoRoom.n === m.n);
+            N.table = m; N.sent = -1; N.note = '';
+            if (!m.live) break;
+            poolNet.hold = true;
+            ludoRoom = m; N.log = m.log || [];
+            if (fresh) ludoNetBegin(); else updateLudoScoreboard();
+            break;
+        }
+        case 'seats':
+            if (T) { T.seats = m.seats; T.host = m.host; updateLudoScoreboard(); }
+            break;
+        case 'log':
+            if (T && m.i === N.log.length) N.log.push({ s: m.s, m: m.m });
+            break;
+        case 'say':
+            if (T && T.live) N.said[ludoActive[m.s]] = { text: m.text, at: Date.now() };
+            break;
+        case 'closed': ludoNetClosed(m.reason); break;
+        case 'note': N.note = m.msg || ''; break;
+        }
+        ludoMenuSync();
+    }
+
+    function ludoNetBegin() {
+        const N = ludoNet;
+        ludoMode = 'net';
+        ludoActive = LUDO_MODE_COLORS['pvp' + ludoRoom.size].slice();
+        ludoClearBoard();
+        N.at = 0; N.wait = 0; N.said = {};
+        ludoStarted = true;
+        ludoMenuOpen(false);
+        ludoBeginTurn();
+        if (!N.log.length) ludoSay(ludoMine(ludoCurrentCi()) ? 'You start' : ludoName(ludoCurrentCi()) + ' starts', 'info', 1400);
+    }
+
+    // The table is over: everyone else left (a live game is ours), or the server lost it.
+    function ludoNetClosed(reason) {
+        const N = ludoNet, live = ludoRoom && ludoStarted && ludoPhase !== 'over';
+        N.table = null; N.said = {};
+        if (typeof poolNet === 'object') poolNet.hold = false;
+        if (!ludoRoom) return;
+        ludoRoom.closed = true;
+        if (!live) return;
+        if (reason === 'left') {
+            const me = ludoMe();
+            if (ludoPlacements.indexOf(me) < 0) ludoPlacements.push(me);     // behind anyone already home
+            const first = ludoPlacements[0] === me;
+            ludoClearPending(); ludoHop = null; ludoDiceSpin = 0; ludoPopover = null;
+            ludoPhase = 'over'; ludoOverAt = Date.now();
+            endLudoGame();
+            updateLudoScoreboard();
+            ludoSay('Everyone else left' + (first ? ' — you win' : ''), first ? 'good' : 'info', 2200);
+        } else {
+            resetLudoGame();
+            ludoSay('The online game ended', 'info', 2200);
+        }
+    }
+
+    // Leaving a live game loses it, unless your pieces are all home: then your place stands.
+    function ludoNetLeave() {
+        const live = ludoRoom && !ludoRoom.closed && ludoPhase !== 'over';
+        if (live && ludoPlacements.indexOf(ludoMe()) >= 0) endLudoGame();
+        ludoNetRaw('leave');
+        if (live && !ludoAwarded && ludoNetOnce()) {
+            const rec = ludoLoadNetRecord();
+            rec.losses++;
+            try { localStorage.setItem('ludoNetRecord', JSON.stringify(rec)); } catch (err) { /* quota */ }
+        }
+        ludoNet.table = null;
+        if (typeof poolNet === 'object') poolNet.hold = false;
+        if (ludoRoom) { ludoRoom.closed = true; resetLudoGame(); }
+    }
+    function ludoNetAgain() {
+        if (ludoPhase !== 'over') return;
+        if (ludoRoom.you === ludoRoom.host) ludoNetRaw('again');
+    }
+    const ludoNetAgainText = () => (!ludoRoom || ludoRoom.closed ? '' : ludoRoom.you === ludoRoom.host ? 'Tap for a rematch' : 'Waiting for ' + ludoRoom.seats[ludoRoom.host].name);
+
+    // An input for the game as it stands here; one per state, and only once the log is played out.
+    function ludoNetSend(a, m) {
+        const N = ludoNet;
+        if (N.at < N.log.length || N.sent === N.log.length) return;
+        N.sent = N.log.length;
+        ludoNetRaw(a, Object.assign({ n: ludoRoom.n, have: N.log.length }, m));
+    }
+
+    // One entry, once the board is still.
+    function ludoNetPlay(e) {
+        const m = e.m || {};
+        if (ludoActive[e.s] !== ludoCurrentCi()) return;
+        if (ludoPhase === 'awaitRoll') { if (m.k !== 'm') ludoDoRoll(m.v); return; }
+        const pick = m.k === 'm' ? ludoLegal.filter(x => x.token.i === m.i && x.value === m.v)[0]
+            : m.k === 'a' ? ludoAIChooseMove(ludoCurrentCi(), ludoLegal, 'normal') : null;
+        if (pick) ludoPlayMove(pick);
+    }
+    function ludoNetTick(dt) {
+        const N = ludoNet, R = ludoRoom;
+        if (R.closed || !ludoStarted) return;
+        // An only move plays itself (ludoAwaitMove), so nothing in the log is waiting on it.
+        if (ludoPhase !== 'awaitRoll' && !(ludoPhase === 'awaitMove' && ludoLegal.length > 1)) return;
+        if (N.at < N.log.length) { N.wait = 0; ludoTurnLeft = LUDO_TURN_CLOCK; ludoNetPlay(N.log[N.at++]); return; }
+        if (N.ff) return;
+        N.wait += dt;
+        const mine = ludoTurn === R.you, seat = R.seats[ludoTurn];
+        if (N.wait < (mine ? LUDO_TURN_CLOCK * 1000 : seat && seat.state === 'here' ? LUDO_TURN_CLOCK * 1000 + 4000 : seat && seat.state === 'away' ? 8000 : 950)) return;
+        N.wait -= 1200;                                    // asked again until the log moves
+        N.sent = -1;
+        if (!mine) { ludoNetSend('auto', { s: ludoTurn }); N.sent = -1; }
+        else if (ludoPhase === 'awaitRoll') ludoNetSend('roll');
+        else { const m = ludoAIChooseMove(ludoCurrentCi(), ludoLegal, 'normal'); if (m) ludoNetSend('move', { i: m.token.i, v: m.value }); }
+    }
+    // Back from a reload, a hidden tab or another panel: play the backlog at once.
+    function ludoNetCatchUp() {
+        const N = ludoNet;
+        if (N.log.length - N.at < 5) return;
+        N.ff = true;
+        try { for (let i = 0; i < 200000 && N.at < N.log.length && ludoPhase !== 'over' && ludoStarted; i++) ludoUpdate(80); } finally { N.ff = false; }
+        ludoBanner = null;
+        updateLudoScoreboard();
+    }
+    // Told to the server once per game, so the host can deal the next.
+    function ludoNetVerdict() { if (ludoRoom && !ludoRoom.closed) ludoNetRaw('over', { n: ludoRoom.n, win: ludoActive.indexOf(ludoStandings()[0]) }); }
+
+    // ── Menu ───────────────────────────────────────────────────────────
+    // A sheet over the board: who you play, how many, and the online tables.
+    const ludoMenu = { open: false, tab: 'cpu', n: 2, host: 4, rev: '', html: '' };
+    const LUDO_REACTIONS = ['👍', '😂', '😮', '😤', '🔥', 'GG'];
+    const ludoEsc = s => String(s === undefined ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+    function ludoMenuOpen(on) {
+        const M = ludoMenu, live = ludoRoom && !ludoRoom.closed;
+        if (on && !M.open) { M.tab = live || ludoNet.table ? 'net' : ludoMode.slice(0, 3); M.n = ludoMode === 'net' ? 2 : ludoActive.length; }
+        M.open = !!on; M.rev = '';
+        ludoMenuSync();
+    }
+    // Redrawn only when something it shows changed, never under a half-typed address.
+    function ludoMenuSync() {
+        const M = ludoMenu, box = document.getElementById('ludo-sheet'), react = document.getElementById('ludo-react');
+        if (react) react.style.display = ludoRoom && !ludoRoom.closed ? '' : 'none';
+        if (!box) return;
+        box.style.display = M.open ? '' : 'none';
+        if (ludoCanvasEl && ludoCanvasEl.style) ludoCanvasEl.style.visibility = M.open ? 'hidden' : '';     // see-through themes
+        if (!M.open) return;
+        const rev = [ludoNet.rev, typeof poolNet === 'object' ? poolNet.rev : 0, M.tab, M.n, M.host, ludoPhase === 'over', ludoPlacements.length].join();
+        if (rev === M.rev) return;
+        const at = document.activeElement, had = at && box.contains && box.contains(at) ? at : null;
+        if (had && had.tagName === 'INPUT') return;
+        M.rev = rev;
+        const html = ludoMenuHTML(), key = had && had.getAttribute('data-l');
+        if (html === M.html) return;
+        box.innerHTML = M.html = html;
+        if (key) { const el = [...box.querySelectorAll('[data-l]')].find(b => b.getAttribute('data-l') === key); if (el) el.focus(); }
+    }
+
+    function ludoRulesText(r) {
+        const out = [!r.blocks && 'no blocks', r.blocks && !r.blockPassing && 'hop over blocks', !r.threeSixes && 'three 6s allowed', !r.exactHome && 'no exact roll home', r.freeRelease && 'leave base on any roll'].filter(Boolean);
+        return out.length ? out.join(', ') : 'standard rules';
+    }
+    function ludoMenuHTML() {
+        const M = ludoMenu, T = ludoNet.table;
+        const btn = (act, label, cls) => '<button type="button" class="snake-btn' + (cls ? ' ' + cls : '') + '" data-l="' + ludoEsc(act) + '">' + label + '</button>';
+        const seg = (label, act, cur, opts) => '<div class="ludo-row is-line">' + (act === 'tab' ? '' : '<span class="ludo-label">' + label + '</span>') + '<div class="ludo-seg" role="radiogroup" aria-label="' + label + '">' + opts.map(o =>
+            '<button type="button" role="radio" aria-checked="' + (o[0] === cur) + '" data-l="' + act + ':' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>';
+        const sub = t => '<p class="ludo-sub">' + t + '</p>';
+        const seats = [[2, '2'], [3, '3'], [4, '4']];
+        let h = '<div class="ludo-sheet-head"><b>Ludo</b><button type="button" class="ludo-x" data-l="close" aria-label="Close">✕</button></div>' +
+            (T ? '' : seg('Play', 'tab', M.tab, [['cpu', 'Vs CPU'], ['pvp', 'One screen'], ['net', 'Online']]));
+        if (T || M.tab === 'net') return h + ludoNetHTML(btn, seg, sub, seats);
+        h += seg('Players', 'n', M.n, seats);
+        if (M.tab === 'cpu') h += seg('CPU', 'tier', (userPreferences.ludoDifficulty || 'adaptive'), [['adaptive', 'Auto'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']]);
+        return h + sub(M.tab === 'cpu' ? 'You are Blue. Wins count on the board of the level you beat.' : 'Pass the mouse: each colour plays from this screen.') + btn('go', 'Start game', 'is-primary');
+    }
+    function ludoNetHTML(btn, seg, sub, seats) {
+        const M = ludoMenu, N = ludoNet, T = N.table, P = typeof poolNet === 'object' ? poolNet : { state: 'off' };
+        const note = N.note ? '<p class="ludo-sub is-hot" role="status">' + ludoEsc(N.note) + '</p>' : '';
+        const who = T && T.seats.map((s, i) => '<li><i style="background:' + LUDO_COLORS[LUDO_MODE_COLORS['pvp' + T.size][i]].hex + '"></i>' + ludoEsc(s.name) + (i === T.you ? ' <small>you</small>' : i === T.host ? ' <small>host</small>' : '') +
+            (s.state === 'away' ? ' <small>reconnecting</small>' : s.state === 'cpu' && s.name !== 'CPU' ? ' <small>left, CPU plays</small>' : '') + '</li>').join('');
+        if (T && T.live) return '<ul class="ludo-seats">' + who + '</ul>' + sub(ludoPhase === 'over' || ludoPlacements.indexOf(ludoMe()) >= 0 ? 'You have finished this game, so your result is safe.' : 'If you leave, you lose this game and the CPU plays your pieces.') + btn('leave', 'Leave game', 'is-hot');
+        if (T) {
+            const free = T.size - T.seats.length, host = T.you === T.host;
+            return '<ul class="ludo-seats">' + who + '<li class="is-free">' + free + ' seat' + (free > 1 ? 's' : '') + ' open</li></ul>' +
+                sub('Starts when the table is full. Colours are drawn at random; ' + ludoRulesText(T.rules) + '.') +
+                (host && T.seats.length > 1 ? btn('begin', 'Start now, CPUs fill in', 'is-primary') : '') + btn('leave', 'Leave table');
+        }
+        if (P.state !== 'open') {
+            const busy = P.state === 'connecting' || (P.state === 'down' && P.wanted);
+            return '<label class="ludo-row"><span class="ludo-label">Server</span><input type="text" id="ludo-server" autocomplete="off" spellcheck="false" placeholder="172.16.3.132" value="' + ludoEsc(userPreferences.poolNetServer || '') + '"></label>' +
+                (P.err ? '<p class="ludo-sub is-hot" role="status">' + ludoEsc(P.err).replace(/https:\/\/[^\s&<]+/, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>') + '</p>' : sub('Play colleagues on the office network. It is the same server as online Pool.')) +
+                (busy ? btn('off', 'Connecting… Cancel') : btn('connect', 'Connect', 'is-primary'));
+        }
+        if (!N.tables) return sub('Looking for tables. If nothing appears, the server needs the latest version.') + btn('off', 'Disconnect');
+        return note + (N.tables.length ? '<ul class="ludo-tables">' + N.tables.map(t => '<li><span><b>' + ludoEsc(t.host) + '</b><small>' + t.names.length + ' of ' + t.size + ' seated, ' + ludoRulesText(t.rules) + '</small></span>' + btn('join:' + t.id, 'Join', 'is-primary') + '</li>').join('') + '</ul>'
+            : sub('No open tables. ' + (P.lobby.length ? P.lobby.length + ' colleague' + (P.lobby.length > 1 ? 's' : '') + ' online.' : 'Nobody else is online yet.'))) +
+            seg('Seats', 'host', M.host, seats) + btn('open', 'Open a table', N.tables.length ? '' : 'is-primary') + btn('off', 'Disconnect');
+    }
+
+    function ludoMenuAct(act) {
+        const M = ludoMenu, i = act.indexOf(':'), a = i < 0 ? act : act.slice(0, i), v = i < 0 ? '' : act.slice(i + 1);
+        const save = () => { if (typeof savePreferences === 'function') savePreferences(); };
+        switch (a) {
+        case 'close': ludoMenuOpen(false); return;
+        case 'tab': M.tab = v; break;
+        case 'n': M.n = +v; break;
+        case 'host': M.host = +v; break;
+        case 'tier': userPreferences.ludoDifficulty = v; M.rev = ''; save(); break;
+        case 'go':
+            userPreferences.ludoLastMode = M.tab + M.n; save();
+            ludoRoom = null;
+            ludoSetMode(M.tab + M.n);
+            resetLudoGame();
+            startLudoGame();
+            return;
+        case 'connect': {
+            const el = document.getElementById('ludo-server');
+            userPreferences.poolNetServer = String((el && el.value) || '').trim(); userPreferences.poolNetAuto = true; save();
+            if (el) el.blur();
+            poolNetConnect(userPreferences.poolNetServer);
+            break;
+        }
+        case 'off': userPreferences.poolNetAuto = false; save(); ludoNet.tables = null; poolNetDisconnect(); break;
+        case 'open': ludoNetRaw('host', { size: M.host, rules: ludoRules() }); break;
+        case 'join': ludoNetRaw('join', { id: v }); break;
+        case 'begin': ludoNetRaw('begin'); break;
+        case 'leave': ludoNetLeave(); M.tab = 'net'; M.rev = ''; break;
+        case 'say': ludoNetRaw('say', { text: v }); return;
+        }
+        ludoMenuSync();
+    }
+    // One listener on the panel, bound once: the sheet's buttons and the reactions.
+    function ludoMenuBind() {
+        const root = document.getElementById('ludo-root'), react = document.getElementById('ludo-react');
+        if (!root || !root.addEventListener || root.ludoBound) return;
+        root.ludoBound = true;
+        if (react) react.innerHTML = LUDO_REACTIONS.map(t => '<button type="button" data-l="say:' + t + '" aria-label="Send ' + t + '">' + t + '</button>').join('');
+        root.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-l]'); if (b) ludoMenuAct(b.getAttribute('data-l')); });
+        root.addEventListener('keydown', e => {
+            if (!ludoMenu.open) return;
+            if (e.key === 'Enter' && e.target.id === 'ludo-server') ludoMenuAct('connect');
+            else if (e.key === 'Escape') ludoMenuOpen(false);
+            e.stopPropagation();                           // the panel's shortcuts stay out of the menu
+        });
+    }
+    // ═══ END LUDO ENGINE ═══
 
     // GAME SWITCHING SYSTEM (ludo-dev/integration-verify.js anchors on this line)
     function switchToGame(gameKey) {
@@ -19464,7 +19421,7 @@
         // between 8-Ball Pool and Snooker (poolRenderTitle). initPoolGame builds the panel once,
         // binds its own input and starts the loop; initLudoGame does the same for Ludo.
         pool: { el: 'pool-root', noControls: true, icon: 'g-pool', title: '8-Ball Pool', start: () => initPoolGame() },
-        ludo: { el: 'ludo-canvas', icon: 'g-ludo', title: 'Ludo', start: () => initLudoGame(), shown: () => { updateLudoScoreboard(); refreshGameScoreBtn('ludo'); } },
+        ludo: { el: 'ludo-root', show: 'flex', icon: 'g-ludo', title: 'Ludo', start: () => initLudoGame(), shown: () => { updateLudoScoreboard(); refreshGameScoreBtn('ludo'); } },
         prayer: { el: 'prayer-panel', show: 'flex', icon: 'g-tasbih', title: 'Prayer Counter', start: () => initPrayerCounter() }
     };
     const showById = (id, display) => { const el = document.getElementById(id); if (el) el.style.display = display; };
@@ -20148,7 +20105,8 @@
                 // contract with the sync anti-cheat budget, and this is the last point before it lands.
                 xpGained = Math.max(0, Math.min(AC_MAX_XP_PER_GAME, Math.round(performance.xp || 0)));
                 const ludoSeats = performance.players || 2;
-                if (!performance.vsCPU) {
+                if (performance.online) message = `+${xpGained} XP (Ludo: ${performance.won ? 'won online' : 'good game online, ' + performance.tokensHome + '/4 home'})`;
+                else if (!performance.vsCPU) {
                     message = `+${xpGained} XP (Ludo: ${ludoSeats}P hot-seat)`;
                 } else if (performance.won) {
                     message = `+${xpGained} XP (Ludo: beat the ${performance.tier} CPU!)`;
@@ -21318,54 +21276,6 @@
             .pool-modal-panel.active {
                 transform: scale(1);
                 opacity: 1;
-            }
-
-            .pool-modal-header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                margin-bottom: 14px;
-            }
-
-            .pool-modal-title {
-                font-size: 1.1rem;
-                font-weight: 700;
-                color: rgba(255,255,255,0.9);
-                letter-spacing: 0.02em;
-            }
-
-            .pool-modal-close {
-                background: rgba(255,255,255,0.1);
-                border: 1px solid rgba(255,255,255,0.2);
-                border-radius: 8px;
-                color: rgba(255,255,255,0.8);
-                font-size: 1rem;
-                width: 32px;
-                height: 32px;
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: background 0.2s ease;
-            }
-
-            .pool-modal-close:hover {
-                background: rgba(255,80,80,0.4);
-                color: #fff;
-            }
-
-            .pool-modal-canvas-wrap {
-                width: 100%;
-                border-radius: 10px;
-                overflow: hidden;
-                line-height: 0;
-            }
-
-            .pool-modal-canvas-wrap canvas {
-                display: block;
-                width: 100% !important;
-                height: auto !important;
-                border-radius: 10px;
             }
 
             .settings-title {
@@ -27044,20 +26954,38 @@
                 cursor: none;
             }
 
-            /* 344/416, not 1/1 — a square board between two 58px HUD strips. The backing
-                           store stays 344x416 while CSS scales the element, so ludoRender divides
-                           canvas.width by LUDO_CANVAS_W and hit-testing rescales pointer coords the same. */
-            #ludo-canvas {
-                border-radius: 12px;
-                box-shadow: 0 0 20px rgba(124, 92, 252, 0.28), inset 0 2px 8px rgba(0, 0, 0, 0.4);
-                display: block;
-                cursor: pointer;
-                aspect-ratio: 344 / 416;
-                width: 100%;
-                height: auto;
-                touch-action: manipulation;
-                background: rgba(0, 0, 0, 0.3);
-            }
+            /* 344 x 416: the board between two player strips. The canvas is see-through and takes its
+               ink from color, so the strips follow the theme. */
+            .ludo-root { display: flex; flex-direction: column; gap: 10px; color: var(--att-text, #EEEAF6); }
+            .ludo-stage { position: relative; }
+            #total-time-summary #ludo-scoreboard { flex: 0 1000 auto; } #ludo-scoreboard > * { flex: none; } #ludo-scoreboard > #ludo-turn-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+            #total-time-summary #ludo-controls .snake-btn { padding: 0 2px; } #ludo-mode-btn { position: relative; } .attendance-summary.retro-theme #ludo-controls .snake-btn { letter-spacing: 0 !important; }
+            #ludo-canvas { display: block; width: 100%; height: auto; aspect-ratio: 344 / 416; cursor: pointer; touch-action: manipulation; }
+            .ludo-sheet { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px; box-sizing: border-box; overflow-y: auto; border-radius: 16px; background: var(--att-panel, #221E2E); backdrop-filter: blur(20px); border: 1px solid var(--att-border, rgba(255, 255, 255, 0.12)); color: var(--att-text, #EEEAF6); font-size: 13px; text-align: left; }
+            .ludo-sheet-head { display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+            .ludo-x { width: 32px; height: 32px; border: 0; border-radius: 10px; background: var(--att-inner); color: inherit; font-size: 14px; cursor: pointer; }
+            .ludo-row { display: flex; flex-direction: column; gap: 6px; } .ludo-row.is-line { flex-direction: row; align-items: center; } .is-line .ludo-label { flex: 0 0 48px; } .is-line .ludo-seg { flex: 1; min-width: 0; }
+            .ludo-label { font-size: 12px; color: var(--att-muted); }
+            .ludo-seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--att-inner); border: 1px solid var(--att-inner-b); }
+            .ludo-seg button { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 1px; white-space: nowrap; border: 0; border-radius: 9px; background: transparent; color: inherit; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+            .ludo-seg button[aria-checked="true"] { background: var(--att-accent); color: var(--att-on-accent); }
+            .ludo-sub { margin: 0; font-size: 12px; line-height: 1.5; color: var(--att-muted); }
+            .ludo-sub.is-hot, .ludo-sheet .snake-btn.is-hot { color: var(--att-danger) !important; }
+            .ludo-sub a { color: var(--att-ink); }
+            .ludo-sheet input { height: 40px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--att-inner-b); background: var(--att-inner); color: inherit; font: inherit; }
+            .ludo-seats, .ludo-tables { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+            .ludo-seats li, .ludo-tables li { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 6px 4px 12px; border-radius: 10px; background: var(--att-inner); overflow-wrap: anywhere; }
+            .ludo-seats i { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+            .ludo-sheet small, .ludo-seats .is-free { color: var(--att-muted); font-size: 11px; }
+            .ludo-tables span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+            .ludo-sheet > .snake-btn, .ludo-tables .snake-btn, .ludo-max .snake-btn { flex: none !important; min-height: 40px; height: 40px !important; padding: 0 14px; border-radius: 12px; background: var(--att-inner); border: 1px solid var(--att-inner-b); color: var(--att-text); font-family: inherit; font-size: 12px; font-weight: 600; }
+            :is(.ludo-sheet, .ludo-max) .snake-btn.is-primary { background: var(--att-accent); color: var(--att-on-accent); }
+            .ludo-root button:focus-visible, .ludo-sheet input:focus-visible { outline: 2px solid var(--att-ink); outline-offset: 2px; }
+            .ludo-react { display: flex; gap: 6px; }
+            .ludo-react button { flex: 1 1 0; height: 34px; padding: 0; border: 1px solid var(--att-inner-b); border-radius: 10px; background: var(--att-inner); color: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+            #ludo-mode-btn.has-table::after { content: ''; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--att-ok, #5FD3A1); }
+            .pool-modal-panel.ludo-max { width: min(94vw, calc((100vh - 150px) * 344 / 416)); box-sizing: border-box; background: var(--att-panel, #221E2E) !important; border-color: var(--att-border) !important; color: var(--att-text); }
+            .ludo-max .snake-controls { margin: 0; } .ludo-max .snake-controls .snake-btn { flex: 1 1 0 !important; }
 
             .ludo-rule-toggles {
                 display: flex;
@@ -27475,16 +27403,7 @@
                     border-color: rgba(0, 0, 0, 0.10);
                     box-shadow: 0 24px 80px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.95);
                 }
-                body:not(:has(.attendance-summary.retro-theme)) .pool-modal-title { color: rgba(0, 0, 0, 0.85); }
-                body:not(:has(.attendance-summary.retro-theme)) .pool-modal-close {
-                    background: rgba(0, 0, 0, 0.05);
-                    border-color: rgba(0, 0, 0, 0.10);
-                    color: rgba(0, 0, 0, 0.65);
-                }
-                body:not(:has(.attendance-summary.retro-theme)) .pool-modal-close:hover {
-                    background: rgba(255, 80, 80, 0.12);
-                    color: #dc2626;
-                }
+
             }
             .lb-table {
                 width: max-content;
@@ -27740,7 +27659,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     // control bar; its close button, Escape or a click outside shuts it.
     const ATT_ABOUT_GAMES = [['g-snake', 'Snake', '3 modes, 12 stages, golden bite, 5 skins'], ['g-pool', 'Pool', '8-Ball, 9-Ball, Snooker and Quick Fire, 4 CPU tiers, tournaments, 10 cues'],
         ['g-typist', 'Keystorm', 'Text &amp; code typing, 3 tiers, ghost race, weak-key drills'], ['g-aim', 'AimLab', '6 aim &amp; reaction scenarios, 2D/3D, crosshair editor'],
-        ['g-tasbih', 'Tasbih', 'Digital prayer counter with memory'], ['g-ludo', 'Ludo', 'Ludo Star rules, 3 CPU tiers, 2–4P hot-seat'],
+        ['g-tasbih', 'Tasbih', 'Digital prayer counter with memory'], ['g-ludo', 'Ludo', 'Ludo Star rules, 2–4 players: CPUs, one screen or online tables'],
         ['g-tetris', 'Tetris', '7-bag + next piece, ghost, wall kicks'], ['g-breakout', 'Breakout', '11 powerups, multi-ball, combo system'],
         ['g-board', 'Leaderboard', 'Team by total XP, finds you; per-game boards']];
     function attAboutClose(about, focus) {
@@ -29358,7 +29277,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                             ${gameScoreBtn('quick', 'quick-wins', null, '0', true)}
                         </div>
                         <div id="ludo-scoreboard" class="snake-scoreboard" style="display: none;">
-                            <span class="snake-score gsb-aside" id="ludo-mode-label">PvCPU</span>
                             <span class="snake-score gsb-aside" id="ludo-tier-label">${attIcon('normal')} normal</span>
                             <span class="snake-score gsb-aside" id="ludo-home-label">${attIcon('home')} 0/4</span>
                             <span class="snake-score gsb-aside" id="ludo-turn-label">Press Play</span>
@@ -29378,8 +29296,20 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <canvas id="breakout-canvas" class="snake-canvas" width="368" height="368" style="display:none; cursor:none;"></canvas>
                     <!-- 8-Ball Pool: initPoolGame() builds the cards, the table and the footer in here. -->
                     <div id="pool-root" class="pool-root" style="display:none;"></div>
-                    <!-- Ludo is 344×416, not 368² — a square board plus HUD strips. -->
-                    <canvas id="ludo-canvas" width="344" height="416" style="display:none; cursor:pointer;"></canvas>
+                    <!-- Ludo: the board, its menu sheet, online reactions and buttons; ⛶ Max moves the lot. -->
+                    <div id="ludo-root" class="ludo-root" style="display:none;">
+                        <div class="ludo-stage">
+                            <canvas id="ludo-canvas" width="344" height="416"></canvas>
+                            <div id="ludo-sheet" class="ludo-sheet" role="dialog" aria-label="Ludo menu" style="display:none;"></div>
+                        </div>
+                        <div id="ludo-react" class="ludo-react" style="display:none;"></div>
+                        <div id="ludo-controls" class="snake-controls">
+                            <button class="snake-btn" id="ludo-mode-btn" onclick="window.openLudoMenuBtn()" title="Players, CPU level and online tables">${attIcon('swap')} Vs CPU</button>
+                            <button class="snake-btn is-primary" onclick="window.startLudoGameBtn()">${attIcon('play')} Play</button>
+                            <button class="snake-btn" onclick="window.resetLudoGameBtn()">${attIcon('reset')} Reset</button>
+                            <button class="snake-btn" id="ludo-max-btn" onclick="window.toggleLudoMaximizeBtn()">⛶ Max</button>
+                        </div>
+                    </div>
 
                     <!-- AimLab: initAimLab() builds the panel in here (aim-dev/). -->
                     <div id="aim-root" class="aim-root" style="display: none;"></div>
@@ -29420,13 +29350,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
                     <!-- Pool has no controls row: its footer is part of the panel. -->
                     <div id="pool-controls" class="snake-controls" style="display: none;"></div>
-
-                    <div id="ludo-controls" class="snake-controls" style="display: none;">
-                        <button class="snake-btn" id="ludo-mode-btn" onclick="window.cycleLudoModeBtn()">${attIcon('swap')} PvCPU</button>
-                        <button class="snake-btn is-primary" onclick="window.startLudoGameBtn()">${attIcon('play')} Play</button>
-                        <button class="snake-btn" onclick="window.resetLudoGameBtn()">${attIcon('reset')} Reset</button>
-                        <button class="snake-btn" onclick="window.toggleLudoMaximizeBtn()">⛶ Max</button>
-                    </div>
 
                     <!-- Prayer Counter Controls (empty — interaction is on the panel itself) -->
                     <div id="prayer-controls" class="snake-controls" style="display: none;"></div>
@@ -29660,13 +29583,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         window.resetBreakoutGameBtn = () => { resetBreakoutGame(); };
         window.startLudoGameBtn = () => { startLudoGame(); };
         window.resetLudoGameBtn = () => { resetLudoGame(); };
-        window.cycleLudoModeBtn = () => {
-            // cycleLudoModeAndReset returns the new mode's label so the button
-            // text stays in step with the mode it actually switched to.
-            const label = cycleLudoModeAndReset();
-            const btn = document.getElementById('ludo-mode-btn');
-            if (btn) btn.innerHTML = attIcon('swap') + ' ' + label;
-        };
+        window.openLudoMenuBtn = () => { ludoMenuOpen(!ludoMenu.open); };
         window.toggleLudoMaximizeBtn = () => { toggleLudoMaximize(); };
         // Dice audit, for settling "is the CPU cheating?" with your own data:
         //   ludoDiceStats()  -> a table of every roll each colour has made
@@ -29682,7 +29599,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         // Game Mode lock: every game entry point on window does nothing while locked.
         ['snakePlayPause', 'resetSnake', 'cycleSnakeModeBtn', 'toggleSnakeSkinTrayBtn', 'switchGame',
             'startTetrisGameBtn', 'resetTetrisGameBtn', 'startBreakoutGameBtn', 'resetBreakoutGameBtn',
-            'startLudoGameBtn', 'resetLudoGameBtn', 'cycleLudoModeBtn', 'toggleLudoMaximizeBtn', 'prayerIncrementBtn', 'prayerResetBtn'].forEach(name => {
+            'startLudoGameBtn', 'resetLudoGameBtn', 'openLudoMenuBtn', 'toggleLudoMaximizeBtn', 'prayerIncrementBtn', 'prayerResetBtn'].forEach(name => {
             const fn = window[name];
             if (typeof fn === 'function') window[name] = (...args) => (gamesOpen() ? fn(...args) : gamesLockedNotice());
         });

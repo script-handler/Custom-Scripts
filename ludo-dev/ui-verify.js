@@ -92,8 +92,8 @@ function diceCenter(L) {
 head('Canvas & lifecycle');
 {
     const L = fresh();
-    ok('canvas sized from the constants',
-       canvasStub.width === L.LUDO_CANVAS_W && canvasStub.height === L.LUDO_CANVAS_H,
+    ok('canvas sized from the constants, at 2x',
+       canvasStub.width === L.LUDO_CANVAS_W * 2 && canvasStub.height === L.LUDO_CANVAS_H * 2,
        `${canvasStub.width}×${canvasStub.height}`);
     ok('the test rect matches those constants at half scale',
        RECT.width * 2 === L.LUDO_CANVAS_W && RECT.height * 2 === L.LUDO_CANVAS_H,
@@ -315,8 +315,8 @@ head('Pointer input (scale-aware)');
 }
 {
     const L = fresh();
-    ok('input before ▶ Play does nothing',
-       (click(L, 184, 26), L.phase === 'idle'));
+    ok('a tap on the idle board starts the game',
+       (click(L, 184, 26), L.started && L.phase === 'awaitRoll'));
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -712,7 +712,8 @@ head('Anti-farm guards');
     L.ludoSetMode('cpu2');
     L.startLudoGame();
     L.place(0, 0, 30);
-    L.cycleLudoModeAndReset();
+    L.ludoMenuAct('n:3'); L.ludoMenuAct('go');
+    ok('a new game from the menu: 3 players, started', L.mode === 'cpu3' && L.started && L.phase === 'awaitRoll', L.mode + ' ' + L.phase);
     ok('switching mode mid-match awards nothing', xpCalls.length === 0);
     ok('and clears the board', L.tokens.every(t => t.inBase));
 }

@@ -5,7 +5,7 @@
 //
 //   node ludo-dev/preview.js [out.png] [scenario]
 //
-// Scenarios: fresh | midgame | fourplayer | gameover | rolling
+// Scenarios: fresh | midgame | fourplayer | gameover | rolling | online | recap | recap4p | pool | rot0-3
 // Not pixel-perfect against a real canvas — antialiasing and font differ — but
 // exact on geometry, which is what it is for.
 
@@ -92,7 +92,7 @@ class Raster {
                 if (wind === 0) continue;
                 const xa = Math.max(0, Math.ceil(xs[i].x - 0.5));
                 const xb = Math.min(this.w - 1, Math.floor(xs[i + 1].x - 0.5));
-                for (let x = xa; x <= xb; x++) this.blend(x, y, rgba, 1);
+                for (let x = xa; x <= xb; x++) this.blend(x, y, typeof rgba === 'function' ? rgba(x, sy) : rgba, 1);
             }
         }
     }
@@ -152,6 +152,18 @@ class Ctx {
     }
     scaleLen(v) { return v * Math.hypot(this.m[0], this.m[1]); }
 
+    transform(a, b, c, d, e, f) {
+        const [m0, m1, m2, m3, m4, m5] = this.m;
+        this.m = [m0 * a + m2 * b, m1 * a + m3 * b, m0 * c + m2 * d, m1 * c + m3 * d, m0 * e + m2 * f + m4, m1 * e + m3 * f + m5];
+    }
+    quadraticCurveTo(cx, cy, x, y) {
+        const p = this._pt;
+        for (let i = 1; i <= 14; i++) {
+            const t = i / 14, u = 1 - t;
+            this.lineTo(u * u * p.x + 2 * u * t * cx + t * t * x, u * u * p.y + 2 * u * t * cy + t * t * y);
+        }
+    }
+
     // Dashes are ignored — the preview only needs the stroke's position and
     // colour, and a solid ring reads the same for layout checking.
     setLineDash() {}
@@ -163,7 +175,7 @@ class Ctx {
         if (!this.cur) return this.moveTo(x, y);
         this.cur.push(this.tp(x, y)); this._pt = { x, y };
     }
-    closePath() { this.cur = null; }
+    closePath() { if (this.cur && this.cur.length) this.cur.push(this.cur[0]); this.cur = null; }
     rect(x, y, w, h) {
         this.moveTo(x, y); this.lineTo(x + w, y); this.lineTo(x + w, y + h); this.lineTo(x, y + h);
         this.closePath();
@@ -219,7 +231,18 @@ class Ctx {
     }
 
     _rgba(style) {
-        const c = parseColour(typeof style === 'object' && style ? style.mid() : style);
+        // A gradient: its middle stop (what Pool's render tests expect), or, for this file's own PNGs, a colour per pixel.
+        if (typeof style === 'object' && style && !Ctx.GRADIENTS) style = (style.stops[Math.floor(style.stops.length / 2)] || [0, '#888'])[1];
+        if (typeof style === 'object' && style) {
+            const st = style.stops.map(s => [s[0], parseColour(s[1])]), ga = this.globalAlpha;
+            return (x, y) => {
+                const t = Math.max(0, Math.min(1, style.at(x, y)));
+                let i = 1; while (i < st.length - 1 && st[i][0] < t) i++;
+                const [t0, a] = st[i - 1], [t1, b] = st[i] || st[i - 1], k = Math.max(0, Math.min(1, t1 > t0 ? (t - t0) / (t1 - t0) : 1));
+                return [0, 1, 2, 3].map(j => (a[j] + (b[j] - a[j]) * k) * (j === 3 ? ga : 1));
+            };
+        }
+        const c = parseColour(style);
         return [c[0], c[1], c[2], c[3] * this.globalAlpha];
     }
     fill() { this.r.fillPolys(this.subpaths.filter(p => p.length > 2), this._rgba(this.fillStyle)); }
@@ -259,11 +282,15 @@ class Ctx {
                 this.r.buf[i + 2] = bg[2]; this.r.buf[i + 3] = 255;
             }
     }
-    createLinearGradient() {
-        const stops = [];
-        return { addColorStop(o, c) { stops.push(c); }, mid() { return stops[Math.floor(stops.length / 2)] || '#888'; } };
+    createLinearGradient(x0, y0, x1, y1) {
+        const a = this.tp(x0, y0), b = this.tp(x1, y1), dx = b.x - a.x, dy = b.y - a.y, d = dx * dx + dy * dy || 1, stops = [];
+        return { stops, addColorStop(o, c) { stops.push([o, c]); }, at: (x, y) => ((x - a.x) * dx + (y - a.y) * dy) / d };
     }
-    createRadialGradient() { return this.createLinearGradient(); }
+    // Taken as concentric about the inner circle: close enough to judge shading.
+    createRadialGradient(x0, y0, r0, x1, y1, r1) {
+        const a = this.tp(x0, y0), R = this.scaleLen(r1 + Math.hypot(x1 - x0, y1 - y0)), stops = [];
+        return { stops, addColorStop(o, c) { stops.push([o, c]); }, at: (x, y) => Math.hypot(x - a.x, y - a.y) / R };
+    }
 
     _fontPx() { const m = /(\d+(?:\.\d+)?)px/.exec(this.font); return m ? parseFloat(m[1]) : 10; }
     measureText(s) { return { width: String(s).length * this._fontPx() * 0.56 }; }
@@ -374,11 +401,13 @@ const H = num('LUDO_GRID') * num('LUDO_CELL') + num('LUDO_STRIP_H') * 2;
 Ctx.BACKDROP = '#1c1b38';                 // matches the widget's game panel
 const raster = new Raster(W * SS, H * SS);
 const ctx = new Ctx(raster, SS);
+Ctx.GRADIENTS = true;
 ctx.fillStyle = Ctx.BACKDROP;
 ctx.fillRect(0, 0, W, H);
 
+// Fixed at 1×: the raster is already supersampled.
 const canvasStub = {
-    width: W, height: H,
+    get width() { return W; }, set width(v) {}, get height() { return H; }, set height(v) {},
     getContext: () => ctx,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: W, height: H }),
     addEventListener() {}, removeEventListener() {},
@@ -418,6 +447,15 @@ if (scenario === 'fresh') {
     L.place(2, 0, 40); L.place(2, 1, 12);
     L.placements.push(0);
     L.phase = 'over';
+} else if (scenario === 'online') {
+    // Four seats online, seen by Green: names, an absent player, a reaction, the board turned.
+    L.mode = 'net'; L.active = [0, 1, 2, 3];
+    L.room = { id: 'x', n: 1, size: 4, you: 2, host: 0, rules: L.ludoRules(), seats: [{ name: 'Ali Raza', state: 'here' }, { name: 'Muhammad Usman', state: 'away' }, { name: 'Hassan', state: 'here' }, { name: 'CPU', state: 'cpu' }] };
+    L.ludoResetTokens();
+    L.startOnline();
+    [[0, 0, 7], [0, 1, 22], [0, 2, 22], [1, 0, 13], [2, 0, 3], [2, 1, 53], [2, 2, 56], [3, 0, 30], [3, 1, 56], [3, 2, 56]].forEach(([c, i, s]) => L.place(c, i, s));
+    L.turn = 2;
+    L.ludoNet.said[0] = { text: 'GG', at: Date.now() };
 } else if (scenario === 'recap') {
     // The reported case: everything still in base, rolled a 4, turn passed.
     L.ludoSetMode('cpu2');

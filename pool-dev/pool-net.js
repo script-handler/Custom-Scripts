@@ -43,6 +43,7 @@
         transport: null,
         plusProof: null,          // test seam: async () => this browser's Plus secret (else the host's plusProof)
         on: {},
+        hold: false,             // Ludo's online game is on: keep trying as long as for a room
     };
     const poolNetBump = () => { poolNet.rev++; };
     const poolNetGame = g => (g === 'snooker' || g === 'nine' ? g : 'pool');
@@ -102,17 +103,18 @@
             close: () => {
                 if (N.ws !== sock) return;
                 N.ws = null; clearInterval(N.beat); N.beat = null;
-                if (!N.wanted) { N.state = 'off'; poolNetBump(); return; }
+                if (!N.wanted) { N.state = 'off'; poolNetLudoLost(); poolNetBump(); return; }
                 N.state = 'down';
                 if (!N.downAt) N.downAt = Date.now();
                 if (!N.everOpen) N.err = "Can't reach the server. Open " + poolNetCertPage() + ' once and accept its certificate, then Connect';
-                if (!N.everOpen ? N.tries >= POOL_NET_FIRST_TRIES : Date.now() - N.downAt > (N.room ? POOL_NET_HOLD_MS : POOL_NET_LOST_MS)) {
+                if (!N.everOpen ? N.tries >= POOL_NET_FIRST_TRIES : Date.now() - N.downAt > (N.room || N.hold ? POOL_NET_HOLD_MS : POOL_NET_LOST_MS)) {
                     // Give up: off, so the button offers Connect, with the reason. A room the server
                     // has dropped by now ends as its timeout would.
                     N.wanted = false; N.state = 'off';
                     if (N.everOpen) N.err = 'Lost the server. Connect to try again';
                     const r = N.room;
                     if (r) { poolNetEnd(); if (N.on.closed) N.on.closed({ reason: 'lost', room: r }); }
+                    poolNetLudoLost();
                     poolNetBump();
                     return;
                 }
@@ -125,6 +127,7 @@
         catch (e) { N.state = 'down'; N.err = 'Bad server address'; N.wanted = false; poolNetBump(); return; }
         N.ws = sock;
     }
+    const poolNetLudoLost = () => { if (poolNet.on.ludo) poolNet.on.ludo({ a: 'closed', reason: 'lost' }); };
     function poolNetSocket(url, h) {
         const ws = new WebSocket(url);
         ws.onopen = h.open;
@@ -139,6 +142,7 @@
         clearInterval(N.beat); N.beat = null;
         if (N.ws) { const ws = N.ws; N.ws = null; try { ws.close(); } catch (_) {} }
         N.state = 'off'; N.lobby = []; N.invites = []; N.outgoing = null;
+        poolNetLudoLost();
         poolNetBump();
     }
     const poolNetRaw = msg => { if (poolNet.ws && poolNet.state === 'open') poolNet.ws.send(JSON.stringify(msg)); };
@@ -213,6 +217,7 @@
             if (on.closed) on.closed({ reason: m.reason, by: m.by, room: r });
             break;
         }
+        case 'ludo': if (on.ludo) on.ludo(m); break;     // ludo-net.js
         case 'error':
             if (m.code === 'identity') { try { localStorage.removeItem(POOL_NET_ID_KEY); localStorage.removeItem(POOL_NET_SECRET_KEY); } catch (_) {} N.id = N.key = ''; poolNetConnect(); return; }
             if (m.code === 'replaced') { N.wanted = false; N.err = 'Online in another tab'; }

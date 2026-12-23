@@ -1,4 +1,4 @@
-// Phase 7 verification: mode cycling, active colour sets, CPU seat assignment.
+// Modes, active colour sets, CPU seat assignment.
 const load = require('./load');
 
 let pass = 0, fail = 0;
@@ -8,17 +8,13 @@ const ok = (name, cond, detail) => {
 };
 const head = t => console.log(`\n── ${t} ${'─'.repeat(Math.max(0, 46 - t.length))}`);
 
-head('Mode cycling');
+head('Modes');
 {
     const L = load();
-    L.ludoSetMode('cpu2');
-    ok('starts on PvCPU', L.mode === 'cpu2');
-    ok('cycles to PvP 2P', L.cycleLudoMode() === 'pvp2');
-    ok('then PvP 3P',      L.cycleLudoMode() === 'pvp3');
-    ok('then PvP 4P',      L.cycleLudoMode() === 'pvp4');
-    ok('and wraps to PvCPU', L.cycleLudoMode() === 'cpu2');
+    ok('six modes: 2 to 4 seats, against CPUs or on one screen', L.LUDO_MODES.join() === 'cpu2,cpu3,cpu4,pvp2,pvp3,pvp4');
+    ok('every mode has a label, and so does online', L.LUDO_MODES.concat('net').every(m => L.LUDO_MODE_LABEL[m]));
     ok('an unknown mode is ignored',
-       (L.ludoSetMode('nonsense'), L.mode === 'cpu2'));
+       (L.ludoSetMode('cpu2'), L.ludoSetMode('nonsense'), L.mode === 'cpu2'));
 }
 
 head('Active colours per mode');
@@ -33,7 +29,9 @@ head('Active colours per mode');
         ok(`${label}: every token starts in base`, L.tokens.every(t => t.inBase));
         ok(`${label}: turn starts at seat 0`, L.turn === 0);
     };
-    check('cpu2', [0, 2], 'PvCPU');
+    check('cpu2', [0, 2], 'Vs CPU');
+    check('cpu3', [0, 1, 2], 'Vs 2 CPUs');
+    check('cpu4', [0, 1, 2, 3], 'Vs 3 CPUs');
     check('pvp2', [0, 2], 'PvP 2P');
     check('pvp3', [0, 1, 2], 'PvP 3P');
     check('pvp4', [0, 1, 2, 3], 'PvP 4P');
@@ -72,6 +70,10 @@ head('CPU seats');
     ok('the human holds Blue', L.LUDO_HUMAN_CI === 0 && !L.ludoIsCPUSeat(0));
     ok('the CPU holds Green', L.ludoIsCPUSeat(2));
 
+    ['cpu3', 'cpu4'].forEach(m => {
+        L.ludoSetMode(m);
+        ok(`${m}: Blue is the human, every other seat a CPU`, L.active.every(ci => L.ludoIsCPUSeat(ci) === (ci !== 0)));
+    });
     ['pvp2', 'pvp3', 'pvp4'].forEach(m => {
         L.ludoSetMode(m);
         ok(`${m}: no seat is CPU-controlled`, L.active.every(ci => !L.ludoIsCPUSeat(ci)));

@@ -1402,13 +1402,13 @@
                The 8-ball is black: fainter than 0.6 and it disappears on the dark panel. */
             .pool-cue-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; margin-right: 8px; vertical-align: middle; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); font: inherit; line-height: 1; cursor: pointer; }
             .pool-cue-opt { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 20px; border-radius: 999px; font-size: 0.8rem; opacity: 0.6; transition: background 0.2s ease, opacity 0.2s ease; }
-            .pool-cue-opt.is-on { opacity: 1; background: rgba(108, 92, 231, 0.45); box-shadow: inset 0 0 0 1px rgba(162, 155, 254, 0.7); }
+            .pool-cue-opt.is-on { opacity: 1; background: color-mix(in srgb, var(--aurora-5) 45%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aurora-6) 70%, transparent); }
             .pool-cue-switch:hover .pool-cue-opt:not(.is-on) { opacity: 0.85; }
-            .pool-cue-switch:focus-visible { outline: 2px solid rgba(162, 155, 254, 0.9); outline-offset: 2px; }
+            .pool-cue-switch:focus-visible { outline: 2px solid color-mix(in srgb, var(--aurora-6) 90%, transparent); outline-offset: 2px; }
             .pool-cue-name { vertical-align: middle; }
             @media (prefers-color-scheme: light) {
                 .attendance-summary:not(.retro-theme) .pool-cue-switch { border-color: rgba(0, 0, 0, 0.14); background: rgba(0, 0, 0, 0.04); }
-                .attendance-summary:not(.retro-theme) .pool-cue-opt.is-on { background: rgba(108, 92, 231, 0.2); box-shadow: inset 0 0 0 1px rgba(108, 92, 231, 0.55); }
+                .attendance-summary:not(.retro-theme) .pool-cue-opt.is-on { background: color-mix(in srgb, var(--aurora-5) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aurora-5) 55%, transparent); }
             }
             /* ── The cue collection ─────────────────────────────────────── */
             /* Dark glass over the panel, as the Game mode sheet; Max centres it as a column. */
@@ -1496,7 +1496,7 @@
             .pool-cue-pill span { overflow: hidden; text-overflow: ellipsis; }
             .pool-cue-pill svg { flex-shrink: 0; }
             .pool-cue-pill:hover { background: rgba(255, 255, 255, 0.12); }
-            .pool-cue-pill:focus-visible { outline: 2px solid rgba(162, 155, 254, 0.9); outline-offset: 2px; }
+            .pool-cue-pill:focus-visible { outline: 2px solid color-mix(in srgb, var(--aurora-6) 90%, transparent); outline-offset: 2px; }
             .attendance-summary.retro-theme .pool-cue-pill { border-radius: 0; border-color: var(--rt-border); background: var(--rt-panel-strong); }
             @media (prefers-color-scheme: light) {
                 .attendance-summary:not(.retro-theme) .pool-cue-pill { border-color: rgba(0, 0, 0, 0.14); background: rgba(0, 0, 0, 0.04); }

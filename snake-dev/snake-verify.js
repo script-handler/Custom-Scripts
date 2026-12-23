@@ -1128,7 +1128,7 @@ head('Leaderboard board values (behavioural)');
     if (!modeFn) { ok('gameLbMode could be lifted out', false); return; }
     const mk = (snakeMode, reflexMode, poolMode, ludoCpuTier, poolCpuTier) => new Function(
         'snakeMode', 'reflexMode', 'poolMode', 'ludoCpuTier', 'poolCpuTier',
-        'const aimReactLbMode = () => reflexMode;\n' + boards + '\n' + modeFn + '\nreturn gameLbMode;')(snakeMode, reflexMode, poolMode, ludoCpuTier, poolCpuTier || 'normal');
+        'const ludoMode = "cpu2", aimReactLbMode = () => reflexMode;\n' + boards + '\n' + modeFn + '\nreturn gameLbMode;')(snakeMode, reflexMode, poolMode, ludoCpuTier, poolCpuTier || 'normal');
 
     const gm = mk('levels', 'target', 'pvp', 'hard');
     ok('the snake board follows the mode being played', gm('snake') === 'levels');
@@ -1142,8 +1142,8 @@ head('Leaderboard board values (behavioural)');
        mk('walled', 'screen', 'cpu', 'hard', 'easy')('pool') === 'easy');
     ok('a tournament shows the all-time board, and an unknown tier falls back to it',
        mk('walled', 'screen', 'tour', 'hard', 'pro')('pool') === 'cpu' && mk('walled', 'screen', 'cpu', 'hard', 'adaptive')('pool') === 'cpu');
-    ok('the pool board carries the four tiers, All-time and Hot-seat, pro first',
-       Object.keys(new Function(boards + '\nreturn LB_BOARDS;')().pool.modes).join() === 'pro,hard,normal,easy,cpu,pvp');
+    ok('the pool board carries the four tiers, All-time, Hot-seat and Online, pro first',
+       Object.keys(new Function(boards + '\nreturn LB_BOARDS;')().pool.modes).join() === 'pro,hard,normal,easy,cpu,pvp,online');
 
     // Ludo's board follows the CPU tier, which is also what decides where the
     // win is filed — the two read the same variable so they cannot disagree.
@@ -1187,6 +1187,7 @@ head('gameModeBests collection (behavioural)');
         return;
     }
 
+    const QF = 'const QF_CAP = ' + (/QF_CAP = (\d+)/.exec(src) || [])[1] + ';\n';      // Quick Fire's cap, which both read
     const run = store => {
         const ls = {
             _s: Object.assign({}, store),
@@ -1194,7 +1195,7 @@ head('gameModeBests collection (behavioural)');
             setItem(k, v) { this._s[k] = String(v); }
         };
         return new Function('localStorage',
-            loadPool + '\n' + collect + '\nreturn collectGameModeBests();')(ls);
+            QF + loadPool + '\n' + collect + '\nreturn collectGameModeBests();')(ls);
     };
 
     // Upgraded from v1, synced before ever opening the Pool panel.
@@ -1202,6 +1203,7 @@ head('gameModeBests collection (behavioural)');
     ok('pool:cpu is emitted without the Pool panel ever being opened',
        fresh['pool:cpu'] === 47, JSON.stringify(fresh));
     ok('ludo:cpu is emitted from the legacy counter', fresh['ludo:cpu'] === 9);
+    ok('Ludo\'s online wins are emitted, and only when there are some', run({ ludoNetRecord: '{"wins":4,"losses":2}' })['ludo:online'] === 4 && fresh['ludo:online'] === undefined);
     // Snake had the same trap as Pool and nobody had noticed: snakeHighScores is
     // only written once the Snake panel has been opened on this build, so a
     // player who upgraded and synced after a game of Pool emitted a
@@ -1236,7 +1238,7 @@ head('gameModeBests collection (behavioural)');
     if (restoreFn) {
         const restore = (store, gmb) => {
             const ls = { _s: Object.assign({}, store), getItem(k) { return Object.prototype.hasOwnProperty.call(this._s, k) ? this._s[k] : null; }, setItem(k, v) { this._s[k] = String(v); } };
-            new Function('localStorage', ['function lsJSON(', 'function lsInt(', 'function lsRaise('].map(block).join('\n') + '\n' + restoreFn + '\nreturn applySnakeModeBests;')(ls)(gmb);
+            new Function('localStorage', QF + ['function lsJSON(', 'function lsInt(', 'function lsRaise('].map(block).join('\n') + '\n' + restoreFn + '\nreturn applySnakeModeBests;')(ls)(gmb);
             return ls._s;
         };
         const after = JSON.parse(restore({ poolWinsByTier: '{"easy":4,"hard":1}' }, { 'pool:easy': 2, 'pool:hard': 6, 'pool:pro': 3 }).poolWinsByTier);

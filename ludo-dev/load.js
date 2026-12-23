@@ -1,4 +1,4 @@
-// Shared loader: evaluates ludo-core.js + ludo-ui.js as one unit and hands back
+// Shared loader: evaluates ludo-core.js + ludo-ui.js + ludo-net.js as one unit and hands back
 // their internals. Both files are indented blocks of the userscript's IIFE body,
 // so they have no exports of their own — wrapping them in a Function is what
 // makes the same source both drop-in-able and testable.
@@ -6,6 +6,7 @@
 // Concatenation order matters and mirrors how the block will be inserted:
 //   ludo-core.js  tables, state, rules, turn flow, modes, CPU
 //   ludo-ui.js    pixel geometry, rendering, interaction, lifecycle
+//   ludo-net.js   online tables and the game menu
 const fs   = require('fs');
 const path = require('path');
 
@@ -14,13 +15,17 @@ const DEFAULT_PREFS = {
     ludoExactHome: true, ludoFreeRelease: false,
 };
 
+// Splice order (reinsert.js too).
+const FILES = ['ludo-core.js', 'ludo-ui.js', 'ludo-net.js'];
+
 function source() {
-    return ['ludo-core.js', 'ludo-ui.js']
+    return FILES
         .map(f => fs.readFileSync(path.join(__dirname, f), 'utf8'))
         .join('\n');
 }
 
-module.exports = function load(prefs) {
+// `lead`: more source ahead of it (net-verify.js puts pool-net.js there); `scope`: names it may use.
+module.exports = function load(prefs, lead, scope) {
     global.userPreferences = Object.assign({}, DEFAULT_PREFS, prefs || {});
 
     // Minimal browser surface so the lifecycle functions can run headlessly.
@@ -30,7 +35,7 @@ module.exports = function load(prefs) {
         global.cancelAnimationFrame  = () => {};
     }
 
-    return new Function(source() + `
+    return new Function(...Object.keys(scope || {}), (lead || '') + source() + `
         return {
             LUDO_RING, LUDO_COLORS, LUDO_SAFE_RING, LUDO_HOME_STEP, LUDO_START_OWNER,
             LUDO_MODES, LUDO_MODE_COLORS, LUDO_MODE_LABEL, LUDO_HUMAN_CI,
@@ -45,7 +50,7 @@ module.exports = function load(prefs) {
             ludoPoolMoves, ludoValuesForToken, ludoConsumeValue, ludoEarnsAnotherRoll,
             ludoRegisterRoll, ludoFinishMove,
             ludoDifficultyTier, ludoUnderThreat, ludoScoreMove, ludoAIChooseMove,
-            ludoSetMode, cycleLudoMode, ludoIsCPUSeat,
+            ludoSetMode, ludoIsCPUSeat, ludoVsCPU, ludoName, ludoMe, ludoMine,
 
             ludoPointXY, ludoCellCenter, ludoPosForStep, ludoTokenXY, ludoComputeLayout,
             ludoRotation, ludoRotateGrid, ludoSeat, ludoRectXY,
@@ -55,7 +60,14 @@ module.exports = function load(prefs) {
             updateLudoScoreboard, toggleLudoMaximize,
             handleLudoPointerDown, ludoEventXY, ludoDiceHit,
             initLudoGame, resetLudoGame, startLudoGame, cleanupLudoGame,
-            cycleLudoModeAndReset, endLudoGame,
+            endLudoGame, ludoNet, ludoNetOn, ludoNetSend, ludoNetLeave, ludoNetCatchUp, ludoLoadNetRecord,
+            ludoMenu, ludoMenuOpen, ludoMenuAct, ludoMenuHTML, ludoClearBoard,
+            get room()       { return ludoRoom; },
+            set room(v)      { ludoRoom = v; },
+            get log()        { return ludoNet.log; },
+            get net()        { return typeof poolNet === 'object' ? poolNet : null; },
+            disconnect()     { poolNetDisconnect(); },
+            set mode(v)      { ludoMode = v; },
             ludoLoadWins, ludoLoadRecord, ludoSaveRecord,
             ludoLoadWinsByTier, ludoSaveWinsByTier, ludoRecordTierWin, ludoTierWins,
             ludoDiceStats, ludoDiceReset, ludoLogRoll, ludoDiceSummary,
@@ -107,10 +119,12 @@ module.exports = function load(prefs) {
                 t.home   = step === LUDO_HOME_STEP;
                 return t;
             },
+            startOnline() { ludoStarted = true; ludoBeginTurn(); },
             tok(ci, i) { return ludoTokens.find(x => x.ci === ci && x.i === i); },
         };
-    `)();
+    `)(...Object.values(scope || {}));
 };
+module.exports.FILES = FILES;
 
 // step on which colour `ci` stands on ring index `ri` (or -1 if unreachable).
 module.exports.stepOnRing = function (colors, ci, ri) {

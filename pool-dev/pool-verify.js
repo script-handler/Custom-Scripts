@@ -102,7 +102,7 @@ ok('applyPreferences tells pool the theme changed', /applyGameMode\(\);\n[^\n]*\
     ok('toggleGameMaxModal: a cfg.build branch that hands the game an empty panel', /if \(!openState && cfg\.build\) \{[\s\S]*?cfg\.build\(panel\);[\s\S]*?return true;\n        \}/.test(fn));
     ok('toggleGameMaxModal: the build branch never moves a canvas', !/cfg\.build\) \{[\s\S]*?(canvas\.width|placeholder\.style)[\s\S]*?return true;\n        \}\n\n        if \(!openState\) \{/.test(fn));
     ok('toggleGameMaxModal: closing runs cfg.unbuild', /if \(openState\.unbuild\) openState\.unbuild\(\);/.test(fn));
-    ok('toggleGameMaxModal: Ludo\'s canvas path is still there', /canvas\.width = cfg\.bufferW \* k;/.test(fn));
+    ok('toggleGameMaxModal: no canvas path left, every game brings a build', !/bufferW|placeholder/.test(fn));
 }
 ok('togglePoolMaximize uses the build hook on #pool-root', /canvasId: 'pool-root',[\s\S]{0,200}?build: poolBuildMax,[\s\S]{0,60}?unbuild: poolUnbuildMax/.test(block));
 ok('the leaderboard reads poolMode and poolCpuTier, declared by pool-game.js', /let poolMode = 'cpu';/.test(block) && /let poolCpuTier = /.test(block) &&

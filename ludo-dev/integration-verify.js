@@ -27,7 +27,7 @@ ok('inserted before GAME SWITCHING SYSTEM',
    src.indexOf('const LUDO_RING') < src.indexOf('// GAME SWITCHING SYSTEM'));
 ok('lifecycle functions present',
    ['initLudoGame', 'resetLudoGame', 'startLudoGame', 'cleanupLudoGame',
-    'endLudoGame', 'cycleLudoModeAndReset', 'toggleLudoMaximize',
+    'endLudoGame', 'ludoNetOn', 'ludoMenuOpen', 'toggleLudoMaximize',
     'updateLudoScoreboard'].every(f => new RegExp('function\\s+' + f + '\\b').test(src)));
 ok('canvas constants are 344 x 416',
    /LUDO_CANVAS_W\s*=\s*344/.test(src) && /LUDO_STRIP_H\s*=\s*58/.test(src));
@@ -41,8 +41,8 @@ ok('cleanupCurrentGame has a ludo case',
    /case 'ludo':[\s\S]{0,400}?cleanupLudoGame\(\)/.test(src));
 // One GAME_PANELS entry drives the canvas, the switcher button, the controls row, the
 // scoreboard and the title (initCurrentGame, updateGameSwitcher, updateGameControls, updateGameTitle).
-ok('GAME_PANELS has a ludo entry: its canvas, its title, initLudoGame, and its scoreboard refresh',
-   /ludo: \{ el: 'ludo-canvas', icon: 'g-ludo', title: 'Ludo', start: \(\) => initLudoGame\(\), shown: \(\) => \{ updateLudoScoreboard\(\); refreshGameScoreBtn\('ludo'\); \} \}/.test(src));
+ok('GAME_PANELS has a ludo entry: its root, its title, initLudoGame, and its scoreboard refresh',
+   /ludo: \{ el: 'ludo-root', show: 'flex', icon: 'g-ludo', title: 'Ludo', start: \(\) => initLudoGame\(\), shown: \(\) => \{ updateLudoScoreboard\(\); refreshGameScoreBtn\('ludo'\); \} \}/.test(src));
 ok('the four switcher functions read GAME_PANELS',
    ['function initCurrentGame', 'function updateGameSwitcher', 'function updateGameControls', 'function updateGameTitle']
        .every(f => new RegExp(f + '\\([^)]*\\) \\{[\\s\\S]{0,200}?GAME_PANELS').test(src)));
@@ -50,11 +50,12 @@ ok('the four switcher functions read GAME_PANELS',
 head('Panel HTML');
 ok('switcher button', has('id="game-switch-ludo"') && has("window.switchGame('ludo')"));
 ok('canvas element 344x416', has('<canvas id="ludo-canvas" width="344" height="416"'));
+ok('the root holds the canvas, the menu sheet, the reactions and the controls', /id="ludo-root"[\s\S]{0,300}?id="ludo-canvas"[\s\S]{0,200}?id="ludo-sheet"[\s\S]{0,300}?id="ludo-react"[\s\S]{0,200}?id="ludo-controls"/.test(src));
 ok('scoreboard with all three spans',
-   all(['id="ludo-scoreboard"', 'id="ludo-mode-label"',
+   all(['id="ludo-scoreboard"', 'id="ludo-tier-label"',
         'id="ludo-home-label"', 'id="ludo-turn-label"']));
 ok('controls with all four buttons',
-   all(['id="ludo-controls"', 'window.cycleLudoModeBtn()', 'window.startLudoGameBtn()',
+   all(['id="ludo-controls"', 'window.openLudoMenuBtn()', 'window.startLudoGameBtn()',
         'window.resetLudoGameBtn()', 'window.toggleLudoMaximizeBtn()']));
 
 head('CSS / keyboard / bridges');
@@ -66,7 +67,7 @@ ok("keyboard '9' switches to ludo", has("case '9': window.switchGame('ludo'); br
 ok("no shortcut or button switches to a Leaderboard tab", !has("switchGame('leaderboard')"));
 ok('Escape resets ludo', has("case 'ludo': resetLudoGame(); break;"));
 ok('all four window bridges defined',
-   ['startLudoGameBtn', 'resetLudoGameBtn', 'cycleLudoModeBtn', 'toggleLudoMaximizeBtn']
+   ['startLudoGameBtn', 'resetLudoGameBtn', 'openLudoMenuBtn', 'toggleLudoMaximizeBtn']
    .every(b => has('window.' + b + ' =')));
 
 head('Shared Max modal (Pool migration)');
@@ -78,8 +79,8 @@ ok('Pool now calls it',
 ok('Pool brings its own Max layout through cfg.build',
    /canvasId: 'pool-root'[\s\S]{0,220}?build: poolBuildMax[\s\S]{0,90}?unbuild: poolUnbuildMax/.test(src) &&
    has('if (!openState && cfg.build) {'));
-ok('Ludo passes its own buffer',
-   /canvasId: 'ludo-canvas'[\s\S]{0,220}?bufferW: LUDO_CANVAS_W/.test(src));
+ok('Ludo moves its whole panel the same way',
+   /canvasId: 'ludo-root'[\s\S]{0,1200}?unbuild:/.test(src));
 ok('old per-Pool modal state fully removed',
    !has('poolOriginalStyles') && !has('poolModalOverlay') && !has('poolModalPlaceholder'));
 ok('.pool-modal-* classes reused, not renamed', has("className = 'pool-modal-overlay'"));
@@ -217,11 +218,12 @@ ok('snapshot carries ludoRecord',
    /ludoRecord: lsJSON\('ludoRecord'/.test(src));
 ok('restore raises ludoGamesWon', has("raise('ludoGamesWon',       gb.ludo)"));
 ok('restore merges ludoRecord upward only',
-   /\['ludoRecord', \['wins', 'losses'\]\][\s\S]{0,200}?lsRaise\(/.test(src));
+   /\['ludoRecord', wl\], \['ludoNetRecord', wl\][\s\S]{0,1200}?lsRaise\(/.test(src));
+ok('online wins sync under their own key', has("put('ludo:online'"));
 ok('the board row reuses collectGameBests (no pasted copy to forget)', /const lbOwnEntry = [\s\S]{0,400}?gameBests: collectGameBests\(\)/.test(src));
 
 head('Engine parity with ludo-dev/');
-const want = ['ludo-core.js', 'ludo-ui.js']
+const want = require('./load').FILES
     .map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')
                 .replace(/\r\n/g, '\n').replace(/\n+$/, ''))
     .join('\n\n');

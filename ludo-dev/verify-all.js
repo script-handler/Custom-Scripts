@@ -13,6 +13,10 @@ const SUITES = [
     // These two check the integration into AttendanceTimeCheckerPlus.js rather
     // than the engine, so they only mean anything once the block is inserted.
     ['Integration',    'integration-verify.js'],
+    // Online tables: whole engines through the real mp-server/ (Node 22).
+    ['Online',         'net-verify.js'],
+    // The real widget in headless Chrome, every theme: no text outside its box.
+    ['UI fit',         'ui-browser.js'],
     ['Host smoke',     'host-smoke.js'],
     // Snake ships as its own module pair under snake-dev/ with the same
     // reinsert + byte-identity contract, so its suite runs from here too.

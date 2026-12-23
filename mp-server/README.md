@@ -1,4 +1,4 @@
-# mp-server: LAN server for online Pool and Snooker
+# mp-server: LAN server for online Pool, Snooker and Ludo
 
 Two coworkers on different office PCs can play 8-Ball or Snooker against each other from the attendance widget. One PC runs this small server. Everyone else connects to it from **Game mode › Online** in the pool panel.
 
@@ -33,20 +33,35 @@ bash mp-server/make-cert.sh                                  # once: a certifica
 - **Leaving:** **Leave match** (in the Online tab or the frame-over dialog) concedes the live frame.
 - **Records and XP:** each tab files its own result, `poolNetRecord` / `snookerNetRecord`, plus an `online` count in `poolWinsByMode` / `snookerWinsByMode`. That count syncs as `pool:online` / `snooker:online`. XP is per frame, as in 2 Players. No per-pot XP is paid online.
 
+## Ludo tables
+Ludo uses the same server, address and connection. In the Ludo panel, open the menu (the button that shows the mode) and pick **Online**.
+
+- **Tables:** open one for 2, 3 or 4 seats, or join one from the list. It starts when it is full, or the host starts early and CPUs take the empty seats. Colours are drawn at random.
+- **Dice:** the server rolls them, so no tab can choose its own.
+- **Rules:** the host's ⚙️ rules apply to everyone.
+- **Clock:** 20 seconds a turn; after that the move is made for you.
+- **Dropped connection:** the seat is held for 3 minutes and played meanwhile, then the CPU takes it over.
+- **Leaving:** loses the game, unless your pieces are all home. The last player left at the table wins.
+- **Rematch:** the host taps the board once the game is over.
+- **Records:** `ludoNetRecord`; wins sync as `ludo:online`.
+- **Updating:** the server must be restarted once with this version. An older one ignores Ludo, and the menu says so.
+
 ## Files
 
 | File | What it is |
 |---|---|
 | `server.js` | Lobby, challenges, rooms with an ordered move log, reconnect hold, origin check, rate limit. The protocol is in its header. |
+| `ludo.js` | Ludo tables: seats, dice, the move log, absent seats. The protocol is in its header. |
 | `ws.js` | A minimal RFC 6455 WebSocket with no npm dependencies; npm is unreliable behind the office's TLS proxy. |
 | `make-cert.sh` | The self-signed certificate, written to `certs/` (git-ignored, since the key is private). |
 | `start.cmd` | Starts the server with the right Node. |
-| `test.js` | Server tests: two fake clients through lobby, challenge, moves, reconnect, expiry, origin, flood. |
+| `test.js` | Server tests: two fake clients through lobby, challenge, moves, reconnect, expiry, origin, Ludo tables, flood. |
 | `probe.js`, `probe-client.js`, `bridge.html` | The Phase 0 connectivity probe (see below). |
 
 The client side is `pool-dev/pool-net.js`, with the engine's online mode in `pool-dev/pool-game.js`. Its tests:
 - `pool-dev/net-verify.js`: two whole engines through this server, headless.
 - `pool-dev/net-browser.js`: two real Chromes clicking through the UI.
+- `ludo-dev/net-verify.js`: whole Ludo engines (`ludo-dev/ludo-net.js`) through this server, headless.
 
 ## Phase 0: does another PC get through?
 Checked on 2026-10-08. A coworker's PC (172.16.3.23) reached FCU-R8-09 (172.16.3.132) over every route, and the direct `wss://` route is the one used. To test a new host PC:

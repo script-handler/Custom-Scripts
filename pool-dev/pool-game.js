@@ -1709,7 +1709,7 @@
         poolAttach();
         poolSyncChrome();
         // Online: the engine's hooks, and the server you used last time.
-        poolNet.on = { start: poolNetStart, closed: poolNetClosed };
+        Object.assign(poolNet.on, { start: poolNetStart, closed: poolNetClosed });
         if (userPreferences.poolNetAuto && userPreferences.poolNetServer && poolNet.state === 'off' && !poolNet.wanted) poolNetConnect(userPreferences.poolNetServer);
     }
 

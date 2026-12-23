@@ -57,7 +57,7 @@ let anonSeq = 0;
 function makeEl(id, tag) {
     const el = {
         id, tagName: (tag || 'div').toUpperCase(),
-        style: {}, dataset: {}, children: [], _l: {}, _parent: null,
+        style: { setProperty() {}, removeProperty() {}, getPropertyValue: () => '' }, dataset: {}, children: [], _l: {}, _parent: null,
         className: '', textContent: '', innerHTML: '',
         width: 0, height: 0,
         classList: {
@@ -101,6 +101,7 @@ function makeEl(id, tag) {
             return walk(this);
         },
         querySelectorAll: () => [],
+        insertAdjacentHTML() {}, insertAdjacentElement() {}, append() {}, prepend() {}, before() {}, after() {},
         closest() { return this._container || null; },
         remove() { if (this._parent) this._parent.removeChild(this); },
         get offsetWidth() { return 300; },
@@ -111,16 +112,18 @@ function makeEl(id, tag) {
     return el;
 }
 
-// A game panel that both canvases live in, so `canvas.closest(...)` resolves.
+// A game panel that holds Pool's canvas and Ludo's root.
 const gamePanel = makeEl('game-panel');
 const ludoCanvas = makeEl('ludo-canvas', 'canvas');
 const poolCanvas = makeEl('pool-canvas', 'canvas');
 ludoCanvas._container = gamePanel;
 poolCanvas._container = gamePanel;
-gamePanel.appendChild(ludoCanvas);
+const ludoRoot = makeEl('ludo-root');
+ludoRoot.appendChild(ludoCanvas);
+gamePanel.appendChild(ludoRoot);
 gamePanel.appendChild(poolCanvas);
 
-['ludo-mode-label', 'ludo-home-label', 'ludo-turn-label', 'ludo-mode-btn',
+['ludo-tier-label', 'ludo-home-label', 'ludo-turn-label', 'ludo-mode-btn',
  'game-title', 'ludo-controls', 'ludo-scoreboard'].forEach(id => makeEl(id));
 
 global.window = {
@@ -129,8 +132,10 @@ global.window = {
     matchMedia: () => ({ matches: false, addListener() {}, addEventListener() {} }),
     setTimeout, clearTimeout, setInterval, clearInterval,
 };
+// Off the Attendance route, so boot() leaves the page alone; the game is started by hand below.
+global.location = { host: 'globalportal.mtbc.com', hash: '', href: window.location.href, reload() {} };
 global.document = {
-    getElementById: id => elements[id] || null,
+    getElementById: id => elements[id] || gamePanel.children.find(c => c.id === id) || null,
     querySelector: () => null,
     querySelectorAll: () => [],
     createElement: tag => makeEl(null, tag),
@@ -165,7 +170,7 @@ const body = raw.slice(open + '(function() {'.length, close);
 const EXPORTS = `
     return {
         initLudoGame, startLudoGame, resetLudoGame, cleanupLudoGame,
-        cycleLudoModeAndReset, endLudoGame, updateLudoScoreboard,
+        endLudoGame, ludoMenuAct, toggleLudoMaximize, updateLudoScoreboard,
         ludoUpdate, ludoRender, ludoSetMode, ludoRollDice, ludoDoRoll, ludoPlayMove,
         ludoBlockRings, ludoLegalMoves, ludoStepToRing, ludoSeat, ludoResetTokens,
         toggleGameMaxModal, awardGameXP, checkGameAchievements,
@@ -221,9 +226,9 @@ ok('each has an XP value',
    ['ludoChamp', 'ludoFlawless', 'ludoHunter'].every(k => H.ACHIEVEMENT_XP[k] > 0));
 // 30 before Snake v2, which added six (snakeEndless, snakeWalled,
 // snakeGourmand, snakeCampaign, snakeConqueror, snakeLong); Pool v2 added Called It, and
-// snooker (S6) Century and Maximum; AimLab's ranked modes Sprinter, Survivor, Giant Slayer, Campaigner.
+// snooker (S6) Century and Maximum; AimLab's ranked modes Sprinter, Survivor, Giant Slayer, Campaigner; Keystorm its two.
 const total = Object.keys(H.ACHIEVEMENTS).length;
-ok('achievement grid total is 43', total === 43, 'got ' + total);
+ok('achievement grid total is 45', total === 45, 'got ' + total);
 
 head('Achievement icons (POOL_V2_PLAN.md, Achievement icons)');
 {
@@ -234,8 +239,8 @@ head('Achievement icons (POOL_V2_PLAN.md, Achievement icons)');
     ok('no two share a glyph', new Set(keys.map(k => A[k].d)).size === keys.length);
     const by = {};
     keys.forEach(k => { const t = H.achTier(k); by[t] = (by[t] || 0) + 1; });
-    ok('tiers follow ACHIEVEMENT_XP: 12 common, 21 rare, 8 epic, 2 legendary',
-       by.common === 12 && by.rare === 21 && by.epic === 8 && by.legendary === 2, JSON.stringify(by));
+    ok('tiers follow ACHIEVEMENT_XP: 12 common, 22 rare, 9 epic, 2 legendary',
+       by.common === 12 && by.rare === 22 && by.epic === 9 && by.legendary === 2, JSON.stringify(by));
     ok('Centurion and Legend are the legendary pair, Maximum is epic',
        H.achTier('centurion') === 'legendary' && H.achTier('level100') === 'legendary' && H.achTier('snookerMaximum') === 'epic');
     const leg = H.achMedal('level100', 40), lock = H.achMedal('level100', 40, true), small = H.achMedal('firstDay', 20);
@@ -254,7 +259,7 @@ head('Boot and play through the host');
 H.initLudoGame();
 ok('init leaves the game idle', H.phase === 'idle');
 ok('scoreboard populated', elements['ludo-turn-label'].textContent === 'Press Play');
-ok('mode label populated', elements['ludo-mode-label'].textContent === 'PvCPU');
+ok('mode label populated', /Vs CPU/.test(elements['ludo-mode-btn'].innerHTML));
 
 H.startLudoGame();
 ok('play starts a turn', H.phase === 'awaitRoll');
@@ -316,6 +321,12 @@ store.ludoRecord = JSON.stringify({ wins: 99, losses: 1 });
 H.applyPlayerRecordToLocal(snap);
 ok('restore never lowers ludoGamesWon', store.ludoGamesWon === '99', store.ludoGamesWon);
 ok('restore never lowers ludoRecord', JSON.parse(store.ludoRecord).wins === 99);
+store.ludoNetRecord = JSON.stringify({ wins: 6, losses: 2 });
+const netSnap = H.buildPlayerSnapshot();
+ok('online wins have a board of their own', H.collectGameModeBests()['ludo:online'] === 6 && !!H.LB_BOARDS.ludo.modes.online);
+store.ludoNetRecord = JSON.stringify({ wins: 1, losses: 3 });
+H.applyPlayerRecordToLocal(netSnap);
+ok('restore raises the online record, each side on its own', JSON.parse(store.ludoNetRecord).wins === 6 && JSON.parse(store.ludoNetRecord).losses === 3, store.ludoNetRecord);
 // The wins per cue (their levels): each cue's own highest count, from either side.
 store.poolCueRecord = JSON.stringify({ ember: 12, crown: 3 });
 const cueSnap = H.buildPlayerSnapshot();
@@ -366,6 +377,8 @@ ok('revalidate restores Called It from poolWinsByTier', H.userXP.achievements.in
     // The tables: what storage proves comes back, silently; per-run facts never do.
     const x = H.userXP, has = id => x.achievements.indexOf(id) !== -1, xp0 = x.totalXP;
     const saved = JSON.stringify(x);
+    // Today's tasks are done, or the 50 sessions set below would complete one and pay it.
+    store.atcDaily = JSON.stringify(Object.assign(JSON.parse(store.atcDaily), { done: [1, 1, 1] }));
     Object.assign(x, { achievements: [], totalWorkDays: 20, level: 26, gameSessions: 50, consecutiveDays: 2, longestStreak: 8 });
     store.snakeHighScores = JSON.stringify({ endless: 41, walled: 12 });
     store.snakeLevelsBest = '6';
@@ -387,8 +400,8 @@ ok('revalidate restores Called It from poolWinsByTier', H.userXP.achievements.in
         H.awardGameXP(game, perf);
         return x.totalXP - t0 - x.achievements.filter(k => a0.indexOf(k) < 0).reduce((n, k) => n + (H.ACHIEVEMENT_XP[k] || 50), 0);
     };
-    ok('XP ladders: flappy 10 pipes 45, reflex 200 ms clean 65 + 15, breakout 99 at level 2 12 + 16, aim 0 pts at 80% 12 + 15',
-       paid('flappy', { score: 10 }) === 45 && paid('reflex', { avgTime: 200, falseStarts: 0 }) === 80 &&
+    ok('XP ladders: retired Flappy 0, reflex 200 ms clean 65 + 15, breakout 99 at level 2 12 + 16, aim 0 pts at 80% 12 + 15',
+       paid('flappy', { score: 10 }) === 0 && paid('reflex', { avgTime: 200, falseStarts: 0 }) === 80 &&
        paid('breakout', { score: 99, level: 2 }) === 28 && paid('aim', { score: 0, accuracy: 80 }) === 27);
 }
 {
@@ -451,8 +464,8 @@ ok('…and Maximum from a 147', H.userXP.achievements.indexOf('snookerMaximum') 
     store.snookerRecord = JSON.stringify({ p1Wins: 5, p1Losses: 2, p2Wins: 2, p2Losses: 5 });
     ok('the player snapshot carries snooker\'s seat record', JSON.stringify(H.buildPlayerSnapshot().snookerRecord) === store.snookerRecord);
     const B = H.LB_BOARDS.snooker;
-    ok('the Snooker board: Pro, Hard, Normal, Easy, All-time, Hot-seat and High break, points on the last',
-       Object.keys(B.modes).join() === 'pro,hard,normal,easy,cpu,pvp,highBreak' && B.unit === 'wins' && B.units.highBreak === 'pts' && B.notes.highBreak && B.icon === 'snooker');
+    ok('the Snooker board: Pro, Hard, Normal, Easy, All-time, Hot-seat, Online and High break, points on the last',
+       Object.keys(B.modes).join() === 'pro,hard,normal,easy,cpu,pvp,online,highBreak' && B.unit === 'wins' && B.units.highBreak === 'pts' && B.notes.highBreak && B.icon === 'snooker');
     ok('pool\'s and Ludo\'s boards keep their All-time notes', /predate/.test(H.LB_BOARDS.pool.notes.cpu) && /predate/.test(H.LB_BOARDS.ludo.notes.cpu));
 }
 
@@ -467,68 +480,7 @@ H.prefs.ludoFreeRelease = true;
 ok('freeRelease toggle takes effect immediately', H.ludoLegalMoves(0, 3).length > 0);
 H.prefs.ludoFreeRelease = false;
 
-head('Shared Max modal — Pool regression');
-{
-    // Pool's modal was working code before the refactor, so prove the extracted
-    // helper still moves the canvas out, doubles its buffer, and puts it back
-    // exactly as it found it.
-    const c = elements['pool-canvas'];
-    c.width = 368; c.height = 368;
-    c.style.width = ''; c.style.height = '';
-    const homeParent = c.parentNode;
-    const kidsBefore = gamePanel.children.length;
-
-    const opened = H.toggleGameMaxModal({
-        canvasId: 'pool-canvas', title: '🎱 8-Ball Pool',
-        bufferW: 368, bufferH: 368,
-    });
-    ok('Pool modal reports open', opened === true);
-    ok('canvas left the panel', c.parentNode !== homeParent);
-    ok('buffer doubled to 736x736', c.width === 736 && c.height === 736,
-       c.width + 'x' + c.height);
-    ok('a placeholder holds the panel open', gamePanel.children.length === kidsBefore);
-    ok('canvas stretched to fill the modal', c.style.width === '100%');
-
-    const closed = H.toggleGameMaxModal({
-        canvasId: 'pool-canvas', title: '🎱 8-Ball Pool',
-        bufferW: 368, bufferH: 368,
-    });
-    ok('Pool modal reports closed', closed === false);
-    ok('canvas returned to the panel', c.parentNode === homeParent);
-    ok('buffer restored to 368x368', c.width === 368 && c.height === 368,
-       c.width + 'x' + c.height);
-    ok('placeholder removed', gamePanel.children.length === kidsBefore);
-    ok('inline width restored', c.style.width === '');
-}
-
-head('Shared Max modal — Ludo');
-{
-    const c = elements['ludo-canvas'];
-    c.width = 344; c.height = 416;
-    const homeParent = c.parentNode;
-
-    ok('Ludo modal opens', H.toggleGameMaxModal({
-        canvasId: 'ludo-canvas', title: '🎲 Ludo',
-        bufferW: H.LUDO_CANVAS_W, bufferH: H.LUDO_CANVAS_H,
-    }) === true);
-    ok('buffer doubled to 688x832', c.width === 688 && c.height === 832,
-       c.width + 'x' + c.height);
-    // ludoRender divides canvas.width by LUDO_CANVAS_W, so the board must draw
-    // at 2x rather than in a quarter of the canvas.
-    ok('render scale derived from the doubled buffer',
-       c.width / H.LUDO_CANVAS_W === 2);
-    ok('rendering at 2x does not throw', (H.ludoRender(), true));
-
-    ok('Ludo modal closes', H.toggleGameMaxModal({
-        canvasId: 'ludo-canvas', title: '🎲 Ludo',
-        bufferW: H.LUDO_CANVAS_W, bufferH: H.LUDO_CANVAS_H,
-    }) === false);
-    ok('buffer restored to 344x416', c.width === 344 && c.height === 416,
-       c.width + 'x' + c.height);
-    ok('canvas returned to the panel', c.parentNode === homeParent);
-}
-
-head('Shared Max modal — cfg.build (Pool v2)');
+head('Shared Max modal — cfg.build');
 {
     // Pool brings its own Max layout: the helper hands it an empty panel and
     // leaves every canvas alone.
@@ -544,6 +496,17 @@ head('Shared Max modal — cfg.build (Pool v2)');
        gamePanel.children.length === kidsBefore && c.parentNode === homeParent && c.width === 368 && c.height === 368);
     ok('closes, and unbuild runs once', H.toggleGameMaxModal(cfg) === false && unbuilt === 1);
     ok('reopens cleanly after closing', H.toggleGameMaxModal(cfg) === true && H.toggleGameMaxModal(cfg) === false && unbuilt === 2);
+}
+
+head('Ludo in Max');
+{
+    const root = elements['ludo-root'], c = elements['ludo-canvas'], kids = gamePanel.children.length;
+    H.toggleLudoMaximize();
+    ok('the whole panel moves into the modal, drawn at 4x', root.parentNode !== gamePanel && /ludo-max/.test(root.parentNode.className) && c.width === H.LUDO_CANVAS_W * 4 && c.height === H.LUDO_CANVAS_H * 4, c.width + 'x' + c.height);
+    ok('a placeholder keeps its place', gamePanel.children.length === kids);
+    ok('it renders there', (H.ludoRender(), true));
+    H.toggleLudoMaximize();
+    ok('closing puts it back at 2x, the placeholder gone', root.parentNode === gamePanel && gamePanel.children.length === kids && c.width === H.LUDO_CANVAS_W * 2, c.width + 'x' + c.height);
 }
 
 head('Board rotation, through the host');
