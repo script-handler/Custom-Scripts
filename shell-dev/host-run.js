@@ -53,6 +53,18 @@ addEventListener('hashchange', render); render();</script>
 <script>${script.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
 }
 
+// The stand-in's answer for a URL: [content type, body, hit counter] or null (blocked). Shared with stand-in.js.
+function answer(u) {
+    if (u.includes('/api/Home/getDashboardPerformanceRecord')) return ['application/json', JSON.stringify({ _ActualActiveTime: [{ Actual_Time: '4.5', Actual_Time2: '', Active_Time: '4.05' }], _Total_Checkin_Hours: [{ checkin: '1:55 PM', checkout: api.checkout }], _ShiftUser: [{ shift_name: 'Morning' }] }), 'api'];
+    if (/\/api\/(Home\/getLastCheckins|timeandabsence\/searchLeaveRecord|Home\/getMissingCheckinout|Home\/getEmployee(LateSitting|EarlyComing)History|Selfcare\/getMyVehiclePassRequests|Selfcare\/GetStatusOfResignRequest|timeandabsence\/GetAttendenceLeaveWithRemarks|timeandabsence\/getLeaveBucket|Home\/getUpcomingMeetings|Home\/CheckCNICExpiry|Selfcare\/getMyVehiclePassNotices|Home\/getName)/.test(u)) return ['application/json', api.loginFailed ? '"Login Failed."' : JSON.stringify(/getLastCheckins/.test(u) ? { office_start_timings: api.start, office_end_timings: api.end, total_hour: '4' }
+                    : /searchLeaveRecord/.test(u) ? api.leave : /LateSitting/.test(u) ? api.ls : /EarlyComing/.test(u) ? api.ec : /VehiclePassRequests/.test(u) ? api.vp : /Resign/.test(u) ? api.rs : /GetAttendenceLeaveWithRemarks/.test(u) ? api.att : /getLeaveBucket/.test(u) ? api.bucket : /getUpcomingMeetings/.test(u) ? api.meet : /CheckCNICExpiry/.test(u) ? api.cnic : /VehiclePassNotices/.test(u) ? api.notices : /getName/.test(u) ? api.me
+                    : { MissingCheckinout: String(api.miss.length), listMissingChecks: api.miss }), 'egp'];
+    if (u.startsWith(BASE)) return ['text/html; charset=utf-8', page()];
+    if (u.includes('/ATCShell.js')) return ['text/plain', fs.readFileSync(path.join(ROOT, 'ATCShell.js'), 'utf8'), 'shell'];
+    if (u.includes('/glass-theme-bg/')) { const f = u.split('/glass-theme-bg/')[1]; return [f.endsWith('.png') ? 'image/png' : 'image/jpeg', fs.readFileSync(path.join(ROOT, 'glass-theme-bg', f))]; }
+    return null;
+}
+
 async function main() {
     fs.mkdirSync(OUT, { recursive: true });
     const port = 9500 + Math.floor(Math.random() * 200);
@@ -74,15 +86,7 @@ async function main() {
         if (m.id && pending[m.id]) { pending[m.id](m); delete pending[m.id]; return; }
         if (m.method === 'Fetch.requestPaused') {
             const u = m.params.request.url, rid = m.params.requestId;
-            if (u.includes('/api/Home/getDashboardPerformanceRecord')) { hits.api++; reply(rid, 'application/json', JSON.stringify({ _ActualActiveTime: [{ Actual_Time: '4.5', Actual_Time2: '', Active_Time: '4.05' }], _Total_Checkin_Hours: [{ checkin: '1:55 PM', checkout: api.checkout }], _ShiftUser: [{ shift_name: 'Morning' }] })); }
-            else if (/\/api\/(Home\/getLastCheckins|timeandabsence\/searchLeaveRecord|Home\/getMissingCheckinout|Home\/getEmployee(LateSitting|EarlyComing)History|Selfcare\/getMyVehiclePassRequests|Selfcare\/GetStatusOfResignRequest|timeandabsence\/GetAttendenceLeaveWithRemarks|timeandabsence\/getLeaveBucket|Home\/getUpcomingMeetings|Home\/CheckCNICExpiry|Selfcare\/getMyVehiclePassNotices|Home\/getName)/.test(u)) { hits.egp++;
-                reply(rid, 'application/json', api.loginFailed ? '"Login Failed."' : JSON.stringify(/getLastCheckins/.test(u) ? { office_start_timings: api.start, office_end_timings: api.end, total_hour: '4' }
-                    : /searchLeaveRecord/.test(u) ? api.leave : /LateSitting/.test(u) ? api.ls : /EarlyComing/.test(u) ? api.ec : /VehiclePassRequests/.test(u) ? api.vp : /Resign/.test(u) ? api.rs : /GetAttendenceLeaveWithRemarks/.test(u) ? api.att : /getLeaveBucket/.test(u) ? api.bucket : /getUpcomingMeetings/.test(u) ? api.meet : /CheckCNICExpiry/.test(u) ? api.cnic : /VehiclePassNotices/.test(u) ? api.notices : /getName/.test(u) ? api.me
-                    : { MissingCheckinout: String(api.miss.length), listMissingChecks: api.miss })); }
-            else if (u.startsWith(BASE)) reply(rid, 'text/html; charset=utf-8', page());
-            else if (u.includes('/ATCShell.js')) { hits.shell++; reply(rid, 'text/plain', fs.readFileSync(path.join(ROOT, 'ATCShell.js'), 'utf8')); }
-            else if (u.includes('/glass-theme-bg/')) { const f = u.split('/glass-theme-bg/')[1]; reply(rid, f.endsWith('.png') ? 'image/png' : 'image/jpeg', fs.readFileSync(path.join(ROOT, 'glass-theme-bg', f))); }
-            else send('Fetch.failRequest', { requestId: rid, errorReason: 'BlockedByClient' });
+            const a = answer(u); if (a) { if (a[2]) hits[a[2]]++; reply(rid, a[0], a[1]); } else send('Fetch.failRequest', { requestId: rid, errorReason: 'BlockedByClient' });
         }
         if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     });
@@ -109,12 +113,39 @@ async function main() {
             panel: !!document.getElementById('total-time-summary'), mat: !!q('#total-time-summary.mat-theme'), mr: !!q('#total-time-summary .ws-time-top .atc-r'),
             bodyBg: getComputedStyle(document.body).backgroundColor, boxBg: getComputedStyle(q('.box-widget, .attendence-box') || document.body).backgroundColor }; })()`);
     const zoom = async (name, q, pad = 12) => { const b = await ev(`(() => { const r = document.querySelector('${q}').getBoundingClientRect(); return { x: Math.max(0, r.left - ${pad}), y: Math.max(0, r.top - ${pad}), width: r.width + ${2 * pad}, height: r.height + ${2 * pad} }; })()`);
-        const r = await send('Page.captureScreenshot', { format: 'png', clip: { ...b, scale: 3 } }); fs.writeFileSync(path.join(OUT, 'zoom-' + name + '.png'), Buffer.from(r.result.data, 'base64')); };
+        const r = await send('Page.captureScreenshot', { format: 'png', clip: { ...b, scale: 3 } }); if (!r.result) { console.log(`  (zoom ${name} not captured: ${JSON.stringify(r.error)} clip ${JSON.stringify(b)})`); return; } fs.writeFileSync(path.join(OUT, 'zoom-' + name + '.png'), Buffer.from(r.result.data, 'base64')); };
     // The open popover sits under the chip at the header's right end.
     const popShot = async name => { const r = await send('Page.captureScreenshot', { format: 'png', clip: { x: 900, y: 0, width: 500, height: 440, scale: 2 } }); fs.writeFileSync(path.join(OUT, 'pop-' + name + '.png'), Buffer.from(r.result.data, 'base64')); };
-    const PRIMARY = { glassmorphic: ['#47709b', '#84a3c5'], material: ['#0b57d0', '#a8c7fa'], business: ['#1e88e5', '#1e88e5'], 'retro-futuristic': ['#fff200', '#fff200'], liquid: ['#b9defb', '#b9defb'] };
+    const PRIMARY = { glassmorphic: ['#47709b', '#84a3c5'], material: ['#495f8b', '#b6c6ed'], business: ['#1e88e5', '#1e88e5'], 'retro-futuristic': ['#fff200', '#fff200'], liquid: ['#b9defb', '#b9defb'] };
 
     const ATT = BASE + '#/time-absence/attendence-record', PRIMARY_CLASSIC = ['#6d5bd0', '#8b78f0'];
+    // One pass per theme and scheme over Timeline and Attendance.
+    const themeRun = async list => { let s;
+    for (const [th, nm] of list) {
+        console.log(`\n── ${th}`);
+        for (const sc of ['light', 'dark']) {
+            const want = th === 'retro-futuristic' || th === 'liquid' ? 'dark' : th === 'business' ? 'light' : sc;
+            await scheme(sc); await go(TL, { displayTheme: th });
+            await until("!!document.querySelector('.atc-time')"); await sleep(400); s = await state();
+            ok(`${sc} Timeline: ${th} → family ${nm}, skin ${want}, primary ${PRIMARY[th][+(want === 'dark')]}`, s.theme === th && s.fam === nm && s.skin === want && s.primary === PRIMARY[th][+(want === 'dark')], s);
+            ok(`${sc} Timeline: the active tab (EGP text-black) takes on-fill text`, await ev("(() => { const b = document.querySelector('.box-widget button.nav-link.active'), c = document.createElement('i'); c.style.color = getComputedStyle(document.documentElement).getPropertyValue('--x-on-fill'); document.body.append(c); const r = getComputedStyle(b).color === getComputedStyle(c).color; c.remove(); return r; })()"));
+            ok(`${sc} Timeline: performance value arcs take primary, the track the theme track`, await ev("(() => { const v = getComputedStyle(document.querySelector('.circular-progress circle.progress')).stroke, t = getComputedStyle(document.querySelector('.circular-progress .progress-bg')).stroke; return v !== t && v !== 'rgb(0, 139, 239)'; })()"));
+            ok(`${sc} Timeline: blockUI loader is the M3 loading indicator (atcLi-${nm}) in a 72px container on a surface veil`, await ev(`(() => { document.body.insertAdjacentHTML('beforeend', '<div class="blockUI blockOverlay" style="z-index:1000;width:100%;height:100%;top:0;left:0;background-color:#000;opacity:0.6;position:fixed"></div><div class="blockUI blockMsg blockPage" style="z-index:1080;position:fixed;padding:0;margin:0;width:30%;top:40%;left:35%;text-align:center;border:none;background:none"><img src="../../../../../images/loading.gif" alt="Loading"></div>');
+                const i = document.querySelector('.blockMsg img'), m = i.parentElement, o = document.querySelector('.blockOverlay'), c = getComputedStyle(i), rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+                const r = c.clipPath.startsWith('polygon') && (rm ? c.animationName === 'atcSpin' : c.animationName.startsWith('atcLi-${nm},')) && c.backgroundImage + c.backgroundColor !== 'nonergba(0, 0, 0, 0)' && m.getBoundingClientRect().width === 72 && getComputedStyle(o).backgroundColor !== 'rgb(0, 0, 0)';
+                document.querySelectorAll('.blockUI').forEach(e => e.remove()); return r; })()`));
+            await shot(`tl-${nm}-${sc}`); await zoom(`time-${nm}-${sc}`, '.atc-time');
+            await ev("document.querySelector('.atc-chip-b').click(); 1"); await sleep(600); await zoom(`chip-${nm}-${sc}`, '.atc-chip', 24); await popShot(`${nm}-${sc}`);
+            await ev("document.body.click(); location.hash = '#/time-absence/attendence-record'; 1");
+            await until("!!document.getElementById('total-time-summary')"); await sleep(1200); s = await state();
+            if (th === 'material') ok(`${sc} Attendance: Material panel + ring in the time card`, s.mat && s.mr, s);
+            if (th === 'material') ok(`${sc} Attendance: absent row is a shape marker + Absent chip on the same fill as its neighbours, not a red flood`, await ev("(() => { const r = document.querySelector('#rows tr.bg-danger'); return !!r && r.dataset.atcK === 'absent' && !!r.querySelector('.atc-lchip.is-absent') && getComputedStyle(r.cells[0], '::before').backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(r.cells[0]).backgroundColor === getComputedStyle(r.previousElementSibling.cells[0]).backgroundColor; })()"));
+            if (th === 'material') ok(`${sc} Attendance: rows tagged (WFH marker, In/Out icon cells, leave chip)`, await ev("(() => { const r = [...document.querySelectorAll('#rows tr')]; const w = r.find(x => x.cells[0] && x.cells[0].classList.contains('set-purple')); return !!w && w.dataset.atcK === 'wfh' && w.cells[4].dataset.atcIo === 'in' && r.some(x => x.dataset.atcK === 'leave' && x.querySelector('.atc-lchip')); })()"));
+            if (want === 'dark') ok('dark: host table text is the theme text, not #555', await ev("getComputedStyle(document.querySelector('#rows tr:nth-child(3) td:nth-child(2)')).color !== 'rgb(85, 85, 85)'"));
+            await shot(`att-${nm}-${sc}`);
+        }
+    }
+    };
     console.log('\n── Timeline, Glassmorphic Aurora (default prefs)');
     for (const sc of ['dark', 'light']) {
         await scheme(sc); await go(TL);
@@ -134,6 +165,7 @@ async function main() {
         ok(`${sc}: popover closes on an outside click`, await ev("document.querySelector('.atc-pop').hidden"));
     }
     console.log('\n── SPA: Timeline → Attendance (used to need a reload)');
+    await scheme('light'); await go(TL); await until("!!document.querySelector('.atc-time')"); await sleep(400);
     await ev("location.hash = '#/time-absence/attendence-record'; 1");
     ok('full widget boots after in-app navigation', await until("!!document.getElementById('total-time-summary')"));
     const sessions = "(() => { const t = document.querySelector('#total-time-summary .modern-table'); return !!t && /Current/.test(t.textContent) && t.querySelectorAll('tbody tr').length === 2; })()";
@@ -147,29 +179,35 @@ async function main() {
     await shot('att-aurora-light');
     ok('settings modal has no separate portal rows', await ev("(() => { document.querySelector('#total-time-summary .settings-button')?.click(); const m = document.querySelector('.settings-modal'); const r = !!m && !m.innerHTML.includes('portalSkin') && !m.innerHTML.includes('portalChip') && m.innerHTML.includes('Material You'); document.querySelector('.settings-modal-overlay, .settings-overlay')?.click(); return r; })()"));
 
-    for (const [th, nm] of [['material', 'my'], ['business', 'biz'], ['retro-futuristic', 'cyber'], ['liquid', 'lg']]) {
-        console.log(`\n── ${th}`);
-        for (const sc of ['light', 'dark']) {
-            const want = th === 'retro-futuristic' || th === 'liquid' ? 'dark' : th === 'business' ? 'light' : sc;
-            await scheme(sc); await go(TL, { displayTheme: th });
-            await until("!!document.querySelector('.atc-time')"); await sleep(400); s = await state();
-            ok(`${sc} Timeline: ${th} → family ${nm}, skin ${want}, primary ${PRIMARY[th][+(want === 'dark')]}`, s.theme === th && s.fam === nm && s.skin === want && s.primary === PRIMARY[th][+(want === 'dark')], s);
-            ok(`${sc} Timeline: the active tab (EGP text-black) takes on-fill text`, await ev("(() => { const b = document.querySelector('.box-widget button.nav-link.active'), c = document.createElement('i'); c.style.color = getComputedStyle(document.documentElement).getPropertyValue('--x-on-fill'); document.body.append(c); const r = getComputedStyle(b).color === getComputedStyle(c).color; c.remove(); return r; })()"));
-            ok(`${sc} Timeline: performance value arcs take primary, the track the theme track`, await ev("(() => { const v = getComputedStyle(document.querySelector('.circular-progress circle.progress')).stroke, t = getComputedStyle(document.querySelector('.circular-progress .progress-bg')).stroke; return v !== t && v !== 'rgb(0, 139, 239)'; })()"));
-            ok(`${sc} Timeline: blockUI loader is the M3 loading indicator (atcLi-${nm}) in a 72px container on a surface veil`, await ev(`(() => { document.body.insertAdjacentHTML('beforeend', '<div class="blockUI blockOverlay" style="z-index:1000;width:100%;height:100%;top:0;left:0;background-color:#000;opacity:0.6;position:fixed"></div><div class="blockUI blockMsg blockPage" style="z-index:1080;position:fixed;padding:0;margin:0;width:30%;top:40%;left:35%;text-align:center;border:none;background:none"><img src="../../../../../images/loading.gif" alt="Loading"></div>');
-                const i = document.querySelector('.blockMsg img'), m = i.parentElement, o = document.querySelector('.blockOverlay'), c = getComputedStyle(i), rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-                const r = c.clipPath.startsWith('polygon') && (rm ? c.animationName === 'atcSpin' : c.animationName.startsWith('atcLi-${nm},')) && c.backgroundImage + c.backgroundColor !== 'nonergba(0, 0, 0, 0)' && m.getBoundingClientRect().width === 72 && getComputedStyle(o).backgroundColor !== 'rgb(0, 0, 0)';
-                document.querySelectorAll('.blockUI').forEach(e => e.remove()); return r; })()`));
-            await shot(`tl-${nm}-${sc}`); await zoom(`time-${nm}-${sc}`, '.atc-time');
-            await ev("document.querySelector('.atc-chip-b').click(); 1"); await sleep(600); await zoom(`chip-${nm}-${sc}`, '.atc-chip', 24); await popShot(`${nm}-${sc}`);
-            await ev("document.body.click(); location.hash = '#/time-absence/attendence-record'; 1");
-            await until("!!document.getElementById('total-time-summary')"); await sleep(1200); s = await state();
-            if (th === 'material') ok(`${sc} Attendance: Material panel + ring in the time card`, s.mat && s.mr, s);
-            if (th === 'material') ok(`${sc} Attendance: absent row is a shape marker + Absent chip, not a red flood`, await ev("(() => { const r = document.querySelector('#rows tr.bg-danger'); return !!r && r.dataset.atcK === 'absent' && !!r.querySelector('.atc-lchip.is-absent') && getComputedStyle(r.cells[0], '::before').backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(r.cells[0]).backgroundColor === 'rgba(0, 0, 0, 0)'; })()"));
-            if (th === 'material') ok(`${sc} Attendance: rows tagged (WFH marker, In/Out icon cells, leave chip)`, await ev("(() => { const r = [...document.querySelectorAll('#rows tr')]; const w = r.find(x => x.cells[0] && x.cells[0].classList.contains('set-purple')); return !!w && w.dataset.atcK === 'wfh' && w.cells[4].dataset.atcIo === 'in' && r.some(x => x.dataset.atcK === 'leave' && x.querySelector('.atc-lchip')); })()"));
-            if (want === 'dark') ok('dark: host table text is the theme text, not #555', await ev("getComputedStyle(document.querySelector('#rows tr:nth-child(3) td:nth-child(2)')).color !== 'rgb(85, 85, 85)'"));
-            await shot(`att-${nm}-${sc}`);
-        }
+    console.log('\n── Every theme: Material, Business');
+    await themeRun([['material', 'my'], ['business', 'biz']]);
+    console.log('\n── Every theme: Cyberpunk, Liquid');
+    await themeRun([['retro-futuristic', 'cyber'], ['liquid', 'lg']]);
+    console.log('\n── Material You dynamic colour');
+    const inBox = "(() => { const b = s => document.querySelector('#total-time-summary ' + s).getBoundingClientRect(), c = b('.ws-time'), r = b('.ws-time-top .atc-r'), a = b('.ws-at'); return [r, a].every(x => x.left >= c.left - 1 && x.right <= c.right + 1 && x.bottom <= c.bottom + 1); })()";
+    {
+    const ATT = BASE + '#/time-absence/attendence-record', role = n => ev(`getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-${n}').trim()`), prefs = () => ev("JSON.parse(localStorage.getItem('attendancePrefs'))");
+    const my = async (sc, p) => { await scheme(sc); await go(ATT, { displayTheme: 'material', ...p }); await until("!!document.querySelector('#total-time-summary .ws-time .atc-r')"); await sleep(1200); };
+    const themeTab = "(async () => { document.querySelector('#total-time-summary .settings-button').click(); document.querySelector('[data-settings-tab=theme]').click(); await new Promise(r => setTimeout(r, 1600)); })()";
+    await my('light', { myColor: 'purple', myStyle: 'soft' });
+    ok('Purple · Soft: primary is material-color-utilities\' #685688', await role('primary') === '#685688', await role('primary'));
+    ok('time card: the ring and Complete at sit inside the card', await ev(inBox));
+    ok('time card: a primary-container hero, its text the on-colour', await ev("(() => { const c = document.createElement('i'), t = document.querySelector('#total-time-summary .ws-time'); document.body.append(c); const v = n => { c.style.color = 'var(--md-sys-color-' + n + ')'; return getComputedStyle(c).color; }; const r = getComputedStyle(t).backgroundColor === v('primary-container') && getComputedStyle(t.querySelector('.ws-big')).color === v('on-primary-container'); c.remove(); return r; })()"));
+    ok('linear indicator: a gap before the track, a stop dot, wavy while checked in', await ev("(() => { const f = document.querySelector('#total-time-summary .ws-time .progress-fill'), b = f.parentElement; return getComputedStyle(b).backgroundImage.startsWith('linear-gradient') && getComputedStyle(b, '::after').content !== 'none' && document.getElementById('total-time-summary').classList.contains('atc-live') && getComputedStyle(f, '::after').maskImage !== 'none'; })()"));
+    ok('no Aurora purple left on Work Rewards', await ev("getComputedStyle(document.querySelector('#total-time-summary .xpr-fill')).backgroundColor !== 'rgb(109, 91, 208)'"));
+    ok('Google Sans Flex is requested and set on the panel', await ev("/Google\\+Sans\\+Flex/.test((document.getElementById('atc-x-fonts') || {}).href) && getComputedStyle(document.querySelector('#total-time-summary .ws-big')).fontFamily.includes('Google Sans Flex')"));
+    ok('game tabs are single-colour Material icons', await ev("[...document.querySelectorAll('#total-time-summary .game-switch-btn svg')].every(x => getComputedStyle(x).maskImage !== 'none' && getComputedStyle(x.firstElementChild).display === 'none')"));
+    await shot('att-my-purple-light'); await ev(themeTab);
+    ok('Settings › Colour: 9 swatches drive the select (Green saved and applied)', await ev("(async () => { const w = document.querySelector('.atc-myp'); if (!w || w.children.length !== 9) return false; w.querySelector('[data-v=green]').click(); await new Promise(r => setTimeout(r, 1300)); return true; })()") && (await prefs()).myColor === 'green' && await role('primary') !== '#685688');
+    ok('Settings › Hue: Custom shows the slider, dragging it saves a seed', await ev("(async () => { document.querySelector('.atc-myp [data-v=custom]').click(); await new Promise(r => setTimeout(r, 1300)); const h = document.querySelector('.atc-hue'); if (!h || !h.checkVisibility()) return false; h.value = 30; h.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 200)); h.dispatchEvent(new Event('change')); return true; })()") && (p => p.myColor === 'custom' && /^#[0-9a-f]{6}$/i.test(p.mySeed) && p.mySeed.toLowerCase() !== '#1a73e8')(await prefs()));
+    ok('Settings › Contrast High: on-surface goes to black, saved', await ev("(async () => { document.querySelector('.settings-option:has(>[data-pref=myContrast]) [data-v=high]').click(); await new Promise(r => setTimeout(r, 1300)); return true; })()") && (await prefs()).myContrast === 'high' && await role('on-surface') === '#000000');
+    await my('light', { myColor: 'teal', myStyle: 'bright', myMode: 'dark' });
+    ok('Mode Dark under a light OS: dark tokens and dark skin', await ev("document.documentElement.hasAttribute('data-x-dark') && document.documentElement.dataset.attSkin === 'dark'"));
+    await ev(themeTab); ok('Mode Dark under a light OS: every settings label is light text', await ev("[...document.querySelectorAll('#attendance-settings-modal .settings-option-label')].every(e => getComputedStyle(e).color === getComputedStyle(document.querySelector('#attendance-settings-modal')).color)"));
+    await shot('att-my-teal-bright-dark');
+    await my('dark', { myColor: 'custom', mySeed: '#FF6F00', myStyle: 'bold', myMode: 'light' });
+    ok('Mode Light under a dark OS, Custom seed · Bold: light tokens, primary #994817', !(await ev("document.documentElement.hasAttribute('data-x-dark')")) && await role('primary') === '#994817', await role('primary'));
+    await my('light', { myColor: 'baseline', myStyle: 'tonal' }); ok('unknown saved colour and style fall back to Blue · Soft', await role('primary') === '#495F8B', await role('primary'));
     }
     console.log('\n── Cyberpunk, user palette (Magenta Noir)');
     await go(TL, { displayTheme: 'retro-futuristic', cyberBgPrimary: '#0a0512', cyberBgSecondary: '#170a26', cyberAccent: '#ff2a6d', cyberHighlight: '#d16bff', cyberPanelTint: '#8a2be2', cyberText: '#ffd6e8', cyberGlow: '#ff2a6d', cyberBorder: '#ff5c94' });
@@ -327,7 +365,7 @@ async function main() {
     await ev("(d => { d.open = true; const s = document.querySelector('[data-pref=lgRefract]'); s.scrollIntoView({ block: 'center' }); const r = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 4, clientY: r.top + r.height / 2 })); return 1; })(document.querySelector('.lg-optics'))"); await until("+getComputedStyle(document.getElementById('settings-modal-overlay')).opacity === 0", 3000); await sleep(200);
     const pk = await ev(peek); await shot('settings-peek');
     ok('dragging a Settings slider: backdrop and the other rows fade out, the panel loses its glass, the dragged row stays', pk.overlay === 0 && pk.other === 0 && pk.row === 1 && pk.bg === 'none' && pk.blur === 'none', pk);
-    await ev("window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1"); await until("+getComputedStyle(document.getElementById('settings-modal-overlay')).opacity > 0.9", 3000);
+    await ev("window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1"); await until("+getComputedStyle(document.getElementById('settings-modal-overlay')).opacity === 1", 3000); await sleep(200);
     const pk2 = await ev(peek);
     ok('…letting go brings everything back', pk2.overlay > 0 && pk2.other === 1 && pk2.row === 1 && pk2.bg !== 'none', pk2);
     const rows = await ev(`(() => { const v = p => document.querySelector('[data-pref=' + p + ']').checkVisibility(), t = document.getElementById('theme-selector'), was = [v('auBg'), v('lgHoverFx'), v('lgPalette')];
@@ -648,4 +686,4 @@ async function main() {
     console.log(`\n${fail ? '✗' : '✓'} ${pass} passed, ${fail} failed · PNGs in ${OUT}`);
     clearTimeout(bail); await send('Browser.close').catch(() => {}); ws.close(); await sleep(800); process.exit(fail ? 1 : 0);
 }
-main().catch(e => { console.error(e); process.exit(2); });
+if (require.main === module) main().catch(e => { console.error(e); process.exit(2); }); else module.exports = { page, answer, api, BASE };

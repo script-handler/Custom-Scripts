@@ -9,3 +9,5 @@ shell-dev/ref/design-v2/
 glass theme mock
 # Wrangler local cache (account id/email)
 .wrangler/
+
+.playwright-mcp/

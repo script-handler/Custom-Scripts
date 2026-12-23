@@ -603,17 +603,122 @@ function liquid(p) {
         spatial: SPR.ss, 'spatial-fast': SPR.sd, effects: SPR.xs, drift: 'atcDrift 36s ease-in-out infinite alternate', 'lg-bevel': BEVEL(mix(acc, '#FFFFFF', .6)) };
     return { c, st, x };
 }
-const FONT = { my: 'family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000', aurora: 'family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Sora:wght@400;500;600;700',
+// MATERIAL YOU dynamic colour: a compact port of Material Color Utilities (Apache-2.0): CAM16/HCT, tonal palettes and the 2025
+// color spec (Pixel's Neutral, Soft, Bright, Bold; three contrast levels). A seed (swatch, custom or the Desk Card image) → 5 key colours → palettes → every M3 role.
+const VC = (() => { const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, w = [95.047, 100, 108.883];
+    const M = [[.401288, .650173, -.051461], [-.250268, 1.204414, .045854], [-.002079, .048952, .953127]], dot = (m, v) => m.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+    const La = 200 / Math.PI * 18.418651851244416 / 100, d = Math.min(1, Math.max(0, 1 - Math.exp((-La - 42) / 92) / 3.6)), wR = dot(M, w), D = wR.map(x => d * 100 / x + 1 - d);
+    const k = 1 / (5 * La + 1), fl = k ** 4 * La + .1 * (1 - k ** 4) ** 2 * Math.cbrt(5 * La), n = .18418651851244416, z = 1.48 + Math.sqrt(n), nbb = .725 / n ** .2;
+    const ad = x => { const f = (fl * Math.abs(x) / 100) ** .42; return Math.sign(x) * 400 * f / (f + 27.13); }, A = wR.map((x, i) => ad(x * D[i]));
+    return { lin, M, D, fl, n, z, nbb, aw: (2 * A[0] + A[1] + .05 * A[2]) * nbb, ad, c: .69 }; })();
+const yOfL = l => { const f = (l + 16) / 116; return 100 * (f ** 3 > 216 / 24389 ? f ** 3 : (116 * f - 16) / (24389 / 27)); };
+const lOfY = y => { y /= 100; return 116 * (y > 216 / 24389 ? Math.cbrt(y) : (24389 / 27 * y + 16) / 116) - 16; };
+// hex → [hue, chroma, tone]
+function hctOf(h) {
+    const L = hex(h).map(VC.lin).map(v => v * 100), X = [.41233895 * L[0] + .35762064 * L[1] + .18051042 * L[2], .2126 * L[0] + .7152 * L[1] + .0722 * L[2], .01932141 * L[0] + .11916382 * L[1] + .95034478 * L[2]];
+    const [r, g, b] = VC.M.map((m, i) => VC.ad((m[0] * X[0] + m[1] * X[1] + m[2] * X[2]) * VC.D[i])), a = (11 * r - 12 * g + b) / 11, bb = (r + g - 2 * b) / 9;
+    const hu = (Math.atan2(bb, a) * 180 / Math.PI + 360) % 360, J = 100 * ((40 * r + 20 * g + b) / 20 * VC.nbb / VC.aw) ** (VC.c * VC.z);
+    const t = 50000 / 13 * .25 * (Math.cos((hu < 20.14 ? hu + 360 : hu) * Math.PI / 180 + 2) + 3.8) * VC.nbb * Math.hypot(a, bb) / ((20 * r + 20 * g + 21 * b) / 20 + .305);
+    return [hu, t ** .9 * (1.64 - .29 ** VC.n) ** .73 * Math.sqrt(J / 100), lOfY(X[1])];
+}
+// J, C, h → linear sRGB ×100, unclamped
+function jch(J, C, h) {
+    const t = (C && J ? C / Math.sqrt(J / 100) / (1.64 - .29 ** VC.n) ** .73 : 0) ** (1 / .9), r = h * Math.PI / 180, e = .25 * (Math.cos(r + 2) + 3.8);
+    const p2 = VC.aw * (J / 100) ** (1 / VC.c / VC.z) / VC.nbb, g = 23 * (p2 + .305) * t / (23 * 50000 / 13 * e * VC.nbb + 11 * t * Math.cos(r) + 108 * t * Math.sin(r));
+    const a = g * Math.cos(r), b = g * Math.sin(r), F = [460 * p2 + 451 * a + 288 * b, 460 * p2 - 891 * a - 261 * b, 460 * p2 - 220 * a - 6300 * b].map((x, i) => { x /= 1403;
+        return Math.sign(x) * 100 / VC.fl * Math.max(0, 27.13 * Math.abs(x) / (400 - Math.abs(x))) ** (1 / .42) / VC.D[i]; });
+    const X = [1.86206786 * F[0] - 1.01125463 * F[1] + .14918677 * F[2], .38752654 * F[0] + .62144744 * F[1] - .00897398 * F[2], -.0158415 * F[0] - .03412294 * F[1] + 1.04996444 * F[2]];
+    return [[3.2413774792388685, -1.5376652402851851, -.49885366846268053], [-.9691452513005321, 1.8758853451067872, .04156585616912061], [.05562093689691305, -.20395524564742123, 1.0571799111220335]].map(m => m[0] * X[0] + m[1] * X[1] + m[2] * X[2]);
+}
+const rgbHex = L => '#' + L.map(v => Math.round(255 * Math.min(1, Math.max(0, (v /= 100) <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055))).toString(16).padStart(2, '0')).join('').toUpperCase();
+// HCT → hex: J found for the tone, chroma lowered until in gamut
+function hctHex(h, c, t) {
+    if (t <= .5) return '#000000'; if (t >= 99.5) return '#FFFFFF';
+    const Y = yOfL(t), atJ = C => { let lo = 0, hi = 100, L; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; L = jch(m, C, h); (.2126 * L[0] + .7152 * L[1] + .0722 * L[2] < Y ? lo = m : hi = m); } return L; };
+    const ok = L => L.every(v => v > -.01 && v < 100.01); let L = atJ(c); if (ok(L)) return rgbHex(L);
+    let lo = 0, hi = c, best = atJ(0); for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2, x = atJ(m); if (ok(x)) { lo = m; best = x; } else hi = m; }
+    return rgbHex(best);
+}
+const tpal = (h, c) => { const m = {}; h = (h % 360 + 360) % 360; const f = (t, k = 1) => m[t + '|' + k] || (m[t + '|' + k] = hctHex(h, c * k, t)); f.h = h; f.c = c; return f; };
+const rot = (h, B, A) => { for (let i = 0; i < B.length - 1; i++) if (B[i] <= h && h < B[i + 1]) return (h + A[i] + 360) % 360; return h; };
+const within = (h, a, b) => h >= a && h < b, isYel = h => within(h, 105, 125), isCyan = h => within(h, 170, 207);
+// The four Pixel intensities as the 2025 spec's palettes (Neutral, Tonal Spot, Vibrant, Expressive): [hue, chroma] of primary, secondary,
+// tertiary, neutral, error, then the neutral's chroma ×: container-low, container, high, highest, dim, bright (dark), text.
+const MY_VAR = {
+    neutral: (h, d) => [[h, within(h, 250, 270) ? 12 : 8], [h, within(h, 250, 270) ? 6 : 4], [rot(h, [0, 38, 105, 161, 204, 278, 333, 360], [-32, 26, 10, -39, 24, -15, -32]), 20], [h, 1.4], 50, [1.3, 1.6, 1.9, 2.2, 2.5, 2.5, 2.2]],
+    soft: (h, d) => [[h, d ? 26 : 32], [h, 16], [rot(h, [0, 20, 71, 161, 333, 360], [-40, 48, -32, 40, -32]), 28], [h, 5], 60, [1.25, 1.4, 1.5, 1.7, 1.7, 1.7, 1.7]],
+    bright: (h, d) => { const V = [0, 38, 105, 140, 333, 360], A = [-14, 10, -14, 10, -14]; return [[h, 74], [rot(h, V, A), 56], [rot(h, [0, 38, 71, 105, 140, 161, 253, 333, 360], [-72, 35, 24, -24, 62, 50, 62, -72]), 56], [rot(h, V, A), 28], 80, [1.08, 1.15, 1.22, 1.29, 1.36, 1.36, 1]]; },
+    bold: (h, d) => { const B = [0, 105, 140, 204, 253, 278, 300, 333, 360], n = rot(h, [0, 71, 124, 253, 278, 300, 360], [10, 0, 10, 0, 10, 0]), y = isYel(n);
+        return [[h, d ? 36 : 48], [rot(h, B, [-160, 155, -100, 96, -96, -156, -165, -160]), d ? 16 : 24], [rot(h, B, [-165, 160, -105, 101, -101, -160, -170, -165]), 48], [n, d ? (y ? 6 : 14) : 18], 64, y ? [1.3, 1.6, 1.95, 2.3, 2.7, 2.7, d ? 3 : 2.3] : [1.15, 1.3, 1.45, 1.6, 1.75, 1.75, 1.6]]; } };
+const styleOf = s => MY_VAR[s] ? s : 'soft';
+// Contrast ratio of two tones; fgT: the tone at ratio k on bg, lighter on dark grounds, darker on light ones, the better of the two when neither reaches it.
+const tcon = (a, b) => { const x = yOfL(a), y = yOfL(b); return (Math.max(x, y) + 5) / (Math.min(x, y) + 5); };
+const fgT = (bg, k) => { const y = yOfL(bg), lY = k * (y + 5) - 5, dY = (y + 5) / k - 5, l = lY > 100 ? 100 : Math.min(100, lOfY(lY) + .4), dk = dY < 0 ? 0 : Math.max(0, lOfY(dY) - .4), lr = tcon(l, bg), dr = tcon(dk, bg);
+    return Math.round(bg) < 60 ? (lr >= k || lr >= dr || Math.abs(lr - dr) < .1 && lr < k && dr < k ? l : dk) : dr >= k || dr >= lr ? dk : l; };
+// The tone where a palette reaches its chroma, from white down (tMax) or black up (tMin)
+const tSeek = {}, seek = (p, down) => { const K = p.h.toFixed(2) + '|' + p.c + down; if (tSeek[K] !== undefined) return tSeek[K]; let t = down ? 100 : 0, best = t, bc = 0;
+    for (; t >= 0 && t <= 100; t += down ? -1 : 1) { const c = hctOf(p(t))[1]; if (c > bc) { bc = c; best = t; } if (bc >= p.c - .05) break; } return tSeek[K] = best; };
+const clampT = (v, a, b) => Math.min(b, Math.max(a, v)), tMax = (p, a = 0, b = 100) => clampT(seek(p, true), a, b), tMin = (p, a = 0, b = 100) => clampT(seek(p, false), a, b);
+// Contrast curves by default ratio: Standard, Medium, High
+const CURVE = { 1.5: [1.5, 3, 5.5], 3: [3, 4.5, 7], 4.5: [4.5, 7, 11], 6: [6, 7, 11], 7: [7, 11, 21], 9: [9, 11, 21], 11: [11, 21, 21] };
+// Blend.harmonize: a status colour's hue turned toward the seed, at most 15°
+const harm = (a, s) => { const d = 180 - Math.abs(Math.abs(a[0] - s[0]) - 180), r = Math.min(d / 2, 15) * (((s[0] - a[0]) % 360 + 360) % 360 <= 180 ? 1 : -1); return [(a[0] + r + 360) % 360, a[1]]; };
+const MY_ST = { ok: '#1E8A5A', low: '#1F5FBF', tense: '#9A5200', void: '#5B3FB8', home: '#B0164E' };
+// seed, intensity, dark, contrast level 0 | 1 | 2 → every role (material-color-utilities ColorSpec2025, phone)
+function m3Scheme(seed, style, d, lv = 0) {
+    const s = hctOf(seed), v = styleOf(style), h = s[0], [Pp, Sp, Tp, Np, ec, M] = MY_VAR[v](h, d), P = tpal(...Pp), S = tpal(...Sp), Q = tpal(...Tp), N = tpal(...Np), E = tpal([12, 22, 32, 12, 22, 32, 22, 12][[3, 13, 23, 33, 43, 153, 273, 361].findIndex(x => h < x)], ec);
+    const vib = v === 'bright', bold = v === 'bold', neu = v === 'neutral', y = isYel(N.h), cy = isCyan(P.h), T = (l, k) => d ? k : l, c = {}, W = (a, b, e) => y ? a : vib ? b : e;
+    const hs = T(W(90, 85, 87), 18), ratio = k => CURVE[k][lv], bgFix = t => t >= 57 ? Math.max(65, t) : Math.min(49, t);
+    const at = (t, bg, k) => tcon(bg, t) >= ratio(k) ? t : fgT(bg, ratio(k));
+    // An accent and its container: the container may move for contrast, the accent stays 5 tones off it (darker in light, lighter in dark).
+    const grp = (n, p, a, b, onK = 6) => { const ct = lv ? bgFix(at(b, hs, 1.5)) : b, t = bgFix(at(d ? Math.max(a, Math.min(100, ct + 5)) : Math.min(a, Math.max(0, ct - 5)), hs, 4.5));
+        c[n] = p(t); c['on-' + n] = p(fgT(t, ratio(6))); c[n + '-container'] = p(ct); c['on-' + n + '-container'] = p(fgT(ct, ratio(onK))); };
+    grp('primary', P, neu ? T(40, 80) : v === 'soft' ? T(tMax(P), 80) : bold ? tMax(P, 0, d ? (cy ? 88 : 98) : isYel(P.h) ? 25 : 98) : tMax(P, 0, cy ? 88 : 98),
+        neu ? T(90, 30) : v === 'soft' ? (d ? tMin(P, 35, 93) : tMax(P, 0, 90)) : bold ? (d ? tMin(P, 30, 93) : tMax(P, 78, cy ? 88 : 90)) : d ? tMin(P, 66, 93) : tMax(P, 66, cy ? 88 : 93));
+    grp('secondary', S, neu ? (d ? tMin(S, 0, 98) : tMax(S)) : vib ? tMax(S, 0, T(98, 90)) : d ? 80 : tMax(S), vib ? (d ? tMin(S, 30, 40) : tMax(S, 84, 90)) : bold ? (d ? 15 : tMax(S, 90, 95)) : T(90, 25));
+    const qc = isCyan(Q.h); grp('tertiary', Q, vib || bold ? tMax(Q, 0, qc ? 88 : T(100, 98)) : tMax(Q, 0, T(100, 98)), neu ? tMax(Q, 0, T(96, 93)) : v === 'soft' ? tMax(Q, 0, T(100, 93)) : bold ? tMax(Q, 75, qc ? 88 : T(100, 93)) : tMax(Q, T(72, 0), T(100, 93)));
+    grp('error', E, d ? tMin(E, 0, 98) : tMax(E), d ? tMin(E, 30, 93) : tMax(E, 0, 90), 4.5);
+    [['surface', W(99, 97, 98), 4, 1], ['surface-dim', hs, 4, T(M[4], 1)], ['surface-bright', W(99, 97, 98), 18, T(1, M[5])], ['surface-container-lowest', 100, 0, 1], ['surface-container-low', W(98, 95, 96), 6, M[0]], ['surface-container', W(96, 92, 94), 9, M[1]],
+        ['surface-container-high', W(94, 90, 92), 12, M[2]], ['surface-container-highest', W(92, 88, 90), 15, M[3]], ['inverse-surface', 4, 98, 1]].forEach(([k, l, x, m]) => c[k] = N(T(l, x), m));
+    c['on-surface'] = N(vib ? at(tMax(tpal(N.h, N.c * 1.1)), hs, T(9, 11)) : fgT(hs, ratio(T(9, 11))), M[6]);
+    [['on-surface-variant', T(4.5, 6)], ['outline', 3], ['outline-variant', 1.5]].forEach(([k, r]) => c[k] = N(fgT(hs, ratio(r)), M[6]));
+    c['inverse-on-surface'] = N(fgT(T(4, 98), ratio(7))); c['inverse-primary'] = P(at(tMax(P), T(4, 98), 6)); c.scrim = c.shadow = '#000000';
+    const st = { danger: c.error, 'danger-container': c['error-container'], 'on-danger-container': c['on-error-container'] };
+    for (const k in MY_ST) { const p = tpal(...harm(hctOf(MY_ST[k]), s)), b = T(87, 25); st[k] = p(at(T(40, 80), hs, 4.5)); st[k + '-container'] = p(b); st['on-' + k + '-container'] = p(fgT(b, ratio(7))); }
+    return { c, st, x: { ink: c.primary, fill: c.primary, 'on-fill': c['on-primary'], track: c['secondary-container'], 'state-ink': c['on-surface'] } };
+}
+// Desk Card image → up to four seeds, as Android's wallpaper picker: a hue histogram scored like MCU Score (share in ±14°, chroma toward 48),
+// then the best that sit furthest apart in hue (90° down to 15°)
+function seedsFromImage(img) {
+    const cv = D.createElement('canvas'), n = cv.width = cv.height = 112, g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, n, n);
+    const px = g.getImageData(0, 0, n, n).data, bins = Array.from({ length: 360 }, () => [0, 0, 0]); let tot = 0;
+    for (let i = 0; i < px.length; i += 12) { if (px[i + 3] < 250) continue; const [h, c, t] = hctOf('#' + [px[i], px[i + 1], px[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('')), b = bins[Math.floor(h) % 360]; b[0]++; b[1] += c; b[2] += t; tot++; }
+    const list = bins.map(([k, c, t], h) => { if (!k) return null; c /= k; let w = 0; for (let j = -14; j <= 14; j++) w += bins[(h + j + 360) % 360][0]; const p = w / tot; return c < 5 || p <= .01 ? null : { h, sc: p * 70 + (c - 48) * (c < 48 ? .1 : .3), hex: hctHex(h + .5, c, clampT(t / k, 30, 70)) }; }).filter(Boolean).sort((a, b) => b.sc - a.sc);
+    let out = []; for (let gap = 90; gap >= 15 && out.length < 4; gap--) { out = []; for (const x of list) if (out.length < 4 && out.every(o => 180 - Math.abs(Math.abs(o.h - x.h) - 180) >= gap)) out.push(x); }
+    return out.map(x => x.hex);
+}
+const FONT = { my: 'family=Google+Sans+Flex:opsz,wght,ROND@6..144,400..800,0..100', aurora: 'family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Sora:wght@400;500;600;700',
     cyber: 'family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono' };
 FONT.lg = FONT.aurora;
-// The active family's tokens on <html>; rebuilt only when the theme, the browser scheme or a cyber colour changes.
+// Material You seeds (Settings › Colour): swatches, Custom (mySeed), or one of the Desk Card image's four (atcMySeedImg).
+const MY_SEEDS = { blue: '#1A73E8', purple: '#7E57C2', teal: '#009688', green: '#43A047', amber: '#F9A825', red: '#E53935', pink: '#D81B60' };
+const okHex = v => /^#[0-9a-f]{6}$/i.test(v || ''), myHexes = () => (lsJSON('atcMySeedImg').hexes || []).filter(okHex), MC = matchMedia('(prefers-contrast: more)');
+const mySeedOf = p => { const n = /^image([2-4]?)$/.exec(p.myColor), x = n && myHexes(); return MY_SEEDS[p.myColor] || (x && (x[(+n[1] || 1) - 1] || x[0])) || (okHex(p.mySeed) ? p.mySeed : MY_SEEDS.blue); };
+const myLevel = p => ({ medium: 1, high: 2 })[p.myContrast] || (MC.matches ? 2 : 0); // Standard follows the OS "more contrast" setting
+// Material's component tokens over DEF: tinted layers, softer corners, Google Sans Flex with its rounded axis.
+const MYF = "'Google Sans Flex','Roboto Flex',Roboto,system-ui,sans-serif";
+const MYX = { tile: MSC('surface-container-highest'), 'hero-ink': MSC('on-primary-container'), 'r-hero': '36px', 'r-card': '28px', 'r-chip': '12px', 'r-field': '28px', 'font-display': MYF, 'font-num': MYF, 'font-body': MYF,
+    'num-fvs': "'ROND' 100", 'num-fvs-sm': "'ROND' 100", 'display-fvs': "'ROND' 60" };
+// The active family's tokens on <html>; rebuilt only when the theme, the browser scheme, a cyber colour or the Material seed changes.
 let tokKey = '', isDark = false;
 function tokens() {
-    const p = P(), fam = famOf(p.displayTheme), dark = fam === 'cyber' || fam === 'lg' || (fam !== 'biz' && MQ.matches);
-    const key = fam + dark + (fam === 'cyber' ? CY.map(k => p[k]).join() + p.cyberGlowIntensity : fam === 'lg' ? LG_KEYS.map(k => p[k]).join() : fam === 'aurora' ? p.auPalette : '');
+    const p = P(), fam = famOf(p.displayTheme), myd = fam === 'my' ? { light: 0, dark: 1 }[p.myMode] : undefined, seed = fam === 'my' && mySeedOf(p);
+    const dark = fam === 'cyber' || fam === 'lg' || (fam !== 'biz' && (myd === undefined ? MQ.matches : !!myd));
+    const key = fam + dark + (fam === 'cyber' ? CY.map(k => p[k]).join() + p.cyberGlowIntensity : fam === 'lg' ? LG_KEYS.map(k => p[k]).join() : fam === 'aurora' ? p.auPalette : seed ? seed + p.myStyle + myLevel(p) : '');
     if (key === tokKey) return dark; tokKey = key;
     let c = {}, st = {}, x, aur = null; const ap = fam === 'aurora' && auPal(p);
     if (fam === 'cyber' || fam === 'lg') ({ c, st, x } = (fam === 'lg' ? liquid : cyber)(p));
+    else if (seed) { ({ c, st, x } = m3Scheme(seed, p.myStyle, dark, myLevel(p))); x = { ...x, ...MYX }; }
     else if (ap) ({ c, st, x, aur } = auroraPal(ap, dark));
     else { const v = SCHEMES[fam + '-' + (dark ? 'dark' : 'light')].split(' '); ROLES.forEach((r, i) => c[r] = v[i]); ST.forEach((r, i) => st[r] = v[ROLES.length + i]);
         const [ink, fill, onFill, track] = v.slice(ROLES.length + ST.length); x = { ink, fill, 'on-fill': onFill, track, 'state-ink': c['on-surface'], ...(fam === 'aurora' ? AURORA(dark) : fam === 'biz' ? BIZ : {}) }; }
@@ -625,7 +730,7 @@ function tokens() {
     style('atc-x-tokens', `html{${vars.join(';')}}` + (aur ? `:root:root{${aur.map((v, i) => `--aurora-${i + 1}:${v}`).join(';')}}${AW}{--att-panel:${MSC('surface')};--att-text:${MSC('on-surface')};--att-muted:${MSC('on-surface-variant')};`
         + `--att-accent:var(--x-fill);--att-on-accent:var(--x-on-fill);--att-ink:var(--x-ink);--att-track:var(--x-track);--att-card:${mc('surface', 72)};--att-inner-b:${mc('primary', dark ? 22 : 14)}${dark ? `;background:linear-gradient(135deg,${mc('surface-dim', 92)},${mc('surface-container-lowest', 88)})` : ''}}`
         + `html[data-atc-theme=glassmorphic] .ach-ui{--ach-surface:${MSC('surface')};--ach-panel:${mc('surface', 72)};--ach-text:${MSC('on-surface')};--ach-muted:${MSC('on-surface-variant')};--ach-accent:var(--x-fill);--ach-on-accent:var(--x-on-fill);--ach-ink:var(--x-ink);--ach-track:var(--x-track);--ach-focus:var(--x-ink)}` : ''));
-    H.dataset.xFam = fam; H.toggleAttribute('data-x-glass', fam === 'lg' || fam === 'aurora'); isDark = dark;
+    H.dataset.xFam = fam; H.toggleAttribute('data-x-glass', fam === 'lg' || fam === 'aurora'); H.toggleAttribute('data-x-dark', dark); isDark = dark;
     let f = D.getElementById('atc-x-fonts'); const href = FONT[fam] && 'https://fonts.googleapis.com/css2?' + FONT[fam] + '&display=swap';
     if (!href) { if (f) f.remove(); } else { if (!f) { f = D.createElement('link'); f.id = 'atc-x-fonts'; f.rel = 'stylesheet'; D.head.appendChild(f); } if (f.getAttribute('href') !== href) f.href = href; }
     return dark;
@@ -655,6 +760,8 @@ function ringHTML(s, st, pO, pI) {
 }
 
 const ICON = { // Material icons, 24px
+    palette: 'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
+    image: 'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
     search: 'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14',
     vis: 'M12 6c3.79 0 7.17 2.13 8.82 5.5C19.17 14.87 15.79 17 12 17s-7.17-2.13-8.82-5.5C4.83 8.13 8.21 6 12 6m0-2C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 5c1.38 0 2.5 1.12 2.5 2.5S13.38 14 12 14s-2.5-1.12-2.5-2.5S10.62 9 12 9m0-2c-2.48 0-4.5 2.02-4.5 4.5S9.52 16 12 16s4.5-2.02 4.5-4.5S14.48 7 12 7z',
     visoff: 'M12 6c3.79 0 7.17 2.13 8.82 5.5-.59 1.22-1.42 2.27-2.41 3.12l1.41 1.41c1.39-1.23 2.49-2.77 3.18-4.53C21.27 7.11 17 4 12 4c-1.27 0-2.49.2-3.64.57l1.65 1.65C10.66 6.09 11.32 6 12 6zm-1.07 1.14L13 9.21c.57.25 1.03.71 1.28 1.28l2.07 2.07c.08-.34.14-.7.14-1.07C16.5 9.01 14.48 7 12 7c-.37 0-.72.05-1.07.14zM2.01 3.87l2.68 2.68C3.06 7.83 1.77 9.53 1 11.5 2.73 15.89 7 19 12 19c1.52 0 2.98-.29 4.32-.82l3.42 3.42 1.41-1.41L3.42 2.45 2.01 3.87zm7.5 7.5l2.61 2.61c-.04.01-.08.02-.12.02-1.38 0-2.5-1.12-2.5-2.5 0-.05.01-.08.01-.13zm-3.4-3.4l1.75 1.75c-.23.55-.36 1.15-.36 1.78 0 2.48 2.02 4.5 4.5 4.5.63 0 1.23-.13 1.77-.36l.98.98c-.88.24-1.8.38-2.75.38-3.79 0-7.17-2.13-8.82-5.5.7-1.43 1.72-2.61 2.93-3.53z',
@@ -1622,50 +1729,171 @@ ${ATL} .pagination button.page-link:disabled{opacity:.5}
 ${ATL} .form-inline label{margin-right:10px;font-size:12px;font-weight:500;color:${OSV}}
 ${ATL} .form-inline select{width:auto;height:36px!important;padding:0 28px 0 12px!important;font-size:14px!important;border:1px solid ${MSC('outline')}!important;border-radius:var(--x-r-field)!important}` + GEN_CSS + LR_CSS + ICONS_CSS;
 
-// MATERIAL YOU: a fourth widget theme over the glass base, like Just Business. M3 tokens (Google blue baseline),
-// flat tonal surfaces, M3 shapes and type. Light/dark follows the browser, like the portal.
-const M3 = d => d
-    ? '--att-panel:#131314;--att-card:#1e1f20;--att-border:#444746;--att-shadow:none;--att-text:#e3e3e3;--att-muted:#c4c7c5;--att-accent:#a8c7fa;--att-on-accent:#062e6f;--att-ink:#a8c7fa;--att-track:#0842a0;--att-inner:#282a2c;--att-inner-b:#333537;--att-scheme:dark;--att-ok:#6dd58c;--att-danger:#f2b8b5;--att-low:#a8c7fa;--att-tense:#ffb68a;--att-void:#d0bcff;--att-up:#6dd58c;--att-run:#fdd663;--att-home:#ffb1c8;--m-pc:#0842a0;--m-on-pc:#d3e3fd;--m-sc:#1e1f20;--m-sch:#333537;--m-out:#8e918f;--m-inv:#e3e3e3;--m-on-inv:#303030;color-scheme:dark'
-    : '--att-panel:#f8fafd;--att-card:#ffffff;--att-border:#e1e3e1;--att-shadow:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15);--att-text:#1f1f1f;--att-muted:#444746;--att-accent:#0b57d0;--att-on-accent:#ffffff;--att-ink:#0b57d0;--att-track:#d3e3fd;--att-inner:#f0f4f9;--att-inner-b:#e1e3e1;--att-scheme:light;--att-ok:#146c2e;--att-danger:#b3261e;--att-low:#0b57d0;--att-tense:#8a5300;--att-void:#6750a4;--att-up:#146c2e;--att-run:#8a5300;--att-home:#b0164e;--m-pc:#d3e3fd;--m-on-pc:#041e49;--m-sc:#f0f4f9;--m-sch:#dde3ea;--m-out:#747775;--m-inv:#303030;--m-on-inv:#f2f2f2;color-scheme:light';
-const T = '#total-time-summary.mat-theme', MS = 'html.atc-mat :is(.settings-modal,.xp-milestone-notification)';
+// MATERIAL ICONS for the panel and Settings: the widget's multicolour icons masked to one colour (Material Icons, Apache-2.0; the snake,
+// blocks, bricks, 8-ball and beads are ours), under this theme only.
+const MI = (d, x = '') => `<path d='${d}'/>${x}`, MYI = {
+    'g-snake': "<path d='M5.5 19H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5' fill='none' stroke='#000' stroke-width='3.2' stroke-linecap='round'/><circle cx='17.6' cy='5' r='2.9'/>",
+    'g-typist': MI('M20 5H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-9 3h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-1 2H5v-2h2zm0-3H5V8h2zm9 7H8v-2h8zm0-4h-2v-2h2zm0-3h-2V8h2zm3 3h-2v-2h2zm0-3h-2V8h2z'),
+    'g-tetris': [[3, 6], [9.3, 6], [15.6, 6], [9.3, 12.3]].map(([x, y]) => `<rect x='${x}' y='${y}' width='5.5' height='5.5' rx='1.4'/>`).join(''),
+    'g-aim': "<g fill='none' stroke='#000' stroke-width='2'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/></g><circle cx='12' cy='12' r='2'/>",
+    'g-breakout': [[3, 4], [9.3, 4], [15.6, 4], [3, 8], [9.3, 8]].map(([x, y]) => `<rect x='${x}' y='${y}' width='5.4' height='3' rx='1'/>`).join('') + "<circle cx='15.5' cy='13.5' r='1.7'/><rect x='6.5' y='18' width='11' height='3' rx='1.5'/>",
+    'g-pool': MI('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z', "<g fill='none' stroke='#000' stroke-width='1.3'><circle cx='12' cy='10.5' r='1.3'/><circle cx='12' cy='13.5' r='1.6'/></g>").replace("<path", "<path fill-rule='evenodd'"),
+    'g-ludo': MI('M19 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM7.5 18a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0-9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0-9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z'),
+    'g-tasbih': Array.from({ length: 10 }, (_, i) => `<circle cx='${(12 + 6.6 * Math.sin(i * Math.PI / 5)).toFixed(1)}' cy='${(9 - 6.6 * Math.cos(i * Math.PI / 5)).toFixed(1)}' r='1.8'/>`).join('') + "<path d='M12 16v5.5M10 22h4' stroke='#000' stroke-width='1.8' stroke-linecap='round'/>",
+    trophy: MI('M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1a5 5 0 0 0 4.39 4.94A5 5 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5 5 0 0 0 3.61-2.96A5 5 0 0 0 21 8V7a2 2 0 0 0-2-2zM5 8V7h2v3.82A3 3 0 0 1 5 8zm14 0a3 3 0 0 1-2 2.82V7h2z'),
+    sparkle: MI('m19 9 1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25z'),
+    flame: MI('M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36A13.9 13.9 0 0 0 4 14a8 8 0 0 0 16 0C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z'),
+    'u-settings': MI('M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z'),
+    info: MI('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z'), float: MI('M19 11h-8v6h8zm4 8V4.98A2 2 0 0 0 21 3H3a2 2 0 0 0-2 1.98V19c0 1.1.9 2 2 2h18a2 2 0 0 0 2-2zm-2 .02H3V4.97h18z'),
+    monitor: MI('M21 2H3a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H3V4h18z'), 'f-skins': MI(ICON.palette), 'f-theme': MI('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm1-17.93A8 8 0 0 1 13 19.93z'),
+    smile: MI('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm3.5 6.5a5.5 5.5 0 0 0 5.11-3.5H6.89A5.5 5.5 0 0 0 12 17.5z'),
+    'f-shifts': MI('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z'), 'f-cloud': MI('M19.35 10.04A7.49 7.49 0 0 0 5.35 8.04 6 6 0 0 0 6 20h13a5 5 0 0 0 .35-9.96z') };
+MYI['g-board'] = MYI.trophy; MYI.spark = MYI.sparkle; MYI.gear = MYI['u-settings']; MYI.check = MI('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z');
+const MYI_CSS = Object.entries(MYI).map(([k, v]) => { const u = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${v}</svg>`)}") center/100% no-repeat`, q = `html.atc-mat ${k === 'smile' ? '#attendance-settings-modal' : ':is(#total-time-summary,#attendance-settings-modal)'} svg[data-icon=${k}]`; // smile is also a mood face
+    return `${q}{background:currentColor;-webkit-mask:${u};mask:${u}}${q}>*{display:none}`; }).join('');
+
+// MATERIAL YOU: the widget panel on the M3 roles tokens() writes. Expressive layout: a primary-container hero for the countdown, tinted
+// layers, segmented blocks (2px gaps, 4px inner and 20px outer corners, as M3's expressive lists), emphasized type, numbers in shapes.
+const T = '#total-time-summary.mat-theme', MS = 'html.atc-mat :is(.settings-modal,.xp-milestone-notification,.ach-ui)', SCH = MSC('surface-container-highest');
+const MAT_VARS = `--att-panel:${MSC('surface')};--att-card:${MSC('surface-container')};--att-border:transparent;--att-shadow:none;--att-text:${MSC('on-surface')};--att-muted:${MSC('on-surface-variant')};`
+    + `--att-accent:${MSC('primary')};--att-on-accent:${MSC('on-primary')};--att-ink:${MSC('primary')};--att-track:${MSC('secondary-container')};--att-inner:${SCH};--att-inner-b:${MSC('outline-variant')};`
+    + `--att-ok:var(--x-ok);--att-danger:${MSC('error')};--att-low:var(--x-low);--att-tense:var(--x-tense);--att-void:var(--x-void);--att-up:var(--x-ok);--att-run:var(--x-tense);--att-home:var(--x-home);`
+    + `--m-sc:${MSC('surface-container-high')};--m-sch:${SCH};--m-out:${MSC('outline')};--att-display:${MYF};--att-scheme:light;color-scheme:light`;
+const LAY = n => `linear-gradient(color-mix(in srgb,currentColor ${n}%,transparent),color-mix(in srgb,currentColor ${n}%,transparent))`;
+// A pill that squares off to 12px while pressed, with an 8/10% state layer.
+const PILL = s => `${s}{border:0;border-radius:999px;box-shadow:none;transform:none;transition:border-radius var(--x-spatial-fast),background-color .2s}${s}:hover{box-shadow:none;transform:none;filter:none;background-image:${LAY(8)}}${s}:active{border-radius:12px;background-image:${LAY(10)}}`;
+// A connected button group: 2px gaps, 8px inner corners, the ends round; the chosen or main one a full pill.
+const GROUP = (g, b, on) => `${g}{gap:2px!important}${g}>${b}{border-radius:8px}${g}>${b}:first-child{border-radius:20px 8px 8px 20px}${g}>${b}:last-child{border-radius:8px 20px 20px 8px}${g}>${b}${on}{border-radius:999px}${g}>${b}:active{border-radius:12px}`;
+// The linear indicator: an active track, a 4px gap (a border in the card's colour), the stop dot at the end.
+const LIN = (bar, fill, card) => `${bar}{position:relative;height:6px!important;margin:4px 0;border:0;border-radius:3px;background:var(--att-track)!important;box-shadow:none!important;overflow:visible;transform:none}`
+    + `${bar}::after{content:"";display:block;position:absolute;right:0;top:0;width:6px;height:6px;border-radius:50%;background:var(--att-accent);opacity:1;animation:none}${bar}::before{display:none}`
+    + `${fill}{position:relative;box-sizing:border-box;height:6px;min-width:4px;border-radius:3px;border-right:4px solid ${MSC(card)};background:var(--att-accent)!important;background-clip:padding-box!important;box-shadow:none!important;animation:none!important;transition:width var(--x-spatial)}${fill}::before,${fill}::after{display:none}`;
+// On the hero colour, primary, tracks and secondary text come from its own on-colour.
+const ONH = MSC('on-primary-container'), HERO = `--md-sys-color-primary:${ONH};--md-sys-color-on-primary:${MSC('primary-container')};--md-sys-color-secondary:${ONH};--md-sys-color-on-surface:${ONH};--md-sys-color-on-surface-variant:color-mix(in srgb,${ONH} 82%,transparent);--x-ink:${ONH};--x-fill:${ONH};--x-on-fill:${MSC('primary-container')};--x-track:color-mix(in srgb,${ONH} 20%,transparent);--x-tile-2:color-mix(in srgb,${ONH} 13%,transparent);--x-on-tile-2:${ONH}`;
+const DECO = (s, shape, box, ink) => `${s}::after{content:"";position:absolute;${box};background:${ink};opacity:.08;clip-path:var(--x-sh-${shape});pointer-events:none}`;
 const MAT_CSS = `
-${T},${MS}{${M3(0)};--att-display:'Roboto Flex',Roboto,system-ui,sans-serif}
-@media (prefers-color-scheme:dark){${T},${MS}{${M3(1)}}}
-${T}:is(*,:hover){background:var(--att-panel);border:0;border-radius:28px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--att-text);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
+${T},${MS}{${MAT_VARS}}html[data-x-dark] :is(${T},${MS}){--att-scheme:dark;color-scheme:dark}
+${T}:is(*,:hover){background:var(--att-panel);border:0;border-radius:28px;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--att-text);font-family:${MYF}}
+${T} :is(button,input,.ws-card,.ws-card *,.xpr *,.desk *,.ws-head *,.snake-game-header *){font-family:${MYF}}
 ${T}::before,${T} .rt-sweep{display:none}
-${T} .ws-card{border:0;border-radius:24px;background:var(--att-card);box-shadow:var(--att-shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
-${T}.game-mode-off .ws-card{border-radius:0;background:none;box-shadow:none}
-${T} .ws-head .summary-title{font:400 28px/1.15 var(--att-display)!important;letter-spacing:0}
-${T} .ws-head .emoji-display{background:var(--m-pc);border:0;box-shadow:none;clip-path:var(--x-sh-mood)}
-${T} .ws-head :is(.settings-button,.developer-info){border:0;border-radius:50%;background:var(--m-sc);color:var(--att-text);transition:background .2s}
-${T} .ws-head :is(.settings-button,.developer-info):hover{background:var(--m-sch)}
-${T} .ws-head .pip-button{height:40px;border-radius:20px;padding:0 24px 0 16px;font:500 14px/1 var(--att-display);letter-spacing:.1px;box-shadow:none;transition:box-shadow .2s}
-${T} .ws-head .pip-button:hover{box-shadow:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15)}
-${T} .ws-k{font:500 14px/1.4 var(--att-display);letter-spacing:.1px;text-transform:none}
-${T} .ws-big{font:700 57px/1 var(--att-display);font-variation-settings:'wdth' 36,'wght' 720,'opsz' 144;letter-spacing:-.25px}
-${T} .ws-at b{font:500 22px var(--att-display)}
-${T} :is(.ws-pill,.ws-tl-bar){border:0;border-radius:8px;background:var(--att-inner)}
-${T} .ws-tl-bar{border-radius:14px}
-${T} .ws-tl-work{background-image:none;animation:none;border-radius:6px}
-${T} .ws-slot.is-now{border-color:var(--att-accent);background:var(--m-pc)}
-${T} .progress-bar{height:8px!important;border:0;border-radius:4px;background:var(--att-track)!important;box-shadow:none!important}
-${T} .progress-fill{border-radius:4px;background:var(--att-accent)!important;box-shadow:none!important;animation:none!important}
-${T} :is(.progress-fill,.progress-bar)::before,${T} .progress-fill::after{display:none}
-${T} .modern-table{border:1px solid var(--att-inner-b);border-radius:16px;background:var(--att-card);box-shadow:none}
-${T} .modern-table :is(th,td){border-color:var(--att-inner-b)!important;background:transparent}
-${T} .modern-table th{color:var(--att-muted);font:500 12px/1.3 'Roboto Flex',Roboto,system-ui,sans-serif;letter-spacing:.5px;text-transform:none}
-${T} .modern-table tbody tr:hover{background:color-mix(in srgb,var(--att-text) 8%,transparent)}
+${T} :is(.ws-card,.snake-game-container,.xpr){border:0;border-radius:28px;background:var(--att-card);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--att-text)}
+${T}.game-mode-off .ws-card{border-radius:0;background:none}${T}.game-mode-off>.ws-center{border:0;background:var(--att-card);box-shadow:none;backdrop-filter:none;border-radius:32px}
+${T} .ws-head{container-type:inline-size;gap:14px;padding:0}
+${T} .ws-head .emoji-display{width:60px;height:60px;font-size:40px;background:${MSC('tertiary-container')};border:0;box-shadow:none;clip-path:var(--x-sh-mood)}
+${T} .ws-head .summary-title{color:var(--att-text);font:650 28px/34px ${MYF}!important;font-variation-settings:'ROND' 60;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${T} .ws-sub{font:500 13px/18px ${MYF};letter-spacing:.1px}
+${T} .ws-head :is(.settings-button,.developer-info){width:40px;height:40px;border:0;border-radius:50%;background:${MSC('surface-container-high')};color:${MSC('on-surface-variant')};transition:border-radius var(--x-spatial-fast),background-color .2s}
+${T} .ws-head :is(.settings-button,.developer-info):hover{background:var(--m-sch);transform:none}${T} .ws-head :is(.settings-button,.developer-info):active{border-radius:12px}
+${T} .ws-head .pip-button{height:40px;padding:0 18px 0 14px;background:var(--att-accent);color:var(--att-on-accent);font:650 14px/20px ${MYF}}
+${PILL(`${T} .ws-head .pip-button`)}
+@container (max-width:520px){${T} .ws-head .pip-text{display:none}${T} .ws-head .pip-button{width:40px;padding:0;justify-content:center}${T} .ws-head .summary-title{font-size:22px!important;line-height:28px!important}}
+@container (max-width:440px){${T} .ws-head .emoji-display{width:48px;height:48px;font-size:32px}${T} .ws-head .summary-title{font-size:20px!important;line-height:22px!important;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
+${T}:not(.game-mode-off) .ws-time{background:${MSC('primary-container')};border-radius:36px;padding:22px 24px;overflow:hidden}${T}:not(.game-mode-off) .ws-time{color:${ONH};--att-text:${ONH};--att-muted:${ONH};--att-ink:${ONH};--ws-tone:${ONH}!important;--ws-fill:${ONH}!important;--att-accent:${ONH};--att-track:color-mix(in srgb,${ONH} 20%,transparent)}
+${T}:not(.game-mode-off) .ws-time .atc-r{${HERO}}${T}:not(.game-mode-off) .ws-time .atc-r .fi{opacity:.62}
+${DECO(`${T}:not(.game-mode-off) .ws-time`, 'i3', 'right:-60px;top:-70px;width:280px;height:280px', ONH)}
+${T} .ws-time{gap:14px;container-type:inline-size}${T} .ws-time>*{position:relative;z-index:1}
+${T} .ws-time-top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"f r" "a r";align-items:end;column-gap:12px;row-gap:2px}
+${T} .ws-free{grid-area:f;min-width:0}${T} .ws-at{grid-area:a;flex-direction:row;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:0 6px;padding:0;font:500 14px/20px ${MYF};white-space:nowrap}
+${T} .ws-time-top .atc-r{grid-area:r;align-self:center;margin:0;width:clamp(96px,30cqi,120px);height:clamp(96px,30cqi,120px)}
+${T} .ws-k{font:650 15px/20px ${MYF};letter-spacing:0;text-transform:none}
+${T} .ws-big{font:700 clamp(38px,14.5cqi,72px)/1.05 ${MYF};font-variation-settings:'ROND' 100;letter-spacing:-.03em;white-space:nowrap}
+${T} .ws-at b{font:650 20px/26px ${MYF};font-variation-settings:'ROND' 100}
+${T} .ws-slot{border:0}${T} .ws-slot.is-now{background:color-mix(in srgb,${ONH} 22%,transparent);border:0;clip-path:var(--x-sh-mood);border-radius:0}
+${LIN(`${T} .ws-time .progress-bar`, `${T} .ws-time .progress-fill`, 'primary-container')}
+${T} .ws-time .progress-bar{background:linear-gradient(90deg,transparent calc(var(--rt-progress) + 2px),var(--att-track) 0)!important}${T} .ws-time .progress-fill{border-right:0}
+${T}.atc-live .ws-time .progress-fill{height:12px;margin-top:-3px;overflow:hidden;background:transparent!important}
+${T}.atc-live .ws-time .progress-fill::after{content:"";display:var(--x-wavy-d);position:absolute;top:0;bottom:0;left:0;right:-40px;background:var(--att-accent);-webkit-mask:var(--x-wave) 0 50%/40px 12px repeat-x;mask:var(--x-wave) 0 50%/40px 12px repeat-x;animation:atcSlide 1.2s linear infinite!important;animation-play-state:var(--x-anim)}
+${T} .ws-day-head{font:650 20px/26px ${MYF};font-variation-settings:'ROND' 60}
+${T} .ws-pill{height:32px;padding:0 14px;border:0;border-radius:999px;background:${MSC('secondary-container')};color:${MSC('on-secondary-container')};font:600 13px/20px ${MYF};white-space:nowrap;flex:none}
+${T} .ws-tl-bar{height:36px;border:0;border-radius:12px;background:var(--m-sch)}
+${T} .ws-tl-shift{background:color-mix(in srgb,var(--att-accent) 12%,transparent);border-color:color-mix(in srgb,var(--att-accent) 50%,transparent)}
+${T} .ws-tl-work{top:4px;bottom:4px;background:var(--att-accent);background-image:none;animation:none;border-radius:9px}${T} .ws-tl-now{background:${MSC('tertiary')};width:3px}
+${T} .ws-day .modern-table{border:0!important;border-radius:0;background:transparent;box-shadow:none;overflow:visible;border-collapse:separate;border-spacing:0 2px}
+${T} .ws-day .modern-table :is(thead,tr,th){background:transparent!important}${T} .ws-day .modern-table th{height:28px;border:0!important;color:var(--att-muted);font:600 12px/16px ${MYF}!important;letter-spacing:.2px!important;text-transform:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${T} .ws-day .modern-table :is(th,td){padding-left:12px!important;padding-right:6px!important}
+${T} .ws-day .modern-table tbody td{height:46px;border:0!important;background:var(--m-sch);font-weight:550}${T} .ws-day .modern-table tbody tr:hover td{background-image:${LAY(6)}}
+${T} .ws-day .modern-table tbody td:first-child{border-radius:4px 0 0 4px}${T} .ws-day .modern-table tbody td:last-child{border-radius:0 4px 4px 0}
+${T} .ws-day .modern-table tbody tr:first-child td:first-child{border-top-left-radius:16px}${T} .ws-day .modern-table tbody tr:first-child td:last-child{border-top-right-radius:16px}
+${T} .ws-day .modern-table tbody tr:last-child td:first-child{border-bottom-left-radius:16px}${T} .ws-day .modern-table tbody tr:last-child td:last-child{border-bottom-right-radius:16px}
+${T} .ws-day .modern-table tbody tr.rt-active td{background-color:${MSC('secondary-container')};color:${MSC('on-secondary-container')}!important}${T} .ws-day .modern-table tbody tr.rt-active td:first-child{border-radius:16px 0 0 16px}${T} .ws-day .modern-table tbody tr.rt-active td:last-child{border-radius:0 16px 16px 0}
+${T} .ws-totals{container-type:inline-size;gap:2px}
+${T} .ws-tot{height:68px;padding:0 0 0 14px;border:0;border-radius:4px;background:var(--m-sch);font:500 12px/16px ${MYF};min-width:0;white-space:nowrap;overflow:hidden}${T} .ws-tot:first-child{border-radius:20px 4px 4px 20px}${T} .ws-tot:last-child{border-radius:4px 20px 20px 4px}
+${T} .ws-tot b{font:650 clamp(12px,4.5cqi,20px)/24px ${MYF};font-variation-settings:'ROND' 100;overflow:hidden;text-overflow:ellipsis}
+${T} .game-switcher{border:0;border-radius:999px;background:var(--m-sch);padding:5px;color:${MSC('on-surface-variant')}}
+${T} .game-switch-btn{border:0!important;border-radius:999px;background:none!important;color:inherit;transition:border-radius var(--x-spatial-fast),background-color .2s}${T} .game-switch-btn:hover{transform:none;background:color-mix(in srgb,currentColor 8%,transparent)!important}
+${T} .game-switch-btn.active{background:var(--att-accent)!important;color:var(--att-on-accent);box-shadow:none}${T} .game-switch-btn:active{border-radius:12px}${T} .game-switch-btn svg{width:24px;height:24px}
+${T} .snake-game-title{font:650 18px/24px ${MYF};font-variation-settings:'ROND' 60}
+${T} .snake-btn,${T} .desk-ghost{border:0;background-color:${MSC('secondary-container')};color:${MSC('on-secondary-container')};font:600 14px/20px ${MYF}}
+${T} :is(.snake-btn.is-primary,.desk-primary){background-color:var(--att-accent);color:var(--att-on-accent);font-weight:650}
+${PILL(`${T} :is(.snake-btn,.desk-primary,.desk-ghost,.lb-register-btn)`)}
+${GROUP(`${T} .snake-controls`, '.snake-btn', '.is-primary')}
+${T} :is(.snake-mode-chip,.game-score-btn){border:0;border-radius:12px;background:var(--m-sch);color:var(--att-text)}
+${T} .snake-canvas{border-radius:20px}
+${T} .ws-board-head>span:first-child{font:650 18px/24px ${MYF};font-variation-settings:'ROND' 60}
+${T} .ws-join-in{padding:0 20px;border:0;border-radius:999px;background:var(--m-sch);color:var(--att-text)}${T} .ws-join-in:focus{outline:2px solid var(--att-accent);outline-offset:0}
+${T} .desk-body{border:0;border-radius:36px;box-shadow:none}${T} .desk-body:not(:has(.desk-img)){background:${MSC('tertiary-container')};color:${MSC('on-tertiary-container')}}
+${T} .desk-body:not(:has(.desk-img)) .desk-qbg{inset:-34% -34% 24% 30%;width:auto;height:auto;background:${MSC('on-tertiary-container')};background-image:none;opacity:.08;clip-path:var(--x-sh-i2)}
+${T} .desk-body:not(:has(.desk-img)) .desk-q :is(blockquote,figcaption,svg){color:${MSC('on-tertiary-container')}}${T} .desk-q blockquote{font:600 24px/30px ${MYF};font-variation-settings:'ROND' 100;font-style:normal;letter-spacing:-.2px}
+${T} .desk-kebab{border:0;background:color-mix(in srgb,var(--m-sch) 85%,transparent);color:var(--att-text)}
+html.atc-mat .ach-ui{--ach-surface:${MSC('surface-container-high')};--ach-panel:${MSC('surface-container')};--ach-blur:none;--ach-border:transparent;--ach-shadow:none;--ach-text:${MSC('on-surface')};--ach-muted:${MSC('on-surface-variant')};`
+    + `--ach-accent:${MSC('primary')};--ach-on-accent:${MSC('on-primary')};--ach-ink:${MSC('primary')};--ach-inner:${SCH};--ach-inner-border:transparent;--ach-track:${MSC('secondary-container')};--ach-ok:var(--x-ok);--ach-focus:${MSC('primary')};--ach-font:${MYF};--ach-display:${MYF}}
+${[['common', '#4F5B6B', '#B9C3CF'], ['rare', '#1F5FBF', '#7CB8FF'], ['epic', '#6B2FCB', '#C9A2FF'], ['legendary', '#8A5300', '#FFC857']].map(([k, l, d]) => `html.atc-mat .ach-t-${k}{--md-g:${l};--md-disc:color-mix(in srgb,var(--md-g) 15%,${MSC('surface-container')});--md-ring:color-mix(in srgb,var(--md-g) 50%,transparent)}html.atc-mat[data-x-dark] .ach-t-${k}{--md-g:${d}}`).join('')}
+html.atc-mat .ach-t-locked{--md-g:${MSC('on-surface-variant')};--md-disc:${MSC('surface-container')};--md-ring:${MSC('outline-variant')};--md-badge:${MSC('surface-container-high')};--md-lock:${MSC('on-surface-variant')}}
+${T} .xpr{gap:2px}${T} .xpr-head{margin-bottom:8px}${T} .xpr-progress{margin-bottom:12px}
+${T} .xpr-title{color:var(--att-accent)}${T} .xpr-title>span{font:650 18px/24px ${MYF};font-variation-settings:'ROND' 60}
+${T} .xpr-level{height:32px;padding:0 14px;background:${MSC('tertiary-container')};color:${MSC('on-tertiary-container')};border-radius:999px;font-weight:650}
+${LIN(`${T} .xpr-bar`, `${T} .xpr-fill`, 'surface-container')}
+${T} .xpr-row{height:44px;border:0;border-radius:4px;background:var(--m-sch)}${T} .xpr-progress+.xpr-row{border-radius:20px 20px 4px 4px}${T} .xpr-milestone[style*=none]+.xpr-row{border-radius:20px 20px 4px 4px}
+${T} .xpr-flame{width:28px;height:28px;align-items:center;justify-content:center;background:${MSC('tertiary-container')};color:${MSC('on-tertiary-container')};clip-path:var(--x-sh-i2)}${T} .xpr-streak-n{font-weight:650}
+${T} .xp-tasks-dots i:not([class]){background:${MSC('outline-variant')}}${T} .xpr-stats{gap:2px}${T} .xpr-stat{height:104px;gap:6px;border:0;border-radius:4px;background:var(--m-sch)}${T} .xpr-stat:first-child{border-radius:4px 4px 4px 20px}${T} .xpr-stat:last-child{border-radius:4px 4px 20px 4px}
+${T} .xpr-stat-v{order:-1;min-width:64px;height:64px;box-sizing:border-box;padding:0 14px;display:grid;place-items:center;background:${MSC('primary-container')};color:${ONH};clip-path:var(--x-sh-i3);font:700 22px/1 ${MYF};font-variation-settings:'ROND' 100}
+${T} .xpr-stat:last-child .xpr-stat-v{background:${MSC('tertiary-container')};color:${MSC('on-tertiary-container')};clip-path:var(--x-sh-i5)}
+${T} .xp-achievements{margin-top:12px;padding:12px 12px 10px;border:0;border-radius:20px;background:var(--m-sch)}
+${PILL(`${T} .xp-achievements-view-all`)}
 ${T} :is(.emoji-display,.progress-bar,.modern-table tr,.settings-button,.developer-info,.pip-button):hover{transform:none!important}
-${T} .ws-time-top .atc-r{align-self:center;margin-right:22px}
-html.atc-mat .settings-modal{background:var(--m-sc);border:0;border-radius:28px;box-shadow:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--att-text);font-family:'Roboto Flex',Roboto,system-ui,sans-serif}
-html.atc-mat .settings-modal :is(.settings-tab){border:0;border-radius:16px;color:var(--att-muted)}
-html.atc-mat .settings-modal .settings-tab.is-active{background:var(--m-pc);color:var(--m-on-pc)}
-html.atc-mat .settings-modal .settings-select{border-radius:8px}
+html.atc-mat #attendance-settings-modal.settings-modal{background:${MSC('surface-container')}!important;border:0;border-radius:32px;box-shadow:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--att-text);font-family:${MYF}}
+html.atc-mat .settings-modal .settings-title{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--att-text)!important;font:650 26px/32px ${MYF}!important;font-variation-settings:'ROND' 60;animation:none!important}
+html.atc-mat .settings-modal .settings-subhead{color:var(--att-accent);font:650 13px/18px ${MYF};letter-spacing:0;text-transform:none}
+html.atc-mat .settings-modal .settings-option{margin:0 0 2px!important;border:0!important;border-radius:4px;background:var(--m-sch)!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--att-text);font-family:${MYF}}
+html.atc-mat .settings-modal :is(.settings-subhead+.settings-option,.settings-group>.settings-option:first-child){border-radius:20px 20px 4px 4px}/* The widget colours these by the OS scheme; Mode may differ. */
+html.atc-mat .settings-modal .settings-group :is(span,small,code,label,summary,li,p):not([style*=color]){color:var(--att-text)!important}html.atc-mat .settings-modal :is(.settings-group>.settings-option:last-of-type,.settings-option:has(>[data-pref=myContrast])){border-radius:4px 4px 20px 20px}html.atc-mat .settings-modal .settings-option{gap:12px}html.atc-mat .settings-modal .toggle-switch{flex:none}
+html.atc-mat .settings-modal .close-modal-button{height:44px;background:var(--att-accent)!important;color:var(--att-on-accent);font:650 15px/20px ${MYF}}
+${PILL('html.atc-mat .settings-modal .close-modal-button')}
+html.atc-mat .settings-modal .settings-tab{border:0;border-radius:999px;background:none;color:var(--att-muted);font:600 13px/20px ${MYF}}
+html.atc-mat .settings-modal .settings-tab.is-active{background:${MSC('secondary-container')};color:${MSC('on-secondary-container')}}
+html.atc-mat .settings-modal .settings-select{border:0;border-radius:999px;background-color:${MSC('surface-container')};color:var(--att-text);font-family:${MYF}}html.atc-mat .settings-modal .settings-select:focus{outline:2px solid var(--att-accent)}
 html.atc-mat .settings-modal .toggle-switch{width:52px;height:32px;border-radius:16px;background:var(--m-sch);box-shadow:inset 0 0 0 2px var(--m-out)}
 html.atc-mat .settings-modal .toggle-switch::after{top:8px;left:8px;width:16px;height:16px;background:var(--m-out);box-shadow:none;transition:all .2s cubic-bezier(.2,0,0,1)}
 html.atc-mat .settings-modal .toggle-switch.active{background:var(--att-accent);box-shadow:none}
 html.atc-mat .settings-modal .toggle-switch.active::after{top:4px;left:4px;width:24px;height:24px;background:var(--att-on-accent);transform:translateX(20px)}
-html.atc-mat .xp-milestone-notification{background:var(--m-inv);color:var(--m-on-inv);border:0;border-radius:8px;box-shadow:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3)}`;
+.settings-modal:not(:has([data-pref=myColor] option[value=custom]:checked)) .my-seed{display:none!important}
+html.atc-mat .my-seed .cyber-color-pickers,html.atc-mat .settings-option:has(>.atc-over)>select{display:none}html.atc-mat .settings-option:has(>.atc-myp){flex-wrap:wrap;row-gap:12px}
+.atc-myp{display:flex;flex-wrap:wrap;gap:10px;width:100%;padding:3px}
+.atc-myp button{position:relative;width:44px;height:44px;padding:0;border:0;border-radius:50%;cursor:pointer;color:#fff;background:var(--sw);transition:border-radius var(--x-spatial),transform var(--x-spatial-fast),box-shadow .2s}
+.atc-myp button:hover{transform:scale(1.06)}.atc-myp button[aria-pressed=true]{border-radius:14px;box-shadow:0 0 0 3px var(--m-sch),0 0 0 5px var(--att-text)}
+.atc-myp button svg{position:absolute;inset:0;margin:auto;width:20px;height:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.atc-seg{display:flex;margin-left:auto}.atc-seg button{height:36px;padding:0 14px;border:0;background:${MSC('surface-container')};color:var(--att-text);font:600 13px/20px ${MYF};cursor:pointer;transition:border-radius var(--x-spatial-fast),background-color .2s}.atc-seg button:hover{background-image:${LAY(8)}}
+${GROUP('.atc-seg', 'button', '[aria-pressed=true]')}.atc-seg button[aria-pressed=true]{background:var(--att-accent);color:var(--att-on-accent)}
+:is(.atc-seg,.atc-myp) button:focus-visible,.atc-hue:focus-visible{outline:3px solid ${MSC('secondary')};outline-offset:2px}
+.atc-hue{-webkit-appearance:none;appearance:none;flex:1;min-width:160px;height:28px;margin:0 0 0 16px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--hues));cursor:pointer}
+.atc-hue::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:44px;border:3px solid ${MSC('surface-container')};border-radius:8px;background:var(--th);box-shadow:0 0 0 2px var(--att-text)}.atc-hue::-moz-range-thumb{width:8px;height:38px;border:3px solid ${MSC('surface-container')};border-radius:8px;background:var(--th)}
+html.atc-mat .xp-milestone-notification{background:${MSC('inverse-surface')};color:${MSC('inverse-on-surface')};border:0;border-radius:16px;font-family:${MYF};box-shadow:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3)}
+html.atc-mat :is(.atc-pop,.atc-c-careers,.atc-c-profile,.atc-bg.is-hero,.atc-lr-bal){${HERO}}
+html.atc-mat .atc-k{font-size:13px;letter-spacing:0;text-transform:none}${T} .ws-slot .att-ico{opacity:.6}${T} .ws-slot:is(.is-past,.is-now) .att-ico{opacity:1}
+html.atc-mat .atc-c-profile .atc-time{background:color-mix(in srgb,${ONH} 10%,transparent)}
+html.atc-mat :is(.atc-bg-tiles,.atc-lr-cnt){gap:2px;border-radius:20px;overflow:hidden}html.atc-mat :is(.atc-bt,.atc-lr-ct){border-radius:4px}
+html.atc-mat :is(.atc-bg:not(.is-hero) .atc-bt,.atc-lr-ct:not(.is-total),.atc-lr-ty,app-health-widget li){--x-tile-2:${MSC('primary-container')};--x-on-tile-2:${ONH}}html.atc-mat .atc-lg.is-on{border-radius:999px}
+${LR} .atc-lr-tbl{padding:0 12px 4px}${LR} .atc-lr-g{margin-bottom:2px}${LR} .atc-lr-g.is-h>div{height:34px;background:none}${LR} .atc-lr-g.is-r>div{border:0;background-color:var(--x-tile)}${LR} .atc-lr-g.is-r:hover>div{background-image:${LAY(6)};background-color:var(--x-tile)}
+${LR} .atc-lr-g.is-r{border-radius:4px;overflow:hidden}${LR} .atc-lr-g.is-h+.is-r{border-top-left-radius:16px;border-top-right-radius:16px}${LR} .atc-lr-g.is-r:last-child{border-bottom-left-radius:16px;border-bottom-right-radius:16px}${LR} [data-atc-lr=list]>.d-flex{border-top:0}${LR} h6{font-family:${MYF}}
+${AT} .attendence-outer .attendence-box{border-radius:20px!important}
+${ATL} .form-floating-label>:is(input,select),${ATL} .form-floating-label>.input-group>input{border-radius:26px!important;box-shadow:none!important;padding-left:22px!important}${ATL} .form-floating-label>label{left:22px!important}${ATL} .form-floating-label>:is(input,select):focus,${ATL} .form-floating-label>.input-group>input:focus{box-shadow:inset 0 0 0 2px ${MSC('primary')}!important}
+${AT} .main-attendance-table{padding:0 12px 10px}${AT} .main-attendance-table>table{border-spacing:0 2px}
+${AT} .main-attendance-table thead th{background:var(--x-card)!important;color:${MSC('on-surface-variant')}!important;position:sticky;top:0;z-index:2}
+${AT} .main-attendance-table tbody tr>td{height:40px;border:0!important;background-color:var(--x-tile)!important;font-size:13px!important}${AT} .main-attendance-table tbody tr:hover>td{background-image:${LAY(6)}!important;background-color:var(--x-tile)!important}
+${AT} .main-attendance-table tbody tr>td:first-child{border-radius:4px 0 0 4px}${AT} .main-attendance-table tbody tr>td:last-child{border-radius:0 4px 4px 0}
+${AT} .main-attendance-table tbody tr:first-child>td:first-child{border-top-left-radius:16px}${AT} .main-attendance-table tbody tr:first-child>td:last-child{border-top-right-radius:16px}
+${AT} .main-attendance-table tbody tr:last-child>td:first-child{border-bottom-left-radius:16px}${AT} .main-attendance-table tbody tr:last-child>td:last-child{border-bottom-right-radius:16px}
+${MYI_CSS}`;
 
 // LIQUID GLASS surfaces (design: Liquid Glass · Materials), injected for that theme only. CSS glass: a top sheen over the ink tint,
 // backdrop blur, the bevel, a 1.2px rim (::before) and a drop shadow. --lg names a surface's kind for lgEngine; while it runs
@@ -2083,6 +2311,43 @@ function mountPanel(on) {
     if (mring && mring.isConnected) return;
     const at = D.querySelector('#total-time-summary .ws-time-top .ws-at'); if (!at) return;
     at.insertAdjacentHTML('beforebegin', ring(112)); mring = at.previousElementSibling;
+}
+// MATERIAL SETTINGS (as Pixel's Wallpaper & style): swatches over Colour, connected buttons over Intensity, Mode and Contrast, a hue slider for
+// Custom. The selects and the colour input stay the source: a control sets them and fires their events. Each swatch previews its own scheme.
+const myPrevC = {}, myPrev = (seed, style, d) => { const k = seed + style + d; if (!myPrevC[k]) { const c = m3Scheme(seed, style, d).c; myPrevC[k] = [c.primary, c['tertiary-container'], c['primary-container']]; } return myPrevC[k]; };
+const mySel = k => D.querySelector(`#attendance-settings-modal [data-pref=${k}]`), fire = (el, v, ...ev) => { el.value = v; ev.forEach(t => el.dispatchEvent(new Event(t, { bubbles: true }))); };
+const overEl = (s, cls, label) => { let w = s.parentElement.querySelector(':scope>.atc-over'); if (!w) { w = D.createElement('div'); w.className = 'atc-over ' + cls; w.setAttribute('role', 'group'); w.setAttribute('aria-label', label); s.parentElement.appendChild(w); } return w; };
+const pressed = (w, v) => w.querySelectorAll('button').forEach(b => { const on = String(b.dataset.v === v); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
+function mountMyPicker(on) {
+    const s = mySel('myColor'); if (!s) return;
+    if (!on) { D.querySelectorAll('#attendance-settings-modal .atc-over').forEach(w => w.remove()); return; }
+    const p = P(), hx = myHexes(), sig = [p.myStyle, isDark, hx, p.mySeed].join(), w = overEl(s, 'atc-myp', 'Material colour');
+    if (!w.onclick) w.onclick = e => { const b = e.target.closest('button'); if (b) { fire(s, b.dataset.v, 'change'); pressed(w, s.value); } };
+    if (w.dataset.sig !== sig) { w.dataset.sig = sig;
+        w.innerHTML = [...Object.entries(MY_SEEDS), ['custom', okHex(p.mySeed) ? p.mySeed : MY_SEEDS.blue], ...(hx.length ? hx : ['']).map((h, i) => ['image' + (i ? i + 1 : ''), h])].map(([v, seed]) => {
+            const [a, b, c] = seed ? myPrev(seed, p.myStyle, isDark) : ['#9E9E9E', '#BDBDBD', '#757575'], lab = (s.querySelector(`option[value=${v}]`) || {}).textContent || v;
+            return `<button type="button" data-v="${v}" title="${lab}" aria-label="${lab}" style="--sw:linear-gradient(${a} 50%,transparent 0),linear-gradient(90deg,${b} 50%,${c} 0)">${v === 'custom' ? icon('palette') : v.startsWith('image') ? icon('image') : ''}</button>`; }).join(''); }
+    pressed(w, s.value);
+    [['myStyle', 'Intensity'], ['myMode', 'Mode'], ['myContrast', 'Contrast']].forEach(([k, label]) => { const q = mySel(k); if (!q) return; const g = overEl(q, 'atc-seg', label);
+        if (!g.onclick) { g.innerHTML = [...q.options].map(o => `<button type="button" data-v="${o.value}">${o.textContent}</button>`).join(''); g.onclick = e => { const b = e.target.closest('button'); if (b) { fire(q, b.dataset.v, 'change'); pressed(g, q.value); } }; }
+        pressed(g, q.value); });
+    const ci = mySel('mySeed'), row = ci && ci.closest('.settings-option'); if (!row) return;
+    let hue = row.querySelector('.atc-hue');
+    if (!hue) { hue = D.createElement('input'); hue.type = 'range'; hue.min = 0; hue.max = 359; hue.className = 'atc-hue'; hue.setAttribute('aria-label', 'Select a color'); row.appendChild(hue);
+        hue.style.setProperty('--hues', Array.from({ length: 13 }, (_, i) => hctHex(i * 30 % 360, 56, 68)).join()); let raf = 0; const hexAt = () => hctHex(+hue.value, 60, 50);
+        hue.oninput = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; hue.style.setProperty('--th', hexAt()); fire(ci, hexAt(), 'input'); }); }; hue.onchange = () => { cancelAnimationFrame(raf); raf = 0; fire(ci, hexAt(), 'change'); }; }
+    if (D.activeElement !== hue && okHex(p.mySeed)) { const h = String(Math.round(hctOf(p.mySeed)[0]) % 360); if (hue.value !== h) hue.value = h; hue.style.setProperty('--th', p.mySeed); }
+}
+// FROM MY DESK IMAGE: up to four seeds from the Desk Card image, cached (atcMySeedImg) for pages without the widget.
+let myImgAt = '', myImgMiss = 0;
+function mySeedImg() {
+    const p = P(); if (p.displayTheme !== 'material') return;
+    const want = /^image/.test(p.myColor), say = m => { if (want) toast(m); }, el = D.querySelector('#total-time-summary .desk-img'), src = el && el.currentSrc || '';
+    if (!src) { if (ATC.onAtt() && D.querySelector('#total-time-summary .desk-body') && !myHexes().length && want && ++myImgMiss === 5) say('Add a Desk Card image to take its colour'); return; }
+    if (lsJSON('atcMySeedImg').src === src && myHexes().length || myImgAt === src) return; myImgAt = src;
+    const im = new Image(); if (!/^(blob|data):/.test(src)) im.crossOrigin = 'anonymous';
+    im.onload = () => { try { const hexes = seedsFromImage(im); if (hexes.length) localStorage.setItem('atcMySeedImg', JSON.stringify({ src, hexes })); else say('No clear colour in the desk image; keeping the last one'); } catch (_) { say('The desk image’s host blocks reading it; keeping the last colour'); } };
+    im.onerror = () => say('Couldn’t load the desk image for its colour'); im.src = src;
 }
 // MISSING PUNCHES: a count on the chip and a list in its popover; on Attendance (no chip) a notice above the Punch Log.
 let mnote = null;
@@ -2705,7 +2970,8 @@ ATC.tick = att => {
     if (Date.now() >= due) { due = Date.now() + AGE; pull(); }
     safe('chip', () => mountChip(r !== 'att')); safe('srch', () => mountSearch(!!(ATC.plus && ATC.plus())));
     safe('time', () => mountTime(r === 'tl' && !!(snap && snap.act != null)));
-    safe('panel', () => mountPanel(att && p.displayTheme === 'material'));
+    safe('panel', () => { const mat = p.displayTheme === 'material', tt = att && D.getElementById('total-time-summary');
+        mountPanel(att && mat); mountMyPicker(mat); mySeedImg(); if (tt) tt.classList.toggle('atc-live', mat && times().live); });
     safe('miss', () => paintMiss(r === 'att')); safe('req', () => paintReq(r === 'att')); safe('alerts', () => shiftAlerts(times())); safe('auto', autoLabel); if (r === 'tl') { safe('ls', lsOpen); safe('tlpop', tlClick); }
     safe('modal', () => { mountECClose(); mountPopClose(); unstick(); mhBindJq(); });
     if (web && r === 'tl') [tagCards, renderOver, mountDecor, mountProfileChip, mountProfileGrid, markPrayer, mountCols].forEach(f => safe(f.name, f));

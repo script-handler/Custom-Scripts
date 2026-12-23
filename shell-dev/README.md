@@ -9,7 +9,7 @@
   | Display Theme | M3 family | Light/dark |
   |---|---|---|
   | Glassmorphic | Aurora: frosted glass (the same glass build as Liquid) over its mesh (default), aurora-glass.png or its own image; colours from Settings › Palette (`auPalette`: Glacier default, Sage, Clay, Graphite, Tide, or Classic, the original violet scheme), which also recolours the widget panel | follows the browser |
-  | Material You | Material You | follows the browser |
+  | Material You | Material You (M3 Expressive, as Pixel's 2026 *Wallpaper & style*): `m3Scheme`, a port of material-color-utilities' ColorSpec2025, from Settings › Colour (`myColor`: 7 swatches, a hue slider (`custom`, `mySeed`), or up to 4 seeds from the Desk Card image, cached in `atcMySeedImg`), Intensity (`myStyle`: Neutral, Soft (default), Bright, Bold = the spec's Neutral, Tonal Spot, Vibrant, Expressive) and Contrast (`myContrast`; Standard follows the OS setting). Type: Google Sans Flex | Mode (`myMode`): System, Light or Dark |
   | Cyberpunk | Cyberpunk, built from the widget's 8 cyber colours, with HUD motion (hazard crawl, scan sweep, title glitch, boot-in, grid drift) and the MK-IV settings drawer; Portal Background (`cyBg`: HUD grid, or an image under scanlines, file in IndexedDB `cyber`), apart from the widget's own background | always dark |
   | Just Business | Business | always light |
   | Liquid Glass | Liquid Glass (`lg`), from the widget's palette or its three custom colours | always dark glass |
@@ -25,6 +25,8 @@ It has no settings of its own. It reads `attendancePrefs` and Plus (`ATC.plus`, 
 "C:/Program Files/nodejs/node.exe" shell-dev/bridge.js              # anchors still match the widget?
 "C:/Program Files/nodejs/node.exe" shell-dev/gen-tokens.js          # rebuild ATCShell.js's <gen:tokens> block from ref/design-v2
 "C:/Program Files/nodejs/node.exe" shell-dev/host-run.js [outDir]   # stand-in portal, ~74 checks + PNGs
+"C:/Program Files/nodejs/node.exe" shell-dev/host-parts.js           # the same checks in parallel browsers (~2 min instead of ~6)
+"C:/Program Files/nodejs/node.exe" shell-dev/stand-in.js            # the same stand-in over HTTP (:8741) for the Playwright MCP; the page.route snippet is in its header
 "C:/Program Files/nodejs/node.exe" shell-dev/compare.js [outDir] [--only=tl|att|lr] [--themes=my-light,...]   # design | ours report
     # --slugs=1   print each Timeline card's atc-c-<slug> and box (first theme)
     # --eval=f.js print the result of evaluating f.js on our side (first theme), for DOM questions

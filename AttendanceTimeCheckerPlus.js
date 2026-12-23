@@ -447,7 +447,7 @@
         // Liquid Glass (ATCShell.js): a palette or 'custom' (the three colours); background 'auto' (the palette's image, if any) | 'mesh' | 'image' (lgBgUrl: a URL, or 'idb:<stamp>' for the file in IndexedDB 'liquid'); optics multipliers
         lgPalette: 'ocean', lgAccent: '#64B5F6', lgInk: '#101B2D', lgHi: '#F4F8FF', lgClarity: 'regular', lgBg: 'auto', lgBgUrl: '', lgBgDim: 0.15, lgHoverFx: true,
         lgRefract: 1, lgEdge: 1, lgChroma: 1, lgFrost: 1.6, lgTint: 1, lgSpec: 1, lgLegible: 1,
-        auBg: 'mesh', auBgUrl: '', auBgDim: 0.15, auBgV: 2, auPalette: 'glacier', cyBg: 'grid', cyBgUrl: '', cyBgDim: 0.35 // auPalette: Aurora's colours (ATCShell AU_PAL); cy*: Cyberpunk's portal background ('grid' | 'image', file: IndexedDB 'cyber'). Glassmorphic Aurora's background, as Liquid's ('auto': aurora-glass.png; file: IndexedDB 'aurora'); Hover Effects is lgHoverFx for both
+        auBg: 'mesh', auBgUrl: '', auBgDim: 0.15, auBgV: 2, auPalette: 'glacier', cyBg: 'grid', cyBgUrl: '', cyBgDim: 0.35, myColor: 'blue', mySeed: '#1A73E8', myStyle: 'soft', myMode: 'auto', myContrast: 'std' // my*: Material You's seed (ATCShell MY_SEEDS | 'custom' | 'image'…'image4'), intensity, light/dark, contrast; auPalette: Aurora's colours (ATCShell AU_PAL); cy*: Cyberpunk's portal background ('grid' | 'image', file: IndexedDB 'cyber'). Glassmorphic Aurora's background, as Liquid's ('auto': aurora-glass.png; file: IndexedDB 'aurora'); Hover Effects is lgHoverFx for both
     };
 
     // Convert "#rrggbb" → "r, g, b" (for use inside rgba(var(--x-rgb), a))
@@ -27940,6 +27940,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <span class="settings-option-label">${attIcon('monitor')} Web Theme <span style="font-size:0.62rem;font-weight:700;letter-spacing:0.08em;padding:1px 6px;border-radius:6px;background:var(--att-accent, #8B78F0);color:var(--att-on-accent, #14111F);vertical-align:1px;">PLUS</span> <small style="opacity:0.6;font-size:0.75rem;">Timeline &amp; Attendance follow the theme; off themes the widget only</small></span>
                     <div class="toggle-switch ${userPreferences.webTheme !== false ? 'active' : ''}" data-pref="webTheme"></div>
                 </div>
+                ${sel('myColor', 'Colour', [['blue', 'Blue'], ['purple', 'Purple'], ['teal', 'Teal'], ['green', 'Green'], ['amber', 'Amber'], ['red', 'Red'], ['pink', 'Pink'], ['custom', 'Custom colour'], ...['', 2, 3, 4].map(n => ['image' + n, 'From my desk image' + (n && ' ' + n)])], { row: lgRow('material'), icon: 'f-skins' })}<div class="settings-option my-seed"${lgRow('material')}><span class="settings-option-label">${attIcon('f-theme')} Hue</span><div class="cyber-color-pickers"><label><input type="color" data-pref="mySeed" value="${userPreferences.mySeed}"><span>Seed</span></label></div></div>
+                ${sel('myStyle', 'Intensity', [['neutral', 'Neutral'], ['soft', 'Soft'], ['bright', 'Bright'], ['bold', 'Bold']], { def: 'soft', row: lgRow('material'), icon: 'sparkle' })}${sel('myMode', 'Mode', [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark']], { row: lgRow('material'), icon: 'monitor' })}${sel('myContrast', 'Contrast', [['std', 'Standard'], ['medium', 'Medium'], ['high', 'High']], { row: lgRow('material'), icon: 'f-theme' })}
                 ${sel('auPalette', 'Palette', [['glacier', 'Glacier'], ['sage', 'Sage'], ['clay', 'Clay'], ['graphite', 'Graphite'], ['tide', 'Tide'], ['classic', 'Classic']], { row: lgRow('glassmorphic'), icon: 'f-skins' })}
                 ${bgRows('au', 'glassmorphic', [['mesh', 'Aurora mesh'], ['auto', 'Aurora glass image'], ['image', 'My image — the URL or file below']])}
                 ${sel('lgPalette', 'Palette', [['ocean', 'Arctic'], ['violet', 'Violet'], ['graphite', 'Graphite'], ['teal', 'Teal'], ['green', 'Green'], ['dusk', 'Dusk'], ['custom', 'Custom — the colours below']], { row: lgRow(), icon: 'f-skins' })}
@@ -28167,7 +28169,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             picker.addEventListener('input', function() {
                 const pref = this.getAttribute('data-pref');
                 userPreferences[pref] = this.value;
-                if (pref.startsWith('lg')) modal.querySelector('[data-pref="lgPalette"]').value = userPreferences.lgPalette = 'custom';
+                if (pref.startsWith('lg')) modal.querySelector('[data-pref="lgPalette"]').value = userPreferences.lgPalette = 'custom'; else if (pref === 'mySeed') modal.querySelector('[data-pref="myColor"]').value = userPreferences.myColor = 'custom';
                 applyPreferences(); // live preview while sliding
                 updateCyberContrastChip(modal);
             });
