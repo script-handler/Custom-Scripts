@@ -259,7 +259,7 @@ Found while reading the code. Each one becomes a regression test in `pool-verify
 
 | Topic | Decision | Why |
 |---|---|---|
-| Rendering | **Canvas2D with our own perspective projection**, ported from `Table.dc.html`'s `toCam`/`toScr`/`clip`. No WebGL, no three.js | The design is already a flat-polygon projection, so the port is direct. Canvas2D also keeps `ludo-dev/preview.js` (the software rasterizer) usable for PNG previews, and adds no dependency to a userscript |
+| Rendering | **Superseded 2026-12-24: WebGL2, see *GPU renderer and the match HUD*; Canvas2D is the fallback.** Was: Canvas2D with our own perspective projection, ported from `Table.dc.html`'s `toCam`/`toScr`/`clip`. No WebGL, no three.js | The design is already a flat-polygon projection, so the port is direct. Canvas2D also keeps `ludo-dev/preview.js` (the software rasterizer) usable for PNG previews, and adds no dependency to a userscript |
 | Source layout | Extract to **`pool-dev/`** with sentinel splice + byte-identity assertion, as `snake-dev/` does | Proven pattern: a sub-second headless loop instead of iterating inside a 20k-line file |
 | Canvas | **368×412** compact viewport, backing store ×`min(devicePixelRatio, 2)` | Matches the design viewport. Fixes blur |
 | HUD | **DOM, not canvas**: player cards, frames, trophy pill, overlays, buttons | The design draws them in DOM. Real `<button>`/`<input type=range>` give focus, aria and hit areas for free, and the canvas becomes only the table |
@@ -3516,10 +3516,86 @@ restart mp-server before shipping the userscript. The release is build `v16` (`B
 **Tests:** pool-verify's *9-Ball* and *Quick Fire* sections, net-verify's 9-Ball room, mp-server/test.js (9-Ball
 challenge, an older client refused), sync-verify's six cases, and snapshot `--check` on the new scenes.
 
+## GPU renderer and the match HUD (built 2026-12-24)
+
+The user: the 3D is outdated; more shading and polish, and faster; scrap what is outdated. Then: improve the UI too, from
+2026 references, knowing it was modelled on GTA VI's pool mini-game. Then: surroundings that feel like GTA VI's pub, but
+light to run, and not as dark as GTA's: the tables must be lit.
+
+**Renderer** (`pool-gl.js`, new). WebGL2, no library, on its own canvas under the 2D one.
+- Three lamps over the table light everything: soft shadows from each, and their reflections in the balls, the cue and the rails.
+- Balls reflect the cloth, each other and the room. The cloth has a weave, cushion shade and holes cut by coverage.
+- Cushions, rails, collars and pocket walls are one mesh, built from the physics table (`pgCushions`, `pgPocketBody`).
+- Cues keep their designs: each is unrolled to a colour map and a material map (metal, glow, rough) and worn by a rod.
+- The room is a box; its walls and floor are the pub (below), seen directly and in every reflection.
+- The 2D view uses it as well. Its lamps' glint is moved off the ball numbers.
+- Removed: the canvas room, sign warp, haze and vignette. The 2D painter stays for browsers without WebGL2.
+
+**The pub** (`pool-pub.js`, new), after the bar GTA VI plays its pool in; everything in it is our own, no names or logos.
+- Foot wall: a stage with a band, the user's palm sign its backdrop, and a doorway ringed with bulbs. Left of the table as the
+  head sees it: windows on a dusk of palms, a neon, and a second table lit by its own green glass lamp. Right: the bar, *The
+  Break Room*. Head wall: the sign again, a cue rack, darts, a jukebox. Caged lamps hang over tables with odd painted chairs.
+- **Lit, unlike GTA's.** The room is bright enough to read. The table is lit evenly, as a row of wide lamps does it: a corner
+  gets half the middle's light, where it got less than a third (`even` in `pool-gl.js`).
+- **Light to run.** Walls and floor are painted once, a piece a frame while the shaders link, about 100 ms in all: what is
+  there, the light on it multiplied over, then what glows. What stands in the room is one mesh of 8,300 triangles whose light
+  is worked out as it is built. A frame pays one texture look-up a pixel and one draw. Nothing moves, so an idle table is free.
+- Walls are painted life-size and hung at 72% (`PGL_ART`), or the lamps and signs would sit behind Max's header.
+- Nothing stands where the camera goes: tested, as is every piece's shape.
+
+**Speed** (Intel UHD 630, Max, aiming, real loop with vsync):
+
+| | Before | After |
+|---|---|---|
+| 2× screen | 30 fps, a frame in twenty over 50 ms | 59 fps |
+| 1× screen | 60 fps | 60 fps, full resolution |
+| Page work a frame | 3.8–5.8 ms | 1.0–1.3 ms (2.3 at 2×) |
+
+The pub changed none of this: GPU time went from 9.7 to 9.7 ms at 1×, and from 10.4 to 10.8 ms at 2×.
+
+Resolution steps down only while frames come late and the GPU is what is slow (`pglPace`). GPU time alone is no guide: an
+idle GPU lowers its clock, so a light frame looks slow. The HUD's glass blur is gone too; it was redone every frame.
+Where the screen itself is slow (30 Hz, Remote Desktop's 32, a battery saver) every frame is late and lowering gains nothing:
+it tries, sees that, and goes back to sharp. `render-verify.js` runs the rule on made-up machines.
+
+**The shared layer** (`pool-gpu.js`) holds what any game needs of WebGL2; the shooting range (`aim-dev/`) draws with it too.
+
+**Sound** (`pool-sound.js`, new). The user: the sound design was neglected; more real, more immersive.
+- Nothing is recorded. A hit is worked out as it lands: how long the two things touch (less the harder they meet), what that sets
+  ringing (slate, rails, cue, leather), a scrape of noise; then the room's echo. No two are alike, and none costs over 3 ms.
+- Each is placed by where it happens on the table as the camera sees it. The physics' contact times are kept, so a break is a
+  crackle of the hits it really has, spread over the milliseconds they take.
+- Balls roll audibly, chalk squeaks, the rack rattles, the pub has talk, glasses and a slow blues trio. The pub fades out when
+  nobody has touched the table for 25 s. ⚙️ has Room Sounds beside Game Sounds.
+- A soft ceiling, not the browser's compressor: that one flattens a click to a sixth.
+- `sound-board.html` has every sound on a button.
+
+**Match HUD** (`pool-hud.js`, `pool-theme.css`), after GTA VI's pool: print on the picture, no panels.
+- One objective, bottom centre in 3D, with the view dots over it. Keys with their actions bottom right; each is also a button.
+- A power arc beside the cue ball fills as the cue is drawn back. Empty, it shows "pull back".
+- Events are a flat plate, top left, with what follows on a strip under it.
+- Player cards are a scoreboard: the name, the balls, and the shot clock as the line under them.
+- Max in 3D runs to the frame's edges, the header printed on the scene (`data-bleed`). The cameras leave it room (`clear`).
+- One accent, `--aurora-3` (Cyberpunk: the user's), so palettes carry through. Labels are Bahnschrift, which Windows ships.
+- Only what opens gets a plate: the spin picker, colour chips, call card, dialogs.
+
+**References:** allthings.how's GTA 6 pool guide (the HUD, step by step) and Creative Bloq's Rockstar UI interview
+(23 Nov 2026): "It should be there when you need it", then gone.
+
+**Unchanged:** physics, rules and the CPU. The fingerprints for the table, breaks, shots, verdicts, plans and whole matches are
+the same; only the draw calls moved.
+
+**Tests:** render-verify section 7 (meshes, the pub, camera agreement, cut-outs, fallback, resolution control) replaces the canvas
+room's; hud-verify, theme-verify, host-run and the page audit follow the new HUD.
+
 ## Decision log
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-24 | **WebGL2 draws the scene; Canvas2D keeps the marks and is the fallback** | The user wanted real shading and more speed. On an office Intel GPU, Max at 2× went from 30 to 59 fps while aiming. No library, so nothing is added to the userscript but the module |
+| 2026-12-24 | **The pub is painted and lit once, not rendered live** | The user wanted GTA VI's pub feel, "performance friendly and lightweight". Baked, it adds nothing measurable to a frame; live lights and moving people would have cost the 60 fps just won |
+| 2026-12-24 | **The 30,000-line cap on the userscript is lifted** | The user, as AimLab is to get the same treatment next, and scrapping its outdated code should make room again. The file was at 29,872; with AimLab replaced by the shooting range the same day it is at 28,975 |
+| 2026-12-24 | **Sounds are modelled, not sampled** | Recordings good enough to use would add megabytes of base64 and a licence to keep; a model of the contact costs 230 lines, varies by itself and needs no permission |
 | 2026-12-07 | **⚙️'s Cue Games and Ludo tabs show for Plus only** (`showSettingsTab` hides them while `gamesOpen()` is false; `gamesSet` refreshes a built modal; a tab left open falls back to General) | The user: their settings are for games a free browser cannot open. The prefs are kept, so activating Plus brings the tabs back as they were. host-run checks both ways |
 | 2026-10-05 | **A6: the achievement panels follow the artboards exactly**: Work Rewards replaces the XP panel; the leaderboard is player rows that open the popover; Sora and Chakra Petch; one-line modal descriptions | The user: "the Icons were changed only and the rest of the work done by the claude designer was not integrated … follow the artboards exactly for all themes", and "the leaderboard is also designed". The A0–A5 departures for fonts, two-line descriptions and the 5 px gap are withdrawn |
 | 2026-10-05 | **Centurion's glyph is a trophy with a Roman "C"** (revision `1791193248-0b3b`), and no UI icon uses a trophy | The user's call: a Roman helmet as a Legendary icon made no sense. The designer drew four trophies (star, band, plain base, "C") and compared them at 20 and 16 px against all 39. The star blurred at 16 px; the "C" was the clearest and the most distinct |

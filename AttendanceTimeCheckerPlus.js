@@ -335,13 +335,19 @@
         typistFast:   { name: 'Swift Keys',        desc: 'Type 60+ wpm at 95% accuracy on Normal or Hard', d: 'M3 7h18v10H3zM6.5 10h.01M9.5 10h.01M12.5 10h.01M15.5 10h.01M8 14h8' },
         typistBlaze:  { name: 'Storm Fingers',     desc: 'Type 100+ wpm at 95% accuracy on Hard', d: 'M3 9h18v10H3zM7 15.5h10M13.5 2.5 10.5 6h3.5l-3 3.5' },
         tetrisMaster: { name: 'Block Master',      desc: 'Clear 50+ lines in one Tetris run', d: 'M3 8h18v6h-6v6H9v-6H3zM9 8v6M15 8v6M9 14h6' },
-        sharpshooter: { name: 'Sharpshooter',      desc: 'Hit 95%+ accuracy with 600+ score in Aim', d: 'M12 19a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6' },
-        // AimLab's ranked modes (aim-dev): live from awardGameXP('aim'), backfilled from the aimLab store.
-        aimSprinter:  { name: 'Sprinter',          desc: 'Gold in Sprint 50, five times', d: 'M15.5 15a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7zM3 8.5h7M2 11.5h7M3 14.5h7' },
-        aimSurvivor:  { name: 'Survivor',          desc: 'Survive 2:00 in Endless', d: 'M12 12c-2.4-3.1-4.1-4.3-6-4.3a4.3 4.3 0 0 0 0 8.6c1.9 0 3.6-1.2 6-4.3s4.1-4.3 6-4.3a4.3 4.3 0 0 1 0 8.6c-1.9 0-3.6-1.2-6-4.3z' },
-        aimGiantSlayer: { name: 'Giant Slayer',    desc: 'Beat the Stage 10 boss in AimLab', d: 'M12 3.4l7.2 2.6v5.5c0 4.4-3.1 7.7-7.2 9.1-4.1-1.4-7.2-4.7-7.2-9.1V6zM9 11.5l2 2 4-4' },
-        aimCampaigner: { name: 'Campaigner',       desc: 'Collect all 30 stars in AimLab Levels', d: 'M5.5 21V3.5M5.5 4h12l-3 4.2 3 4.2h-12' },
-        lightning:    { name: 'Lightning Reflexes', desc: 'Average under 220ms in RefleX', d: 'M13.5 2.5L5 13.5h6.2L10 21.5l8.5-11h-6.2z' },
+        sharpshooter: { name: 'Sharpshooter',      desc: 'Hit 95%+ accuracy with 600+ score in Aim (retired game)', retired: 1, d: 'M12 19a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6' },
+        aimSprinter:  { name: 'Sprinter',          desc: 'Gold in AimLab\'s Sprint 50, five times (retired game)', retired: 1, d: 'M15.5 15a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7zM3 8.5h7M2 11.5h7M3 14.5h7' },
+        aimSurvivor:  { name: 'Survivor',          desc: 'Survive 2:00 in AimLab\'s Endless (retired game)', retired: 1, d: 'M12 12c-2.4-3.1-4.1-4.3-6-4.3a4.3 4.3 0 0 0 0 8.6c1.9 0 3.6-1.2 6-4.3s4.1-4.3 6-4.3a4.3 4.3 0 0 1 0 8.6c-1.9 0-3.6-1.2-6-4.3z' },
+        aimGiantSlayer: { name: 'Giant Slayer',    desc: 'Beat the Stage 10 boss in AimLab (retired game)', retired: 1, d: 'M12 3.4l7.2 2.6v5.5c0 4.4-3.1 7.7-7.2 9.1-4.1-1.4-7.2-4.7-7.2-9.1V6zM9 11.5l2 2 4-4' },
+        aimCampaigner: { name: 'Campaigner',       desc: 'Collect all 30 stars in AimLab Levels (retired game)', retired: 1, d: 'M5.5 21V3.5M5.5 4h12l-3 4.2 3 4.2h-12' },
+        lightning:    { name: 'Lightning Reflexes', desc: 'Average under 220ms in RefleX (retired game)', retired: 1, d: 'M13.5 2.5L5 13.5h6.2L10 21.5l8.5-11h-6.2z' },
+        // The shooting range (aim-dev): live from awardGameXP('aim'); all but Dead Eye are provable from rangeBests.
+        rangeAlley:   { name: 'Alley Cat',         desc: 'Gold on The Alley', d: 'M12 8.4a2.7 2.7 0 1 0 0-5.4a2.7 2.7 0 0 0 0 5.4zM6.8 18.5c0-4.8 1.6-7.8 5.2-7.8s5.2 3 5.2 7.8zM12 18.5V22' },
+        rangeClean:   { name: 'Clean Sweep',       desc: 'The Depot with every target down and no blue ones hit', d: 'M3.5 20.5h17M5 16.5l4.5-1.3M7.2 10.8l3.8 3.8L19.5 5.5' },
+        rangeLine:    { name: 'Dead Eye',          desc: '1,900 points on the Firing Line at 90% accuracy', d: 'M2.5 12C5 7.8 8.3 5.7 12 5.7s7 2.1 9.5 6.3c-2.5 4.2-5.8 6.3-9.5 6.3S5 16.2 2.5 12zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM12 2.5v3.2M12 18.3v3.2' },
+        rangeDraw:    { name: 'Fast Hands',        desc: 'Gold in Quick Draw: 520 ms or better', d: 'M3 7h17.5v4.2H14l-1 3H9.6L8 20.5H4l2-9.3H3zM11 11.2v2.2' },
+        rangeMedals:  { name: 'House Regular',     desc: 'A medal on all five at the Shooting Range', d: 'M12 14.5a4.7 4.7 0 1 0 0-9.4a4.7 4.7 0 0 0 0 9.4zM8.7 13.2L7 21l5-2.6L17 21l-1.7-7.8' },
+        rangeMaster:  { name: 'Range Master',      desc: 'Gold on all five at the Shooting Range', d: 'M4.5 8.5l3.6 3L12 5.5l3.9 6 3.6-3-1.6 8H6.1zM6.5 20h11' },
         brickBuster:  { name: 'Brick Buster',      desc: 'Reach level 30 in Breakout', d: 'M3 3.5h5.5V8H3zM15.5 3.5H21V8h-5.5zM7 20.5h10M10.8 18.5l2.5-5M14.5 11.5a2 2 0 1 0 0-4a2 2 0 0 0 0 4z' },
         poolShark:    { name: 'Pool Shark',        desc: 'Win 100 pool games against the CPU', d: 'M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M7 15.5C9 11 11.5 6.5 16 5c-1.2 3.3-1.5 7-.8 10.5' },
         calledIt:     { name: 'Called It',         desc: 'Beat the Pro pool CPU, every shot called', d: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9a4.5 4.5 0 0 0 0 9zM12 12.8a.8.8 0 1 0 0-1.6a.8.8 0 0 0 0 1.6z' },
@@ -416,6 +422,7 @@
         snookerDifficulty: 'adaptive',
         gameFps: 60, // 30 or 60 — half or full vsync
         gameSound: 'medium', // ⚙️ Game Sounds, every game's effects (sfxPlay): 'high' | 'medium' | 'low' | 'off'
+        gameAmbience: 'on',  // ⚙️ Room Sounds: the pub round the table, the range (sndScene): 'on' | 'off'
         // Ludo rule toggles — flat, not nested: .toggle-switch writes
         // userPreferences[data-pref] directly. ludoRules() reads them live (mid-match).
         ludoBlocks: true,       // 2+ own tokens bar opponents (never on a safe square)
@@ -575,54 +582,6 @@
     function saveImageBlob(blob, k = 'custom') { return _imageBoxStore('readwrite', s => s.put(blob, k)); }
     function clearImageBlob(k = 'custom')      { return _imageBoxStore('readwrite', s => s.delete(k)); }
 
-    // RefleX storage. One-time wipe of scores invalidated by the 2026-05-25 anti-cheat
-    // patch (re-run 05-26). While set, applyPlayerRecordToLocal() refuses gist reflex restores.
-    const REFLEX_RESET_FLAG = 'reflexScoresReset_20260526';
-    (function _reflexScoreReset() {
-        if (!localStorage.getItem(REFLEX_RESET_FLAG)) {
-            localStorage.removeItem('reflexHighScores');
-            // Also strip 'lightning' achievement earned via the exploit
-            try {
-                const xp = lsJSON('userXP', {});
-                if (Array.isArray(xp.achievements)) {
-                    const idx = xp.achievements.indexOf('lightning');
-                    if (idx !== -1) {
-                        xp.achievements.splice(idx, 1);
-                        localStorage.setItem('userXP', JSON.stringify(xp));
-                    }
-                }
-            } catch(_) {}
-            localStorage.setItem(REFLEX_RESET_FLAG, '1');
-        }
-    })();
-
-    // Infinity does not survive JSON (stringifies to null), and 'time < null' coerces to
-    // 'time < 0' — false for every real time, so an unscored mode could never record again.
-    // Normalising on read fixes every blob already in the wild, with no migration.
-    function _reflexModeScores(raw) {
-        const n = v => (typeof v === 'number' && isFinite(v) && v > 0) ? v : Infinity;
-        const src = (raw && typeof raw === 'object') ? raw : {};
-        return { best: n(src.best), avg: n(src.avg) };
-    }
-
-    function loadReflexHighScores() {
-        let raw = lsJSON('reflexHighScores', null);
-        if (!raw || typeof raw !== 'object') raw = {};
-        return { screen: _reflexModeScores(raw.screen), target: _reflexModeScores(raw.target) };
-    }
-
-    function saveReflexHighScores(scores) {
-        // Explicit null, never Infinity: null = this mode has never scored, in localStorage and gist alike.
-        const num = v => (typeof v === 'number' && isFinite(v) && v > 0) ? v : null;
-        const out = {};
-        ['screen', 'target'].forEach(m => {
-            const s = (scores && scores[m]) || {};
-            out[m] = { best: num(s.best), avg: num(s.avg) };
-        });
-        localStorage.setItem('reflexHighScores', JSON.stringify(out));
-    }
-
-    const [loadAimHighScore, saveAimHighScore] = lsIntStore('aimChaosHighScore');
     const [loadTetrisHighScore, saveTetrisHighScore] = lsIntStore('tetrisHighScore');
     const [loadBreakoutHighScore, saveBreakoutHighScore] = lsIntStore('breakoutHighScore');
     const [loadPrayerCount, savePrayerCount] = lsIntStore('prayerCount');
@@ -732,7 +691,7 @@
     // Everything the cloud record restores: what a logout clears, so the next login brings it all back.
     const QF_CAP = 500000;   // Quick Fire's best run, the most the sync takes (the bot caps it too)
     const ACCOUNT_KEYS = ['userXP', '_xpSig', 'atc_lb_profile', SYNC_LEDGER_KEY, 'snakeHighScore', 'snakeHighScores', 'snakeLevelsBest', 'flappyHighScore', 'tetrisHighScore',
-        'breakoutHighScore', 'aimChaosHighScore', 'reflexHighScores', 'prayerCount', 'customQuotes', 'poolGamesWon', 'poolWinsByMode', 'poolWinsByTier', 'poolRecord',
+        'breakoutHighScore', 'rangeBests', 'prayerCount', 'customQuotes', 'poolGamesWon', 'poolWinsByMode', 'poolWinsByTier', 'poolRecord',
         'poolCueRecord', 'poolCpuRecord', 'poolNetRecord', 'snookerRecord', 'snookerWinsByMode', 'snookerWinsByTier', 'snookerHighBreak', 'snookerCpuRecord',
         'snookerNetRecord', 'nineRecord', 'nineWinsByMode', 'nineWinsByTier', 'nineCpuRecord', 'nineNetRecord', 'poolQuickBest', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord', 'ludoNetRecord', 'keystorm'];
 
@@ -846,17 +805,13 @@
     }
 
     function collectGameBests() {
-        const reflexData = lsJSON('reflexHighScores', {});
-        const reflexBest = reflexData?.screen?.best;
         return {
             snake:    lsInt('snakeHighScore'),
             flappy:   lsInt('flappyHighScore'),
             tetris:   lsInt('tetrisHighScore'),
             breakout: lsInt('breakoutHighScore'),
             pool:     lsInt('poolGamesWon'),
-            ludo:     lsInt('ludoGamesWon'),
-            aim:      lsInt('aimChaosHighScore'),
-            reflex:   (reflexBest && reflexBest !== Infinity && reflexBest > 0) ? reflexBest : 0
+            ludo:     lsInt('ludoGamesWon')
         };
     }
 
@@ -881,22 +836,9 @@
         put('snake:levels',  snakeModes.levels);
         put('snake:levelsStage', localStorage.getItem('snakeLevelsBest'));
 
-        // AimLab (aim-dev): '<mode>|<2d|3d>|normal' bests; Levels also keeps the stage that best reached.
-        const aimB = (lsJSON('aimLab', {}) || {}).bests || {};
-        ['chaos', 'sprint', 'endless', 'levels'].forEach(m => ['2d', '3d'].forEach(d => {
-            const k = 'aim:' + m + (d === '3d' ? 'Fps' : '');
-            put(k, aimB[m + '|' + d + '|normal']);
-            if (m === 'levels') put(k + 'Stage', aimB['levels|' + d + '|normal|stage']);
-        }));
-        put('reflex:targetFps', aimB['target|3d|normal']);
-
-        // null = never scored (Infinity does not survive JSON); emitting it would put a 0 on an
-        // ascending board.
-        let reflex = lsJSON('reflexHighScores', {});
-        ['screen', 'target'].forEach(m => {
-            const best = reflex[m] && reflex[m].best;
-            if (typeof best === 'number' && isFinite(best) && best > 0) out['reflex:' + m] = best;
-        });
+        // The shooting range (aim-dev): a best for each course, the firing line and the quick draw.
+        const range = lsJSON('rangeBests', {}) || {};
+        RG_LIST.forEach(m => put(rangeKey(m), range[m]));
 
         // Via the loader: poolWinsByMode exists only once Pool has opened; a raw read would omit
         // pool:cpu and drop the player off the Pool board (gameModeBests outranks gameBests).
@@ -967,7 +909,6 @@
             poolNetRecord: lsJSON('poolNetRecord', null), snookerNetRecord: lsJSON('snookerNetRecord', null),
             // Ludo W/L vs CPU; also drives the adaptive difficulty tier, so a fresh browser restores it.
             ludoRecord: lsJSON('ludoRecord', { wins: 0, losses: 0 }), ludoNetRecord: lsJSON('ludoNetRecord', null),
-            reflexHighScores: lsJSON('reflexHighScores', null),
             prayerCount: lsInt('prayerCount'),
             // An upload lives in this browser's IndexedDB only: sync its absence, not the marker.
             customImageURL: loadImageURL() === IMAGE_BOX_IDB_REF ? '' : loadImageURL(),
@@ -1108,6 +1049,9 @@
                 }
             }
 
+            // The bot replaces all but gameModeBests: figures of retired games (AimLab, RefleX) go back up as they came.
+            snapshot.gameBests = { ...prev.gameBests, ...snapshot.gameBests };
+            if (prev.reflexHighScores) snapshot.reflexHighScores = prev.reflexHighScores;
             // Preserve the original joinedAt so re-syncs don't change the join date
             snapshot.joinedAt = prev.joinedAt || new Date().toISOString().split('T')[0];
             snapshot.xpSig = _xpHash(snapshot.totalXP, snapshot.level, snapshot.gameSessions, snapshot.totalWorkDays);
@@ -1199,50 +1143,14 @@
         raise('breakoutHighScore',  gb.breakout);
         raise('poolGamesWon',       gb.pool);
         raise('ludoGamesWon',       gb.ludo);
-        raise('aimChaosHighScore',  gb.aim);
         // Keystorm: each tier's best score comes back, only raised (its ghost curve and key stats are this browser's).
         const ksR = rec.gameModeBests || {}, ksL = lsJSON('keystorm', {}) || {}; ksL.bests = ksL.bests || {};
         ['easy', 'normal', 'hard'].forEach(t => [['text', ''], ['code', 'Code']].forEach(([m, x]) => { const v = parseInt(ksR['typist:' + t + x], 10) || 0, b = ksL.bests[m + '|' + t]; if (v > ((b && b.score) || 0)) ksL.bests[m + '|' + t] = { score: v, wpm: 0, acc: 0 }; }));
         localStorage.setItem('keystorm', JSON.stringify(ksL));
 
         // Per-mode bests, only-raise, gated on the engine's per-mode invalidation flags — else one bad
-        // gist score re-infects every clean client (the hole REFLEX_RESET_FLAG closes).
+        // gist score re-infects every clean client.
         applySnakeModeBests(rec.gameModeBests);
-
-        // Reflex restores from three sources, merged and only ever lowered (ascending: smaller is better):
-        //   gameBests.reflex          legacy scalar, speaks for Screen only
-        //   gameModeBests['reflex:*'] per-mode, what the boards rank on
-        //   reflexHighScores          full blob, best AND avg per mode
-        // GUARD: reset flag set skips reflex restore entirely, so the gist cannot re-infect
-        // localStorage with pre-patch exploited scores.
-        const _reflexResetActive = !!localStorage.getItem(REFLEX_RESET_FLAG);
-        if (!_reflexResetActive) {
-          const localReflex = loadReflexHighScores();
-          const lowerReflex = (mode, field, v) => {
-              if (typeof v !== 'number' || !isFinite(v) || v <= 0) return;
-              if (v < localReflex[mode][field]) localReflex[mode][field] = v;
-          };
-
-          lowerReflex('screen', 'best', gb.reflex);
-
-          const recModes = rec.gameModeBests;
-          if (recModes && typeof recModes === 'object') {
-              ['screen', 'target'].forEach(mode => {
-                  lowerReflex(mode, 'best', parseInt(recModes['reflex:' + mode], 10) || 0);
-              });
-          }
-
-          if (rec.reflexHighScores && typeof rec.reflexHighScores === 'object') {
-              ['screen', 'target'].forEach(mode => {
-                  const src = rec.reflexHighScores[mode];
-                  if (!src || typeof src !== 'object') return;
-                  lowerReflex(mode, 'best', src.best);
-                  lowerReflex(mode, 'avg',  src.avg);
-              });
-          }
-
-          saveReflexHighScores(localReflex);
-        }
 
         if (typeof rec.prayerCount === 'number' && rec.prayerCount > 0) {
             const cur = lsInt('prayerCount');
@@ -1318,6 +1226,7 @@
         new Set(Object.keys(cueC).concat(Object.keys(cueL))).forEach(id => { const p = l.cue[id] || 0; cue[id] = Math.max(num(cueC[id]), num(cueL[id]) - p) + p; });
         const restored = xp > (userXP.totalXP || 0) || sessions > (userXP.gameSessions || 0) || ach.length > mAch.length
             || (c.totalWorkDays || 0) > (userXP.totalWorkDays || 0) || Object.keys(cue).some(id => cue[id] > num(cueL[id]));
+        rangeRaise(c.gameModeBests);    // its bests may be all that is new
         if (restored) {
             const mine = Object.assign({}, userXP), gain = xp - (userXP.totalXP || 0), day = v => new Date(v || 0).getTime() || 0;
             applyPlayerRecordToLocal(c);
@@ -1373,16 +1282,14 @@
         // Snooker's high break too, never past 155.
         const snkHigh = Math.min(155, parseInt(gmb['snooker:highBreak'], 10) || 0);
         if (snkHigh > lsInt('snookerHighBreak')) localStorage.setItem('snookerHighBreak', String(snkHigh));
-        // AimLab's ranked bests, raised (Target 3D lowered); the campaign keeps its stage with its score.
-        const aim = lsJSON('aimLab', {}) || {}, ab = aim.bests = aim.bests || {};
-        let aimUp = false;
-        ['chaos', 'sprint', 'endless', 'levels'].forEach(m => ['2d', '3d'].forEach(d => {
-            const k = 'aim:' + m + (d === '3d' ? 'Fps' : ''), v = parseInt(gmb[k], 10) || 0, bk = m + '|' + d + '|normal';
-            if (v > (ab[bk] || 0)) { ab[bk] = v; if (m === 'levels') ab[bk + '|stage'] = parseInt(gmb[k + 'Stage'], 10) || 0; aimUp = true; }
-        }));
-        const tf = parseInt(gmb['reflex:targetFps'], 10) || 0;
-        if (tf > 0 && (!ab['target|3d|normal'] || tf < ab['target|3d|normal'])) { ab['target|3d|normal'] = tf; aimUp = true; }
-        if (aimUp) localStorage.setItem('aimLab', JSON.stringify(aim));
+        rangeRaise(gmb);
+    }
+    // The range's bests from the cloud: times come down, the line's points go up; the splits of a beaten run go with it.
+    function rangeRaise(gmb) {
+        if (!gmb || typeof gmb !== 'object') return;
+        const range = lsJSON('rangeBests', {}) || {};
+        RG_LIST.forEach(m => { const v = parseInt(gmb[rangeKey(m)], 10) || 0; if (v > 0 && (!range[m] || (m === 'line' ? v > range[m] : v < range[m]))) { range[m] = v; if (range.splits) delete range.splits[m]; } });
+        localStorage.setItem('rangeBests', JSON.stringify(range));
     }
 
     // Restore this client's progress from the gist. True if a matching record was applied.
@@ -2107,17 +2014,10 @@
         typist:   { icon: 'g-typist', label: 'Keystorm', unit: 'pts', dims: true, dimNames: ['Text', 'Code'], dimSuffix: 'Code', modes: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },
                     notes: { easy: 'Text · 60 s · wpm × accuracy² × 10', normal: 'Text · 60 s · wpm × accuracy² × 11.5', hard: 'Text · 3 quotes · wpm × accuracy² × 13',
                              easyCode: 'Code · 4 one-liners · wpm × accuracy² × 10', normalCode: 'Code · full program · wpm × accuracy² × 11.5', hardCode: 'Code · full program · wpm × accuracy² × 13' } },
-        // AimLab's ranked modes, each 2D and 3D (dims: the head's toggle; a 3D board's key ends in Fps).
-        // Chaos 2D is the aim scalar too; Screen and Target read RefleX's records (lbBoardValue hands them
-        // to 'reflex') and rank low first. Levels ranks by stage, then score (lbRanked).
-        aim:      { icon: 'g-aim', label: 'AimLab',   unit: 'pts', dims: true, noDims: { screen: true },
-                    units: { screen: 'ms', target: 'ms', targetFps: 'ms' }, lower: { screen: true, target: true, targetFps: true },
-                    modes: { chaos: 'Chaos', sprint: 'Sprint', endless: 'Endless', levels: 'Levels', screen: 'Screen', target: 'Target' },
-                    notes: { chaos: '2D · Normal · 30 s', chaosFps: '3D · Normal · 30 s', sprint: '2D · Normal · total score for 50 targets', sprintFps: '3D · Normal · total score for 50 targets',
-                             endless: '2D · Normal · total score', endlessFps: '3D · Normal · total score', levels: '2D campaign · ranked by stage, then score', levelsFps: '3D campaign · ranked by stage, then score',
-                             screen: 'No camera, so 2D | 3D is off · lower is better', target: '2D · Normal · lower is better', targetFps: '3D · Normal · lower is better' } },
-        reflex:   { icon: 'g-reflex', label: 'Reaction', unit: 'ms', lowerIsBetter: true,
-                    modes: { screen: 'Screen', target: 'Target' } },
+        // The shooting range: a board for each course (times, shown in seconds), the firing line and the quick draw.
+        aim:      { icon: 'g-aim', label: 'Shooting Range', unit: 's', units: { line: 'pts', draw: 'ms' }, lower: { alley: true, loop: true, depot: true, draw: true }, secs: { alley: true, loop: true, depot: true },
+                    modes: { alley: 'Alley', loop: 'Loop', depot: 'Depot', line: 'Firing Line', draw: 'Quick Draw' },
+                    notes: { alley: '−0.5 s a head · +3 s a target left · +5 s a blue one', loop: '−0.5 s a head · +3 s a target left · +5 s a blue one', depot: '−0.5 s a head · +3 s a target left · +5 s a blue one', line: 'points in 60 seconds', draw: 'average of five draws' } },
         // Pool ranks CPU wins by tier as Ludo does, filed under the tier locked when the frame
         // started. 'cpu' is the all-time total (older wins predate the split); 'pvp' is hot-seat;
         // 'online' is frames won against a colleague over the LAN server (mp-server/).
@@ -2147,29 +2047,16 @@
 
     // No gameModeBests (client has not run this build): fall back to the legacy scalar for each
     // game's primary mode, and show nothing for the modes it cannot speak to.
-    const LB_PRIMARY_MODE = { snake: 'walled', reflex: 'screen', pool: 'cpu', ludo: 'cpu' };
+    const LB_PRIMARY_MODE = { snake: 'walled', pool: 'cpu', ludo: 'cpu' };
+    // The range's keys: sync.yml keeps the lower of two under 'reflex:', the higher under any other, so its times go there.
+    const rangeKey = m => (m === 'line' ? 'aim' : 'reflex') + ':range' + m[0].toUpperCase() + m.slice(1);
 
-    // RefleX per-mode figures sync independently of gameModeBests — buildPlayerSnapshot has always
-    // sent the whole reflexHighScores blob, keyed by mode, so it answers for Target without guessing.
-    function lbReflexBlobBest(player, mode) {
-        const blob = player.reflexHighScores;
-        if (!blob || typeof blob !== 'object') return 0;
-        const v = blob[mode] && blob[mode].best;
-        return (typeof v === 'number' && isFinite(v) && v > 0) ? v : 0;
-    }
-
-    // A board ranks low first when the game does (RefleX), or the mode does (AimLab's reaction tabs).
-    const lbLower = (game, mode) => { const c = LB_BOARDS[game] || {}; return !!(c.lowerIsBetter || (c.lower && c.lower[mode])); };
-    // A board's key: the second dim adds a suffix (AimLab 3D: aim:chaosFps; Keystorm Code: typist:hardCode).
-    const lbKey = (game, mode, dim) => dim === '3d' && LB_BOARDS[game] && LB_BOARDS[game].dims && !(LB_BOARDS[game].noDims || {})[mode] ? mode + (LB_BOARDS[game].dimSuffix || 'Fps') : mode;
+    // A board of times ranks low first.
+    const lbLower = (game, mode) => { const c = LB_BOARDS[game] || {}; return !!(c.lower && c.lower[mode]); };
+    // A board's key: the second dim adds a suffix (Keystorm Code: typist:hardCode).
+    const lbKey = (game, mode, dim) => dim === '3d' && LB_BOARDS[game] && LB_BOARDS[game].dims ? mode + LB_BOARDS[game].dimSuffix : mode;
     function lbBoardValue(player, game, mode) {
-        if (game === 'aim') {
-            if (mode === 'screen' || mode === 'target') return lbBoardValue(player, 'reflex', mode);
-            const gmb = player.gameModeBests && typeof player.gameModeBests === 'object' ? player.gameModeBests : {};
-            const v = parseInt(gmb[(mode === 'targetFps' ? 'reflex:' : 'aim:') + mode], 10) || 0;
-            // Chaos 2D: the legacy scalar too, for clients that predate aim:chaos.
-            return mode === 'chaos' ? Math.max(v, parseInt((player.gameBests || {}).aim, 10) || 0) : v;
-        }
+        if (game === 'aim') return parseInt((player.gameModeBests || {})[rangeKey(mode)], 10) || 0;
         const primary = LB_PRIMARY_MODE[game];
         const gb = player.gameBests || {};
 
@@ -2178,16 +2065,6 @@
 
         const key = mode || primary;
         const gmb = player.gameModeBests;
-
-        // Merged, not preferred, and smaller wins: a pre-v2 record may hold a Target best only in the
-        // blob, a v2 record only in gameModeBests.
-        if (game === 'reflex') {
-            const fromModes = (gmb && typeof gmb === 'object')
-                ? (parseInt(gmb['reflex:' + key], 10) || 0) : 0;
-            const fromBlob = lbReflexBlobBest(player, key);
-            if (fromModes && fromBlob) return Math.min(fromModes, fromBlob);
-            if (fromModes || fromBlob) return fromModes || fromBlob;
-        }
 
         // A record carrying gameModeBests is authoritative for every mode of that game — per-mode
         // fallback would print one mode's score under another's heading (the legacy scalar is a max).
@@ -2220,11 +2097,10 @@
                 const stage = lbBoardValue(r.p, 'snake', 'levelsStage');
                 if (stage > 0) extra = ` <span class="lb-board-extra">· Stage ${stage}</span>`;
             }
-            if (game === 'aim' && /^levels/.test(mode) && r.stage > 0) extra = ` <span class="lb-board-extra">· Stage ${r.stage}</span>`;
             return `<tr class="${isMe ? 'lb-row-me' : ''}">
                 <td class="lb-rank">${medal}</td>
                 <td class="lb-name" title="${nameAttr}">${nameHtml}${isMe ? ' <span class="lb-you">You</span>' : ''}</td>
-                <td class="lb-score lb-board-value">${r.v.toLocaleString()} <span class="lb-board-unit">${(cfg.units && cfg.units[mode]) || cfg.unit}</span>${extra}</td>
+                <td class="lb-score lb-board-value">${cfg.secs && cfg.secs[mode] ? (r.v / 1000).toFixed(2) : r.v.toLocaleString()} <span class="lb-board-unit">${(cfg.units && cfg.units[mode]) || cfg.unit}</span>${extra}</td>
             </tr>`;
         }).join('');
 
@@ -2241,8 +2117,7 @@
         if (!cfg || !cfg.modes) return null;
         try {
             if (game === 'snake')  return snakeMode;
-            if (game === 'reflex') return aimReactLbMode();
-            if (game === 'aim')    return aimLbMode();
+            if (game === 'aim')    return rgLbMode();
             // Pool's CPU board is the tier locked for this frame; a tournament has none, so All-time.
             if (game === 'pool')   return poolMode === 'pvp' ? 'pvp' : poolMode === 'net' ? 'online'
                 : poolMode === 'cpu' && LB_BOARDS.pool.modes[poolCpuTier] ? poolCpuTier : 'cpu';
@@ -2261,12 +2136,12 @@
     // Hand-picked board. Cleared on every overlay open so a stale pick cannot outlive the moment
     // it was made. Only the tab strip writes it.
     let gameLbModeOverride = null, gameLbDimOverride = null;
-    // 2D or 3D for a board with dims: the pick, else the camera being played.
+    // Which of a board's two dims (Keystorm's Text or Code): the pick, else the one being played.
     function gameLbActiveDim(game) {
         const cfg = LB_BOARDS[game];
         if (!cfg || !cfg.dims) return '2d';
         if (gameLbDimOverride) return gameLbDimOverride;
-        try { if (game === 'aim') return aimLbDim(); if (game === 'typist') return ksLbDim() === 'code' ? '3d' : '2d'; } catch (_) {}
+        try { if (game === 'typist') return ksLbDim() === 'code' ? '3d' : '2d'; } catch (_) {}
         return '2d';
     }
 
@@ -2278,9 +2153,9 @@
     }
 
     // Tab strip — Ludo's four tiers are otherwise only reachable through settings. Generic, so
-    // Snake, RefleX and Pool get it too.
+    // Snake, the range and Pool get it too.
     // A board tab's icon: the CPU tier, or what the board counts.
-    const LB_MODE_ICON = { pro: 'pro', hard: 'hard', normal: 'normal', easy: 'easy', cpu: 'book', pvp: 'people', highBreak: 'star', endless: 'endless', walled: 'walled', levels: 'levels', screen: 'g-reflex', target: 'pro', chaos: 'g-aim', sprint: 'hard', levels: 'levels' };
+    const LB_MODE_ICON = { pro: 'pro', hard: 'hard', normal: 'normal', easy: 'easy', cpu: 'book', pvp: 'people', highBreak: 'star', endless: 'endless', walled: 'walled', levels: 'levels', alley: 'walled', loop: 'endless', depot: 'levels', line: 'g-aim', draw: 'g-reflex' };
     function gameLbTabsHtml(game, active) {
         const cfg = LB_BOARDS[game];
         if (!cfg || !cfg.modes) return '';
@@ -2299,10 +2174,8 @@
         const cfg = LB_BOARDS[game];
         if (!box || !cfg) return;
         const mode = gameLbActiveMode(game), dim = gameLbActiveDim(game), key = lbKey(game, mode, dim);
-        const noDim = cfg.dims && (cfg.noDims || {})[mode];
-        // AimLab's 2D | 3D (design M14): disabled where the board has no camera (Screen).
         const dims = !cfg.dims ? '' : '<span class="game-lb-dims">' + ['2d', '3d'].map(d =>
-            '<button class="game-lb-tab' + (!noDim && d === dim ? ' is-active' : '') + '"' + (noDim ? ' disabled' : '') + ' onclick="window.setGameLeaderboardDim(\'' + d + '\')">' + (cfg.dimNames ? cfg.dimNames[d === '3d' ? 1 : 0] : d.toUpperCase()) + '</button>').join('') + '</span>';
+            '<button class="game-lb-tab' + (d === dim ? ' is-active' : '') + '" onclick="window.setGameLeaderboardDim(\'' + d + '\')">' + cfg.dimNames[d === '3d' ? 1 : 0] + '</button>').join('') + '</span>';
         box.innerHTML =
             '<div class="game-lb-head">' +
                 '<span>' + attIcon(cfg.icon) + ' ' + escapeHtml(cfg.label) + '</span>' +
@@ -2366,7 +2239,7 @@
     }
 
     // Fills a game's scoreboard button. cur = live figure, best = the one to beat (either may be
-    // null); suffix is glued to both, for games whose figure is meaningless bare (RefleX ms).
+    // null); suffix is glued to both, for games whose figure is meaningless bare (the range's seconds).
     function updateGameScoreBtn(game, cur, best, suffix) {
         const btn = document.getElementById(game + '-lb-btn');
         if (!btn) return;
@@ -2374,13 +2247,13 @@
         const sfx = suffix || '';
         const fmt = v => (v === null || v === undefined || v === '' ||
                           v === Infinity || v < 0)
-            ? '—' : Number(v).toLocaleString() + sfx;
+            ? '—' : Number(v).toLocaleString(undefined, { minimumFractionDigits: sfx === ' s' ? 2 : 0 }) + sfx;
         const curEl  = btn.querySelector('.gsb-score');
         const bestEl = btn.querySelector('.gsb-best');
         if (curEl)  curEl.textContent  = fmt(cur);
         if (bestEl) bestEl.textContent = fmt(best);
         btn.title = (cur === null || cur === undefined ? '' : 'Now ' + fmt(cur) + ' · ') +
-                    'Best ' + fmt(best) + ' ' + (cfg.unit || '') +
+                    'Best ' + fmt(best) + (sfx ? '' : ' ' + ((cfg.units && cfg.units[gameLbMode(game)]) || cfg.unit || '')) +
                     ' — open the ' + (cfg.label || game) + ' leaderboard';
         // Lower-is-better games beat their record by going down.
         const beat = (cur !== null && cur !== undefined && best !== null && best > 0)
@@ -5164,13 +5037,14 @@
     // A perspective pose: eye, target, up hint and focal length. Sized in ball diameters, so
     // snooker frames like pool. focus: cue ball to contact, table units (none: no zoom).
     // far: [[along, across], …] aim-frame points (the far rail, the object ball's pocket) kept in view.
-    function pcChase(cue, aim, lean, W, H, cfg, focus, far) {
+    // clear: px at the top the HUD's header takes (0 without one); the same in the poses below.
+    function pcChase(cue, aim, lean, W, H, cfg, focus, far, clear) {
         const R = cfg ? cfg.ballR : 14, D = 2 * R, lean0 = Math.max(0, Math.min(100, lean));
         const z0 = 1 + (pcZoom(focus, D) - 1) * (1 - lean0 / 100);
         const phi = Math.max(pcLeanLerp(PC_CHASE.phi, lean0) * Math.PI / 180, Math.atan(pcCueRise(cue, aim, cfg)) + PC_EYE_OVER), dist0 = pcLeanLerp(PC_CHASE.dist, lean0) * D, drop0 = pcLeanLerp(PC_CHASE.drop, lean0);
         let z = z0, u = 1, drop, F, back, up;
         // [along, across, pad, top, side room]; a far point's demands ease in with its cone weight.
-        const m = PC_SURVEY_MARGIN, pts = [];
+        const m = { side: PC_SURVEY_MARGIN.side, top: Math.max(PC_SURVEY_MARGIN.top, clear || 0) }, pts = [];
         if (focus > 0) pts.push([focus, 0, 1.6 * R, m.top, W / 2 - m.side]);
         (far || []).forEach(([a, s]) => {
             const t = Math.max(0, Math.min(1, (PC_FAR_CONE * a - Math.abs(s)) / (PC_FAR_FADE * PC_FAR_CONE * a))), k = t * t * (3 - 2 * t);
@@ -5210,11 +5084,11 @@
 
     // Straight down, screen-up = +y. The long focal length keeps it near
     // orthographic, so the cut to and from 2D barely moves anything.
-    function pcBroadcast(W, H, cfg) {
+    function pcBroadcast(W, H, cfg, clear) {
         const { OX, OY } = pcTableExtent(cfg);
-        const F = 4 * H, top = pcRailTop(cfg);    // fit the rail top
-        const h = top + F * Math.max(OX / (W / 2 - PC_MARGIN), OY / (H / 2 - PC_MARGIN));
-        return { kind: 'persp', eye: [0, 0, h], target: [0, 0, 0], up: [0, 1, 0], F, W, H };
+        const F = 4 * H, top = pcRailTop(cfg), c = clear || 0;    // fit the rail top
+        const h = top + F * Math.max(OX / (W / 2 - PC_MARGIN), OY / ((H - c) / 2 - PC_MARGIN)), y = c / 2 * h / F;
+        return { kind: 'persp', eye: [0, y, h], target: [0, y, 0], up: [0, 1, 0], F, W, H };
     }
 
     // Standing up after the shot: facing the way it went, high and pulled back
@@ -5224,9 +5098,9 @@
     const PC_SURVEY_MARGIN = { side: 14, top: 52, bottom: 14 };
     const PC_APRON_Z = -46;            // the apron's bottom edge, as the renderer draws it
 
-    function pcSurvey(aim, W, H, cfg) {
+    function pcSurvey(aim, W, H, cfg, clear) {
         const { OX, OY } = pcTableExtent(cfg);
-        const top = pcRailTop(cfg), F = 1.1 * H, m = PC_SURVEY_MARGIN;
+        const top = pcRailTop(cfg), F = 1.1 * H, m = Object.assign({}, PC_SURVEY_MARGIN, clear > PC_SURVEY_MARGIN.top ? { top: clear } : null);
         const cx = W / 2, cy = (m.top + H - m.bottom) / 2;     // the middle of the clear box
         const corners = [];
         [top, PC_APRON_Z].forEach(z => [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => corners.push([a * OX, b * OY, z])));
@@ -5379,7 +5253,7 @@
     const PC_HOLD_ZOOM = 2.2, PC_HOLD_MS = 110;
 
     function pcDirector(W, H, cfg) {
-        return { W, H, cfg, key: null, from: null, t: 1, ms: 1, pose: null, base: null, survey: null, focus: 0, far: null, farKey: 'chase', peekAngle: 0, zoom: 0 };
+        return { W, H, cfg, clear: 0, key: null, from: null, t: 1, ms: 1, pose: null, base: null, survey: null, focus: 0, far: null, farKey: 'chase', peekAngle: 0, zoom: 0 };
     }
 
     // The lens at k (0–1): focal up to PC_HOLD_ZOOM, the centre ray swung onto `at` (none: straight ahead). Eye unmoved.
@@ -5423,15 +5297,15 @@
         // Z's zoom centres the target: the contact (the Eye view: the pocket), else the rail ahead.
         const R = dir.cfg ? dir.cfg.ballR : 14;
         const ahead = (o, a) => { const s = dir.focus > 0 ? dir.focus : dir.far && dir.far[0] ? dir.far[0][0] : 0; return s > 0 ? [o[0] + Math.cos(a) * s, o[1] + Math.sin(a) * s, R] : null; };
-        if (pcPeekOn(input)) return { key: 'peek', zoomAt: ahead(input.peek.at, dir.peekAngle), pose: pcChase(input.peek.at, dir.peekAngle, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
+        if (pcPeekOn(input)) return { key: 'peek', zoomAt: ahead(input.peek.at, dir.peekAngle), pose: pcChase(input.peek.at, dir.peekAngle, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far, dir.clear) };
         if (two) return { key: 'ortho', pose: pcOrtho(dir.W, dir.H, dir.cfg) };
         if (input.phase === 'moving') {
-            if (input.shotCam !== '3d') return { key: 'broadcast', pose: pcBroadcast(dir.W, dir.H, dir.cfg) };
+            if (input.shotCam !== '3d') return { key: 'broadcast', pose: pcBroadcast(dir.W, dir.H, dir.cfg, dir.clear) };
             // Stay in 3D: face the way the shot was played, fixed for the whole shot.
-            if (dir.key !== 'survey') dir.survey = pcSurvey(input.aim, dir.W, dir.H, dir.cfg);
+            if (dir.key !== 'survey') dir.survey = pcSurvey(input.aim, dir.W, dir.H, dir.cfg, dir.clear);
             return { key: 'survey', pose: dir.survey };
         }
-        return { key: 'chase', zoomAt: ahead(input.cue, input.aim), pose: pcChase(input.cue, input.aim, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
+        return { key: 'chase', zoomAt: ahead(input.cue, input.aim), pose: pcChase(input.cue, input.aim, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far, dir.clear) };
     }
 
     // Advances by dtMs. A chase target is live (follows aim, lean and focus), so the
@@ -5761,6 +5635,13 @@
         return tile;
     }
 
+    // Where the sheen is at t ms, [from, to] along the cue, or null: it moves for 72 % of each cycle.
+    function pqBand(cue, t) {
+        if (!cue.sheen || t == null) return null;
+        const T = cue.sheen.s * 1000, p = (t % T) / T / 0.72, w = cue.sheen.band / 100, x = -w + (1 + w) * p * p * (3 - 2 * p);
+        return p < 1 ? [x, x + w] : null;
+    }
+
     // Draws a cue. V maps it to the screen:
     //   pt(s, w)    the rod's point at s (0 tip … 1 butt), w ball diameters to the side
     //   scr(p)      that point on screen as [x, y], or null; poly(pts) a polygon to screen points
@@ -5808,14 +5689,8 @@
             });
             return g;
         };
-        // The cue's sheen: one band along the parts it names, moving for 72 % of each cycle;
-        // Epic's at three quarters of Legendary's strength.
-        const SH = cue.sheen, glint = p => !!SH && SH.on.split(' ').indexOf(p) >= 0;
-        let band = null;
-        if (SH && V.t != null) {
-            const T = SH.s * 1000, p = (V.t % T) / T, w = SH.band / 100;
-            if (p < 0.72) { const e = p / 0.72, x = -w + (1 + w) * e * e * (3 - 2 * e); band = [x, x + w]; }
-        }
+        // The cue's sheen: one band along the parts it names; Epic's at three quarters of Legendary's strength.
+        const SH = cue.sheen, glint = p => !!SH && SH.on.split(' ').indexOf(p) >= 0, band = pqBand(cue, V.t);
         const sheen = (a, b, on) => {
             if (!on || !band || b < band[0] || a > band[1]) return;
             const p = V.scr(V.pt(band[0], 0)), q = V.scr(V.pt(band[1], 0));
@@ -5898,7 +5773,9 @@
     // ═══════════════════════════════════════════════════════════════════
     // 8-BALL POOL — RENDERER (v2)
     // ═══════════════════════════════════════════════════════════════════
-    // Canvas2D, painted in layers:
+    // With a GPU (scene.gl) pool-gl.js draws the room, table, balls and cue on the canvas below, and this one carries
+    // the marks: layer 5, the guides and rings of 6, and 8, cut out where a ball or the cue stands in front.
+    // Without one, all of it is Canvas2D, painted in layers:
     //   1  table shadow, apron, felt
     //   2  rail inner face, jaw faces, nose faces
     //   3  cushion tops, rail boards and bevel, lip, sights, spots
@@ -6224,9 +6101,7 @@
     // streaks, dark grain with a lighter figure (the design's turbulence), made once; none
     // without a canvas to make it on.
     let PG_GRAIN = null;
-    function pgGrain(ctx, view, mk, poly, a, b) {
-        const p = pcProject(view, a), q = pcProject(view, b);
-        if (!mk || !ctx.createPattern || typeof DOMMatrix !== 'function' || !p || !q || poly.length < 3) return;
+    function pgGrainTile(mk) {
         if (!PG_GRAIN) {
             const W = 512, H = 64, cv = mk(W, H), c = cv.getContext('2d'), img = c.createImageData(W, H);
             let seed = 7;
@@ -6244,25 +6119,20 @@
             c.putImageData(img, 0, 0);
             PG_GRAIN = cv;
         }
-        const pat = ctx.createPattern(PG_GRAIN, 'repeat'), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, cs = (q[0] - p[0]) / l, sn = (q[1] - p[1]) / l;
+        return PG_GRAIN;
+    }
+    function pgGrain(ctx, view, mk, poly, a, b) {
+        const p = pcProject(view, a), q = pcProject(view, b);
+        if (!mk || !ctx.createPattern || typeof DOMMatrix !== 'function' || !p || !q || poly.length < 3) return;
+        const pat = ctx.createPattern(pgGrainTile(mk), 'repeat'), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, cs = (q[0] - p[0]) / l, sn = (q[1] - p[1]) / l;
         if (!pat) return;
         pat.setTransform(new DOMMatrix([cs, sn, -sn, cs, p[0], p[1]]));
         pgFill(ctx, [poly], pat);
     }
 
-    // ── The room (3D): the bar round the table, out of focus ─────────
-    // Lights in table units of HL: [angle, distance, height, radius, colour, alpha]; seeded, so every pose agrees.
-    const PG_ROOM_LIGHTS = (() => {
-        let s = 7;
-        const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-        // Mostly lamp amber, some neon; from the floor (-0.5) up past the eye, so every view from Cue to High sees some.
-        const ink = ['#FFA23D', '#FFA23D', '#FFC46B', '#FFE0A8', '#FF7A2E', '#FF3F7F', '#28C8FF', '#A070FF'];
-        return Array.from({ length: 72 }, (_, i) => [i / 72 * Math.PI * 2 + rnd() * 0.1, 2.2 + rnd() * 2, -0.45 + rnd() * 1.05,
-            0.04 + rnd() * 0.07, ink[Math.floor(rnd() * ink.length)], 0.45 + rnd() * 0.4]);
-    })();
-    const PG_HAZE = '#1C1814';
-    // The sign on each end wall (the user's picture): a lightbox among the lights, facing the table. Units of HL.
-    const PG_SIGN = { at: 3, w: 1.15, z: -0.12, img: null, v: 0 };
+    // ── The sign (3D, GPU only: pool-gl.js hangs it) ─────────────────
+    // The user's picture on each end wall of the pub (pool-pub.js): the stage's backdrop, and again behind the head rail.
+    const PG_SIGN = { img: null, v: 0 };
     const PG_SIGN_SRC = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAcFBgYGBQcGBgYICAcJCxIMCwoKCxcQEQ0SGxccHBoXGhkdISokHR8oIBkaJTIlKCwtLzAvHSM0ODQuNyouLy7/2wBDAQgICAsKCxYMDBYuHhoeLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi7/wAARCAFoAoADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDk269unpSZ9h+VK/3qbX1F2YC5+n5UZ+n5U2igB2fYflSZPt+VJSUxC7vp+VJk+35UUlAC5Pt+VLn6flSUuKLhYMn2/KjJ9B+VFLilcdhMn2/Kmh8OUOM9RxT8UyYDZkHDDlaicmlddC4JN2JAT7flS5Pt+VNjYOgYd6kApqV1dBy2AE+35UuT7flRRii47C5PoPypQT7flSAU0uPM8v8AiqXK25SVyXd9PypQeccZ+lUnl/duP9kn9aYZzI21TjcfmPt6Vg66RqqbNIN6Y/IUuT7flUcTKRtUYx2/+t2qUCtL3RNrBk+g/IUoJ9B+VAFOxQAZ+n5UZPt+VLilApXAAT7flSgn2/KgCnAUrgJk+35UuT7flSgUoFK4WEyfQflS5PoPyFLilxRcQgJ9B+Qpcn2/IUuKUClcVhBn0H5ClyfQfkKdilApXCwmT6D8hSjPt+QpQKcBSuKw3n0H5Cl59B+Qp2KXFK4rDefQfkKOfQfkKfijFK4hv5fkKOfQfkKdijFFybDcn0H5Cl59B+Qp2KMUXE0NyfQflS5PoPyFLilxRchoZk+g/IUZPoPyFOxRincloTJ9vyFGT6D8hS4oxRcmwZPoPyFGT6D8hS4oxRcVipc3LW7AmSIg/wDLMrg/gemfrUkM+8jDBkflDt5z3U+9SyBDGwkAKEfMCMjFYZke0kaIEbHIaJs5U46EH9D7H2qJScWbU4KpGy3N7cfb8hRuPoPyFQ2k4uYRIBg5ww9DU+KtO5zSi4uzDJ9B+QpQx9B+QpMU4Cnchhk+g/IUuT7fkKKUCglihj6D8hS5PoPyFIBSigTFyfb8hShj6D8hSds9qUUEsXcfb8hS5PoPyFJRTIF3H0H5CkLH0H5Cg0hoEBY+g/IUmT7fkKSimIXJ9vyFGT7fkKbRQFh24+35Ck3H0H5CkooCwbj6D8hTkY714HX0FMpU++v1oHY5NutNpzdfwptdZ6wUUUUAJRS0UAJS4opQKAExS4pQKcBSKSG4pcU7FLSHYbioXYI+fNG7pgjj6ZqxjNVLnyEyBkP6KePxrGu2o3NaaTdh9sw8x4wMA/MB6etWcVkq5Rgy8EdK1Y2DoGHes8NV5ly9i6sLO47FFLRiugySGbwHCdzVa5bZdRt7D+dPveEDDhl/kapzsXdWPdQa5K9Rq8Topw6hI+Mj1XH65ogBZsDPvtGSf8Kj5Jq/YQ/Pu81SBztU5rmgnORq9EXIFxGAI/L9qmApQKcBXoLRWOcbinAUoFOApXCw0CnAU7FKBU3HYaBTgKUCnAUrhYbilxT8UYpXFYbilxT8UoFK4WGAU4CnYpcUrisNxTsUoFLilcVhAKdijFOxSENxS4pcUuKBDcUYp+KMUCsNxRinYoxQKw3FGKdilxRcVhuKMU7FLii5LQzFGKfikxQS0NxRinYoxTJaIy6BtpYA+/FLkFioI3DqO4qGVp5CVjhj8vu0p4P4Vlz3DQSALNbkL0VZclD7Z7e2alzsVGjzbG0TtBJ4ArGvY0mMgi27fvPHtKsv+2AevvjrWhYXsV4mUIEgHzJ6f/Wp95C8qqUVSynKsThlPsf8aJe8tBQbpzs9GY2kXLQyXKN83y7sZ6kdT+VbkEqzKWXoDj9M/wBa5d/3V+p27Nxwy+meD+FbGjyETTRE/eCuv5c/1rOlJ/CbYqkmnURq0tIjB1DKcg96oy3mJWVgAYpAcevB/wDrfnXQ5JHBGDk7IuiRTJ5a8sM59sVJisi2uUjTz5ZSiFscctK3oB6c/ma04JTKMmCWMdvMGM1MZXHUpOJKSFUsxAUDJJ7ViPqLXk7JFlbdO/Tf7nPAH1/Wo/EF+DmyiPT/AFpH/oNVLRYUgDPY3F13ODhB+A6/jWU6l3ZHVQw6jD2klq9jTivbfON73LL358tf0OfrWnbSSTDzC0JT/pmSTn6mse2k0yU7lt5LVl6vG5G3646fiMVtwrIq7ZJBJ6PjBYe/vV022c+JjGOyafn/AFYkopaK1OKw2g0ppKYrDaSlNFMVhKKKKB2CiiigdhKVfvr9aKVPvr9aQ7HJPjdTac3X8BSV2HpiUUUtACUuKXFOxSHYaBSgU4ClFBSQgFLilxS4pDQmKMUtLilcdhjA7SF6nv6VQnSKJsA7n9OwrSqtcRRIhk2DI4Fc9eHMrm1N2djPJzWhYNmErnlTVFckbVTcx9uasafxL9flP8/6VyUHaaZtUV4mhimSOUG/hkH3h3FT49qo3RChpEyA3ySD0PY121Z8quZQjdjJyWUqTkrlc+oxkfyqkTnHsMU9nJjUe2D+H/66fBErDcyEj1LbV/OvPk+dm6VkLAikZZY/rI+B+VadsjBf3fkbf9gk022iiKl1FuFHUhSf1NPa9gT7uMevTP0FbwSgrtkvUtAU4CqcV40pIjWNsdt2D+tTNdGI/v7eSNf74wwH5Vr7RMnlLAFOAoQq6hkIZTyCO9PAouOw0CnAU4CnAUrhYYBS4p4FLilcVhgFOxTgKXFFwsNApcU4ClpXFYbilApcUoFK4rCYpcU7FGKVyRtLilxS4ouTYTFLijFKBRcLCUU7FGKQrCYoxS4pcUXCw2lApcUuKBWG4oxTsUUEtCUYpaKZLExSYp1JTIZWvgTCVEbSBuCi8bvbPYetZF7YStCJZxDGR0SFFAH1JIzXQVnXVrbyP598zOP4Y8nCj6DqaiUbl0qnKzmY3a3lWSNykqH1yDXU29wLyy82OMOTwyFtuD6ZrFvE0hoy1u80bdsISp/OotIvDaXOCC0cnBUHv2rKEuR26HTWh7WHMlqu5BfKYrhk2yIByFk6j/GrQufJfzk+9swPzbH86l1jzXBaW3nTbyC7hgPy6VnQ4Zdp9R/U1L92WhpG04Js7GKMxwJHHjKoAM9M4rmL25LXUrsNhbHy+mARj866G5lAtA7geWwAZ+oTPQkdxXJ3KbLh0HHPTrt9q1rOySRyYKF22ywEmhjS4lhEqbQFLDKqPzFakmq+TpwZF2TP8qLu3BffJ5/A1RMenx7Y2N1BOBnzJU+Vv+A+lVI5l+1iTCIvQBk3Ko+npWak47HQ6aq6yWxDGvmShXcjceWxk/lWpDZMnlsjAlvuSxNgN+PY+xH40iWXmzNatGI5cboiDkZ64z3Ujoe1a+lo0iLcD5ZMmO4QjhyON2P7386cIa6kYivaN1/X9f13IbVTcTKtznz0P7u4Vdr5HVHHr/MVsqoUBVAAHQDtSbFDl9o3EYJ9afiumKseTVqc7EopaKsxGmkpxpMUCsIabTjSUwsJRRijFA7CUU7FGKRSQ2nJ99frRinIPnX60XK5TkG60lPYc0mK7D0LCYoxTsUuKQWG4paXFLigqwgFLilApcUrjsJS01nVOvJ9BVd7iUqWVQi+p6msp1Yx3NY03ItYpcVnC4mB5kNSpdyD7yqwHUjjFZrFQZboSRdxUF0jSbI0HJ79gKlgnjm4UkN/dPWluiUgcrncflGOvNXOUZQb6CjFpmbK6rmGE4Tozd2P+FPtMA8HOHU5x9R/Wo4oGZyBtO0ZYt91acrIk2EcMDjJC4GciuFN35mb2VrGjcsFTbkbiM7ehI7496pyMZI5AxBYDBI/i7qf51ankiuEKI3z/ejbHBYdvrVBZB97ts5/A/4GtasrvyFFWK1WYSMbvLEm0felbCj6CqwGcCpoYWnlEKEbueSePwrmje5bHTXNxdbYuMZ4VRjNNiRSSv8AEV3K3r6j+f5VGm5HVgMFTn8qu3kflXLso4VhIP8Adbr+tPV6sBkMDncsZKzJyMdxnB/L+VatlK52pKvDZAPYEdRSQ27iVZFH3SrfUEYYfoDV9UUEkAcnJ+tbwjYRFBbrCziPiNuQn9098e1WAKUCnAVewrDQKcBSgU7FK4WG4pcUuKWgVhMUYp2KXFK4WG4pQKUCnYpXFYbilxTgKMUXJsJijFOxRikJoTFGKdijFFybDcUuKdijFFxWExRinYoAoCwmKMU7FGKVxWG4oAp2KMUyWJiilxSUEsSilopmbG0UtFUQxtQ3cH2iExE/KfvDON3sSO1T0uKCb2d0c5d6N5aGU3UMY/usNqj2BzWIRhiu5TjuDkV2s0FuGM8sRlfoMjcfoBWffM/lnzNLh2EdGkUP+QrCdNdDto4iWz1+5GYn2C4td07TRXI4aUZYH0zVGM+XIeQcBhkdOhqaCdreVmh/1TfKyyDcCPQ+tRTeWZcxDCn+EHIH0rNu51xjZtdGbdxOYtPktgVBCEAE9RuOcfhWNbhHnHnS7Bjlim8/lUl2/nvLJuA2nKqe4JPT/CprGJgokMM8iP18t9mPxPWqb5mZQgqcG+rIbslFWJLwXEJ5AOcqfoelV/Jl3lCh3A4xUkv724Yxl9ucKZDkj0yavW0sQhZJSqAJnOckYP3ceucfhU2TZbbhFW1NLQyJoVSYYmtGwCeu09BWsnkqx2soaQ5Iz1OOv5CuYu7pxcPPtCNIoDL6Acc+pP8AQ1YsbtYm81Yw7n78sh/QH/8AWT6YreM0tDz62GlK8+/T+vM6TFGKqWtzcTv81uFTu2cY/A8/pVzFbJ3PPlBxdmJRS4pKZDQ00lONJimFhKSnUYpXKURuKMU7FLilctQGUuKeFpcUnI0VMYFp8a/Ov1pcUqffX61Ny+RI45xzSU9xzSYr0LnTYbS4pwFLilcLDcUuKdilApFWG4pdueKeBTsUrlKJVZF5zxGvLH19qrlXmQu3yp29/Ye1X5Y/MTZ2J5+lNmj3yRxD7p6gdlH+PFc1SFzeDMooVUMe/wB33HrUiKFhMzj5c4Rf7x9alukZsy4wrNtX6Dgf1p14oB2D7sKhQPUmuXltdm17lMMwYMpO/PBFa8D/AGiE8bZF4PH3T61nQt5Q3n5WPQ4y2Pb0+tS285S4EpQrG3ysSc5981VKXK9eopxuJeDblVXEagYX+RP9BVeONzJCfmyzcYGPyrRu4gWLyErEpyT3Y+1UWLM6OkflLuwrd8+570VFaWoo7DwD5rxE58z5kbGMMOh9j2qo/wB4kcZ5q3cOSVnxhgdxHowOD/Q/jUNyFE8mw5XdkVnIpIgqezJEpZfvoN6/h1H5ZqLHNT2oaO8i3LghwCPxxUx3Auz2wLyOg4ySPxwf/ZjVya38yeNGH3oGQ/UYq4kapkAccfoMVJtG4NjkDFdXKAiLhQvoMU8ClApwFVcVhAKcBSgUoFTcdhAKXFOAoxSuFhuKXFOxRii4rCYpcUoFLikFhMUuKWlxSuTYTFLilxSgUXFYbilxTsUoFK4rDcUYp+KMUXJsNxRinYoxRcTQ3FGKdijFAhKKXFGKCWJSU6kpkMSkp1JTIYlJTqTFMhiUlOxRTJaEopaKZNhKpy6dZSkmS3VmPVsnP51cqG6lEELSHr24zz9O9J26hHmT91mJfaT9mUyWkxXcCpRyOR9f8ayclgTMCGXgSAd/Q1oyw3V87hYCWHDO5HHsWPT6CqCie3laEYy3DJkMrVzytfRaHqUb8tpO7IpmLyu7DBY7sfWl2EKWLRtgfdY8j6Ckc52jbjaMGnPNLIoWSRnA6bjnFQdFnpYjBCjvuPB9MVYL+ROA6EvHyVJyC46H8Bj8qbatHHIZJOijIHqc9KbJDMGDzxuPM+bOOTnvQTKzdmMkPyKC2WbLMff/AD/OrtvPbRqoZi7gfeYEKnsAOT+YFVk8p5Ix5YBPysN2Bn1z2/GrVzZ7BvCEEHaQRjn+6w7H0xwe1NX3RE+V+6yeC7tBKNk16rk8GMIo/wC+f8a6OyuY7iMhXYunDb02t9cVxqRFTvhJ3bd6ZGcgfeH1Fa2i3iPMqoVhlPHl/wAEn+7/AHT7dK0hNp6nHicOpRuuh0uKTFOxRiui55nIMIpMVIRRilcuNMjxS4p+KKVzVQGgUuKXvSGkVZIKSlpMUCbEpU++v1oxTkHzr9adw5WzkmHP4CkxUjDn8BRiu251KIzFKBT8UuKVyuUbilApwFPApNlKIwCnYpwFLipuUojQKUDvjmngUuKVykiGWFZFVTwFYMMe1V7q2Z/uDJaQN+mOav4oxUSimUrowJIy8zInzY4LHue5qAgk7c5xwMc1tXduiwnYpCD5nC9W9qzgkcYLzq5bpsTgL7E/0rknCzNUyaWQyWqM5/eD5QvpjqTVKRtyIDIWI/h7KKlhdSzBlzkfdH8R9z6dz9KhbJYknJpSlcEh5YtEeecg/wBD/SoadnjFC8EEgY/2ulQ9Rk84jNmhhhcBD80pHDE9q1jahriCUd/nP/jtJBby3FqwknEinGFRgVHPpjitRECqq+gxmt4xFYQCnAVBdXlvaj96/wA39xeTWTPq9xIP9HjWJCcbm5OabmkFjfwAMnAHqahe9s4zhrmIH/ezXKSSTzuBLI7segY0NFgArnDDKn1x1H1FZuo+gHUpqNgxwLpM++RVxCrLuRgynuDkVx64mtgSBvjIUn1U9D+B/nTrZ57YxT28nlhm2OD90N7j0/8Ar0Ko+oHYYoxVSxvVuS0UiGK5T70Z/mPUVdxVp3CwmKAKXFKKLhYAKXFKBS4pCsJijFLinAUhWGgUuKcBSgUXFYaBTsU4ClxU3FYbijFOxRii5NhMUmKdS4oJsMxSYqTFIRTuSxlJT8UYpktDCKSn0mKZDQ2kp+KMUyGhlFOxRTFYbijFOqhqWow2K4xvmIyEH8z6Chu24lBydkWZ5YreMyTOEQdzWHc6/wDMRbQAr/ekPX8BWe7z307y3TlljjMjAcBR2A+vFQ2cHnzRrngyKv1z1/QVk5t7HZTw0Iq89S+NcvGYKsUJJOAMH/GlGvXOfmghOD71QiTYWmP9xmUfjtH6mlS33DpgImT7nBb+Qpc0u5o6NLsWbi/kv2W3BW3iJwBuwv1J7/SobqGC2zBDdLK5+98gCj/gVTQ28phW2hhDyXMaOSw+6Mnn27VFLCljcK5RbiNWKAPwGYDn8ATQ7vVhHlT5Y/d3KJySSTk+tOjRpZEjQZZyAB70O5cgkKMDHAp1vIYp0kWQxspyGAzj8KjqdDvYYyEZz1U4Iq5ZPIY5IJAWhVd5U8lB3Ye3qO4qrO/mTSSFtxZic4xn8O1SWl1NayiSNuQpXkA8enNNOzInFyj5l+XT5HG6JP8ASUUOB1Eqev1HQ+oxW3phS5syksYYAbPmHJXqAfp0/Cm6RfRXaIjxpFPGuFUdCvqvtx0rSjjSMMFGMsWP1Nbxit0eXWnL4JLVGbLpipFG0H+thlEi57juPxFZWpaT9nuIngyokdlTB6N1X6Z6fhXVU140cKHXO1gw9iOholBMVOtOLKWkXhvLUNJxMnDj19D+NX6pQ2v2e6eVOEZjx/stzj8G5+hNXsU03bUU4x5rx2ExSU6jFBNhtJTiKMUDsxtGKfijFFxqA3FGKdiilcrlG05Pvr9RRinIPnX60rlcpyjDn8BSYqVhz+ApMYruub2GAU4Cl6ninYqblWGgU7FGKUCgpIKXFKBSgUrlWEApQKHdI0LyMFUdzWdNqLMcW6gKOruP6VEpqO40jSxRWCby7YE+ewHtgULeXYGfPOPfBrP26K5TexVG9gDugIxCgLsB/nqaqpqdwv31Rx9MVbi1O3kG2VTGffkUOpGSsJRaMmYneWzhs4IUcL7f0qNlZThlKnrgito2TvaOkDRFW+Yt1LEdAPT/AOvWO5QpHtBDAYb654/SueUbGghRxGshX5GJAPrjrVmwdTOqSz+WvQHaD+HPSo4o5ZY2k2l4oBlgWwADStIWgO23UKDjzMc49D2NJaagdJJJDaRbppFHvgAt+ArGu9XmlyluPKT1/iP+FZ4Ls4cgyEDPzc8CnlElQmMbSvUH0/8A18flVObewEYyF8373OCT1Bpx+aDI4Ifafp1H9adZlDKYZGCxyjaSeinsfzqNGCpIjdSV6exqBFmWEvpcNyo+aNzE2PTqKLf/AEuR4Bw0gDqfSQf41asru0TTpraVysjOWXK8dsfyq9ZWNsbxpbdw0fzHKnPUgj8uaq1x2MuxtpWkkgkQqXjb8iP8QK0YtNYtIjr+7mAYj0O7r+RrZMKGdZ8YdVK8ehqSqUR8pQWzZkhcnbOij5/Rhx+RHBq8B69aWlqh2EApaUCigVgFKKUUuKQrABSgUoFOxSuTYbinAUoFOAqbhYbilxTsUuKVybDcUYp2KXFFxNDMUYp+KSmS0NpMU6jFMloZSU8ikxTJaGYoxTqDTIaG4pMU7FGKZLQ3FGKWjFMmxDcSCGB5CfujjjPPb61zv2fc3mTkkysxck5+VRlz/wCyj8a37qF53UA4VOQf9o9/wGce5pJbKN1dVGB5QhUf3VzzUtXNYNRMGKFv7NmmYfvLhyx+ignH50zS4CmqWsfYR7z9duf610bWiGFYh0UED8Tmi3tI4ZTLjLAAKfbAH9KXKW6mj8zlZYz9lIA58uJfzZj/AErQW2JSZQOSkuPwVR/U1sGwtyu3b/d5+nT+dVNSvktCYrZFa45yT91M88+5x0otbcXO5aREMkWnJBJcPmRYPL8tRktg5Bx6VzlxdyXKxxvhYYznAHqeSfepyc3El3vZlwuSxySGBU/rVGI7Ukyu7K7foc5/pUSlfQ2p01HXqNbG47SSueCfSlCMY3kA+VcZP16VPetHuijiwVjiVc+p6n9TVcAkHrt4zUm6d1cmvEVJ9qgDCJkD12jNQEEdavXSCXz7pc4bDL7AsVH8qhnAaKBlHIi+f2+Y/wCIoaJi9EhsFxJD93BAORn+E+oPY112m6pb3qqm7ZPjlG4yfb1rkVgY+aDwY03ke3H+NRKSrBlJDA5BHY1UZOJnVoxqLzPRcUYrntL18HbDf8HoJgOPx/xroxggEEEHkEd62Ukzz5UpQdmNxkc9KMU/FGKLiSG0UuKKVyuUbijFOxRSuUojaXFLilxSuVyjcUYp+KMUXHyjMU5B86/UUuKcg+dfqKLj5TlmHP4Co3OOKkb7o+gqJuWNdM5aFsFyTUuKEXA6U4CnHRFpCAUoFKBTgKdykhAKiuZ0t1y3LHoo71K7BELEZ9B6mqRhJbzJT+8J69l47fQfqaiUmti0ihL589wvmkFmHyL2HOB/n2psy4QqnTqT/sg4H9TWjHAWulfbgrGXx6Hoo/AU37KXXaBwzop+nJP6YrBxY7GZJGQFXGNq5P1PNRgEnaASxPArakt1EHmTusZbLYJ55PT8uPxNZqSCGXzI8M4HDEcA+oqXGwEDq0UhRsblPPfBoRgrEtGr5HQ5GPyoIzknrQm0OpZSy55AOM1IEtrJcxu0lqH45IUZGPeq7tudmwBk5wKswXD2tz5sS45Pyk9R6GoZWEkjOECbjnavQUdBjfMfyjFuwhO4j1NSTXM00ccTECNPuqowPrUWKABkZJA7kUgDd8uMD69xQNwBI6YwatW9r9oJfzI4YF4Mkhxn8PWoZFiG/Y5baeCOhFAWIaKmjeMRujxbiejA4xTUZAhDJknr7j+h96AGxp5jFQwDYyM9/alAmgcMN8bDkMDijKgDGdyng+1P84lVVxkAEfgf/r80Aadprs8ZC3SCVP7w4b/A1s2upWd0QschDH+FlIrj1R2VmUZC/ex2oiZldSr7OeuSP5U1JjUmd7ilxWLpmrE/ublXODjzgdyj6kVuqAQCCCD0Iq0zRWY0CnAU7FLii4NDQKcBSgU4ClcloaBTgKcBS4pXFYQClxTgKWpFYQClxS4pcUrktDcUU7FLii5LRHijFSYpuKaZNhmKMU/FJVE2GYpCKfikxTJaGYpMU+jFUTYZikxT8UYoE0MxRin4oxTJsNxRinAUtA7DcUYp1I7LGjSOcIoyT6ClcOUzdYvhY2/yn99Jwg9PU1zryoUjCtv2SZZ8csNxOT74NN1Od7md5pldXbBQHp5faoAjo3lgq29c8Hpkd/Ss27s6oU1FF4RLDaIH2BX86BtzYwQ2QayomaORHXG5WBGemferl28jOzMiruPOByTgZ681WSIyyLGGUFuBuOBmky4qy1FmaJ4VO0LOHYNt6MOoP8/0qJCoVwVySMAn+HnrSlCrFWBDA4IPanROYnDhQcetIq2g+zkCyqkjYiZl3E9sHNTaghilIReHhjB9iVB/pVWVhJIzhAoY52jtW9p0a6haw7julS6Qy5/uhcD9BTWuhEvd94ybtjDe3KL6GM/TGP6VVZCFVuzdKuaqP9OlP95mb82NMK7tPR/7kxX8wD/Q0mOOyInh/cwSD/lplfxB/wDritjw/qLW0osrliIXP7tm6IfT6GseIkvFHn5RICB9cf4VbeHz5doB2iV0/E5x/SmtNRTimrM7jFFY3hzUGuYTazkmWNcqx6sv+IraxWlzicOV2YlGKUiii4+USilopFKIlLS4oxSuVyiUtGKWlcfKJSp99fqKKcg+dfqKLlKJyUhwAO+BTUG5vbOaV+n5fyp8AJJNdO7M46ySJMUoFOxSgVdzp5RoFOApwFLilctRG7RxkdKR4lcEEdRj8KkxTgKVx8owKAzN3PWs67v1TKWwBbPL9h9KL24MzeRGcJ/ER3qv5OyASFc8k/0H9ahvsZyl0RXgia6nO92Y7SxJ5NOit3eXEfUfKmfX1/rWjpUO0SSY5KgA/wCfwq5bwLCox97HJ/U1KiVGN1cx7m3gtImCjzpAcFn+6p9MdzWY2SST1rX1iRCViHRew/U1QuI0FyVj/wBWT8n0qZIT30K2KSpGUA8UmKiwhlOjQu2AQO5z6UhFPnhaGTy3wWABOO2RmkAioyuxHVP4hgipbeFRKpuBtRuQ/UDPQn2/lT7IyK4eBo/MGRsc43j0OeDXRWlvbT2oxAYvmzs/uN3x7H0ppXLjG5z91Zm3SZHXDKVdG9VJwR+BxVIFdykr8oxketdxPawzxeWyDGMD2H+RXJzWMluWYrnYR8p7ihqw5QsVShbDIuAxAA9//wBdMCksF6HOOa1tKtDMgaQ4jXD8+2f55FV9RjjFxLJEpVSysAe2ev6iixLRSVpIZG2nDcqR6+oq3b2YniVozkuCn+7IOQD7MP1p19bHzSUU5Y5/Mf4g1Hpt19kuVdsmJsBwPTOQfqDzSsJeZGiSwzROjlC43KQ2Dj04711umXM0sSh8t6M+AT+XX9KwdWhElzvtgWhLMVIHGev+NbmglXjLLvBP3wRkE+vsaa0KjvY1QKcBS4pcUXNWhAKXFLilFK4hMUoFOC04Ci5I0ClxTsUUrisJilxSgUtIVhMYpKdRQQ0NxRinUYpisMxSYp5FJTRLQzFJinkUlUKwzFJT8UmKpEtDcUmKfikxTJsNxS4p2KMUCsNApcUuKWgaQmKwfElyVRLKM/M43Pj+6Og/z6VvOyojO5wijJPoK5G0kN5rCzyj5J3ZBntxwP5VLZpCPUksxDdfZoLiLlojD83GSOVYH8xWja2MelWs08irNMD8rYyWP8OPT6VZs7ECGW3lHKS5jbHTH3WH4Yz9DVPxI0zy2ttD998kAevTP+fekPd2OZmZ2lZpH3uT8ze/eo6tTiKFPKiZXPQyD+L1x6D+dVgMnHepNkWbsblhnyCJFx7gjgg/p+GKgiiMsqRKVBY4BY4Ap29vJ8rHAYt9OMUzqMigSEkCByIyWUcBj396v6Hd/Y9QjZj+7k+R/oeh/Oq0cayOSBhEUEk+vT+ZqFwm9ghJTPBPXFANJqzOq1bS0dbbYvzFyjH3YcfqB+dYiQuml36MvzIYpR9Dkf1rqtJn+12CGTDSIdj+5Hf+RqSezWRpCqgCSLYR7hsj+ZqmjnU3HRnGyQNHdeWB9x1kHurbcfzrWnsnsLBZJOX+1bmP8v1Fas+lpJNFKpAKxCJvcAgg/pU2sRibTblSuTtyPqOlKw3O9jmV/wBBu55UGTbykj3Xfgj8jXXqyuiuhyrDIPqK5m9j2z37Efddyfp8mf51peHLgyW0lq5+e2cqPdc8f4UXCaurmrijFPIpMUXISGYoxT8UYpXLSG4pcU7FGKVyrDcUYp2KXFFx2G0qD51+tLinIPnX6ilcpROMkPIHoBUkBYkKOFHU1Gx7fT+VGWK4/hHaus5Yys7lsyRr1b8uacjo/wB1gaonHBGQe9WbYhm2nGf880XOiFVylYsgUuKdtpcUXOrlG4qrcuWBRTx0Pv6/gKugUwQrkH0x/PP86Vwcb6GVHasbiMEEAnJ/wq7eRjyY4wOC6iraRKvOOfWklTLRcfxZ/Q1NyVSshqKERVA6CobyUwwllHzHge1XNtYupSmWby1PyLkD3PencKj5YlOSAmM3ByRuIOeoPUZ+tTT2228g28xnbj6EmtaO3GHRhlJEU/iBj/CpBbKFjBwdhBUnrgdBUijSZz7QIBeo3DKdy574J4/UVQxXT6vEn2KV9g3ZByPyrBs4PtF1HCcgMeSPSk0RONnYWxspLx2VGVQoBJNWdUtibonBG98D/wAdArcsrWO0h8tOSeWY9WNPnt1maIt/A4b60W0NVS9048hUl4OVBre0u/IUpMVdOzp1H+8P61mXtq1siBh87sSf8/jSWkcpmxGyCRCCN3GSPekjJNxZ1CXdu5wJMH3GKlkgjmHzgHOBn2zmsz7M7RFypDsfuHqvtSwzS2r7Qd6dSp9PWma+0a+JFmztfstkI2yGHy5AySMnH8zWTeQrJwueSDk9eDW9Kxntg8EgCn7xPasWQEOcjHPSkiattLEkUYlBYAl1KbV9cNuP9ayLizEepzW0n3WZ1RumO4P8q3tL/wCPpecCma2iNfRsoG6Mhm9ycD+QFJrUn7FyppUM4BhLMJIzwAeo/wA/nXR2tusQLAYZwN1VNOijz5mANv3s8Y/z3FSS6pCH2QoZTnGegpPyLjaKuy+KXFZjartOGtznr1xxWhbXENwuY3UnHK55FJ3RaknsSAU4ClAp2Km4WG4FLTsUYouKwlKKUClpXFYTFFLS4ouS0IBS4p2KMUrktDcUYp1FO5NhmKbipDSGqQWIiKSpDTTVIlobSU7FJVENDaKdiimJobijFOpKZNhaKUUvA68D1pFJGH4luCsEdnGfnmOW/wB0f/X/AJVn6Lam5tlIbayzNtb0baCP5UySR7y/ursg7Vjfyx7Y2r/Oug0iyNlFIh6OVYe3y4NSabKxdjbeisVwSOR6H0rmdbdp9QkhgyWVRGSB0z1A9z0/OunlZljJjXc/RR7+/tWZd20dnaF8NNcSE9BgyO3X6ensPrSEjk5YP3q20K+ZKTj5ORn0Hr9aTb5UYOPn3Mp/3gQRW+0L6cFhixJqt1xuUcRL7elZKplbQdtx3H3DH+hoLuO+zs0c9yF/d+U4z781QgXPAGTngV2H2L7No2oW5+6PMKn1XtWD4fhWTVIw/wB1QXx6kc4oEnoys9u8drKp4+f5vw4A/Mn8qqhDW3q0Zt7W3hY/vJSZW/p+pNZmz5Qe5/lRYaZveF2+SWPGOAfqR3/Ij8q6HFcz4aJ+1smf4Sceo/ziupxQ3YwmtRmKMU/FAFK5NjPmsUeVjj5JVkEme+4KP6Vl2EEtprQUj5WHlsfUlAw/VWrpcVUvIQUaZR+8Xaw/4Cc/yz+dTc0XYnxS4pxHNAFJsSQ3FG2pMUuKnmLSIttLipMUu2lzFWIsUYqXbSYo5iiPFORfnX6in4p0Y+dfqKOYaRwpGWHGSQMUrgJmPIb/AGvSk53jBweMe1LKqKF2MW9frXccK+FsaQBxjnr9ad5fy7gflyOfQHvSbgrgj5lHQGrtmIpIWj9c5B9KDSnBTlYgiuJIm2SZZRwc9RWiuGUMpyD0NRG2RiM+mDU8UYjyF+6TnHpUtndShOOj2F20u2nAU4CpudKiM20u0elSYoxU3K5StdMY4HZfvYwPb3rAjieeRvLHHQflx/KtnWGK2u1f4jz9KTSbYxxF3HLHK/TFUnZXOSpDnqqPRFzbjijFSYpMe1Tc6+Uo6mB9gmyccD+dZOhJuvWbH3UNamttsstv99gKqeHky9w+OwFV0OWavWSNjFLinhaXbSudPKZuqWwlSN8ZKsB+Fc/LmOc7eGHP412ewHgjIrkb9CLufjADU0zkxELanS6fMLm2WTGGHysvoRRd2qFGcDBwM4746VnaTeGIPHJE7ScA47+laiX0DfLKrR5455FS7lqcJRtJmbbMbchnBMbHDD29frTb5ESX5MYPIweo9a0tQgDqrRgcjrnjH+efwrGbHIBJweD7VS11MKi5fdJbFmW6TaR179KSRlmuJZmbCls/UelJHhI3fHX5R/WogOR/WixPNpYsSSySw7EJESYG3uevU96W3jYGMvGQqvktjsf/ANRrUsLFQwmxlGX7ucg+4rSESDOEHPtUOaRtGm3qylNZJcQRjcu5ejDuKitdNa3nEiyAgNx64rTVAowqgD2p2Kz5ma+zW4gFLilApcVNx2ExRinYFGKLisJilxS4NFFwsJilFLRQS0FFLRQQ0FJTqKCbDSKaaeRTSKpBYYaaaeaYa0RLQlJiloqiGhKKKKZNhMUUtFO4rCimTRmSJowcbhjPt3qQUoqSrGTY6eAjOeAzDH+6Gz/QVr4pFAAAAwBTwKlsYgFMkCR77iTkKv5D2/z6VLimyxiWMpnGe9RcdjCjzaW93rFzhriXKxg9F7YH+egrGgjYvbgclfnx6jGf6Vs+IQX8q1jGEQDj0J4/lj86p6Cgkuou5jJH1H/6i1UnpcDodTXOmXQX/nkcfTFcr4cH/E3h/wB1v5V1upLjTLoDgCFh+lcnoAxq9t9T/I0ovRi6FvX18zUThCfKQE/0H51ltCY4t8n3icKP1P8AT8662+t1HmtsDu7Bz7gcKv4k/wA65rUTm4ZFO5If3e71Pc/ic1UXcSJdHPk6lE2eCBn6Ngf1rr8VxCbgsUy87eD+Ga7rrz61M3YTVxuKMU7FLis7isNxSbafinYpORViIrQFqTFLilcaQwClApwFOC1DZaQ3FLtp22lxgEnoKnmLURm2jaO1ZBuf7QvVt7aQeWRvdsZ+QdBj3PPPtW0qhVAHYY4GKb0Glcbtp0a/Ov1FLinR58xfqKnmLUTzw53DHXipJj5oEgGDj5hU1vb+aC5Ptj8KhbEU7K3K9GxXq3PO5HGF3syPYSm4DqcVJh4JtydVGT9M1qLHGyKVAK53DFVLiB9srnuAPwqbm8sO4K6J7e5Sbj7r/wB01ZFYpDbYmXIYZGfcGtiBxLCkn94UpHRh6rnpLckpwpBSioOtC9KrC8TcQ0bqB1PpVqmNGAjbV5PP1NJW6kzU/suxBdQrcNByNm8MTnqB0FTu6RqM4GeAPWs3OUkgzuK/MhXse4FKJxNLCXx8q857mr5DkWKS6av/AIZ/5mpilxVW9uTCAkf+sIz9BVWNbtmZ1kckEDr1qVG6ubTxMYz5Ersi8QEbYU+pqTw+mLWV8fef+QqlrDO1yA5yVUCtfRUxp0XuWP603pEzpPnrtl0ClC08CnAVlc77EZU4+XAPqa57V7MxedKXLs4ByfbJP8h+ddMBWDrtz5qNFGuAPlLk9up/kKqDdzmxKio6jbKNAlvcySKMoY2YnrxwfqOn4ildI5JSVkUqDhRnsKh0e1e4iRsEjnk9AAOP14qW4tJIIw7jg9zVq19zjlflvy6ElndLHmGdS9sxxz2pNTgaO4L4zG4BVlXC/QVWyQFV87OuO9alw0Z0+aGNi0a7ZIieu3OCPwND0dxRfNBp9DHALEKOSeBWxawRw23nXSLGyEo6sPvj0x61m2rpFcxSSglFbJAq8ZF1KeTzVkPaMIRlB67e/vRO/wAgpNL1EuNTmIxbRiKNcDkZPt9KZJdahCVJnJDdDgYq/baZIGcXDK0bLtGOM1blsUdEQ87cAkj0rPnijf2dSSu2ZcOrzLgTxB16Erwa2YZYp4xJEwZT+lZs+lsWIXlWVSSP7wOP5Gk05Jba88luFkUH26UpcrV0ODnF2lsa+KMU4CisrnQ0JijFLiigVgxSU7FFMVhMUUUUEtC0UUUENC0lLSUE2A0004001SCww00080w1ogaG0UtFUQ4iUUUUyLBS0CnYpNi5RtKKdilxU8w+UQCnAUqin4qGylEaBTgKXFKKhsdjD1mMK4YdwW/z+f8A47Wb4dBS8jbGVbKn264P5jH410l1bedIgIzvdV+ijk/596xtARkunyvIc5H+yTg/kQpq1L3WS1qbGqjGmXZ/6ZGuT0Ef8Te2+p/ka7DVkzpd2B/zyNcjoAzrFp/vH+Ropu8GKSszr7tdsLOgzLkbPdui/qa469hEXlW6nLM7MT687R/In8a7x4t2wn+Fgw+orjrqEtftJ/DHmMe+0YP65qaUwcbFfSQHfyn/AIpEC/qD+hrsYwTGmRg7Rn8q4/SQBOkhHCzKSP1B/Rq7crinVdmJK5HijFPxRisrjsNApwFGKcBUtlJCYpNtZmptew5aC58tAMmSXG1f0/QZNZ1j4jkEm2/iBhzj7RGhAB9waahJq6HpezOlC08CmeZH5Qm3gxkZDLzke2OtY8+qxRzloplaNjtOD909eQeVNRZyLskbmKytdv47ayuolOJvKOPbPH9auWdy1zZfaVQEndtUHrgkf0rjfEd0lxNO6NlHZFX6AZp043lZjk7I0vCq3EqGQx4i3bjzjce2T3x2Xp3Nbt/fJaukQG+Z+QoGTj8KzNLuotP8Pm8aHG1flOPvk9Bk9fw4rn7KM3+oPc3b3Myk7nkjhLrn6YPAq+Xmk29kK/Kkjt7aR3bEkcqsem5ML+H/ANercY+dfqKrabbmGDCzJLE3zIyJtH5Dj8sfSrsa/Ov1Fc0pK5tFHE6cubfP+1/QVUvYSk6qOd+Of51oaYubRT7mm3kLkyTngIm1B7nqa9bm94wlT5qESvpcmd0JPA5Wr0qFo3UdSCBWRZEx3cRBHPB+h4roNtKbsy8I+enZ9CgLcbJBt6MSPyp1ghS2VD1UkH86u7aFjC5AGMnNRzm6opSuiMLTgtSBacFqXI1sV5I5GA8ttprNN3NBMVZlkA6gdPwrcKBhgjg1Rl09RukBBbHU/wA6qE49TlxNOo7Om7FS5aOSNLqHqrYZSOlUo32yb8Zwc4zinBvKMqHOx1x/UVDXRFaWPIq1HKSl1/UuQRvdTGRhnc3P9R+VaE13bwNsySR1C1liZ4omjjyu77x9/SpY7ZnBEaHzFwQD/ED/APXqJRT1ex0Uq0oq1NXk9zOv3825kkwQGOQK6LTE2afbj/YzXOXHLNgdDiuvgi2QRIOiqB+lRW0SRvgG5SlJgBTLgTeXmAqGHXcM0stzBC212OR1wM4qK8ujEkTwFHVuT7j+lZJNtHdUqwUXd7dtxIZWubd1XCyg7Wx0HvST6fF9ikiRctjOcc8VHpZjN3KyEhGTcQ38ODUE93Pc3OyAuIweAnBI9arlfNZHN7ePs1Kerehd0SAw6dEjDDHJP59fyqK/eN7sxyk+XEmcDksx/wDrVpQqbe0zO2BGuST6VmWcLXFw18Ubb5rK6nspH9KiL1cmXU+GMEZ94zOyNsVA4yqqOnOOveoNzoGjOQOQQf8APtWzp9ubqaS4deFAMS9sZz/n61l3NvNGPNlBy7sCT65reM1flOGpCVufuVqt2iTCRRFujLgAP15PT6ZIqvGVEimQNt77ev4V2NiltNbK8HzIeMkYIOcke3PNTWqci2Kw9Pne5ycSyzvIJGcsF3HJORzVuyvbu1k8uUNLHkgqTyMehrpTZQGdZxGokGQSB1B7GoH0yLKsv3gQefWsXiIvRo6Vh5x1THQuk0ayxMGRhkEUpUE8gZrO09DZam9iQfLkXcnoD/kVsFKzk+VnRCXMtdyHFLipdtIVqeYuxFijFSbaTbT5hWGUU8ikxTuKwyjmnYpMGncloSloop3IaAUUUUybCU006kJpodhhppp5ppq0w5RmDRinYo21VxOI3FLilwaMU7k8oUoNABp+31qW0LlEyKcAKcqZ6Cn+XWbkhqIwAU8Cl2UoWockPlALShaeFqRUrJyHykYXvWfZWpVmIGHhuZB9UbnH6g/hWuEpyxBWZuhbBP5YqPa2DkKGpqBpl4T/AM8W/lXF+Hf+QzZ/7xH6Gu51ZA2lXqjqYW/lXBaKxTVbJh/z1WujDvmpyMaukkeiMAqluuBnFc5cW5to4y67mSPe/uT8x/Vq6jFRTQxzIyuMhgVP0NcsKnKbONzitChL3U8BHzlAQD6rtP8AjXYlfSsmysvL1qd4zhQD/Qf1rc21rVqXZnGOhBtpNtWNtN21kpj5SHbQBU2yl2U+caRm6larcQfMhcp8wQHAY+h/z0zXL3+kXHzXN3IThCUjHARR1OBwo6AAckn613Ow1Dd2aXdu9vMMxvgMAcZGc4qoV+UbgmcR4f1SewjeKfP2NgSrE8oT3HqD6D61BeW10Y5Li5VBL1QmRUyOuFH8XH4fWrXiKzeCaSGKI75XLHA+7GCFRR7E/nxWbZ7xcm3uDNv2iMJGPnb/AGN3JA+n0rrjZ++jFu3us6DwZcsQ8TAHe2Rgc8ckn25/UVzupKovmjQlkMrEDHUFuP61PbG50zUGAgeNiCEjY84Pr+We1Duv9qLPudFKiRdpw3IzgHt35pxhabkuopT91Is61PLJHb2FzI0SxDzGRo8MCfujGTnj1xjNafh201eIRyFI0teoVsZ/nxWZpnlyX8rTWQmlY52uryCP/gI5J+prt7G1jRFlW3iicj/lmpQEe6n+tY15+zjy2NKS55c1yyMDoMd6fGf3i/UUbD6U+ND5ifUV57kdljjNLH+hR/U1NcxtJEVX649fSm6WP9Bi/H+dXMY5PQV60n7zFSinSin2Odtod1yB2B2D/P410GKr2duNqSsoG7LbfTJGP0Aq5iic7snDUuSPqR7aXbUmKMVFzpsM204CnYpcUrhYhmmihxvb5j0Uck1mXV5FcqI2WREwSMjIJ7ZxWjJDAheaQ8YyxJ7Vk3RSXbJK4hg6JGoy7e5rWmk2cOKlNK116f5lIMNhjwCTyrE9Pw96aQDJw2Bn7x7flUtuoaSTauVVcsGHaoA20MAOD3711o8Z7Js14X0u3j2NJ5rHkkLnn2q1HqFht+V9uAcAqRVe00yKaPzZHLK6grt4xVfULH7NumHMf8q5rQlKzbuelzV6cOdRVv68zKjAedFPRnAx+Ndxs5rirIbr63z3lX+ddwKWJeqHla92TKGoSwRIVePe5HQcEfjWTbzRK7xSqfJkzkH+A9iK6corfeUH6is7VrFHha4i+R41OQBww71nTqR+Fm2Jo1H+8i9uhgCV13hTgMNuB6ZrT0+8hto1VLdpZmGWI4x7DNUbC2ku5HSKMOQueWwB7mtiC01eONBHJENowqlR0/Kt6zh8LODDRqX51f7rlxDb6raYRmVSQWXoRVoWyrFIicFwcn3xjNJZxPkvPAiTdN6dGFXcV5052dlsevBXV5blWGBYYkjUfdUD64FZPiQAWcSAfM0vH5Guh2isTXgHvtMt/wC9LuP5iqoyvURniLKk0Z+tWCQCN0GAwCY7ZAH+Bq94cLtbMxwy8YYdfofcevoaua7b+bp8rAZdPmX69P61m+FQ4a4Q/dODj3Fa8/PQbfQx5VDEK3U6FRzTwgNAWnAVxNnYU7m0SWSGTpJE4YN/MfrUpSrPFIVFHOxWRVKe1N2ire0UmwU+cCqVFJtq15YpDHVKYFUp7U0r7VZKUwpVKYWK5WkIqcrTdtUpBYhwKTFSlaTFVzCsR4pMVJijaTVcxPKREUhFSlDRs9qfOOxBtNJtqyE9qesQNHtEgsU9ppQh9KvBEHakwB/DS9sS0UxGT2qRYj6VY59KNpNS6rJsRBAOuKXjsual2j0pQBU+0FYi+Y9BT1Q96lAHpS/hUOoVYjCe1PEY70ZNOBPepcmFhdoFOAApoIpfxqGIbM0vlnyNnmdt+cfpVGG/kF0trexpDI/+rZWyH/DtRq93PZwo0EHmbzgnP3aqSSJqunhGZUvAMgD5cnrgH24/StoU/du1ozOU9bLc1bwZs7gH/nk38jXnmjDdqdkD/wA9V/nXdWNw93pTtKB5yo0cg9wOv41wOnbheWxT73mLj65rpwqaU4sxrNNxaPTjRRg0uK86512KtrDsZpm+++cj0yxP+H5VZpcUuKHK7BQExSGngUuPap5h8hHRSmkFAWGu6Ro0kjBVUZJrA1rUfMt2VI7+BMf6xoNqn67scfWn+K9Qe0tEjjMis5yWU4yB2yK463tdQmcxI8weVtu0Mcepz+f6GuuhRuueTMKk7PlQ63vpw586QNsYDdJkgYztB9Rn8RmqrhvlmLMCxZvMGclvTP8AnrVu9sUtbprSIeY6r8x9PUn/AA/nUcqC2jNqH8yR8F1xwh7YPc+tehG266nLK+zIoE8sLcbgQDyucE+o96l3fuhuYbyAAE6svXHsOfx/CqoO3sOe5FWbTYP3kqyeUpALxD5lJ9D0rRrqZ3O28OXISBLVbLyeMnAw31bufrW+eBk8D1NefJqepok0dhfTSW6kbWlALqDx15xz/SqJkv55GMssszhS22RiwYdxivPnhHOTk3Y7I4hRSVrnpiTQu2xJo2b+6HBNTxg+Yv1FebxWlvBqFrKwH2K52Op7hW4PPsc/lWrFLrelXVxGlyZUtSHaKQFwYyeGHfHr6VjPCr7MvvNI1+6H6WP9Ag/3auAVX0sf8S+3/wByroWuqb95nVR/hx9EMxRipNtJsNRc1I8UVJsNJtPpTuA2lxTgtPC0mwKt08cUDySLuVeQPU9hWFbW8t/K0kufnyS3p7e1bd5A1zMsQB2INzH3P/1qsWdqsEO3A3E5OPWtI1FCOm5x1aTrVFzfCvxMjU0is7ZjGMSy/Jn2xyf0/WsQYQoWG4YyV6cVq+JWxcwx9ljJ/M//AFqLyy8p7GGNA0kgyc92xwP0ropySir9Tz8TBzqy5do2/Ek8PyMVlizlQcgelTeIHCWGzu7D9KTQESOe8t925kYc+oHH86r+KWw0EXtn9f8A61Ro6x0OThgnf0/EzdGTzNUtx6Nu/IV2iiuV8Lx79TLY4SNj/SuxCVnip+/YvLI2ot92RgU8DPBGc0/ZSONkbv8A3VJ/IVycx6JhaVD5d0LmPPlyySRkdgAeK6FRVDRI/wDiVWxI5Zd/4kk1pKtVWneT8jnw9Plpq3XUVRT8UAU4Cuds2sNxWDfjzPE9hHnhF3fzNdDiucUmTxiR2RCP/Hf/AK9bUN5Psmc+J2iu7Ru3W0W0xcZUISfwGay/DMJW0aVx8zE8+3XH5/zrYkQPG6HncpGKg0yEwWEETAbwg3fXFZqpam0XKneon5FoAU7aKSlFYNmlgK0badRzS5gsM2mmlal60u0+lHOKxBt96TafWrGykMfpR7QZWKmmkVYMZpDGatVEOxWIzTSParJiNIY6pVEFitj2pNoqwVx2pAB6VXtA5SEJntTxDntUucdOKXc3c1LqPoLlGrAO4qVYE/u5oT61JuxWE5yLUUN8pMY2Cjy1H8Ipck05RWbk11Hyoj8lTyRS+SvpT5HEa7mDY/2VJ/lUNpOJoRcsyqjk7Bu4wO+fU9aOaduYOWN7Dvs696RoowO5qRWEiB0OVPQ01o2PrTU5X1YnFdEVmA7Lim4FTmJs85pDGAK3VRdzFwYwIuM4o46U8Ie2aPLY9qOcmxFj0oxU3lH0pfKPoaPaILEBqKe5trfHn3EcZPZm5/KrogY9qzp/D1nLvcBhIxDbic9KuFSnf32RJSt7qI5bqzvYJILa8haYj5ORnd2xmuWg+0WOoRS3CSKwPQNk56Gta78MNHbyTGXMgOcDPJPpisS/uJ5hHFPkyQ/KS3DP6ZHqOn5V6OGUHdU3dPc4qzlo5KzNrS7kJpesTBsYOV3dQSuMfWuWsDtvLU+kqfzFXUuc6fc2xBLyyLIT04UHP9KzolLyRoDyzAfma6YU+Vyv1/yMpTukemy6npkblXvoFOem7P8AKrkapIivGysrDIZTkGqH/CN2bRrHLubam044zzn/AB/OtaG2jgjEcShVHYV89VqUklyN3PUpxnf3kR+UtMZQvarWwUbV9BWPtDblKWaMmrh2DsKhd+flqlO/QXK+5WYU2p2JI603B9a1UiXEytQsftlzZM+TFFJvK9uBnJ/QfnVuC2hhIZEG8Mzbj1yxyatY96MCqdVtWJ9nrc529sLLT4bm8mZnaRyQB95jg7VH0Jz+FcTeS+bOZFiESuAVUHJAxjr+H612njORIrKMmQCRsqidznqfyrjbeJ7u4BkOQzYPr7AfpXqYTWHPI4cQrS5UOgguJoZ2jhUpHGXYnjaoODj8asWKG2tU1GVEntmmMTW7MRuwud3HpninbJYBHHclhJKjtKinBZDgjP4jOPY1LaIX0ue1Z1wryOnuwABA/DFbylp5GSjqa9kbXU5QtsAl1JAvmhxtLFZFIPvkdxTp9NuEvQ9vETuLKrY4ztPX6MgP41z5if7NFdqSHReCOCvBx/Kul0bxGRtt76QshA2XDADJPZvxzz+dctWE4XdPXyNoSjLSWhfOhRTW8McnyBCw29cKzE4H51o21o/nWksuGkSMwyE/xqcf4fqan81qfHMfMXK9xXmSqze53KklsjltHXdptuf9n+tXglVdCG7S4fbI/WtIJXoVJe+yqX8OPoiEJTglThKXZWfOaEGyjZVpUp3lrU+0Hcp7KNtXPKX1pPJ9MUe0QXKoWnBanMJ9KTYR2o50I4vVWF3rXlqcrvSIEfXn+tb19GH1TTlA+6zOfoBxWOibdagh2qB9scgDtjHH6Zrp/JHnNMwyQMD2FdlWajyry/4B52Hg5ubfVr8NTG0aEDUr5/oQR3zmszxW3+nhPRV/z+tdJplrLFJdTTD553DY9BjgfhXH+IZRLq9wQchW2j8OKug+as35f5GOLXJhlHu/8zS8GLuu7o9hGP512AWud8DQg2l3MPvNIF/AD/69dT5ZHauTF1F7Vo7cvjbDx/rqRBKqaufK0q8kHURN/LFaIWs7xHxod57oB+ZFYU5XnFeaOmtpTk/Jkunw+XY2yY6RL/KrYWnwoBFGvooH6U8LWUql3cqMbJIjC0u2pdtOC1DmMhCHiuX0L/SfEeo3H90MB/31j+ldZO4gt5Zm6RoW/IVzHgWIul7dt1dwn9T/ADrooytRqT9F95x1netTj6s6PbRtq1sHqKPLHqK5PaHXcq7fajbVny6TyxS9oF0QgUYqbZShM0ucRXpwNT+WtHlrScwuiLNGam2AUm0UuYWhDmkOKlKCmlKFIasRmmn6VIUNN2mqUikkRnFNO2pCD6U3HtVKRVhmBRsp+Pakwc9KfMOw3GOlOHvTgCacE9qlzCw0fSnBgtL5dBiPqKzckwE832qGc24gKvCjqflEYA+YnsKkMZHHFRtCxYNjJHTnpVR5UyWmLHcvjMtu8SdMkgkfUDt71MZVHU1W8qQ96PIf3NNxgxakxuE9aYZ19P0pogYDnNNaPA6800oCdydJkPfH4VJ5yfWqWxhTlUg0OESdS4J0/umnecP7tVhS/hUckSbssCUHtUN3fW9nH5k5IB+6FGWb6Cms4RSzkKoGSSegrl7u91DULl202HYmNiysuWI68Z+6DjPrW1HDKo9dkZVKrivMuN4lu5pHFrpLNEoJYyNg4H0HFcxqdz51yZl8yJsY8pgvy569AP5VozaXqVrBLeC4lLjkjzMH6+/0qisqXckkk7xpdorP5hHExx90joD717GHp0oPmppW+ZwVZTlpMoLHlZDjcyrnb/P8qqDjBrbsJ82+pb8IJY/mkA57naPqf0BrEHSu6Mm5NPoc7SSTR2dnNrumhYo3WVHQSJHKCeO4Bz15HFbOl68l6wgmQW9z2XOVf6H+lQaVqlrqESRYCTRqP3ROePUHuKtzWltM294l3ZB3Dg5FeBWcW2qsLPuj06cXZOEro0DIfU00uTUOaXNclkdI4k000maM1QwOaKTNLmgLhiqmqX8Om2Ul1Nzt4Ve7t2FW64vW2fWNWNoh/cwERp6M5OCf0x+Fb4ekqk/e2W5lWqcsdNzD1Ga6u5DeXJBcybN3pwCFA7AV0/hzTokjF8yBljBdeeA4GD/7N+lVLiwMGjLeyLgtNFIVPbja2a1dZeLTdAeNflacbcA88jn9K76tXniqcOrsclOHK3OXTU46eSW/u5btTmSSThc889P8KhjMynagYMGPH4cj8q0NKt45IldkbJk8lyOwf7jfgQa0Gt5ZL3VZSm+W3mSRsdfukMf611Sqxg3Ht/wxzqm5e93GabEl5CViC7WGCAMFGxx04IPrgVmNA8UNzFIhys6rtPoNxNXND/0PVrXsJFDZ74I5BrqtU0wXmTGEBIY5PdiAP5VzVK/sqlnszeFL2kLrdGL4d1ZreeOxuZC1vNnyGY/c5IAz6HFdjH/rF+orhNR0x7a3XzQSA4jBXjKKoyfzya6LwvqR1C0QSt/pMJCyf7Xo341yYuClH20Nup04abT9nMg8ODOlJ7O1awWsnwxzpn0kb+QrZArSs/fZtR/hoQLS4pwFLisLmg0UtO20baV0AzNLmnhTTwvtSckBGDTs0/FG0elRzIDlruONPGVmUHLoZHHvgjP6CumGw9q5qQeZ47jXtHb/APsp/wAa6gJzW9aWkb9kc2H+3buwwoBbAwBmvH7ifzLiVz1Zyf1r1vUZPI027mP8ELn9K8X3559a7ctWkn6Hn5rLWK9T1LwHFt0ISkf62V2H0GB/SunCKe/51l+DoAnhvTgepi3fmSf61ueWBXk4mpetJ+bPQw/u0oryRX8nPpWP4shKaDct7p/6EK6EJWH40BXw1en/AHP/AEIVGHn+9j6oqvL93L0Ze8lwBx2pNrDtV+MkxISOdo6fSkbB/hrP2jN1UbKVGasFRTCi0uYvmRleIZNmiXrf9MyPz4ql4IXbom7+9M5/kP6VH44uBBpSwDO6d8e2Byf6Vf8AC0Ri0CyHQsm8/iSa7X7uD9ZfocV1LFadEa+PelxQMijPtXDc6w5pKduFGV9aVwEoxTvl9aXA9aLiuR80ZNS7fajYfQ0uYV0R5pcZp20+lG2i4aDMUYp3Sgt7UXGRke1NI9qkJFIT7UXGrjCo9KYVFS5FIdtO5SZFspRHT+KMgUXY7sQIKXbSFwKY0uOlLVhqSYpcVWadvUVG0sh/ipqDHZl3imlkHVl/OqDMT1Oab+AqlTFYvNJCOrr+BpPPg/56VRx9KMCq9nHuMttcQD+Jj9BUTXSdkNVzimEE1pGEQSuTm5PZR+VKJ3PcflVcLTgKbUA5SUyMeppN59aZzRmkmhcgsirLG0cg3I3BB709cDgAD6Co81DePKsJWH/WyHYh/u57/gKtO+hEo21M3UZ5tTuzplqcQRkec/8AeOegPtXP39sA07QRr5Nvtidh3bufzrqbeJNK0+eTqygtk9T6Vly2xs/Dd07tl7jYx+pI/wDr16WHrKLtDa6S8+7PPrUW1eW9m/TsjNsv9Hs3kuIpBb3AdVkjPzZA7/7PPbrWNjj3r0A2Uc+iQ20g+7CCD6HGa4DtXXhayquTW9/+GOXEUnTUUzrItDE1pbX1pKySsiyYzjnHY1v2D3LwAXaASgcsOje+OxpmisP7Isv+uK1e3CvFr4mUm4y1sz06VBRSkuoUYo3ilD1y85tyDcUYNSbvpRupe0YchHijFS5Bpfwpe1FymfqdybOwnuAPmVcIP9o8D9awvD+mTrKJpRwkm7J78A/+zGuouIVnRY3UFdwYg9wKkRQihVUBQMACto4rkg4paszlS5pJvoQywpLGY5FDKcZBHXmue8YRINPhUA7h8qj2GP8A635V1GfasHxcpfTUKjEiyZU+h2mnhar9tH1CvH92zH8J28jS7mzhPldfTnIP5j+XrWjopx4j1yM85YN+v/16u6HAsaPchAPOAI9uOf6D6rVLSGA8Va0PUA/qK6p1vaOo/L9UYwp8ih6/ozD8R28lpqTsgKABWgYHptAzXWaNdm+02G4LBnxtfHGCPWk1y0iu4IN6AlJl59FJw36VmeDpo1guLNlKTRtyvYj1+tE6irYZO2sQjF061ujNbU4Fms5gy5IRsfipFczpSS2WuWzpnawRJF9Qw/xrsyAeCOKpyacnmrND/rFVQAf9lgR/KsKOIUYuEtmbVKTk1JdDO8J86fKPSX/2UVu7aw/BwzZ3Q9JR/wCgiui21viZWqyQqD/doi207bUu2l21zc5sQ7aXbUu2l20ucCMLTgtPC08CocwIttLsNS7aXAALN0HJrN1BHI6TEbjxnrFxxtgQRD6nH+Brqdh9K5f4fubtNY1Futxdnn2xn/2auwxW2JqtT5e1l+Bhhv4d+7b/ABOd8YSeR4bvz0LoEH4mvHC/yk+1ev8AxDIXwxMx7SL/AFrxjOcKO/Fevlcr0W/M8fNHesl5H0HocflaNp8fTbbxj/x0VoAmm28YjgijHREVfyFSYr5qdW8mz2o6RSANXPePXx4Wu8d2Qf8Ajwrottct8Q1H/CMy54/fR4/OtcLK9aHqjKvb2UvQ6O0JFnbg8nylyfwFSEj0qKEFYI1HZAP0pxasnLU2jHQCBTDQTSFqakaJHDfEeUhbGMejt/KuusF8mwtYsY2QouPwFcf45An1rSbbu2AR9XA/pXbkjPSu+vO2Hpx9fzOagr16j9A34o3000lcV0dth+72ozmo6KOYdiTGaXb71FmlyfWlzCsSYPZjQd/940wMfWlLGp5xWDdKP46PMm9aTJpM+tHOh2F86QdQPyo+0f7IpNy96Q7PSjnQ7LsL5w9KTzRUbY7cUw0c6KUUSl89DSFj61DnHegsafOUokhY+tIWPqaiLGk3GnzlKI/dSFqjJpM0e0HyjyRTS1N4pDT9oPkHFhSbhTc0lP2gciHFhTS3tSYpMU/aByIQtRuo20bfaqVQVkANSAGmBD6VKqPSdUlpCYpNtTBPUijYKn2pFyLbRs5B7ipttLtFHtSblK7tvtEIiP3S6lvoDn+lZvizK6QQP4pVH866DbWD4tGbK1j/AOelyg/nXVhKt60F5nPiP4cvQ1/Lxb7fSPH6V5eK9aKZ3L9RXk7DDEehIr0cnnzc/wAv1OPMPs/P9D0Pw4m/Q7Nj/cI/U1p+UKzPCrrJoVtj+Dch+uT/AI1sYryMTJqtNeb/ADO6jL93H0RF5QpPKqWisOdmt2R+XS+XT6UUczFcYFNOxS0UriuGKMUUUgDFUtWtjc2MkS/e4IHrV2iqjJxkpLoDV1ZkUUIiiWMY+UdQMZ9653SE/wCKt1n/AHR/SunzXN6P83irWn7AAfqP8K6sPJuFR+X6oxq/FD1/RnQNGGUqehGK5yzt/sfiOWLlVmLMh9eBwfz/AE+tdNUMtvFLLFK65eIkofSsqVZwTT2aNJw5rPsP2UqLh1+tLmhD86/Wsrs0Oc8FHK3qe6H9DXU4rkvBTYvLuP1iU/kf/r12OK9PHaV38vyOTDO9NDMUuKdilxXHc3GYpcU/FGKVwGAU8ClxS4qGwExVPWZfs+j38/8Act3b/wAdNXwKwfG8wt/CupOf4owg/EgUqfvTS8zOrLlg35Gf8NITH4Wjc9ZZnb9cf0rrsVieC4fJ8K6Wv96Hef8AgRJ/rW5ijET5qsn5k0Fy0oryOM+KUnl+GAv9+dR+hryLT186/tIR/wAtJkX82FeofF6XZo9lHn78xP5Af415v4UTzvE+kRet3GfyOf6V7eXvlwnN6s8THPmxNvQ+jD1NFFFfK8x7otcl8R2P9gwQg8zXcSfzrrK4/wCIx/4l2men9oRZ/WurBv8AfRMa/wDDZ1pGAF9OKaacx+Y/WozWKkdCENMNONNquY0RwmvHzvHmlwDnYY8/mWruK4FJRc/E3HURbgPqqYrvq7cY7KnH+6jmwmrnLzYhpKdikxXHzHYJRinYoxS5guNxRinYoxRzBcbikxT8UYpcwXGc0c07FJijmHcZikKmn4oxS5h3I9ppCpqSkOaXMO5CVNNKmrGKNvsKfOVzFYikxVnaP7opNn+yKXMx85WxRtqzs/2RShPYUczHzlUITS+UatbR2ApCPYUuZi5yt5dJtHpVgqxppQ0udhzEBFHFS7D6UbD6U+djuRUfhUm32pwSjnZLaGAn0py7j1HFPEZp4Q0c7IbI9vtS7TUgU04CjnIIglOEdS4o20+cWpHsrnPFfN3osGfv3QP5Ef410+2uX1n9/wCMNGtc8RKZT+p/9lrtwMv3vN2Tf4Mwr/Bbvb8zpsfN+NeT3ieXeXCf3ZWH6mvWtnvXl+vRGHWr5CMfvSR9Dz/WvRyKf7ycfL+vzObHr3Uzp/BEm7Tp4v7k2fzA/wAK6WuT8BtkX0ee6N/MV122uLMly4qa/rY6MI70ojaSnbaNpriudI2il2mjaapMBM0ZowaMH0p3QWDNGaMH0owadwsGaM0lJmgLC5rndBIPiDXH/wBsD9TXQjqK5rws3mX2rzf3pv6tXXQX7mq/JfmjGr/EgvN/kdNmjNJmjNch0WA0qffX602lT76/WgLHI+HC1p4iWBuCwaJh74z/AErvMVw94PI8aZHA+0ofzA/xrvdtevmGsoz7o87DOycezI8Uu2pNtLtrzjpuRbaXFSbaXbSFzEYFLipNtLtqWLmI8VyPxPby/CNwfWWMfrXZba4n4sf8isq/3rlB+hrTDr97EwxMv3UvQ6PQofJ0PTYv7ltGP/HRV/FLBH5dvCn91FH5Cn4rGSu2zWOiSPJfjRMRNpFvnjbJIfzUVyvw7j83xppS9Qrs/wCSMa2/jPMDr1hBnlLXP5sf8Kz/AITR+Z4zgb/nnbyt+gH9a9ul7mBfo/1PCqvmxnzR7vRS0V8zynvDTXIfEn5dCtpOyXsRP612BBrkviUufCN039ySNv8Ax4f41vhVatH1M6/8KXodS3Jz60wimWz+ZawP/ejVvzAp5rCzTsdEdhppvenGk70FnmHhVvtHj65mPpM364/rXpleW+ACX8X3L/8ATKU/+PCvU69HMv4yXkjkwP8ADv5iYoopa887QxRRSigQlLS4oxQAmBRgUuBRigBMUYp1JxSFcbto207IoyKQ7jNlG2n5FGRRYLsZto2in5FHFOwXGbaNo9afx60YHrTsFyPAHek4qTaKNgosx3IuKQ1NspNgpcrDmRFSVNsHrRsHrS5WPmRCaTFTbB60m0VNmPmI8H0owR2qXbS4osLmGL0oxUmOKMVVhXI9ppQtPxSYosFxMUtLSUxBXIQf6R8RJ26i3t8fT5QP/Zq7ACuL8Jn7V4p1+9/hDeWD/wAC/wAFrtwnuwqy/u2+9owrayivM7OvOfGihdfkI/iiQn8sf0r0avNfGjE+IJQe0aAflXVkn+8v0f6GWO/h/Mt+BZduqTxf89IT+hH+Nd7mvMfCs/ka9aEnhyYz+I/xxXpuarOqdsRzd0h4F3pW7MWim7qN1eTY7RTRSZpM07AKaTNBpuaaQxaKTNJmnYQEU3FKc0c1QxrHarMewJrmvBSkwXs39+QD9M/1re1GUQ6fdSk42xN/KsrwemzR93d5WP5YH9K7qWmEqPu0vzZzT1rxXZM3aMUtFcJ0hilQfOv1pKcn31+tAHJ+Kf3HidpOn+qf9B/hXoWM81w/j6DbqkEoH+sgA/EH/wCvXaWD+dY20vXfErfoK9jF+9QpS8rHlUXackSYoxUmKXFeeb8xHilxT8Uu2kHMMAoxUm2jFAuYjxXC/Fj/AJAVgn9++jH6Gu+xXnvxdfbp2kL63yn8h/8AXrWgv3iMMS/3bO+I7UYp5HJpMVjY3ueAfF2Xf4xlUf8ALOCNf0z/AFq58Fo9/ie8k/552bfq61jfEyQS+MNQf/b2f98gCum+BsedS1iX+7BGv5sT/SvaqaYS3kjw6T5sXfzZ7FikxT6Q14PKe9cYRXNfECPf4O1UY6RhvyYV0xNYnjFPM8K6un/Ts5/IZ/pVUlapF+aJq/A/QsaK3maLp0nXdbRn/wAdFWyKy/CMnm+FtIc/8+qD8hj+laxrOpC0maU3eKZGRSYp5FJjms3E1ueVfDpf+Krv/aGT/wBDFeo15j8OMnxTqZIwfKfj/toK9QrtzFXr/JHLgf4Q3FJipMUYrh5TruRgU7FOxRijlC43FGKdRT5QuNowfSnUlFgEwfSkI9qdzRSsFxmDSYNPzSE1LQ0xlJzT6SpsVcbzS0UE0ALilxTMmjJ9aLhYloqHcfWl3U+cXKSUmaZuo3UnILD80lN3ClytFxi0lOGz1pwVT3FNRbFcYKWn7RS7arkYrjBS07bRijlYrjaSn4oxRysLjMUYp+KQ0rBcguZhb2807fdiRnP4DNcZ8MVZ7DULpuss45+gyf8A0Ktvxvcm18L6g4OGdBEP+BED+Wai8BWv2bwvZkjDT7pj+J4/QCuyHu4Sb/maX3amMtaq8kdDXnHjtduuq396BT+pFekYrz74hpjUrN/70BH5N/8AXrfJnbFJd0yMYr0jE0HnW9PH/Tdf516yQPSvH9LkEWp2cpOAs6En/gQr2IjBrpz2/tIPyM8B8LQzAowKdRXh3O8bgUbRTqKLgN2j0o2j0p1FFwGFR6Um0U+j8Kd2AzaKNop/4UlF2BjeKT5eh3Jz97av5sKk0G3EOjWa9zHuP1PP9aqeNH26IVx9+VR/M/0rX0/AsLUY/wCWKfyFehJuOCj5yf4JGC1rt9kSbKTYakyKMiuLmZ0XI9ppyA71+tO4pVxvX60XYXM/x9ADb2dx3Vyh+hXP9K1fDD+boVme6qU/IkVB46TOjq392VD+hFJ4Ik8zRTH3ilYfng/1r25e9g15M8lO0zdxS7akxRivPNeYYFpcU/FGKBXGYoxT8UUBcZivNvjJxY6N/wBfZ/kK9MxXm3xnXGmaM3pe/wDstbYf+IjHEa02ei4pAvIqTFAGDmsTe58ueNJ/P8T6k/8A03f/ANCNeg/AqPMeuS/7UKfoxryzVpDNql7KerTuf/HjXr/wIj/4lOsSetyi/kn/ANevZxSth2vQ8XCO9dP1PT9lBQ1LijFeLY9zmKxQ1meJIi/h7VV9bSX/ANBNbZHtVDWlB0bUQe9tL/6AaIr3kEpXizC8B/P4O0hv+mGPyY10G32rn/hv83gjSSf7jD/x9q6bbTqx99+oUZfu4+hXKUgXkVY2UbDkVnymvOeS+ASI/GuqQ92SUD8HFen4ryrwc2z4jzr/AH2uF/mf6V62RXXjo/vb+Rz4OX7u3mQ4oqXaKaRiuPlOxMZiinUUcoXG0Yp3FGaLIY3FJtp2aM0mkFxuKTbTsmm81DsMQimkU6jioaGMxSYp/FIcVDQ7jMUYp3FGKgoZikxUmBS7arlC5FikxUu2jZS5Q5iLmjmptlGyjkYcyIQDS4qXZRtPpS5GHMRBTTgpqTafSlA9qpQFzDACO1LlvSn8elLVKJNxm4+lOyfSloqrPuITJpaKTNMAoxRmipA4H4p3f+iWGmI3zzy+Yw9AOB+p/Su3tLdbW0gto/uRRqg+gGK8415DqvxJtbMfMkLRBh6BRvavTTyc124pKFGnDyv95jS1nKXyExXEfEeIbNPn/wBp0P5A/wBK7iuT+IabtHt5P7lwP1U0stly4qD/AK2DEq9JnneSMFeo5FezWFwLuxt7leksav8AmK8ZHua9N8DzGXw/GrHPlSOg+mc/1r188p3pRn2f5/8ADHJgZWm49zoKSnUV8xc9QbRS4pKYAaSloxTGJRS4oxQAlBpcUhFFxHL+OT/xLYB6zf8AsprdtOLS3H/TJf5Cue8dn/RrNPV2P6f/AF66SFCsMa+iAfpXqVdMHS83I5qf8efyH5oyKTFGK4dDpFzQp+dfqKAKcg+dfrQBe8W2zzaDd4QkoiyDj0wf5Vh/D5mK30G1uCjjj6iiivbpa4Sa8/8AI8a/vJnZ+W/91vyo8t/7rflRRXn2L5mHlv8A3W/Kjy3/ALjflRRQHMw8t/7rflR5b/3D+VFFFg5mHlv/AHT+VeY/G7cmk6SCpH+lMenolFFa0F+8RlXk+RnpUSu0MbbW5UHp7USq6wyNsbhSentRRWdtTXmdj5FvQftcxweWJr234ExN/wAI5qThTze46eiLRRXsYz+CzycH/FR6dsf+635UbH/uN+VFFeKexzMQo/8Acb8qqapE76Zersbm3kHT/ZNFFNbg5aHN/C9TJ4G0w7Tx5g6f7bV1Zhb+635UUVVVe+xUpPkQnlP/AHW/Kk2SAj5D+VFFZ2NOZniWjl7b4mxja2TfSIRj13D+te07W/ut+VFFdmN+KL8jHCvR+ohRv7p/KozG390/lRRXEdikxPLf+635Uhjf+6fyoopWK5mJ5bf3D+VGxv7p/Kiiiw+Zhsb+6fypNjf3T+VFFFg5mJsb+6fypNjf3W/KiispIakxpRv7rflQUf8Aut+VFFS0VzMTY/8Adb8qYUf+635UUVlNWGpMTa/91vyoCv8A3W/KiiudPUrmHhH/ALrflTgjf3T+VFFdESXIXY390/lR5bf3T+VFFaInmYvlv/dP5UoR/wC4fyooq0hczF2N/dP5UbG/un8qKKYczE2t/dP5UbW/un8qKKm4XDa390/lSbG/un8qKKm47hsb+6fypNjf3T+VFFDDmYbG/un8qTy2/un8qKKmw+ZibH/un8qNjdwcfSiipsPmZ574GifUvE+ta4VJQOyRnH94/wDxKj869C2P/dP5UUV15h/Ha7WX4GVF+4Gx/wC6fyrnvG9u8vhy4baf3TJJ09Dj+tFFZ4R2xEGu6/MdV3g15HlwVv7pr0H4dOzWF5Bg/JMGx9R/9aiivp82SeFl8vzPOwrtVR2Gxv7p/KjY391vyoor449bmYbG/ut+VJ5bf3T+VFFAczDY390/lS7G/un8qKKA5mJsb+6fyo2N/dP5UUUBzBsb+6fypNjf3T+VFFMOY5DxwrGXTotpySxxj3Arq/LccbW49qKK9TEaYWh/29+Zz0n+9n8vyDY/90/lQEf+4fyoorgOm4uxv7rflTkR96/K3X0oopCbP//Z';
     // The picture once decoded, else null (and starts it); v bumps on load, so cached frames redraw.
     function pgSignImage() {
@@ -6275,146 +6145,6 @@
         return null;
     }
     const pgSignVersion = () => PG_SIGN.v;
-    // The image's triangle (t: image px) onto a screen triangle (s), a device pixel wider so the seams close
-    // (at any scale: the room layer is half size).
-    function pgTexTri(ctx, img, s0, s1, s2, t0, t1, t2) {
-        const cx = (s0[0] + s1[0] + s2[0]) / 3, cy = (s0[1] + s1[1] + s2[1]) / 3;
-        const m = ctx.getTransform ? ctx.getTransform() : null, px = 1 / (m ? Math.hypot(m.a, m.b) || 1 : 1);
-        const grow = p => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * px, p[1] + dy / l * px]; };
-        const du1 = t1[0] - t0[0], dv1 = t1[1] - t0[1], du2 = t2[0] - t0[0], dv2 = t2[1] - t0[1], det = du1 * dv2 - du2 * dv1;
-        if (Math.abs(det) < 1e-9) return;
-        const dx1 = s1[0] - s0[0], dy1 = s1[1] - s0[1], dx2 = s2[0] - s0[0], dy2 = s2[1] - s0[1];
-        const a = (dx1 * dv2 - dx2 * dv1) / det, b = (dy1 * dv2 - dy2 * dv1) / det, c = (dx2 * du1 - dx1 * du2) / det, d = (dy2 * du1 - dy1 * du2) / det;
-        ctx.save();
-        ctx.beginPath(); pgTrace(ctx, [grow(s0), grow(s1), grow(s2)]); ctx.clip();
-        ctx.transform(a, b, c, d, s0[0] - a * t0[0] - c * t0[1], s0[1] - b * t0[0] - d * t0[1]);
-        // Only the triangle's own part of the picture (2 px over), not the whole of it clipped away.
-        const ts = [t0, t1, t2], bx = Math.max(0, Math.min(...ts.map(t => t[0])) - 2), by = Math.max(0, Math.min(...ts.map(t => t[1])) - 2);
-        const bw = Math.min(img.naturalWidth, Math.max(...ts.map(t => t[0])) + 2) - bx, bh = Math.min(img.naturalHeight, Math.max(...ts.map(t => t[1])) + 2) - by;
-        ctx.drawImage(img, bx, by, bw, bh, bx, by, bw, bh);
-        ctx.restore();
-    }
-    // sx: +1 the foot wall, −1 the head wall. A glow round it, a dark board, the picture (a 4×3 grid of
-    // affine triangles: canvas has no perspective drawImage), a neon rim.
-    function pgDrawSign(ctx, view, HL, sx) {
-        const x = sx * PG_SIGN.at * HL;
-        if ((view.eye[0] - x) * sx >= 0) return;
-        const img = pgSignImage(), hw = PG_SIGN.w * HL / 2, hh = hw * (img ? img.naturalHeight / img.naturalWidth : 9 / 16);
-        const at = (u, v, k) => [x, sx * (hw + k) * (1 - 2 * u), PG_SIGN.z * HL + (2 * hh + 2 * k) * (1 - v) - k];
-        const quad = k => [at(0, 0, k), at(1, 0, k), at(1, 1, k), at(0, 1, k)].map(p => pcProject(view, p));
-        const q = quad(0), board = quad(0.03 * HL);
-        if (q.some(p => !p) || board.some(p => !p)) return;
-        const c = pcProject(view, [x, 0, PG_SIGN.z * HL + hh]), span = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]);
-        const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], span);
-        g.addColorStop(0, 'rgba(255, 128, 150, 0.32)'); g.addColorStop(0.5, 'rgba(190, 110, 220, 0.12)'); g.addColorStop(1, 'rgba(190, 110, 220, 0)');
-        ctx.beginPath(); ctx.arc(c[0], c[1], span, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
-        pgFill(ctx, [board], '#120C12');
-        if (img && typeof ctx.clip === 'function') {
-            const NX = 4, NY = 3, iw = img.naturalWidth, ih = img.naturalHeight, grid = [];
-            for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) grid.push(pcProject(view, at(i / NX, j / NY, 0)));
-            const P = (i, j) => grid[j * (NX + 1) + i], T = (i, j) => [i / NX * iw, j / NY * ih];
-            for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
-                pgTexTri(ctx, img, P(i, j), P(i + 1, j), P(i + 1, j + 1), T(i, j), T(i + 1, j), T(i + 1, j + 1));
-                pgTexTri(ctx, img, P(i, j), P(i + 1, j + 1), P(i, j + 1), T(i, j), T(i + 1, j + 1), T(i, j + 1));
-            }
-            // Opaque (the triangles overlap at the seams), then dimmed to the room in one pass.
-            pgFill(ctx, [q], '#120C12', 0.08);
-        }
-        [[5, 'rgba(255, 92, 168, 0.22)'], [1.5, 'rgba(255, 170, 214, 0.95)']].forEach(([w, ink]) => {
-            ctx.beginPath(); pgTrace(ctx, board); ctx.strokeStyle = ink; ctx.lineWidth = w; ctx.stroke();
-        });
-    }
-    // The screen y of the horizon, or null when the camera looks (nearly) straight down.
-    function pgHorizon(view) {
-        const f = view.fwd, l = Math.hypot(f[0], f[1]);
-        if (view.ortho || l < 0.2) return null;
-        const d = [f[0] / l, f[1] / l, 0], cz = pcDot(d, f);
-        return view.H / 2 - view.pose.F * pcDot(d, view.upv) / cz;
-    }
-    // Under the table: a floor lit by the table's lamp, a warm glow at the horizon, the bar's lights past it.
-    // Gradients keep a transparent middle stop where the test rasterizer would flatten them over the frame.
-    function pgDrawRoom(ctx, view, cfg) {
-        const W = view.W, H = view.H, HL = cfg.halfLength, hz = pgHorizon(view);
-        const floor = pcPoly(view, pgCirc(0, 0, 1, -0.5 * HL, 48).map(p => [p[0] * 2.1 * HL, p[1] * 1.6 * HL, p[2]]));
-        if (floor.length >= 3) {
-            const b = pgBounds([floor]);
-            ctx.save();
-            ctx.beginPath(); pgTrace(ctx, floor);
-            ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(1, b.h / b.w);
-            const g = ctx.createRadialGradient(0, 0, 0, 0, 0, b.w / 2);
-            g.addColorStop(0, 'rgba(196, 128, 64, 0.5)'); g.addColorStop(0.5, 'rgba(140, 84, 40, 0.24)'); g.addColorStop(1, 'rgba(96, 60, 32, 0)');
-            ctx.fillStyle = g; ctx.fill();
-            ctx.restore();
-        }
-        // The back bar's glow, flattened along the horizon (still felt from above it, at the Stand view).
-        if (hz !== null && hz > -0.8 * H) {
-            ctx.save();
-            ctx.translate(W / 2, hz); ctx.scale(1, 0.42);
-            const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.85 * W);
-            glow.addColorStop(0, 'rgba(255, 160, 80, 0.34)'); glow.addColorStop(0.45, 'rgba(255, 128, 64, 0.12)'); glow.addColorStop(1, 'rgba(255, 128, 64, 0)');
-            ctx.fillStyle = glow; ctx.fillRect(-W, -H / 0.42, 2 * W, 2 * H / 0.42);
-            ctx.restore();
-        }
-        // Bokeh: a flat disc with a soft rim, and a faint halo. The signs go between the lights past their walls and the nearer ones.
-        const light = ([a, d, z, r, ink, al]) => {
-            const p = pcProject(view, [Math.cos(a) * d * HL, Math.sin(a) * d * HL * 0.7, z * HL]);
-            if (!p) return;
-            const rad = Math.max(2.5, Math.min(0.07 * H, r * HL * p[2]));
-            [[2.8, al * 0.24], [1, al]].forEach(([k, alpha]) => {
-                const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rad * k);
-                g.addColorStop(0, pgRgba(ink, alpha)); g.addColorStop(0.72, pgRgba(ink, alpha * 0.8)); g.addColorStop(1, pgRgba(ink, 0));
-                ctx.beginPath(); ctx.arc(p[0], p[1], rad * k, 0, Math.PI * 2);
-                ctx.fillStyle = g; ctx.fill();
-            });
-        };
-        PG_ROOM_LIGHTS.forEach(l => { if (l[1] >= PG_SIGN.at) light(l); });
-        if (view.eye) [1, -1].forEach(sx => pgDrawSign(ctx, view, HL, sx));
-        PG_ROOM_LIGHTS.forEach(l => { if (l[1] < PG_SIGN.at) light(l); });
-    }
-    // Offscreen layers by name, kept while their size holds; null without a canvas maker (the tests).
-    const PG_LAYERS = {};
-    function pgLayer(mk, name, w, h) {
-        let L = PG_LAYERS[name];
-        if (L && L.c.width === w && L.c.height === h) { L.fresh = false; return L; }
-        const c = mk && mk(w, h);
-        if (!c || !c.getContext || c.width !== w || c.height !== h) return null;
-        return (PG_LAYERS[name] = { c, ctx: c.getContext('2d'), fresh: true });
-    }
-    // The room at half the CSS resolution, scaled up: it is all glow and blur, and while the camera turns
-    // (every aim move) the table layer is drawn each frame, where full-size room fills cost several times more.
-    const PG_ROOM_SCALE = 0.5;
-    function pgDrawRoomLayer(ctx, view, cfg, mk) {
-        const k = PG_ROOM_SCALE, L = pgLayer(mk, 'room', Math.ceil(view.W * k), Math.ceil(view.H * k));
-        if (!L) return pgDrawRoom(ctx, view, cfg);
-        L.ctx.setTransform(1, 0, 0, 1, 0, 0); L.ctx.clearRect(0, 0, L.c.width, L.c.height);
-        L.ctx.setTransform(k, 0, 0, k, 0, 0);
-        pgDrawRoom(L.ctx, view, cfg);
-        ctx.drawImage(L.c, 0, 0, L.c.width / k, L.c.height / k);
-    }
-    function pgVignette(ctx, W, H) {
-        const m = Math.hypot(W, H) / 2;
-        ctx.save();
-        ctx.translate(W / 2, H * 0.56); ctx.scale(W / (2 * m), H / (2 * m));
-        const v = ctx.createRadialGradient(0, 0, 0.55 * m, 0, 0, 1.25 * m);
-        [[0, 0], [0.3, 0], [0.5, 0], [0.75, 0.18], [1, 0.5]].forEach(([at, al]) => v.addColorStop(at, 'rgba(0, 0, 0, ' + al + ')'));
-        ctx.fillStyle = v; ctx.fillRect(-2 * m, -2 * m, 4 * m, 4 * m);
-        ctx.restore();
-    }
-    // Over the finished table: haze on the far cloth (gone by the High view), then a vignette (baked at
-    // an eighth of the size, once per size).
-    function pgDrawAir(ctx, view, felt, mk) {
-        const W = view.W, H = view.H, pitch = Math.asin(Math.max(-1, Math.min(1, -view.fwd[2]))) * 180 / Math.PI;
-        const a = 0.42 * Math.max(0, Math.min(1, (40 - pitch) / 25));
-        if (a > 0.01 && felt.length >= 3) {
-            const b = pgBounds([felt]), g = ctx.createLinearGradient(0, b.y, 0, b.y + 0.6 * b.h);
-            g.addColorStop(0, pgRgba(PG_HAZE, a)); g.addColorStop(0.4, pgRgba(PG_HAZE, a * 0.35)); g.addColorStop(0.7, pgRgba(PG_HAZE, 0)); g.addColorStop(1, pgRgba(PG_HAZE, 0));
-            pgFill(ctx, [felt], g);
-        }
-        const L = pgLayer(mk, 'vignette', Math.ceil(W / 8), Math.ceil(H / 8));
-        if (!L) return pgVignette(ctx, W, H);
-        if (L.fresh) pgVignette(L.ctx, L.c.width, L.c.height);
-        ctx.drawImage(L.c, 0, 0, W, H);
-    }
 
     // cloth: a preset's name, or a cloth (pgFeltFrom). mk(w, h): a canvas, for the grain.
     function pgDrawTable(ctx, view, cfg, table, cloth, mk) {
@@ -6424,8 +6154,7 @@
         const TZ = pgRailZ(cfg), OX = HL + CU + RL, OY = HW + CU + RL, IX = HL + CU, IY = HW + CU;
         const eye = view.eye, wood = PG_WOOD[cfg.game] || PG_WOOD.pool;
 
-        // 1. The room, shadow, felt (the apron after the rails, step 3).
-        if (eye) pgDrawRoomLayer(ctx, view, cfg, mk);
+        // 1. Shadow, felt (the apron after the rails, step 3).
         const shadow = view.ortho ? P(pgRect(OX + 4, OY + 4, -1).map(p => [p[0], p[1] - 12, p[2]])) : P(pgRect(OX + 30, OY + 30, -90));
         ctx.save();
         if ('filter' in ctx) ctx.filter = 'blur(9px)';
@@ -6662,7 +6391,6 @@
                 pgFill(ctx, hang, mat.jaw);
                 ctx.restore();
             });
-            pgDrawAir(ctx, view, P(pgRect(OX, OY, TZ)), mk);
             return;
         }
         // 2D: the cushions' playing edge, then the opening from above, its floor inside it.
@@ -6979,29 +6707,9 @@
         ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke();
     }
 
-    // ── The frame ─────────────────────────────────────────────────────
-    // scene = {
-    //   view, world, felt, theme, cache,            cache = {} kept by the caller, or null
-    //   makeCanvas(w, h),                            offscreen canvas for the table layer
-    //   dpr,                                         backing-store scale of ctx
-    //   aim: { angle, power, gap, dragging, hot } | null, null hides the cue and the guides; dragging shows the power ring
-    //   cue: a PQ_SET cue (Standard if absent), cueT: ms for its sheen,
-    //   guide: pgGuide(…) | null, guideMode: 'full' | 'short' | 'off' (aim line and ghost ball only), illegal,
-    //   guideLen: the object ball's line in full mode, table units (default 4 ball diameters; 0 draws no paths),
-    //   pathK: the cue's aim, stretching the cue ball's path in full mode (default 1),
-    //   bih: { x, y, valid, reason } | null, zone: 'kitchen' | 'D' | null (or legacy kitchen),
-    //   call: { called } | null, ring: the nominated ball's id (snooker; ⚙️ Ball Ring off: null) | null,
-    //   drops: [{ ball, pocket, t }],
-    // }
-    function pgRender(ctx, scene) {
-        const view = scene.view, w = scene.world, cfg = w.cfg, table = w.table, R = cfg.ballR, K = pgK(cfg);
-        const theme = Object.assign({}, PG_THEME, scene.theme, { game: cfg.game || 'pool' });
-        if (scene.cache && scene.makeCanvas) { theme.sprites = scene.cache.digits || (scene.cache.digits = new Map()); theme.makeCanvas = scene.makeCanvas; }
-        const dpr = scene.dpr || 1;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, view.W, view.H);
-
+    // The 2D painter's table.
+    function pgTableLayer(ctx, scene, theme, dpr) {
+        const view = scene.view, w = scene.world, cfg = w.cfg, table = w.table;
         // Layers 1–4, cached per camera pose. While the camera moves a cache would be
         // thrown away each frame, so the table draws straight to screen until the pose holds.
         const key = JSON.stringify([view.pose, scene.felt, dpr, theme.game, pgSignVersion()]);
@@ -7026,6 +6734,72 @@
         } else {
             pgDrawTable(ctx, view, cfg, table, scene.felt, scene.makeCanvas);
         }
+    }
+    // The cue's axis behind the cue ball: s (0 tip … 1 butt) → a point. The tip sits off the ball by the pull-back, the
+    // butt rises a tenth of the length; near a rail it is raised over it on a fixed line. ax: its direction.
+    function pgCueRod(a, cue, cfg) {
+        const R = cfg.ballR, K = pgK(cfg), d = [Math.cos(a.angle), Math.sin(a.angle)], len = (PQ_GAME[cfg.game] || PQ_GAME.pool)[0] * 2 * R;
+        const gap = (a.gap !== undefined ? a.gap : 8 + (a.power || 0) * 1.1) * K, slope = PC_CUE_SLOPE;
+        const m = pcCueRise([cue.x, cue.y], a.angle, cfg), fix = Math.min(1, (m - slope) / 0.05);
+        return Object.assign(s => [cue.x - d[0] * (R + gap + s * len), cue.y - d[1] * (R + gap + s * len),
+            R + 1.5 * K + slope * s * len + (m - slope) * (gap + s * len) + fix * slope * gap], { ax: pcNorm([-d[0], -d[1], m]) });
+    }
+    // A potted ball on its way down: over the pocket's lip, then falling (d.t 0–1).
+    function pgDropAt(d, p, R) {
+        const t = Math.max(0, Math.min(1, d.t)), k = Math.min(1, t * 1.6);
+        return { b: d.ball, p: [d.ball.x + (p.x - d.ball.x) * k, d.ball.y + (p.y - d.ball.y) * k, R - 5 * R * t * t] };
+    }
+    // Cuts out of the marks what stands in front of them on the GPU's canvas: each ball's outline and the cue's.
+    function pgCutOut(ctx, view, shown, R, rod, game) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
+        ctx.beginPath();
+        shown.forEach(({ p }) => { const s = pcProject(view, p); if (s && s[3] > PC_NEAR + R) { ctx.moveTo(s[0] + R * s[2], s[1]); ctx.arc(s[0], s[1], R * s[2], 0, 2 * Math.PI); } });
+        ctx.fill();
+        if (rod) {
+            const G = PQ_GAME[game] || PQ_GAME.pool, a = [], b = [];
+            for (let i = -1; i <= 12; i++) {
+                // From the tip's dome (i = -1) to the butt.
+                const s = i < 0 ? -0.045 / G[0] : i / 12, p = rod(s), e = pcNorm(pcCross(rod.ax, view.ortho ? [0, 0, 1] : pcSub(view.eye, p))), r = pqDia(G, s) * R * (i < 0 ? 0.45 : 1);
+                a.push(p.map((v, j) => v + e[j] * r)); b.unshift(p.map((v, j) => v - e[j] * r));
+            }
+            ctx.beginPath(); pgTrace(ctx, pcPoly(view, a.concat(b))); ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    // ── The frame ─────────────────────────────────────────────────────
+    // scene = {
+    //   view, world, felt, theme, cache,            cache = {} kept by the caller, or null
+    //   makeCanvas(w, h),                            offscreen canvas for the table layer
+    //   dpr,                                         backing-store scale of ctx
+    //   gl, late,                                    pglCreate(…), its canvas under ctx's | null; this frame came late
+    //   aim: { angle, power, gap, dragging, hot, idle } | null, null hides the cue and the guides; dragging fills the power
+    //   arc, idle shows it empty (yours to shoot)
+    //   cue: a PQ_SET cue (Standard if absent), cueT: ms for its sheen,
+    //   guide: pgGuide(…) | null, guideMode: 'full' | 'short' | 'off' (aim line and ghost ball only), illegal,
+    //   guideLen: the object ball's line in full mode, table units (default 4 ball diameters; 0 draws no paths),
+    //   pathK: the cue's aim, stretching the cue ball's path in full mode (default 1),
+    //   bih: { x, y, valid, reason } | null, zone: 'kitchen' | 'D' | null (or legacy kitchen),
+    //   call: { called } | null, ring: the nominated ball's id (snooker; ⚙️ Ball Ring off: null) | null,
+    //   drops: [{ ball, pocket, t }],
+    // }
+    // Returns false when nothing was drawn (the GPU's programs are still linking): call again.
+    function pgRender(ctx, scene) {
+        const view = scene.view, w = scene.world, cfg = w.cfg, table = w.table, R = cfg.ballR, K = pgK(cfg);
+        const theme = Object.assign({}, PG_THEME, scene.theme, { game: cfg.game || 'pool' });
+        if (scene.cache && scene.makeCanvas) { theme.sprites = scene.cache.digits || (scene.cache.digits = new Map()); theme.makeCanvas = scene.makeCanvas; }
+        const dpr = scene.dpr || 1;
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const cue = w.balls.find(b => b.id === 0), live = w.balls.filter(b => b.state !== 'pocketed' && !(scene.bih && b.id === 0));
+        const rod = scene.aim && cue && cue.state !== 'pocketed' && !scene.bih ? pgCueRod(scene.aim, cue, cfg) : null;
+        const shown = scene.gl ? live.map(b => ({ b, p: [b.x, b.y, R] })).concat((scene.drops || []).filter(d => table.pockets[d.pocket]).map(d => pgDropAt(d, table.pockets[d.pocket], R))) : [];
+        const gpu = scene.gl ? pglDraw(scene.gl, scene, rod, shown) : null;
+        if (scene.gl && scene.gl.canvas.hidden !== (gpu === null)) scene.gl.canvas.hidden = gpu === null;
+        if (gpu === false) { ctx.restore(); return false; }
+        ctx.clearRect(0, 0, view.W, view.H);
+        if (!gpu) pgTableLayer(ctx, scene, theme, dpr);
 
         // 5. The ball-in-hand zone.
         const zone = scene.zone || (scene.kitchen ? 'kitchen' : null);
@@ -7039,8 +6813,11 @@
             pgStrokeLine(ctx, view, arc.concat([[m.baulkX, m.dR]]), 0.3, pgRgba(theme.accent, 0.8), 1.5, [6, 5], true);
         }
 
+        // The zone's tint stops at the pockets.
+        if (gpu && zone) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; pgFill(ctx, table.pockets.map(p => pcPoly(view, pgPocketBody(cfg, p, 0, 40).map(([x, y]) => [x, y, 0]))), '#000'); ctx.restore(); }
+
         // Pocket drops: sinking into the hole, under everything still in play.
-        (scene.drops || []).forEach(d => {
+        if (!gpu) (scene.drops || []).forEach(d => {
             const p = table.pockets[d.pocket], t = Math.max(0, Math.min(1, d.t));
             if (!p) return;
             const x = d.ball.x + (p.x - d.ball.x) * t, y = d.ball.y + (p.y - d.ball.y) * t;
@@ -7049,21 +6826,19 @@
         });
 
         // 6. Shadows, then guides and the rings on the felt.
-        const live = w.balls.filter(b => b.state !== 'pocketed' && !(scene.bih && b.id === 0));
-        pgFill(ctx, live.map(b => pcPoly(view, pgCirc(b.x + 4 * K, b.y - 5 * K, R * 1.08, 0.3, 20))), '#000000', 0.38);
+        if (!gpu) pgFill(ctx, live.map(b => pcPoly(view, pgCirc(b.x + 4 * K, b.y - 5 * K, R * 1.08, 0.3, 20))), '#000000', 0.38);
         // Landing preview (Epic, Legendary): 2D on the cloth; 3D has its mini-map (layer 8).
         const land = scene.aim ? scene.landing : null, ls = land && view.ortho ? pcProject(view, [land.x, land.y, 0.3]) : null;
         if (ls) pgLandBlur(ctx, ls[0], ls[1], land.r * ls[2]);
         // 'off' (a tournament's) is ⚙️ Guideline None: the corridor and the ghost ball, nothing past the contact.
         const g = scene.aim && scene.guide ? scene.guide : null;
         let ghost = null;
-        const cue = w.balls.find(b => b.id === 0);
         const ink = scene.illegal ? theme.hot : PG_GUIDE;
         // The rings' outlines first: the bars are cut where they pass inside one, then the rings are stroked over them.
         const holes = [], ringAt = (x, y, r) => { const p = pgRingPoly(view, x, y, r); if (p.length >= 3) holes.push(p); return p; };
         const ghostOn = !!(g && g.contact && !g.pocketed), hit = g && g.hit > 0 ? w.balls.find(b => b.id === g.hit) : null;
         let cueRing = null;
-        if (scene.aim && cue && cue.state !== 'pocketed' && !scene.bih) {
+        if (rod) {
             // The cue ball's ring is wider (it shows round the ball), but gives way to the ghost's and the target's when close.
             const near = Math.min(ghostOn ? Math.hypot(g.contact[0] - cue.x, g.contact[1] - cue.y) : Infinity, hit ? Math.hypot(hit.x - cue.x, hit.y - cue.y) : Infinity);
             cueRing = ringAt(cue.x, cue.y, R * Math.max(PG_RING, Math.min(1.18, near / R - PG_RING - PG_RING_GAP)));
@@ -7102,7 +6877,8 @@
         if (cueRing) pgFeltRing(ctx, cueRing, pgRgba(PG_GUIDE, 0.5), 1.25);
 
         // 7. Balls, far to near.
-        const drawn = live.map(b => ({ b, c: view.toCam([b.x, b.y, R]) })).filter(o => o.c[2] >= PC_NEAR + R).sort((p, q) => q.c[2] - p.c[2]);
+        if (gpu) pgCutOut(ctx, view, shown, R, rod, theme.game);
+        const drawn = gpu ? [] : live.map(b => ({ b, c: view.toCam([b.x, b.y, R]) })).filter(o => o.c[2] >= PC_NEAR + R).sort((p, q) => q.c[2] - p.c[2]);
         drawn.forEach(({ b, c }) => {
             const s = view.toScr(c), rad = R * s[2];
             if (rad < 0.8) return;
@@ -7110,39 +6886,38 @@
         });
 
         // 8. Cue, power ring, called-pocket rings, ball in hand.
-        if (scene.aim && cue && cue.state !== 'pocketed' && !scene.bih) {
-            // The shooter's cue (scene.cue, else Standard) at the game's scale: the tip off the
-            // ball by the pull-back, the butt rising a tenth of the length; near a rail, raised over it on a fixed line.
-            const a = scene.aim, d = [Math.cos(a.angle), Math.sin(a.angle)], D = 2 * R, len = (PQ_GAME[theme.game] || PQ_GAME.pool)[0] * D;
-            const gap = (a.gap !== undefined ? a.gap : 8 + (a.power || 0) * 1.1) * K;
-            const m = pcCueRise([cue.x, cue.y], a.angle, cfg), slope = PC_CUE_SLOPE, fix = Math.min(1, (m - slope) / 0.05);
-            const ax = pcNorm([-d[0], -d[1], m]);
-            const axis = s => [cue.x - d[0] * (R + gap + s * len), cue.y - d[1] * (R + gap + s * len),
-                R + 1.5 * K + slope * s * len + (m - slope) * (gap + s * len) + fix * slope * gap];
-            const toEye = p => (view.ortho ? [0, 0, 1] : pcNorm(pcSub(view.eye, p)));
-            // The silhouette's sides, square to the rod and the line of sight.
-            const side = p => pcNorm(pcCross(ax, toEye(p)));
-            const mid = axis(0.5), v = toEye(mid), lit = pcNorm([v[0] * 0.8, v[1] * 0.8, 1 + v[2] * 0.8]), av = pcDot(ax, v);
-            const e1 = pcNorm([v[0] - ax[0] * av, v[1] - ax[1] * av, v[2] - ax[2] * av]);
-            pqDraw(ctx, scene.cue || PQ_SET[0], theme.game, {
-                pt: (s, wd) => { const p = axis(s), e = side(p); return [p[0] + e[0] * wd * D, p[1] + e[1] * wd * D, p[2] + e[2] * wd * D]; },
-                scr: p => { const q = pcProject(view, p); return q && [q[0], q[1]]; },
-                poly: pts => pcPoly(view, pts), light: [pcDot(lit, e1), pcDot(lit, side(mid))], t: scene.cueT, mk: scene.makeCanvas,
-            });
-            // The pull-back ring beside the cue ball while power is dragged (3D; 2D has the gauge alone).
-            const cs = a.dragging && !view.ortho ? pgAnchor(view, w, scene) : null;
+        if (rod) {
+            // The shooter's cue (scene.cue, else Standard) at the game's scale.
+            const a = scene.aim, D = 2 * R, ax = rod.ax;
+            if (!gpu) {
+                const toEye = p => (view.ortho ? [0, 0, 1] : pcNorm(pcSub(view.eye, p)));
+                // The silhouette's sides, square to the rod and the line of sight.
+                const side = p => pcNorm(pcCross(ax, toEye(p)));
+                const mid = rod(0.5), v = toEye(mid), lit = pcNorm([v[0] * 0.8, v[1] * 0.8, 1 + v[2] * 0.8]), av = pcDot(ax, v);
+                const e1 = pcNorm([v[0] - ax[0] * av, v[1] - ax[1] * av, v[2] - ax[2] * av]);
+                pqDraw(ctx, scene.cue || PQ_SET[0], theme.game, {
+                    pt: (s, wd) => { const p = rod(s), e = side(p); return [p[0] + e[0] * wd * D, p[1] + e[1] * wd * D, p[2] + e[2] * wd * D]; },
+                    scr: p => { const q = pcProject(view, p); return q && [q[0], q[1]]; },
+                    poly: pts => pcPoly(view, pts), light: [pcDot(lit, e1), pcDot(lit, side(mid))], t: scene.cueT, mk: scene.makeCanvas,
+                });
+            }
+            // The power arc beside the cue ball (3D; 2D has the gauge): filled from its foot as the cue is drawn back.
+            const cs = (a.dragging || a.idle) && !view.ortho ? pgAnchor(view, w, scene) : null;
             if (cs) {
-                const rad = cs[2], rr = Math.max(14, 0.55 * rad), p = Math.max(0, Math.min(100, a.power || 0)) / 100;
-                const x = Math.min(view.W - rr - 30, cs[0] + 1.9 * rad), y = Math.max(rr + 8, Math.min(view.H - rr - 8, cs[1] - 0.2 * rad));
-                ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.28)'; ctx.fill();
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)'; ctx.lineWidth = 3; ctx.stroke();
-                if (p > 0) {
-                    ctx.beginPath(); ctx.arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
-                    ctx.lineCap = 'round'; ctx.strokeStyle = a.hot ? theme.hot : theme.accent; ctx.lineWidth = 3.5; ctx.stroke();
+                const rad = cs[2], rr = Math.max(15, Math.min(34, 0.5 * rad)), p = Math.max(0, Math.min(100, a.power || 0)), from = 0.42 * Math.PI, turn = 2 * from;
+                const x = Math.min(view.W - rr - 26, cs[0] + rad + rr + 10), y = Math.max(rr + 8, Math.min(view.H - rr - 8, cs[1] - 0.1 * rad)), lw = Math.max(3.5, rr * 0.16);
+                const arc = (t, ink, wd) => { ctx.beginPath(); ctx.arc(x, y, rr, from, from - turn * t, true); ctx.strokeStyle = ink; ctx.lineWidth = wd; ctx.stroke(); };
+                ctx.lineCap = 'butt';
+                arc(1, 'rgba(0, 0, 0, 0.28)', lw + 2); arc(1, 'rgba(255, 255, 255, ' + (a.dragging ? 0.34 : 0.24) + ')', lw);
+                if (p > 0) arc(p / 100, a.hot ? theme.hot : theme.accent, lw);
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.7)'; ctx.shadowBlur = 4; ctx.fillStyle = ctx.strokeStyle = '#FFFFFF';
+                if (a.dragging) { ctx.font = '700 ' + Math.round(rr * 0.66) + 'px ' + theme.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(Math.round(p)), x, y + 1); }
+                else {
+                    // Idle: "pull back".
+                    const h = rr * 0.42; ctx.globalAlpha = 0.85; ctx.lineWidth = Math.max(1.6, rr * 0.09); ctx.lineCap = ctx.lineJoin = 'round';
+                    ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x, y + h); ctx.moveTo(x - h * 0.7, y + h * 0.3); ctx.lineTo(x, y + h); ctx.lineTo(x + h * 0.7, y + h * 0.3); ctx.stroke(); ctx.globalAlpha = 1;
                 }
-                ctx.beginPath(); ctx.arc(x, y, rr * 0.22, 0, Math.PI * 2);
-                ctx.fillStyle = pgRgba(PG_GUIDE, 0.85); ctx.fill();
+                ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
             }
         }
         if (land && !view.ortho && cue && cue.state !== 'pocketed' && !scene.bih) pgLandMap(ctx, view, w, scene, theme);
@@ -7226,13 +7001,12 @@
         const dot = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(mx(x), my(y), r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
         const F = typeof scene.felt === 'string' ? PG_FELTS[scene.felt] || PG_FELTS.green : scene.felt || PG_FELTS.green;
         ctx.save();
-        // Glass and rail, then the cloth and its pockets.
-        const r = 7;
+        // A plate, then the cloth and its pockets.
+        const r = 4;
         ctx.beginPath();
         ctx.arc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5); ctx.arc(x0 + bw - r, y0 + r, r, Math.PI * 1.5, Math.PI * 2);
         ctx.arc(x0 + bw - r, y0 + bh - r, r, 0, Math.PI / 2); ctx.arc(x0 + r, y0 + bh - r, r, Math.PI / 2, Math.PI); ctx.closePath();
-        ctx.fillStyle = 'rgba(8, 10, 11, 0.72)'; ctx.fill();
-        ctx.strokeStyle = pgRgba(theme.accent, 0.45); ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = 'rgba(15, 12, 20, 0.84)'; ctx.fill();
         ctx.fillStyle = F.felt[1]; ctx.fillRect(x0 + pad, y0 + pad, cw, ch);
         w.table.pockets.forEach(p => dot(p.x, p.y, Math.max(2.2, p.r * k), '#050607'));
         // The blur under the balls, the aim to the ghost ball, the balls, the cue ball on top.
@@ -7277,6 +7051,1062 @@
             const inView = !!s && s[0] > 10 && s[0] < view.W - 10 && s[1] > 10 && s[1] < view.H - 10;
             return { i, x: s ? s[0] : 0, y: s ? s[1] : 0, r: s ? (p.r + 12 * K) * s[2] : 0, inView };
         });
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // GAME GPU — the WebGL2 layer pool, snooker and the shooting range draw with
+    // ═══════════════════════════════════════════════════════════════════
+    //   pglOpen, pglPrograms, pglReady   a context, its programs (linked in the background) and its frame block
+    //   pglMesh, pglTex, pglGrid …       geometry and images on it
+    //   pglFit, pglPace                  the canvas's size: a view's own, its resolution following late frames
+    //   pglBrush, pglBuild               a room made once: surfaces painted with their light on, props already lit
+    // No library. A game brings its shaders, its room and its draw; without WebGL2 it paints in 2D.
+    const PGL_SLOW = 7, PGL_Q = [0.55, 0.15];    // ms a frame; the lowest resolution and a step
+
+    // null without WebGL2 (or with only a software one). init: the game's own, again after a lost context comes back.
+    function pglOpen(canvas, init) {
+        const gl = canvas.getContext && canvas.getContext('webgl2', { alpha: true, antialias: true, depth: true, stencil: false, failIfMajorPerformanceCaveat: true });
+        if (!gl || !gl.createVertexArray) return null;
+        const G = { gl, canvas, q: 1, top: 1, ms: 0, n: 0, late: 0, gap: 0, was: 0, good: 1, free: 0, then: 0, rose: false, size: '', kept: {}, lost: false };
+        canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); G.lost = true; });
+        canvas.addEventListener('webglcontextrestored', () => { G.lost = false; init(G); });
+        init(G);
+        return G;
+    }
+    // src: { name: [vertex, fragment] }, frag put before every fragment shader. floats: the frame block's size (Fr, std140).
+    // units: sampler names, each its own texture unit; names: the programs' other uniforms.
+    function pglPrograms(G, src, frag, floats, units, names) {
+        const gl = G.gl, sh = (type, s) => { const o = gl.createShader(type); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+        Object.assign(G, { ready: false, bad: false, since: performance.now(), tex: {}, key: {}, mesh: {}, prog: {}, query: null, units, names,
+            par: gl.getExtension('KHR_parallel_shader_compile'), timer: gl.getExtension('EXT_disjoint_timer_query_webgl2'), aniso: gl.getExtension('EXT_texture_filter_anisotropic') });
+        Object.keys(src).forEach(k => {
+            const p = gl.createProgram();
+            gl.attachShader(p, sh(gl.VERTEX_SHADER, src[k][0])); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, frag + src[k][1]));
+            gl.linkProgram(p); G.prog[k] = { p, u: {} };
+        });
+        G.data = new Float32Array(floats);
+        G.ubo = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, G.ubo); gl.bufferData(gl.UNIFORM_BUFFER, G.data.byteLength, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, G.ubo);
+    }
+    // Linked and usable? They link in the background; a game draws nothing till then.
+    function pglReady(G) {
+        const gl = G.gl, all = Object.keys(G.prog).map(k => G.prog[k]);
+        if (G.ready || G.bad) return G.ready;
+        if (G.par && !all.every(o => gl.getProgramParameter(o.p, G.par.COMPLETION_STATUS_KHR))) return false;
+        G.bad = !all.every(o => gl.getProgramParameter(o.p, gl.LINK_STATUS) || (gl.isContextLost() || console.warn('Game GPU:', gl.getAttachedShaders(o.p).map(s => gl.getShaderInfoLog(s)).join(' '), gl.getProgramInfoLog(o.p)), false));
+        if (G.bad) return false;
+        all.forEach(o => {
+            gl.useProgram(o.p); gl.uniformBlockBinding(o.p, gl.getUniformBlockIndex(o.p, 'Fr'), 0);
+            G.units.forEach((t, i) => { const l = gl.getUniformLocation(o.p, t); if (l) gl.uniform1i(l, i); });
+            G.names.forEach(n => { o.u[n] = gl.getUniformLocation(o.p, n); });
+        });
+        return (G.ready = true);
+    }
+
+    // ── Geometry and images ───────────────────────────────────────────
+    // rows: [[position, normal], …] each; quads between neighbours. Vertices are position, normal, material (or the point's own third).
+    function pglGrid(out, rows, mat) {
+        const v = q => out.push(q[0][0], q[0][1], q[0][2], q[1][0], q[1][1], q[1][2], q[2] === undefined ? mat : q[2]);
+        for (let i = 1; i < rows.length; i++) for (let j = 1; j < rows[i].length; j++) {
+            const a = rows[i - 1][j - 1], b = rows[i - 1][j], c = rows[i][j], d = rows[i][j - 1];
+            if (a && b && c && d) [a, b, c, a, c, d].forEach(v);
+        }
+    }
+    const pglQuad = (x, y) => [[-x, -y], [x, -y], [x, y], [-x, -y], [x, y], [-x, y]].reduce((a, p) => a.concat(p, [0, 0, 0, 1, 0]), []);
+    function pglSphere(nu, nv) {
+        const out = [];
+        pglGrid(out, Array.from({ length: nv + 1 }, (_, j) => Array.from({ length: nu + 1 }, (_, i) => { const t = j / nv * Math.PI, a = i / nu * 2 * Math.PI, p = [Math.sin(t) * Math.cos(a), Math.sin(t) * Math.sin(a), Math.cos(t)]; return [p, p]; })), 0);
+        return out;
+    }
+    function pglMesh(G, name, verts, inst) {
+        const gl = G.gl, m = G.mesh[name] || (G.mesh[name] = { vao: gl.createVertexArray(), vbo: gl.createBuffer() });
+        gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+        [[0, 3, 0], [1, 3, 12], [2, 1, 24]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 28, o); });
+        if (inst) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, G.inst); gl.bufferData(gl.ARRAY_BUFFER, G.axes.byteLength, gl.DYNAMIC_DRAW);
+            [3, 4].forEach((l, i) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 24, i * 12); gl.vertexAttribDivisor(l, 1); });
+        }
+        gl.bindVertexArray(null);
+        m.n = verts.length / 7;
+    }
+    // An image as a mipmapped texture on its unit, remade when its key changes.
+    function pglTex(G, name, key, make, srgb, clamp) {
+        if (G.key[name] === key) return;
+        const gl = G.gl, src = make();
+        G.key[name] = key;
+        gl.activeTexture(gl.TEXTURE0 + G.units.indexOf(name));
+        gl.bindTexture(gl.TEXTURE_2D, G.tex[name] || (G.tex[name] = gl.createTexture()));
+        gl.texImage2D(gl.TEXTURE_2D, 0, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        if (clamp) [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(w => gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE));
+        if (G.aniso) gl.texParameterf(gl.TEXTURE_2D, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    }
+    const pglRgb = hex => [1, 3, 5].map(i => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2));
+    function pglNoise(mk) {
+        const n = 256, cv = mk(n, n), c = cv.getContext('2d'), img = c.createImageData(n, n), rnd = ppRandom(5);
+        for (let i = 0; i < n * n; i++) { const v = 64 + rnd() * 127; img.data.set([v, v, v, 255], i * 4); }
+        c.putImageData(img, 0, 0);
+        return cv;
+    }
+
+    // ── Size and pace ─────────────────────────────────────────────────
+    // The canvas for a W × H view: [width, height, whether pglPace is timing this frame]. Each view size keeps its own
+    // resolution: 2D, 3D, docked and Max take turns.
+    function pglFit(G, W, H, dpr, late) {
+        const size = W + 'x' + H;
+        if (size !== G.size) { G.kept[G.size] = [G.q, G.top, G.good, G.free]; G.size = size; [G.q, G.top, G.good, G.free] = G.kept[size] || [1, 1, 1, 0]; G.n = G.late = G.ms = G.gap = G.was = 0; G.rose = false; }
+        const timed = pglPace(G, late), k = dpr * G.q, w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+        if (G.canvas.width !== w || G.canvas.height !== h) { G.canvas.width = w; G.canvas.height = h; }
+        return [w, h, timed];
+    }
+    // Late frames steer the resolution: a step down when they keep coming and the GPU is what is slow, a step back up after a
+    // smooth spell. A step up that brings them back is not tried again for a minute or so (top). GPU time alone misleads:
+    // an idle one lowers its clock. When there is nothing left to gain and frames are still late, the screen itself is slow
+    // (30 Hz, Remote Desktop, a battery saver): back to the last step that helped, and left there (free: that pace).
+    function pglPace(G, late) {
+        const gl = G.gl, T = G.timer, now = performance.now(), gap = now - G.then;
+        G.then = now; if (gap < 400) G.gap = G.n < 4 ? gap : G.gap + (gap - G.gap) * 0.06;
+        G.late += ((late ? 1 : 0) - G.late) * 0.06; G.n++;
+        if (G.late < 0.02 && G.n > 360) G.free = 0;
+        if (G.late > 0.25 && G.n > 20 && G.gap > G.free * 1.15) {
+            if (G.gap < G.was * 0.9) G.good = G.q;
+            if (G.q > PGL_Q[0] && (!T || G.ms > PGL_SLOW)) { G.was = G.gap; G.q = Math.max(PGL_Q[0], G.q - PGL_Q[1]); if (G.rose && G.n < 300) G.top = G.q; }
+            else if (G.was) { G.free = G.gap; G.q = G.top = G.good; G.was = 0; }
+            G.rose = false; G.n = G.late = 0;
+        } else if (G.late < 0.02 && G.n > 360 && G.q < G.top) { G.q = Math.min(G.top, G.q + PGL_Q[1]); G.rose = true; G.n = 0; }
+        else if (G.n > 4000) { G.top = 1; G.n = 0; }
+        if (!T) return false;
+        if (G.query) {
+            if (!gl.getQueryParameter(G.query, gl.QUERY_RESULT_AVAILABLE)) return false;
+            const ms = gl.getQueryParameter(G.query, gl.QUERY_RESULT) / 1e6;
+            gl.deleteQuery(G.query); G.query = null;
+            if (!gl.getParameter(T.GPU_DISJOINT_EXT)) G.ms += (Math.min(ms, 40) - G.ms) * 0.1;
+        }
+        G.query = gl.createQuery(); gl.beginQuery(T.TIME_ELAPSED_EXT, G.query);
+        return true;
+    }
+
+    // ── A room made once ──────────────────────────────────────────────
+    // A painter. A sheet has three layers: what is there; the light on it (`light`: a quarter the size, multiplied on); then
+    // what glows (`glow`, `shine`, `neon`, `after`). open: its size in px and its transform; answers both contexts.
+    function pglBrush(mk, rnd) {
+        let cv, lm, c, l, last;
+        const open = (w, h, a, d, e, f) => {
+            cv = mk(w, h); lm = mk(w / 4, h / 4); c = cv.getContext('2d'); l = lm.getContext('2d'); last = [];
+            c.setTransform(a, 0, 0, d, e, f); l.setTransform(a / 4, 0, 0, d / 4, e / 4, f / 4);
+            return [c, l];
+        };
+        const after = f => last.push(f);
+        const shut = () => {
+            c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.drawImage(lm, 0, 0, cv.width, cv.height); c.restore();
+            last.forEach(f => f());
+            return cv;
+        };
+        const box = (ink, x, z, w, h) => { c.fillStyle = ink; c.fillRect(x, z, w, h); };
+        const disc = (ink, x, z, rx, rz) => { c.fillStyle = ink; c.beginPath(); c.ellipse(x, z, rx, rz || rx, 0, 0, 7); c.fill(); };
+        const ring = (ink, w, x, z, r) => { c.strokeStyle = ink; c.lineWidth = w; c.beginPath(); c.ellipse(x, z, r, r, 0, 0, 7); c.stroke(); };
+        const shape = (ink, pts, w) => {
+            c.beginPath(); pts.forEach((p, i) => (p.length > 2 ? c.quadraticCurveTo(...p) : i ? c.lineTo(...p) : c.moveTo(...p)));
+            if (w) { c.strokeStyle = ink; c.lineWidth = w; c.stroke(); } else { c.fillStyle = ink; c.fill(); }
+        };
+        const words = (t, x, z, font, ink, w) => {
+            c.save(); c.translate(x, z); c.scale(1, -1); c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+            if (w) { c.strokeStyle = ink; c.lineWidth = w; c.strokeText(t, 0, 0); } else { c.fillStyle = ink; c.fillText(t, 0, 0); }
+            c.restore();
+        };
+        // Soft spots, added on: light falls on what is painted, a glow lies over the finished sheet.
+        const spot = (g, ink, a, x, z, rx, rz) => {
+            const d = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+            [[0, 1], [0.3, 0.62], [0.65, 0.18], [1, 0]].forEach(([t, k]) => d.addColorStop(t, pgRgba(ink, a * k)));
+            g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, z); g.scale(rx, rz || rx); g.fillStyle = d; g.fillRect(-1, -1, 2, 2); g.restore();
+        };
+        const light = (ink, a, ...s) => spot(l, ink, a * 0.62, ...s), glow = (...s) => after(() => spot(c, ...s));
+        const shine = f => after(() => { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; f(); c.restore(); });
+        const neon = (ink, x, z, r, draw) => { light(ink, 0.45, x, z, r * 1.9, r * 1.7); glow(ink, 0.36, x, z, r, r * 0.75); after(() => [[pgRgba(ink, 0.35), 20], [ink, 10], ['#FFF6F2', 0]].forEach(s => draw(...s))); };
+        const planks = (ink, x0, x1, z0, z1, w, flat) => {
+            box(pgRgb(ink, 0.5), x0, z0, x1 - x0, z1 - z0);
+            for (let a = flat ? z0 : x0, e = flat ? z1 : x1; a < e; a += w) {
+                const k = pgRgb(ink, 0.86 + 0.22 * rnd()), b = Math.min(w, e - a) - 4;
+                if (flat) box(k, x0, a, x1 - x0, b); else box(k, a, z0, b, z1 - z0);
+            }
+        };
+        return { open, shut, after, box, disc, ring, shape, words, spot, light, glow, shine, neon, planks };
+    }
+    // A builder of props for pglMesh, their colour (24 bits, sRGB) in place of the material: albedo times the lamps' light
+    // worked out per corner, or a glow (hot). lamps: [x, y, z, colour, strength, reach]; dim: the light with no lamp; z is up.
+    function pglBuild(lamps, dim) {
+        const out = [], ring = 2 * Math.PI, pack = c => c.reduce((s, v) => s * 256 + Math.round(255 * Math.pow(Math.min(1, v), 1 / 2.2)), 0), hot = ink => () => pack(pglRgb(ink));
+        const all = lamps.map(q => q.concat([pglRgb(q[3])]));
+        const lit = ink => {
+            const a = pglRgb(ink);
+            return (p, n) => {
+                const e = dim.map(v => v * (1 + 0.5 * n[2]));
+                all.forEach(([x, y, z, , k, r, h]) => {
+                    const d = [x - p[0], y - p[1], z - p[2]], q = Math.hypot(...d), w = Math.max(0, pcDot(n, d) / q + 0.25) / 1.25 * k / (1 + q * q / r / r);
+                    for (let i = 0; i < 3; i++) e[i] += h[i] * w;
+                });
+                return pack(a.map((v, i) => v * e[i]));
+            };
+        };
+        let at = p => p;                 // where the piece being built stands: a chair is turned to its table
+        const grid = (rows, tone) => pglGrid(out, rows.map(r => r.map(([p, n]) => { const o = at([0, 0, 0]), q = at(p), m = pcSub(at(n), o); return [q, m, tone(q, m)]; })));
+        const face = (o, u, v, n, tone, a, b) => grid(Array.from({ length: b + 1 }, (_, j) => Array.from({ length: a + 1 }, (_, i) => [o.map((k, t) => k + u[t] * i / a + v[t] * j / b), n])), tone);
+        const box = (x, y, z, w, d, h, ink, a = 1, b = 1) => {
+            const X = [w, 0, 0], Y = [0, d, 0], Z = [0, 0, h], o = [x - w / 2, y - d / 2, z], t = typeof ink === 'string' ? lit(ink) : ink;
+            face([o[0], o[1], z + h], X, Y, [0, 0, 1], t, a, b); face(o, X, Y, [0, 0, -1], t, a, b);
+            face(o, X, Z, [0, -1, 0], t, a, 1); face([o[0], y + d / 2, z], X, Z, [0, 1, 0], t, a, 1); face(o, Y, Z, [-1, 0, 0], t, b, 1); face([x + w / 2, o[1], z], Y, Z, [1, 0, 0], t, b, 1);
+        };
+        // Turned on a lathe: [radius, z] from the bottom up.
+        const turned = (x, y, prof, ink, n = 14) => {
+            grid(prof.map(([r, z], i) => {
+                const a = prof[Math.max(0, i - 1)], b = prof[Math.min(prof.length - 1, i + 1)], m = pgUnit(b[1] - a[1], a[0] - b[0]);
+                return Array.from({ length: n + 1 }, (_, j) => { const c = Math.cos(j / n * ring), s = Math.sin(j / n * ring); return [[x + r * c, y + r * s, z], [m[0] * c, m[0] * s, m[1]]]; });
+            }), typeof ink === 'string' ? lit(ink) : ink);
+        };
+        const disc = (x, y, z0, z1, r, ink, n) => turned(x, y, [[0, z0], [r, z0], [r, z0], [r, z1], [r, z1], [0, z1]], ink, n);
+        return { out, pack, hot, lit, grid, face, box, turned, disc, turn: f => { at = f || (p => p); } };
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 8-BALL POOL — THE PUB (3D, GPU only)
+    // ═══════════════════════════════════════════════════════════════════
+    // The room round the table, made once as it opens: a frame then costs a texture look-up a pixel and one small mesh.
+    //   pglPub      paints four walls and the floor: what is there, the light on it (multiplied on), then what glows
+    //   pglProps    what stands in the room, its light worked out once per corner: the next table, seats, lamps
+    // Table units: z 0 is the bed, -300 the floor; a wall's x runs left to right as seen from the table.
+    const PGL_NEXT = [60, 1010];                                                              // the next table's middle
+    const PGL_SEATS = [[-1120, -790, 1], [1130, -770, 1], [-1130, 780, 0], [1120, 790, 0]];    // x, y, high (or low) table; a lamp over each,
+    const pglLampZ = high => 118 + 57 * high;                                                 // its lowest point
+
+    // Yields each wall in turn (the stage, the bar, the head wall, the windows), then the floor; returns the bulbs:
+    // [x, y, z, radius, colour]. A wall is drawn life-size, then hung at PGL_ART of that, so what is on it fits the views.
+    const PGL_ART = 0.72;
+    function* pglPub(mk) {
+        const rnd = ppRandom(11), bulbs = [], HUE = ['#C24A33', '#D99A34', '#35919A', '#8A63BD'];
+        const { open, shut, after, box, disc, ring, shape, words, spot, light, glow, shine, neon, planks } = pglBrush(mk, rnd);
+        let c, l, wall;
+        // A wall of boards, darker below the rail, in the room's own light.
+        const hang = (i, ink, low) => {
+            const L = (i % 2 ? 3000 : 2700) / PGL_ART;
+            wall = i; [c, l] = open(1024, 512, 1024 / L, -512 / 1100, 0, 512 * 8 / 11);
+            const g = l.createLinearGradient(0, 800, 0, -300); [[0, '#40363A'], [0.25, '#7C6C66'], [0.6, '#8E7B6F'], [1, '#6A5E59']].forEach(s => g.addColorStop(...s));
+            l.fillStyle = g; l.fillRect(0, -300, L, 1100);
+            planks(ink, 0, L, 60, 800, 52); planks(low, 0, L, -300, 52, 44); box('#5A3F2C', 0, 52, L, 18);
+        };
+        const bulb = (x, z, off, r, ink) => { const s = x * PGL_ART; bulbs.push([[1500 - off, 1350 - s], [1500 - s, off - 1350], [off - 1500, s - 1350], [s - 1500, 1350 - off]][wall].concat((z + 300) * PGL_ART - 300, r, ink)); };
+        // Things on the walls.
+        const frame = (x, z, w, h, sky, land) => {
+            box('#33231A', x - 11, z - 11, w + 22, h + 22); box('#E2D8C2', x - 2, z - 2, w + 4, h + 4); box(sky, x + 8, z + 8, w - 16, h - 16); box(land, x + 8, z + 8, w - 16, h * 0.32);
+            disc(pgRgb(sky, 1.5), x + w * 0.66, z + h * 0.62, w * 0.09);
+        };
+        const poster = (x, z, ink) => {
+            box('#DCCDAA', x, z, 112, 158); box('#2E2623', x + 7, z + 68, 98, 82); disc('#B59A7C', x + 56, z + 120, 15, 19); disc('#8C745C', x + 56, z + 76, 32, 24);
+            box('#DCCDAA', x + 7, z + 60, 98, 9); box(ink, x + 7, z + 40, 98, 19); [29, 19, 9].forEach(k => box('#93836A', x + 16, z + k, 80, 5));
+        };
+        const posters = (x0, z, n, hue) => { for (let i = 0; i < n; i++) poster(x0 + i * 126, z + i % 2 * 8, HUE[(i + hue) % 4]); };
+        const sconce = (x, z, a) => {
+            shape('#14100F', [[x, z + 90], [x + 5, z + 50], [x, z + 10]], 6); shape('#1D1614', [[x - 40, z - 2], [x - 17, z + 26], [x + 17, z + 26], [x + 40, z - 2]]);
+            light('#FFD0A0', a, x, z - 180, 330, 400); glow('#FFD7A0', 0.8, x, z - 8, 60, 32); bulb(x, z - 8, 26, 8, '#FFDCA8');
+        };
+        // Someone from behind, or on stage against the light: shoulders at z; standing, or on a stool with their arms on the bar.
+        const person = (x, z, s, shirt, hair, rim, stool) => {
+            const g = c.createLinearGradient(-80, 0, 80, 0); [[0, 0.5], [0.4, 1], [0.7, 0.85], [1, 0.45]].forEach(([t, k]) => g.addColorStop(t, pgRgb(shirt, k)));
+            c.save(); c.translate(x, z); c.scale(s, s); c.lineCap = 'round';
+            if (stool) {
+                shape('#1A1412', [[0, -230], [0, -495]], 12); shape('#2A2326', [[-56, -232], [-60, -190], [60, -190], [56, -232]]);
+                [-1, 1].forEach(k => shape('#2A2326', [[k * 34, -215], [k * 62, -300, k * 30, -400]], 34)); box('#7A2E2A', -52, -246, 104, 18);
+            } else [-1, 1].forEach(k => shape('#241F26', [[k * 24, -210], [k * 30, -545]], 44));
+            [-1, 1].forEach(k => shape(pgRgb(shirt, 0.62), [[k * 68, -34], [k * 98, -100, k * 84, -128], [k * 62, -160, k * 40, stool ? -112 : -172]], 32));
+            shape(g, [[-48, -232], [-52, -130], [-78, -40], [-78, -4, -30, 8], [30, 8], [78, -4, 78, -40], [52, -130], [48, -232]]);
+            box('#8A5F45', -15, 0, 30, 32); disc('#8A5F45', 0, 60, 34, 30); disc(hair, 0, 68, 32, 41); c.restore();
+            shine(() => { c.translate(x, z); c.scale(s, s); [[[24, 4], [76, -6, 78, -44], [66, -90]], [[4, 108], [36, 102, 31, 58]]].forEach(q => shape(pgRgba(rim, 0.45), q, 5)); });
+        };
+        // A screen showing pool, of course.
+        const tv = (x, z, w, h) => {
+            box('#0A0909', x - 9, z - 9, w + 18, h + 18); light('#9FD8C4', 0.55, x + w / 2, z, w * 1.2, h * 1.8); glow('#7FD9BC', 0.22, x + w / 2, z + h / 2, w, h * 1.2);
+            after(() => {
+                box('#1B2A33', x, z, w, h); shape('#35A886', [[x + w * 0.2, z + h * 0.8], [x + w * 0.8, z + h * 0.8], [x + w * 0.98, z + h * 0.2], [x + w * 0.02, z + h * 0.2]]); box('#F1EDE2', x, z, w, h * 0.13);
+                ['#F6F2E6', '#F0B73A', '#3A6BD9', '#111111', '#E0483A', '#E07A2E'].forEach((k, i) => disc(k, x + w * [0.5, 0.52, 0.72, 0.6, 0.3, 0.44][i], z + h * [0.36, 0.6, 0.42, 0.68, 0.5, 0.66][i], w * 0.022));
+            });
+        };
+        // Bulbs on a sagging wire; and round a doorway.
+        const string = (x0, x1, z, sag, spans, off) => {
+            for (let i = 0; i <= spans * 6; i++) {
+                const f = i % 6 / 6, x = x0 + (x1 - x0) * i / spans / 6, y = z - sag * 4 * f * (1 - f);
+                bulb(x, y, off, 5, i % 7 === 3 ? '#E4ECFF' : '#FFC27D'); if (i % 2) light('#FFBE80', 0.3, x, y - 50, 190, 210);
+            }
+        };
+        const marquee = (x, w, top) => {
+            const h = top + 300;
+            for (let i = 0; i <= 50; i++) { const p = i / 50 * (2 * h + w); bulb(p < h ? x : p < h + w ? x + p - h : x + w, p < h ? p - 300 : p < h + w ? top : 2 * h + w - p - 300, 8, 4, '#FF9A3C'); }
+            light('#FF9A50', 0.6, x + w / 2, top - 160, w * 1.5, 520);
+        };
+
+        // The stage; the lit sign, its backdrop, is the shader's (1475–2275, 33–483).
+        hang(0, '#CDC4B4', '#35605E');
+        box('#0D0A0D', 1090, -300, 1570, 860); planks('#B88E82', 1110, 2640, -190, 530, 38, true);
+        for (let i = 0; i < 28; i++) box(pgRgb('#7E3A92', 0.5 + 0.75 * rnd()), (i < 14 ? 1110 : 2404) + i % 14 * 17, -190, 16, 720);
+        planks('#4E3728', 1080, 2670, -300, -188, 70); planks('#5E4433', 1060, 2690, 524, 606, 41, true);
+        light('#FF3A52', 0.8, 1390, 220, 520, 560); light('#FF4FB0', 0.85, 2380, 160, 480, 560); light('#8A4BFF', 0.9, 2600, 280, 380, 560); light('#34E0AE', 0.45, 1600, 420, 260, 380);
+        [[1400, '#4FF0C0', 1620], [2330, '#FF6AC8', 2080], [1800, '#FFC46B', 1380]].forEach(([x, k, to]) => {
+            shape('#0A0809', [[x - 28, 526], [x - 20, 484], [x + 20, 484], [x + 28, 526]]);
+            const g = c.createLinearGradient(x, 494, to, -180); g.addColorStop(0, pgRgba(k, 0.42)); g.addColorStop(1, pgRgba(k, 0));
+            shine(() => shape(g, [[x - 16, 492], [x + 16, 492], [to + 150, -180], [to - 150, -180]]));
+        });
+        person(1345, 200, 0.8, '#5A3A3E', '#1A1012', '#FF7A8E'); person(2370, 262, 0.84, '#5A3450', '#22131C', '#FF86D0'); person(2555, 246, 0.82, '#3A3560', '#15101E', '#B99BFF');
+        box('#120E10', 2260, 66, 230, 20); [2300, 2450].forEach(x => shape('#120E10', [[x - 52, -190], [x + 52, 66]], 8)); [[1215, 110, 66], [1440, 60, 50]].forEach(([x, z, r]) => { box('#C99A4A', x - r, z, 2 * r, 7); shape('#1A1412', [[x, z], [x, -190]], 5); });
+        disc('#1A1013', 1285, -88, 102); disc('#C7A24A', 1285, -88, 95); after(() => { disc('#FFB9E4', 1285, -88, 80); spot(c, '#FF5FB8', 0.7, 1285, -88, 240, 220); });
+        [950, 2690].forEach(x => { box('#151215', x, 120, 122, 270); disc('#2E292C', x + 61, 196, 46); disc('#2E292C', x + 61, 318, 27); shape('#151215', [[x + 61, 120], [x + 61, -300]], 9); }); string(1040, 2710, 566, 34, 6, 60);
+        sconce(470, 530, 0.95); posters(110, 112, 6, 0); frame(180, 318, 176, 128, '#8FB0AE', '#3E6A5A'); frame(420, 312, 116, 146, '#D9A15A', '#7A4A2E'); frame(610, 322, 170, 116, '#A8B4C0', '#4A5A6E');
+        box('#1A1220', 2960, -300, 300, 760); marquee(2948, 324, 470); neon('#4F7BFF', 3110, 300, 180, (k, w) => words('OPEN', 3110, 300, "300 98px 'Bahnschrift'", k, w)); tv(3390, 300, 270, 154); posters(3400, 100, 2, 1);
+        yield shut();
+
+        // The bar: lit shelves either side of its name, the counter and its regulars.
+        hang(1, '#8E7157', '#43301F');
+        box('#271A12', 700, 110, 2767, 470); light('#FFD9A8', 0.8, 2083, 330, 560, 330);
+        [740, 2527].forEach(x => {
+            box('#D9AE74', x, 130, 900, 430); light('#FFD9A4', 0.95, x + 450, 350, 620, 330);
+            [130, 272, 414].forEach(z => {
+                box('#46301F', x, z - 10, 900, 14);
+                for (let b = x + 14; b < x + 872; b += 21 + rnd() * 11) {
+                    const k = ['#3E7A4C', '#94462A', '#CDAA60', '#E4DECF', '#4A6E9A', '#A04450', '#2A5434'][Math.floor(rnd() * 7)], h = 48 + rnd() * 30;
+                    box(k, b, z + 4, 16, h); box(k, b + 5, z + h, 6, 26); box('rgba(255, 246, 224, 0.55)', b + 3, z + 12, 2.5, h - 18);
+                }
+            });
+        });
+        disc('#2E1C12', 2083, 344, 372, 112); disc('#6A452E', 2083, 344, 352, 95); words('THE BREAK ROOM', 2083, 340, "700 70px Georgia, serif", '#F6DDAA'); [1910, 1990, 2170, 2250].forEach(x => { shape('#B9A06A', [[x, 122], [x, 214]], 12); box('#2A1C14', x - 9, 204, 18, 44); });
+        planks('#5E4433', 560, 3607, 566, 650, 42, true); string(580, 3587, 574, 30, 10, 80);
+        box('#3E2A1D', 620, -300, 2927, 404); for (let x = 640; x < 3500; x += 205) { box('#6A4B35', x, -250, 178, 316); box('#7F5C42', x + 16, -230, 146, 276); box('#94704F', x + 16, 40, 146, 6); }
+        box('#A9794F', 590, 104, 2987, 22); light('#FFCF98', 0.75, 2083, 70, 1900, 150); shape('#C9A860', [[620, -236], [3547, -236]], 10);
+        [[930, 1, '#4C6B84'], [1190, 0.95, '#9A927E'], [1610, 1.02, '#8A4838'], [2540, 0.97, '#56704E'], [2790, 1, '#9A7A44'], [3260, 0.96, '#5C5278']].forEach(([x, s, k], i) => person(x, 212, s, k, ['#2A1A12', '#5E4430', '#1A1412'][i % 3], '#FFD6A0', true));
+        [[1190, '#4FBF5E'], [1700, '#F0B84A'], [2466, '#5580E8'], [2977, '#E0584A']].forEach(([x, k]) => {
+            shape('#1A1210', [[x, 566], [x, 530]], 5);
+            after(() => { shape(k, [[x - 78, 468], [x - 30, 530], [x + 30, 530], [x + 78, 468]]); spot(c, k, 0.4, x, 490, 180, 130); spot(c, '#FFE9C4', 0.9, x, 466, 72, 24); });
+        });
+        tv(170, 270, 300, 170); tv(3697, 270, 300, 170);
+        yield shut();
+
+        // The head wall, the sign again: the cue rack, frames and posters, a fan, darts, a jukebox.
+        hang(2, '#CDC4B4', '#35605E');
+        [350, 860, 2560, 3110].forEach((x, i) => sconce(x, 560, i % 2 ? 0.8 : 0.95)); string(80, 3670, 640, 40, 9, 70);
+        planks('#5A4030', 220, 480, 112, 520, 40); for (let i = 0; i < 8; i++) { box('#E3CBA0', 243 + i * 28, 128, 8, 372); box('#2A2220', 241 + i * 28, 122, 12, 150); } [124, 484].forEach(z => box('#7A5840', 210, z, 280, 22));
+        frame(580, 330, 190, 140, '#8FB0AE', '#3E6A5A'); frame(820, 326, 128, 160, '#D9A15A', '#7A4A2E'); posters(560, 112, 4, 1);
+        const on = (x, z, r, a) => [x + r * Math.cos(a), z + r * Math.sin(a)];
+        [118, 90, 62, 34].forEach(r => ring('#221C1A', 7, 1230, 350, r)); for (let i = 0; i < 16; i++) shape('#221C1A', [[1230, 350], on(1230, 350, 118, i * Math.PI / 8)], 4);
+        disc('#14100F', 1230, 350, 26); box('#33261E', 2446, 210, 246, 276); disc('#17120F', 2569, 348, 114);
+        for (let i = 0; i < 20; i++) shape(i % 2 ? '#E8D9B4' : '#1C1715', [[2569, 348], on(2569, 348, 90, i * Math.PI / 10), on(2569, 348, 90, i * Math.PI / 10 + 0.32)]);
+        ring('#B5302A', 8, 2569, 348, 85); ring('#2E7A4A', 8, 2569, 348, 52); disc('#B5302A', 2569, 348, 9);
+        frame(2780, 210, 216, 270, '#C9A878', '#5E4632'); posters(3060, 270, 3, 0);
+        shape('#5E3428', [[3390, -300], [3390, 60], [3390, 238, 3540, 244], [3690, 238, 3690, 60], [3690, -300]]); box('#2E1C18', 3440, -250, 200, 170);
+        after(() => {
+            [['#FFB547', 0], ['#FF4F9A', 22]].forEach(([k, d]) => shape(k, [[3406 + d, -290], [3406 + d, 60], [3408 + d, 224 - d, 3540, 228 - d], [3672 - d, 224 - d, 3674 - d, 60], [3674 - d, -290]], 11));
+            shape('#F2C98C', [[3458, -50], [3458, 60], [3462, 166, 3540, 170], [3618, 166, 3622, 60], [3622, -50]]); [126, 96, 66, 36].forEach(z => box('#A8483A', 3486, z, 108, 11));
+            box('#4A2A20', 3458, 4, 164, 14); spot(c, '#FF8AB0', 0.4, 3540, 20, 380, 420);
+        });
+        yield shut();
+
+        // The windows: dusk and palms outside, a long bench under them.
+        hang(3, '#B4B8AC', '#35605E');
+        [[440, 820], [2900, 860]].forEach(([x, w]) => {
+            box('#241A16', x - 26, 96, w + 52, 470); light('#9A62F0', 0.55, x + w / 2, 280, w, 540);
+            after(() => {
+                const g = c.createLinearGradient(0, 540, 0, 120); [[0, '#231A62'], [0.45, '#6A35AE'], [0.8, '#D9558F'], [1, '#F08A6A']].forEach(s => g.addColorStop(...s));
+                c.fillStyle = g; c.fillRect(x, 120, w, 422); box('#1C1030', x, 120, w, 34);
+                // Palms: a trunk, and fronds drawn twice, the second a thick dashed stroke whose dashes are the leaves.
+                [[0.14, 320], [0.42, 420], [0.66, 300], [0.88, 372]].forEach(([t, z]) => {
+                    const p = x + w * t; shape('#150B26', [[p - 16, 120], [p + 12, 200, p, z]], 10);
+                    for (let k = 0; k < 9; k++) {
+                        const r = 78 + 26 * (k * 7 % 4) / 3, u = r * Math.cos(k * 0.52 - 0.5), v = r * Math.sin(k * 0.52 - 0.5), q = [[p, z], [p + 0.62 * u, z + 0.62 * v + 26, p + u, z + v - 24]];
+                        shape('#150B26', q, 5); c.setLineDash([4, 4]); shape('#150B26', q, 22); c.setLineDash([]);
+                    }
+                });
+                for (let i = 1; i < 4; i++) box('#241A16', x + w * i / 4 - 7, 120, 14, 422); box('#241A16', x, 330, w, 13); spot(c, '#8A4BE0', 0.25, x + w / 2, 320, w * 0.85, 410);
+            });
+        });
+        sconce(1500, 560, 0.9); sconce(2680, 560, 0.85); posters(1360, 112, 3, 2); frame(1370, 326, 190, 132, '#8FB0AE', '#3E6A5A'); frame(1610, 320, 118, 148, '#D9A15A', '#7A4A2E'); frame(2560, 210, 210, 250, '#C9A878', '#5E4632');
+        string(80, 4087, 640, 38, 10, 70);
+        neon('#FF4F9A', 2140, 280, 270, (k, w) => words('Pool', 2140, 286, "400 190px 'Segoe Script', 'Brush Script MT', cursive", k, w)); neon('#3AD8FF', 2140, 164, 190, (k, w) => shape(k, [[1960, 158], [2140, 184, 2320, 168]], w || 4));
+        for (let x = 380; x < 3800; x += 146) { box('#6E2A2C', x, -150, 140, 206); box('#964040', x + 9, 18, 122, 28); } box('#4A1E20', 366, -300, 3440, 160);
+        yield shut();
+
+        // The floor, from above: old painted boards worn back to the wood, in the lamps' pools; the tables' shade on it.
+        [c, l] = open(1024, 1024, 1024 / 3000, 1024 / 2700, 512, 512); l.fillStyle = '#827570'; l.fillRect(-1500, -1350, 3000, 2700); planks('#6A7C76', -1500, 1500, -1350, 1350, 62, true);
+        for (let i = 0; i < 1500; i++) {
+            const y = Math.floor(rnd() * 44) * 62 - 1350, x = rnd() * 3000 - 1500, w = 60 + rnd() * 240, h = 6 + rnd() * 26;
+            disc(pgRgba(['#A0805E', '#86684A', '#4E6A66'][i % 3], 0.14 + 0.2 * rnd()), x, y + 4 + h / 2 + rnd() * (50 - h), w, h / 2);
+        }
+        light('#FFE0B8', 1, 0, 0, 1350, 1050); light('#FF5F94', 0.5, 1500, 0, 480, 800); light('#FFC98A', 0.55, 0, -1350, 1500, 360); light('#FF7AA8', 0.5, -1500, 1200, 330);
+        [-890, 860].forEach(x => light('#8A55E8', 0.55, x, 1350, 480, 420)); light('#D8FFE0', 0.5, PGL_NEXT[0], PGL_NEXT[1], 620, 420);
+        PGL_SEATS.forEach(([x, y]) => light('#FFD6A4', 0.75, x, y, 430));
+        [[0, 0, 470, 250], [PGL_NEXT[0], PGL_NEXT[1], 330, 160]].concat(PGL_SEATS.map(([x, y]) => [x, y, 60, 60])).forEach(([x, y, a, b]) => {
+            for (let e = -30; e < 60; e += 12) { c.fillStyle = 'rgba(8, 6, 8, 0.18)'; c.beginPath(); c.roundRect(x - a - e, y - b - e, 2 * (a + e), 2 * (b + e), 40 + e); c.fill(); }
+        });
+        yield shut();
+        return bulbs.concat(PGL_SEATS.map(([x, y, high]) => [x, y, pglLampZ(high) + 18, 30, '#FFC27A']));
+    }
+
+    // Vertices for pglMesh, their colour (24 bits, sRGB) in place of the material: albedo times the lamps' light, or a glow.
+    function pglProps() {
+        // [x, y, z, colour, strength, reach]: over the table, over the next one and each seat, then the bar, the stage, the windows.
+        const { out, pack, hot, lit, grid, face, box, turned, disc, turn } = pglBuild([[0, 0, 300, '#FFE2BC', 1.3, 520], [PGL_NEXT[0], PGL_NEXT[1], 170, '#FFF4DC', 1.9, 190]].concat(PGL_SEATS.map(([x, y, high]) => [x, y, pglLampZ(high) + 42, '#FFCF96', 1.5, 220]),
+            [[0, -1230, 330, '#FFB266', 0.9, 420], [1330, 0, 250, '#FF5A9A', 0.8, 400], [-890, 1230, 260, '#9A62F0', 0.6, 400], [860, 1230, 260, '#9A62F0', 0.6, 400]]), [0.085, 0.07, 0.062]), ring = 2 * Math.PI;
+
+        // The next table, its lamp of green glass over it.
+        const [nx, ny] = PGL_NEXT;
+        face([nx - 300, ny - 135, 0], [600, 0, 0], [0, 270, 0], [0, 0, 1], lit('#45C49B'), 14, 7);
+        [-1, 1].forEach(s => { box(nx, ny + s * 151, -2, 664, 32, 16, '#B98A5C', 12); box(nx + s * 316, ny, -2, 32, 270, 16, '#B98A5C', 1, 6); [-1, 1].forEach(q => box(nx + s * 262, ny + q * 104, -300, 44, 44, 242, '#4A2F20')); });
+        box(nx, ny, -58, 640, 306, 56, '#5E3B27', 10); box(nx, ny, -110, 540, 220, 52, '#3A2418', 6);
+        [-1, 0, 1].forEach(i => [-1, 1].forEach(j => disc(nx + i * 300, ny + j * 135, 14, 14.5, i ? 17 : 14, hot('#0B0807'), 10)));
+        [['#F2EDDF', -170, 20], ['#D9A02E', 60, -40], ['#B5302A', 110, 30], ['#2A4FA8', 170, -10], ['#101010', 128, -8], ['#6A3F9E', 30, 70], ['#D9682A', -60, -76]]
+            .forEach(([k, x, y]) => turned(nx + x, ny + y, Array.from({ length: 7 }, (_, i) => [11 * Math.sin(i * Math.PI / 6), 11 - 11 * Math.cos(i * Math.PI / 6)]), k, 10));
+        const glass = p => pack(pcLerp3(pglRgb('#1F8F42'), pglRgb('#8CF59A'), Math.pow(Math.max(0, 1 - (p[2] - 150) / 62), 1.4) * (1 - 0.45 * Math.pow(Math.abs(p[0] - nx) / 200, 2))));
+        // A point on the shade: u across a side (-1–1), t up it (0–1), i j which side it is, e out from the glass.
+        const side = (u, t, i, j, e) => { const a = 196 - 52 * t, b = 62 - 44 * t + e; return [[nx + (i ? i * a : u * a), ny + (j ? j * b : u * b), 150 + 62 * t], [i, j, 0]]; };
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => grid([0, 0.5, 1].map(t => Array.from({ length: 9 }, (_, k) => side(k / 4 - 1, t, i, j, 0))), glass));
+        face([nx - 190, ny - 56, 151], [380, 0, 0], [0, 112, 0], [0, 0, -1], hot('#FFF6D8'), 1, 1);
+        [-1, 1].forEach(s => {
+            box(nx, ny + s * 62, 146, 396, 4, 6, hot('#E0BC66')); box(nx + s * 196, ny, 146, 4, 124, 6, hot('#E0BC66')); box(nx + s * 120, ny, 212, 3, 3, 588, '#2A2220');
+            grid([0.25, 0.75].map(t => [-0.4, 0.4].map(u => side(u, t, 0, s, 1.5))), hot('#FFF1C4'));
+        });
+
+        // Seats: a tall table and stools, or a low one and odd painted chairs; a caged lamp over each.
+        PGL_SEATS.forEach(([x, y, high], q) => {
+            const lz = pglLampZ(high), top = high ? 40 : -12, bowl = [[0, lz], [28, lz + 3], [54, lz + 15], [72, lz + 38]];
+            turned(x, y, bowl, p => pack(pcLerp3(pglRgb('#FFFCEE'), pglRgb('#FFBE6B'), Math.pow(Math.hypot(p[0] - x, p[1] - y) / 72, 2.5))), 20);
+            turned(x, y, [[76, 36], [74, 46], [46, 66], [14, 76], [10, 94]].map(([r, z]) => [r, lz + z]), '#5A4A3E', 20); box(x, y, lz + 94, 3, 3, 706 - lz, '#2A2220');
+            for (let k = 0; k < 12; k++) { const c = Math.cos(k * ring / 12), s = Math.sin(k * ring / 12); grid(bowl.map(([r, z]) => [-1.2, 1.2].map(w => [[x + c * (r + 2) - s * w, y + s * (r + 2) + c * w, z - 2], [c, s, 0]])), hot('#4A3018')); }
+            if (high) {
+                disc(x, y, top - 9, top, 92, '#A5683C', 22); disc(x, y, -290, top - 9, 7, '#2A2422', 8); disc(x, y, -300, -290, 54, '#2A2422');
+                [0.4, 2.5, 4.6].forEach(a => { const u = x + 168 * Math.cos(a + q), v = y + 168 * Math.sin(a + q); disc(u, v, -78, -62, 37, '#B5473F'); disc(u, v, -292, -78, 5, '#6A6058', 8); disc(u, v, -300, -292, 34, '#3A3230'); });
+            } else {
+                box(x, y, -24, 160, 160, 12, '#8A5836', 2, 2); [-1, 1].forEach(i => [-1, 1].forEach(j => box(x + i * 66, y + j * 66, -300, 12, 12, 276, '#5A3823')));
+                [['#A8D2B4', 0.3], ['#C2503F', 1.9], ['#E0B84E', 3.6]].forEach(([k, a0]) => {
+                    const a = a0 + q, c = Math.cos(a), s = Math.sin(a);
+                    turn(p => [x + c * (p[0] + 118) - s * p[1], y + s * (p[0] + 118) + c * p[1], p[2]]);
+                    box(0, 0, -134, 84, 84, 9, k); [-1, 1].forEach(i => { box(-36, i * 36, -300, 8, 8, 166, k); box(38, i * 36, -300, 8, 8, 350, k); });
+                    [-84, -36, 14].forEach(z => box(38, 0, z, 6, 66, 24, k));
+                    turn();
+                });
+            }
+            // Two bottles and a glass.
+            [[-30, 22, '#3E8A4C'], [34, -20, '#8A4A22'], [8, 44, '#D9A24A']].forEach(([i, j, k], n) => turned(x + i, y + j, (n < 2 ? [[9, 0], [9, 34], [3.5, 46], [3.5, 66], [0, 66]] : [[10, 0], [13, 34], [0, 34]]).map(([r, z]) => [r, z + top]), k, 9));
+        });
+        return out;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 8-BALL POOL — GPU RENDERER (WebGL2)
+    // ═══════════════════════════════════════════════════════════════════
+    // Table, balls, cue and room as lit meshes on their own canvas under the 2D one, which keeps the guides, rings and
+    // marks (pgRender). Without WebGL2, pgRender paints the scene itself.
+    //   light       three lamps over the table: area-light shadows in closed form, reflected in balls, wood and cue
+    //   room        a box round the table (pool-pub.js paints its walls and floor), seen directly and in every reflection
+    //   order       cloth, shadows (multiplied on), table, balls, cue, what stands in the room, then the room where nothing was drawn
+    //   resolution  steps down while frames come late, and back (pool-gpu.js: pglPace)
+    const PGL_BALLS = 24;
+    const PGL_HEAD = `#version 300 es
+precision highp float;precision highp int;
+layout(std140) uniform Fr{mat4 M;vec4 eye,rt,up,fw,tab,rail,pc,ps,pr,f0,f1,wood,cap,mk;vec4 sp[6];vec4 B[24];vec4 C[24];};
+const float LH=300.,LS=310.;
+`;
+    // eye.w ortho · rt.w, up.w canvas px · fw.w focal/px · tab HL HW IX IY · rail OX OY top R · pc, ps corner and middle pocket
+    // (drop, back) · pr radii, nose, balls · f0 f1 cloth centre and edge · f0.w vignette · f1.w sign on · mk baulk, D, snooker, spots
+    const PGL_FRAG = PGL_HEAD + `
+uniform sampler2D tWall,tFloor,tSign,tAO,tNoise,tGrain;out vec4 o;
+vec3 toEye(vec3 p){return eye.w>.5?vec3(0,0,1):normalize(eye.xyz-p);}
+float lit(vec3 p,vec3 n,float w){float e=0.;for(int i=-1;i<2;i++){vec3 l=vec3(float(i)*LS,0,LH)-p;float d=dot(l,l),k=inversesqrt(d);e+=max((dot(n,l)*k+w)/(1.+w),0.)*max(l.z,0.)*k*LH*LH/d;}return e*.7;}
+float lamps(vec3 p,vec3 r,float soft){if(r.z<.03)return 0.;float t=(LH-p.z)/r.z;vec2 q=p.xy+r.xy*t;q.x-=LS*clamp(floor(q.x/LS+.5),-1.,1.);vec2 d=abs(q)-vec2(78,16);float s=length(max(d,0.))+min(max(d.x,d.y),0.)-22.;return smoothstep(soft,-soft,s);}
+// A row of wide lamps lights the table evenly: half as bright in a corner as in the middle.
+float even(float e){return 1.6*e/(e+.6);}
+vec3 cloth(float e){e=even(e);return mix(f1.rgb,f0.rgb,smoothstep(.0,.95,e))*(.38+.68*e);}
+float seg(vec2 p,vec2 a,vec2 b,float r){vec2 h=b-a,g=p-a;return length(g-h*clamp(dot(g,h)/max(dot(h,h),1e-4),0.,1.))-r;}
+float hole(vec2 p){p=abs(p);return min(seg(p,pc.xy,pc.zw,pr.x),seg(p,ps.xy,ps.zw,pr.y));}
+// The walls side by side in tWall, each left to right as seen from the table: +x, -y, -x, +y.
+vec3 wall(vec3 q,vec3 sg,bool X,float lod){float s=X?-q.y/1350.*sg.x:q.x/1500.*sg.y,k=X?(sg.x>0.?0.:2.):(sg.y>0.?3.:1.);return textureLod(tWall,vec2((k+.5+.5*s)*.25,1.-(q.z+300.)/792.),lod).rgb;}
+// What a ray from p meets in the room; lod: how far out of focus.
+vec3 room(vec3 p,vec3 d,float lod){
+ vec3 c=p-vec3(0,0,250),sg=vec3(d.x<0.?-1.:1.,d.y<0.?-1.:1.,d.z<0.?-1.:1.),t=(vec3(1500,1350,550)-c*sg)/max(abs(d),1e-5);
+ float m=max(min(t.x,min(t.y,t.z)),0.);vec3 q=p+d*m;if(eye.w<.5)lod=max(lod,log2(m*.4/fw.w)+.3);
+ if(t.z<=min(t.x,t.y)){
+  if(d.z>0.)return vec3(.060,.042,.032);
+  vec2 g=(vec2(1500,1350)-q.xy*sg.xy)/max(abs(d.xy),1e-5);bool Y=g.x<g.y;
+  return textureLod(tFloor,q.xy/vec2(3000,2700)+.5,lod).rgb+wall(q+vec3(d.xy,-d.z)*min(g.x,g.y),sg,Y,5.5)*(.05+.5*pow(1.+d.z,4.));}
+ bool X=t.x<t.y;vec3 w=wall(q,sg,X,lod);
+ if(X&&f1.w>.5){vec2 h=vec2(288,162),g=vec2(-sg.x*q.y,q.z-102.),e=abs(g)-h;float ds=length(max(e,0.))+min(max(e.x,e.y),0.);
+  w+=vec3(.55,.16,.30)*exp(-max(ds,0.)/90.)*.35;
+  vec3 im=textureLod(tSign,vec2(.5,.5)+vec2(g.x,-g.y)/(2.*h),max(lod+1.2,0.)).rgb;float b=1.3*exp2(lod);
+  w=mix(w,vec3(.008,.005,.008),smoothstep(b,-b,ds-14.));w=mix(w,vec3(1.,.36,.66)*1.5,smoothstep(2.+b,0.,abs(ds-14.)));w=mix(w,im*.95,smoothstep(b,-b,ds));}
+ return w;}
+vec3 fin(vec3 c){vec2 v=gl_FragCoord.xy/vec2(rt.w,up.w)-vec2(.5,.45);c*=1.-f0.w*smoothstep(.08,.62,dot(v,v)*1.5);
+ vec3 x=max(c-.7,0.);c=min(c,.7)+.3*(1.-exp(-x/.3));
+ return pow(c,vec3(.4545))+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}
+// Balls as occluders of a point: x what is left of the sky, y of the nearest lamp.
+vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,LS);vec3 L=normalize(vec3(x,0,LH)-p);
+ for(int i=0;i<int(pr.w);i++){if(i==me)continue;vec3 q=B[i].xyz-p;float d=dot(q,q);if(d>150.*R*R)continue;
+  a.x*=1.-clamp(dot(n,q)*inversesqrt(d),0.,1.)*min(R*R/d,1.);float b=dot(q,L);
+  if(b>0.)a.y*=smoothstep(-.25,.25,(sqrt(max(d-b*b,0.))-R)/(b+R));}
+ return a;}
+`;
+    const PGL_VERT = PGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;out vec3 P,N;flat out float K;void main(){P=p;N=n;K=m;gl_Position=M*vec4(p,1);}';
+    const PGL_SRC = {
+        // The bed: worsted cloth, cushion shade (tAO), chalk lines and spots, holes cut by coverage.
+        bed: [PGL_VERT, `in vec3 P;void main(){vec2 p=P.xy;float h=hole(p),a=clamp(h/max(fwidth(h),1e-4)+.5,0.,1.);if(a<=0.)discard;
+ vec3 V=toEye(P);float ao=texture(tAO,p/(2.*tab.zw)+.5).r,e=lit(P,vec3(0,0,1),0.);
+ float n=texture(tNoise,p/54.).r+texture(tNoise,p.yx/23.).r-1.,w=texture(tNoise,p/760.).r-.5;
+ vec3 c=cloth(e*mix(.12,1.,ao))*mix(.62,1.,ao)*(1.+.20*n+.16*w);
+ c+=f0.rgb*pow(1.-V.z,4.)*.16*e;
+ float px=max(length(fwidth(p)),.05),k=0.;
+ if(mk.z>.5){k=smoothstep(.7+px,.7-px*.2,abs(p.x-mk.x));vec2 d=p-vec2(mk.x,0);if(d.x<0.)k=max(k,smoothstep(.7+px,.7-px*.2,abs(length(d)-mk.y)));}
+ for(int i=0;i<int(mk.w);i++)k=max(k,smoothstep(sp[i].z+px*.7,sp[i].z-px*.7,length(p-sp[i].xy)));
+ c=mix(c,vec3(.80,.76,.66)*(.25+.6*even(e)),k*.42);c*=.35+.65*smoothstep(-.5,4.5,h);o=vec4(fin(c),a);}`],
+        // One quad per ball, multiplied onto the cloth: contact shade and a soft shadow from each lamp.
+        shade: [PGL_HEAD + 'layout(location=0) in vec3 p;out vec2 Q;flat out int I;void main(){I=gl_InstanceID;vec3 c=B[I].xyz;Q=c.xy+p.xy*rail.w*7.;gl_Position=c.z<rail.w*.8?vec4(2,2,2,1):M*vec4(Q,0,1);}',
+            `in vec2 Q;flat in int I;void main(){float R=rail.w;vec3 q=B[I].xyz-vec3(Q,0);float d=dot(q,q),ao=1.-q.z*inversesqrt(d)*min(R*R/d,1.),v=0.,W=0.;
+ for(int i=-1;i<2;i++){vec3 l=vec3(float(i)*LS,0,LH)-vec3(Q,0);float dl=dot(l,l),k=inversesqrt(dl);l*=k;float w=l.z*l.z/dl,b=max(dot(q,l),1e-3),a=sqrt(max(d-b*b,0.))/b,r=R/b,s=.17;
+  v+=w*(1.-min(1.,r*r/(s*s))*(1.-smoothstep(abs(r-s),r+s,a)));W+=w;}
+ vec2 g=abs(Q-B[I].xy)/(7.*R);float f=mix(.80*v/W+.20*ao,1.,smoothstep(.7,1.,max(g.x,g.y)));f*=mix(.55,1.,smoothstep(0.,1.,ao*1.3));o=vec4(vec3(pow(max(f,.02),.4545)),1);}`],
+        // The cue's shadow: its axis thrown onto the cloth from each lamp, softer the higher it runs.
+        cueShade: [PGL_HEAD + 'layout(location=0) in vec3 p;uniform vec4 a,b;out vec2 Q;void main(){vec2 d=normalize(b.xy-a.xy),n=vec2(-d.y,d.x);Q=mix(a.xy-d*30.,b.xy+d*60.,p.x*.5+.5)+n*p.y*(p.x<0.?50.:150.);gl_Position=M*vec4(Q,0,1);}',
+            `in vec2 Q;uniform vec4 a,b;void main(){float v=0.,W=0.;
+ for(int i=-1;i<2;i++){vec3 l=vec3(float(i)*LS,0,LH);vec2 s=a.xy+(a.xy-l.xy)*a.z/(LH-a.z),e=b.xy+(b.xy-l.xy)*b.z/(LH-b.z),h=e-s;
+  float t=clamp(dot(Q-s,h)/dot(h,h),0.,1.),r=mix(a.w,b.w,t),z=mix(a.z,b.z,t)*.17,d=length(Q-s-h*t);vec3 u=l-vec3(Q,0);float w=1./dot(u,u);w*=w;
+  v+=w*min(1.,r/z)*(1.-smoothstep(max(r-z,0.),r+z,d));W+=w;}
+ o=vec4(vec3(pow(1.-.72*v/W,.4545)),1);}`],
+        // Cushions, wood, pocket collars and pocket walls: one mesh, by material K.
+        table: [PGL_VERT, `in vec3 P,N;flat in float K;void main(){vec3 n=normalize(N),V=toEye(P);float a=1.;if(dot(n,V)<0.&&K<2.5)n=normalize(n-V*dot(n,V)*1.02);vec3 R=reflect(-V,n),c;
+ vec2 q=abs(P.xy)-tab.zw;bool S=q.x>q.y;vec2 u=(S?P.yx:P.xy)*vec2(1./420.,1./52.);if(abs(n.z)<.5)u.y=P.z/52.;u+=S?vec2(.31,.17):vec2(P.y>0.?.6:0.);
+ vec4 g=texture(tGrain,u);float h=hole(P.xy),e=lit(P,n,.15),ev=even(e),nz=texture(tNoise,vec2(P.x+P.y,P.z*1.4+P.x-P.y)/54.).r-.5;
+ if(K<.5){vec2 b=balls(P,n,-1);c=cloth(e*1.12*b.y)*mix(.42,1.,smoothstep(-2.,pr.z,P.z))*mix(.6,1.,b.x)*(1.+.4*nz);c+=f0.rgb*pow(1.-max(dot(n,V),0.),4.)*.12;}
+ else if(K<1.5){a=clamp(h/max(fwidth(h),1e-4)+.5,0.,1.);if(a<=0.)discard;
+  c=mix(wood.rgb,g.rgb*g.rgb,g.a*(g.r>.5?.45:.9));c*=(.16+1.15*ev)*(1.+.25*nz);
+  float F=.04+.5*pow(1.-max(dot(n,V),0.),5.);c+=F*room(P,R,6.5)*1.6+F*lamps(P,R,46.)*vec3(4.2,3.5,2.7);
+  if(mk.z<.5&&n.z>.8){vec2 s=abs(P.xy),m=tab.zw+.5*(rail.xy-tab.zw),d=S?vec2(s.x-m.x,s.y<62.5?s.y:s.y-125.):vec2(s.x-125.*clamp(floor(s.x/125.+.5),1.,3.),s.y-m.y);
+   float r=length(d),f=fwidth(r)+.05;vec3 pl=mix(vec3(.80,.77,.70),vec3(.62,.80,.82),.5+.5*sin(d.x*.9+d.y*1.3+V.x*6.))*(.45+.95*ev)+lamps(P,R,60.)*.35;
+   c=mix(c,vec3(.45,.27,.08)*(.3+e),smoothstep(4.7+f,4.7-f,r));c=mix(c,pl,smoothstep(3.7+f,3.7-f,r));}
+  c*=mix(.45,1.,smoothstep(.2,3.,max(q.x,q.y)))*mix(.35,1.,smoothstep(3.,16.,h))*(1.-.45*smoothstep(.7,.1,abs(q.x-q.y))*step(0.,min(q.x,q.y)));c*=mix(.25,1.,smoothstep(-48.,4.,P.z));}
+ else if(K<2.5){float m=cap.w,F=m>.5?1.:.05+.4*pow(1.-max(dot(n,V),0.),5.);vec3 r=(room(P,R,8.)*1.5+lamps(P,R,m>.5?34.:70.)*vec3(3.4,2.9,2.3))*smoothstep(rail.z-5.,rail.z+.6,P.z);
+  c=m>.5?cap.rgb*(r+.10+.35*e):cap.rgb*(.12+e)*(1.+.7*nz)+F*r;c*=mix(.12,1.,smoothstep(rail.z-9.,rail.z+1.,P.z));}
+ else{float d=smoothstep(-34.,rail.z,P.z);c=K>3.5?vec3(0):cap.rgb*.13*d*d*(.3+max(dot(n,vec3(-sign(P.xy)*.6,0.)),0.))+(K>3.5?cap.rgb*.10*pow(smoothstep(-22.,2.,h),2.):vec3(0));}
+ o=vec4(fin(c),a);}`],
+        // Balls: body colours turned by the physics, clear-coat reflections of lamps, cloth, other balls and the room.
+        ball: [PGL_HEAD + `layout(location=0) in vec3 p;layout(location=3) in vec3 ax;layout(location=4) in vec3 az;out vec3 P;flat out vec3 X,Z;flat out int I;void main(){I=gl_InstanceID;X=ax;Z=az;vec3 c=B[I].xyz;P=c+p*rail.w;
+ if(eye.w>.5){gl_Position=M*vec4(P,1);return;}vec3 t=normalize(eye.xyz-c),r=normalize(rt.xyz-t*dot(rt.xyz,t)),u=cross(t,r);
+ vec4 q=M*vec4(c,1);float d=q.w-rail.w*dot(p,t);q.z=(1.000444-4.000889/d)*q.w;q.xy+=vec2(dot(p,r)/rt.w,dot(p,u)/up.w)*2.*rail.w*fw.w;gl_Position=q;}`,
+            `in vec3 P;flat in vec3 X,Z;flat in int I;uniform sampler2D tNum;void main(){float R=rail.w;vec3 ctr=B[I].xyz,n=normalize(P-ctr),V=toEye(P),r=reflect(eye.w>.5||fw.z<-.97?vec3(.62,-.78,0):-V,n),c=C[I].rgb;float kind=B[I].w,id=C[I].w;
+ vec3 ivory=vec3(.86,.82,.72);float x=dot(n,X),z=dot(n,Z),s=x<0.?-1.:1.;vec2 uv=vec2(dot(n,cross(Z,X))*s,-z)/.92+.5,cell=vec2(mod(id,4.),floor(id*.25));
+ float ink=textureLod(tNum,(cell+clamp(uv,.02,.98))*.25,clamp(log2(max(length(dFdx(n)),length(dFdy(n)))*278.),0.,5.)).r;
+ if(kind>1.5){float f=fwidth(z);c=mix(c,ivory,smoothstep(.46-f,.46+f,abs(z)));}
+ if(kind>.5){float f=fwidth(x);c=mix(c,mix(vec3(.012),ivory,ink),smoothstep(.888-f,.888+f,abs(x)));}
+ vec2 oc=balls(P,n,I);float best=1e9;int hit=-1;
+ for(int i=0;i<int(pr.w);i++){if(i==I)continue;vec3 q=B[i].xyz-P;float b=dot(q,r);if(b<=0.)continue;float h=b*b-dot(q,q)+R*R;if(h>0.){float t=b-sqrt(h);if(t<best){best=t;hit=i;}}}
+ vec3 rc;float la=0.,bl=clamp(log2(1400./(R*(eye.w>.5?length(vec2(M[0][0],M[1][0]))*rt.w*.5:fw.w/distance(eye.xyz,ctr)))),2.,7.);
+ if(hit>=0){vec3 q=P+r*best,m=(q-B[hit].xyz)/R;rc=C[hit].rgb*(.12+lit(q,m,.3))*(.4+.6*smoothstep(-1.,.2,m.z));}
+ else if(r.z<0.){vec3 q=P-r*P.z/r.z;vec2 w=abs(q.xy);
+  if(w.x<tab.x&&w.y<tab.y)rc=cloth(lit(q,vec3(0,0,1),0.))*smoothstep(.1,1.7,length(q.xy-ctr.xy)/R)*step(0.,hole(q.xy));
+  else if(w.x<tab.z&&w.y<tab.w)rc=f1.rgb*.8;else if(w.x<rail.x&&w.y<rail.y)rc=wood.rgb*.5;else rc=room(P,r,bl);}
+ else{rc=room(P,r,bl)*1.5;la=lamps(P,r,5.)*oc.y;}
+ float nv=max(dot(n,V),0.),F=.045+.75*pow(1.-nv,5.),up=n.z*.5+.5,low=smoothstep(-1.05,.35,n.z);
+ vec3 bounce=cloth(lit(vec3(ctr.xy,0),vec3(0,0,1),0.));
+ vec3 amb=mix(bounce*.75,vec3(.17,.145,.125),up)*oc.x*mix(.25,1.,low);
+ c=c*(lit(P,n,.32)*1.02*mix(.35,1.,oc.y)*mix(.55,1.,low)+amb)+c*c*.05;
+ c+=F*rc*mix(.6,1.,oc.x)+la*vec3(1.25,1.16,1.02)*(.75+F)+lamps(P,r,70.)*.055*oc.y;c*=smoothstep(-4.,.6,ctr.z/R);o=vec4(fin(c),1);}`],
+        // The cue: a tapered rod wearing its unrolled map (pglCueMap): tC colours, tK metal, glow, rough.
+        cue: [PGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;uniform vec4 a,b;uniform vec3 e1,e2;out vec3 P,N;out vec2 U;void main(){vec3 x=normalize(b.xyz-a.xyz),s=e1*cos(p.z)+e2*sin(p.z);P=mix(a.xyz,b.xyz,p.x)+s*p.y;N=s*n.y+x*n.x;U=vec2(p.x,p.z/6.2831853+.5);gl_Position=M*vec4(P,1);}',
+            `in vec3 P,N;in vec2 U;uniform sampler2D tC,tK;uniform vec4 band;uniform vec3 s0,s1,s2;void main(){vec3 n=normalize(N),V=toEye(P),r=reflect(-V,n),c=texture(tC,U).rgb,k=texture(tK,U).rgb;
+ float rough=smoothstep(.75,1.,k.b),gl=1.-smoothstep(.2,.35,abs(k.b-.5)),nv=max(dot(n,V),0.),F=(.045+.7*pow(1.-nv,5.))*(1.-.85*rough),e=lit(P,n,.3);
+ float hz=k.r>.5?smoothstep(-.10,.14,r.z):smoothstep(-.5,.7,r.z);vec3 rm=mix(cloth(.6)*.8,k.r>.5?room(P,vec3(r.xy,max(r.z,.02)),6.)*1.6:vec3(.24,.17,.17),hz),la=(k.r>.5?lamps(P,r,14.):.42*pow(max(dot(n,normalize(V+vec3(0,0,1))),0.),mix(90.,14.,rough)))*vec3(1.5,1.36,1.15);
+ vec3 dif=c*(e*.92+mix(cloth(.5)*.5,vec3(.17,.15,.13),n.z*.5+.5))+F*rm+la*(1.-.9*rough)*.75;
+ vec3 met=c*(rm*1.9+.12+.5*e*e)+c*la*2.2+F*.3;c=mix(mix(dif,met,k.r),c*1.35+.25*pow(nv,6.),k.g);
+ if(band.y>band.x){float t=(U.x-band.x)/(band.y-band.x);if(t>0.&&t<1.)c+=mix(mix(s1,s2,step(.5,t)),s0,smoothstep(.45,.0,abs(t-.5)))*pow(sin(t*3.14159),2.)*band.z*gl;}
+ o=vec4(fin(c),1);}`],
+        // The room, where nothing was drawn; and 2D's table shadow, the only thing drawn into alpha there.
+        room: [PGL_HEAD + 'layout(location=0) in vec3 p;out vec3 D;void main(){D=fw.xyz+rt.xyz*p.x*.5*rt.w/fw.w+up.xyz*p.y*.5*up.w/fw.w;gl_Position=vec4(p.xy,1,1);}',
+            'in vec3 D;void main(){o=vec4(fin(room(eye.xyz,normalize(D),.7)),1);}'],
+        // What stands in it, lit when it was built; its lamps and string lights, a bright spot in a halo (m: the bulb's radius).
+        prop: [PGL_HEAD + 'layout(location=0) in vec3 p;layout(location=2) in float m;out vec3 L;void main(){L=pow(vec3(floor(m/65536.),mod(floor(m/256.),256.),mod(m,256.))/255.,vec3(2.2));gl_Position=M*vec4(p,1);}',
+            'in vec3 L;void main(){o=vec4(fin(L),1);}'],
+        bulb: [PGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;out vec3 L;void main(){L=n;gl_Position=M*vec4(p,1);gl_PointSize=min(m*10.*fw.w/max(gl_Position.w,1.),up.w*.4);}',
+            'in vec3 L;void main(){float d=length(gl_PointCoord-.5)*2.,f=max(fwidth(d),.04);vec2 v=gl_FragCoord.xy/vec2(rt.w,up.w)-vec2(.5,.45);o=vec4((mix(L,vec3(1),.5)*smoothstep(.2+f,.2-f,d)+L*.5*pow(max(1.-d,0.),2.5))*(1.-f0.w*smoothstep(.08,.62,dot(v,v)*1.5)),1);}'],
+        back: [PGL_HEAD + 'layout(location=0) in vec3 p;out vec2 Q;void main(){Q=p.xy*(rail.xy+60.);gl_Position=M*vec4(Q,-60,1);}',
+            'in vec2 Q;void main(){vec2 d=abs(Q)-rail.xy+22.,e=abs(Q+vec2(0,9))-rail.xy+22.;float s=length(max(d,0.))+min(max(d.x,d.y),0.)-21.,t=length(max(e,0.))-22.;o=vec4(0,0,0,s<0.?1.:.5*smoothstep(34.,0.,t));}'],
+    };
+
+    // ── Meshes ────────────────────────────────────────────────────────
+    // Ear clipping: a simple polygon's triangles, as point indices.
+    function pglEars(pts) {
+        const X = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        let ix = pts.map((_, i) => i), out = [], area = 0;
+        pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; area += p[0] * q[1] - q[0] * p[1]; });
+        if (area < 0) ix.reverse();
+        while (ix.length > 3) {
+            const n = ix.length;
+            let k = ix.findIndex((_, i) => {
+                const t = [ix[(i + n - 1) % n], ix[i], ix[(i + 1) % n]], [a, b, c] = t.map(j => pts[j]);
+                return X(a, b, c) > 1e-6 && !ix.some(j => t.indexOf(j) < 0 && X(a, b, pts[j]) >= 0 && X(b, c, pts[j]) >= 0 && X(c, a, pts[j]) >= 0);
+            });
+            if (k < 0) k = 0;
+            out.push(ix[(k + n - 1) % n], ix[k], ix[(k + 1) % n]);
+            ix.splice(k, 1);
+        }
+        return out.concat(ix);
+    }
+    function pglTableMesh(cfg, table) {
+        const out = [], T = pgRailZ(cfg), N = pgNoseZ(cfg), CU = cfg.cushionWidth, RL = cfg.railWidth - CU, IX = cfg.halfLength + CU, IY = cfg.halfWidth + CU;
+        // Cushions: a rounded nose over an undercut face, swept along the collider's outline; the top sloping up to the rail.
+        pgCushions(cfg, table).forEach(c => {
+            const v = PG_INWARD[pgCushionSide(cfg, c)], pts = c.top.filter((p, i) => !i || Math.hypot(p[0] - c.top[i - 1][0], p[1] - c.top[i - 1][1]) > 0.02), n = pts.length;
+            const area = pts.reduce((s, p, i) => { const q = pts[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), sg = area > 0 ? 1 : -1;
+            const nrm = pts.map((_, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; return pgUnit((b[1] - a[1]) * sg, (a[0] - b[0]) * sg); });
+            const topAt = (x, y) => N + (T - N) * Math.max(0, Math.min(1, -((x - c.nose[0][0]) * v[0] + (y - c.nose[0][1]) * v[1]) / CU)), k = (T - N) / CU, U = pcNorm([v[0] * k, v[1] * k, 1]);
+            const row = (off, dz, f) => pts.map((p, i) => { const m = nrm[i], x = p[0] - m[0] * off, y = p[1] - m[1] * off; return [[x, y, topAt(x, y) + dz], f(m)]; });
+            const lip = row(2.4, 0, () => U);
+            pglGrid(out, [lip, row(0.8, -0.25, m => pcNorm([U[0] + m[0] * 0.7, U[1] + m[1] * 0.7, U[2]])), row(0, -1.5, m => pcNorm([m[0], m[1], 0.2])), row(0, -3, m => pcNorm([m[0], m[1], -0.2])),
+                pts.map((p, i) => { const u = 3.2 * Math.max(0, 1 - (topAt(p[0], p[1]) - N) / (T - N) * 1.5); return [[p[0] - nrm[i][0] * u, p[1] - nrm[i][1] * u, -8], pcNorm([nrm[i][0], nrm[i][1], -0.35])]; })], 0);
+            const poly = [[pts[0], U]].concat(lip, [[pts[n - 1], U]]);
+            pglEars(poly.map(q => q[0])).forEach(i => out.push(poly[i][0][0], poly[i][0][1], topAt(poly[i][0][0], poly[i][0][1]), U[0], U[1], U[2], 0));
+        });
+        // The rail: one profile (k out from the cloth, z, normal) round a frame, mitred inside and rounded outside.
+        const rc = 24, prof = [[0, -10, -1, 0], [0, T + 0.1, -0.8, 0.6], [0.8, T + 0.35, -0.1, 1], [RL - 9, T + 0.35, 0, 1]];
+        for (let i = 1; i <= 6; i++) { const t = i * Math.PI / 12; prof.push([RL - 9 + 9 * Math.sin(t), T - 8.65 + 9 * Math.cos(t), Math.sin(t), Math.cos(t)]); }
+        prof.push([RL, -14, 1, 0], [RL - 3, -40, 0.97, -0.24], [RL - 12, -52, 0.7, -0.7]);
+        pglGrid(out, prof.map(([k, z, nk, nz]) => {
+            const row = [];
+            [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sy], q) => {
+                for (let i = 0; i <= 8; i++) {
+                    const t = (q + i / 8) * Math.PI / 2, d = [Math.cos(t), Math.sin(t)], r = k - (RL - rc);
+                    row.push([r > 0 ? [sx * (IX + RL - rc) + d[0] * r, sy * (IY + RL - rc) + d[1] * r, z] : [sx * (IX + k), sy * (IY + k), z], [d[0] * nk, d[1] * nk, nz]]);
+                }
+            });
+            return row.concat([row[0]]);
+        }), 1);
+        // Pockets: walls and floor, and over the rail a rolled collar.
+        table.pockets.forEach(p => {
+            // The body's outline g out, its straight sides cut as finely as its curves (one count for every g).
+            const raw = g => { const b = pgPocketBody(cfg, p, g, 64); return b.concat([b[0]]); }, cuts = raw(0).map((q, i, a) => (i ? Math.max(1, Math.ceil(Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) / 1.5)) : 0));
+            const ring = g => raw(g).reduce((o, q, i, a) => { for (let j = i ? 1 : 0; j <= cuts[i]; j++) { const t = i ? j / cuts[i] : 1, f = i ? a[i - 1] : q; o.push([f[0] + (q[0] - f[0]) * t, f[1] + (q[1] - f[1]) * t]); } return o; }, []), b0 = ring(0), b1 = ring(1), w = ring(0.5), k = p.r / 24;
+            const past = m => b0.map(([x, y]) => Math.abs(x) > IX - m || Math.abs(y) > IY - m), over = past(0.5), high = past(1), dir = b0.map((q, i) => pgUnit(b1[i][0] - q[0], b1[i][1] - q[1]));
+            const wall = z => w.map((q, i) => [[q[0], q[1], z === null ? (high[i] ? T - 0.2 : -0.2) : z], [-dir[i][0], -dir[i][1], 0]]);
+            pglGrid(out, [wall(null), wall(-20), wall(PG_POCKET_FLOOR)], 3);
+            pglGrid(out, [wall(PG_POCKET_FLOOR), w.map(() => [[p.x, p.y, PG_POCKET_FLOOR], [0, 0, 1]])], 4);
+            pglGrid(out, [[8, 0.05, 0.8, 0.5], [7.3, 0.8, 0.5, 0.85], [5.4, 1.25, 0.1, 1], [2.8, 1.3, -0.1, 1], [1, 0.8, -0.6, 0.8], [0.1, -0.5, -0.95, 0.3], [0, -9, -1, 0]].map(([g, z, nr, nz]) =>
+                ring(g * k).map((q, i) => (over[i] ? [[q[0], q[1], T + (z > 0 ? z * k : z)], pcNorm([dir[i][0] * nr, dir[i][1] * nr, nz])] : null))), 2);
+        });
+        return out;
+    }
+    // The rod along the cue: position (s, radius, angle), normal (along, out). D: a ball's diameter.
+    function pglCueMesh(game, D) {
+        const G = PQ_GAME[game] || PQ_GAME.pool, L = G[0], rows = [], r = s => pqDia(G, s) / 2 * D;
+        for (let i = 0; i <= 4; i++) { const t = i * Math.PI / 8; rows.push([-0.05 / L * Math.cos(t), r(0) * Math.sin(t), -Math.cos(t), Math.sin(t)]); }
+        for (let i = 1; i <= 24; i++) { const s = i / 24 * 0.985; rows.push([s, r(s), -(pqDia(G, s + 0.01) - pqDia(G, s - 0.01)) / 0.04 / L, 1]); }
+        for (let i = 0; i <= 4; i++) { const t = i * Math.PI / 8; rows.push([1 + 0.12 / L * Math.sin(t) - 0.12 / L, r(1) * Math.cos(t), Math.sin(t), Math.cos(t)]); }
+        const out = [];
+        pglGrid(out, rows.map(q => Array.from({ length: 33 }, (_, i) => [[q[0], q[1], (i / 32 - 0.5) * 2 * Math.PI], [q[2], q[3], 0]])), 0);
+        return out;
+    }
+
+    // ── Textures, painted once ────────────────────────────────────────
+    // The cue unrolled: x tip to butt, y round the rod (its top in the middle). kinds: material flags instead of colours.
+    function pglCueMap(cue, game, mk, W, H, kinds) {
+        const G = PQ_GAME[game] || PQ_GAME.pool, mm = G[0] * G[3], kx = W / mm, cv = mk(W, H), c = cv.getContext('2d'), ky = s => H / (Math.PI * pqDia(G, s) * G[3]);
+        const glint = p => !!cue.sheen && cue.sheen.on.split(' ').indexOf(p) >= 0;
+        const paint = (key, s, part) => {
+            const m = PQ_MATS[key] || [key], t = m[5] ? m[5].t : '';
+            if (kinds) return t === 'mirror' || t === 'brushed' || /^(brass|silver)/.test(key) ? (glint(part) ? '#FF0080' : '#FF0000') : t === 'neon' ? '#00FF00' : /linen|pebble|lizard|stitched/.test(t) || /^(tip|rubber)/.test(key) ? '#0000FF' : glint(part) ? '#000080' : '#000000';
+            if (t === 'neon') return m[5].c;
+            if (!t || t === 'mirror' || typeof DOMMatrix !== 'function') return m[0];
+            const tile = pqTile(key, m, 8, mk), pat = c.createPattern(tile.cv, 'repeat');
+            pat.setTransform(new DOMMatrix([kx * tile.sx, 0, 0, ky(s) * tile.sy, 0, 0]));
+            return pat;
+        };
+        const band = (a, b, key, part) => { c.fillStyle = paint(key, (a + b) / 2, part); c.fillRect(a * W, 0, (b - a) * W + 0.5, H); };
+        // Shapes repeat a turn either side, so those over the seam meet.
+        const shape = (pts, style) => { c.fillStyle = style; [-H, 0, H].forEach(o => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1] + o) : c.moveTo(p[0], p[1] + o))); c.closePath(); c.fill(); }); };
+        const inlay = (N, s, th, hw, part) => {
+            const x = s * W, y = (th + 0.5) * H, a = N.size / 2 * kx, b = hw * ky(s), n = N.shape === 'diamond' ? 4 : 16;
+            shape(N.shape === 'window' ? [[x - a, y - b], [x + a, y - b], [x + a, y + b], [x - a, y + b]] : Array.from({ length: n }, (_, i) => [x + a * Math.cos(i / n * 2 * Math.PI), y + b * Math.sin(i / n * 2 * Math.PI)]), paint(N.mat, s, part));
+        };
+        const turn = d => { const t = d / 360; return t - Math.round(t); };
+        (cue.sections || []).forEach(x => band(x[0] / 100, x[1] / 100, x[2], x[3]));
+        (cue.rings || []).forEach(x => band(x[0] / 100 - x[1] / 2 / mm, x[0] / 100 + x[1] / 2 / mm, x[2], 'rings'));
+        (cue.points || []).forEach(P => {
+            const aS = P.apex / 100, bS = P.base / 100;
+            for (let i = 0; i < P.n; i++) {
+                const th = turn(P.rot + i * 360 / P.n), y = (th + 0.5) * H;
+                let e = P.veneers.reduce((t, v) => t + v[1], 0);
+                P.veneers.map(v => { const l = [v[0], e]; e -= v[1]; return l; }).concat([[P.core, 0]]).forEach(([col, w]) => {
+                    const hw = (Math.PI * pqDia(G, bS) / 2 * G[3] / P.n * P.w + w) * ky(bS);
+                    shape([[(aS - w * 4 / mm) * W, y], [bS * W, y - hw], [bS * W, y + hw]], paint(col, (aS + bS) / 2, 'points'));
+                });
+                if (P.inlay) inlay(P.inlay, bS - (bS - aS) * P.inlay.at, th, P.inlay.size * (P.inlay.shape === 'window' ? 0.2 : 0.3), 'windows');
+            }
+        });
+        (cue.inlays || []).forEach(N => { for (let i = 0; i < N.n; i++) inlay(N, N.at / 100, turn(N.rot + i * 360 / N.n), N.size * (N.shape === 'diamond' ? 0.35 : N.shape === 'window' ? 0.2 : 0.5), 'inlays'); });
+        return cv;
+    }
+    // Cushion shade on the cloth: the cushions from above, blurred.
+    function pglShadeMap(cfg, table, mk) {
+        const IX = cfg.halfLength + cfg.cushionWidth, IY = cfg.halfWidth + cfg.cushionWidth, W = 1024, k = W / (2 * IX), H = Math.round(2 * IY * k), cv = mk(W, H), c = cv.getContext('2d');
+        c.fillStyle = '#FFF'; c.fillRect(0, 0, W, H);
+        [[17, 0.75], [4, 0.6]].forEach(([b, a]) => {
+            c.save(); c.filter = 'blur(' + b * k + 'px)'; c.globalAlpha = a; c.fillStyle = c.strokeStyle = '#000'; c.lineWidth = 60 * k;
+            c.beginPath(); pgCushions(cfg, table).forEach(q => pgTrace(c, q.top.map(p => [(p[0] + IX) * k, (p[1] + IY) * k]))); c.fill();
+            c.strokeRect(-30 * k, -30 * k, W + 60 * k, H + 60 * k); c.restore();
+        });
+        return cv;
+    }
+    function pglNumbers(mk, font) {
+        const cv = mk(1024, 1024), c = cv.getContext('2d');
+        c.fillStyle = '#FFF'; c.fillRect(0, 0, 1024, 1024); c.fillStyle = '#000';
+        c.font = '700 150px ' + font; c.textAlign = 'center'; c.textBaseline = 'middle';
+        for (let i = 1; i < 16; i++) { const x = i % 4 * 256 + 128, y = (i >> 2) * 256 + 128; c.fillText(String(i), x, y + 6); if (i === 6 || i === 9) c.fillRect(x - 38, y + 68, 76, 11); }
+        return cv;
+    }
+
+    // ── The renderer ──────────────────────────────────────────────────
+    const pglCreate = canvas => pglOpen(canvas, pglInit);
+    const PGL_UNITS = ['tWall', 'tSign', 'tAO', 'tNoise', 'tGrain', 'tNum', 'tC', 'tK', 'tFloor'];
+    function pglInit(G) {
+        const gl = G.gl;
+        pglPrograms(G, PGL_SRC, PGL_FRAG, 16 + 14 * 4 + 6 * 4 + PGL_BALLS * 8, PGL_UNITS, ['a', 'b', 'e1', 'e2', 'band', 's0', 's1', 's2']);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 13, gl.SRGB8_ALPHA8, 4096, 512);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        G.hung = 0; G.pub = null;
+        G.inst = gl.createBuffer(); G.axes = new Float32Array(PGL_BALLS * 6);
+        pglMesh(G, 'quad', pglQuad(1, 1));
+        pglMesh(G, 'ball', pglSphere(56, 28), true);
+    }
+    // The pub, a piece a frame while the programs link: four walls, the floor, then its bulbs and what stands in it.
+    const PGL_PUB = 6;
+    function pglHang(G, mk) {
+        const gl = G.gl, n = G.hung++, piece = (G.pub = G.pub || pglPub(mk)).next().value;
+        gl.activeTexture(gl.TEXTURE0);
+        if (n < 4) { gl.texSubImage2D(gl.TEXTURE_2D, 0, n * 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, piece); if (n === 3) gl.generateMipmap(gl.TEXTURE_2D); }
+        else if (n === 4) pglTex(G, 'tFloor', 1, () => piece, true);
+        else { pglMesh(G, 'bulb', piece.reduce((a, [x, y, z, r, ink]) => a.concat([x, y, z], pglRgb(ink).map(v => Math.pow(v, 1 / 2.2)), r), [])); pglMesh(G, 'prop', pglProps()); G.pub = null; }
+    }
+    // Draws pgRender's scene. true: drawn; false: not yet (still linking); null: cannot, the 2D painter takes over.
+    // rod: pgCueRod's, or null. shown: [{ b, p }], each ball and where it is.
+    function pglDraw(G, scene, rod, shown) {
+        if (!G || G.lost || G.bad) return null;
+        const ready = pglReady(G) && G.hung === PGL_PUB;
+        if (!G.bad && G.hung < PGL_PUB) try { pglHang(G, scene.makeCanvas); } catch (e) { G.bad = true; console.warn('Pool pub:', e); }
+        if (!ready) return G.bad || performance.now() - G.since > 6000 ? null : false;
+        const gl = G.gl, view = scene.view, w = scene.world, cfg = w.cfg, table = w.table, game = cfg.game || 'pool', mk = scene.makeCanvas, D = G.data, ortho = view.ortho;
+        const [cw, ch, timed] = pglFit(G, view.W, view.H, scene.dpr || 1, scene.late);
+        // Textures and meshes, when what they show changes.
+        const font = (scene.theme && scene.theme.font) || PG_THEME.font, img = pgSignImage(), cue = scene.cue || PQ_SET[0];
+        pglTex(G, 'tNoise', 1, () => pglNoise(mk)); pglTex(G, 'tGrain', 1, () => pgGrainTile(mk));
+        // The numbers again once a web font has arrived.
+        const fontIn = G.key.tNum === font + true || typeof document === 'undefined' || !document.fonts || document.fonts.check('700 20px ' + font);
+        pglTex(G, 'tNum', font + fontIn, () => pglNumbers(mk, font));
+        if (img) pglTex(G, 'tSign', 1, () => img, true, true);
+        const IX = cfg.halfLength + cfg.cushionWidth, IY = cfg.halfWidth + cfg.cushionWidth;
+        if (G.key.mesh !== game) {
+            G.key.mesh = game;
+            pglMesh(G, 'table', pglTableMesh(cfg, table)); pglMesh(G, 'cue', pglCueMesh(game, 2 * cfg.ballR)); pglMesh(G, 'bed', pglQuad(IX, IY));
+        }
+        pglTex(G, 'tAO', game, () => pglShadeMap(cfg, table, mk), false, true);
+        if (rod) { pglTex(G, 'tC', cue.id + game, () => pglCueMap(cue, game, mk, 4096, 256, false), true); pglTex(G, 'tK', cue.id + game, () => pglCueMap(cue, game, mk, 1024, 64, true)); }
+
+        // The frame block, in PGL_HEAD's order.
+        const F = view.pose.F, r = view.right, u = view.upv, f = view.fwd, e = view.eye || [0, 0, 1000], dot = a => pcDot(a, e), n = 2, z = 9000;
+        if (ortho) { const s = view.pose.s; D.set([2 * s / view.W, 0, 0, 0, 0, 2 * s / view.H, 0, 0, 0, 0, -0.001, 0, 0, 0, 0, 1]); }
+        else {
+            const a = 2 * F / view.W, b = 2 * F / view.H, c = (z + n) / (z - n), d = -2 * z * n / (z - n);
+            for (let i = 0; i < 3; i++) D.set([r[i] * a, u[i] * b, f[i] * c, f[i]], i * 4);
+            D.set([-dot(r) * a, -dot(u) * b, -dot(f) * c + d, -dot(f)], 12);
+        }
+        const mat = scene.felt && typeof scene.felt === 'object' ? scene.felt : PG_FELTS[scene.felt] || PG_FELTS.green, cap = pglRgb((PG_POCKET_CAP[game] || PG_POCKET_CAP.pool).cap);
+        const hole = q => { const L = q.kind === 'corner' ? Math.max(0, (IX - Math.abs(q.x)) * Math.abs(q.u[0]) + (IY - Math.abs(q.y)) * Math.abs(q.u[1])) : Math.max(0, IY - Math.abs(q.y)); return [Math.abs(q.x), Math.abs(q.y), Math.abs(q.x) + Math.abs(q.u[0]) * L, Math.abs(q.y) + Math.abs(q.u[1]) * L]; };
+        const pc = table.pockets.find(q => q.kind === 'corner'), ps = table.pockets.find(q => q.kind !== 'corner'), marks = pgMarks(table), spots = (marks.spots || []).slice(0, 6), nb = Math.min(PGL_BALLS, shown.length);
+        const put = [e.concat(ortho ? 1 : 0), r.concat(cw), u.concat(ch), f.concat((F || 1) * cw / view.W), [cfg.halfLength, cfg.halfWidth, IX, IY], [cfg.halfLength + cfg.railWidth, cfg.halfWidth + cfg.railWidth, pgRailZ(cfg), cfg.ballR],
+            hole(pc), hole(ps), [pc.r, ps.r, pgNoseZ(cfg), nb], pglRgb(mat.felt[0]).concat(ortho ? 0 : 0.42), pglRgb(mat.felt[2]).concat(img ? 1 : 0), pglRgb((PG_WOOD[game] || PG_WOOD.pool).near[2]).concat(1), cap.concat(game === 'snooker' ? 1 : 0),
+            [marks.baulkX || 0, marks.dR || 0, marks.baulkX !== undefined ? 1 : 0, spots.length]];
+        put.forEach((v, i) => D.set(v, 16 + i * 4));
+        spots.forEach((s, i) => D.set([s.x, s.y, s.r, 0], 72 + i * 4));
+        for (let i = 0; i < nb; i++) {
+            const { b, p } = shown[i], look = pgBallLook(game, b.id), M = pgPrint(b.id), q = b.q || [1, 0, 0, 0];
+            D.set([p[0], p[1], p[2], look.stripe ? 2 : look.number ? 1 : 0], 96 + i * 4);
+            D.set((look.cue ? [0.88, 0.85, 0.77] : pglRgb(look.colour)).concat(b.id), 96 + (PGL_BALLS + i) * 4);
+            G.axes.set(pgQuatApply(q, M[0]), i * 6); G.axes.set(pgQuatApply(q, M[2]), i * 6 + 3);
+        }
+        gl.bindBuffer(gl.UNIFORM_BUFFER, G.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, D);
+        gl.bindBuffer(gl.ARRAY_BUFFER, G.inst); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.axes);
+
+        // The passes. Alpha is the clear's (3D) or the table's own outline (2D); nothing else writes it.
+        const use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); return G.prog[p].u; }, tris = (m, c) => (c === undefined ? gl.drawArrays(gl.TRIANGLES, 0, G.mesh[m].n) : gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh[m].n, c));
+        gl.viewport(0, 0, cw, ch);
+        gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, ortho ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+        if (ortho) { use('back', 'quad'); tris('quad'); }
+        gl.colorMask(true, true, true, false);
+        gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+        use('bed', 'bed'); tris('bed');
+        gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+        use('shade', 'quad'); tris('quad', nb);
+        const rad = s => pqDia(PQ_GAME[game] || PQ_GAME.pool, s) * cfg.ballR, ends = rod && [rod(0).concat(rad(0)), rod(1).concat(rad(0.98))];
+        if (rod) { const c = use('cueShade', 'quad'); gl.uniform4fv(c.a, ends[0]); gl.uniform4fv(c.b, ends[1]); tris('quad'); }
+        gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+        use('table', 'table'); tris('table');
+        gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+        use('ball', 'ball'); tris('ball', nb);
+        if (rod) {
+            const c = use('cue', 'cue'), ax = pcNorm(pcSub(ends[1], ends[0])), side = pcNorm(pcCross(ax, [0, 0, 1])), SH = cue.sheen, band = pqBand(cue, scene.cueT);
+            gl.uniform4fv(c.a, ends[0]); gl.uniform4fv(c.b, ends[1]); gl.uniform3fv(c.e1, pcCross(side, ax)); gl.uniform3fv(c.e2, side);
+            gl.uniform4fv(c.band, band ? [band[0], band[1], cue.rarity === 'legendary' ? 1.1 : 0.8, 0] : [0, 0, 0, 0]);
+            if (SH) [SH.c[0], SH.c[1], SH.c[2] || SH.c[1]].forEach((h, i) => gl.uniform3fv(c['s' + i], pglRgb(h)));
+            tris('cue');
+        }
+        if (!ortho) {
+            use('prop', 'prop'); tris('prop');
+            use('room', 'quad'); tris('quad');
+            gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); use('bulb', 'bulb'); gl.drawArrays(gl.POINTS, 0, G.mesh.bulb.n);
+        }
+        gl.bindVertexArray(null);
+        if (timed) gl.endQuery(G.timer.TIME_ELAPSED_EXT);
+        return true;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // GAME SOUND — struck, rolled and echoed, not beeped (pool, snooker, the shooting range)
+    // ═══════════════════════════════════════════════════════════════════
+    // Nothing is a recording. A hit is worked out as it lands, from how hard it was: the push while the two things touch, what
+    // that sets ringing (the table, the rail, the cue), then the room's echo; so no two are alike. No files, no permission.
+    //   sndPlay     a sound by name, how hard (0–1), and where: { pan -1–1, far 0–1, at ms from now }
+    //   sndRoll     the balls rolling on the cloth, steered every frame
+    //   sndScene    the room: its echo, and what goes on in it (voices, glasses, a band), looped and quiet
+    // Level, Off and hidden tabs are the host's (sfxCtx, sfxS.out).
+    const sndS = { ac: null, lim: null, wet: null, live: [], scene: '', loops: {}, loop: null, roll: null };
+    // Rooms: size in metres, how long the echo takes to die (s, its low and its high end), how much of it is heard.
+    const SND_ROOMS = { pub: { size: [7, 7.8, 2.9], low: 0.62, high: 0.28, wet: 0.5 }, range: { size: [11, 30, 5], low: 1.5, high: 0.7, wet: 0.8 } };
+    const sndVary = a => 1 + (Math.random() * 2 - 1) * a;
+
+    // ── The desk ──────────────────────────────────────────────────────
+    // Every voice goes to a soft ceiling (a break is loud), and by its distance to the room's echo. Not a compressor: the
+    // browser's flattens a click to a sixth.
+    function sndDesk() {
+        const ac = typeof sfxCtx === 'function' ? sfxCtx() : null;
+        if (!ac) return null;
+        if (sndS.ac !== ac) {
+            const lim = ac.createGain(), top = ac.createWaveShaper(), wet = ac.createConvolver();
+            lim.gain.value = 0.5; top.curve = Float32Array.from({ length: 1025 }, (_, i) => { const x = i / 256 - 2, a = Math.abs(x); return Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); });
+            lim.connect(top); top.connect(sfxS.out); wet.connect(lim);
+            Object.assign(sndS, { ac, lim, wet, live: [], kept: {}, loop: null, roll: null });
+            sndRoom(sndS.scene || 'pub');
+        } else if (sndS.scene && sndS.room !== SND_ROOMS[sndS.scene]) sndRoom(sndS.scene);
+        return ac;
+    }
+    function sndRoom(name) {
+        const ac = sndS.ac, R = SND_ROOMS[name], r = ac.sampleRate, n = Math.ceil(R.low * 1.1 * r), b = ac.createBuffer(2, n, r);
+        for (let ch = 0; ch < 2; ch++) {
+            const o = b.getChannelData(ch);
+            // The first bounces, off each pair of walls, the floor and the ceiling; then a wash that loses its top as it fades.
+            R.size.forEach((d, i) => [0.41, 0.59].forEach((at, j) => { const m = 2 * d * at; o[Math.round((m / 343 + (ch ^ j) * 0.0004) * r)] += (j ? -0.5 : 0.5) / (1 + 0.3 * m); }));
+            for (let i = Math.round(0.005 * r), lp = 0; i < n; i++) {
+                const t = i / r;
+                lp += (Math.random() * 2 - 1 - lp) * (0.1 + 0.55 * Math.exp(-6.9 * t / R.high));
+                o[i] += lp * 0.3 * Math.exp(-6.9 * t / R.low) * Math.min(1, t / 0.015);
+            }
+        }
+        sndS.wet.buffer = b; sndS.room = R;
+    }
+    // One sound: samples (or [left, right]), its loudness, where it is. At most 32 at once; the quiet ones give way.
+    function sndVoice(data, vol, w) {
+        const ac = sndDesk(), now = ac && ac.currentTime;
+        if (!ac || vol < 0.002) return;
+        sndS.live = sndS.live.filter(t => t > now);
+        // Before the first click the browser holds sound back: a few may wait, not a whole game.
+        if (sndS.live.length > (ac.state === 'suspended' ? 3 : 31) || (sndS.live.length > 18 && vol < 0.08)) return;
+        const two = Array.isArray(data) ? data : [data], b = ac.createBuffer(two.length, two[0].length, ac.sampleRate), far = Math.max(0, Math.min(1, w.far || 0));
+        two.forEach((d, i) => b.copyToChannel(d, i));
+        const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(), e = ac.createGain(), at = now + Math.max(0, w.at || 0) / 1000;
+        s.buffer = b; g.gain.value = vol * (1 - 0.55 * far); if (p.pan) p.pan.value = Math.max(-1, Math.min(1, w.pan || 0)); e.gain.value = sndS.room.wet * (w.wet === undefined ? 0.5 : w.wet) * (0.6 + 0.9 * far);
+        s.connect(g); g.connect(p); p.connect(sndS.lim); p.connect(e); e.connect(sndS.wet);
+        s.start(at); sndS.live.push(at + b.duration);
+    }
+
+    // ── What sound is made of (t, ms: milliseconds) ───────────────────
+    const sndNew = ms => new Float32Array(Math.ceil(ms / 1000 * sndS.ac.sampleRate));
+    // What a push sends out: one swing, as long as the two things touch.
+    function sndPush(o, ms, a, t) { const r = sndS.ac.sampleRate / 1000, n = Math.max(3, ms * r), i0 = Math.round((t || 0) * r); for (let i = 0; i < n && i0 + i < o.length; i++) o[i0 + i] += a * Math.sin(6.2832 * i / n); }
+    // A ring: Hz, the ms it takes to die, how loud.
+    function sndRing(o, f, ms, a, t) {
+        const r = sndS.ac.sampleRate, k = Math.exp(-6.9 / (ms / 1000 * r)), w = 6.2832 * f / r, c = 2 * k * Math.cos(w), d = k * k;
+        // Each sample from the two before it: a dying sine without a sine a sample.
+        for (let i = Math.round((t || 0) / 1000 * r), e = a, x = 0, p = -a * Math.sin(w) / k; i < o.length && e > 2e-5; i++, e *= k) { o[i] += x; const q = c * x - d * p; p = x; x = q; }
+    }
+    const sndRings = (o, list, a, t, p) => list.forEach(([f, ms, v]) => sndRing(o, f * (p || 1) * sndVary(0.015), ms * sndVary(0.12), v * a, t));
+    // Noise between two pitches: dying away (a scrape's burst), or swelling and falling (`rub`).
+    function sndHiss(o, lo, hi, ms, a, t, rub) {
+        const r = sndS.ac.sampleRate, n = ms / 1000 * r, i0 = Math.round((t || 0) / 1000 * r), kl = 1 - Math.exp(-6.2832 * hi / r), kh = 1 - Math.exp(-6.2832 * lo / r);
+        for (let i = 0, x = 0, y = 0, z = 0; i < n && i0 + i < o.length; i++) {
+            x += (Math.random() * 2 - 1 - x) * kl; y += (x - y) * kl; z += (y - z) * kh;
+            o[i0 + i] += (y - z) * a * (rub ? Math.pow(Math.max(0, Math.sin(3.1416 * i / n)), 1.5) : Math.exp(-5 * i / n));
+        }
+    }
+    function sndMix(o, d, a, t) { const i0 = Math.round((t || 0) / 1000 * sndS.ac.sampleRate); for (let i = 0; i < d.length && i0 + i < o.length; i++) o[i0 + i] += d[i] * a; }
+
+    // ── The sounds: (how hard, pitch) → samples ───────────────────────
+    const SND_MAKE = {
+        // Two balls. They touch for a quarter of a millisecond, less the harder they meet (Hertz); both send the click out, and it
+        // comes back off the slate, then the rails.
+        clack(k, p) {
+            const o = sndNew(80), T = Math.min(0.8, 0.26 / p * Math.pow(k, -0.4));
+            [[0.3, 1], [0.52, -0.6], [0.47, 0.5], [0.68, -0.34], [1.25, 0.24], [2, -0.18], [3.2, 0.13], [5.4, -0.09], [8.6, 0.06]].forEach(([t, a]) => sndPush(o, T, a * sndVary(0.2), t * sndVary(0.08)));
+            sndRings(o, [[5900, 5.5, 0.15], [8400, 3.6, 0.09]], Math.pow(k, 0.3), 0.3, p); sndRings(o, [[176, 70, 0.06], [415, 40, 0.05], [910, 22, 0.045]], 1, 0.4);
+            return o;
+        },
+        // The cue: a soft tip pushes for over a millisecond, and the shaft answers.
+        strike(k, p) {
+            const o = sndNew(150);
+            sndPush(o, 1.45 / p * Math.pow(k, -0.12), 0.95, 0.3); sndPush(o, 0.42, 0.34 * k, 0.6);
+            sndRings(o, [[228, 85, 0.2], [545, 60, 0.27], [1130, 40, 0.25], [1950, 25, 0.16], [3200, 14, 0.1]], 1, 0.3, p);
+            sndHiss(o, 2500, 9000, 3, 0.4 * k + 0.05, 0.2); sndHiss(o, 200, 1000, 80, 0.05, 4);
+            return o;
+        },
+        // Rubber, and the wood behind it.
+        cushion(k) { const o = sndNew(190); sndPush(o, 6.2 * Math.pow(k, -0.08), 0.85, 0); sndRings(o, [[94, 120, 0.26], [143, 95, 0.32], [238, 66, 0.3], [402, 42, 0.2], [760, 18, 0.08]], 1, 0); sndHiss(o, 500, 2800, 24, 0.22 * k, 0.5); return o; },
+        // In the jaws: off one side, then the other.
+        jaw(k) {
+            const o = sndNew(260);
+            [0, 44 * sndVary(0.2), 92 * sndVary(0.2)].forEach((t, i) => { const a = [1, 0.62, 0.36][i]; sndPush(o, 1.7, 0.8 * a, t); sndRings(o, [[305, 60, 0.3], [700, 30, 0.26], [1500, 14, 0.15]], a, t, 1 + 0.04 * i); sndHiss(o, 900, 5000, 5, 0.3 * k * a, t); });
+            return o;
+        },
+        // Down: onto the leather, a bounce, then along the return under the table to the balls already there. Snooker's hangs in a net.
+        pocket(k, p) {
+            const net = p > 1, o = sndNew(net ? 700 : 1250), end = net ? 330 : 860 * sndVary(0.15);
+            [[62, 1], [148 * sndVary(0.1), 0.4]].forEach(([t, a]) => { sndPush(o, net ? 9 : 5, 0.8 * a, t); sndRings(o, net ? [[88, 130, 0.4], [170, 80, 0.3], [420, 30, 0.08]] : [[116, 130, 0.5], [204, 95, 0.4], [342, 60, 0.26], [610, 30, 0.12]], a, t); sndHiss(o, 200, 1400, 60, 0.35 * a, t); });
+            sndHiss(o, 60, net ? 300 : 340, end - 190, 0.42, 190, true);
+            if (!net) for (let t = 230; t < end - 40; t += 62 * sndVary(0.3)) sndRings(o, [[150, 40, 0.07], [310, 22, 0.05]], sndVary(0.5), t);
+            const c = SND_MAKE.clack(0.12, p); sndMix(o, c, 0.4, end); sndRings(o, [[160, 80, 0.1], [370, 45, 0.06]], 1, end);
+            return o;
+        },
+        // Chalk on the tip; a ball put down on the cloth; the balls gathered in the triangle.
+        chalk() { const o = sndNew(620); [0, 190, 360].forEach((t, i) => sndHiss(o, 2300 + 300 * i, 7500, 130 * sndVary(0.15), 0.5, t * sndVary(0.06), true)); return o; },
+        place(k, p) { const o = sndNew(140); sndPush(o, 7, 0.5, 0); sndRings(o, [[128, 90, 0.4], [250, 50, 0.2], [900, 12, 0.05]], 1, 0, p); return o; },
+        rack(k, p) {
+            const o = sndNew(1000);
+            sndHiss(o, 150, 700, 430, 0.2, 0, true); sndHiss(o, 150, 600, 260, 0.2, 520, true);
+            for (let i = 0; i < 15; i++) sndMix(o, SND_MAKE.clack(0.03 + 0.1 * Math.random(), p), 0.16 + 0.2 * Math.random(), i < 9 ? 60 + 400 * Math.random() : 690 + 45 * Math.random());
+            sndRings(o, [[120, 110, 0.12], [260, 60, 0.08]], 1, 720);
+            return o;
+        },
+        // The house: a double knock for a foul, a wooden tick for the clock, hands for a win.
+        foul() { const o = sndNew(420); [0, 150].forEach((t, i) => { sndPush(o, 2.6, 0.5, t); sndRings(o, [[196, 150, 0.5], [392, 80, 0.22], [640, 40, 0.12]], 1, t, i ? 0.84 : 1); }); return o; },
+        clock(k) { const o = sndNew(90); sndPush(o, 0.32, 0.6, 0); sndRings(o, [[2300, 18, 0.4], [1460, 28, 0.32], [690, 40, 0.16]], 1, 0, k >= 1 ? 1.18 : 1); return o; },
+        win: () => sndHands(260, 2.8), century: () => sndHands(380, 3.6), champion: () => sndHands(900, 6),
+        lose() { const o = sndNew(1900); [[0, 220], [340, 185]].forEach(([t, f]) => sndRings(o, [[f, 1300, 0.4], [2 * f, 700, 0.12], [3.01 * f, 380, 0.05]], 1, t)); return o; }
+    };
+    // Applause: single hands, each its own pitch and place, thick at first and thinning; a few glasses.
+    function sndHands(n, secs) {
+        const L = sndNew(secs * 1000), R = sndNew(secs * 1000);
+        for (let i = 0; i < n; i++) {
+            const t = secs * 1000 * Math.pow(Math.random(), 1.6) * 0.92 + 40, side = Math.random(), a = (0.25 + 0.5 * Math.random()) * Math.min(1, t / 260), lo = 450 + 500 * Math.random();
+            const one = sndNew(16); sndHiss(one, lo, lo * 1.8, 13, 3 * a, 0); sndPush(one, 0.9, 0.25 * a, 0);
+            sndMix(L, one, 1 - 0.75 * side, t); sndMix(R, one, 0.25 + 0.75 * side, t + 0.3 * (side - 0.5));
+        }
+        return [L, R];
+    }
+    // How loud each is at its hardest, and how much of the room it wakes.
+    const SND_LEVEL = { clack: [0.95, 0.55], strike: [0.62, 0.45], cushion: [0.36, 0.5], jaw: [0.46, 0.55], pocket: [0.55, 0.5], chalk: [0.14, 0.4], place: [0.22, 0.4], rack: [0.4, 0.5], foul: [0.3, 0.6], clock: [0.16, 0.5], win: [0.32, 0.9], century: [0.36, 0.9], champion: [0.4, 1], lose: [0.16, 0.9] };
+    const SND_HITS = ['clack', 'strike', 'cushion', 'jaw'];
+    // Those that come many a second are made this many times, then taken in turn.
+    const SND_KEEP = {};
+    function sndTake(name, k, p) {
+        const n = SND_KEEP[name]; if (!n) return SND_MAKE[name](k, p);
+        const a = sndS.kept[name + k] || (sndS.kept[name + k] = []); if (a.length < n) a.push(SND_MAKE[name](k, p)); else a.unshift(a.pop());
+        return a[a.length < n ? a.length - 1 : 0];
+    }
+    // Answers whether it knows the sound; the host's own bank plays the rest.
+    function sndPlay(name, k, game, w) {
+        if (!SND_MAKE[name] || !SND_LEVEL[name]) return false;
+        if (!sndDesk()) return true;
+        k = Math.max(0.02, Math.min(1, k === undefined ? 1 : k));
+        const [vol, wet] = SND_LEVEL[name];
+        sndVoice(sndTake(name, k, game === 'snooker' ? 1.1 : 1), vol * (SND_HITS.indexOf(name) >= 0 ? Math.pow(k, 1.15) : 1), Object.assign({ wet }, w));
+        if (sndS.scene && !sndS.loop) sndTune();
+        return true;
+    }
+
+    // ── What goes on: rolling, and the room ───────────────────────────
+    // v: how much is rolling, 0–1; call it every frame, 0 when all is still.
+    function sndRoll(v) {
+        if (!sndS.roll && !(v > 0.01)) return;
+        const ac = sndDesk(); if (!ac) { if (sndS.roll) { try { sndS.roll.s.stop(); } catch (_) {} sndS.roll = null; } return; }
+        if (!sndS.roll) {
+            const o = sndNew(3000), b = ac.createBuffer(1, o.length, ac.sampleRate), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+            sndHiss(o, 45, 900, 6000, 1, 0); const n = o.length, e = Math.round(0.2 * ac.sampleRate), base = i => Math.exp(5 * i / (2 * n));
+            for (let i = 0; i < n; i++) o[i] *= base(i); for (let i = 0; i < e; i++) o[i] = o[i] * i / e + o[n - e + i] * (1 - i / e);
+            b.copyToChannel(o.subarray(0, n - e), 0); s.buffer = b; s.loop = true; s.loopEnd = (n - e) / ac.sampleRate; f.type = 'lowpass'; g.gain.value = 0;
+            s.connect(f); f.connect(g); g.connect(sndS.lim); s.start(); sndS.roll = { f, g, s };
+        }
+        v = Math.min(1, v); sndS.roll.g.gain.setTargetAtTime(0.34 * Math.pow(v, 1.3), ac.currentTime, 0.05); sndS.roll.f.frequency.setTargetAtTime(110 + 520 * v, ac.currentTime, 0.05);
+    }
+    // name: the room the game is in, '' to leave it.
+    function sndScene(name) {
+        const S = sndS;
+        if (name && !S.hooked && typeof document === 'object') { S.hooked = true; document.addEventListener('visibilitychange', () => { if (!S.ac) return; if (document.hidden) S.ac.suspend(); else if (S.scene) S.ac.resume(); }); }
+        S.scene = name;
+        if (!name) sndRoll(0);
+        sndTune();
+    }
+    // The room's loop on or off, as the scene and ⚙️ (Game Sounds, Room Sounds) have it. Made once, off the page's thread; it fades in and out.
+    function sndTune() {
+        const S = sndS, name = S.scene, on = !!name && !!SND_LOOPS[name] && typeof OfflineAudioContext === 'function' && userPreferences.gameAmbience !== 'off' && !!sndDesk();
+        if (S.loop && (!on || S.loop.name !== name)) { const { g, s } = S.loop, t = S.ac.currentTime; g.gain.setTargetAtTime(0, t, 0.25); try { s.stop(t + 1.5); } catch (_) {} S.loop = null; }
+        if (!on || S.loop || S.making === name) return;
+        S.making = name;
+        Promise.resolve(S.loops[name] || SND_LOOPS[name]()).then(b => {
+            S.loops[name] = b; S.making = '';
+            if (S.scene !== name || S.loop || userPreferences.gameAmbience === 'off' || !sndDesk()) return;
+            const ac = S.ac, s = ac.createBufferSource(), g = ac.createGain();
+            s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, 1.2); s.connect(g); g.connect(S.lim); s.start(); S.loop = { s, g, name };
+        }).catch(() => { S.making = ''; });
+    }
+    const SND_LOOPS = { pub: sndPub };
+    // A bench to record a loop on, off the page's thread. node: a node wired on, its settings made; note: a tone that swells and
+    // dies, anything past the end coming round to the start, so the loop has no seam.
+    function sndStage(secs, seed, level) {
+        const rate = 22050, ac = new OfflineAudioContext(2, secs * rate, rate), rnd = ppRandom(seed), out = ac.createGain(); out.gain.value = level; out.connect(ac.destination);
+        const node = (type, set, to) => { const n = ac[type](); Object.keys(set).forEach(k => { if (n[k] instanceof AudioParam) n[k].value = set[k]; else n[k] = set[k]; }); n.connect(to); return n; };
+        const note = (type, f, t, len, a, to, f2) => { t %= secs; const g = node('createGain', { gain: 0 }, to), o = node('createOscillator', { type, frequency: f }, g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + len); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); o.start(t); o.stop(t + len + 0.02); };
+        return { ac, secs, rate, rnd, out, node, note };
+    }
+    // An evening in the pub, 32 s: a dozen people talking, a glass now and then, and a trio on the stage playing a slow blues.
+    async function sndPub() {
+        const { ac, secs, rate, rnd, out, node, note } = sndStage(32, 21, 0.3), beat = 60 / 90, of = a => a[Math.floor(rnd() * a.length)], echo = ac.createConvolver(), dry = node('createGain', { gain: 0.5 }, out), low = node('createBiquadFilter', { type: 'lowpass', frequency: 2100 }, dry);
+        const ir = ac.createBuffer(2, rate * 0.7, rate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (rnd() * 2 - 1) * Math.exp(-7 * i / d.length); }
+        echo.buffer = ir; low.connect(echo); echo.connect(out);
+        // Talk: a voice's buzz through three resonances, a new vowel each syllable, phrases with pauses between.
+        const vowels = [[700, 1150, 2500], [480, 1800, 2550], [310, 2150, 2800], [520, 900, 2450], [350, 800, 2300], [600, 1400, 2500]];
+        for (let v = 0; v < 12; v++) {
+            const man = v % 2, f0 = man ? 98 + 34 * rnd() : 178 + 46 * rnd(), pan = node('createStereoPanner', { pan: rnd() * 1.7 - 0.85 }, low), g = node('createGain', { gain: 0 }, pan), src = ac.createOscillator();
+            const bands = [0, 1, 2].map(i => { const b = node('createBiquadFilter', { type: 'bandpass', frequency: vowels[0][i], Q: [5, 9, 11][i] }, node('createGain', { gain: [1, 0.55, 0.22][i] }, g)); src.connect(b); return b; });
+            src.type = 'sawtooth'; src.frequency.value = f0; src.start();
+            const loud = 0.16 + 0.3 * rnd();
+            for (let t = 0.2 + 2 * rnd(); t < secs - 1.6;) {
+                const words = 4 + Math.floor(rnd() * 11), lift = 0.9 + 0.35 * rnd();
+                for (let i = 0; i < words && t < secs - 0.9; i++) {
+                    const len = 0.1 + 0.15 * rnd(), w = of(vowels), a = loud * (0.5 + 0.7 * rnd());
+                    bands.forEach((b, j) => b.frequency.linearRampToValueAtTime(w[j] * (man ? 1 : 1.13), t + 0.05));
+                    src.frequency.linearRampToValueAtTime(f0 * lift * (1.12 - 0.26 * i / words) * (0.94 + 0.12 * rnd()), t + 0.06);
+                    g.gain.setTargetAtTime(a, t, 0.018); g.gain.setTargetAtTime(rnd() < 0.25 ? 0 : a * 0.18, t + len, 0.022); t += len + 0.035 + 0.05 * rnd();
+                }
+                g.gain.setTargetAtTime(0, t, 0.05); t += 0.7 + 3.6 * rnd();
+            }
+            await new Promise(r => setTimeout(r, 15));    // a voice at a time, or the page hitches
+        }
+        for (let i = 0; i < 7; i++) { const t = 1.5 + i * 4.3 + 2 * rnd(), f = 2050 + 900 * rnd(), p = node('createStereoPanner', { pan: rnd() * 1.6 - 0.8 }, low); [[1, 0.5, 0.1], [1.63, 0.34, 0.07], [2.71, 0.2, 0.05]].forEach(([k, len, a]) => note('sine', f * k, t, len, a, p)); }
+        // Twelve bars in A, slow and swung: bass and brushes, an electric piano on the off-beats.
+        const stage = node('createStereoPanner', { pan: -0.15 }, low), A = 55, bars = [0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7], walk = [0, 4, 7, 9], hush = ac.createBuffer(1, rate, rate), h = hush.getChannelData(0); for (let i = 0; i < rate; i++) h[i] = rnd() * 2 - 1;
+        for (const [bar, deg] of bars.entries()) { await new Promise(r => setTimeout(r, 5)); for (let q = 0; q < 4; q++) {
+            const t = (bar * 4 + q) * beat, f = A * Math.pow(2, (deg + walk[bar % 2 ? 3 - q : q]) / 12);
+            note('triangle', f, t, beat * 0.9, 0.42, stage); note('sine', f * 2, t, beat * 0.5, 0.08, stage);
+            if (q % 2 === 0) note('sine', 105, t, 0.16, 0.5, stage, 44);
+            [0, 0.667].forEach((off, i) => { const s = ac.createBufferSource(), e = node('createGain', { gain: 0 }, node('createBiquadFilter', { type: 'highpass', frequency: 1300 }, stage)), at = t + off * beat, len = q % 2 && !i ? 0.17 : 0.06; s.buffer = hush; s.connect(e); e.gain.setValueAtTime(q % 2 && !i ? 0.17 : 0.07, at); e.gain.exponentialRampToValueAtTime(0.001, at + len); s.start(at, rnd() * 0.7, len + 0.02); });
+            if (q % 2 && rnd() < 0.85) [4, 10, 14].forEach(n => note('sine', A * 4 * Math.pow(2, (deg + n) / 12), t + 0.667 * beat, 0.9, 0.055, stage));
+        } }
+        return ac.startRendering();
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -7360,15 +8190,6 @@
 
     const phWins = (name) => (name === 'You' ? 'You win' : name + ' wins');
 
-    // The Max avatar: YOU for you, the first letter of two words (Player 1 → P1,
-    // Ayesha Khan → AK), or the first two letters of one (Bilal → BI).
-    function phInitials(name, seat) {
-        const n = String(name || '').trim();
-        if (n === 'You') return 'YOU';
-        const words = n.split(/\s+/).map(w => w.replace(/[^A-Za-z0-9]/g, '')).filter(Boolean);
-        const s = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '').slice(0, 2);
-        return s.toUpperCase() || 'P' + seat;
-    }
 
     // ── View model ────────────────────────────────────────────────────
     // game = {
@@ -7442,7 +8263,6 @@
                 // On an open table the card shows what this player has potted, so the break's
                 // balls are known before the groups are. Beyond three the balls carry it alone.
                 potted: !group && g.pots ? (g.pots[seat] || []).filter(id => !onTable.has(id)) : [],
-                initials: phInitials(g.names[seat], seat),
                 cpu: g.mode === 'cpu' && seat === 2,
             };
         });
@@ -7469,14 +8289,14 @@
             else if (g.bih && g.bih.valid === false) hint = { text: 'Drop on open felt', tone: 'hot' };
             else hint = { text: g.frame.ballInHand === 'kitchen' ? 'Place in kitchen' : 'Drag to place', tone: '' };
         } else if (aiming && g.cpuTurn) {
-            hint = { text: (g.names[g.frame.turn] || 'CPU') + ' is aiming', tone: '' };
+            hint = { text: 'Wait your turn', tone: '' };
         } else if (aiming) {
             const pw = Math.round(g.power || 0);
             // Inside the dead zone (0%) a release calls the stroke off, and it says so.
-            if (g.dragging) hint = { text: pw > 0 ? 'Release · ' + pw + '%' : 'Release to cancel', tone: pw >= PH_POWER_HOT ? 'hot' : 'power' };
-            else if (callNeeded) hint = { text: 'Tap a pocket', tone: 'call' };
+            if (g.dragging) hint = { text: pw > 0 ? 'Release to shoot' + (g.camera === '3d' ? '' : ' · ' + pw + '%') : 'Release to cancel', tone: pw >= PH_POWER_HOT ? 'hot' : 'power' };
+            else if (callNeeded) hint = { text: 'Click a pocket to call it', tone: 'call' };
             else if (st.callRequired && g.called >= 0) hint = { text: PH_POCKETS[g.called] + ' called', tone: '', dots: true };
-            else hint = { text: 'Drag for power', tone: '', dots: true };
+            else hint = { text: g.frame.isBreak ? 'Drag back to break' : 'Drag back to shoot', tone: '', dots: true };
         }
 
         // The call card (3D): pocket map and hint in one, bottom right; the lit pocket names the
@@ -7484,7 +8304,7 @@
         const card = aiming && st.callRequired && g.camera === '3d' && !g.cpuTurn && !g.handoff && !toast && !pickerOpen && !sheetOpen;
         const pwr = Math.round(g.power || 0);
         const cardCap = g.dragging ? { text: pwr > 0 ? 'Release · ' + pwr + '%' : 'Release to cancel', tone: pwr >= PH_POWER_HOT ? 'hot' : 'power' }
-            : callNeeded ? { text: 'Tap a pocket', tone: 'call' } : { text: 'Drag to shoot', tone: '' };
+            : callNeeded ? { text: 'Click a pocket', tone: 'call' } : { text: 'Drag to shoot', tone: '' };
 
         const spin = g.tip ? phClampTip(g.tip.x, g.tip.y)
             : PH_SPINS[((g.spin || 0) % PH_SPINS.length + PH_SPINS.length) % PH_SPINS.length];
@@ -7525,7 +8345,9 @@
                 return { show, solo, on, left, enabled, run, fx,
                     label: 'Target view (X) · ' + left + (left === 1 ? ' peek' : ' peeks') + ' left · ' + run + ' of ' + PH_PEEK_RUN + ' pots to the next' };
             })(),
-            // 2D only: in 3D the ring beside the cue ball shows the power.
+            // The corner keys: for the player at the table.
+            keys: !g.cpuTurn && !g.handoff && !g.dragging && !toast && !pickerOpen,
+            // 2D only: in 3D the arc beside the cue ball shows the power.
             gauge: {
                 show: aiming && !is3d,
                 power: Math.max(0, Math.min(100, g.power || 0)),
@@ -7536,7 +8358,7 @@
                 open: pickerOpen,
                 preset: PH_SPINS.findIndex(p => Math.abs(p.x - spin.x) < 1e-6 && Math.abs(p.y - spin.y) < 1e-6),
             },
-            hint: { show: !!hint && !over && !toast && !sheetOpen && !card, text: hint ? hint.text : '', tone: hint ? hint.tone : '',
+            hint: { show: !!hint && !over && !toast && !sheetOpen && !card && !pickerOpen, text: hint ? hint.text : '', tone: hint ? hint.tone : '',
                 // GTA-style view dots beside the aim hint (3D): the lit one is the lean stop.
                 dots: hint && hint.dots && is3d ? phLeanStop(lean) : -1 },
             bihNote: note ? { show: true, text: note.text, x: note.x, y: note.y } : { show: false },
@@ -7592,7 +8414,7 @@
     function phQuickModel(g, vm) {
         const q = g.frame.qf, best = Math.max(g.trophies || 0, q.score), mult = '×' + q.mult.toFixed(1), c = vm.cards, bare = { open: false, group: [], potted: [], tagShort: '', tagPulse: false, active: true };
         Object.assign(c[0], bare, { rec: 'Best ' + best, tag: 'RUN ' + q.streak + '/' + PH_PEEK_RUN, tagHot: false, hot: false, score: String(q.score), clock: 0 });
-        Object.assign(c[1], bare, { name: 'TIME', rec: '', tag: '', tagHot: q.left <= 10, hot: q.left <= 10, score: phClock(q.left), clock: Math.min(100, q.left / 120 * 100), cpu: false, initials: 'T' });
+        Object.assign(c[1], bare, { name: 'TIME', rec: '', tag: '', tagHot: q.left <= 10, hot: q.left <= 10, score: phClock(q.left), clock: Math.min(100, q.left / 120 * 100), cpu: false });
         vm.frames = mult; vm.framesLabel = 'MULT';
         vm.pill.text = 'Ball in hand';
         if (g.phase !== 'bih') vm.pill.spots = Array.from({ length: PH_PEEK_RUN }, (_, i) => i < q.streak ? q.run[i] || 0 : -1);
@@ -7731,7 +8553,7 @@
                 : nom < 0 ? 'No colour nominated. Aim at one, or press to pick'
                 : (st.freeBall ? 'Free ball: the ' : 'Nominated: the ') + phSnkName(nom) + '. Press it to change',
             items: PH_SNK.map(b => ({ id: b.id, name: b.name, live: (on.nominable || []).indexOf(b.id) >= 0, checked: nom === b.id })),
-            caption: !folded ? 'Tap a colour' : nom < 0 ? 'Aim at a colour' : g.dragging ? (pw > 0 ? 'Release · ' + pw + '%' : 'Release to cancel') : callNeeded ? 'Tap a pocket' : 'Drag to shoot',
+            caption: !folded ? 'Click a colour' : nom < 0 ? 'Aim at a colour' : g.dragging ? (pw > 0 ? 'Release · ' + pw + '%' : 'Release to cancel') : callNeeded ? 'Click a pocket' : 'Drag to shoot',
             tone: nom < 0 ? '' : g.dragging ? (pw >= PH_POWER_HOT ? 'hot' : 'power') : callNeeded ? 'call' : 'set',
             // With a call to make, the folded chips carry the pocket map in 3D (2D taps the table).
             pad: folded && !!st.callRequired && g.camera === '3d', called: g.called >= 0 ? g.called : -1,
@@ -7759,8 +8581,6 @@
 
     // ── DOM ───────────────────────────────────────────────────────────
     const PH_ICON = {
-        d2: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 12h16M12 4v16"></path></svg>',
-        d3: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path></svg>',
         warn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 16.5h-19L12 3z"></path><path d="M12 10v4M12 17.2v.1"></path></svg>',
         info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.1"></path></svg>',
         up: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>',
@@ -7867,7 +8687,7 @@
         // Snooker's third line (its tag, or BREAK 34) and its score; hidden for pool.
         const l3 = '<span class="ph-l3 ph-label" data-ph="l3"></span>', score = '<span class="ph-score ph-num" data-ph="score"></span>';
         const body = max
-            ? '<div class="ph-avatar" data-ph="avatar"></div><div class="ph-card-body">' + top + l3 + group + '</div>' + score
+            ? '<div class="ph-card-body">' + top + l3 + group + '</div>' + score
             : top + '<div class="ph-rec" data-ph="rec"></div>' + l3 + group + score;
         return '<div class="ph-card" data-seat="' + seat + '">' + body + '<div class="ph-clock" data-ph="clock"></div></div>';
     }
@@ -7940,25 +8760,27 @@
             .join('');
         const mini = pad('data-ph-call');
         return '<div class="ph-view" data-ph="view"><canvas class="ph-canvas" data-ph="canvas"></canvas><div class="ph-layer">' +
-            '<div class="ph-cam ph-glass" data-ph="cam"><button type="button" class="ph-label" data-ph="cam2d" aria-pressed="false">' + PH_ICON.d2 + '<span data-ph="cam2dl">2D</span></button>' +
-            '<button type="button" class="ph-label" data-ph="cam3d" aria-pressed="true">' + PH_ICON.d3 + '<span data-ph="cam3dl">3D</span></button>' +
+            '<div class="ph-cam ph-print" data-ph="cam"><button type="button" data-ph="cam2d" aria-pressed="false"><span data-ph="cam2dl">2D</span></button>' +
+            '<button type="button" data-ph="cam3d" aria-pressed="true"><span data-ph="cam3dl">3D</span></button><span class="ph-key" aria-hidden="true">C</span>' +
             // 2D's Eye button: up into 3D behind the target ball.
-            '<button type="button" class="ph-label ph-cam-eye" data-ph="eye2" aria-pressed="false" title="Target view (X)" hidden>' + PH_ICON.eye + PH_EYE_RING + '<span class="ph-eye-n ph-num" data-ph="eye2n"></span></button></div>' +
-            '<div class="ph-pill ph-glass" data-ph="pill"><span class="ph-pill-dot"></span><span data-ph="pillt"></span></div>' +
-            '<div class="ph-toast ph-glass" role="status" data-ph="toast" hidden><div class="ph-toast-row"><span class="ph-toast-icon" data-ph="toasti"></span>' +
-            '<span class="ph-toast-text"><span class="ph-toast-title" data-ph="toastt"></span><span class="ph-toast-sub" data-ph="toasts"></span></span></div>' +
+            '<button type="button" class="ph-cam-eye" data-ph="eye2" aria-pressed="false" title="Target view (X)" hidden>' + PH_ICON.eye + PH_EYE_RING + '<span class="ph-eye-n ph-num" data-ph="eye2n"></span></button></div>' +
+            '<div class="ph-pill ph-print" data-ph="pill"><span class="ph-pill-dot"></span><span data-ph="pillt"></span></div>' +
+            // An event: a flat plate, and what follows from it on the strip below.
+            '<div class="ph-toast" role="status" data-ph="toast" hidden><span class="ph-toast-title" data-ph="toastt"></span><span class="ph-toast-sub" data-ph="toasts"></span>' +
             '<div class="ph-toast-acts" role="group" data-ph="toastacts" hidden></div></div>' +
-            '<div class="ph-lean ph-glass" data-ph="lean" title="V cycles the view"><label class="ph-lean-l ph-label" for="ph-lean-' + (max ? 'm' : 'c') + '">VIEW</label>' +
+            '<div class="ph-lean ph-print" data-ph="lean" title="V cycles the view"><label class="ph-key" for="ph-lean-' + (max ? 'm' : 'c') + '" aria-label="View">V</label>' +
             '<div class="ph-rng"><div class="ph-rng-track"></div><div class="ph-rng-fill" data-ph="leanf"></div><div class="ph-rng-thumb" data-ph="leant"></div>' +
             '<input id="ph-lean-' + (max ? 'm' : 'c') + '" type="range" min="0" max="100" step="1" data-ph="leani">' +
             PH_LEAN_STOPS.map((v, i) => '<button type="button" class="ph-stop" data-ph="stop' + i + '" style="bottom:' + v + '%" aria-label="' + PH_LEAN_NAMES[i] + ' view" aria-pressed="false"></button>').join('') +
-            '</div><span class="ph-lean-v" data-ph="leanv"></span>' +
-            // The Eye view: behind the target ball, X; the badge is the peeks left.
-            '<button type="button" class="ph-eye" data-ph="eye" aria-pressed="false" title="Target view (X)">' + PH_ICON.eye + PH_EYE_RING + '<span class="ph-eye-n ph-num" data-ph="eyen"></span></button></div>' +
+            '</div><span class="ph-lean-v" data-ph="leanv"></span></div>' +
+            // What else the keys do now, bottom right: the Eye view (its ring: the run to the next peek; the number: peeks left), the zoom.
+            '<div class="ph-keys" data-ph="keys"><button type="button" class="ph-eye ph-print" data-ph="eye" aria-pressed="false" title="Target view (X)"><span>Target<span class="ph-w"> view</span></span>' +
+            '<span class="ph-eye-n" data-ph="eyen"></span><span class="ph-key">X' + PH_EYE_RING + '</span></button>' +
+            (max ? '<span class="ph-print" title="Hold Z">Zoom<span class="ph-key">Z</span></span>' : '') + '</div>' +
             '<div class="ph-gauge" data-ph="gauge" aria-hidden="true"><div class="ph-gauge-fill" data-ph="gaugef"></div></div>' +
             '<div class="ph-lock" data-ph="lock" hidden>' + PH_ICON.lock + '</div>' +
-            '<button type="button" class="ph-spin ph-glass" data-ph="spin" aria-haspopup="dialog" aria-expanded="false"><span class="ph-spin-ball" data-ph="spinball"><span class="ph-spin-dot" data-ph="spind"></span></span>' +
-            '<span class="ph-spin-text"><span class="ph-spin-l ph-label">SPIN</span><span class="ph-spin-v" data-ph="spinv"></span></span></button>' +
+            '<button type="button" class="ph-spin ph-print" data-ph="spin" aria-haspopup="dialog" aria-expanded="false"><span class="ph-spin-ball" data-ph="spinball"><span class="ph-spin-dot" data-ph="spind"></span></span>' +
+            '<span class="ph-spin-text"><span class="ph-spin-l">Spin</span><span class="ph-spin-v" data-ph="spinv"></span></span></button>' +
             // The big picker: drag the dot anywhere inside the miscue ring, or take a preset.
             '<div class="ph-spinpop ph-glass" data-ph="spinpop" role="dialog" aria-label="Cue ball spin" hidden>' +
             '<div class="ph-spinpop-read ph-num" data-ph="spinr"></div>' +
@@ -7966,7 +8788,7 @@
             '<span class="ph-spinpop-ring"></span><span class="ph-spin-dot" data-ph="spinbigd"></span></div>' +
             '<div class="ph-spinpop-chips">' + PH_SPINS.map((p, i) => '<button type="button" class="ph-btn" data-ph-tip="' + i + '" aria-pressed="false">' + p.label + '</button>').join('') + '</div></div>' +
             '</div>' +
-            '<div class="ph-hint ph-glass" data-ph="hint"><span class="ph-dots" data-ph="hintd" aria-hidden="true" hidden><i></i><i></i><i></i></span><span data-ph="hintt"></span></div>' +
+            '<div class="ph-hint" data-ph="hint"><span class="ph-dots" data-ph="hintd" aria-hidden="true" hidden><i></i><i></i><i></i></span><span data-ph="hintt"></span></div>' +
             '<div class="ph-cuenew ph-glass" role="status" data-ph="cuenew" hidden><span class="ph-cuenew-i">' + PH_ICON.cue + '</span>' +
             '<span class="ph-cuenew-t"><span class="ph-label">NEW CUE</span><span data-ph="cuenewn"></span></span>' +
             '<button type="button" class="ph-btn" data-ph="cuenewgo">Equip</button><button type="button" class="ph-btn is-icon" data-ph="cuenewx" aria-label="Dismiss">' + PH_ICON.close + '</button></div>' +
@@ -7985,7 +8807,7 @@
             '<div class="ph-react-quick" role="group" aria-label="Quick reactions">' + PH_REACTIONS.map(r => '<button type="button" class="ph-react-q" data-ph-react="' + r + '">' + r + '</button>').join('') + '</div>' +
             '<form class="ph-react-form" data-ph="reactform"><input type="text" class="ph-react-in" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Say something (30 max)" aria-label="Message, up to 30 characters" data-ph="reacti">' +
             '<button type="submit" class="ph-btn ph-react-send">Send</button></form></div>' +
-            '<button type="button" class="ph-replace ph-glass" data-ph="replace" hidden>' + PH_ICON.hand + '<span>Move cue ball</span></button>' +
+            '<button type="button" class="ph-replace ph-print" data-ph="replace" hidden>' + PH_ICON.hand + '<span>Move<span class="ph-n"> cue</span> ball</span></button>' +
             '<div class="ph-mini ph-glass" data-ph="mini" hidden><span class="ph-mini-cap" data-ph="minicap"></span>' +
             '<div class="ph-mini-pad"><div class="ph-mini-table"></div>' + mini + '</div></div>' +
             // Snooker's colour chips: a 3 × 2 grid, each ball carrying its value.
@@ -8104,8 +8926,8 @@
         const q = (sel, scope) => (scope || el).querySelector(sel);
         const ref = n => q('[data-ph="' + n + '"]');
         const hud = { el, layout: max ? 'max' : 'compact', last: {}, theme: null };
-        ['view', 'canvas', 'frames', 'trophies', 'cam', 'cam2d', 'cam3d', 'cam2dl', 'cam3dl', 'pill', 'pillt', 'toast', 'toasti', 'toastt', 'toasts',
-            'lean', 'leanv', 'leanf', 'leant', 'leani', 'stop0', 'stop1', 'stop2', 'eye', 'eyen', 'eye2', 'eye2n', 'gauge', 'gaugef', 'lock', 'spin', 'spind', 'spinv', 'spinball', 'spinpop', 'spinr', 'spinbig', 'spinbigd',
+        ['view', 'canvas', 'frames', 'trophies', 'cam', 'cam2d', 'cam3d', 'cam2dl', 'cam3dl', 'pill', 'pillt', 'toast', 'toastt', 'toasts',
+            'lean', 'leanv', 'leanf', 'leant', 'leani', 'stop0', 'stop1', 'stop2', 'keys', 'eye', 'eyen', 'eye2', 'eye2n', 'gauge', 'gaugef', 'lock', 'spin', 'spind', 'spinv', 'spinball', 'spinpop', 'spinr', 'spinbig', 'spinbigd',
             'hint', 'hintt', 'hintd', 'bihnote', 'replace',
             'mini', 'minicap', 'scrim', 'dialog', 'dlgi', 'dlgk', 'dlgt', 'dlgr', 'dlgrec', 'dlgrl', 'dlgrv', 'dlgd', 'dlgn', 'dlgnt', 'dlgp', 'dlgs',
             'foot', 'mode', 'model', 'reset', 'max', 'handoff', 'hot', 'hof', 'ready',
@@ -8119,7 +8941,7 @@
         hud.cards = [1, 2].map(seat => {
             const c = q('.ph-card[data-seat="' + seat + '"]');
             const r = n => q('[data-ph="' + n + '"]', c);
-            return { el: c, name: r('name'), tag: r('tag'), rec: r('rec'), group: r('group'), open: r('open'), openl: r('openl'), openb: r('openb'), clock: r('clock'), avatar: r('avatar'), l3: r('l3'), score: r('score'), dots: [] };
+            return { el: c, name: r('name'), tag: r('tag'), rec: r('rec'), group: r('group'), open: r('open'), openl: r('openl'), openb: r('openb'), clock: r('clock'), l3: r('l3'), score: r('score'), dots: [] };
         });
         hud.miniButtons = Array.prototype.slice.call(el.querySelectorAll('[data-ph-call]'));
 
@@ -8362,7 +9184,6 @@
                     if (c.tagShort && r.name.scrollWidth > r.name.clientWidth + 1) r.el.classList.add('is-tight');
                 });
             }
-            if (r.avatar) s(k + 'avatar', c.cpu ? '' : c.initials, v => { r.avatar.innerHTML = c.cpu ? PH_ICON.chip : ''; if (!c.cpu) r.avatar.textContent = v; });
             s(k + 'active', c.active, v => r.el.classList.toggle('is-active', v));
             s(k + 'hot', c.hot, v => r.el.classList.toggle('is-hot', v));
             s(k + 'clock', c.clock, v => { r.clock.style.width = v + '%'; });
@@ -8412,10 +9233,7 @@
 
         s('toast.show', vm.toast.show, v => phShow(hud.toast, v));
         if (vm.toast.show) {
-            s('toast.foul', vm.toast.foul + '|' + (vm.toast.icon || ''), () => {
-                hud.toast.classList.toggle('is-foul', vm.toast.foul);
-                hud.toasti.innerHTML = vm.toast.foul ? PH_ICON.warn : vm.toast.icon === 'trophy' ? PH_ICON.cup : PH_ICON.info;
-            });
+            s('toast.foul', !!vm.toast.foul, v => hud.toast.classList.toggle('is-foul', v));
             s('toast.title', vm.toast.title, v => { hud.toastt.textContent = v; });
             s('toast.sub', vm.toast.sub || '', v => { hud.toasts.textContent = v; });
         }
@@ -8473,6 +9291,9 @@
 
         s('lean.show', vm.lean.show, v => phShow(hud.lean, v));
         s('eye.solo', !!vm.eye.solo, v => phShow(hud.eye2, v));
+        s('keys.show', !!(vm.eye.show && !vm.eye.solo && vm.keys), v => phShow(hud.keys, v));
+        // Max in 3D: the scene runs to the frame's edges, under the header.
+        s('bleed', vm.layout === 'max' && vm.cam.is3d && !vm.maxBars, v => hud.el.toggleAttribute('data-bleed', v));
         s('lean.value', vm.lean.value, v => {
             if (+hud.leani.value !== v) hud.leani.value = v;
             hud.leanf.style.height = v + '%';
@@ -8537,7 +9358,7 @@
 
         s('hint.show', vm.hint.show, v => phShow(hud.hint, v));
         s('hint.text', vm.hint.text, v => { hud.hintt.textContent = v; });
-        s('hint.tone', vm.hint.tone, v => { hud.hint.className = 'ph-hint ph-glass' + (v ? ' is-' + v : ''); });
+        s('hint.tone', vm.hint.tone, v => { hud.hint.className = 'ph-hint' + (v ? ' is-' + v : ''); });
         s('hint.dots', vm.hint.dots, v => { hud.hintd.hidden = v < 0; hud.hintd.setAttribute('data-on', String(v)); });
 
         s('bih.show', vm.bihNote.show, v => phShow(hud.bihnote, v));
@@ -8693,7 +9514,7 @@
     // line, object ball's path, contact, target pocket) passes under one, it gets data-shy and
     // pool-theme.css fades it (in 3D, back under the pointer). Max keeps its corner overlays in
     // bars above and below the table, so there it only ever touches the lean slider.
-    const PH_SHY = ['cam', 'pill', 'lean', 'spin', 'hint', 'mini', 'chips', 'replace'];
+    const PH_SHY = ['cam', 'pill', 'lean', 'spin', 'hint', 'keys', 'mini', 'chips', 'replace'];
     const PH_SHY_PAD = 6;
     // Does the segment (x0, y0)–(x1, y1) cross the box { l, t, r, b }? (Liang–Barsky)
     function phSegInBox(x0, y0, x1, y1, q) {
@@ -10754,7 +11575,7 @@
     // The panel and match live in one object, so a reset is a reassignment, not thirty lets.
     const poolS = {
         game: 'pool',                        // the game on the table: a key of POOL_GAMES
-        root: null, hudC: null, hudM: null, hud: null, canvas: null, ctx: null, maxFrame: null, maxPanel: null,
+        root: null, hudC: null, hudM: null, hud: null, canvas: null, ctx: null, gl: null, maxFrame: null, maxPanel: null,
         W: 0, H: 0, dpr: 1, cfg: null, director: null, cache: {},
         world: null, frame: null, rackId: 0, awardedRack: -1, breaker: 1, frames: [0, 0], seed: 0, rng: null,
         phase: 'aim', aim: 0, power: 0, tip: { x: 0, y: 0 }, spinOpen: false, called: -1, guide: null, guideKey: '',
@@ -10994,7 +11815,7 @@
         const S = poolS, r = poolMode === 'net' && S.netRoom ? S.netRoom.rules : poolMode === 'pvp' ? poolPrefRules() : { call: false, guides: true };
         S.guideMode = r.guides ? 'full' : 'off'; S.callEvery = r.call; S.callMode = r.call ? 'all' : 'off';
     }
-    function poolNewFrame(breaker, seed) {
+    function poolNewFrame(breaker, seed, quiet) {
         const S = poolS, R = poolRules();
         if (!S.cfg) poolUseGame(S.game);
         if (poolMode !== 'tour') poolQuickRules();
@@ -11005,6 +11826,7 @@
         S.frame = R.newFrame({ breaker: S.breaker, callEvery: S.callEvery, seed: S.seed });
         poolLockTier();
         S.rackId++;
+        if (S.attached && !quiet) poolSfx('rack');
         const home = R.cueHome(S.world);
         S.world.balls[0].x = home[0]; S.world.balls[0].y = home[1];
         S.down = new Set(); S.drops = []; S.called = -1; S.guide = null; S.guideKey = ''; S.pots = { 1: [], 2: [] }; S.cpuSafeRun = 0; S.cueShots = {};
@@ -11150,7 +11972,7 @@
             const c = poolCueBall();
             if (c.state === 'pocketed' || (S.frame.ballInHand === 'D' && R.canPlace(S.world, c.x, c.y, 'D'))) { const home = R.cueHome(S.world); R.placeCue(S.world, home[0], home[1]); }
             S.phase = 'bih'; S.placed = false;
-        } else { S.phase = 'aim'; poolAimAtNearest(); }
+        } else { S.phase = 'aim'; poolAimAtNearest(); if (!poolCpuTurn() && !poolRemoteTurn() && S.attached && Math.random() < 0.6) poolSfx('chalk'); }
         S.clockLeft = poolTurnClock() || POOL_CLOCK_S;
     }
 
@@ -11430,7 +12252,7 @@
         if (S.netLocal) { const c = poolCueBall(); poolNetMove({ k: 'strike', n: S.netFrameNo, shot, cue: [c.x, c.y], called: S.called, nom: S.nom }); }
         ppStrike(S.world, shot);
         const st = S.world.log[S.world.log.length - 1];
-        poolSfx('strike', st && st.type === 'strike' ? st.speed / S.cfg.maxSpeed : 0.5);
+        poolSfx('strike', st && st.type === 'strike' ? st.speed / S.cfg.maxSpeed : 0.5, poolCueBall());
         S.sndAt = S.world.log.length;
         // Your shots against the CPU, by cue: the frame's win goes to the one that played most.
         if (poolMode === 'cpu' && !poolCpuTurn()) { const id = poolSeatCueId(1); S.cueShots[id] = (S.cueShots[id] || 0) + 1; }
@@ -11441,7 +12263,6 @@
     function poolQuickPot(id) {
         const S = poolS, r = poolRules().drop(S.frame, id);
         poolShowToast({ kind: 'notice', title: '+' + r.gain, sub: (r.up ? 'Multiplier ×' : '×') + S.frame.qf.mult.toFixed(1) + ' · +' + r.bonus + 's' });
-        poolSfx('pocket', 1);
     }
     // One 60 Hz step of a shot in flight; true once it is judged.
     function poolStepMoving() {
@@ -11462,17 +12283,38 @@
         ppSimulate(S.world, 0.001); poolSettle();
         return true;
     }
-    // Sound (the host's sfxPlay): the table's own events, never a replayed or fast-forwarded table.
-    function poolSfx(name, k) { if (typeof sfxPlay === 'function' && !poolS.netReplay) sfxPlay(name, k, poolS.game); }
-    // The shot's contacts since the last step, from the physics log: each by how hard it was (the
-    // balls' speed after it, against half a break), the four loudest a step.
+    // Sound (pool-sound.js, through the host's sfxPlay): the table's own events, never a replayed or fast-forwarded table.
+    // at: the ball it comes from; ms: how far into this step.
+    function poolSfx(name, k, at, ms) { if (typeof sfxPlay === 'function' && !poolS.netReplay && !(poolS.canvas && poolS.canvas.clientWidth === 0)) sfxPlay(name, k, poolS.game, at && poolEar(at, ms)); }
+    // As the camera hears it: across the view, and with distance fainter and more of the room.
+    function poolEar(at, ms) {
+        const S = poolS, pose = S.director && S.director.pose, v = pose && S.W ? pcView(pose) : null, p = v && pcProject(v, [at.x, at.y, S.cfg.ballR]);
+        return { pan: p ? 0.75 * Math.max(-1, Math.min(1, 2 * p[0] / S.W - 1)) : 0, far: !v || v.ortho ? 0.35 : Math.min(1, Math.hypot(v.eye[0] - at.x, v.eye[1] - at.y, v.eye[2]) / 2200), at: ms || 0 };
+    }
+    // The shot's contacts since the last step, from the physics log, each when it happened and by how hard it was: two balls part
+    // along their line as fast as they met, less a little; a ball leaves a cushion a little slower. Against half a break; the eight loudest.
     function poolSfxLog() {
         const S = poolS, log = S.world.log, from = S.sndAt || 0;
         if (log.length <= from) { S.sndAt = log.length; return; }
         S.sndAt = log.length;
-        const V = S.cfg.maxSpeed * 0.5, sp = id => { const b = S.world.balls.find(q => q.id === id); return b ? Math.hypot(b.vx, b.vy) / V : 0; };
-        log.slice(from).map(e => e.type === 'ball' ? ['clack', sp(e.a) + sp(e.b)] : e.type === 'cushion' ? [e.kind === 'cushion' ? 'cushion' : 'jaw', sp(e.ball)] : e.type === 'pocket' ? ['pocket', 1] : null)
-            .filter(e => e && e[1] > 0.004).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(e => poolSfx(e[0], Math.sqrt(Math.min(1, e[1]))));
+        const V = S.cfg.maxSpeed * 0.5, t0 = S.world.t - 1 / 60, of = id => S.world.balls.find(q => q.id === id) || S.world.balls[0], sp = b => Math.hypot(b.vx, b.vy) / V;
+        const met = (a, b) => { const x = b.x - a.x, y = b.y - a.y; return Math.max(Math.abs((b.vx - a.vx) * x + (b.vy - a.vy) * y) / (Math.hypot(x, y) || 1) / V, 0.12 * (sp(a) + sp(b))); };
+        log.slice(from).map(e => [e.type === 'ball' ? 'clack' : e.type === 'pocket' ? 'pocket' : e.type === 'cushion' ? (e.kind === 'cushion' ? 'cushion' : 'jaw') : '', e.type === 'ball' ? met(of(e.a), of(e.b)) : e.type === 'pocket' ? 1 : e.type === 'cushion' ? sp(of(e.ball)) : 0, of(e.type === 'ball' ? e.a : e.ball), (e.t - t0) * 1000])
+            .filter(e => e[1] > 0.002).sort((a, b) => b[1] - a[1]).slice(0, 8)
+            // The physics breaks a rack in one instant; the hit really runs from ball to ball, and that is the crack.
+            .forEach((e, i, all) => { const n = all.slice(0, i).filter(q => q[3] === e[3]).length; poolSfx(e[0], Math.sqrt(Math.min(1, e[1])), e[2], e[3] + n * (0.5 + 1.1 * Math.random())); });
+    }
+    // What goes on under the hits: the balls rolling, and the pub, which fades out once nobody has touched the table for a while.
+    const POOL_ROOM_MS = 25000;
+    function poolHear(dt) {
+        const S = poolS;
+        let v = 0;
+        if (S.phase === 'moving' && !S.netReplay) for (const b of S.world.balls) if (b.state !== 'pocketed') v += Math.hypot(b.vx, b.vy);
+        sndRoll(v / (S.cfg.maxSpeed * 0.7));
+        if ((S.hearIn = (S.hearIn || 0) - dt) > 0) return;
+        S.hearIn = 1000; if (S.phase === 'moving') S.touched = performance.now();
+        const room = S.canvas.clientWidth > 0 && performance.now() - (S.touched || -1e9) < POOL_ROOM_MS ? 'pub' : '';
+        if (sndS.scene !== room) sndScene(room);
     }
     // The shot clock ran out on the player at the table.
     function poolTimeout() {
@@ -11524,6 +12366,7 @@
         if (S.phase !== 'moving') S.down = new Set(S.world.balls.filter(b => b.state === 'pocketed').map(b => b.id));
     }
 
+    const POOL_HEAD = 104;                   // px the header takes over Max's full-bleed scene
     function poolFit() {
         const S = poolS, c = S.canvas;
         const w = Math.round(c.clientWidth), h = Math.round(c.clientHeight);
@@ -11533,6 +12376,7 @@
         c.width = Math.round(w * S.dpr); c.height = Math.round(h * S.dpr);
         if (!S.director) S.director = pcDirector(w, h, S.cfg);
         pcResize(S.director, w, h);
+        S.director.clear = S.hud.el.hasAttribute('data-bleed') ? POOL_HEAD : 0;
         S.cache = {}; S.drawKey = '';
         return true;
     }
@@ -11595,10 +12439,10 @@
             S.drawKey = key;
             // Hawkeye: full paths; never 0, which reads as Guideline None and hides the cue ball's path.
             const guideLen = poolHawk() ? POOL_HAWK_REACH * S.cfg.halfLength : poolGuideLen();
-            pgRender(S.ctx, {
-                view: v, world: S.world, felt, dpr: S.dpr, cache: S.cache, theme,
+            const drawn = pgRender(S.ctx, {
+                view: v, world: S.world, felt, dpr: S.dpr, gl: S.gl, late: dt > 1.4 * getFrameInterval() && dt < 400, cache: S.cache, theme,
                 makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }),
-                aim: aiming ? { angle: S.aim, power: S.power, gap, dragging, hot: S.power >= PH_POWER_HOT } : null, cue, cueT,
+                aim: aiming ? { angle: S.aim, power: S.power, gap, dragging, hot: S.power >= PH_POWER_HOT, idle: S.phase === 'aim' && !poolCpuTurn() && !poolRemoteTurn() } : null, cue, cueT,
                 guide: aiming ? S.guide : null, guideMode: poolHawk() ? 'full' : S.guideMode, guideLen, pathK: poolHawk() ? 1e3 : poolHumanStats().aim,
                 illegal: !!(S.guide && S.guide.hit > 0 && !poolLegalTarget(S.guide.hit)),
                 bih: S.phase === 'bih' ? { x: c.x, y: c.y, valid: !bihBad } : null,
@@ -11608,6 +12452,7 @@
                 drops: S.drops, landing: land,
                 legal: land ? S.world.balls.filter(b => b.id && b.state !== 'pocketed' && poolLegalTarget(b.id)).map(b => b.id) : null,
             });
+            if (drawn === false) S.drawKey = '';
         }
         const gs = S.phase === 'bih' ? pcProject(v, [c.x, c.y, S.cfg.ballR]) : null;
         // Top-down, the cloth is a rectangle: its edges (to the cushion line) and the corner
@@ -11683,10 +12528,12 @@
         S.raf = requestAnimationFrame(poolLoop);
         const dt = S.lastMs ? Math.min(100, Math.max(0, ms - S.lastMs)) : 16;
         S.lastMs = ms;
-        poolTick(dt);
-        // Logic runs every animation frame; drawing honours the FPS setting.
+        // Out of sight (Game Mode off, another portal page) a frame waits, as in a background tab; an online one goes on, unheard.
+        if (S.canvas.clientWidth === 0 && poolMode !== 'net') { S.lastMs = S.hearIn = 0; sndRoll(0); if (sndS.scene) sndScene(''); return; }
+        poolTick(dt); poolHear(dt);
+        // Logic runs every animation frame; drawing honours the FPS setting, to the nearest frame the screen has.
         S.sinceDraw += dt;
-        if (S.sinceDraw + 0.5 < getFrameInterval()) return;
+        if (S.sinceDraw + Math.min(dt, 17) / 2 < getFrameInterval()) return;
         const elapsed = S.sinceDraw;
         S.sinceDraw = 0;
         poolDraw(elapsed);
@@ -11761,7 +12608,7 @@
     function poolOnEnter(e) { poolS.armed = true; poolS.lastX = e.clientX; }
     function poolOnDown(e) {
         const S = poolS;
-        S.spinOpen = false;
+        S.spinOpen = false; S.touched = performance.now();
         // The clock runs while the collection is open; a press on the table (Max) closes it.
         if (S.cues || S.help) { S.cues = S.help = false; return; }
         if (!poolCanAct() || !S.W) return;
@@ -11808,6 +12655,7 @@
     function poolOnMove(e) {
         const S = poolS;
         if (!S.W) return;
+        if (S.armed) S.touched = performance.now();
         if (S.lock) {
             if (Math.abs(e.movementX || 0) > POOL_LOCK_SPIKE || Math.abs(e.movementY || 0) > POOL_LOCK_SPIKE) return;
             const r = S.canvas.getBoundingClientRect();
@@ -11846,7 +12694,7 @@
         if (d.kind === 'place') {
             const c = poolCueBall();
             if (!poolRules().canPlace(S.world, c.x, c.y, S.frame.ballInHand)) {
-                S.placed = true; S.phase = 'aim'; poolAimAtNearest();
+                S.placed = true; S.phase = 'aim'; poolAimAtNearest(); poolSfx('place', 1, poolCueBall());
                 // The foul toast has no timer; left up, it would hide the spin control, hint and
                 // call card for the whole shot (against the CPU no hand-off clears it).
                 if (S.toast && S.toast.kind === 'foul') S.toast = null;
@@ -12108,8 +12956,15 @@
         S.ctx = S.canvas.getContext('2d');
         S.hudC = phBuild(root, { layout: 'compact', on: poolOn, canvas: S.canvas });
         S.hud = S.hudC;
+        // The GPU's canvas, under the marks': one for the page's life (browsers cap contexts).
+        if (S.gl === null) S.gl = pglCreate(Object.assign(document.createElement('canvas'), { className: 'ph-gl' })) || false;
+        // A driver reset: an idle table is drawn again, in 2D meanwhile.
+        if (S.gl && !S.glHooked) { S.glHooked = true; ['webglcontextlost', 'webglcontextrestored'].forEach(t => S.gl.canvas.addEventListener(t, () => { S.drawKey = ''; })); }
+        poolSeatGl();
         S.W = S.H = 0;
     }
+
+    const poolSeatGl = () => { if (poolS.gl) poolS.canvas.before(poolS.gl.canvas); };
 
     // ── Lifecycle ─────────────────────────────────────────────────────
     function initPoolGame() {
@@ -12175,7 +13030,9 @@
         S.running = false;
         if (S.raf) { cancelAnimationFrame(S.raf); S.raf = null; }
         if (!S.attached) return;
-        S.attached = false;
+        S.attached = false; S.hearIn = 0; sndScene('');
+        // Another game is up: hand back the GPU's frame buffers (the next draw sizes them again).
+        if (S.gl) S.gl.canvas.width = S.gl.canvas.height = 1;
         const c = S.canvas;
         c.removeEventListener('pointerenter', poolOnEnter);
         c.removeEventListener('pointerdown', poolOnDown);
@@ -12219,7 +13076,7 @@
     }
     function poolApplySnap(snap, world) {
         const S = poolS, R = poolRules();
-        poolNewFrame(snap.breaker === 2 ? 2 : 1);
+        poolNewFrame(snap.breaker === 2 ? 2 : 1, undefined, true);
         S.world = world; S.frame = JSON.parse(JSON.stringify(snap.frame));
         S.fouled = snap.fouled === 1 || snap.fouled === 2 ? snap.fouled : 0;
         const potsOf = a => (Array.isArray(a) ? a.filter(id => Number.isInteger(id) && R.tracksPot(id)) : []);
@@ -12727,7 +13584,7 @@
             // In flight: the shot is played out first, as switching games does.
             if (S.phase === 'strike') { S.phase = 'aim'; S.shot = null; }
             if (S.phase === 'moving') { ppSimulate(S.world, 60); S.phase = 'aim'; }
-            S.frames[room.seat - 1]++;
+            S.frames[room.seat - 1]++; poolSfx('win');
             if (poolNetMarkAwarded(room.id, S.netFrameNo)) {
                 const R = poolRules();
                 R.fileNet(true);
@@ -12812,7 +13669,7 @@
                 if (S.phase !== 'aim' && S.phase !== 'bih') return;
                 S.nom = Number.isInteger(m.nom) ? m.nom : -1;
                 const v = R.timeout(S.frame, S.world);
-                poolShowToast(R.text(v, poolNames()));
+                poolShowToast(R.text(v, poolNames())); poolSfx('foul');
                 poolAfterTurn(v);
             } else if (m.k === 'concede') {
                 if (R.concede && !S.frame.over && S.phase !== 'over') poolAfterTurn(R.concede(S.frame, S.frame.turn));
@@ -12960,6 +13817,7 @@
         panel.appendChild(S.maxFrame);
         S.hudM = phBuild(S.maxFrame, { layout: 'max', on: poolOn, canvas: S.canvas, title: poolRules().title });
         S.hud = S.hudM;
+        poolSeatGl();
         poolSyncMaxTheme();
         poolFitMax();
         window.addEventListener('resize', poolFitMax);
@@ -12969,6 +13827,7 @@
         const S = poolS;
         window.removeEventListener('resize', poolFitMax);
         S.hudC.view.insertBefore(S.canvas, S.hudC.view.firstChild);
+        poolSeatGl();
         S.hudM = null; S.hud = S.hudC; S.maxFrame = null; S.maxPanel = null;
         S.W = S.H = 0; S.drawKey = '';
     }
@@ -12985,9 +13844,9 @@
     }
     // ═══ END POOL ENGINE ═══
 
-    // GAME SOUNDS (AimLab, pool, snooker): one synthesised bank, oscillators and filtered noise, so
-    // no files and no permission. ⚙️ Game Sounds sets the level or Off; nothing plays while the tab
-    // is hidden. Browsers hold the context until a click, and every game starts on one.
+    // GAME SOUNDS: one context and one level for every game (⚙️ Game Sounds, or Off); nothing plays while the tab is hidden.
+    // Browsers hold the context until a click, and every game starts on one. The table's and the range's sounds are
+    // pool-sound.js's; the small ones here are tones and filtered noise.
     const SFX_LEVEL = { high: 1, medium: 0.6, low: 0.3, off: 0 };
     const sfxS = { ac: null, out: null, noise: null, live: [] };
     function sfxCtx() {
@@ -13019,22 +13878,12 @@
         g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, e);
         s.connect(f); f.connect(g); g.connect(sfxS.out); s.start(t, Math.random() * 0.5); s.stop(e + 0.02);
     }
-    // The table: k is how hard (0–1). Snooker's smaller balls click a little higher.
-    function sfxPlay(name, k, game) {
+    // k: how hard (0–1); where: { pan, far, at }, for the sounds that have a place.
+    function sfxPlay(name, k, game, where) {
+        if (sndPlay(name, k, game, where)) return;
         k = Math.max(0, Math.min(1, k === undefined ? 1 : k));
-        const p = game === 'snooker' ? 1.12 : 1, arp = (fs, ms, gap, vol) => fs.forEach((f, i) => sfxTone(f, ms, 'triangle', vol, 0, i * gap));
+        const arp = (fs, ms, gap, vol) => fs.forEach((f, i) => sfxTone(f, ms, 'triangle', vol, 0, i * gap));
         switch (name) {
-            case 'strike': sfxNoise(30, 0.08 + 0.35 * k, 'bandpass', 2600 * p, 1.2); sfxTone(1100 * p, 35, 'triangle', 0.04 + 0.12 * k, 700); break;
-            case 'clack': sfxNoise(22, 0.05 + 0.45 * k, 'bandpass', 3400 * p, 3); sfxTone(2300 * p, 40, 'sine', 0.03 + 0.2 * k, 1900 * p); break;
-            case 'cushion': sfxNoise(80, 0.04 + 0.3 * k, 'lowpass', 380, 0.8); sfxTone(110, 70, 'sine', 0.03 + 0.18 * k, 70); break;
-            case 'jaw': [0, 55, 100].forEach((at, i) => sfxNoise(18, (0.25 - i * 0.07) * (0.4 + k), 'bandpass', 2400, 2, at)); break;
-            case 'pocket': sfxTone(190, 160, 'sine', 0.22, 85); sfxNoise(140, 0.16, 'lowpass', 650, 0.7, 10); break;
-            case 'foul': sfxTone(160, 150, 'square', 0.05, 140); sfxTone(118, 220, 'square', 0.05, 100, 140); break;
-            case 'clock': sfxTone(k >= 1 ? 1400 : 1000, 55, 'sine', 0.07); break;
-            case 'win': arp([523, 659, 784, 1047], 220, 95, 0.07); break;
-            case 'lose': arp([392, 330, 262], 260, 140, 0.06); break;
-            case 'century': arp([784, 988, 1175, 1568], 180, 70, 0.06); break;
-            case 'champion': arp([523, 659, 784, 659, 784, 1047], 240, 150, 0.07); break;
             case 'dice': [0, 70, 150, 260, 400, 560].forEach((at, i) => sfxNoise(26, 0.26 - i * 0.03, 'bandpass', 1500 + (i % 3) * 420, 2.2, at)); break;
             case 'hop': sfxTone(430 + 210 * k, 60, 'triangle', 0.075); break;
             case 'capture': sfxTone(640, 210, 'square', 0.05, 170); sfxNoise(120, 0.2, 'lowpass', 720, 0.8, 30); break;
@@ -13042,7 +13891,7 @@
         }
     }
 
-    // SHARED MAXIMIZE-TO-MODAL HELPER (Pool, AimLab, Keystorm, Ludo)
+    // SHARED MAXIMIZE-TO-MODAL HELPER (Pool, the range, Keystorm, Ludo)
     // The game brings its own Max layout: cfg.build(panel) fills an empty panel (plus cfg.panelClass),
     // cfg.unbuild() undoes it. The backdrop click and Escape close. Keyed by canvasId (any element id);
     // returns the new maximized state.
@@ -14584,1680 +15433,1126 @@
     }
     // ═══ END SNAKE ENGINE ═══
 
-    // ═══ AIMLAB ENGINE — generated from aim-dev/, do not edit here ═══
-    // ── AimLab core: scenarios, spawn rules, scoring, the reaction rules. No DOM (aim-ui.js draws). ──
-    // Design: aim-dev/ref/design (Canvas A12 spawn rules, A13 timing). Plan: AIMLAB_PLAN.md.
-    const AIM_SCEN = {
-        // size: 2D diameter in px; ang: 3D angular radius in degrees (about the 2D size at the 95° default FOV).
-        chaos:    { name: 'Chaos', group: 'aim', len: 30, count: 3, size: 46, ang: 6.5, desc: 'Three live targets; hit one, another spawns. Drift at Hard.' },
-        flick:    { name: 'Flick', group: 'aim', len: 30, count: 1, size: 26, ang: 3.8, desc: 'One small target at a time. Measures time-to-kill.' },
-        tracking: { name: 'Tracking', group: 'aim', len: 45, count: 1, size: 50, ang: 7, desc: 'Keep aim on a curving target to fill the ring.' },
-        shrink:   { name: 'Shrink', group: 'aim', len: 30, count: 3, size: 50, ang: 7, life: 1600, desc: 'Hit before they shrink away. A vanish is a miss.' },
-        // Ranked modes beside Chaos (design M1–M13): Chaos rules, scored as a total with bonuses.
-        sprint:   { name: 'Sprint 50', group: 'aim', goal: 50, count: 3, size: 46, ang: 6.5, tag: '50 targets', desc: 'Clear 50, fastest total wins' },
-        endless:  { name: 'Endless', group: 'aim', count: 3, size: 46, ang: 6.5, life: 3200, tag: 'survival', desc: 'Hits add time; bonus = frenzy' },
-        levels:   { name: 'Levels', group: 'aim', count: 3, size: 46, ang: 6.5, tag: '10 stages', camp: true, desc: 'Goals, stars and a boss' },
-        // RefleX's two modes: rounds and delays are its Normal, unchanged.
-        screen:   { name: 'Screen', group: 'react', rounds: 5, minDelay: 1000, maxDelay: 4000, noCam: true, desc: 'Wait for green, then click anywhere.' },
-        target:   { name: 'Target', group: 'react', rounds: 8, minDelay: 800, maxDelay: 3000, size: 60, ang: 8, desc: 'Click the target the moment it appears.' }
+    // ═══ SHOOTING RANGE ENGINE — generated from aim-dev/, do not edit here ═══
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE RULES (no DOM, no drawing)
+    // ═══════════════════════════════════════════════════════════════════
+    // Three ways to shoot, after GTA VI's ranges: a course run against the clock, a firing line for points, a quick draw.
+    // Metres and seconds; x right, y forward, z up. rgNew starts a run, rgStep moves it on, rgFire shoots; what happens is
+    // told in run.ev, for the picture, the sound and the HUD.
+    const RG_EYE = 1.62, RG_BODY = 0.3, RG_WALL = 2.8, RG_LOW = 1.05, RG_ROOF = 6;
+    // gap: s between shots; kick: degrees a shot lifts the aim; spread, bloom: degrees of scatter, at rest and added by a shot.
+    const RG_GUNS = {
+        pistol: { name: 'Pistol', mag: 15, gap: 0.13, reload: 1.25, auto: false, kick: 1.15, spread: 0.22, bloom: 0.55 },
+        smg:    { name: 'SMG', mag: 30, gap: 0.08, reload: 1.7, auto: true, kick: 0.5, spread: 0.4, bloom: 0.3 }
     };
-    const AIM_ORDER = ['chaos', 'sprint', 'endless', 'levels', 'flick', 'tracking', 'shrink', 'screen', 'target'];
-    const AIM_RANKED = ['chaos', 'sprint', 'endless', 'levels'], AIM_PRACTICE = ['flick', 'tracking', 'shrink'];
-    // Levels: goal hits | track (% on target over the stage) | bonus kills | boss. s2/s3: the 2- and 3-star
-    // accuracy (% on target for Tracking). drift px/s, shr/life ms, k size; all scale with the skill rating.
-    const AIM_STAGES = [
-        { name: 'Warm-up', base: 'chaos', goal: 'hits', n: 15, len: 25, s2: 75, s3: 90 },
-        { name: 'Flick', base: 'flick', goal: 'hits', n: 15, len: 25, s2: 75, s3: 90 },
-        { name: 'Drift', base: 'chaos', goal: 'hits', n: 18, len: 30, drift: 50, s2: 75, s3: 88 },
-        { name: 'Tracking', base: 'tracking', goal: 'track', n: 70, len: 15, s2: 80, s3: 88 },
-        { name: 'Shrink', base: 'shrink', goal: 'hits', n: 20, len: 30, shr: 1800, s2: 75, s3: 88 },
-        { name: 'Bonus hunt', base: 'chaos', goal: 'bonus', n: 3, len: 40, every: 6, s2: 75, s3: 88 },
-        { name: 'Precision', base: 'chaos', goal: 'hits', n: 20, len: 30, k: 0.7, missMs: 1000, s2: 80, s3: 92 },
-        { name: 'Speed', base: 'chaos', goal: 'hits', n: 25, len: 30, life: 1400, s2: 75, s3: 88 },
-        { name: 'Mixed', base: 'chaos', goal: 'hits', n: 25, len: 35, drift: 55, shr: 2200, s2: 75, s3: 88 },
-        { name: 'Boss', base: 'chaos', goal: 'boss', n: 12, len: 60, s2: 70, s3: 85 }
-    ];
-    // Medal floors per mode, [2D, 3D]: Bronze, Silver, Gold, Platinum (Levels: campaign stars).
-    const AIM_MEDALS = { chaos: [[300, 450, 600, 750], [220, 330, 450, 560]], sprint: [[7000, 9000, 11000, 12500], [6000, 7800, 9500, 11000]],
-        endless: [[4000, 9000, 16000, 25000], [3000, 7000, 12000, 19000]], levels: [[12, 20, 26, 30], [12, 20, 26, 30]],
-        flick: [[300, 500, 750, 1000], [220, 380, 560, 750]], tracking: [[800, 1400, 2000, 2600], [640, 1100, 1600, 2100]] };
-    const AIM_TIER = ['', 'Bronze', 'Silver', 'Gold', 'Platinum'];
-    const aimMedal = (id, mode, v) => { const m = AIM_MEDALS[id]; if (!m || !(v > 0)) return 0; const t = m[mode === '3d' ? 1 : 0]; let k = 0; while (k < 4 && v >= t[k]) k++; return k; };
-    const aimNextMedal = (id, mode, v) => { const m = AIM_MEDALS[id], k = aimMedal(id, mode, v); return !m || k >= 4 ? null : { tier: k + 1, need: m[mode === '3d' ? 1 : 0][k] - (v || 0), from: k ? m[mode === '3d' ? 1 : 0][k - 1] : 0, to: m[mode === '3d' ? 1 : 0][k] }; };
-    const AIM_BONUS_HP = 3, AIM_BONUS_WIN = 1500, AIM_BONUS_LIFE = 6000, AIM_BONUS_ESC = 2000, AIM_FRENZY_MS = 5000, AIM_VULN_MS = 3000;
-    // delay: [min ×, max ×] on the reaction wait.
-    const AIM_DIFF = {
-        easy:   { name: 'Easy', sub: 'BIG · SLOW', size: 1.3, speed: 0.6, life: 1.5, delay: [1, 0.5] },
-        normal: { name: 'Normal', sub: 'RANKED', size: 1, speed: 1, life: 1, delay: [1, 1] },
-        hard:   { name: 'Hard', sub: 'SMALL · DRIFT', size: 0.75, speed: 1.5, life: 0.7, delay: [0.6, 1.25], drift: true }
+    // Course maps, a metre a letter, the far end first:
+    //   # wall  - low wall  o barrel  x crate  X two crates  S start  F finish
+    //   a–i a target of zone 1–9, A–I one that slides, 1–9 a no-shoot of that zone; ! @ $ % ^ & * + = the floor that calls zone 1–9 up
+    // par: gold, silver, bronze (s).
+    const RG_CALL = '!@$%^&*+=';
+    const RG_COURSES = {
+        alley: { name: 'The Alley', gun: 'pistol', tag: 'Short', par: [11, 16, 26], map: [
+            '###########', '#FFFFFFFFF#', '#.........#', '#.e..e..5.#', '#....x....#', '#.........#', '#.........#', '#^^^^^^^^^#',
+            '######...##', '#.........#', '#.d..o..D.#', '#.........#', '#....--...#', '#.........#', '#%%%%%%%%%#',
+            '##...######', '#.........#', '#.c..3..c.#', '#..o...x..#', '#.........#', '#.........#', '#$$$$$$$$$#',
+            '######...##', '#.........#', '#.b..b..b.#', '#.........#', '#..--.--..#', '#.........#', '#@@@@@@@@@#',
+            '###...#####', '#.........#', '#.a.....a.#', '#.........#', '#...a.....#', '#.o....o..#', '#.........#', '#.........#', '#....S....#', '###########'] },
+        loop: { name: 'The Loop', gun: 'pistol', tag: 'Medium', par: [16, 24, 40], map: [
+            '#########################', '#..........%............#', '#.c....C...%...d..x..d..#', '#..........%............#', '#....3..o..%......D.....#', '#.c........%............#',
+            '#$$$$$$#########^^^^^^^##', '#......#       #........#', '#.b..o.#       #.e..o.e.#', '#......#       #........#', '#...B..#       #....5...#', '#.--...#       #...--...#',
+            '#......#       #........#', '#.b....#       #......e.#', '#......#       #........#', '#@@@@@@#########&&&&&&&&#', '#......#................#', '#.o....#FF..f..o........#',
+            '#......#FF.......6...o..#', '#.a..a.#FF..f...........#', '#......#.......x........#', '#...a..##################', '#......#', '#.x..o.#', '#......#', '#..S...#', '########'] },
+        depot: { name: 'The Depot', gun: 'smg', tag: 'Long', par: [26, 38, 60], map: [
+            '###########################', '#.........#.......#.......#', '#.f..X..f.&...e...^..d..X.#', '#.........&.......^.......#', '#...6.....&.o...E.^.D...d.#',
+            '#.........&.......^.......#', '#.f..X....#..x..5.#..X....#', '#.........#.......#.......#', '#****################%%%###', '#.......#.........#.......#',
+            '#..X....#.h..X..h.#.c..X..#', '#.......#.........#.......#', '#g...o..+..H..8...#...C...#', '#.......+.........#.......#', '#...7...+.h.X...h.#.o..3c.#',
+            '#.......#.........#.......#', '#.G...x.####===####.......#', '#.......#.........#$$$$$$$#', '#########.i..o..i.###...###', '        #...9.....#.......#',
+            '        #..I...--.#.b.X.b.#', '        #.........#.......#', '        #FFF......#...B...#', '        #FFF......#.......#', '        ###########@@@@@@@#',
+            '                  ###...###', '                  #.a...a.#', '                  #...X...#', '                  #..A....#', '                  #.o...o.#',
+            '                  #.......#', '                  #...S...#', '                  #########'] }
     };
-    const AIM_GAP_PX = 24, AIM_EDGE_PX = 12, AIM_CLEAR_PX = 48, AIM_GAP_DEG = 6, AIM_CLEAR_DEG = 10, AIM_TRIES = 40;
-    const AIM_DEBOUNCE_MS = 80, AIM_FS_LIMIT = 3, AIM_SOON_MS = 1200, AIM_NEXT_MS = 300, AIM_COUNT_MS = 3000, AIM_FX_MS = 600;
-    // 3D: targets sit on a shell AIM_D from the camera, inside a window of ±44° yaw (edges at 88% of the 95° view's
-    // half-width) and a pitch range set by the
-    // view (aimSpace3d). The shell is close enough (4) that −48…50° of pitch stays inside the room (floor −3.2,
-    // ceiling 4.6).
-    const AIM_D = 4, AIM_YAW = 44;
-    // 2D px/s → 3D °/s: the design's 368 px compact view at 95° FOV is 2.95 px a degree at its centre.
-    const AIM_PX_DEG = 2.95;
-    const AIM_KEY = 'aimLab';
-    const AIM_XH_DEFAULT = { xs: 'crossdot', color: '#4CF0B0', len: 6, thick: 2, gap: 4, outline: true, ow: 1, dot: true, ds: 2, op: 100, dyn: true };
-    const AIM_SET_DEFAULT = { sens: 1, fov: 95, invY: false, sound: true, hitSnd: 'tick', timerBar: true, tcolor: '#FF5D73', bg: 'room' };
+    // The firing line and the quick draw share a hall: booths, then lanes running out to the backstop.
+    const RG_LINE = { name: 'Firing Line', gun: 'pistol', secs: 60, par: [3200, 1900, 900] }, RG_DRAW = { name: 'Quick Draw', gun: 'pistol', rounds: 5, par: [520, 650, 850] };
+    const RG_HALL = ['###############'].concat(Array(27).fill('#.............#'), ['#------.------#', '#.............#', '#......S......#', '#.............#', '###############']);
+    const RG_HEAD = 0.5, RG_MISS = 3, RG_NO = 5;                  // s off for a head; on for a target left up, for a no-shoot hit
+    const RG_FALSE = 3, RG_WAIT = [1.6, 4.2], RG_BOUNCE = 0.08;   // quick draw: false starts that end it, the wait (s), a double click
 
-    const aimDir = (y, p) => { const a = y * Math.PI / 180, b = p * Math.PI / 180; return [Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a)]; };
-    const aimAngle = (a, b) => { const u = aimDir(a.x, a.y), v = aimDir(b.x, b.y); return Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))) * 180 / Math.PI; };
-    // Centre distance: px in 2D, degrees from the camera in 3D (depth can't hide an overlap).
-    const aimDist = (sp, a, b) => sp.ang ? aimAngle(a, b) : Math.hypot(a.x - b.x, a.y - b.y);
-    const aimMult = s => s >= 9 ? 2 : s >= 6 ? 1.5 : s >= 4 ? 1.25 : 1;
-    // Legacy: the records the old boards read (aimChaosHighScore, reflexHighScores). Ranked: every board,
-    // 2D and 3D, at Normal; Levels runs at its adaptive difficulty and always ranks.
-    const aimLegacy = (id, mode, diff) => diff === 'normal' && (id === 'screen' || ((id === 'chaos' || id === 'target') && mode === '2d'));
-    const aimRanked = (id, mode, diff) => id === 'levels' || (diff === 'normal' && (AIM_RANKED.indexOf(id) >= 0 || AIM_SCEN[id].group === 'react'));
-    const aimBestKey = (id, mode, diff) => id + '|' + (AIM_SCEN[id].noCam ? '-' : mode) + '|' + (id === 'levels' ? 'normal' : diff);
-    const aimMean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
-
-    // A spawn space. 2D: px, with holes (the in-run HUD) no target may sit under. k scales sizes (Max).
-    function aimSpace2d(w, h, holes, k) { return { ang: false, w, h, k: k || 1, holes: holes || [], edge: AIM_EDGE_PX, gap: AIM_GAP_PX, clear: AIM_CLEAR_PX }; }
-    // Pitch: 85% of the view's half-height at the default 95° FOV (a FOV change doesn't move targets), clear of
-    // Max's top bar and bottom strip (top, bot px), within the room. Compact: about ±47°; Max: about ±28°.
-    function aimSpace3d(W, H, top, bot) {
-        const f = (W || 368) / 2 / Math.tan(47.5 * Math.PI / 180), deg = v => Math.atan(v / f) * 180 / Math.PI, h2 = (H || 438) / 2;
-        const p1 = Math.min(deg(h2 - (top || 0)), deg(h2) * 0.85, 50), p0 = -Math.min(deg(h2 - (bot || 0)), deg(h2) * 0.85, 48);
-        // Off-centre, a pitch projects further from the middle (÷ cos yaw): tTop/tBot bound the edge on screen.
-        return { ang: true, k: 1, holes: [], edge: 0, gap: AIM_GAP_DEG, clear: AIM_CLEAR_DEG, y0: -AIM_YAW, y1: AIM_YAW, p0, p1, tTop: Math.tan(p1 * Math.PI / 180), tBot: Math.tan(-p0 * Math.PI / 180) };
-    }
-    // A 3D target's top and bottom edges, as they land on screen with the camera forward, inside tTop/tBot.
-    function aimOnView(sp, p, r) {
-        if (!sp.tTop) return true;
-        const c = Math.cos(p.x * Math.PI / 180), t = a => Math.tan(a * Math.PI / 180) / c;
-        return t(p.y + r) <= sp.tTop + 1e-9 && -t(p.y - r) <= sp.tBot + 1e-9;
-    }
-    function aimRadius(sp, id, diff) { const S = AIM_SCEN[id], d = AIM_DIFF[diff].size; return sp.ang ? S.ang * d : S.size / 2 * d * sp.k; }
-
-    // Rejection sampling: dist(A,B) ≥ rA + rB + gap against every live target, the edge clear of the aim,
-    // off the HUD. 40 tries, then the gap relaxes by 25% at a time down to 0; never an overlap (null if no room).
-    function aimSpawnAt(sp, r, live, aim, rnd) {
-        rnd = rnd || Math.random;
-        const fits = (p, gap, clear) => {
-            for (const q of sp.holes) { const dx = Math.max(q.x - p.x, 0, p.x - q.x - q.w), dy = Math.max(q.y - p.y, 0, p.y - q.y - q.h); if (dx * dx + dy * dy < r * r) return false; }
-            if (sp.ang && !aimOnView(sp, p, r)) return false;
-            if (aim && clear > 0 && aimDist(sp, p, aim) < r + clear) return false;
-            for (const t of live) if (aimDist(sp, p, t) < r + t.r + gap) return false;
-            return true;
+    // ── The place ─────────────────────────────────────────────────────
+    // What a map stands for: solids [{ x0, x1, y0, y1, h, kind }], the targets and their zones, the start and the finish.
+    function rgWorld(map) {
+        const H = map.length, W = Math.max(...map.map(r => r.length)), at = (x, y) => (map[H - 1 - y] || '')[x] || ' ', T = 0.08;
+        const w = { W, H, solids: [], targets: [], call: {}, start: [W / 2, 2], finish: [], at };
+        const run = (ch, h, kind) => {
+            const done = {};
+            // Letters in a line make one wall, through their middles; one alone is a post.
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === ch && at(x - 1, y) !== ch && at(x + 1, y) === ch) { let e = x; while (at(e + 1, y) === ch) done[(++e) + ',' + y] = 1; done[x + ',' + y] = 1; w.solids.push({ x0: x + 0.5 - T, x1: e + 0.5 + T, y0: y + 0.5 - T, y1: y + 0.5 + T, h, kind }); }
+            for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (at(x, y) === ch && at(x, y - 1) !== ch && at(x, y + 1) === ch) { let e = y; while (at(x, e + 1) === ch) done[x + ',' + (++e)] = 1; done[x + ',' + y] = 1; w.solids.push({ x0: x + 0.5 - T, x1: x + 0.5 + T, y0: y + 0.5 - T, y1: e + 0.5 + T, h, kind }); }
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === ch && !done[x + ',' + y]) w.solids.push({ x0: x + 0.3, x1: x + 0.7, y0: y + 0.3, y1: y + 0.7, h, kind });
         };
-        const lo = sp.ang ? [sp.y0 + r, sp.p0 + r] : [r + sp.edge, r + sp.edge], hi = sp.ang ? [sp.y1 - r, sp.p1 - r] : [sp.w - r - sp.edge, sp.h - r - sp.edge];
-        if (hi[0] < lo[0] || hi[1] < lo[1]) return null;
-        const pick = () => ({ x: lo[0] + rnd() * (hi[0] - lo[0]), y: lo[1] + rnd() * (hi[1] - lo[1]) });
-        for (let g = sp.gap; ; g = g > 0.5 ? g * 0.75 : 0) {
-            for (let i = 0; i < AIM_TRIES; i++) { const p = pick(); if (fits(p, g, sp.clear)) return p; }
-            if (!g) break;
+        run('#', RG_WALL, 'wall'); run('-', RG_LOW, 'low');
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            const ch = at(x, y), cx = x + 0.5, cy = y + 0.5, k = RG_CALL.indexOf(ch), z = 'abcdefghi'.indexOf(ch.toLowerCase());
+            if (ch === 'o') w.solids.push({ x0: cx - 0.29, x1: cx + 0.29, y0: cy - 0.29, y1: cy + 0.29, h: 0.88, kind: 'barrel' });
+            else if (ch === 'x' || ch === 'X') w.solids.push({ x0: cx - 0.45, x1: cx + 0.45, y0: cy - 0.45, y1: cy + 0.45, h: ch === 'x' ? 0.9 : 1.8, kind: 'crate' });
+            else if (ch === 'S') w.start = [cx, cy];
+            else if (ch === 'F') w.finish.push([x, y]);
+            else if (k >= 0) (w.call[k] = w.call[k] || []).push([x, y]);
+            else if (z >= 0) w.targets.push({ zone: z, x: cx, y: cy, slide: ch !== ch.toLowerCase() });
+            else if (ch >= '1' && ch <= '9') w.targets.push({ zone: +ch - 1, x: cx, y: cy, no: true });
         }
-        // Last resort: scan for any free spot, the aim zone included.
-        const st = sp.ang ? 0.5 : 4;
-        for (let y = lo[1]; y <= hi[1]; y += st) for (let x = lo[0]; x <= hi[0]; x += st) if (fits({ x, y }, 0, 0)) return { x, y };
-        return null;
+        // Each faces the floor that calls it (the first zone: the start), so it is met head on; those behind something low stand lower.
+        w.targets.forEach((t, i) => {
+            const c = w.call[t.zone] ? w.call[t.zone].reduce((s, q) => [s[0] + q[0] + 0.5, s[1] + q[1] + 0.5], [0, 0]).map(v => v / w.call[t.zone].length) : w.start;
+            Object.assign(t, { id: i, dir: Math.atan2(c[0] - t.x, c[1] - t.y), z: i % 3 === 1 ? 0.25 : 0.55, up: 0, st: 'down', at: 0, x0: t.x, y0: t.y, ph: i * 1.7 });
+        });
+        return w;
+    }
+    // A target's board, from its foot: chest and shoulders, and the head over them. 2 head, 1 body, 0 past it.
+    function rgZone(u, v) {
+        if (Math.hypot(u, v - 1.02) < 0.13) return 2;
+        const a = Math.abs(u);
+        return (v >= 0 && v < 0.62 && a < 0.17 + 0.13 * v) || (v >= 0.62 && v < 0.84 && a < 0.25 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.62) / 0.24, 2)))) || (v >= 0.8 && v < 0.92 && a < 0.06) ? 1 : 0;
+    }
+    // Along a ray: the first solid, floor or roof. { d, n, kind }
+    function rgCast(w, o, d) {
+        let best = { d: 200, n: [0, 0, 1], kind: 'none' };
+        if (d[2] < 0) best = { d: -o[2] / d[2], n: [0, 0, 1], kind: 'floor' }; else if (d[2] > 0) best = { d: (RG_ROOF - o[2]) / d[2], n: [0, 0, -1], kind: 'roof' };
+        for (const s of w.solids) {
+            let a = 0, b = best.d, ax = -1;
+            for (let i = 0; i < 3 && a <= b; i++) {
+                const lo = i === 0 ? s.x0 : i === 1 ? s.y0 : 0, hi = i === 0 ? s.x1 : i === 1 ? s.y1 : s.h;
+                if (Math.abs(d[i]) < 1e-9) { if (o[i] < lo || o[i] > hi) a = Infinity; continue; }
+                const t0 = (lo - o[i]) / d[i], t1 = (hi - o[i]) / d[i], n = Math.min(t0, t1), f = Math.max(t0, t1);
+                if (n > a) { a = n; ax = i; } if (f < b) b = f;
+            }
+            if (a <= b && ax >= 0 && a < best.d) { const n = [0, 0, 0]; n[ax] = d[ax] > 0 ? -1 : 1; best = { d: a, n, kind: s.kind }; }
+        }
+        return best;
+    }
+    const rgDir = (yaw, pitch) => [Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch)];
+
+    // ── A run ─────────────────────────────────────────────────────────
+    // mode: 'course' (id says which), 'line' or 'draw'.
+    function rgNew(mode, id, rnd) {
+        const C = mode === 'course' ? RG_COURSES[id] : mode === 'line' ? RG_LINE : RG_DRAW, w = rgWorld(C.map || RG_HALL), gun = RG_GUNS[C.gun];
+        return { mode, id: mode === 'course' ? id : mode, C, w, gun, rnd: rnd || Math.random, phase: 'ready', count: 3, t: 0, clock: 0, x: w.start[0], y: w.start[1], vx: 0, vy: 0, yaw: 0, pitch: 0, walked: 0, ads: 0,
+            ammo: gun.mag, reload: 0, cool: 0, kick: [0, 0], bloom: 0, held: false, shots: 0, hits: 0, heads: 0, nos: 0, streak: 0, best: 0, score: 0, called: {}, over: false, ev: [], next: 0,
+            splits: {}, round: 0, times: [], fs: 0, draw: 'idle', until: 0, goAt: 0, last: -1 };
+    }
+    const rgSay = (r, k, o) => r.ev.push(Object.assign({ k }, o));
+    const rgTargets = r => r.w.targets.filter(t => !t.no).length;
+    function rgPop(r, t) { t.st = 'up'; t.at = r.t; t.up = 0; rgSay(r, 'pop', { t }); }
+    function rgStart(r) {
+        r.phase = 'run'; rgSay(r, 'go');
+        if (r.mode === 'course') rgCallUp(r, 0);
+        if (r.mode === 'draw') rgRound(r);
+    }
+    function rgCallUp(r, z) { if (r.called[z]) return; r.called[z] = true; rgSay(r, 'call', { z }); r.w.targets.filter(t => t.zone === z).forEach((t, i) => { t.st = 'due'; t.at = r.t + 0.05 + 0.09 * i; }); }
+    // On by dt. inp: { f, s (-1–1: forward, right), run, ads, fire (held), trig (pressed now), reload }.
+    function rgStep(r, dt, inp) {
+        r.t += dt;
+        r.kick[0] *= Math.exp(-9 * dt); r.kick[1] *= Math.exp(-9 * dt); r.bloom = Math.max(0, r.bloom - 4.5 * dt); r.cool = Math.max(0, r.cool - dt);
+        r.ads += ((inp.ads && !r.reload ? 1 : 0) - r.ads) * Math.min(1, dt * 14);
+        if (r.phase === 'ready') { const was = Math.ceil(r.count); r.count -= dt; if (r.count <= 0) rgStart(r); else if (Math.ceil(r.count) !== was) rgSay(r, 'count', { n: Math.ceil(r.count) }); return; }
+        if (r.phase !== 'run') return;
+        r.clock += dt;
+        if (r.mode === 'course') rgMove(r, dt, inp);
+        if (r.reload) { r.reload = Math.max(0, r.reload - dt); if (!r.reload) { r.ammo = r.gun.mag; rgSay(r, 'loaded'); } }
+        else if ((inp.reload && r.ammo < r.gun.mag) || (r.ammo === 0 && r.cool === 0)) rgReload(r);
+        for (const t of r.w.targets) {
+            if (t.st === 'due' && r.t >= t.at) rgPop(r, t);
+            if (t.st === 'up') t.up = Math.min(1, t.up + dt / 0.14);
+            else if (t.up > 0) t.up = Math.max(0, t.up - dt / 0.22);
+            if (t.slide && t.st === 'up') { const s = 1.05 * Math.sin((r.t - t.at) * 1.5 + t.ph); t.x = t.x0 + Math.cos(t.dir) * s; t.y = t.y0 - Math.sin(t.dir) * s; }
+        }
+        if (r.mode === 'line') rgLine(r, dt); else if (r.mode === 'draw') rgDraw(r);
+        if (inp.trig || (inp.fire && r.gun.auto)) rgFire(r);
+    }
+    function rgReload(r) { r.reload = r.gun.reload; rgSay(r, 'reload', { empty: r.ammo === 0 }); }
+    // On foot: quick to start and stop, slower aiming, faster running forward; walls and boxes push back.
+    function rgMove(r, dt, inp) {
+        const l = Math.hypot(inp.f || 0, inp.s || 0) || 1, f = (inp.f || 0) / l, s = (inp.s || 0) / l, on = !!(inp.f || inp.s), sprint = inp.run && f > 0.5 && !inp.ads;
+        const v = (sprint ? 5.8 : 3.7) * (1 - 0.42 * r.ads), c = Math.cos(r.yaw), n = Math.sin(r.yaw), k = Math.min(1, dt * 11);
+        r.vx += ((on ? (n * f + c * s) * v : 0) - r.vx) * k; r.vy += ((on ? (c * f - n * s) * v : 0) - r.vy) * k; r.sprint = sprint;
+        r.x += r.vx * dt; r.y += r.vy * dt;
+        for (let i = 0; i < 2; i++) for (const b of r.w.solids) {
+            const px = Math.max(b.x0, Math.min(b.x1, r.x)), py = Math.max(b.y0, Math.min(b.y1, r.y)), dx = r.x - px, dy = r.y - py, d = Math.hypot(dx, dy);
+            if (d >= RG_BODY) continue;
+            if (d > 1e-6) { r.x = px + dx / d * RG_BODY; r.y = py + dy / d * RG_BODY; } else r.y = b.y0 - RG_BODY;
+        }
+        const was = Math.floor(r.walked / 0.85); r.walked += Math.hypot(r.vx, r.vy) * dt;
+        if (Math.floor(r.walked / 0.85) !== was) rgSay(r, 'step', { run: sprint });
+        const cx = Math.floor(r.x), cy = Math.floor(r.y), z = RG_CALL.indexOf(r.w.at(cx, cy));
+        if (z >= 0) rgCallUp(r, z);
+        if (r.w.at(cx, cy) === 'F') rgEnd(r);
+    }
+    // A shot: where the aim is, plus the scatter; the first thing on its way. Answers what it hit.
+    function rgFire(r) {
+        if (r.phase !== 'run' || r.cool > 0 || r.reload) return null;
+        if (r.mode === 'draw' && r.draw !== 'go') { rgFalse(r); return null; }
+        if (r.ammo <= 0) return null;
+        r.ammo--; r.cool = r.gun.gap; r.shots++;
+        const G = r.gun, move = Math.min(1, Math.hypot(r.vx, r.vy) / 5.8), sc = (G.spread + 1.5 * move + r.bloom) * (1 - 0.8 * r.ads) * Math.PI / 180, a = r.rnd() * 6.2832, q = Math.sqrt(r.rnd()) * sc;
+        const o = [r.x, r.y, RG_EYE], d = rgDir(r.yaw + r.kick[1] + Math.cos(a) * q, r.pitch + r.kick[0] + Math.sin(a) * q), wall = rgCast(r.w, o, d);
+        r.kick[0] += G.kick * (1 - 0.35 * r.ads) * Math.PI / 180; r.kick[1] += G.kick * 0.35 * (r.rnd() * 2 - 1) * Math.PI / 180; r.bloom = Math.min(2.4, r.bloom + G.bloom);
+        let hit = null, zone = 0, far = wall.d;
+        for (const t of r.w.targets) {
+            if (t.st !== 'up' || t.up < 0.5) continue;
+            const nx = Math.sin(t.dir), ny = Math.cos(t.dir), k = d[0] * nx + d[1] * ny;
+            if (Math.abs(k) < 1e-6) continue;
+            const s = ((t.x - o[0]) * nx + (t.y - o[1]) * ny) / k;
+            if (s <= 0 || s >= far) continue;
+            const z = rgZone((o[0] + d[0] * s - t.x) * ny - (o[1] + d[1] * s - t.y) * nx, o[2] + d[2] * s - t.z);
+            if (z) { hit = t; zone = z; far = s; }
+        }
+        const p = [0, 1, 2].map(i => o[i] + d[i] * far);
+        rgSay(r, 'shot', { p, n: hit ? [Math.sin(hit.dir), Math.cos(hit.dir), 0] : wall.n, kind: hit ? 'target' : wall.kind, d: far });
+        if (!hit) { r.streak = 0; return { p, kind: wall.kind }; }
+        hit.st = 'hit'; hit.at = r.t; hit.mark = [p, zone];
+        if (hit.no) { r.nos++; r.streak = 0; if (r.mode === 'line') r.score = Math.max(0, r.score - 50); rgSay(r, 'no', { t: hit, p }); return { p, t: hit }; }
+        r.hits++; r.streak++; r.best = Math.max(r.best, r.streak); if (zone === 2) r.heads++;
+        if (r.mode === 'line') { const pts = Math.round((zone === 2 ? 20 : 10) * (1 + (hit.y - r.y) / 25) * rgMult(r.streak)); r.score += pts; rgSay(r, 'hit', { t: hit, p, head: zone === 2, pts }); }
+        else rgSay(r, 'hit', { t: hit, p, head: zone === 2 });
+        if (r.mode === 'draw') rgDrawn(r);
+        return { p, t: hit, head: zone === 2 };
+    }
+    const rgMult = s => Math.min(3, 1 + Math.floor(s / 5) * 0.5);
+
+    // ── The firing line: a minute of boards in the lanes, more at once and for less long ──
+    function rgLine(r, dt) {
+        const left = r.C.secs - r.clock;
+        if (left <= 0) { rgEnd(r); return; }
+        if (Math.ceil(left) <= 5 && Math.ceil(left) !== Math.ceil(left + dt)) rgSay(r, 'tick', { n: Math.ceil(left) });
+        const k = r.clock / r.C.secs, life = 2.7 - 1.1 * k, all = r.w.targets;
+        all.forEach(t => { if (t.st === 'up' && r.t - t.at > life) { t.st = 'gone'; if (!t.no) { r.streak = 0; rgSay(r, 'gone', { t }); } } });
+        r.w.targets = all.filter(t => t.st === 'up' || t.up > 0);
+        if (r.t < r.next || r.w.targets.filter(t => t.st === 'up').length >= 2 + Math.floor(k * 2.99)) return;
+        for (let i = 0; i < 20; i++) {
+            const x = 3.5 + 2 * Math.floor(r.rnd() * 5), y = r.y + [7, 9, 12, 16, 21][Math.floor(r.rnd() * 5)];
+            if (r.w.targets.some(t => Math.abs(t.x0 - x) < 1.2)) continue;
+            const t = { id: r.next, zone: 0, x, y, x0: x, y0: y, dir: Math.PI, z: r.rnd() < 0.3 ? 0.25 : 0.55, ph: 6 * r.rnd(), slide: k > 0.35 && r.rnd() < 0.35, no: r.clock > 6 && r.rnd() < 0.15 };
+            r.w.targets.push(t); rgPop(r, t); break;
+        }
+        r.next = r.t + 0.28 + 0.3 * r.rnd();
     }
 
-    // ── Aim runs ─────────────────────────────────────────────────────
-    // A run carries its own rules (cnt targets, rk size, spd, dv drift px/s, shr shrink ms, life expiry ms), so
-    // Endless' levels and Levels' stages reuse one engine. base: the scenario whose behaviour it plays.
-    function aimNewRun(id, mode, diff, sp, stage, skill) {
-        const S = AIM_SCEN[id], D = AIM_DIFF[diff];
-        const run = { id, mode, diff, sp, len: S.len ? S.len * 1000 : Infinity, el: 0, score: 0, hits: 0, shots: 0, streak: 0, bestStreak: 0, nid: 1,
-            tg: [], kills: [], marks: [], fx: [], trail: [], onMs: 0, onRun: 0, spark: new Array(30).fill(0), over: false,
-            base: id, cnt: S.count, rk: 1, spd: D.speed, dv: D.drift && id === 'chaos' ? 60 * D.speed : 0, shr: id === 'shrink' ? S.life * D.life : 0, life: 0, bonusKills: 0, frenzy: 0 };
-        if (id === 'sprint') run.pen = 0;
-        if (id === 'endless') Object.assign(run, { left: 15000, lvl: 1, life: S.life * D.life, life0: S.life * D.life, nextBonus: 20, bonusAt: 25000, hitPts: 0, streakPts: 0 });
-        if (id === 'levels') {
-            const G = AIM_STAGES[stage], r = skill || 1, b = AIM_SCEN[G.base];
-            Object.assign(run, { stage, G, skill: r, base: G.base, len: G.len * 1000, cnt: G.goal === 'boss' ? 0 : b.count, rk: (G.k || 1) / Math.sqrt(r), spd: r,
-                dv: (G.drift || 0) * r, shr: (G.shr || (G.base === 'shrink' ? b.life : 0)) / r, life: G.life ? G.life / r : 0, missMs: G.missMs || 0, goalN: 0, clear: false,
-                nextBonus: G.every || Infinity, bonusAt: Infinity, minionAt: 0 });
-        }
-        return run;
+    // ── The quick draw: wait for the board, then hit it. Firing before it shows is a false start; the third ends the run ──
+    function rgRound(r) { r.round++; r.draw = 'wait'; r.until = r.t + RG_WAIT[0] + r.rnd() * (RG_WAIT[1] - RG_WAIT[0]); r.w.targets = r.w.targets.filter(t => t.up > 0 && t.st !== 'up'); }
+    function rgDraw(r) {
+        if (r.draw === 'wait' && r.t >= r.until) {
+            const t = { id: r.round, zone: 0, x: 3.5 + 2 * Math.floor(r.rnd() * 5), y: r.y + 8 + 3 * r.rnd(), dir: Math.PI, z: 0.55, ph: 0 };
+            t.x0 = t.x; t.y0 = t.y; r.w.targets.push(t); r.draw = 'go'; r.goAt = 0; rgPop(r, t); t.up = 0.6;
+        } else if ((r.draw === 'hit' || r.draw === 'early') && r.t >= r.until) { if (r.round >= r.C.rounds && r.draw === 'hit') rgEnd(r); else { if (r.draw === 'early') r.round--; rgRound(r); } }
     }
-    // Bonus 1.6× (design M5), boss and its minions (M12); the 3D boss stays inside the 28° tall window.
-    const aimKindK = (kind, ang) => kind === 'bonus' ? 1.6 : kind === 'boss' ? (ang ? 1.8 : 2.3) : kind === 'minion' ? 0.65 : 1;
-    function aimAddTarget(run, aim, rnd, kind) {
-        rnd = rnd || Math.random;
-        const sp = run.sp, r = aimRadius(sp, run.base, run.diff) * run.rk * aimKindK(kind, sp.ang);
-        if (run.base === 'tracking') {
-            const t = { id: run.nid++, r, r0: r, born: run.el, ph: [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3, rnd() * 6.3] };
-            aimTrackPos(run, t); run.tg.push(t); return t;
-        }
-        // 2D: the bonus spawns with room for its rings (1.6×), the boss for its health bar.
-        const p = aimSpawnAt(sp, sp.ang ? r : kind === 'bonus' ? r * 1.6 : kind === 'boss' ? r * 1.3 : r, run.tg, aim, rnd);
-        if (!p) return null;
-        const t = { id: run.nid++, x: p.x, y: p.y, r, r0: r, born: run.el, vx: 0, vy: 0 };
-        const dv = kind === 'boss' ? 45 : kind ? 0 : run.dv;
-        if (dv) { const a = rnd() * 6.283, v = sp.ang ? dv / AIM_PX_DEG : dv * sp.k; t.vx = Math.cos(a) * v; t.vy = Math.sin(a) * v; }
-        if (kind) { t.kind = kind; if (kind === 'bonus') t.hp = AIM_BONUS_HP; if (kind === 'boss') { t.hp = run.G.n; t.armor = true; } }
-        run.tg.push(t);
-        return t;
+    // The clock starts with the frame that first shows the board, not with the timer.
+    function rgShown(r) { if (r.draw === 'go' && !r.goAt) r.goAt = r.t; }
+    function rgFalse(r) {
+        if (r.draw === 'go' || r.t - r.last < RG_BOUNCE || r.draw === 'hit') return;
+        r.last = r.t; if (r.draw === 'early') return;
+        r.fs++; rgSay(r, 'early', { n: r.fs });
+        if (r.fs >= RG_FALSE) { r.fail = true; rgEnd(r); return; }
+        r.draw = 'early'; r.until = r.t + 1.4;
     }
-    function aimFill(run, aim, rnd) { for (let n = run.tg.filter(t => !t.kind).length; n < run.cnt; n++) if (!aimAddTarget(run, aim, rnd)) break; }
-    // The first frame of a run: its targets, and the boss stage's boss and two minions.
-    function aimStart(run, aim, rnd) {
-        aimFill(run, aim, rnd);
-        if (run.G && run.G.goal === 'boss') ['boss', 'minion', 'minion'].forEach(k => aimAddTarget(run, aim, rnd, k));
+    function rgDrawn(r) { const ms = Math.round((r.t - (r.goAt || r.t)) * 1000); r.times.push(ms); r.draw = 'hit'; r.until = r.t + 0.9; r.last = r.t; rgSay(r, 'drawn', { ms }); }
+
+    // ── The end, and what it is worth ─────────────────────────────────
+    // A course's time so far, in seconds.
+    const rgNow = r => Math.max(0, r.clock - RG_HEAD * r.heads + RG_NO * r.nos);
+    function rgEnd(r) { if (r.over) return; r.over = true; r.phase = 'done'; rgSay(r, 'end'); }
+    // A result's medal: 3 gold, 2 silver, 1 bronze, 0. v: ms, or the line's points.
+    function rgMedal(id, v) { const C = id === 'line' ? RG_LINE : id === 'draw' ? RG_DRAW : RG_COURSES[id], i = v > 0 ? C.par.findIndex(p => (id === 'line' ? v >= p : (id === 'draw' ? v : v / 1000) <= p)) : -1; return i < 0 ? 0 : 3 - i; }
+    // { value (what the board ranks), low (less is better), medal 0–3, lines [[label, text]] }. A course: the clock, less heads, plus what was left or hit wrongly.
+    function rgResult(r) {
+        const acc = r.shots ? Math.round(100 * (r.hits + r.nos) / r.shots) : 0, s = v => v.toFixed(2) + ' s';
+        if (r.mode === 'line') return { value: r.score, low: false, medal: rgMedal('line', r.score), acc, lines: [['Hits', String(r.hits)], ['Heads', String(r.heads)], ['Best streak', String(r.best)]].concat(r.nos ? [['Blue ones hit', String(r.nos)]] : []) };
+        if (r.mode === 'draw') { const avg = r.times.length ? Math.round(r.times.reduce((a, b) => a + b, 0) / r.times.length) : 0; return { value: r.fail ? 0 : avg, low: true, fail: !!r.fail, medal: r.fail ? 0 : rgMedal('draw', avg), acc, lines: (r.times.length ? [['Draws', r.times.join(' · ')]] : []).concat([['False starts', r.fs + ' of ' + RG_FALSE]]) }; }
+        const left = r.w.targets.filter(t => !t.no && t.st !== 'hit').length, time = Math.max(1, r.clock - RG_HEAD * r.heads + RG_MISS * left + RG_NO * r.nos);
+        return { value: Math.round(time * 1000), low: true, medal: rgMedal(r.id, Math.round(time * 1000)), acc, left, lines: [['Clock', s(r.clock)]].concat([[r.heads, r.heads === 1 ? ' head' : ' heads', '−', RG_HEAD], [left, ' left standing', '+', RG_MISS], [r.nos, r.nos === 1 ? ' blue one hit' : ' blue ones hit', '+', RG_NO]].filter(l => l[0]).map(l => [l[0] + l[1], l[2] + s(l[0] * l[3])])) };
     }
-    // Tracking: two sines per axis, phases per target; speed scales with difficulty.
-    function aimTrackPos(run, t) {
-        const sp = run.sp, s = run.el / 1000 * run.spd, p = t.ph;
-        const ux = 0.62 * Math.sin(0.9 * s + p[0]) + 0.38 * Math.sin(1.7 * s + p[1]), uy = 0.6 * Math.sin(1.1 * s + p[2]) + 0.4 * Math.sin(0.7 * s + p[3]);
-        if (sp.ang) { t.x = ux * (sp.y1 - t.r); t.y = (sp.p0 + sp.p1) / 2 + uy * ((sp.p1 - sp.p0) / 2 - t.r); return; }
-        // The band between the HUD holes: those in the top half push the top down, those in the bottom half
-        // pull the bottom up (Max has both; a corner hole a quarter wide or more counts).
-        const band = q => q.w >= sp.w / 4, top = sp.holes.reduce((m, q) => band(q) && q.y + q.h / 2 < sp.h / 2 ? Math.max(m, q.y + q.h) : m, sp.edge);
-        const bot = sp.holes.reduce((m, q) => band(q) && q.y + q.h / 2 >= sp.h / 2 ? Math.min(m, q.y) : m, sp.h - sp.edge);
-        t.x = sp.w / 2 + ux * (sp.w / 2 - t.r - sp.edge);
-        t.y = (top + bot) / 2 + uy * ((bot - top) / 2 - t.r);
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE HALL (3D, on pool-gpu.js)
+    // ═══════════════════════════════════════════════════════════════════
+    // A course as things to draw: plywood walls, barrels, crates and lamps in a dark hall, from the same solids the rules use.
+    // Every face gets its own patch of one light map, which range-gl.js fills once: lamps, their shadows, dark corners.
+    //   rgBuild      a world's mesh, the mesh that bakes it, its lamps and its height field
+    //   rgSurfaces   what things are made of: tiles for one texture array
+    //   rgBoards     the targets' boards; rgSigns the floor's marks and the hall's neon
+    //   rgGunMesh    the gun in your hands
+    // Materials: [r, g, b, tile (+16: it glows)], in RG_MAT's order.
+    const RG_MAT = [['#A8A29A', 0], ['#E6C592', 1], ['#8E7F86', 2], ['#C2452F', 4], ['#2F6F9E', 4], ['#D9A566', 3], ['#B98F5C', 1], ['#3A3740', 4], ['#FFE9C4', 16], ['#FF4F9A', 16], ['#35D6FF', 16], ['#2C2A2E', 4], ['#E8B62C', 4], ['#4E8F5E', 4]];
+    const RG_ATLAS = 1024, RG_EDGE = 2.5, RG_LAMP = 3.9;
+
+    function rgBuild(w) {
+        const faces = [], T = RG_EDGE, x0 = -T, x1 = w.W + T, y0 = -T, y1 = w.H + T, add = (a, b, k) => a.map((v, i) => v + b[i] * k), len = a => Math.hypot(a[0], a[1], a[2]);
+        // A flat piece: a corner, its two sides, where it faces, what of, texture repeats, light-map texels a metre.
+        const face = (o, u, v, n, m, tu, tv, d) => faces.push({ o, u, v, n, m, t: [tu === undefined ? len(u) / 2.44 : tu, tv === undefined ? len(v) / 2.44 : tv], w: Math.max(2, Math.ceil(len(u) * (d || 8))), h: Math.max(2, Math.ceil(len(v) * (d || 8))) });
+        const box = (a0, a1, b0, b1, c0, c1, side, top, tile, d) => {
+            const X = a1 - a0, Y = b1 - b0, Z = c1 - c0, r = tile ? [1, 1] : [];
+            face([a0, b0, c0], [X, 0, 0], [0, 0, Z], [0, -1, 0], side, r[0], r[1], d); face([a1, b1, c0], [-X, 0, 0], [0, 0, Z], [0, 1, 0], side, r[0], r[1], d);
+            face([a0, b1, c0], [0, -Y, 0], [0, 0, Z], [-1, 0, 0], side, r[0], r[1], d); face([a1, b0, c0], [0, Y, 0], [0, 0, Z], [1, 0, 0], side, r[0], r[1], d);
+            face([a0, b0, c1], [X, 0, 0], [0, Y, 0], [0, 0, 1], top, r[0], r[1], d);
+            if (c0 > 0.02) face([a0, b1, c0], [X, 0, 0], [0, -Y, 0], [0, 0, -1], top, r[0], r[1], d);
+        };
+        // Round things: [radius, z] up the side, n sides.
+        const round = (x, y, prof, n, m, d) => { for (let i = 1; i < prof.length; i++) for (let k = 0; k < n; k++) {
+            const [r0, z0] = prof[i - 1], [r1, z1] = prof[i], a = k / n * 6.2832, b = (k + 1) / n * 6.2832, q = (r, t) => [x + r * Math.cos(t), y + r * Math.sin(t)], p0 = q(r0, a), p1 = q(r0, b), mid = (a + b) / 2, dr = r1 - r0, dz = z1 - z0, l = Math.hypot(dr, dz) || 1;
+            if (Math.abs(r0 - r1) < 0.2 || r1 < 0.01) face([p0[0], p0[1], z0], [p1[0] - p0[0], p1[1] - p0[1], 0], [(r1 - r0) * Math.cos(a), (r1 - r0) * Math.sin(a), dz], [Math.cos(mid) * dz / l, Math.sin(mid) * dz / l, -dr / l], m, 0.2, 0.3, d);
+        } };
+        // The hall: floor, four walls, the roof and its trusses; a tube of neon down each side.
+        face([x0, y0, 0], [x1 - x0, 0, 0], [0, y1 - y0, 0], [0, 0, 1], 0, (x1 - x0) / 4, (y1 - y0) / 4, 10);
+        [[[x0, y1, 0], [x1 - x0, 0, 0], [0, -1, 0]], [[x1, y0, 0], [x0 - x1, 0, 0], [0, 1, 0]], [[x0, y0, 0], [0, y1 - y0, 0], [1, 0, 0]], [[x1, y1, 0], [0, y0 - y1, 0], [-1, 0, 0]]].forEach(([o, u, n]) => face(o, u, [0, 0, RG_ROOF], n, 2, len(u) / 3, RG_ROOF / 3, 4));
+        face([x0, y1, RG_ROOF], [x1 - x0, 0, 0], [0, y0 - y1, 0], [0, 0, -1], 7, (x1 - x0) / 2, (y1 - y0) / 2, 2);
+        for (let y = y0 + 3; y < y1; y += 5.2) { box(x0, x1, y - 0.07, y + 0.07, 5.55, 5.72, 11, 11, false, 2); box(x0, x1, y - 0.05, y + 0.05, 4.95, 5.05, 11, 11, false, 2); for (let x = x0 + 1.3; x < x1; x += 2.6) box(x - 0.04, x + 0.04, y - 0.04, y + 0.04, 5.05, 5.55, 11, 11, false, 2); }
+        [[x0 + 0.12, 9], [x1 - 0.12, 10]].forEach(([x, m]) => box(x - 0.03, x + 0.03, y0 + 1, y1 - 1, 4.4, 4.46, m, m, false, 1));
+        // What the rules bump into: walls with a post at each end, low ones capped in yellow, barrels, crates.
+        w.solids.forEach((s, i) => {
+            if (s.kind === 'wall') { box(s.x0, s.x1, s.y0, s.y1, 0, s.h, 1, 6); [[s.x0, s.y0], [s.x1, s.y1]].forEach(([x, y], k) => box(x - 0.05 + (k ? 0 : -0.01), x + 0.05 + (k ? 0.01 : 0), y - 0.05 + (k ? 0 : -0.01), y + 0.05 + (k ? 0.01 : 0), 0, s.h + 0.08, 6, 6, false, 5)); }
+            else if (s.kind === 'low') { box(s.x0, s.x1, s.y0, s.y1, 0, s.h - 0.05, 1, 6); box(s.x0 - 0.04, s.x1 + 0.04, s.y0 - 0.04, s.y1 + 0.04, s.h - 0.05, s.h, 12, 12); }
+            else if (s.kind === 'barrel') { const x = (s.x0 + s.x1) / 2, y = (s.y0 + s.y1) / 2, m = i % 3 ? 3 : 4; round(x, y, [[0.29, 0], [0.29, 0.27], [0.31, 0.29], [0.29, 0.31], [0.29, 0.57], [0.31, 0.59], [0.29, 0.61], [0.29, 0.86], [0.27, 0.88]], 12, m, 6); round(x, y, [[0.27, 0.85], [0.001, 0.851]], 12, m, 6); }
+            else for (let z = 0, k = 0; z < s.h - 0.1; z += 0.9, k++) { const j = k ? 0.05 : 0; box(s.x0 + j, s.x1 - 0.04 + j, s.y0 + 0.02 - j / 2, s.y1 - 0.02 - j / 2, z, z + 0.88, 5, 5, true, 10); }
+        });
+        // Lamps over the floor you can stand on: a dome on a cable, bright underneath.
+        const lamps = [], open = (x, y) => { const c = w.at(Math.floor(x), Math.floor(y)); return c !== ' ' && c !== '#'; };
+        const cols = Math.max(1, Math.round(w.W / 6.4));
+        for (let y = 2.8; y < w.H; y += 5.4) for (let i = 0, x; (x = w.W / cols * (i + 0.5)) < w.W; i++) for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1.2], [0, -1.2]]) if (open(x + a, y + b)) { lamps.push([x + a, y + b, RG_LAMP]); break; }
+        lamps.length = Math.min(lamps.length, 24);
+        lamps.forEach(([x, y, z]) => { round(x, y, [[0.33, z], [0.3, z + 0.1], [0.17, z + 0.2], [0.05, z + 0.24], [0.04, z + 0.34]], 12, 11, 3); round(x, y, [[0.3, z + 0.015], [0.001, z - 0.03]], 12, 8, 1); box(x - 0.01, x + 0.01, y - 0.01, y + 0.01, z + 0.34, RG_ROOF, 11, 11, false, 1); });
+
+        // Patches of light map, tallest first on shelves; the drawn corners sit on texel middles, the baked quad covers them all.
+        const N = RG_ATLAS, out = [], bake = []; let sx = 0, sy = 0, sh = 0, floor = null;
+        faces.slice().sort((a, b) => b.h - a.h).forEach(f => { if (sx + f.w > N) { sx = 0; sy += sh; sh = 0; } f.x = sx; f.y = sy; sx += f.w; sh = Math.max(sh, f.h); });
+        if (sy + sh > N) console.warn('Range: the light map is full', sy + sh);
+        faces.forEach((f, i) => {
+            const at = (a, b) => add(add(f.o, f.u, a), f.v, b), ea = 0.5 / (f.w - 1), eb = 0.5 / (f.h - 1);
+            [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]].forEach(([a, b]) => {
+                out.push(...at(a, b), ...f.n, f.m, (f.x + 0.5 + a * (f.w - 1)) / N, (f.y + 0.5 + b * (f.h - 1)) / N, a * f.t[0], b * f.t[1]);
+                bake.push(...at(a ? 1 + ea : -ea, b ? 1 + eb : -eb), ...f.n, f.m, (f.x + a * f.w) / N, (f.y + b * f.h) / N);
+            });
+            if (!i) floor = [(f.x + 0.5) / N, (f.y + 0.5) / N, (f.w - 1) / N / (x1 - x0), (f.h - 1) / N / (y1 - y0)];
+        });
+        // Two maps from above in one, 8 a metre: how high things stand, for the bake's shadows (0–255 for 0–4 m), and the lamps as
+        // a dull floor mirrors them.
+        const gw = Math.ceil((x1 - x0) * 8), gh = Math.ceil((y1 - y0) * 8), grid = new Uint8Array(gw * gh * 2);
+        w.solids.forEach(s => { for (let j = Math.floor((s.y0 - y0) * 8 + 0.3); j < (s.y1 - y0) * 8 - 0.3; j++) for (let i = Math.floor((s.x0 - x0) * 8 + 0.3); i < (s.x1 - x0) * 8 - 0.3; i++) grid[(j * gw + i) * 2] = Math.max(grid[(j * gw + i) * 2], Math.min(255, s.h / 4 * 255)); });
+        lamps.forEach(l => { const X = (l[0] - x0) * 8, Y = (l[1] - y0) * 8; for (let j = Math.max(0, Math.floor(Y - 14)); j < Math.min(gh, Y + 14); j++) for (let i = Math.max(0, Math.floor(X - 14)); i < Math.min(gw, X + 14); i++) { const k = (j * gw + i) * 2 + 1; grid[k] = Math.min(255, grid[k] + 255 * Math.exp(-((i + 0.5 - X) ** 2 + (j + 0.5 - Y) ** 2) / 64 * 1.6)); } });
+        return { out, bake, lamps, floor, grid, gw, gh, box: [x0, y0, x1 - x0, y1 - y0], used: sy + sh };
     }
-    // Rescale a live 2D run when the viewport changes size (footer hides, Max opens).
-    function aimRescale(run, sp) {
-        const o = run.sp; run.sp = sp;
-        if (sp.ang || o.ang || !o.w || !o.h) return;
-        const sx = sp.w / o.w, sy = sp.h / o.h, sk = sp.k / o.k;
-        for (const t of run.tg) { t.x *= sx; t.y *= sy; t.r *= sk; t.r0 *= sk; t.vx *= sk; t.vy *= sk; }
-        for (const m of run.marks.concat(run.fx)) { m.x *= sx; m.y *= sy; if (m.r) m.r *= sk; }
-        for (const p of run.trail) { p.x *= sx; p.y *= sy; }
+
+    // ── What things are made of ───────────────────────────────────────
+    const RG_TILE = 512;
+    // Tiles 0–4: concrete, plywood, brick, a crate's side, plain steel. Each repeats without a seam; colour comes from RG_MAT.
+    function rgSurfaces(mk) {
+        const S = RG_TILE, rnd = ppRandom(4);
+        return ['concrete', 'ply', 'brick', 'crate', 'steel'].map(what => {
+            const cv = mk(S, S), c = cv.getContext('2d'), all = f => [-S, 0, S].forEach(a => [-S, 0, S].forEach(b => { c.save(); c.translate(a, b); f(); c.restore(); })), line = (ink, w, pts) => { c.strokeStyle = ink; c.lineWidth = w; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.stroke(); };
+            const grain = (n, a, w, h) => { for (let i = 0; i < n; i++) { c.fillStyle = (rnd() < 0.5 ? 'rgba(0,0,0,' : 'rgba(255,255,255,') + a * rnd() + ')'; c.fillRect(rnd() * S, rnd() * S, w, h); } };
+            const blots = (n, a, r) => { for (let i = 0; i < n; i++) { const x = rnd() * S, y = rnd() * S, q = r * (0.4 + rnd()), dark = rnd() < 0.6; all(() => { const g = c.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, (dark ? 'rgba(0,0,0,' : 'rgba(255,255,255,') + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - q, y - q, 2 * q, 2 * q); }); } };
+            c.fillStyle = { concrete: '#C9C5C0', ply: '#E2CDA8', brick: '#8D8684', crate: '#D8BE95', steel: '#DCDCDE' }[what]; c.fillRect(0, 0, S, S);
+            if (what === 'concrete') {
+                blots(46, 0.1, 90); grain(9000, 0.16, 1.5, 1.5);
+                for (let i = 0; i < 5; i++) { let x = rnd() * S, y = rnd() * S; const pts = [[x, y]]; for (let k = 0; k < 9; k++) pts.push([x += 26 * (rnd() - 0.3), y += 26 * (rnd() - 0.5)]); all(() => line('rgba(40,36,34,.4)', 1.1, pts)); }
+                line('rgba(30,28,28,.7)', 3, [[0, 1], [S, 1]]); line('rgba(30,28,28,.7)', 3, [[1, 0], [1, S]]);
+            } else if (what === 'ply') {
+                blots(20, 0.06, 80);
+                for (let i = 0; i < 150; i++) { const x = rnd() * S, a = 6 * (rnd() - 0.5), b = 5 + 9 * rnd(); all(() => line('rgba(120,78,36,' + (0.05 + 0.16 * rnd()) + ')', 0.7 + 1.6 * rnd(), Array.from({ length: 17 }, (_, k) => [x + a * Math.sin(k / 16 * 6.2832) + b * Math.sin(k / 8 * 6.2832) * 0.3, k * S / 16]))); }
+                for (let i = 0; i < 5; i++) { const x = rnd() * S, y = rnd() * S; all(() => { c.fillStyle = 'rgba(96,58,26,.5)'; c.beginPath(); c.ellipse(x, y, 4, 7, 0, 0, 7); c.fill(); }); }
+                [0, S / 2].forEach(x => { line('rgba(60,38,18,.85)', 3, [[x + 1, 0], [x + 1, S]]); for (let y = 26; y < S; y += 66) [x + 11, x + S - 9].forEach(q => { c.fillStyle = 'rgba(50,44,40,.7)'; c.beginPath(); c.arc(q % S, y, 2.2, 0, 7); c.fill(); }); });
+                line('rgba(60,38,18,.7)', 3, [[0, 1], [S, 1]]);
+            } else if (what === 'brick') {
+                for (let r = 0; r < 16; r++) for (let k = -1; k < 6; k++) { const v = 0.75 + 0.4 * rnd(); c.fillStyle = 'rgb(' + [150 * v, 112 * v, 104 * v].map(Math.round) + ')'; c.fillRect(k * S / 5 + (r % 2) * S / 10 + 2, r * S / 16 + 2, S / 5 - 4, S / 16 - 4); }
+                blots(26, 0.12, 80); grain(6000, 0.2, 2, 2);
+            } else if (what === 'crate') {
+                for (let i = 0; i < 6; i++) { const v = 0.82 + 0.25 * rnd(); c.fillStyle = 'rgb(' + [214 * v, 184 * v, 138 * v].map(Math.round) + ')'; c.fillRect(0, i * S / 6, S, S / 6 - 4); }
+                for (let i = 0; i < 90; i++) { const y = rnd() * S; line('rgba(110,70,30,' + 0.2 * rnd() + ')', 1.4, [[0, y], [S, y + 8 * (rnd() - 0.5)]]); }
+                [[0, 0, S, 52], [0, S - 52, S, 52], [0, 0, 52, S], [S - 52, 0, 52, S]].forEach(q => { c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(q[0] - 3, q[1] - 3, q[2] + 6, q[3] + 6); c.fillStyle = '#CFAE7C'; c.fillRect(...q); });
+                c.fillStyle = 'rgba(40,34,30,.8)'; [26, S - 26].forEach(x => [26, S / 2, S - 26].forEach(y => { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); })); grain(3000, 0.14, 2, 1);
+            } else { blots(16, 0.07, 110); grain(2600, 0.1, 6, 1); for (let i = 0; i < 14; i++) { const x = rnd() * S, y = rnd() * S; line('rgba(40,30,26,.28)', 1.4, [[x, y], [x + 30 * rnd(), y + 26 * (rnd() - 0.5)]]); } }
+            return cv;
+        });
     }
-    function aimHitAt(run, aim) { for (const t of run.tg) if (aimDist(run.sp, aim, t) <= t.r) return t; return null; }
-    // A text popup (no burst): c colours it (good, red, gold, muted, accent).
-    const aimPop = (run, x, y, pts, sub, c, dy) => run.fx.push({ x, y, at: run.el, pts, sub: sub || '', c: c || '', pop: true, dy: dy || 0 });
-    function aimShoot(run, aim, rnd) {
-        if (run.over || run.base === 'tracking') return null;
-        const t = aimHitAt(run, aim);
-        // The armoured boss deflects: not a shot, not a miss.
-        if (t && t.kind === 'boss' && t.armor) { aimPop(run, aim.x, aim.y, '0', 'DEFLECTED', 'muted'); return null; }
-        run.shots++;
-        if (!t) { run.streak = 0; aimMissCost(run, aim); run.marks.push({ x: aim.x, y: aim.y, at: run.el }); return null; }
-        run.hits++; run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak);
-        const ttk = run.el - t.born, m = aimMult(run.streak);
-        run.kills.push({ at: run.el, ttk });
-        run.spark[Math.min(29, Math.floor(run.el / run.len * 30))]++;
-        if (t.kind === 'bonus' || t.kind === 'boss') return aimHitBig(run, t, aim);
-        // Chaos is hits × 10, as the ranked board always was; the practice scenarios pay the streak multiplier.
-        let pts = run.id === 'chaos' || run.id === 'levels' ? 10 : run.id === 'sprint' ? 100 : Math.round(10 * m), c = '';
-        let sub = run.id === 'flick' ? 'TTK ' + Math.round(ttk) + ' MS' : run.streak < 2 ? '' : run.id === 'chaos' || run.id === 'sprint' ? 'STREAK ' + run.streak : (m > 1 ? '×' + m + ' · ' : '') + 'STREAK ' + run.streak;
-        let label = '+' + pts;
-        if (run.id === 'endless') {
-            // Points: 20 + 10 a level, the streak multiplier, ×2 in Frenzy. Time: 2–5 s, shrinking with hits, so a run always ends.
-            const fr = run.el < run.frenzy ? 2 : 1, b = (10 + 10 * run.lvl) * fr;
-            pts = Math.round(b * m); run.hitPts += b; run.streakPts += pts - b;
-            const g = (2000 + 3000 * (rnd || Math.random)()) * 40 / (40 + run.hits);
-            run.left += g;
-            label = '+' + (g / 1000).toFixed(1) + ' s'; c = fr > 1 ? 'gold' : 'good';
-            sub = '+' + pts + (fr > 1 ? ' · ×2 FRENZY' : run.streak >= 2 ? ' · STREAK ' + run.streak : '');
-        } else if (run.id === 'levels') {
-            if (t.kind === 'minion') {
-                pts = 50; label = '+50'; sub = 'MINION';
-                const b = run.tg.find(q => q.kind === 'boss');
-                if (b) { b.armor = false; b.vuln = run.el + AIM_VULN_MS; }
-                run.minionAt = run.el + 1500;
-            } else if (run.G.goal === 'hits') { run.goalN++; sub = 'GOAL ' + run.goalN + ' / ' + run.G.n; }
-        }
-        run.score += pts;
-        run.fx.push({ x: t.x, y: t.y, r: t.r, at: run.el, pts: label, sub, c, col: t.kind || '' });
-        run.tg = run.tg.filter(q => q !== t);
-        if (run.id === 'endless' && run.hits % 15 === 0) aimLevelUp(run, t);
-        aimFill(run, aim, rnd);
-        aimGoal(run);
-        return t;
+    // The targets: three gunmen and a no-shoot, painted boards on a stake. 0.9 × 1.8 m, the board's foot 0.6 m up.
+    function rgBoards(mk) {
+        const W = 512, H = 1024, k = W / 0.9;
+        return [['#C8402E', '#F2E6D2', 0], ['#D9742A', '#F2E6D2', 1], ['#A8323E', '#F2E6D2', 2], ['#3E8FC4', '#FFFFFF', 3]].map(([ink, paper, who]) => {
+            const cv = mk(W, H), c = cv.getContext('2d'); c.translate(W / 2, H - 0.6 * k); c.scale(k, -k);
+            const cut = g => { c.beginPath(); for (let i = 0; i <= 40; i++) { const v = i / 40 * 0.62; c.lineTo(0.17 + 0.13 * v + g, v - (i ? 0 : g)); } for (let i = 0; i <= 14; i++) { const v = 0.62 + i / 14 * 0.235; c.lineTo(Math.max(0.06, 0.25 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.62) / 0.24, 2)))) + g, v); } c.lineTo(0.06 + g, 0.92); c.arc(0, 1.02, 0.13 + g, -0.95, Math.PI + 0.95); c.lineTo(-0.06 - g, 0.86); for (let i = 14; i >= 0; i--) { const v = 0.62 + i / 14 * 0.235; c.lineTo(-Math.max(0.06, 0.25 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.62) / 0.24, 2)))) - g, v); } for (let i = 40; i >= 0; i--) { const v = i / 40 * 0.62; c.lineTo(-0.17 - 0.13 * v - g, v - (i ? 0 : g)); } c.closePath(); };
+            const blob = (col, x, y, rx, ry, r) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, r || 0, 0, 7); c.fill(); }, ring = (r, w, y) => { c.strokeStyle = paper; c.lineWidth = w; c.beginPath(); c.arc(0, y, r, 0, 7); c.stroke(); };
+            c.fillStyle = '#A88455'; c.fillRect(-0.035, -0.62, 0.07, 0.8);
+            c.fillStyle = paper; cut(0); c.fill(); c.save(); cut(-0.012); c.clip(); c.fillStyle = ink; c.fillRect(-0.5, -0.1, 1, 1.4);
+            const dark = 'rgba(20,14,18,.55)', pale = 'rgba(255,240,220,.5)';
+            blob(dark, 0, 0.3, 0.035, 0.62); [-1, 1].forEach(s => blob(dark, s * 0.24, 0.3, 0.05, 0.42, s * 0.1));
+            blob('#E3B48C', 0, 1, 0.1, 0.125);
+            if (who === 0) { c.fillStyle = '#241C22'; c.fillRect(-0.2, 1.04, 0.4, 0.12); c.fillRect(-0.12, 1.02, 0.24, 0.035); }
+            if (who === 1) { c.fillStyle = '#2B3A2E'; c.fillRect(-0.2, 0.88, 0.4, 0.09); blob('#2A1E18', 0, 1.13, 0.13, 0.07); }
+            if (who === 2) { blob('#3A2A24', 0, 1.12, 0.14, 0.08); c.fillStyle = '#15121A'; c.fillRect(-0.1, 1.005, 0.2, 0.04); }
+            if (who === 3) { blob('#6A452C', 0, 1.11, 0.14, 0.09); [-1, 1].forEach(s => { blob('#E3B48C', s * 0.17, 0.62, 0.045, 0.06); }); c.strokeStyle = '#FFFFFF'; c.lineWidth = 0.05; c.beginPath(); c.arc(0, 0.34, 0.12, 0, 7); c.moveTo(-0.085, 0.255); c.lineTo(0.085, 0.425); c.stroke(); }
+            else { blob('#17141A', 0.02, 0.42, 0.13, 0.035, 0.12); blob('#17141A', 0.12, 0.38, 0.03, 0.07, 0.2); ring(0.1, 0.012, 0.36); ring(0.045, 0.012, 0.36); ring(0.055, 0.009, 1.02); }
+            blob(pale, -0.1, 0.62, 0.05, 0.16, 0.3); c.restore();
+            c.lineWidth = 0.012; c.strokeStyle = 'rgba(30,20,20,.7)'; cut(0); c.stroke();
+            return cv;
+        });
     }
-    // Bonus: three hits, each within 1.5 s of the last (a lapse refills it), pays +5 s, +250 and Frenzy.
-    // Boss: only while vulnerable (3 s after a minion dies), 150 a hit.
-    function aimHitBig(run, t, aim) {
-        t.hp--;
-        if (t.kind === 'boss') {
-            run.score += 150;
-            aimPop(run, aim.x, aim.y, '+150', 'CORE HIT');
-            if (t.hp > 0) return t;
-            run.fx.push({ x: t.x, y: t.y, r: t.r, at: run.el, pts: '', sub: '', col: 'boss' });
-            run.tg = run.tg.filter(q => q !== t && q.kind !== 'minion');
-            run.goalN = run.G.n; aimGoal(run);
-            return t;
-        }
-        if (t.hp > 0) { t.win = run.el + AIM_BONUS_WIN; aimPop(run, t.x, t.y - t.r * 0.4, '', t.hp + (t.hp > 1 ? ' HITS' : ' HIT') + ' LEFT', 'gold'); return t; }
-        run.score += 250; run.bonusKills++; run.frenzy = run.el + AIM_FRENZY_MS;
-        if (run.id === 'endless') run.left += 5000; else run.goalN++;
-        run.fx.push({ x: t.x, y: t.y, r: t.r, at: run.el, pts: run.id === 'endless' ? '+5 s' : '+250', sub: run.id === 'endless' ? '+250 · FRENZY' : 'BONUS ' + run.goalN + ' / ' + run.G.n, c: 'good', col: 'bonus' });
-        run.tg = run.tg.filter(q => q !== t);
-        aimGoal(run);
-        return t;
+    // Marks, one sheet of 4 × 4: the numbers 1–9, an arrow, stripes, the finish; and the hall's neon across the last row.
+    function rgSigns(mk) {
+        const S = 1024, q = S / 4, cv = mk(S, S), c = cv.getContext('2d'), at = (i, f) => { c.save(); c.translate(i % 4 * q, (i >> 2) * q); f(); c.restore(); };
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        for (let i = 0; i < 9; i++) at(i, () => { c.fillStyle = '#F2C230'; c.font = "700 220px 'Bahnschrift', 'Arial Narrow', sans-serif"; c.fillText(String(i + 1), q / 2, q / 2 + 12); });
+        at(9, () => { c.fillStyle = '#F2C230'; [40, 120].forEach(y => { c.beginPath(); c.moveTo(q / 2, y); c.lineTo(q - 34, y + 78); c.lineTo(q - 34, y + 122); c.lineTo(q / 2, y + 46); c.lineTo(34, y + 122); c.lineTo(34, y + 78); c.fill(); }); });
+        // The house rules, by the start.
+        at(10, () => { c.fillStyle = '#F4EBD8'; c.fillRect(6, 6, q - 12, q - 12); c.fillStyle = '#1D1A20'; c.fillRect(6, 6, q - 12, 54); c.textAlign = 'left'; const t = (s, y, k, z) => { c.fillStyle = k; c.font = '700 ' + z + "px 'Bahnschrift', 'Arial Narrow', sans-serif"; c.fillText(s, 20, y); }; t('HOUSE RULES', 36, '#F4EBD8', 32); t('HEAD', 90, '#1D1A20', 30); t('LEFT UP', 134, '#1D1A20', 30); t('BLUE', 178, '#1F6FA8', 30); c.textAlign = 'right'; [['−0.5 s', 90, '#1F7A45'], ['+3 s', 134, '#B5322C'], ['+5 s', 178, '#B5322C']].forEach(([s, y, k]) => { c.fillStyle = k; c.fillText(s, q - 20, y); }); c.textAlign = 'left'; t('Do not shoot the blue ones', 222, '#5A5148', 18); });
+        at(11, () => { for (let i = 0; i < 64; i++) { c.fillStyle = (i + (i >> 3)) % 2 ? '#F4F0E8' : '#1C1A1E'; c.fillRect(i % 8 * 32, (i >> 3) * 32, 32, 32); } });
+        c.save(); c.translate(S / 2, 3.5 * q + 6); c.lineJoin = 'round'; c.font = "400 150px 'Segoe Script', 'Brush Script MT', cursive";
+        [['rgba(255,79,154,.25)', 34], ['rgba(255,79,154,.55)', 18], ['#FF4F9A', 9]].forEach(([k, w]) => { c.strokeStyle = k; c.lineWidth = w; c.strokeText('The Range', 0, -8); }); c.fillStyle = '#FFF4F6'; c.fillText('The Range', 0, -8);
+        [['rgba(53,214,255,.3)', 22], ['#35D6FF', 9], ['#F2FDFF', 3]].forEach(([k, w]) => { c.strokeStyle = k; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(-390, 92); c.quadraticCurveTo(0, 70, 390, 88); c.stroke(); }); c.restore();
+        return cv;
     }
-    function aimMissCost(run, aim) {
-        const c = run.id === 'sprint' ? 500 : run.id === 'endless' ? 1000 : run.missMs || 0;
-        if (!c) return;
-        if (run.id === 'sprint') run.pen += c; else if (run.id === 'endless') run.left = Math.max(0, run.left - c); else run.el = Math.min(run.len, run.el + c);
-        aimPop(run, aim.x, aim.y, (run.id === 'sprint' ? '+' : '−') + c / 1000 + ' s', run.id === 'sprint' ? 'MISS PENALTY' : 'MISS', 'red');
+    // Where the marks go: [corner, side, side, cell, columns, glow]. An arrow and the number at each call, pointing the way on; the finish; the neon.
+    function rgMarks(w) {
+        const out = [], S = 4, D = {}, q = [], free = (x, y) => !w.solids.some(b => Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) < 0.3);
+        const put = (o, u, v, cell, cols, glow) => { const s0 = cell % 4 / 4, t0 = (cell >> 2) / 4, sw = cols / 4; [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]].forEach(([a, b]) => out.push(...[0, 1, 2].map(i => o[i] + u[i] * a + v[i] * b), s0 + a * sw, t0 + (1 - b) / 4, glow ? 1 : 0, 1)); };
+        w.finish.forEach(([x, y]) => { const i = Math.round(x * S + 2), j = Math.round(y * S + 2); D[i + ',' + j] = 0; q.push([i, j]); put([x, y, 0.006], [1, 0, 0], [0, 1, 0], 11, 1); });
+        for (let h = 0; h < q.length; h++) { const [i, j] = q[h], d = D[i + ',' + j]; [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const k = (i + a) + ',' + (j + b); if (k in D || i + a < 0 || j + b < 0 || i + a > w.W * S || j + b > w.H * S || !free((i + a) / S, (j + b) / S)) return; D[k] = d + Math.hypot(a, b); q.push([i + a, j + b]); }); }
+        // The way from the start, downhill to the finish. A number faces who walks up to it; its arrow points on from there.
+        const path = []; for (let i = Math.round(w.start[0] * S), j = Math.round(w.start[1] * S), n = 0; n < 900; n++) { path.push([i / S, j / S]); let b = null; for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const v = D[(i + a) + ',' + (j + c)]; if (v !== undefined && (!b || v < b[0])) b = [v, i + a, j + c]; } if (!b || (b[1] === i && b[2] === j)) break; i = b[1]; j = b[2]; }
+        const lay = (m, a, cell, on, s) => { const n = [Math.sin(a), Math.cos(a)], r = [n[1], -n[0]]; put([m[0] + n[0] * on - r[0] * s / 2, m[1] + n[1] * on - r[1] * s / 2, 0.007], [r[0] * s, r[1] * s, 0], [n[0] * s, n[1] * s, 0], cell, 1); };
+        Object.keys(w.call).forEach(z => { const c = w.call[z], m = c.reduce((s, p) => [s[0] + p[0] + 0.5, s[1] + p[1] + 0.5], [0, 0]).map(v => v / c.length), at = path.reduce((b, p, i) => { const d = Math.hypot(p[0] - m[0], p[1] - m[1]); return d < b[0] ? [d, i] : b; }, [99, 0])[1], to = (i, j) => { const a = path[Math.max(0, i)], b = path[Math.min(path.length - 1, j)]; return Math.atan2(b[0] - a[0], b[1] - a[1]); };
+            lay(m, to(at - 7, at), +z, -0.95, 0.9); lay(m, to(at, at + 9), 9, 0.15, 1.1); });
+        // The firing line's lanes are numbered.
+        if (!w.finish.length) for (let i = 0; i < 5; i++) lay([3.5 + 2 * i, w.start[1] + 5], 0, i, 0, 1);
+        const [sx, sy] = w.start, wall = rgCast(w, [sx, sy + 2.4, 1.6], [-1, 0, 0]); if (w.finish.length && wall.d < 9) put([sx - wall.d + 0.012, sy + 1.85, 1.05], [0, 1.1, 0], [0, 0, 1.1], 10, 1);
+        const wide = Math.min(9, w.W * 0.6); put([w.W / 2 - wide / 2, w.H + RG_EDGE - 0.04, 3.35], [wide, 0, 0], [0, 0, wide / 4], 12, 4, true);
+        return out;
     }
-    // Endless: a level every 15 hits; targets shrink, live shorter and drift from level 3.
-    function aimLevelUp(run, t) {
-        run.lvl++;
-        const f = run.lvl - 1;
-        run.rk = Math.max(0.6, 1 - 0.06 * f); run.life = run.life0 * Math.max(0.55, 1 - 0.06 * f);
-        run.dv = run.lvl >= 3 ? (30 + 8 * (run.lvl - 3)) * AIM_DIFF[run.diff].speed : 0;
-        aimPop(run, t.x, t.y, '', 'LEVEL ' + run.lvl, 'accent', -26);
-    }
-    function aimGoal(run) {
-        if (run.over) return;
-        if (run.id === 'sprint' && run.hits >= AIM_SCEN.sprint.goal) run.over = true;
-        if (run.G && run.G.goal !== 'track' && run.goalN >= run.G.n) { run.clear = true; run.over = true; }
-    }
-    function aimTick(run, dt, aim, rnd) {
-        if (run.over) return;
-        run.el = Math.min(run.len, run.el + dt);
-        const sp = run.sp, s = dt / 1000;
-        if (run.base === 'tracking') {
-            const t = run.tg[0];
-            if (t) {
-                aimTrackPos(run, t);
-                run.trail.push({ x: t.x, y: t.y }); if (run.trail.length > 40) run.trail.shift();
-                const on = !!aim && aimDist(sp, aim, t) <= t.r;
-                t.on = on;
-                if (on) {
-                    run.onMs += dt; run.onRun += dt; run.streak = Math.floor(run.onRun / 1000); run.bestStreak = Math.max(run.bestStreak, run.streak);
-                    run.score += s * 40 * aimMult(run.streak);
-                    run.spark[Math.min(29, Math.floor(run.el / run.len * 30))] += dt;
-                } else { run.onRun = 0; run.streak = 0; }
-            }
+
+    // ── The gun in your hands ─────────────────────────────────────────
+    // Forward along y, metres. For pglMesh: position, normal, colour (24 bits). A normal is 1 long on plain parts, 2 on bare metal, 3 on what glows; 3 more on what rides on the pistol's slide.
+    function rgGunMesh(kind) {
+        const out = [], num = hex => parseInt(hex.slice(1), 16), tri = (a, b, c, n, k, g) => { const m = n.map(v => v * (g || 1)); [a, b, c].forEach(p => out.push(...p, ...m, k)); };
+        const flat = (pts, n, k, g) => { for (let i = 2; i < pts.length; i++) tri(pts[0], pts[i - 1], pts[i], n, k, g); };
+        // A bar: a convex outline (x, z) run from y0 to y1. A plate: an outline (y, z), w thick across.
+        const run = (pts, lift, k, g, ends) => { const [A, B] = lift, n = pts.length, area = pts.reduce((s, p, i) => { const q = pts[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1; pts.forEach((p, i) => { const q = pts[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, m = ends[2]((q[1] - p[1]) / l * area, -(q[0] - p[0]) / l * area); flat([A(p), A(q), B(q), B(p)], m, k, g); }); flat(pts.map(A), ends[0], k, g); flat(pts.map(B), ends[1], k, g); };
+        const bar = (pts, y0, y1, ink, g) => run(pts, [p => [p[0], y0, p[1]], p => [p[0], y1, p[1]]], num(ink), g, [[0, -1, 0], [0, 1, 0], (a, b) => [a, 0, b]]);
+        const plate = (pts, w, ink, g, x = 0) => run(pts, [p => [x - w / 2, p[0], p[1]], p => [x + w / 2, p[0], p[1]]], num(ink), g, [[-1, 0, 0], [1, 0, 0], (a, b) => [0, a, b]]);
+        const slab = (w, z0, z1, c) => [[-w, z0], [w, z0], [w, z1 - c], [w - c, z1], [c - w, z1], [-w, z1 - c]];
+        // A round length between two points, its ends domed; a chain of them makes a finger.
+        const rod = (a, b, r0, r1, ink, g, n = 10) => {
+            const d = [0, 1, 2].map(i => b[i] - a[i]), l = Math.hypot(...d) || 1, f = d.map(v => v / l), s = Math.abs(f[2]) < 0.9 ? [f[1], -f[0], 0] : [1 - f[0] * f[0], -f[0] * f[1], -f[0] * f[2]], sl = Math.hypot(...s), e1 = s.map(v => v / sl), e2 = [f[1] * e1[2] - f[2] * e1[1], f[2] * e1[0] - f[0] * e1[2], f[0] * e1[1] - f[1] * e1[0]], k = num(ink);
+            // q: how far round the dome (0 its rim, ±1 its tip).
+            const ringAt = (o, r, q) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * 6.2832, c = Math.sqrt(1 - q * q), m = [0, 1, 2].map(j => (e1[j] * Math.cos(t) + e2[j] * Math.sin(t)) * c + f[j] * q); return [[0, 1, 2].map(j => o[j] + m[j] * r), m]; }), rows = [-0.97, -0.75, -0.4, 0].map(q => ringAt(a, r0, q)).concat([0, 0.4, 0.75, 0.97].map(q => ringAt(b, r1, q)));
+            for (let i = 1; i < rows.length; i++) for (let j = 1; j <= n; j++) { const [p, q, u, v] = [rows[i - 1][j - 1], rows[i - 1][j], rows[i][j], rows[i][j - 1]]; [[p, q, u], [p, u, v]].forEach(t => t.forEach(([x, m]) => out.push(...x, ...m.map(c => c * (g || 1)), k))); }
+            flat(rows[7].slice(0, n).map(q => q[0]), f, k, g); flat(rows[0].slice(0, n).map(q => q[0]), f.map(v => -v), k, g);
+        };
+        const chain = (pts, r, ink) => { for (let i = 1; i < pts.length; i++) rod(pts[i - 1], pts[i], r, r * 0.94, ink, 1, 8); };
+        const steel = '#4A4D55', black = '#1D1E22', glove = '#4A4640', seam = '#7A4A30', cuff = '#3C5A86', smg = kind === 'smg';
+        if (!smg) {
+            bar(slab(0.0128, 0.023, 0.053, 0.0045), -0.088, 0.102, steel, 5); bar(slab(0.0118, 0.004, 0.0235, 0.002), -0.074, 0.088, black);
+            for (let i = 0; i < 6; i++) [-1, 1].forEach(s => plate([[-0.082 + i * 0.0052, 0.026], [-0.0795 + i * 0.0052, 0.026], [-0.0795 + i * 0.0052, 0.048], [-0.082 + i * 0.0052, 0.048]], 0.0008, black, 4, s * 0.0131));
+            plate([[0.002, 0.039], [0.034, 0.039], [0.034, 0.0505], [0.002, 0.0505]], 0.001, '#0C0C0E', 4, 0.0128); rod([0, 0.04, 0.038], [0, 0.104, 0.038], 0.0068, 0.0068, '#6A6D76', 2); rod([0, 0.1035, 0.038], [0, 0.1095, 0.038], 0.0046, 0.0046, '#050506');
+            plate([[-0.079, 0.012], [-0.03, 0.012], [-0.045, -0.086], [-0.1, -0.086]], 0.0265, black); plate([[-0.103, -0.085], [-0.042, -0.085], [-0.044, -0.094], [-0.104, -0.094]], 0.029, '#2C2D33');
+            bar([[-0.0022, 0.0525], [0.0022, 0.0525], [0.0022, 0.0595], [-0.0022, 0.0595]], 0.088, 0.094, black, 4); rod([0, 0.0872, 0.0572], [0, 0.0876, 0.0572], 0.0013, 0.0013, '#7CFFB0', 6, 6);
+            [-1, 1].forEach(s => { bar([[s * 0.0036, 0.0525], [s * 0.0092, 0.0525], [s * 0.0092, 0.0598], [s * 0.0036, 0.0598]], -0.082, -0.074, black, 4); rod([s * 0.0062, -0.0828, 0.0566], [s * 0.0062, -0.0824, 0.0566], 0.0011, 0.0011, '#7CFFB0', 6, 6); });
         } else {
-            for (const t of run.tg) {
-                if (!t.vx && !t.vy) continue;
-                t.x += t.vx * s; t.y += t.vy * s;
-                const lo = sp.ang ? [sp.y0, sp.p0] : [sp.edge, sp.edge], hi = sp.ang ? [sp.y1, sp.p1] : [sp.w - sp.edge, sp.h - sp.edge];
-                if (t.x - t.r < lo[0] && t.vx < 0 || t.x + t.r > hi[0] && t.vx > 0) t.vx = -t.vx;
-                if (t.y - t.r < lo[1] && t.vy < 0 || t.y + t.r > hi[1] && t.vy > 0) t.vy = -t.vy;
-                else if (sp.ang && !aimOnView(sp, t, t.r) && (t.y > 0 ? t.vy > 0 : t.vy < 0)) t.vy = -t.vy;
-                for (const q of sp.holes) if (t.x + t.r > q.x && t.x - t.r < q.x + q.w && t.y + t.r > q.y && t.y - t.r < q.y + q.h && (q.y + q.h / 2 < t.y ? t.vy < 0 : t.vy > 0)) t.vy = -t.vy;
-            }
-            // Drift never closes below the gap: approaching pairs swap their normal velocities and part.
-            for (let i = 0; i < run.tg.length; i++) for (let j = i + 1; j < run.tg.length; j++) {
-                const a = run.tg[i], b = run.tg[j], d = aimDist(sp, a, b), min = a.r + b.r + sp.gap;
-                if (d >= min || !d) continue;
-                const nx = (b.x - a.x) / d, ny = (b.y - a.y) / d, va = a.vx * nx + a.vy * ny, vb = b.vx * nx + b.vy * ny;
-                if (va - vb > 0) { a.vx += (vb - va) * nx; a.vy += (vb - va) * ny; b.vx += (va - vb) * nx; b.vy += (va - vb) * ny; }
-                const push = (min - d) / 2 + 0.01; a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
-            }
-            // Shrink and expiry: a vanish is a miss (Endless: −2 s).
-            if (run.shr || run.life) {
-                const end = run.shr && run.life ? Math.min(run.shr, run.life) : run.shr || run.life;
-                for (const t of run.tg.slice()) {
-                    if (t.kind) continue;
-                    const age = run.el - t.born;
-                    if (run.shr) t.r = t.r0 * Math.max(0, 1 - age / run.shr);
-                    if (age < end) continue;
-                    run.shots++; run.streak = 0; run.fx.push({ x: t.x, y: t.y, r: t.r0, at: run.el, vanish: true }); run.tg = run.tg.filter(q => q !== t);
-                    if (run.id === 'endless') { run.left = Math.max(0, run.left - 2000); aimPop(run, t.x, t.y, '−2 s', 'EXPIRED', 'red', -14); }
-                }
-                aimFill(run, aim, rnd);
-            }
-            for (const t of run.tg.slice()) {
-                if (t.kind === 'bonus') {
-                    if (t.win && run.el > t.win) { t.win = 0; t.hp = AIM_BONUS_HP; }
-                    if (run.el - t.born >= AIM_BONUS_LIFE) { run.tg = run.tg.filter(q => q !== t); run.fx.push({ x: t.x, y: t.y, r: t.r0, at: run.el, vanish: true, esc: true }); }
-                } else if (t.kind === 'boss' && !t.armor && run.el > t.vuln) t.armor = true;
-            }
-            if (run.G && run.G.goal === 'boss' && run.el >= run.minionAt && run.tg.filter(t => t.kind === 'minion').length < 2 && run.tg.some(t => t.kind === 'boss')) { aimAddTarget(run, aim, rnd, 'minion'); run.minionAt = run.el + 1500; }
-            // Bonus targets: Endless every 20 hits (5 more per kill) or 25 s; Bonus hunt every few hits.
-            if ((run.id === 'endless' || (run.G && run.G.goal === 'bonus')) && (run.hits >= run.nextBonus || run.el >= run.bonusAt) && !run.tg.some(t => t.kind === 'bonus')) {
-                if (aimAddTarget(run, aim, rnd, 'bonus')) { run.nextBonus = run.hits + (run.G ? run.G.every : 20 + 5 * run.bonusKills); if (run.id === 'endless') run.bonusAt = run.el + 25000; }
-            }
+            bar(slab(0.019, 0.004, 0.05, 0.007), -0.15, 0.12, steel, 2); bar(slab(0.016, 0.012, 0.044, 0.006), 0.12, 0.2, black); rod([0, 0.2, 0.029], [0, 0.262, 0.029], 0.0085, 0.0085, '#34363C', 2); rod([0, 0.261, 0.029], [0, 0.268, 0.029], 0.0058, 0.0058, '#050506');
+            for (let i = 0; i < 4; i++) [-1, 1].forEach(s => plate([[0.128 + i * 0.017, 0.02], [0.138 + i * 0.017, 0.02], [0.138 + i * 0.017, 0.036], [0.128 + i * 0.017, 0.036]], 0.001, '#0C0C0E', 1, s * 0.0163));
+            plate([[-0.085, 0.006], [-0.035, 0.006], [-0.05, -0.088], [-0.102, -0.088]], 0.028, black); plate([[0.03, 0.006], [0.064, 0.006], [0.074, -0.13], [0.042, -0.134]], 0.02, '#26272C'); plate([[-0.15, 0.044], [-0.15, 0.006], [-0.26, -0.03], [-0.27, 0.044]], 0.018, black);
+            bar([[-0.011, 0.05], [0.011, 0.05], [0.011, 0.055], [-0.011, 0.055]], -0.06, 0.01, black);
+            [-1, 1].forEach(s => bar([[s * 0.0125, 0.054], [s * 0.0155, 0.054], [s * 0.0155, 0.086], [s * 0.0125, 0.086]], -0.03, 0, black)); bar([[-0.0155, 0.086], [0.0155, 0.086], [0.0155, 0.089], [-0.0155, 0.089]], -0.03, 0, black); rod([0, -0.0152, 0.07], [0, -0.0148, 0.07], 0.0012, 0.0012, '#FF3B4E', 3, 6);
         }
-        // Endless: the clock drains 10% faster each level.
-        if (run.id === 'endless') { run.left -= dt * (1 + 0.1 * (run.lvl - 1)); if (run.left <= 0) { run.left = 0; run.over = true; } }
-        run.marks = run.marks.filter(m => run.el - m.at < AIM_FX_MS);
-        run.fx = run.fx.filter(m => run.el - m.at < AIM_FX_MS);
-        if (run.el >= run.len) { run.over = true; if (run.G && run.G.goal === 'track') run.clear = aimLiveAcc(run) >= run.G.n; }
-    }
-    function aimSummary(run) {
-        const track = run.base === 'tracking', iv = run.kills.map((k, i) => k.at - (i ? run.kills[i - 1].at : 0));
-        const top = Math.max(1, ...run.spark);
-        return {
-            score: Math.round(run.score), hits: run.hits, shots: run.shots, bestStreak: run.bestStreak,
-            acc: track ? (run.el ? Math.round(run.onMs / run.el * 100) : 0) : run.shots ? Math.round(run.hits / run.shots * 100) : 0,
-            react: Math.round(aimMean(iv)), ttk: Math.round(aimMean(run.kills.map(k => k.ttk))), onS: run.onMs / 1000,
-            spark: run.spark.map(v => v / top)
-        };
-    }
-    // Total-score breakdowns (results M3, M6, M10): [label, points] lines; the total is their sum.
-    function aimBreakdown(run, sm) {
-        const a = sm.acc / 100, L = [];
-        if (run.id === 'sprint') {
-            const t = (run.el + run.pen) / 1000, done = run.hits >= AIM_SCEN.sprint.goal;
-            L.push(['Base', run.hits * 100], ['Speed bonus', done ? Math.max(0, Math.round((60 - t) * 100)) : 0], ['Accuracy bonus', Math.round(3000 * a * a)], ['Streak bonus', 20 * run.bestStreak], ['Flawless', done && sm.acc === 100 ? 1000 : 0]);
-        } else if (run.id === 'endless') {
-            L.push(['Hits', Math.round(run.hitPts)], ['Streaks', Math.round(run.streakPts)], ['Bonus kills', 250 * run.bonusKills], ['Survival', Math.round(run.el / 20)], ['Accuracy', Math.round(2000 * a * a)]);
-        } else if (run.id === 'levels') {
-            const left = Math.max(0, run.len - run.el) / 1000, b = [1000, Math.round(left * 70), Math.round(400 * a)], sum = b[0] + b[1] + b[2];
-            L.push(['Base', b[0]], ['Time left · ' + left.toFixed(1) + ' s', b[1]], [(run.base === 'tracking' ? 'On target · ' : 'Accuracy · ') + sm.acc + '%', b[2]], ['Skill ×' + run.skill.toFixed(2), Math.round(sum * (run.skill - 1))]);
+        chain([[0, -0.028, 0.006], [0, -0.03, -0.022], [0, 0.012, -0.026], [0, 0.024, -0.006], [0, 0.024, 0.006]], 0.0032, black); chain([[0, -0.006, 0.006], [0, -0.01, -0.016]], 0.0026, '#3A3B42');
+        // Gloves: the right hand round the grip, a finger on the trigger; the left cupped under it, or on the fore-end.
+        const arm = (a, b, c) => { rod(a, b, 0.0255, 0.0275, glove, 1, 16); rod(b, b.map((v, i) => v + (c[i] - v) * 0.07), 0.0345, 0.035, seam, 1, 16); rod(b.map((v, i) => v + (c[i] - v) * 0.012), c, 0.037, 0.058, cuff, 1, 16); };
+        rod([0.011, -0.09, -0.004], [0.017, -0.083, -0.062], 0.0205, 0.0215, glove, 1, 14); rod([0.024, -0.07, -0.006], [0.026, -0.066, -0.066], 0.0125, 0.012, glove, 1, 12);
+        for (let i = 0; i < 3; i++) { const z = -0.026 - i * 0.0185, y = -0.004 * i; chain([[0.027, -0.064 + y, z], [0.0225, -0.034 + y, z + 0.001], [0.004, -0.02 + y, z + 0.001]], 0.0094, glove); }
+        chain([[0.024, -0.068, 0.0], [0.0185, -0.034, 0.005], [0.0165, -0.008, 0.002], [0.006, 0.0, -0.008]], 0.0086, glove); chain([[-0.006, -0.094, 0.004], [-0.0195, -0.068, 0.012], [-0.0195, -0.03, 0.0135]], 0.0096, glove);
+        arm([0.018, -0.094, -0.042], [0.027, -0.109, -0.062], [0.12, -0.17, -0.42]);
+        if (smg) {
+            for (let i = 0; i < 4; i++) { const y = 0.112 + i * 0.0195; chain([[-0.027, y - 0.004, 0.004], [-0.014, y, -0.0095], [0.01, y + 0.002, -0.009], [0.0225, y + 0.003, 0.01]], 0.0094, glove); }
+            chain([[-0.026, 0.094, 0.01], [-0.0245, 0.125, 0.028], [-0.021, 0.155, 0.036]], 0.0094, glove); rod([-0.022, 0.1, -0.006], [-0.02, 0.165, -0.012], 0.0165, 0.015, glove, 1, 14); arm([-0.026, 0.09, -0.016], [-0.04, 0.068, -0.05], [-0.16, -0.03, -0.42]);
+        } else {
+            rod([-0.029, -0.06, -0.012], [-0.031, -0.054, -0.07], 0.0185, 0.0195, glove, 1, 14);
+            for (let i = 0; i < 4; i++) { const z = -0.018 - i * 0.0185, y = -0.004 * i; chain([[-0.032, -0.04 + y, z], [-0.021, -0.012 + y, z], [0.004, -0.004 + y, z], [0.0235, -0.018 + y, z]], 0.0094, glove); }
+            chain([[-0.03, -0.056, 0.0], [-0.0245, -0.022, 0.0035], [-0.0185, 0.01, 0.0055]], 0.0094, glove); arm([-0.034, -0.068, -0.05], [-0.046, -0.086, -0.07], [-0.15, -0.15, -0.42]);
         }
-        return { lines: L, total: L.reduce((s, l) => s + l[1], 0) };
-    }
-    // Live accuracy: '—' until the first shot (tracking: share of time on target).
-    const aimLiveAcc = run => run.base === 'tracking' ? (run.el > 0 ? Math.round(run.onMs / run.el * 100) : null) : run.shots ? Math.round(run.hits / run.shots * 100) : null;
-
-    // ── Levels: one campaign per camera. Best stars per stage outlive it; the skill rating (0.8–1.25) moves
-    // with each result and scales the next stage's size, speed and lifetimes. ──
-    const aimStars = (run, sm) => !run.clear ? 0 : sm.acc >= run.G.s3 ? 3 : sm.acc >= run.G.s2 ? 2 : 1;
-    const aimSkillNext = (r, stars) => Math.round(Math.max(0.8, Math.min(1.25, r + [-0.06, -0.02, 0.02, 0.06][stars])) * 100) / 100;
-    function aimCamp(st, mode) {
-        const c = st.camp[mode] = Object.assign({ stage: 0, lives: 3, score: 0, skill: 1, stars: [], cleared: 0 }, st.camp[mode]);
-        while (c.stars.length < AIM_STAGES.length) c.stars.push(0);
-        return c;
-    }
-    const aimStarSum = c => c.stars.reduce((s, v) => s + v, 0);
-    const aimStageGoal = G => G.goal === 'track' ? 'Stay on target ' + G.n + '% for ' + G.len + ' s' : G.goal === 'bonus' ? 'Kill ' + G.n + ' bonus targets in ' + G.len + ' s'
-        : G.goal === 'boss' ? 'Beat the boss in ' + G.len + ' s' : 'Hit ' + G.n + ' targets in ' + G.len + ' s';
-    const aimStageCrit = G => { const u = G.goal === 'track' ? '% on target' : '% accuracy'; return [G.goal === 'track' ? G.n + u : 'Clear the goal', G.s2 + u, G.s3 + u]; };
-
-    // ── Reaction (RefleX's rules) ────────────────────────────────────
-    // 80 ms debounce · a click before GO is a false start, as is Target's off-target click · the third
-    // ends the run, its missing rounds counted at the max delay · 1.2 s cool-off, 0.3 s between rounds.
-    function aimReactNew(id, diff) {
-        const S = AIM_SCEN[id], d = AIM_DIFF[diff].delay;
-        return { id, diff, rounds: S.rounds, min: S.minDelay * d[0], max: S.maxDelay * d[1], round: 0, phase: 'idle', times: [], fs: 0, last: -1e9, until: 0, goAt: 0, fromWait: false, fail: false, tg: null };
-    }
-    function aimReactArm(R, now, rnd) { R.phase = 'wait'; R.tg = null; R.goAt = 0; R.until = now + R.min + (rnd || Math.random)() * (R.max - R.min); }
-    function aimReactNext(R, now, rnd) { if (R.round >= R.rounds) { R.phase = 'done'; return; } R.round++; aimReactArm(R, now, rnd); }
-    // spawn() places Target's target when GO lands; returns true when the phase changed.
-    function aimReactTick(R, now, rnd, spawn) {
-        if (R.phase === 'wait' && now >= R.until) { R.phase = 'go'; R.goAt = 0; if (R.id === 'target' && spawn) R.tg = spawn(); return true; }
-        if (R.phase === 'time' && now >= R.until) { aimReactNext(R, now, rnd); return true; }
-        if (R.phase === 'soon' && now >= R.until) { aimReactArm(R, now, rnd); return true; }
-        return false;
-    }
-    // GO is timed from the frame that first paints it, not from the timer.
-    function aimReactPainted(R, now) { if (R.phase === 'go' && !R.goAt) R.goAt = now; }
-    function aimReactFalse(R, now, fromWait) {
-        R.fs++; R.tg = null;
-        if (R.fs >= AIM_FS_LIMIT) { while (R.times.length < R.rounds) R.times.push(R.max); R.fail = true; R.phase = 'done'; return 'fail'; }
-        R.phase = 'soon'; R.fromWait = fromWait; R.until = now + AIM_SOON_MS;
-        return 'false';
-    }
-    function aimReactClick(R, now, onTarget) {
-        if (now - R.last < AIM_DEBOUNCE_MS) return 'debounce';
-        R.last = now;
-        // Unpainted GO counts as the wait: nobody saw it.
-        if (R.phase === 'wait' || (R.phase === 'go' && !R.goAt) || (R.phase === 'soon' && R.fromWait)) return aimReactFalse(R, now, true);
-        if (R.phase !== 'go') return 'ignored';
-        if (R.id === 'target' && !onTarget) return aimReactFalse(R, now, false);
-        R.times.push(Math.round(now - R.goAt)); R.phase = 'time'; R.tg = null; R.until = now + AIM_NEXT_MS;
-        return 'hit';
-    }
-    // As RefleX: the average counts penalty rounds, the best is the fastest round.
-    const aimReactSummary = R => ({ avg: Math.round(aimMean(R.times)), best: R.times.length ? Math.min(...R.times) : 0, fs: R.fs, fail: R.fail, times: R.times.slice() });
-
-    // ── Storage: one 'aimLab' key; the ranked boards keep their own keys ──
-    function aimLoad() {
-        const s = lsJSON(AIM_KEY, null) || {};
-        return { scen: AIM_SCEN[s.scen] ? s.scen : 'chaos', diff: AIM_DIFF[s.diff] ? s.diff : 'normal', mode: s.mode === '3d' ? '3d' : '2d',
-            bests: s.bests && typeof s.bests === 'object' ? s.bests : {}, last: s.last && typeof s.last === 'object' ? s.last : {},
-            xh: Object.assign({}, AIM_XH_DEFAULT, s.xh), set: Object.assign({}, AIM_SET_DEFAULT, s.set),
-            // camp: Levels per camera; rec: what the achievements and Records read (Gold Sprints, best survival ms, boss beaten).
-            camp: s.camp && typeof s.camp === 'object' ? s.camp : {}, rec: Object.assign({ golds: 0, survive: 0, boss: 0 }, s.rec) };
-    }
-    function aimSave(st) { try { localStorage.setItem(AIM_KEY, JSON.stringify(st)); } catch (_) {} }
-    // A legacy-board best merges the old record (aimChaosHighScore, reflexHighScores) with the local one.
-    function aimBestOf(st, id, mode, diff) {
-        const v = st.bests[aimBestKey(id, mode, diff)], react = AIM_SCEN[id].group === 'react';
-        let b = typeof v === 'number' && v > 0 ? v : 0;
-        if (aimLegacy(id, mode, diff)) {
-            if (id === 'chaos') b = Math.max(b, lsInt('aimChaosHighScore'));
-            else { const r = loadReflexHighScores()[id], l = r && isFinite(r.best) && r.best > 0 ? r.best : 0; if (l) b = b ? Math.min(b, l) : l; }
-        }
-        return react ? b || 0 : b;
+        return out;
     }
 
-    // Crosshair share code: AL1-<style><hex>-len-thick-gap-outline-dot-opacity-dynamic (outline/dot 0 = off).
-    const AIM_XS = { C: 'cross', D: 'dot', X: 'crossdot', O: 'circle', T: 't' };
-    function aimXhCode(c) {
-        const s = Object.keys(AIM_XS).find(k => AIM_XS[k] === c.xs) || 'X';
-        return 'AL1-' + s + c.color.slice(1).toUpperCase() + '-' + [c.len, c.thick, c.gap, c.outline ? c.ow : 0, c.dot ? c.ds : 0, c.op, c.dyn ? 1 : 0].join('-');
-    }
-    function aimXhParse(code) {
-        const m = /^AL1-([CDXOT])([0-9A-F]{6})-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-([01])$/i.exec(String(code || '').trim());
-        if (!m) return null;
-        const n = (i, lo, hi) => Math.max(lo, Math.min(hi, parseInt(m[i], 10)));
-        const ow = n(6, 0, 3), ds = n(7, 0, 6);
-        return { xs: AIM_XS[m[1].toUpperCase()], color: '#' + m[2].toUpperCase(), len: n(3, 0, 20), thick: n(4, 1, 6), gap: n(5, 0, 12),
-            outline: ow > 0, ow: ow || 1, dot: ds > 0, ds: ds || 2, op: n(8, 10, 100), dyn: m[9] === '1' };
-    }
-
-    // ── AimLab UI: the panel, the canvas (2D arena, 3D room), input, sheets, results, Max ──
-    // Host API: initAimLab() · aimDetach() · aimToggleMax() · aimLbMode() · aimReactLbMode() · aimOnThemeChange()
-    const aimC = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
-    const AIM_ICON = {
-        chaos: aimC(6, 7, 2.6) + aimC(14.5, 6.5, 2) + aimC(11, 14.5, 3), flick: aimC(15, 5, 2.2) + 'M4 16l7.5-7.5M11.5 8.5H8M11.5 8.5V12',
-        tracking: 'M2.5 15.5c2.5-6 5-7 7.5-3.5s5 2.5 7.5-5' + aimC(10, 12, 2.4), shrink: aimC(10, 10, 7) + aimC(10, 10, 3.8) + aimC(10, 10, 1),
-        screen: 'M3 4.5h14v11H3zM10.8 7l-2.3 3.3h3l-2.3 3.2', target: aimC(10, 10, 6.5) + aimC(10, 10, 1.6) + 'M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5',
-        brand: 'M4.5 10a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M10 1.8v4M10 14.2v4M1.8 10h4M14.2 10h4', play: 'M6.5 4.2 15.8 10 6.5 15.8Z', pause: 'M7.5 5v10M12.5 5v10',
-        restart: 'M4.5 10a5.5 5.5 0 1 0 1.8-4.1M4.5 3.5v3h3', xh: 'M4.5 10a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M10 2v4M10 14v4M2 10h4M14 10h4',
-        settings: 'M3.5 6h8M15.5 6h1M3.5 14h1M8.5 14h8M11.5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4.5 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
-        max: 'M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4', exit: 'M7.5 3.5v4h-4M12.5 3.5v4h4M7.5 16.5v-4h-4M12.5 16.5v-4h4',
-        close: 'M5.5 5.5l9 9M14.5 5.5l-9 9', chev: 'M6 8l4 4 4-4', copy: 'M7 7h9v9H7zM13 4H4v9', warn: 'M10 4.5v7M10 15v.5',
-        trophy: 'M6.5 3.5h7v4a3.5 3.5 0 0 1-7 0ZM6.5 5H4.2a2.4 2.4 0 0 0 2.6 3M13.5 5h2.3a2.4 2.4 0 0 1-2.6 3M10 11v3M7 16.5h6',
-        lock: 'M10 3c-3 0-4.5 2-4.5 4.5v5C5.5 15 7 17 10 17s4.5-2 4.5-4.5v-5C14.5 5 13 3 10 3ZM10 6v2.5',
-        sprint: aimC(14, 10, 3.5) + 'M2.5 7h6M1.5 10h6M2.5 13h6', endless: 'M10 10c-2-2.6-3.4-3.6-5-3.6a3.6 3.6 0 0 0 0 7.2c1.6 0 3-1 5-3.6s3.4-3.6 5-3.6a3.6 3.6 0 0 1 0 7.2c-1.6 0-3-1-5-3.6Z',
-        levels: 'M4.5 17.5V3M4.5 3.5h10l-2.5 3.5 2.5 3.5h-10', shield: 'M10 2.8 16 5v4.6c0 3.7-2.6 6.4-6 7.6-3.4-1.2-6-3.9-6-7.6V5Z',
-        star: 'M10 2.8l2.2 4.6 5 .7-3.6 3.5.9 5L10 14.2l-4.5 2.4.9-5-3.6-3.5 5-.7Z', heart: 'M10 16.4s-6.3-3.8-6.3-8.2A3.5 3.5 0 0 1 10 6.1a3.5 3.5 0 0 1 6.3 2.1c0 4.4-6.3 8.2-6.3 8.2Z',
-        padlock: 'M6.5 9V7a3.5 3.5 0 0 1 7 0v2M5 9h10v7.5H5Z'
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE PICTURE (WebGL2, on pool-gpu.js)
+    // ═══════════════════════════════════════════════════════════════════
+    //   bake     the hall's light, once: every lamp, its shadow through the height field, the neon, the dark corners
+    //   depth    the hall's shape first, so what a wall hides is never shaded
+    //   world    the hall under that light; the lamps' shine on floor and steel; the muzzle's flash
+    //   board, mark, puff, cone, gun    targets, painted marks, smoke and holes, light in the air, your hands
+    // The frame block: eye.w time · rt.w, up.w canvas px · fw.w focal px · flash xyz, strength · hall x0 y0 w h · floorUV world to light map
+    // · gunO, gunR the gun's place (camera space) and turn, gunO.w how far its slide is back, gunR.w its focal px · misc lamps, frame's light, the gun's light, dim · La lamps · Mt materials
+    const RGL_HEAD = `#version 300 es
+precision highp float;precision highp int;precision highp sampler2DArray;
+layout(std140) uniform Fr{mat4 M;vec4 eye,rt,up,fw,flash,hall,floorUV,gunO,gunR,misc;vec4 La[24];vec4 Mt[16];};
+`;
+    const RGL_FRAG = RGL_HEAD + `
+uniform sampler2D tLight,tGrid,tSign;uniform sampler2DArray tMat,tBoard;out vec4 o;
+vec3 fin(vec3 c){vec2 v=gl_FragCoord.xy/vec2(rt.w,up.w)-.5;c*=misc.y*(1.-.5*smoothstep(.12,.55,dot(v,v)));vec3 x=max(c-.62,0.);c=min(c,.62)+.38*(1.-exp(-x/.38));
+ return pow(c,vec3(.4545))+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}
+vec3 lightAt(vec2 p){vec3 l=textureLod(tLight,floorUV.xy+(p-hall.xy)*floorUV.zw,0.).rgb;return l*l*4.;}
+vec3 haze(vec3 c,float d){return mix(c,vec3(.020,.016,.026),1.-exp(-d*.013));}
+`;
+    const RGL_WORLD = RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;layout(location=3) in vec2 l;layout(location=4) in vec2 t;invariant gl_Position;out vec3 P,N;out vec2 U,T;flat out float K;';
+    const RGL_SRC = {
+        bake: [RGL_WORLD + 'void main(){P=p;N=n;K=m;U=l;T=t;gl_Position=vec4(l*2.-1.,0,1);}', `in vec3 P,N;flat in float K;
+float top(vec2 p){ivec2 z=textureSize(tGrid,0);return texelFetch(tGrid,clamp(ivec2((p-hall.xy)/hall.zw*vec2(z)),ivec2(0),z-1),0).r*4.;}
+float clear(vec3 a,vec3 b){vec3 d=b-a;float n=clamp(ceil(length(d.xy)*8.),3.,70.);for(float i=0.;i<70.;i++){if(i>=n)break;vec3 q=a+d*((i+.6)/n);if(q.z>2.95)break;if(q.z<top(q.xy)-.03)return 0.;}return 1.;}
+void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.02:.17),c=vec3(0);
+ for(int i=0;i<int(misc.x);i++){vec3 l=La[i].xyz-P;float d2=dot(l,l);if(d2>130.)continue;vec3 u=l*inversesqrt(d2);float w=max(dot(n,u),0.)*smoothstep(.22,.66,u.z)/(1.+d2*.13);if(w<.002)continue;
+  float v=0.;for(int k=0;k<7;k++){float g=float(k)*2.4;v+=clear(a,La[i].xyz+vec3(cos(g),sin(g),0.)*.36*sqrt((float(k)+.5)/7.));}c+=vec3(1.,.77,.52)*w*v*(4.1/7.);}
+ for(int s=0;s<2;s++){vec3 t=vec3(s==0?hall.x+.16:hall.x+hall.z-.16,P.y,4.43),l=t-P;float d=length(l);c+=(s==0?vec3(1.,.13,.40):vec3(.08,.55,1.))*max(dot(n,l/d)*.85+.15,0.)/(1.+d*d*.09)*clear(a,t)*.85;}
+ float q=0.;for(int k=0;k<10;k++){float g=.62832*float(k)+.3;vec2 e=vec2(cos(g),sin(g));float m=0.;for(int j=1;j<4;j++){float r=.13*float(j*j);m=max(m,(top(P.xy+n.xy*.17+e*r)-P.z-.02)/(r+.12));}q+=clamp(m,0.,1.6)/16.;}
+ if(n.z<.5&&n.z>-.5)q+=.5*exp(-P.z*5.);c=c*(1.-.42*q)+vec3(.062,.052,.072)*(1.-.75*min(q,1.));o=vec4(sqrt(c/4.),1);}`],
+        depth: [RGL_HEAD + 'layout(location=0) in vec3 p;invariant gl_Position;void main(){gl_Position=M*vec4(p,1);}', 'void main(){o=vec4(0);}'],
+        world: [RGL_WORLD + 'void main(){P=p;N=n;K=m;U=l;T=t;gl_Position=M*vec4(p,1);}', `in vec3 P,N;in vec2 U,T;flat in float K;
+void main(){int m=int(K+.5);vec4 t=Mt[m];vec3 a=texture(tMat,vec3(T,mod(t.w,16.))).rgb,l=texture(tLight,U).rgb;if(t.w>15.5){o=vec4(fin(t.rgb*misc.w),1);return;}
+ a=a*a*t.rgb;l=l*l*4.*misc.w;vec3 V=eye.xyz-P;float d=length(V);V/=d;vec3 R=reflect(-V,N),c=a*l;float nv=max(dot(N,V),0.),g=m==0?.36:(m==3||m==4)?.42:m==11?.2:0.;
+ if(g>0.&&R.z>.02){float s=(3.88-P.z)/R.z;vec2 q=P.xy+R.xy*s;float h=texture(tGrid,(q-hall.xy)/hall.zw).g;
+  vec3 nn=vec3(0);vec2 y=(vec2(hall.x+.15,hall.x+hall.z-.15)-P.x)/R.x;if(y.x>0.)nn+=vec3(1.,.13,.40)*exp(-pow((P.z+R.z*y.x-4.43)*(m==0?.9:.7),2.));if(y.y>0.)nn+=vec3(.08,.55,1.)*exp(-pow((P.z+R.z*y.y-4.43)*(m==0?.9:.7),2.));
+  c+=g*(.05+.75*pow(1.-nv,4.))*(vec3(1.,.8,.56)*h*1.5+nn*.8)*(.25+.75*min(dot(l,vec3(.5)),1.))*(.75+.5*texture(tMat,vec3(P.xy*.13,0.)).r);}
+ vec3 f=flash.xyz-P;float d2=dot(f,f);c+=(a+.015)*vec3(1.,.66,.32)*flash.w*(max(dot(N,f*inversesqrt(d2)),0.)*.8+.2)/(1.+d2*.55);
+ o=vec4(fin(haze(c,d)),1);}`],
+        // A target: a board on a stake, hinged at the floor. a: x, y, facing, how far up; b: its foot, which board, how far down since hit, -; c: the hole (u, v), whether there is one.
+        board: [RGL_HEAD + `uniform sampler2D tLight;layout(location=0) in vec3 p;layout(location=3) in vec4 a;layout(location=4) in vec4 b;layout(location=5) in vec4 c;out vec2 T,Q;out vec3 P,L;flat out vec4 H;flat out float B;void main(){
+ float u=p.x*.45,v=p.y*.9+.3,h=b.x+v,t=(1.-a.w)*1.5+b.z*1.35;vec3 f=vec3(sin(a.z),cos(a.z),0),r=vec3(f.y,-f.x,0);P=vec3(a.xy,0)-r*u+vec3(0,0,1)*h*cos(t)-f*h*sin(t);T=vec2(p.x*.5+.5,.5-p.y*.5);Q=vec2(u,v);B=b.y;H=c;
+ vec3 l=textureLod(tLight,floorUV.xy+(a.xy+f.xy*.35-hall.xy)*floorUV.zw,0.).rgb;L=l*l*4.;gl_Position=M*vec4(P,1);}`,
+            `in vec2 T,Q;in vec3 P,L;flat in vec4 H;flat in float B;void main(){vec4 s=texture(tBoard,vec3(T,B));float a=clamp((s.a-.5)/max(fwidth(s.a),.02)+.5,0.,1.);if(a<.1)discard;vec3 c=s.rgb*s.rgb;if(!gl_FrontFacing)c=vec3(.30,.21,.12)*(.7+.3*s.g);
+ if(H.z>.5){float d=length(Q-H.xy);c=mix(c,vec3(.62,.46,.28),smoothstep(.034,.024,d+.007*sin(atan(Q.y-H.y,Q.x-H.x)*9.)));c*=smoothstep(.007,.013,d);}
+ vec3 f=flash.xyz-P;c=c*(L*.9*misc.w+.13)+c*vec3(1.,.66,.32)*flash.w*.8/(1.+dot(f,f)*.45);o=vec4(fin(haze(c,distance(eye.xyz,P))),a);}`],
+        // Painted marks and the neon: p, (u, v, glow).
+        mark: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,T;void main(){P=p;T=n;gl_Position=M*vec4(p,1);}',
+            'in vec3 P,T;void main(){vec4 s=texture(tSign,T.xy);float a=s.a*(T.z>.5?1.:.82);if(a<.01)discard;vec3 c=T.z>.5?s.rgb*s.rgb*1.7*misc.w:s.rgb*s.rgb*(lightAt(P.xy)*misc.w+.05)*.9;o=vec4(fin(haze(c,distance(eye.xyz,P)))*a,T.z>.5?a*.4:a);}'],
+        // Smoke, sparks, splinters, holes. a: place, size; b: colour, how solid (0: light only); c: normal (0: faces you), shape 0 soft 1 flame 2 hole 3 chip, + its turn.
+        puff: [RGL_HEAD + `layout(location=0) in vec3 p;layout(location=3) in vec4 a;layout(location=4) in vec4 b;layout(location=5) in vec4 c;out vec2 Q;flat out vec4 C;flat out float S;void main(){Q=p.xy;C=b;S=floor(c.w);float t=fract(c.w)*6.2832;vec2 q=mat2(cos(t),sin(t),-sin(t),cos(t))*p.xy*a.w;
+ vec3 x=rt.xyz,y=up.xyz;if(dot(c.xyz,c.xyz)>.1){x=abs(c.z)>.9?vec3(1,0,0):normalize(cross(vec3(0,0,1),c.xyz));y=cross(c.xyz,x);}gl_Position=M*vec4(a.xyz+x*q.x+y*q.y,1);}`,
+            `in vec2 Q;flat in vec4 C;flat in float S;void main(){float d=length(Q),k=S<.5?pow(max(1.-d*d,0.),2.):S<1.5?pow(max(1.-d/(.34+.66*pow(abs(cos(atan(Q.y,Q.x)*2.5)),5.)),0.),.9):S<2.5?smoothstep(1.,.5,d+.16*sin(atan(Q.y,Q.x)*7.)):smoothstep(1.,.8,max(abs(Q.x)*2.4,abs(Q.y)));
+ vec3 c=C.rgb;if(S>1.5&&S<2.5)c=mix(vec3(.012),c,smoothstep(.22,.42,d));o=vec4(pow(c,vec3(.4545))*k*(C.a>0.?C.a:1.),C.a*k);if(k<.004)discard;}`],
+        // The light under each lamp, as the dust shows it: a cone, brightest on edge-on passes, fading down.
+        cone: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,N;out float H;void main(){vec3 c=La[gl_InstanceID].xyz;P=c+p;N=n;H=-p.z/3.9;gl_Position=gl_InstanceID<int(misc.x)?M*vec4(P,1):vec4(2,2,2,1);}',
+            'in vec3 P,N;in float H;void main(){float f=pow(abs(dot(normalize(N),normalize(eye.xyz-P))),1.8)*pow(1.-H,1.7)*smoothstep(.6,2.2,distance(eye.xyz,P));o=vec4(vec3(1.,.82,.58)*f*.13*misc.w,0);}'],
+        // The gun, in the camera's own space and in front of everything: a warm lamp over it, the neon either side.
+        gun: [RGL_HEAD + `layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;out vec3 P,N;flat out vec4 C;vec3 turn(vec3 v){float a=gunR.x,b=gunR.y,c=gunR.z;v.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*v.yz;v.xy=mat2(cos(b),sin(b),-sin(b),cos(b))*v.xy;v.xz=mat2(cos(c),sin(c),-sin(c),cos(c))*v.xz;return v;}
+void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}P=turn(q)+gunO.xyz;C=vec4(pow(vec3(floor(m/65536.),mod(floor(m/256.),256.),mod(m,256.))/255.,vec3(2.2)),g);gl_Position=vec4(P.x*2.*gunR.w/rt.w,P.z*2.*gunR.w/up.w,P.y*1.0202-.0404,P.y);}`,
+            `in vec3 P,N;flat in vec4 C;void main(){vec3 n=normalize(N),V=normalize(-P),R=reflect(-V,n),c=C.rgb;if(C.w>2.5){o=vec4(fin(c*1.6),1);return;}float k=misc.z,F=pow(1.-max(dot(n,V),0.),4.);bool metal=C.w>1.5;
+ vec3 key=vec3(1.,.82,.60)*k,pink=vec3(1.,.22,.48)*.30,cyan=vec3(.14,.58,1.)*.30;float up_=n.z*.5+.5;vec3 l=key*(max(dot(n,normalize(vec3(-.35,-.35,1.))),0.)*.8+.10*up_+.26*max(-n.y,0.))+pink*max(-n.x,0.)+cyan*max(n.x,0.)+.05;
+ float st=smoothstep(.62,.80,R.z)*smoothstep(1.,.86,R.z)*smoothstep(.75,.2,abs(R.x));vec3 e=key*st*1.5+pink*pow(max(-R.x,0.),3.)*1.6+cyan*pow(max(R.x,0.),3.)*1.6+vec3(.05,.045,.06)*(R.z*.5+.5);
+ c=metal?c*(l*.55+e*2.4)+F*e*.8:c*l*1.15+(e-key*st*1.2)*(.03+.16*F);vec3 f=vec3(0,.75,-.02)-P;c+=(C.rgb+.04)*vec3(1.,.64,.30)*flash.w*.5*max(dot(n,normalize(f)),0.);o=vec4(fin(c),1);}`]
     };
-    // Stars, hearts and medals (design Medal): filled or empty, the colours from the theme.
-    const aimStar = (on, cls) => `<svg class="aim-star${on ? ' is-on' : ''}${cls ? ' ' + cls : ''}" viewBox="0 0 20 20" aria-hidden="true"><path d="${AIM_ICON.star}"/></svg>`;
-    const aimStars3 = (n, cls) => [0, 1, 2].map(j => aimStar(j < n, cls)).join('');
-    const aimHeart = on => `<svg class="aim-heart${on ? ' is-on' : ''}" viewBox="0 0 20 20" aria-hidden="true"><path d="${AIM_ICON.heart}"/></svg>`;
-    const aimMedalHtml = (tier, size) => `<span class="aim-medal t${tier}" style="--ms:${size}px" title="${tier ? AIM_TIER[tier] : 'No medal yet'}">${tier ? `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${AIM_ICON.star}"/></svg>` : ''}</span>`;
-    const aimSvg = (d, cls) => `<svg class="aim-i${cls ? ' ' + cls : ''}" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d}"/></svg>`;
-    const aimEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const aimFmt = n => Math.round(n).toLocaleString('en-US');
-    const AIM_SWATCH = ['#4CF0B0', '#FFFFFF', '#4FACFE', '#FFE15A', '#FF4FD8', '#FF5D73'];
-    const AIM_TCOLORS = ['#FF5D73', '#FFB547', '#4CF0B0', '#4FACFE', '#B06CFF'];
-    const AIM_ROOM = { x: 10, fl: -3.2, ce: 4.6, bk: 16, fr: -6 };
-    const AIM_SND = { tick: [1800, 40, 'square', 0.04], pop: [520, 90, 'sine', 0.12], ding: [1320, 220, 'triangle', 0.07] };
+    const RGL_UNITS = ['tLight', 'tGrid', 'tSign', 'tMat', 'tBoard'], RGL_BOARDS = 40, RGL_PUFFS = 220, RGL_TILES = 14;
 
-    const aimS = { root: null, hud: null, vp: null, cv: null, ctx: null, st: null, on: false, raf: 0, lastMs: 0, tokAt: -1e9, tok: {},
-        phase: 'idle', prev: '', run: null, R: null, res: null, sheet: '', max: false, count: 0, W: 0, H: 0, dpr: 1, ptr: null,
-        yaw: 0, pitch: 0, locked: false, lockTry: false, open: 0, ro: null, hudKey: '', ovKey: '', confirmReset: false };
-
-    const aimScen = () => AIM_SCEN[aimS.st.scen];
-    const aimMode = () => aimScen().noCam ? '2d' : aimS.st.mode;
-    const aimIs3d = () => aimMode() === '3d';
-    const aimDiffName = d => AIM_DIFF[d].name;
-    const aimLive = () => aimS.phase === 'count' || aimS.phase === 'run';
-    const aimIsCamp = () => aimS.st.scen === 'levels';
-    // The difficulty shown: Levels runs at its own (Campaign).
-    const aimDiffLabel = () => aimIsCamp() ? 'Campaign' : aimDiffName(aimS.st.diff);
-    const aimSecs = ms => (ms / 1000).toFixed(1);
-    const aimClock = ms => { const s = ms / 1000; return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
-
-    // Through the host's shared bank (sfxTone): ⚙️ Game Sounds is the master, AimLab's Sound its own switch.
-    function aimBeep(f, ms, type, vol) { if (aimS.st && aimS.st.set.sound && typeof sfxTone === 'function') sfxTone(f, ms, type, vol || 0.08); }
-    const aimHitSnd = () => { const s = AIM_SND[aimS.st.set.hitSnd] || AIM_SND.tick; aimBeep(s[0], s[1], s[2], s[3]); };
-
-    // ── Theme: the canvas reads the --aim-* tokens off the HUD (they follow Aurora light/dark and Cyberpunk) ──
-    function aimReadTok() {
-        const S = aimS; if (!S.hud) return;
-        const cs = getComputedStyle(S.hud), g = k => cs.getPropertyValue('--aim-' + k).trim();
-        S.tok = { text: g('text') || '#F4F2FA', muted: g('muted') || '#A9A6BC', accent: g('accent') || '#4FACFE', red: g('red') || '#FF5D73', redText: g('red-text') || '#FF8396',
-            track: g('track') || 'rgba(255,255,255,.16)', cyber: g('cyber') === '1', light: g('light') === '1', popSh: g('pop-shadow') || 'rgba(0,0,0,.6)',
-            ceil: g('room-ceil') || '#0C0B12', side: g('room-side') || '#15131E', back: g('room-back') || '#1D1A2A', floor: g('room-floor') || '#100F18',
-            grid: g('room-grid') || 'rgba(146,128,255,.26)', wgrid: g('room-wgrid') || 'rgba(255,255,255,.045)', edge: g('room-edge') || 'rgba(255,255,255,.1)',
-            light2: g('room-light') || 'rgba(160,140,255,.22)', vign: g('vign') || 'rgba(0,0,0,.5)', shadow: g('shadow') || 'rgba(0,0,0,.9)', font: g('font') || 'Inter, system-ui, sans-serif',
-            good: g('good') || '#3DDC97', gold: g('gold') || '#FFCB6B', goldC: g('gold-c') || '#FFC24B', violet: g('violet') || '#B06CFF' };
-        S.tokAt = performance.now();
+    function rglInit(G) {
+        const gl = G.gl;
+        pglPrograms(G, RGL_SRC, RGL_FRAG, 16 + 10 * 4 + 24 * 4 + 16 * 4, RGL_UNITS, []);
+        G.want = G.at = ''; G.todo = []; G.boards = gl.createBuffer(); G.puffs = gl.createBuffer(); G.bd = new Float32Array(RGL_BOARDS * 12); G.pf = new Float32Array(RGL_PUFFS * 12);
+        const quad = pglQuad(1, 1); pglMesh(G, 'board', quad); pglMesh(G, 'puff', quad);
+        [['board', G.boards, G.bd], ['puff', G.puffs, G.pf]].forEach(([n, b, d]) => { gl.bindVertexArray(G.mesh[n].vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d.byteLength, gl.DYNAMIC_DRAW); [3, 4, 5].forEach((l, i) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1); }); });
+        const cone = [], rings = [[0.3, 0], [0.9, -1.2], [2.1, -3.6]].map(([r, z]) => Array.from({ length: 25 }, (_, i) => { const a = i / 24 * 6.2832; return [[r * Math.cos(a), r * Math.sin(a), z], [Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0.43]]; })); pglGrid(cone, rings, 0); pglMesh(G, 'cone', cone);
+        // Made once, a piece a frame: what things are made of, the boards, the signs, the guns.
+        const layers = (unit, n, w, h) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, w, h, n); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6); }, fill = (unit, list) => { gl.activeTexture(gl.TEXTURE0 + unit); list.forEach((cv, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); };
+        layers(3, 5, RG_TILE, RG_TILE); layers(4, 4, 512, 1024); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE));
+        G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true), () => { pglMesh(G, 'pistol', rgGunMesh('pistol')); pglMesh(G, 'smg', rgGunMesh('smg')); });
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RG_ATLAS, RG_ATLAS); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        G.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
-    function aimOnThemeChange() { aimReadTok(); aimSyncMaxTheme(); aimS.drawKey = ''; }
-    const aimHex = h => { const n = parseInt(String(h).replace('#', ''), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-    const aimRgba = (h, a) => { const c = aimHex(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
-    const aimMix = (a, b, t) => { const x = aimHex(a), y = aimHex(b); return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',') + ')'; };
-
-    // ── Build ─────────────────────────────────────────────────────────
-    function aimBuild(root) {
-        const S = aimS, I = AIM_ICON, h = document.createElement('div');
-        h.className = 'aim-hud';
-        const tile = '<div class="aim-tile"><span class="l"></span><span class="v"><b></b><u></u><em></em></span><span class="hearts">' + aimHeart(1) + aimHeart(1) + aimHeart(1) + '</span>' +
-            '<span class="badge"></span><span class="bar"><i></i></span><span class="mark"></span><span class="pips"><i></i><i></i><i></i></span></div>';
-        h.innerHTML =
-            `<div class="aim-top"><div class="aim-brand"><span class="aim-logo">${aimSvg(I.brand)}</span><b>AimLab</b></div>` +
-            `<button type="button" class="aim-chip" data-act="sheet:scenarios" aria-label="Choose scenario"><span class="aim-chip-i"></span><span class="aim-chip-t"><b></b><i></i></span>${aimSvg(I.chev, 'is-chev')}</button>` +
-            `<button type="button" class="aim-bestb" data-act="sheet:records" aria-label="Records">${aimSvg(I.trophy, 'is-gold')}<b></b><i>best</i></button></div>` +
-            `<div class="aim-tiles">${tile + tile + tile + tile}</div>` +
-            `<div class="aim-vp"><canvas class="aim-cv"></canvas><div class="aim-vchip"><div><span></span><b></b><em></em></div><i class="bar"><i></i></i></div>` +
-            `<div class="aim-vbtns"><button type="button" class="aim-vb" data-act="pause" aria-label="Pause">${aimSvg(I.pause)}</button><button type="button" class="aim-vb" data-act="max" aria-label="Max view">${aimSvg(I.max)}</button></div>` +
-            `<div class="aim-esc"><kbd>Esc</kbd><span>Pause</span></div><div class="aim-custom"><i></i>Custom · not ranked</div><div class="aim-ov"></div></div>` +
-            `<div class="aim-foot"><button type="button" class="aim-b is-primary aim-pp" data-act="playpause" aria-label="Play">${aimSvg(I.play)}<span>Play</span></button>` +
-            `<button type="button" class="aim-b" data-act="restart" aria-label="Restart">${aimSvg(I.restart)}</button>` +
-            `<div class="aim-seg" role="group" aria-label="Camera"><button type="button" data-act="mode:2d">2D</button><button type="button" data-act="mode:3d">3D</button></div>` +
-            `<button type="button" class="aim-b aim-mode1" data-act="mode:toggle" aria-label="Camera mode"><b></b><span>MODE</span></button>` +
-            `<button type="button" class="aim-b" data-act="sheet:crosshair" aria-label="Crosshair">${aimSvg(I.xh)}</button>` +
-            `<button type="button" class="aim-b" data-act="sheet:settings" aria-label="Settings">${aimSvg(I.settings)}</button>` +
-            `<span class="aim-sep"></span><button type="button" class="aim-b aim-maxb" data-act="max" aria-label="Max view">${aimSvg(I.max, 'is-in')}${aimSvg(I.exit, 'is-out')}<span>Exit</span></button></div>` +
-            `<div class="aim-status"><i></i><span></span></div><div class="aim-rank"></div>` +
-            `<div class="aim-sheetw"><div class="aim-scrim" data-act="sheet:"></div><div class="aim-sheet" role="dialog" aria-modal="true"></div></div>`;
-        root.innerHTML = '';
-        root.appendChild(h);
-        S.root = root; S.hud = h; S.vp = h.querySelector('.aim-vp'); S.cv = h.querySelector('.aim-cv'); S.ctx = S.cv.getContext('2d');
-        S.tiles = Array.from(h.querySelectorAll('.aim-tile'));
-        h.addEventListener('click', aimOnClick);
-        h.addEventListener('input', aimOnInput);
-        h.addEventListener('change', aimOnInput);
+    // Another place to stand in: its mesh, then its light in strips, a strip a frame.
+    function rglLoad(G, w, id) {
+        if (G.want === id) return;
+        const gl = G.gl; let B;
+        G.want = id; G.todo = G.todo.filter(f => !f.hall);
+        const add = f => { f.hall = true; G.todo.push(f); };
+        add(() => {
+            B = rgBuild(w); G.hall = B; G.at = '';
+            rglMesh(G, 'world', B.out, [[0, 3], [1, 3], [2, 1], [3, 2], [4, 2]]); rglMesh(G, 'bake', B.bake, [[0, 3], [1, 3], [2, 1], [3, 2]]); pglMesh(G, 'mark', rgMarks(w));
+            gl.activeTexture(gl.TEXTURE1); if (!G.tex.tGrid) { G.tex.tGrid = gl.createTexture(); } gl.bindTexture(gl.TEXTURE_2D, G.tex.tGrid); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, B.gw, B.gh, 0, gl.RG, gl.UNSIGNED_BYTE, B.grid); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+        });
+        for (let i = 0; i < RGL_TILES; i++) add(() => {
+            rglBlock(G, null, B, 1, 1);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.viewport(0, 0, RG_ATLAS, RG_ATLAS); gl.enable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true);
+            const h = Math.ceil(Math.min(RG_ATLAS, B.used) / RGL_TILES); gl.scissor(0, i * h, RG_ATLAS, h); gl.useProgram(G.prog.bake.p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n);
+            gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null); if (i === RGL_TILES - 1) G.at = id;
+        });
+    }
+    function rglMesh(G, name, verts, attrs) {
+        const gl = G.gl, m = G.mesh[name] || (G.mesh[name] = { vao: gl.createVertexArray(), vbo: gl.createBuffer() }), size = attrs.reduce((s, a) => s + a[1], 0);
+        gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+        let at = 0; attrs.forEach(([l, n]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, size * 4, at * 4); at += n; });
+        gl.bindVertexArray(null); m.n = verts.length / size;
+    }
+    // The frame block. cam: { eye, yaw, pitch, roll, focal (px), flash, gun: { o, r, focal, light }, dim }.
+    function rglBlock(G, cam, B, cw, ch, k = 1) {
+        const D = G.data, gl = G.gl, put = (i, v) => D.set(v, 16 + i * 4);
+        if (cam) {
+            const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cr = Math.cos(cam.roll || 0), sr = Math.sin(cam.roll || 0), f = [sy * cp, cy * cp, sp], r0 = [cy, -sy, 0], u0 = [-sy * sp, -cy * sp, cp], r = r0.map((v, i) => v * cr + u0[i] * sr), u = u0.map((v, i) => v * cr - r0[i] * sr), F = cam.focal * k, a = 2 * F / cw, b = 2 * F / ch, n = 0.05, z = 90, c = (z + n) / (z - n), d = -2 * z * n / (z - n), dot = v => v[0] * cam.eye[0] + v[1] * cam.eye[1] + v[2] * cam.eye[2];
+            for (let i = 0; i < 3; i++) D.set([r[i] * a, u[i] * b, f[i] * c, f[i]], i * 4);
+            D.set([-dot(r) * a, -dot(u) * b, -dot(f) * c + d, -dot(f)], 12);
+            put(0, [...cam.eye, cam.time || 0]); put(1, [...r, cw]); put(2, [...u, ch]); put(3, [...f, F]); put(4, cam.flash || [0, 0, -9, 0]);
+            const g = cam.gun; if (g) { put(7, [...g.o, g.slide || 0]); put(8, [...g.r, g.focal * k]); }
+        }
+        put(5, B.box); put(6, B.floor); put(9, [B.lamps.length, 1.08, cam && cam.gun ? cam.gun.light : 1, cam && cam.dim !== undefined ? cam.dim : 1]);
+        B.lamps.forEach((l, i) => put(10 + i, [...l, 0]));
+        RG_MAT.forEach(([hex, t], i) => put(34 + i, [...pglRgb(hex).map(v => v * (t > 15 ? (i === 8 ? 2.4 : 1.7) : 1)), t]));
+        gl.bindBuffer(gl.UNIFORM_BUFFER, G.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, D); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, G.ubo);
     }
 
-    // ── Lifecycle ─────────────────────────────────────────────────────
-    function initAimLab() {
-        const root = document.getElementById('aim-root');
+    // Draws a frame. true: drawn; false: still being made, call again; null: cannot (no picture without WebGL2).
+    // view: { W, H, dpr, late, makeCanvas }; boards, puffs: rows of 12 numbers, as their programs read them.
+    function rglDraw(G, view, cam, boards, puffs, gun) {
+        if (!G || G.lost || G.bad) return null;
+        const gl = G.gl;
+        if (!pglReady(G)) { if (G.todo.length && !G.todo[0].hall) rglStep(G, view); return G.bad ? null : false; }
+        if (G.todo.length) rglStep(G, view);
+        if (G.at !== G.want || !G.at || G.bad) return G.bad ? null : false;
+        const [cw, ch, timed] = pglFit(G, view.W, view.H, view.dpr, view.late), k = cw / view.W, use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); }, tris = m => gl.drawArrays(gl.TRIANGLES, 0, G.mesh[m].n);
+        rglBlock(G, cam, G.hall, cw, ch, k);
+        gl.bindBuffer(gl.ARRAY_BUFFER, G.boards); boards.slice(0, RGL_BOARDS).forEach((b, i) => G.bd.set(b, i * 12)); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.bd);
+        gl.bindBuffer(gl.ARRAY_BUFFER, G.puffs); puffs.slice(-RGL_PUFFS).forEach((b, i) => G.pf.set(b, i * 12)); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.pf);
+        gl.viewport(0, 0, cw, ch); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.colorMask(true, true, true, false); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
+        gl.colorMask(false, false, false, false); use('depth', 'world'); tris('world'); gl.colorMask(true, true, true, false); gl.depthMask(false); use('world', 'world'); tris('world'); gl.depthMask(true);
+        gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('board', 'board'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(boards.length, RGL_BOARDS)); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        use('mark', 'mark'); tris('mark');
+        use('cone', 'cone'); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh.cone.n, G.hall.lamps.length);
+        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); use('puff', 'puff'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(puffs.length, RGL_PUFFS)); gl.disable(gl.POLYGON_OFFSET_FILL);
+        gl.disable(gl.BLEND); gl.depthMask(true);
+        if (gun) { gl.clear(gl.DEPTH_BUFFER_BIT); use('gun', gun); tris(gun); }
+        gl.bindVertexArray(null);
+        if (timed) gl.endQuery(G.timer.TIME_ELAPSED_EXT);
+        return true;
+    }
+    function rglStep(G, view) { try { G.todo.shift()(view.makeCanvas); } catch (e) { G.bad = true; console.warn('Range:', e); } }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE SOUND (on pool-sound.js)
+    // ═══════════════════════════════════════════════════════════════════
+    // A shot is a blast, its thump, the slide going back and home, then the hall. What it hits answers in its own voice.
+    // The muzzle's wave: a jump, then a fall through zero (Friedlander's curve). ms: how long till zero.
+    function sndBlast(o, ms, a, t) { const r = sndS.ac.sampleRate / 1000, i0 = Math.round((t || 0) * r), n = ms * r; for (let i = 0; i < n * 7 && i0 + i < o.length; i++) o[i0 + i] += a * Math.min(1, i / 2) * (1 - i / n) * Math.exp(-1.1 * i / n); }
+    // A thump that falls in pitch, from f to g.
+    function sndThump(o, f, g, ms, a, t) { const r = sndS.ac.sampleRate, n = ms / 1000 * r, i0 = Math.round((t || 0) / 1000 * r); for (let i = 0, p = 0; i < n && i0 + i < o.length; i++) { p += 6.2832 * (g + (f - g) * Math.exp(-6 * i / n)) / r; o[i0 + i] += a * Math.sin(p) * Math.min(1, i / 40) * Math.exp(-4.5 * i / n); } }
+    // Metal parts meeting: a tap and a handful of rings.
+    function sndClank(o, a, t, p, ms) { sndPush(o, 0.22, 0.6 * a, t); sndRings(o, [[1720, 1, 0.3], [2660, 0.8, 0.34], [4180, 0.6, 0.26], [6350, 0.4, 0.16]].map(([f, m, v]) => [f, m * (ms || 26), v]), a, t, p); sndHiss(o, 2500, 9000, 6, 0.25 * a, t); }
+    const RG_WOOD = [[196, 62, 0.3], [334, 46, 0.34], [618, 30, 0.28], [1130, 16, 0.16], [2050, 8, 0.08]];
+    Object.assign(SND_MAKE, {
+        pistol() {
+            const o = sndNew(420);
+            sndBlast(o, 0.62 * sndVary(0.06), 1.5, 0); sndBlast(o, 1.7, 0.6, 0.35); sndThump(o, 230, 62, 150, 1, 0.2); sndHiss(o, 220, 2600, 64, 1.7, 0.1); sndHiss(o, 2500, 9000, 7, 0.7, 0); sndHiss(o, 90, 700, 190, 0.9, 1);
+            sndBlast(o, 0.9, -0.34, 8.6 * sndVary(0.1)); sndBlast(o, 1.1, 0.24, 15.5 * sndVary(0.1));    // off the booth's sides
+            sndClank(o, 0.1, 22, 0.8, 18); sndClank(o, 0.14, 58 * sndVary(0.05), 1, 26);
+            return o;
+        },
+        smg() {
+            const o = sndNew(300);
+            sndBlast(o, 0.5 * sndVary(0.08), 1.35, 0); sndBlast(o, 1.3, 0.4, 0.3); sndThump(o, 260 * sndVary(0.05), 84, 85, 0.9, 0.2); sndHiss(o, 320, 3200, 40, 1.4, 0.1); sndHiss(o, 2500, 9000, 5, 0.6, 0); sndHiss(o, 110, 800, 90, 0.7, 1);
+            sndClank(o, 0.16, 12, 0.72, 16); sndClank(o, 0.18, 40, 0.86, 18);
+            return o;
+        },
+        // The case on the concrete, off to the right, a few bounces.
+        brass() { const o = sndNew(520), p = sndVary(0.08); [0, 118, 201, 256, 292].forEach((t, i) => { const a = Math.pow(0.62, i) * sndVary(0.25); sndRings(o, [[4820, 74, 0.4], [7350, 48, 0.3], [9900, 30, 0.2], [2900, 26, 0.1]], a, t * sndVary(0.05), p); sndPush(o, 0.12, 0.3 * a, t); }); return o; },
+        // What a bullet meets: a painted board (and the head's steel plate), plywood, a drum, concrete.
+        board(k) { const o = sndNew(k > 0.9 ? 700 : 300); sndPush(o, 0.5, 0.8, 0); sndRings(o, RG_WOOD, 1.1, 0, 1.25); sndHiss(o, 900, 6000, 14, 0.7, 0); if (k > 0.9) sndRings(o, [[1244, 520, 0.2], [2489, 360, 0.24], [3380, 260, 0.13], [5230, 150, 0.08]], 1, 0.6); return o; },
+        ply() { const o = sndNew(280); sndPush(o, 1, 0.75, 0); sndRings(o, RG_WOOD, 1.2, 0); sndHiss(o, 400, 2800, 26, 0.8, 0); sndHiss(o, 1200, 5000, 90, 0.12, 18); return o; },
+        drum() { const o = sndNew(900); sndPush(o, 0.3, 0.8, 0); sndRings(o, [[148, 420, 0.4], [392, 380, 0.3], [731, 460, 0.3], [1318, 320, 0.24], [2210, 210, 0.18], [3620, 120, 0.12]], 1, 0); sndHiss(o, 2000, 9000, 10, 0.6, 0); return o; },
+        stone(k) {
+            const o = sndNew(460); sndPush(o, 0.25, 0.9, 0); sndHiss(o, 1200, 9000, 16, 1.3, 0); sndHiss(o, 700, 4000, 120, 0.2, 10);
+            // One in a few sings off across the hall.
+            if (k > 0.7) { const r = sndS.ac.sampleRate, n = 0.36 * r; for (let i = 0, p = 0; i < n; i++) { const t = i / n; p += 6.2832 * (3300 - 1900 * t + 60 * Math.sin(80 * t)) / r; o[i + 300] += 0.16 * Math.sin(p) * Math.pow(1 - t, 2) * Math.min(1, t * 20); } }
+            return o;
+        },
+        // A board swinging up on its spring, or knocked flat.
+        popup() { const o = sndNew(300); sndHiss(o, 500, 3600, 90, 0.4, 0, true); sndRings(o, RG_WOOD, 0.8, 92, 0.9); sndClank(o, 0.22, 92, 0.6, 30); return o; },
+        // Boots on concrete, walking to running.
+        step(k) { const o = sndNew(150); sndThump(o, 120, 58, 60, 0.9, 0); sndHiss(o, 200, 1500, 44, 0.6 + 0.5 * k, 1); sndHiss(o, 700, 3200, 46, 0.2 * k, 26); return o; },
+        // The magazine out, the new one home, the slide let go. k: 1 the pistol, less the longer gun.
+        reload(k) {
+            const s = k > 0.9 ? 1 : 1.36, o = sndNew(1300 * s);
+            sndClank(o, 0.35, 70 * s, 1.1, 14); sndHiss(o, 1500, 6000, 120, 0.3, 90 * s, true); sndThump(o, 210, 130, 40, 0.3, 560 * s); sndHiss(o, 1200, 5000, 90, 0.28, 600 * s, true); sndClank(o, 0.8, 690 * s, 0.62, 30); sndPush(o, 2.4, 0.5, 690 * s);
+            sndClank(o, 0.5, 1000 * s, 0.8, 24); sndHiss(o, 1500, 7000, 40, 0.4, 1000 * s); sndClank(o, 1, 1060 * s, 0.92, 40); sndPush(o, 1.3, 0.5, 1060 * s);
+            return o;
+        },
+        dry() { const o = sndNew(60); sndClank(o, 0.7, 0, 1.3, 9); return o; },
+        // The shot timer: a piezo's beep, long for the start and the end.
+        timer(k) { const ms = k > 0.9 ? 420 : 110, o = sndNew(ms + 20), r = sndS.ac.sampleRate, n = ms / 1000 * r; for (let i = 0; i < n; i++) { const a = Math.min(1, i / 90, (n - i) / 200), p = 6.2832 * 2080 * i / r; o[i] = a * (0.5 * Math.sin(p) + 0.2 * Math.sin(3 * p) + 0.09 * Math.sin(5 * p)); } return o; },
+        nope() { const o = sndNew(420), r = sndS.ac.sampleRate, n = 0.36 * r; for (let i = 0; i < n; i++) { const p = 6.2832 * 138 * i / r; o[i] = Math.min(1, i / 200, (n - i) / 600) * (0.4 * Math.sin(p) + 0.26 * Math.sin(2.02 * p) + 0.22 * Math.sin(3 * p) + 0.13 * Math.sin(5.03 * p)); } return o; },
+        // The bell on the wall: struck once for each medal's step.
+        bell(k) { const o = sndNew(2600), n = Math.max(1, Math.round(k * 3)); for (let i = 0; i < n; i++) { sndPush(o, 0.5, 0.4, i * 260); sndRings(o, [[587, 2200, 0.3], [1180, 1500, 0.26], [1764, 1000, 0.18], [2950, 600, 0.12], [4400, 260, 0.08]], 0.9, i * 260, 1 + i * 0.122); } return o; }
+    });
+    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], smg: [0.8, 0.55], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.42, 0.7], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], reload: [0.26, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
+    Object.assign(SND_KEEP, { smg: 6, brass: 5, step: 5 });
+    SND_LOOPS.range = rgHall;
+    // The hall, 24 s: air in the ducts, a lamp's hum, other lanes a wall away, and somebody's radio on a shelf: a slow synth
+    // bass, a drum machine, three chords.
+    async function rgHall() {
+        const { ac, secs, rnd, node, note, out } = sndStage(24, 77, 0.5), beat = 0.5;
+        const air = ac.createBuffer(1, 5 * ac.sampleRate, ac.sampleRate), d = air.getChannelData(0), n = d.length, e = 8000; for (let i = 0; i < n; i++) d[i] = rnd() * 2 - 1; for (let i = 0; i < e; i++) d[i] = d[i] * i / e + d[n - e + i] * (1 - i / e);
+        const blow = (type, f, q, a) => { const s = ac.createBufferSource(); s.buffer = air; s.loop = true; s.loopEnd = (n - e) / ac.sampleRate; s.connect(node('createBiquadFilter', { type, frequency: f, Q: q }, node('createGain', { gain: a }, out))); s.start(); };
+        blow('lowpass', 170, 0.5, 0.2); blow('bandpass', 420, 0.6, 0.035); [100, 200, 300].forEach((f, i) => { const o = node('createOscillator', { frequency: f }, node('createGain', { gain: [0.012, 0.008, 0.004][i] }, out)); o.start(); });
+        await new Promise(r => setTimeout(r, 15));
+        // Next door: a string of shots, all low end and echo.
+        const wall = node('createBiquadFilter', { type: 'lowpass', frequency: 330 }, node('createStereoPanner', { pan: 0.55 }, out));
+        [2.1, 2.5, 2.95, 9.4, 9.75, 10.2, 10.5, 17.3, 18.1, 18.4].forEach(t => { note('sine', 120, t, 0.28, 0.32, wall, 46); note('triangle', 82, t + 0.05, 0.5, 0.1, wall, 40); });
+        // The radio: a small speaker, so no lows and no highs.
+        const tin = node('createBiquadFilter', { type: 'highpass', frequency: 260 }, node('createBiquadFilter', { type: 'lowpass', frequency: 2600 }, node('createStereoPanner', { pan: -0.6 }, node('createGain', { gain: 0.46 }, out))));
+        const bars = [[0, [0, 3, 7]], [0, [0, 3, 7]], [-4, [0, 4, 7]], [-2, [0, 4, 7]]], hz = s => 110 * Math.pow(2, s / 12);
+        for (let b = 0; b < secs / (4 * beat); b++) {
+            const [root, chord] = bars[b % 4], t0 = b * 4 * beat;
+            for (let i = 0; i < 8; i++) note('sawtooth', hz(root + (i % 4 === 3 ? 12 : 0)), t0 + i * beat / 2, 0.2, 0.2, tin);
+            chord.forEach(c => note('sawtooth', hz(root + c + 24), t0, 4 * beat, 0.03, tin)); if (b % 2) [12, 10, 7].forEach((c, i) => note('square', hz(root + c + 24), t0 + (2 + i * 0.75) * beat, 0.4, 0.045, tin));
+            for (let q = 0; q < 4; q++) { note('sine', 150, t0 + q * beat, 0.14, q % 2 ? 0 : 0.5, tin, 55); const s = ac.createBufferSource(), g = node('createGain', { gain: 0 }, tin), at = t0 + q * beat, len = q % 2 ? 0.16 : 0.04; s.buffer = air; s.connect(g); g.gain.setValueAtTime(q % 2 ? 0.34 : 0.1, at); g.gain.exponentialRampToValueAtTime(0.001, at + len); s.start(at, rnd() * 3, len + 0.02); }
+            await new Promise(r => setTimeout(r, 5));
+        }
+        return ac.startRendering();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE GAME (panel, loop, input, HUD, menus, Max)
+    // ═══════════════════════════════════════════════════════════════════
+    // Host API: initRange() · rgDetach() · rgToggleMax() · rgOnThemeChange() · rgLbMode() · rgSyncScoreBtn() · rgLive()
+    // A run draws every frame: the hall by range-gl.js, the numbers on a 2D canvas over it (a text change in the page
+    // restyles all of it). Menus are elements; behind one, nothing is drawn unless something moves.
+    const RG_LIST = ['alley', 'loop', 'depot', 'line', 'draw'], RG_RANK = ['No medal', 'Bronze', 'Silver', 'Gold'];
+    const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload' };
+    // Each gun (camera space, metres): held at the hip, sighted, where its muzzle is (forward, up), how much sights enlarge.
+    const RG_HOLD = { pistol: { hip: [0.115, 0.33, -0.135], aim: [0, 0.3, -0.0595], tip: [0.11, 0.038], zoom: 1.22 }, smg: { hip: [0.12, 0.35, -0.15], aim: [0, 0.27, -0.0705], tip: [0.268, 0.029], zoom: 1.32 } };
+    const RG_XH = { cross: 'Cross', dot: 'Dot', crossdot: 'Cross + dot', circle: 'Circle' }, RG_INKS = ['#FFFFFF', '#4CF0B0', '#FFE15A', '#4FACFE', '#FF4FD8', '#FF5D73'];
+    const RG_ICON = {
+        set: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0', max: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', min: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5', close: 'M6 6l12 12M18 6L6 18'
+    };
+    const rgIcon = k => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RG_ICON[k] + '"></path></svg>';
+    const rgCard = id => (id === 'line' ? RG_LINE : id === 'draw' ? RG_DRAW : RG_COURSES[id]), rgHallOf = id => (RG_COURSES[id] ? id : 'line');
+    const rgTag = id => (id === 'line' ? '60 seconds' : id === 'draw' ? RG_DRAW.rounds + ' draws' : RG_COURSES[id].tag) + ' · ' + RG_GUNS[rgCard(id).gun].name;
+    const rgNum = (id, v) => (id === 'line' ? Math.round(v).toLocaleString('en-US') : id === 'draw' ? String(Math.round(v)) : (v / 1000).toFixed(2)), rgUnit = id => (id === 'line' ? 'pts' : id === 'draw' ? 'ms' : 's');
+    const rgBest = id => rgS.bests[id] || 0, rgBeats = (id, v, old) => v > 0 && (!old || (id === 'line' ? v > old : v < old));
+    const rgDisc = (m, big) => '<i class="rg-m' + (big ? ' is-big' : '') + '" data-m="' + m + '" title="' + RG_RANK[m] + '"></i>';
+
+    const rgS = { root: null, el: null, view: null, gl: null, cv: null, ctx: null, ui: null, G: null, on: false, raf: 0, last: 0, W: 0, H: 0, dpr: 1, max: false, locked: false, raw: false, hover: false,
+        state: 'menu', paused: false, sheet: false, pick: 'alley', run: null, res: null, set: null, bests: null, tok: null, keys: {}, ads: false, fire: false, trig: null, tap: false,
+        fly: 0, lit: 0, raise: 0, dash: 0, kick: 0, slide: 0, flash: 0, turn: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, foot: 1, say: null, split: null, due: 0, drew: '', boards: [], puffs: [] };
+    const rgLive = () => rgS.on && rgS.state === 'run' && !rgS.paused;
+
+    // ── Kept in this browser: how you like to aim, and your bests (the account's; the host syncs them) ──
+    function rgLoad() {
+        const S = rgS, old = lsJSON('aimLab', null) || {}, set = old.set || {}, x = old.xh || {};
+        S.set = Object.assign({ sens: +set.sens || 1, fov: 95, invY: !!set.invY, hold: true, xh: RG_XH[x.xs] ? x.xs : 'cross', ink: x.color || RG_INKS[0], size: 1 }, lsJSON('rangeSettings', null));
+        // Odd values left in the browser never reach the mouse or the sheet.
+        [['sens', 0.1, 5, 1], ['fov', 75, 115, 95], ['size', 0.6, 2, 1]].forEach(([k, a, b, d]) => { S.set[k] = Math.max(a, Math.min(b, +S.set[k] || d)); });
+        if (!/^#[0-9a-f]{6}$/i.test(S.set.ink)) S.set.ink = RG_INKS[0]; if (!RG_XH[S.set.xh]) S.set.xh = 'cross';
+        rgBests();
+        if (RG_LIST.indexOf(S.set.pick) >= 0) S.pick = S.set.pick;
+    }
+    const rgBests = () => { const b = lsJSON('rangeBests', null); rgS.bests = b && typeof b === 'object' && !Array.isArray(b) ? b : {}; };
+    const rgSave = () => localStorage.setItem('rangeSettings', JSON.stringify(rgS.set));
+
+    // ── The panel ─────────────────────────────────────────────────────
+    function initRange() {
+        const S = rgS, root = document.getElementById('aim-root');
         if (!root) return;
-        const S = aimS;
-        if (!S.st) S.st = aimLoad();
-        if (!S.hud || !root.contains(S.hud)) aimBuild(root);
+        rgLoad();
+        if (!S.el || !root.contains(S.el)) {
+            S.el = document.createElement('div'); S.el.className = 'rg-hud';
+            S.el.innerHTML = '<div class="rg-view"><canvas class="rg-gl"></canvas><canvas class="rg-cv"></canvas><div class="rg-ui"></div></div>';
+            root.innerHTML = ''; root.appendChild(S.el); S.root = root;
+            S.view = S.el.firstChild; [S.gl, S.cv, S.ui] = S.view.children; S.ctx = S.cv.getContext('2d');
+            S.G = pglOpen(S.gl, rglInit); S.at = '';
+            S.el.addEventListener('click', rgClick); S.el.addEventListener('input', rgInput);
+            // In a run the page stays where it is: no menu, no scrolling, no going back on a side button. A driver reset is drawn over.
+            ['contextmenu', 'wheel', 'mousedown', 'mouseup'].forEach(t => S.view.addEventListener(t, e => { if (t === 'contextmenu' ? S.state !== 'menu' : rgLive() && !e.target.closest('button')) e.preventDefault(); }, { passive: false }));
+            S.gl.addEventListener('webglcontextrestored', rgWake);
+            ['pointerenter', 'pointerleave'].forEach((t, i) => S.view.addEventListener(t, () => { S.hover = !i; }));
+        }
         if (S.on) return;
-        S.on = true;
-        const vp = S.vp;
-        vp.addEventListener('pointerdown', aimOnDown);
-        vp.addEventListener('pointermove', aimOnMove);
-        vp.addEventListener('pointerleave', aimOnLeave);
-        window.addEventListener('keydown', aimOnKey, true);
-        window.addEventListener('blur', aimOnBlur);
-        document.addEventListener('visibilitychange', aimOnBlur);
-        document.addEventListener('pointerlockchange', aimOnLockChange);
-        document.addEventListener('pointerlockerror', aimOnLockError);
-        window.addEventListener('scroll', aimRectDirty, true);
-        window.addEventListener('resize', aimRectDirty);
-        // The tokens are read on a theme change (applyPreferences → aimOnThemeChange, or the OS scheme), not polled.
-        S.scheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-        if (S.scheme && S.scheme.addEventListener) S.scheme.addEventListener('change', aimOnThemeChange);
-        if (window.ResizeObserver) { S.ro = new ResizeObserver(aimResize); S.ro.observe(vp); }
-        aimReadTok(); aimLayout(); aimResize(); aimOv(); aimSyncScoreBtn();
-        S.lastMs = 0; S.raf = requestAnimationFrame(aimLoop);
+        S.on = true; S.calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        rgListen('addEventListener');
+        if (window.ResizeObserver) { S.ro = new ResizeObserver(rgSize); S.ro.observe(S.view); }
+        rgOnThemeChange(); rgSize(); rgMenu();
     }
-    // Leaving the panel: a run in progress is dropped (no XP), Max and the lock close.
-    function aimDetach() {
-        const S = aimS;
-        if (S.max) aimToggleMax();
+    function rgListen(f) {
+        RG_ON.forEach(([on, type, fn, cap]) => (on === 'view' ? rgS.view : on === 'doc' ? document : window)[f](type, fn, cap));
+    }
+    // mousedown and up, not the pointer's: those tell only the first button down and the last one up.
+    const RG_ON = [['view', 'mousedown', rgDown], ['win', 'mouseup', rgUp], ['win', 'resize', rgSize], ['win', 'pointermove', rgMouse], ['win', 'keydown', rgKey, true], ['win', 'keyup', rgKeyUp, true], ['win', 'blur', rgAway], ['doc', 'visibilitychange', rgAway], ['doc', 'pointerlockchange', rgLockChange], ['doc', 'pointerlockerror', rgLockError]];
+    // Leaving the panel: a run is dropped, Max and the lock close, the GPU's buffers go back.
+    function rgDetach() {
+        const S = rgS;
+        if (S.max) rgToggleMax();
         if (!S.on) return;
-        S.on = false;
-        if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
-        aimLock(false);
-        const vp = S.vp;
-        vp.removeEventListener('pointerdown', aimOnDown);
-        vp.removeEventListener('pointermove', aimOnMove);
-        vp.removeEventListener('pointerleave', aimOnLeave);
-        window.removeEventListener('keydown', aimOnKey, true);
-        window.removeEventListener('blur', aimOnBlur);
-        document.removeEventListener('visibilitychange', aimOnBlur);
-        document.removeEventListener('pointerlockchange', aimOnLockChange);
-        document.removeEventListener('pointerlockerror', aimOnLockError);
-        window.removeEventListener('scroll', aimRectDirty, true);
-        window.removeEventListener('resize', aimRectDirty);
-        if (S.scheme && S.scheme.removeEventListener) S.scheme.removeEventListener('change', aimOnThemeChange);
-        S.scheme = null;
-        if (S.ro) { S.ro.disconnect(); S.ro = null; }
-        if (aimLive() || S.phase === 'paused') aimQuit();
-        S.sheet = '';
+        S.on = S.locked = S.hover = false; cancelAnimationFrame(S.raf); S.raf = 0; clearTimeout(S.relock);
+        rgLock(false); rgListen('removeEventListener'); if (S.ro) { S.ro.disconnect(); S.ro = null; }
+        sndScene(''); S.state = 'menu'; S.run = null; S.sheet = false; S.gl.width = S.gl.height = 1;
+    }
+    function rgSize() {
+        const S = rgS, W = S.view.clientWidth, H = S.view.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if ((!W || !H) && rgLive()) rgPause();    // Game Mode went off under a run
+        if (!W || !H || !S.on) return;
+        if (W !== S.W || H !== S.H || dpr !== S.dpr || S.cv.width < 2) { Object.assign(S, { W, H, dpr }); S.cv.width = Math.round(W * dpr); S.cv.height = Math.round(H * dpr); }
+        rgWake();
+    }
+    // What the canvas prints with: the theme's face and accent, read when the theme changes.
+    function rgOnThemeChange() {
+        const S = rgS; if (!S.el) return;
+        const w = document.getElementById('total-time-summary'), p = S.max && S.el.parentNode, cyber = !!(w && w.classList.contains('retro-theme'));
+        if (p) { p.classList.toggle('retro-theme', cyber); try { (cyber ? [applyCyberTokens, applyCyberShape] : [clearCyberTokens, clearCyberShape]).forEach(f => f(p)); } catch (_) {} }
+        S.tok = { font: getComputedStyle(S.el).getPropertyValue('--rg-font').trim() || 'sans-serif', lite: getComputedStyle(S.ui).color, hot: '#FF7D8E', gold: '#FFCE57', good: '#6EF0B4' }; rgWake();
     }
 
-    // ── Layout and size ───────────────────────────────────────────────
-    function aimLayout() {
-        const S = aimS, h = S.hud; if (!h) return;
-        const live = aimLive() || S.phase === 'paused';
-        h.classList.toggle('is-run', live);
-        h.classList.toggle('is-live', aimLive());
-        h.classList.toggle('is-3d', aimIs3d());
-        h.classList.toggle('is-react', aimScen().group === 'react');
-        h.classList.toggle('is-max', S.max);
-        h.classList.toggle('is-narrow', !S.max && h.clientWidth > 0 && h.clientWidth < 352);
-        h.classList.toggle('is-sheet', !!S.sheet);
-        h.classList.toggle('is-done', S.phase === 'ares' || S.phase === 'rres');
-        S.vp.classList.toggle('is-aim', S.phase === 'count' || (S.phase === 'run' && !aimScen().noCam));
-        // Plain and Grid drop the arena's dots (Grid draws its lines on the canvas).
-        S.vp.classList.toggle('is-flat', S.st.set.bg !== 'room');
-        S.hudKey = ''; S.drawKey = ''; aimRectDirty();
-    }
-    function aimSpace() {
-        const S = aimS;
-        if (aimIs3d()) return S.max ? aimSpace3d(S.W, S.H, 96, 72) : aimSpace3d(S.W, S.H);
-        // No spawns under the in-run HUD: Pause/Max in the corner, or Max's bars.
-        const holes = S.max ? [{ x: 0, y: 0, w: S.W, h: 96 }, { x: 0, y: 96, w: 340, h: 56 }, { x: 0, y: S.H - 72, w: S.W, h: 72 }] : (aimLive() || S.phase === 'paused') ? [{ x: S.W - 116, y: 0, w: 116, h: 64 }] : [];
-        return aimSpace2d(S.W, S.H, holes, S.max ? 1.7 : 1);
-    }
-    function aimResize() {
-        const S = aimS; if (!S.vp) return;
-        const W = S.vp.clientWidth, H = S.vp.clientHeight;
-        if (!W || !H) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (W !== S.W || H !== S.H || dpr !== S.dpr) {
-            S.W = W; S.H = H; S.dpr = dpr;
-            S.cv.width = Math.round(W * dpr); S.cv.height = Math.round(H * dpr);
-            S.cv.style.width = W + 'px'; S.cv.style.height = H + 'px';
-        }
-        S.hud.classList.toggle('is-narrow', !S.max && S.hud.clientWidth < 352);
-        aimRectDirty(); S.drawKey = '';
-        if (S.run && !aimIs3d()) aimRescale(S.run, aimSpace());
-        aimFitOv();
-    }
-    // The viewport's page rect, cached; resize, scroll, layout and Max drop it.
-    function aimRect() { const S = aimS; if (!S.rect) S.rect = S.vp.getBoundingClientRect(); return S.rect; }
-    function aimRectDirty() { aimS.rect = null; }
-    function aimLocal(e) {
-        const S = aimS, r = aimRect();
-        return { x: (e.clientX - r.left) * S.W / (r.width || 1), y: (e.clientY - r.top) * S.H / (r.height || 1) };
-    }
-    const aimAim = () => aimIs3d() ? { x: aimS.yaw, y: aimS.pitch } : aimS.ptr;
-
-    // ── Flow ──────────────────────────────────────────────────────────
-    // Levels: Play opens the stage card first (M8); its Start plays. stage: the one chosen on the map.
-    function aimIntro(stage) {
-        const S = aimS, c = aimCamp(S.st, aimMode());
-        if (c.stage >= AIM_STAGES.length) Object.assign(c, { stage: 0, lives: 3, score: 0 });
-        S.stageSel = stage === undefined ? c.stage : Math.min(stage, c.stage);
-        S.res = null; S.run = null; S.sheet = ''; S.phase = 'intro';
-        aimLayout(); aimOv(); aimSheet(); aimSyncScoreBtn();
-    }
-    function aimPlay(stage) {
-        const S = aimS, sc = aimScen(), now = performance.now();
-        if (aimIsCamp() && S.phase !== 'intro' && stage === undefined) { aimIntro(); return; }
-        if (aimIsCamp() && stage !== undefined) S.stageSel = stage;
-        S.res = null; S.sheet = ''; S.yaw = 0; S.pitch = 0; S.run = null; S.R = null;
-        aimReadTok();
-        if (sc.group === 'aim') { S.phase = 'count'; S.count = AIM_COUNT_MS; S.lastBeep = 4; }
-        else { S.phase = 'run'; S.R = aimReactNew(S.st.scen, S.st.diff); aimReactNext(S.R, now); }
-        aimLayout(); aimResize();
-        if (sc.group === 'aim') S.run = aimNewRun(S.st.scen, aimMode(), S.st.diff, aimSpace(), S.stageSel || 0, aimIsCamp() ? aimCamp(S.st, aimMode()).skill : 1);
-        if (aimIs3d()) aimLock(true);
-        aimOv(); aimSheet(); aimSyncScoreBtn();
-    }
-    function aimPause() {
-        const S = aimS; if (!aimLive()) return;
-        S.prev = S.phase; S.phase = 'paused';
-        aimLock(false); aimLayout(); aimOv();
-    }
-    function aimResume() {
-        const S = aimS; if (S.phase !== 'paused') return;
-        S.phase = S.prev || 'run';
-        // A reaction round in flight re-arms: a pause must not hand out a free GO.
-        if (S.R && (S.R.phase === 'wait' || S.R.phase === 'go')) aimReactArm(S.R, performance.now());
-        aimLayout();
-        if (aimIs3d()) aimLock(true);
-        aimOv();
-    }
-    function aimQuit() {
-        const S = aimS;
-        S.phase = 'idle'; S.run = null; S.R = null; S.res = null;
-        aimLock(false); aimLayout(); aimResize(); aimOv(); aimSyncScoreBtn();
-    }
-    function aimStep(dt, ts) {
-        const S = aimS;
-        S.open = Math.max(0, S.open - dt);
-        if (S.phase === 'count') {
-            if (aimIs3d() && !S.locked) return;
-            S.count -= dt;
-            const n = Math.ceil(S.count / 1000);
-            if (n !== S.lastBeep && n > 0) { S.lastBeep = n; aimBeep(660, 90, 'sine', 0.07); }
-            if (S.count <= 0) { S.phase = 'run'; aimBeep(990, 140, 'sine', 0.08); aimStart(S.run, aimAim()); aimLayout(); aimOv(); }
-            else aimOvCount();
-            return;
-        }
-        if (S.phase !== 'run') return;
-        if (aimIs3d() && !S.locked) return;
-        if (S.run) {
-            aimTick(S.run, dt, aimAim());
-            if (S.run.over) aimFinish();
-        } else if (S.R) {
-            if (aimReactTick(S.R, ts, Math.random, aimReactSpawn)) { aimOv(); if (S.R.phase === 'go' && S.R.id === 'screen') aimBeep(880, 60, 'square', 0.03); }
-            if (S.R.phase === 'done') aimReactFinish();
-        }
-    }
-    function aimReactSpawn() {
-        const S = aimS, sp = aimSpace(), r = aimRadius(sp, 'target', S.st.diff), p = aimSpawnAt(sp, r, [], aimAim());
-        return p ? { x: p.x, y: p.y, r, born: performance.now() } : null;
-    }
-    function aimLoop(ts) {
-        const S = aimS;
-        if (!S.on) return;
-        S.raf = requestAnimationFrame(aimLoop);
-        const dt = S.lastMs ? Math.min(50, ts - S.lastMs) : 0;
-        S.lastMs = ts;
-        // The pointer, once a frame, against the rect read here while layout is clean.
-        if (S.ptrC) { const r = aimRect(); S.ptr = { x: (S.ptrC[0] - r.left) * S.W / (r.width || 1), y: (S.ptrC[1] - r.top) * S.H / (r.height || 1) }; }
-        aimStep(dt, ts);
-        aimDraw();
-        if (S.R) aimReactPainted(S.R, ts);
-        aimHudSync();
-        if (S.phase === 'ares' && S.res && S.res.lines && !S.res.shown) aimBrkStep(ts);
+    // ── Max: the panel's own box, as large as the window allows ───────
+    function rgToggleMax() {
+        const S = rgS; if (!S.el) return;
+        S.max = toggleGameMaxModal({ canvasId: 'aim-root', title: 'Shooting Range', panelClass: 'rg-max-panel', onToggle: rgToggleMax,
+            build: p => { S.max = true; p.appendChild(S.el); rgOnThemeChange(); }, unbuild: () => { S.max = S.hover = false; S.root.appendChild(S.el); rgOnThemeChange(); } });
+        rgSize(); rgUi();
     }
 
-    // ── Results ───────────────────────────────────────────────────────
-    function aimXp(fn) { const x0 = typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0; try { fn(); } catch (_) {} return Math.max(0, (typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0) - x0); }
-    function aimFinish() {
-        const S = aimS, run = S.run, st = S.st, sm = aimSummary(run), id = run.id, mode = run.mode, diff = run.diff;
-        if (id === 'levels') { aimFinishStage(run, sm); return; }
-        // Sprint and Endless rank on the breakdown's total (design M3, M6); the others on their score.
-        const bk = id === 'sprint' || id === 'endless' ? aimBreakdown(run, sm) : null, score = bk ? bk.total : sm.score;
-        const key = aimBestKey(id, mode, diff), prev = aimBestOf(st, id, mode, diff), ranked = aimRanked(id, mode, diff), isBest = score > prev && score > 0;
-        if (isBest) st.bests[key] = score;
-        if (aimLegacy(id, mode, diff) && score > lsInt('aimChaosHighScore')) saveAimHighScore(score);
-        st.last[key] = { score, acc: sm.acc };
-        const medal = diff === 'normal' ? aimMedal(id, mode, score) : 0;
-        if (id === 'sprint' && medal >= 3) st.rec.golds++;
-        if (id === 'endless') st.rec.survive = Math.max(st.rec.survive, Math.round(run.el));
-        aimSave(st);
-        // The aim XP table is Chaos's: other scenarios pay on a Chaos-sized score, Sharpshooter stays Chaos Normal's.
-        const xpScore = Math.round((id === 'chaos' ? sm.score : id === 'tracking' ? sm.score / 3 : bk ? Math.min(600, score / 20) : sm.hits * 10) * (diff === 'easy' ? 0.5 : 1));
-        const xp = aimXp(() => awardGameXP('aim', { score: xpScore, accuracy: id === 'chaos' && diff === 'normal' ? sm.acc : Math.min(sm.acc, 94), hits: sm.hits, isHighScore: ranked && isBest,
-            sprintGolds: diff === 'normal' ? st.rec.golds : 0, survived: diff === 'normal' && id === 'endless' ? run.el / 1000 : 0 }));
-        S.res = Object.assign({ kind: 'aim', id, mode, diff, prev, isBest, ranked, xp }, sm, { score, time: run.el + (run.pen || 0), lvl: run.lvl || 0 });
-        if (bk) {
-            const nx = diff === 'normal' ? aimNextMedal(id, mode, score) : null, D = AIM_DIFF[diff].name.toUpperCase();
-            Object.assign(S.res, { lines: bk.lines, total: score, t0: performance.now(), kicker: AIM_SCEN[id].name.toUpperCase() + ' · ' + mode.toUpperCase() + ' · ' + D,
-                tag: ranked ? 'Ranked · posted' : diff !== 'normal' ? 'Custom · not ranked' : '', medal,
-                next: diff !== 'normal' ? 'Medals are for Normal runs' : nx ? aimFmt(nx.need) + ' to ' + AIM_TIER[nx.tier] : 'Top medal', nextP: nx ? (score - nx.from) / (nx.to - nx.from) : 1,
-                side: id === 'sprint' ? ['Time', ((run.el + run.pen) / 1000).toFixed(2) + ' s'] : ['Survived', aimClock(run.el)],
-                stats: id === 'endless' ? [['BEST LEVEL', run.lvl, ''], ['BONUS KILLS', run.bonusKills, ''], ['XP EARNED', '+' + xp, 'xp', 1]] : null });
-        }
-        S.phase = 'ares'; S.run = null;
-        aimBeep(isBest ? 1320 : 740, 260, 'triangle', 0.08);
-        aimLock(false); aimLayout(); aimResize(); aimOv(); aimSyncScoreBtn();
+    // ── The run's flow ────────────────────────────────────────────────
+    function rgMenu() {
+        const S = rgS; rgBests();
+        Object.assign(S, { state: 'menu', paused: false, res: null, run: rgNew(RG_COURSES[S.pick] ? 'course' : S.pick, S.pick), fly: 0, raise: 0, fx: [], holes: [], pops: [], say: null });
+        // The first boards stand up for the picture.
+        S.run.w.targets.forEach(t => { if (t.zone < 2 && !t.no) t.up = 1; });
+        rgSwitch(); rgLock(false); sndScene(''); rgUi(); rgSyncScoreBtn(); rgWake();
     }
-    // A stage ends: stars, the skill rating, the campaign (a first clear adds its score; a fail costs a life
-    // unless it is a replay). The board keeps the campaign that cleared the most stages, then scored most.
-    function aimFinishStage(run, sm) {
-        const S = aimS, st = S.st, mode = run.mode, c = aimCamp(st, mode), i = run.stage, replay = i < c.stage;
-        const stars = aimStars(run, sm), bk = aimBreakdown(run, sm), had = c.stars[i], key = aimBestKey('levels', mode, 'normal'), pc = st.rec['camp' + mode] || 0;
-        c.skill = aimSkillNext(run.skill, stars);
-        let kind = run.clear ? 'stage' : 'fail';
-        if (run.clear) {
-            c.stars[i] = Math.max(had, stars);
-            if (!replay) {
-                c.score += bk.total; c.stage = i + 1;
-                const pb = st.bests[key] || 0, ps = st.bests[key + '|stage'] || 0;
-                if (c.stage > ps || (c.stage === ps && c.score > pb)) { st.bests[key] = c.score; st.bests[key + '|stage'] = c.stage; }
-                if (c.stage >= AIM_STAGES.length) kind = 'camp';
-            }
-            if (i === AIM_STAGES.length - 1) st.rec.boss = 1;
-        } else if (!replay) { c.lives--; if (c.lives <= 0) kind = 'over'; }
-        const total = c.score, stage = c.stage, starsAll = aimStarSum(c), lives = c.lives;
-        if (kind === 'camp') st.rec['camp' + mode] = Math.max(pc, total);
-        if (kind === 'camp' || kind === 'over') Object.assign(c, { stage: 0, lives: 3, score: 0 });
-        aimSave(st);
-        const xpScore = run.clear ? 200 + 60 * stars : Math.min(150, sm.hits * 5);
-        const xp = aimXp(() => awardGameXP('aim', { score: xpScore, accuracy: Math.min(sm.acc, 94), hits: sm.hits, isHighScore: kind === 'camp', bossBeaten: run.clear && i === AIM_STAGES.length - 1, stars: starsAll }));
-        const G = run.G, cb = AIM_SCEN[G.base];
-        S.res = Object.assign({ kind, id: 'levels', mode, diff: 'normal', ranked: true, xp, stage: i, G, replay, stars, had, total, reached: stage, starsAll, lives, clear: run.clear,
-            left: Math.max(0, run.len - run.el), goalN: run.goalN, hp: (run.tg.find(t => t.kind === 'boss') || { hp: 0 }).hp }, sm);
-        if (kind === 'stage') Object.assign(S.res, { lines: bk.lines, total: bk.total, t0: performance.now(), kicker: 'STAGE ' + (i + 1) + ' · ' + G.name.toUpperCase() + ' · CLEAR',
-            tag: stars > had ? '+' + (stars - had) + ' star' + (stars - had > 1 ? 's' : '') + ' · ' + starsAll + '/30' : replay ? 'Replay' : starsAll + '/30 stars',
-            side: [cb.name === 'Tracking' ? 'On target' : 'Accuracy', sm.acc + '%'], label: 'STAGE SCORE' });
-        if (kind === 'camp') Object.assign(S.res, { medal: aimMedal('levels', mode, starsAll), prev: pc });
-        S.phase = 'ares'; S.run = null;
-        aimBeep(run.clear ? 1320 : 220, 260, 'triangle', 0.08);
-        aimLock(false); aimLayout(); aimResize(); aimOv(); aimSyncScoreBtn();
+    function rgSwitch() { const S = rgS, id = rgHallOf(S.pick); if (S.at !== id) { S.at = id; S.lit = 0; } }
+    function rgPlay(id) {
+        const S = rgS;
+        if (!S.G) return;
+        if (id) S.pick = id;
+        S.set.pick = S.pick; rgSave();
+        Object.assign(S, { state: 'run', paused: false, res: null, sheet: false, run: rgNew(RG_COURSES[S.pick] ? 'course' : S.pick, S.pick), fly: S.state === 'menu' ? 0 : 1, raise: 0, dash: 0, kick: 0, flash: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, say: null, split: null, slide: 0, fire: false, trig: null, ads: false, keys: {} });
+        if (typeof toggleGameLeaderboard === 'function') toggleGameLeaderboard('aim', false);
+        rgSize(); rgSwitch(); sndScene('range'); rgLock(true); rgUi(); rgSyncScoreBtn(); rgWake();
     }
-    function aimReactFinish() {
-        const S = aimS, R = S.R, st = S.st, sm = aimReactSummary(R), id = R.id, mode = aimMode(), diff = R.diff;
-        const key = aimBestKey(id, mode, diff), prev = aimBestOf(st, id, mode, diff), ranked = aimRanked(id, mode, diff) && !sm.fail;
-        const isBest = !sm.fail && sm.best > 0 && (!prev || sm.best < prev);
-        if (!sm.fail) {
-            if (isBest) st.bests[key] = sm.best;
-            const ak = key + '|avg', pa = st.bests[ak];
-            if (sm.avg > 0 && (!pa || sm.avg < pa)) st.bests[ak] = sm.avg;
-        }
-        st.last[key] = { avg: sm.avg, best: sm.best, fail: sm.fail };
-        aimSave(st);
-        // A failed run is not posted (design R9); RefleX's own record stays the board's source.
-        let changed = false;
-        if (ranked) {
-            const hs = loadReflexHighScores();
-            if (sm.avg > 0 && sm.avg < hs[id].avg) { hs[id].avg = sm.avg; changed = true; }
-            if (sm.best > 0 && sm.best < hs[id].best) { hs[id].best = sm.best; changed = true; }
-            if (changed) saveReflexHighScores(hs);
-        }
-        const xp = aimXp(() => awardGameXP('reflex', { avgTime: sm.avg, bestTime: sm.best, falseStarts: sm.fs, isHighScore: changed }));
-        S.res = Object.assign({ kind: 'react', id, mode, diff, prev, prevAvg: st.bests[key + '|avg'], isBest, ranked, xp, max: R.max, rounds: R.rounds }, sm);
-        S.phase = 'rres'; S.R = null;
-        aimBeep(sm.fail ? 220 : 990, 240, 'triangle', 0.07);
-        aimLock(false); aimLayout(); aimResize(); aimOv(); aimSyncScoreBtn();
+    function rgPause() { const S = rgS; if (!rgLive()) return; Object.assign(S, { paused: true, keys: {}, fire: false, ads: false, trig: null }); sndScene(''); rgLock(false); rgUi(); rgWake(); }
+    function rgResume() { const S = rgS; if (S.state !== 'run' || !S.paused) return; S.paused = false; S.sheet = false; if (S.run.mode === 'draw' && S.run.phase === 'run' && S.run.draw !== 'hit') { S.run.round--; rgRound(S.run); } sndScene('range'); rgLock(true); rgUi(); rgWake(); }
+    function rgFinish() {
+        // The cloud or another tab may have brought better ones since.
+        rgBests();
+        const S = rgS, r = S.run, id = S.pick, q = rgResult(r), old = rgBest(id), best = !q.fail && r.hits > 0 && rgBeats(id, q.value, old), B = S.bests, clean = r.mode === 'course' && !q.left && !r.nos;
+        if (best) { B[id] = q.value; if (r.mode === 'course') (B.splits = B.splits || {})[id] = r.splits; }
+        if (q.medal === 3) B.golds = (B.golds || 0) + 1;
+        if (clean && id === 'depot') B.clean = 1;
+        localStorage.setItem('rangeBests', JSON.stringify(B));
+        const was = typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0;
+        if (!q.fail) awardGameXP('aim', { mode: id, name: r.C.name, medal: q.medal, value: q.value, text: rgNum(id, q.value) + ' ' + rgUnit(id), accuracy: q.acc, hits: r.hits, clean, isHighScore: best, medals: RG_LIST.map(k => rgMedal(k, B[k])) });
+        Object.assign(S, { state: 'done', ended: performance.now(), res: Object.assign(q, { id, old, best, xp: Math.max(0, (typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0) - was) }), ads: false, fire: false });
+        rgLock(false); if (q.medal) sndPlay('bell', q.medal / 3, '', { at: 420 }); rgUi(); rgSyncScoreBtn();
+        setTimeout(() => { if (S.state === 'done') sndScene(''); }, 3500);
+    }
+    // The header's button and its board: the course picked, your last and your best.
+    const rgLbMode = () => rgS.pick;
+    function rgSyncScoreBtn() {
+        const S = rgS, id = S.pick, of = v => (!v ? null : RG_COURSES[id] ? +(v / 1000).toFixed(2) : v);
+        if (S.bests && typeof updateGameScoreBtn === 'function') updateGameScoreBtn('aim', S.res && !S.res.fail ? of(S.res.value) : null, of(rgBest(id)), id === 'line' ? '' : ' ' + rgUnit(id));
     }
 
-    // One header button, the team board: its tabs are the ranked modes (Chaos, Sprint, Endless, Levels,
-    // Screen, Target) with a 2D | 3D toggle, and it opens on the one being played (practice shows Chaos).
-    function aimReactLbMode() { return aimS.st && aimS.st.scen === 'target' ? 'target' : 'screen'; }
-    function aimLbMode() { const S = aimS; return !S.st ? 'chaos' : aimScen().group === 'react' ? aimReactLbMode() : AIM_RANKED.indexOf(S.st.scen) >= 0 ? S.st.scen : 'chaos'; }
-    function aimLbDim() { return aimS.st && aimLbMode() !== 'screen' && AIM_RANKED.concat('target').indexOf(aimS.st.scen) >= 0 ? aimMode() : '2d'; }
-    function aimSyncScoreBtn() {
-        const S = aimS; if (!S.st || typeof updateGameScoreBtn !== 'function') return;
-        const m = aimLbMode(), d = aimLbDim(), res = S.res && S.res.ranked && S.res.id === m && S.res.mode === d ? S.res : null, best = aimBestOf(S.st, m, d, 'normal');
-        if (m === 'screen' || m === 'target') updateGameScoreBtn('aim', res ? res.best : null, best || null, ' ms');
-        else if (m === 'chaos') updateGameScoreBtn('aim', S.run && S.run.id === 'chaos' && aimRanked('chaos', S.run.mode, S.run.diff) && S.run.mode === d ? Math.round(S.run.score) : res ? res.score : null, best);
-        else updateGameScoreBtn('aim', res && m !== 'levels' ? res.score : null, best);
+    // ── The mouse ─────────────────────────────────────────────────────
+    // Raw movement first, as pool does; else the browser's. Chrome refuses a new lock for a second or so after Esc let the last go.
+    function rgLock(on) {
+        const S = rgS, v = S.view; clearTimeout(S.relock);
+        if (!on) { if (document.pointerLockElement === v) document.exitPointerLock(); return; }
+        if (document.pointerLockElement === v || !v.requestPointerLock) return;
+        const go = raw => { S.raw = raw; S.lockTry = raw; const p = v.requestPointerLock(raw ? { unadjustedMovement: true } : undefined); if (p && p.catch) p.catch(() => { if (raw) try { go(false); } catch (_) {} }); };
+        try { go(true); } catch (_) { try { go(false); } catch (_) {} }
     }
-
-    // ── Pointer lock (3D): raw movement first, as pool does ──
-    function aimLock(on) {
-        const S = aimS, vp = S.vp; if (!vp) return;
-        if (!on) { if (document.pointerLockElement === vp) document.exitPointerLock(); return; }
-        if (document.pointerLockElement === vp || !vp.requestPointerLock) return;
-        S.lockTry = true;
-        const go = o => { const p = vp.requestPointerLock(o); return p && p.catch ? p : null; };
-        try { const p = go({ unadjustedMovement: true }); if (p) p.catch(() => { S.lockTry = false; try { const q = go(); if (q) q.catch(() => {}); } catch (_) {} }); else S.lockTry = false; }
-        catch (_) { S.lockTry = false; try { go(); } catch (_) {} }
+    function rgLockChange() {
+        const S = rgS, on = document.pointerLockElement === S.view, was = S.locked;
+        if (was && !on) S.freed = performance.now();
+        S.locked = on; S.lockTry = false; S.last = 0;
+        // It may arrive after you paused, or a refused try may say "no lock" before the real one comes.
+        if (on && !rgLive()) rgLock(false); if (was && !on && rgLive()) rgPause(); else if (S.state === 'run') { rgUi(); rgWake(); }
     }
-    function aimOnLockChange() {
-        const S = aimS, on = document.pointerLockElement === S.vp;
-        S.locked = on; S.lockTry = false;
-        if (!on && aimIs3d() && aimLive()) aimPause();
-        aimOv();
+    function rgLockError() {
+        const S = rgS;
+        if (S.lockTry || !rgLive()) { S.lockTry = false; return; }
+        const wait = 1400 - (performance.now() - (S.freed || 0));
+        clearTimeout(S.relock);
+        if (wait > 0) S.relock = setTimeout(() => { if (rgLive() && !S.locked) rgLock(true); }, wait); else rgUi();
     }
-    // As pool: the raw-input attempt failing is not news (the plain lock follows); a refused plain lock is.
-    // Chrome refuses a re-lock for about a second after Esc released one.
-    function aimOnLockError() {
-        if (!aimS.lockTry && typeof showXPNotification === 'function') showXPNotification('The browser refused the mouse lock. Click the play area again', 'game', 'lock');
-        aimS.lockTry = false; aimOv();
+    function rgMouse(e) {
+        const S = rgS;
+        if (!S.locked) S.hover = S.view.contains(e.target);    // enter and leave miss a panel shown or moved under a still mouse
+        if (!S.locked || !rgLive() || !S.run) return;
+        const x = e.movementX || 0, y = e.movementY || 0;
+        if (!S.raw && (Math.abs(x) > 500 || Math.abs(y) > 500)) return;    // Chrome's lock spike; raw input has none
+        const r = S.run, k = 0.08 * S.set.sens * Math.PI / 180 / (1 + (RG_HOLD[r.C.gun].zoom - 1) * r.ads);
+        r.yaw += x * k; r.pitch = Math.max(-1.3, Math.min(1.3, r.pitch + (S.set.invY ? y : -y) * k)); S.swing[0] += x * k; S.swing[1] += y * k;
     }
-
-    // ── Input ─────────────────────────────────────────────────────────
-    function aimOnDown(e) {
-        const S = aimS;
-        if (e.button !== 0 || S.sheet || (e.target.closest && e.target.closest('button, input, .aim-card'))) return;
-        if (aimIs3d() && (aimLive()) && !S.locked) { aimLock(true); e.preventDefault(); return; }
-        if (S.phase !== 'run') return;
+    function rgDown(e) {
+        const S = rgS;
+        if (!rgLive() || (e.target.closest && e.target.closest('button'))) return;
         e.preventDefault();
-        const aim = aimAim(), now = e.timeStamp || performance.now();
-        if (!aim) return;
-        if (S.run) {
-            const t = aimShoot(S.run, aim);
-            if (S.st.xh.dyn) S.open = 120;
-            if (t) aimHitSnd(); else if (S.run.id !== 'tracking') aimBeep(180, 60, 'sine', 0.03);
-        } else if (S.R) {
-            const tg = S.R.tg, on = !!tg && aimDist(aimSpace(), aim, tg) <= tg.r;
-            const r = aimReactClick(S.R, now, on);
-            if (r === 'hit') aimHitSnd(); else if (r === 'false' || r === 'fail') aimBeep(200, 160, 'sawtooth', 0.04);
-            if (r !== 'debounce' && r !== 'ignored') aimOv();
-        }
+        if (!S.locked) { rgLock(true); return; }
+        if (e.button === 2) { S.ads = S.set.hold || !S.ads; return; }
+        if (e.button !== 0) return;
+        // Shot at the press, not at the next frame; one a moment early waits for the gun.
+        const r = S.run, d = Math.max(0, Math.min(0.05, ((e.timeStamp || performance.now()) - S.last) / 1000)), n = r.shots;
+        S.fire = true;
+        if (r.reload) { sndPlay('dry', 1); return; }
+        r.t += d; rgFire(r); r.t -= d; S.trig = r.shots === n && r.cool > 0 ? { till: r.t + 0.15, n } : null; rgEvents();
     }
-    function aimOnMove(e) {
-        const S = aimS;
-        if (S.locked) {
-            const k = 0.08 * S.st.set.sens, mx = e.movementX || 0, my = e.movementY || 0;
-            if (Math.abs(mx) > 250 || Math.abs(my) > 250) return; // Chrome's pointer-lock spike
-            S.yaw = Math.max(-60, Math.min(60, S.yaw + mx * k));
-            S.pitch = Math.max(-40, Math.min(40, S.pitch + (S.st.set.invY ? my : -my) * k));
+    function rgUp(e) { if (e.button === 0) rgS.fire = false; else if (e.button === 2 && rgS.set && rgS.set.hold) rgS.ads = false; }
+    function rgAway() { if ((document.hidden || !document.hasFocus()) && rgLive()) rgPause(); }
+
+    // ── The keys ──────────────────────────────────────────────────────
+    function rgKey(e) {
+        const S = rgS, t = e.target;
+        if (!S.on || (t && (/^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'INPUT' && t.type !== 'range') || t.isContentEditable)) || !(S.max || S.hover || S.locked || S.view.contains(t)) || !S.W) return;
+        const take = () => { e.preventDefault(); e.stopImmediatePropagation(); }, own = t && t.closest && t.closest('.rg-ico'), enter = !own && (e.code === 'Space' || (e.key === 'Enter' && !(t && t.tagName === 'BUTTON')));
+        if (S.sheet) { if (e.key === 'Escape') { take(); rgSheet(false); } return; }
+        if (rgLive()) {
+            if (e.ctrlKey || e.metaKey || /^F\d+$/.test(e.key)) return;
+            take(); if (e.key === 'Escape') { rgPause(); return; }
+            const k = RG_KEYS[e.code]; if (k) S.keys[k] = true;
+            if (k === 'reload') S.tap = true;
             return;
         }
-        // No layout read here: a 1000 Hz mouse would force one per event. aimLoop converts it.
-        S.ptrC = [e.clientX, e.clientY];
+        if (e.repeat && !/^Arrow/.test(e.key)) { if (enter) take(); return; }
+        if (S.state === 'menu') {
+            if (enter) { take(); rgPlay(); }
+            else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { take(); rgPick(RG_LIST[(RG_LIST.indexOf(S.pick) + (e.key === 'ArrowUp' ? 4 : 1)) % 5]); }
+        } else if (S.state === 'run') { if (enter) { take(); rgResume(); } else if (e.code === 'KeyR') { take(); rgPlay(); } else if (e.key === 'Escape') { take(); rgMenu(); } }
+        else if (enter) { take(); rgPlay(); } else if (e.code === 'KeyN') { take(); rgNext(); } else if (e.key === 'Escape') { take(); rgMenu(); }
     }
-    function aimOnLeave() { aimS.ptr = null; aimS.ptrC = null; }
-    function aimOnBlur() { if ((document.hidden || !document.hasFocus()) && aimLive()) aimPause(); }
-    const aimTyping = e => { const t = e.target; return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !!t.isContentEditable); };
-    function aimOnKey(e) {
-        const S = aimS;
-        if (!S.on || aimTyping(e)) return;
-        const take = () => { e.preventDefault(); e.stopPropagation(); };
-        if (e.key === 'Escape') {
-            if (S.sheet) { take(); aimSheetOpen(''); }
-            else if (aimLive()) { take(); aimPause(); }
-            else if (S.phase === 'paused' && !aimIs3d()) { take(); aimResume(); }
-            else if (S.phase === 'intro') { take(); aimQuit(); }
-        } else if ((e.code === 'Space' || e.key === ' ') && !S.sheet && (S.phase === 'idle' || S.phase === 'intro' || S.phase === 'ares' || S.phase === 'rres')) {
-            if (!S.hud.offsetParent && !S.max) return;
-            take(); aimAgain();
-        }
+    function rgKeyUp(e) { const k = RG_KEYS[e.code]; if (k) rgS.keys[k] = false; }
+    const rgNextId = () => RG_LIST[(RG_LIST.indexOf(rgS.pick) + 1) % RG_LIST.length];
+    function rgNext() { rgPlay(rgNextId()); }
+    function rgPick(id) { const S = rgS; if (S.pick === id) return; S.pick = id; S.set.pick = id; rgSave(); rgMenu(); }
+    function rgSheet(on) { rgS.sheet = on; rgUi(); }
+    function rgClick(e) {
+        const b = e.target.closest('[data-act], [data-pick]'), S = rgS;
+        if (!b || !S.el.contains(b) || (S.state === 'done' && performance.now() - S.ended < 600)) return;
+        if (b.dataset.pick) { if (S.pick === b.dataset.pick && e.detail > 1) rgPlay(); else rgPick(b.dataset.pick); return; }
+        const [act, arg] = b.dataset.act.split(':');
+        ({ play: () => rgPlay(), next: rgNext, resume: rgResume, menu: rgMenu, max: rgToggleMax, set: () => rgSheet(true), shut: () => rgSheet(false),
+            xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); } })[act]();
+        // By keyboard, the focus stays on what was pressed.
+        if (S.sheet && !e.detail) { const f = S.ui.querySelector('[data-act="' + (act === 'set' ? 'shut' : b.dataset.act) + '"]'); if (f) f.focus(); }
     }
-    // Play again, or the result's own next step: Levels' next stage, a retry, a new campaign.
-    function aimAgain() {
-        const S = aimS, r = S.res;
-        if (S.phase === 'ares' && r && r.id === 'levels') { if (r.kind === 'fail' && r.stage !== undefined) aimPlay(r.stage); else aimIntro(r.kind === 'stage' ? undefined : 0); }
-        else aimPlay();
-    }
-    function aimOnClick(e) {
-        const b = e.target.closest('[data-act]');
-        if (!b || !aimS.hud.contains(b)) return;
-        const S = aimS, [act, arg] = b.getAttribute('data-act').split(':');
-        const st = S.st, save = () => aimSave(st);
-        switch (act) {
-            case 'play': aimPlay(); break;
-            case 'again': aimAgain(); break;
-            // Restart replays what was running (a stage restarts itself, not the campaign).
-            case 'restart': aimPlay(aimIsCamp() && (S.run || S.phase === 'intro') ? S.stageSel : undefined); break;
-            case 'playpause': if (aimLive()) aimPause(); else if (S.phase === 'paused') aimResume(); else if (S.phase === 'ares' || S.phase === 'rres') aimAgain(); else aimPlay(); break;
-            case 'pause': aimPause(); break;
-            case 'resume': aimResume(); break;
-            case 'quit': aimQuit(); break;
-            case 'stage': aimIntro(+arg); break;
-            case 'replay': aimIntro(S.res ? S.res.stage : +arg); break;
-            case 'map': aimQuit(); break;
-            case 'newcamp': { const c = aimCamp(st, aimMode()); Object.assign(c, { stage: 0, lives: 3, score: 0 }); save(); aimIntro(0); break; }
-            case 'lock': aimLock(true); break;
-            case 'max': aimToggleMax(); break;
-            case 'sheet': aimSheetOpen(arg || ''); break;
-            case 'mode':
-                if (aimScen().noCam || aimLive() || S.phase === 'paused') break;
-                st.mode = arg === 'toggle' ? (st.mode === '3d' ? '2d' : '3d') : arg; save();
-                if (S.phase !== 'idle') S.phase = 'idle', S.res = null;
-                aimLayout(); aimResize(); aimOv(); aimSheet(); break;
-            case 'scen': if (AIM_SCEN[arg]) { st.scen = arg; save(); aimQuit(); aimSheetOpen(''); } break;
-            case 'diff': if (AIM_DIFF[arg]) { st.diff = arg; save(); aimQuit(); aimSheet(); } break;
-            case 'xs': st.xh.xs = arg; save(); aimSheet(); break;
-            case 'xc': st.xh.color = arg; save(); aimSheet(); break;
-            case 'tc': st.set.tcolor = arg; save(); aimSheet(); break;
-            case 'snd': st.set.hitSnd = arg; save(); aimHitSnd(); aimSheet(); break;
-            case 'bg': st.set.bg = arg; save(); aimLayout(); aimSheet(); break;
-            case 'copy': { const c = aimXhCode(st.xh); try { navigator.clipboard.writeText(c); } catch (_) {} b.classList.add('is-done'); break; }
-            case 'paste': {
-                const f = S.hud.querySelector('.aim-code'), apply = v => { const x = aimXhParse(v); if (f) f.classList.toggle('is-bad', !x); if (x) { st.xh = x; save(); aimSheet(); } };
-                try { navigator.clipboard.readText().then(apply, () => apply(f && f.value)); } catch (_) { apply(f && f.value); }
-                break;
-            }
-            case 'board': aimSheetOpen(''); if (typeof toggleGameLeaderboard === 'function') toggleGameLeaderboard('aim', true); break;
-            case 'reset':
-                if (!S.confirmReset) { S.confirmReset = true; b.textContent = 'Confirm reset'; break; }
-                st.bests = {}; st.last = {}; st.camp = {}; st.rec = { golds: 0, survive: 0, boss: 0 }; save(); S.confirmReset = false; aimQuit(); aimSheet(); break;
-        }
-    }
-    // Sheet inputs: data-set="xh.len" / "set.sens", numbers, checkboxes, the crosshair code.
-    function aimOnInput(e) {
-        const el = e.target, k = el.getAttribute && el.getAttribute('data-set');
-        if (!k) return;
-        const S = aimS, [o, f] = k.split('.'), obj = S.st[o];
-        if (f === 'code') { if (e.type !== 'change') return; const x = aimXhParse(el.value); el.classList.toggle('is-bad', !x); if (x) { S.st.xh = x; aimSave(S.st); aimSheet(); } return; }
-        if (f === 'color') { if (!/^#[0-9a-f]{6}$/i.test(el.value)) { el.classList.add('is-bad'); return; } obj.color = el.value.toUpperCase(); }
-        else if (el.type === 'checkbox') obj[f] = el.checked;
-        else { const v = parseFloat(el.value); if (!isFinite(v)) return; obj[f] = Math.max(+el.min || -1e9, Math.min(+el.max || 1e9, v)); }
-        aimSave(S.st);
-        // Live preview without rebuilding the sheet under the slider.
-        S.hud.querySelectorAll(`[data-out="${k}"]`).forEach(n => { n.textContent = aimOutVal(k, obj[f]); if (n.tagName === 'INPUT' && n !== el) n.value = obj[f]; });
-        S.hud.querySelectorAll(`input[data-set="${k}"]`).forEach(n => { if (n !== el) n.value = obj[f]; });
-        if (o === 'xh') aimXhPreview();
-        if (e.type === 'change' || el.type === 'checkbox') aimSheet();
-    }
-    const aimOutVal = (k, v) => k === 'xh.op' ? v + '%' : k === 'set.fov' ? v + '°' : k === 'set.sens' ? (+v).toFixed(2) : String(v);
-
-    // ── Drawing ───────────────────────────────────────────────────────
-    function aimCam() {
-        const S = aimS, f = S.W / 2 / Math.tan(S.st.set.fov * Math.PI / 360), y = S.yaw * Math.PI / 180, p = S.pitch * Math.PI / 180;
-        return { W: S.W, H: S.H, f, cy: Math.cos(y), sy: Math.sin(y), cp: Math.cos(p), sp: Math.sin(p) };
-    }
-    const aimToCam = (C, q) => { const x1 = q[0] * C.cy - q[2] * C.sy, z1 = q[0] * C.sy + q[2] * C.cy; return [x1, q[1] * C.cp - z1 * C.sp, q[1] * C.sp + z1 * C.cp]; };
-    const aimProj = (C, q) => [C.W / 2 + C.f * q[0] / q[2], C.H / 2 - C.f * q[1] / q[2]];
-    const AIM_NEAR = 0.05;
-    function aimClipPoly(C, pts) {
-        const q = pts.map(p => aimToCam(C, p)), out = [];
-        for (let i = 0; i < q.length; i++) {
-            const a = q[i], b = q[(i + 1) % q.length], ia = a[2] > AIM_NEAR, ib = b[2] > AIM_NEAR;
-            if (ia) out.push(a);
-            if (ia !== ib) { const t = (AIM_NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, AIM_NEAR]); }
-        }
-        return out.map(p => aimProj(C, p));
-    }
-    function aimSeg(c, C, a, b) {
-        let p = aimToCam(C, a), q = aimToCam(C, b);
-        if (p[2] <= AIM_NEAR && q[2] <= AIM_NEAR) return;
-        if (p[2] <= AIM_NEAR || q[2] <= AIM_NEAR) { const t = (AIM_NEAR - p[2]) / (q[2] - p[2]), m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, AIM_NEAR]; if (p[2] <= AIM_NEAR) p = m; else q = m; }
-        const A = aimProj(C, p), B = aimProj(C, q);
-        c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]);
-    }
-    function aimDrawRoom(c, C, bg) {
-        const T = aimS.tok, R = AIM_ROOM, X = R.x, F = R.fl, U = R.ce, B = R.bk, N = R.fr;
-        c.fillStyle = T.back; c.fillRect(0, 0, C.W, C.H);
-        if (bg === 'plain') return;
-        const face = (pts, col) => { const p = aimClipPoly(C, pts); if (p.length < 3) return; c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); c.closePath(); c.fillStyle = col; c.fill(); };
-        const shaded = bg === 'room';
-        face([[-X, U, N], [X, U, N], [X, U, B], [-X, U, B]], shaded ? T.ceil : T.back);
-        face([[-X, F, N], [X, F, N], [X, F, B], [-X, F, B]], shaded ? T.floor : T.back);
-        face([[-X, U, N], [-X, U, B], [-X, F, B], [-X, F, N]], shaded ? T.side : T.back);
-        face([[X, U, N], [X, U, B], [X, F, B], [X, F, N]], shaded ? T.side : T.back);
-        face([[-X, U, B], [X, U, B], [X, F, B], [-X, F, B]], T.back);
-        c.lineWidth = 1;
-        c.beginPath();
-        for (let z = N + 2; z < B; z += 2.5) { aimSeg(c, C, [-X, F, z], [-X, U, z]); aimSeg(c, C, [X, F, z], [X, U, z]); }
-        for (let x = -X + 2.5; x < X; x += 2.5) aimSeg(c, C, [x, F, B], [x, U, B]);
-        for (let y = F + 1.56; y < U; y += 1.56) aimSeg(c, C, [-X, y, B], [X, y, B]);
-        c.strokeStyle = T.wgrid; c.stroke();
-        c.beginPath();
-        for (let x = -X; x <= X; x += 20 / 12) aimSeg(c, C, [x, F, N], [x, F, B]);
-        for (let z = N + 1.5; z < B; z += 2.2) aimSeg(c, C, [-X, F, z], [X, F, z]);
-        c.strokeStyle = T.grid; c.stroke();
-        c.beginPath();
-        [[-X, F], [X, F], [-X, U], [X, U]].forEach(e => aimSeg(c, C, [e[0], e[1], N], [e[0], e[1], B]));
-        aimSeg(c, C, [-X, F, B], [X, F, B]); aimSeg(c, C, [-X, U, B], [X, U, B]); aimSeg(c, C, [-X, F, B], [-X, U, B]); aimSeg(c, C, [X, F, B], [X, U, B]);
-        c.lineWidth = 1.2; c.strokeStyle = T.edge; c.stroke();
-        if (!shaded) return;
-        const L = aimToCam(C, [0, U - 1, B - 2]);
-        if (L[2] > AIM_NEAR) { const p = aimProj(C, L), g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], C.W * 0.45); g.addColorStop(0, T.light2); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, C.W, C.H); }
-    }
-    function aimVignette(c, W, H) {
-        const g = c.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.42, W / 2, H * 0.45, Math.max(W, H) * 0.75);
-        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, aimS.tok.vign); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    }
-    // A spawn scales 0.3 → 1.12 → 1 over 180 ms; it can be hit from frame 1.
-    function aimSpawnScale(age) { const a = Math.max(0, Math.min(1, age / 180)); return a < 0.61 ? [0.3 + 0.82 * a / 0.61, 0.35 + 0.65 * a / 0.61] : [1.12 - 0.12 * (a - 0.61) / 0.39, 1]; }
-    // 2D discs come from sprites: painted once per colour, size (0.5 px steps), theme and DPR, then one
-    // drawImage a frame, so no per-frame gradient or shadowBlur (a weak GPU's cost, 2D only).
-    const aimSprites = new Map();
-    function aimDisc(c, x, y, r, col, k, op) {
-        const T = aimS.tok, d = aimS.dpr || 1, q = Math.max(1, Math.round(r * 2) / 2), pad = Math.ceil(q * 1.1 + 5);
-        const key = col + '|' + q + '|' + (T.cyber ? 'c' : T.light ? 'l' : 'd') + '|' + d;
-        let sp = aimSprites.get(key);
-        if (!sp) {
-            if (aimSprites.size > 96) aimSprites.clear();
-            sp = document.createElement('canvas'); sp.width = sp.height = Math.ceil((q + pad) * 2 * d);
-            const g = sp.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.translate(q + pad, q + pad);
-            aimDiscPaint(g, q, col);
-            aimSprites.set(key, sp);
-        }
-        const s = (q + pad) * k;
-        c.save(); c.globalAlpha = op; c.drawImage(sp, x - s, y - s, s * 2, s * 2); c.restore();
-    }
-    function aimDiscPaint(c, r, col) {
-        const T = aimS.tok;
-        c.save();
-        if (T.cyber) {
-            const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, aimRgba(col, 0.3)); g.addColorStop(0.2, aimRgba(col, 0.3)); g.addColorStop(0.21, aimRgba(col, 0.1)); g.addColorStop(1, aimRgba(col, 0.1));
-            c.shadowColor = aimRgba(col, 0.6); c.shadowBlur = r * 0.64;
-            c.beginPath(); c.arc(0, 0, r - 1, 0, 6.2832); c.fillStyle = g; c.fill(); c.lineWidth = 2; c.strokeStyle = col; c.stroke(); c.shadowBlur = 0;
-            c.beginPath(); c.arc(0, 0, r * 0.56, 0, 6.2832); c.lineWidth = 1.5; c.strokeStyle = aimRgba(col, 0.8); c.stroke();
-            c.beginPath(); c.arc(0, 0, Math.max(1.5, r * 0.15), 0, 6.2832); c.fillStyle = col; c.fill();
-        } else {
-            c.beginPath(); c.arc(0, 0, r + 3, 0, 6.2832); c.fillStyle = aimRgba(col, 0.22); c.fill();
-            const g = c.createRadialGradient(0, -r * 0.24, 0, 0, 0, r); g.addColorStop(0, aimMix(col, '#ffffff', 0.2)); g.addColorStop(0.58, col); g.addColorStop(1, aimMix(col, '#000000', 0.16));
-            c.shadowColor = aimRgba(col, 0.38); c.shadowBlur = r * 0.76; c.shadowOffsetY = r * 0.24;
-            c.beginPath(); c.arc(0, 0, r, 0, 6.2832); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
-            c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(0, 0, r - 1, 0, 6.2832); c.stroke();
-            c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,255,255,.38)'; c.beginPath(); c.arc(0, 0, r * 0.56, 0, 6.2832); c.stroke();
-            c.beginPath(); c.arc(0, 0, Math.max(1.5, r * 0.15), 0, 6.2832); c.fillStyle = '#FFFFFF'; c.fill();
-        }
-        c.restore();
-    }
-    function aimSphere(c, x, y, r, col, k, op) {
-        c.save(); c.globalAlpha = op; c.translate(x, y); c.scale(k, k);
-        const g = c.createRadialGradient(-r * 0.32, -r * 0.4, 0, 0, 0, r);
-        g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.09, aimMix(col, '#ffffff', 0.55)); g.addColorStop(0.38, col); g.addColorStop(0.76, aimMix(col, '#000000', 0.45)); g.addColorStop(1, aimMix(col, '#000000', 0.72));
-        if (aimS.tok.cyber) { c.shadowColor = aimRgba(col, 0.55); c.shadowBlur = r * 0.8; }
-        c.beginPath(); c.arc(0, 0, r, 0, 6.2832); c.fillStyle = g; c.fill();
-        c.restore();
-    }
-    // Hit: a burst ring, a flash and 8 shards; the popup rises 24 px and fades by 600 ms.
-    const aimPopC = (T, c) => c === 'good' ? T.good : c === 'red' ? T.redText : c === 'gold' ? T.gold : c === 'muted' ? T.muted : c === 'accent' ? T.accent : T.text;
-    function aimPopText(c, x, y, pts, sub, pc, bp, k) {
-        const T = aimS.tok, py = y - 30 * k - 24 * bp * k, m = 46 * k;
-        x = Math.max(m, Math.min(aimS.W - m, x));
-        c.save(); c.globalAlpha = Math.max(0, 1 - bp); c.textAlign = 'center'; c.shadowColor = T.popSh; c.shadowBlur = 8;
-        if (pts) { c.fillStyle = aimPopC(T, pc); c.font = `800 ${18 * k}px ${T.font}`; c.fillText(pts, x, py); }
-        if (sub) { c.fillStyle = pc ? aimPopC(T, pc) : T.accent; c.font = `700 ${9.5 * k}px ${T.font}`; c.fillText(sub, x, py + (pts ? 13 : 0) * k); }
-        c.restore();
-    }
-    function aimBurst(c, x, y, r, col, bp, pts, sub, k, pc) {
-        const T = aimS.tok, s = r * 2;
-        c.save();
-        c.globalAlpha = 0.8 * (1 - bp) + 0.05; c.lineWidth = 1.5; c.strokeStyle = col; c.beginPath(); c.arc(x, y, s * (1.1 + bp * 0.9) / 2, 0, 6.2832); c.stroke();
-        c.globalAlpha = Math.max(0, 1 - bp * 1.6);
-        const g = c.createRadialGradient(x, y, 0, x, y, s * 0.75); g.addColorStop(0, T.light ? aimRgba(col, 0.45) : 'rgba(255,255,255,.65)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, s * 0.75, 0, 6.2832); c.fill();
-        for (let i = 0; i < 8; i++) {
-            const a = (i * 45 + 22.5) * Math.PI / 180, d = s * (0.72 + bp * 0.6) * 0.7, w = s * (0.16 - bp * 0.07);
-            c.globalAlpha = 1 - bp * 0.7; c.fillStyle = i % 2 ? col : (T.light ? aimMix(col, '#000000', 0.1) : '#FFFFFF');
-            c.save(); c.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); c.rotate(a); c.fillRect(-w / 2, -1.25, w, 2.5); c.restore();
-        }
-        c.restore();
-        if (pts || sub) aimPopText(c, x, y, pts, sub, pc, bp, k);
-    }
-    // Ring segments around a target (the bonus's health, design M5): n arcs with 4% gaps, the first `on` lit.
-    function aimSegRing(c, x, y, rr, n, on, colOn, colOff, w) {
-        const L = 6.2832 / n, gap = 6.2832 * 0.04;
-        c.save(); c.lineWidth = w;
-        for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * L + gap / 2; c.strokeStyle = i < on ? colOn : colOff; c.beginPath(); c.arc(x, y, rr, a, a + L - gap); c.stroke(); }
-        c.restore();
-    }
-    // Bonus and boss (design Target kinds bonus / boss), drawn at screen x, y with radius r.
-    function aimDrawBig(c, t, x, y, r, el, is3d, col, k) {
-        const T = aimS.tok, ink = T.cyber ? '#00F0FF' : T.light ? '#0F172A' : '#FFFFFF', off = T.light ? 'rgba(15,23,42,.16)' : T.cyber ? 'rgba(0,240,255,.2)' : 'rgba(255,255,255,.2)';
-        if (t.kind === 'bonus') {
-            const esc = el - t.born >= AIM_BONUS_LIFE - AIM_BONUS_ESC, op = esc ? 0.72 : 1;
-            (is3d ? aimSphere : aimDisc)(c, x, y, r, T.goldC, 1, op);
-            aimSegRing(c, x, y, r * 1.6, AIM_BONUS_HP, t.hp, T.goldC, off, 4 * k);
-            if (t.win && t.win > el) { c.save(); c.lineWidth = 2 * k; c.lineCap = 'round'; c.strokeStyle = ink; c.beginPath(); c.arc(x, y, r * 1.96, -Math.PI / 2, -Math.PI / 2 + 6.2832 * (t.win - el) / AIM_BONUS_WIN); c.stroke(); c.restore(); }
-            if (esc) {
-                c.save(); c.setLineDash([4 * k, 5 * k]); c.lineWidth = 1.5 * k; c.strokeStyle = T.redText; c.beginPath(); c.arc(x, y, r * 2.28, 0, 6.2832); c.stroke(); c.restore();
-                aimTag(c, x, y + r * 2.28 + 14 * k, 'ESCAPING IN ' + Math.max(1, Math.ceil((AIM_BONUS_LIFE - (el - t.born)) / 1000)) + ' S', T.gold, k);
-            }
-            return;
-        }
-        const steel = T.light ? ['#C3CADB', '#8A93AA', '#5A6278'] : T.cyber ? ['#1A4B56', '#0B262E', '#041216'] : ['#8A85A8', '#4A4562', '#2A2738'];
-        c.save();
-        if (!t.armor) { c.globalAlpha = 0.6; c.lineWidth = 2; c.strokeStyle = col; c.beginPath(); c.arc(x, y, r * 1.18, 0, 6.2832); c.stroke(); c.globalAlpha = 0.28; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r * 1.42, 0, 6.2832); c.stroke(); c.globalAlpha = 1; }
-        const g = c.createRadialGradient(x - r * 0.24, y - r * 0.36, 0, x, y, r); g.addColorStop(0, steel[0]); g.addColorStop(0.48, steel[1]); g.addColorStop(1, steel[2]);
-        if (!t.armor) { c.shadowColor = aimRgba(col, 0.6); c.shadowBlur = r * 0.9; }
-        c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = g; c.fill(); c.shadowBlur = 0;
-        c.lineWidth = 2; c.strokeStyle = T.cyber ? '#00F0FF' : T.light ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.3)'; c.stroke();
-        const seam = T.cyber ? 'rgba(0,240,255,.55)' : T.light ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.22)';
-        c.globalAlpha = t.armor ? 1 : 0.4; c.strokeStyle = seam; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r * 0.7, 0, 6.2832); c.stroke();
-        c.beginPath(); for (let i = 0; i < 12; i++) { const a = (15 + i * 30) * Math.PI / 180; c.moveTo(x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72); c.lineTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9); } c.stroke();
-        c.globalAlpha = 1;
-        const core = r * (t.armor ? 0.36 : 0.56), cg = c.createRadialGradient(x, y, 0, x, y, core);
-        if (t.armor) { cg.addColorStop(0, steel[1]); cg.addColorStop(1, steel[2]); } else { cg.addColorStop(0, '#FFFFFF'); cg.addColorStop(0.18, aimMix(col, '#ffffff', 0.3)); cg.addColorStop(0.55, col); cg.addColorStop(1, aimMix(col, '#000000', 0.35)); c.shadowColor = aimRgba(col, 0.8); c.shadowBlur = r * 0.3; }
-        c.beginPath(); c.arc(x, y, core, 0, 6.2832); c.fillStyle = cg; c.fill(); c.shadowBlur = 0;
-        if (t.armor) { c.translate(x, y); const q = core / 10 * 0.9; c.scale(q, q); c.translate(-10, -10); c.lineWidth = 1.5 / q; c.strokeStyle = T.cyber ? '#00F0FF' : T.light ? '#F1F5F9' : '#D5D0E8'; c.stroke(new Path2D(AIM_ICON.shield)); }
-        c.restore();
-        // The health bar above it: BOSS · n / 12, twelve segments.
-        // Below the boss when above it would run under the corner chips.
-        const bw = 140 * k, bx = x - bw / 2, up = y - r - 34 * k, by = up < 52 * k ? y + r + 22 * k : up;
-        c.save(); c.font = `700 ${9.5 * k}px ${T.font}`; c.shadowColor = T.popSh; c.shadowBlur = 6;
-        c.fillStyle = T.text; c.textAlign = 'left'; c.fillText('BOSS', bx, by); c.textAlign = 'right'; c.fillStyle = t.armor ? T.muted : T.redText; c.fillText(t.hp + ' / ' + AIM_STAGES[9].n, bx + bw, by); c.shadowBlur = 0;
-        const n = AIM_STAGES[9].n, sw = (bw - 2 * (n - 1)) / n;
-        for (let i = 0; i < n; i++) { c.fillStyle = i < t.hp ? T.red : T.track; c.fillRect(bx + i * (sw + 2), by + 5 * k, sw, 6 * k); }
-        c.restore();
-        if (t.armor) aimTag(c, x, by > y ? y - r - 14 * k : y + r + 22 * k, 'ARMOURED · HIT A MINION', T.muted, k);
-    }
-    function aimTag(c, x, y, s, col, k) {
-        const T = aimS.tok;
-        c.save(); c.font = `700 ${9.5 * k}px ${T.font}`; c.textAlign = 'center'; c.fillStyle = col; c.shadowColor = T.popSh; c.shadowBlur = 6; c.fillText(s, x, y); c.restore();
-    }
-    function aimDrawXh(c, x, y, cfg, k, open) {
-        const r = n => Math.round(n * 2) / 2, L = r(cfg.len * k), T = r(cfg.thick * k), G = r((cfg.gap + (open || 0)) * k), ow = cfg.outline ? r(cfg.ow * k) : 0;
-        const xs = cfg.xs, bars = [];
-        if (xs === 'cross' || xs === 'crossdot' || xs === 't') { bars.push([G, -T / 2, L, T], [-G - L, -T / 2, L, T], [-T / 2, G, T, L]); if (xs !== 't') bars.push([-T / 2, -G - L, T, L]); }
-        const dot = xs === 'dot' || xs === 'crossdot' || ((xs === 'circle' || xs === 't') && cfg.dot), D = r((xs === 'dot' ? Math.max(cfg.ds, 3) : cfg.ds) * k), cr = G + L * 0.6;
-        c.save(); c.translate(Math.round(x), Math.round(y)); c.globalAlpha = cfg.op / 100;
-        const pass = (col, e) => {
-            c.fillStyle = col; c.strokeStyle = col;
-            for (const b of bars) if (b[2] && b[3]) c.fillRect(b[0] - e, b[1] - e, b[2] + 2 * e, b[3] + 2 * e);
-            if (xs === 'circle') { c.lineWidth = T + 2 * e; c.beginPath(); c.arc(0, 0, Math.max(1, cr - T / 2), 0, 6.2832); c.stroke(); }
-            if (dot && D) { c.beginPath(); c.arc(0, 0, D / 2 + e, 0, 6.2832); c.fill(); }
-        };
-        if (ow) pass('rgba(0,0,0,.85)', ow);
-        pass(cfg.color, 0);
-        c.restore();
-    }
-    function aimDraw() {
-        const S = aimS, c = S.ctx, W = S.W, H = S.H;
-        if (!c || !W) return;
-        // Outside a run nothing moves: redraw only when what is shown changes.
-        if (!aimLive()) {
-            const key = [S.phase, W, H, S.dpr, aimMode(), S.st.scen, S.st.set.bg, S.st.set.tcolor, S.st.set.fov, S.yaw, S.pitch, S.tokAt, S.max,
-                S.phase === 'paused' && S.ptr ? S.ptr.x + ',' + S.ptr.y : '', JSON.stringify(S.st.xh)].join('|');
-            if (key === S.drawKey) return;
-            S.drawKey = key;
-        } else S.drawKey = '';
-        c.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-        c.clearRect(0, 0, W, H);
-        const sc = aimScen(), is3d = aimIs3d(), T = S.tok, col = S.st.set.tcolor, k = S.max ? 1.7 : 1;
-        const C = is3d ? aimCam() : null, run = S.run, R = S.R;
-        if (is3d) { aimDrawRoom(c, C, S.st.set.bg); aimVignette(c, W, H); }
-        else if (S.st.set.bg === 'grid' && !(R && sc.noCam)) {
-            c.beginPath(); for (let x = 0; x <= W; x += 24) { c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, H); } for (let y = 0; y <= H; y += 24) { c.moveTo(0, y + 0.5); c.lineTo(W, y + 0.5); }
-            c.strokeStyle = T.cyber ? aimRgba('#00F0FF', 0.08) : T.light ? 'rgba(15,23,42,.08)' : 'rgba(255,255,255,.06)'; c.lineWidth = 1; c.stroke();
-        }
-        // World → screen for a yaw/pitch point (3D) or px (2D); [x, y, scale] or null behind the camera.
-        const at = (p, r) => {
-            if (!is3d) return [p.x, p.y, r];
-            const d = aimDir(p.x, p.y), q = aimToCam(C, [d[0] * AIM_D, d[1] * AIM_D, d[2] * AIM_D]);
-            if (q[2] < 0.3) return null;
-            const s = aimProj(C, q); return [s[0], s[1], C.f * AIM_D * Math.tan(r * Math.PI / 180) / q[2], q];
-        };
-        const tg = run ? run.tg : R && R.tg ? [R.tg] : [], el = run ? run.el : 0;
-        if (run && run.base === 'tracking' && run.trail.length > 1) {
-            c.beginPath(); run.trail.forEach((p, i) => { const s = at(p, 1); if (s) i ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); });
-            c.globalAlpha = 0.45; c.lineWidth = 2.5; c.lineCap = 'round'; c.strokeStyle = T.accent; c.stroke(); c.globalAlpha = 1;
-        }
-        if (is3d) for (const t of tg) {
-            const s = at(t, t.r); if (!s) continue;
-            const d = aimDir(t.x, t.y), f = aimToCam(C, [d[0] * AIM_D, AIM_ROOM.fl, d[2] * AIM_D]);
-            if (f[2] <= AIM_NEAR) continue;
-            const p = aimProj(C, f), rx = s[2] * 1.3, g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], rx);
-            g.addColorStop(0, T.shadow); g.addColorStop(1, 'rgba(0,0,0,0)');
-            c.save(); c.globalAlpha = 0.6; c.translate(p[0], p[1]); c.scale(1, 0.25); c.translate(-p[0], -p[1]); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], rx, 0, 6.2832); c.fill(); c.restore();
-        }
-        for (const m of run ? run.marks : []) {
-            const s = at(m, 0.5); if (!s) continue;
-            const a = (el - m.at) / AIM_FX_MS, d = (18 + 9 * a) * k / 2;
-            c.save(); c.globalAlpha = 0.8 * (1 - a); c.strokeStyle = T.muted; c.fillStyle = T.muted; c.lineWidth = 1.5;
-            c.beginPath(); c.arc(s[0], s[1], d, 0, 6.2832); c.stroke(); c.beginPath(); c.arc(s[0], s[1], 1.5, 0, 6.2832); c.fill(); c.restore();
-        }
-        const order = is3d ? tg.slice().sort((a, b) => (at(b, b.r) || [0, 0, 0, [0, 0, 0]])[3][2] - (at(a, a.r) || [0, 0, 0, [0, 0, 0]])[3][2]) : tg;
-        for (const t of order) {
-            const s = at(t, t.r); if (!s) continue;
-            const age = run ? el - t.born : performance.now() - t.born, sp = aimSpawnScale(age);
-            if (t.kind === 'bonus' || t.kind === 'boss') { aimDrawBig(c, t, s[0], s[1], s[2] * sp[0], el, is3d, col, k); continue; }
-            if (run && run.shr && !t.kind) { const g = at(t, t.r0 * 1.12); c.save(); c.setLineDash([4, 4]); c.lineWidth = 1.5; c.strokeStyle = aimRgba(col, 0.5); c.beginPath(); c.arc(g[0], g[1], g[2], 0, 6.2832); c.stroke(); c.restore(); }
-            (is3d ? aimSphere : aimDisc)(c, s[0], s[1], s[2], t.kind === 'minion' ? T.violet : col, sp[0], sp[1]);
-            if (run && run.base === 'tracking') {
-                const rr = s[2] * 1.6, a = aimLiveAcc(run) || 0;
-                c.save(); c.lineWidth = 3; c.strokeStyle = T.track; c.beginPath(); c.arc(s[0], s[1], rr, 0, 6.2832); c.stroke();
-                c.strokeStyle = T.accent; c.lineCap = 'round'; c.beginPath(); c.arc(s[0], s[1], rr, -Math.PI / 2, -Math.PI / 2 + 6.2832 * a / 100); c.stroke(); c.restore();
-            }
-        }
-        for (const f of run ? run.fx : []) {
-            const bp = (el - f.at) / AIM_FX_MS, s = at(f, f.r || 1); if (!s) continue;
-            if (f.pop) { aimPopText(c, s[0], s[1] + (f.dy || 0) * k, f.pts, f.sub, f.c, bp, k); continue; }
-            if (f.esc) { c.save(); c.globalAlpha = 0.7 * (1 - bp); c.setLineDash([4, 5]); c.lineWidth = 1.5; c.strokeStyle = T.goldC; c.beginPath(); c.arc(s[0], s[1], s[2] * (1 + bp), 0, 6.2832); c.stroke(); c.restore(); continue; }
-            if (f.vanish) {
-                c.save(); c.globalAlpha = 0.7 * (1 - bp); c.setLineDash([4, 4]); c.lineWidth = 1.5; c.strokeStyle = T.red; c.beginPath(); c.arc(s[0], s[1], 28 * k, 0, 6.2832); c.stroke();
-                c.setLineDash([]); c.fillStyle = T.redText; c.font = `700 ${9 * k}px ${T.font}`; c.textAlign = 'center'; c.fillText('MISS', s[0], s[1] + 28 * k + 12 * k); c.restore();
-            } else aimBurst(c, s[0], s[1], s[2], f.col === 'bonus' ? T.goldC : f.col === 'minion' ? T.violet : col, bp, f.pts, f.sub, k, f.c);
-        }
-        // Crosshair: centred in 3D, at the pointer in 2D while aiming.
-        const show = is3d ? !sc.noCam && (aimLive() || S.phase === 'paused' || S.phase === 'idle') : (aimLive() || S.phase === 'paused') && S.ptr && !sc.noCam;
-        if (show) { const p = is3d ? { x: W / 2, y: H / 2 } : S.ptr; aimDrawXh(c, p.x, p.y, S.st.xh, S.max ? 1.3 : 1, S.open > 0 ? 3 : 0); }
+    function rgInput(e) {
+        const S = rgS, el = e.target, k = el.dataset && el.dataset.set; if (!k) return;
+        S.set[k] = el.type === 'checkbox' ? el.checked : +el.value; rgSave();
+        const o = S.el.querySelector('[data-out="' + k + '"]'); if (o) o.textContent = rgSetText(k);
+        if (k === 'size') rgXhShow(); if (k === 'fov') rgWake();
     }
 
-    // ── HUD (tiles, chips) — text only changes when its value does ──
-    // Numbers that change every frame are shown through CSS counters (custom properties): on this page
-    // a text change costs a full restyle (~10 ms on a slow PC), a style write a few µs (perf-check.js).
-    const AIM_NUM = /^(\d{1,3})(?:,(\d{3}))?(?:\.(\d{1,2}))?$/;
-    const aimSet = (el, v) => {
-        if (!el || el._v === v) return;
-        el._v = v;
-        const m = AIM_NUM.exec(v);
-        if (!m) { if (el._num) { el._num = false; el.classList.remove('aim-cnt'); } if (el.textContent !== v) el.textContent = v; return; }
-        if (!el._num) { el._num = true; el.textContent = ''; el.classList.add('aim-cnt'); }
-        el.style.setProperty('--a', m[1]); el.style.setProperty('--b', m[2] || '0'); el.style.setProperty('--c', m[3] || '0');
-        el.classList.toggle('is-k', m[2] !== undefined); el.classList.toggle('is-d', !!m[3] && m[3].length === 1); el.classList.toggle('is-d2', !!m[3] && m[3].length === 2);
+    // ── What happened, told to the eye and the ear ────────────────────
+    // Where a sound comes from: its side, how far, and how long it takes to arrive.
+    function rgEar(p) { const r = rgS.run, x = p[0] - r.x, y = p[1] - r.y, d = Math.hypot(x, y); return { pan: 0.8 * (x * Math.cos(r.yaw) - y * Math.sin(r.yaw)) / Math.max(1, d), far: Math.min(1, d / 26), at: d / 0.343 }; }
+    const rgPuff = o => { const S = rgS; S.fx.push(Object.assign({ v: [0, 0, 0], s: 0.1, grow: 0, a: 0, n: [0, 0, 0], k: 0, g: 0, t: 0, life: 0.4, turn: Math.random() * 0.99 }, o)); if (S.fx.length > 90) S.fx.shift(); };
+    const rgRnd = a => (Math.random() * 2 - 1) * a, rgOff = (p, n, k, j) => p.map((v, i) => v + n[i] * k + rgRnd(j || 0));
+    // k: what was hit → its hole [colour, size] (or none), its dust, its chips, its sound.
+    const RG_HIT = {
+        wood: { hole: [[0.55, 0.42, 0.26], 0.03], dust: [0.5, 0.4, 0.27], chip: [0.68, 0.47, 0.26], snd: 'ply' }, floor: { hole: [[0.3, 0.28, 0.27], 0.034], dust: [0.45, 0.42, 0.4], chip: [0.4, 0.38, 0.36], snd: 'stone' },
+        barrel: { spark: true, snd: 'drum' }, target: { chip: [0.72, 0.55, 0.34], snd: 'board' }, roof: { snd: 'stone' }, none: {}
     };
-    function aimTiles() {
-        const S = aimS, sc = aimScen(), run = S.run, R = S.R, res = S.res, st = S.st, id = st.scen, r = res && res.kind !== 'react' ? res : null;
-        const acc = run ? aimLiveAcc(run) : r && r.acc !== undefined ? r.acc : null, accT = ['ACCURACY', acc === null ? '—' : String(acc), acc === null ? '' : '%', ''];
-        const streak = (mult) => ['STREAK', String(run ? run.streak : r ? r.bestStreak || 0 : 0), r && !run ? 'best' : '', mult > 1 ? '×' + mult : ''];
-        if (id === 'sprint') {
-            const n = sc.goal, hits = run ? run.hits : r ? r.hits : 0, t = run ? run.el + run.pen : r ? r.time : 0;
-            return [['TIME', (t / 1000).toFixed(2), 's', ''], ['LEFT', String(n - hits), '/' + n, '', { bar: hits / n }], accT, streak(1)];
-        }
-        if (id === 'endless') {
-            const left = run ? run.left : r ? 0 : 15000, fr = !!run && run.el < run.frenzy;
-            return [['TIME', aimSecs(left), 's', '', { bar: st.set.timerBar ? Math.min(1, left / 20000) : -1, hot: !!run && left < 5000, alarm: !!run && left < 5000 }],
-                ['SCORE', aimFmt(run ? run.score : r ? r.score : 0), '', '', { badge: fr ? '×2' : '' }], ['LEVEL', String(run ? run.lvl : r ? r.lvl : 1), r && !run ? 'best' : '', ''], streak(run ? aimMult(run.streak) : 1)];
-        }
-        if (id === 'levels') {
-            const c = aimCamp(st, aimMode()), sr = r && (r.kind === 'stage' || r.kind === 'fail') ? r : null;
-            if (!run && !sr) {
-                const done = r && (r.kind === 'camp' || r.kind === 'over');
-                return [['STAGE', String(done ? r.reached : Math.min(S.phase === 'intro' ? S.stageSel + 1 : c.stage + 1, AIM_STAGES.length)), '/' + AIM_STAGES.length, ''],
-                    ['STARS', String(done ? r.starsAll : aimStarSum(c)), '/30', ''], ['LIVES', '', '', '', { hearts: done ? r.lives : c.lives }], ['SCORE', aimFmt(done ? r.total : c.score), '', '']];
+    function rgImpact(e, head) {
+        const S = rgS, h = RG_HIT[e.kind] || RG_HIT.wood, n = e.n;
+        if (h.snd) sndPlay(h.snd, e.kind === 'target' ? (head ? 1 : 0.5) : Math.random(), '', rgEar(e.p));
+        if (h.hole) { S.holes.push([...rgOff(e.p, n, 0.012), h.hole[1], ...h.hole[0], 1, ...n, 2 + Math.random() * 0.99]); if (S.holes.length > 110) S.holes.shift(); }
+        if (h.dust) rgPuff({ p: rgOff(e.p, n, 0.08), v: n.map(v => v * 0.5), s: 0.09, grow: 0.55, c: h.dust, a: 0.34, life: 0.55 });
+        if (h.chip) for (let i = 0; i < 6; i++) rgPuff({ p: rgOff(e.p, n, 0.04), v: n.map((v, j) => v * (0.8 + Math.random()) + rgRnd(1.1) + (j === 2 ? 0.7 : 0)), s: 0.012 + 0.014 * Math.random(), c: h.chip, a: 1, k: 3, g: 8, life: 0.5 });
+        if (h.spark) { for (let i = 0; i < 7; i++) rgPuff({ p: rgOff(e.p, n, 0.03), v: n.map(v => v * 2 * Math.random() + rgRnd(2.2)), s: 0.024, c: [1, 0.5, 0.14], g: 7, life: 0.16 + 0.2 * Math.random() }); rgPuff({ p: rgOff(e.p, n, 0.05), s: 0.16, c: [1, 0.7, 0.3], life: 0.07 }); }
+    }
+    const rgTally = (text, ink) => rgS.pops.push({ text, ink, t: 0 });
+    function rgEvents() {
+        const S = rgS, r = S.run, line = r.mode === 'line';
+        r.ev.splice(0).forEach((e, i, all) => {
+            if (e.k === 'count') sndPlay('timer', 0.4);
+            else if (e.k === 'go') { sndPlay('timer', 1); S.say = { text: r.mode === 'draw' ? 'Wait for the target' : 'Go', t: 0, life: r.mode === 'draw' ? 1.4 : 0.6 }; }
+            else if (e.k === 'call') { if (e.z && r.mode === 'course') { const t = Math.round(rgNow(r) * 1000), was = ((S.bests.splits || {})[S.pick] || {})[e.z]; r.splits[e.z] = t; S.split = was ? { d: (t - was) / 1000, t: 0 } : null; } }
+            else if (e.k === 'pop') sndPlay('popup', 1, '', rgEar([e.t.x, e.t.y]));
+            else if (e.k === 'shot') {
+                const f = r.yaw, side = [Math.cos(f), -Math.sin(f), 0], fwd = [Math.sin(f), Math.cos(f), 0], eye = [r.x, r.y, RG_EYE];
+                sndPlay(r.C.gun, 1, '', { pan: 0.06 * (1 - r.ads) }); if (r.C.gun === 'pistol' || r.ammo % 3 === 0) sndPlay('brass', 1, '', { pan: 0.55, at: 360 + 140 * Math.random() });
+                S.flash = S.kick = S.slide = 1; S.turn = Math.random();
+                rgPuff({ p: eye.map((v, j) => v + fwd[j] * 0.42 + side[j] * 0.13 * (1 - r.ads) + (j === 2 ? -0.07 : 0)), v: side.map((v, j) => v * (1.1 + 0.5 * Math.random()) + rgRnd(0.2) + (j === 2 ? 1.3 : 0)), s: 0.0048, c: [0.95, 0.58, 0.16], a: 1, k: 3, g: 9.8, life: 0.7 });
+                rgImpact(e, all.some(q => q.k === 'hit' && q.head));
             }
-            const G = run ? run.G : sr.G, len = G.len * 1000, left = run ? Math.max(0, run.len - run.el) : sr.left, i = run ? run.stage : sr.stage;
-            const n = run ? run.goalN : sr.goalN, a = acc || 0, hp = run ? (run.tg.find(t => t.kind === 'boss') || { hp: run.clear ? 0 : G.n }).hp : sr.hp;
-            const goal = G.goal === 'track' ? ['GOAL', String(a), '%', '', { bar: a / 100, mark: G.n / 100, barC: a >= G.n ? 'good' : 'red' }]
-                : G.goal === 'boss' ? ['BOSS', String(hp), '/' + G.n, '', { bar: hp / G.n, barC: 'red' }] : ['GOAL', String(n), '/' + G.n, '', { bar: n / G.n }];
-            return [['TIME', aimSecs(left), 's', '', { bar: st.set.timerBar ? left / len : -1, hot: !!run && left < len * 0.2 }], goal, ['STAGE', String(i + 1), '/' + AIM_STAGES.length, ''], ['LIVES', '', '', '', { hearts: c.lives }]];
-        }
-        if (sc.group === 'aim') {
-            const len = sc.len * 1000, left = run ? Math.max(0, run.len - run.el) : res ? 0 : len, frac = left / len, m = run && run.id !== 'chaos' ? aimMult(run.streak) : 1;
-            return [['TIME', (left / 1000).toFixed(1), 's', '', { bar: st.set.timerBar ? frac : -1, hot: frac < 0.3 && frac > 0 }],
-                ['SCORE', aimFmt(run ? run.score : r ? r.score : 0), '', ''], accT, streak(m)];
-        }
-        const n = R ? R.rounds : sc.rounds, t = R ? R.times : res && res.kind === 'react' ? res.times : [], fs = R ? R.fs : res && res.kind === 'react' ? res.fs : 0;
-        const last = t.length ? t[t.length - 1] : null, avg = t.length ? Math.round(aimMean(t)) : null;
-        return [['ROUND', String(R ? R.round : res ? n : 0), '/' + n, ''], ['LAST', last === null ? '—' : aimFmt(last), last === null ? '' : 'ms', ''],
-            ['AVERAGE', avg === null ? '—' : aimFmt(avg), avg === null ? '' : 'ms', ''], [S.hud.classList.contains('is-narrow') ? 'FALSE ST.' : 'FALSE STARTS', String(fs), '/3', '', { pips: fs, hot: fs >= 2 }]];
-    }
-    // In-viewport chip, per mode while running: [label, value, unit, colour, bar 0–1].
-    function aimChip() {
-        const S = aimS, run = S.run, R = S.R;
-        if (S.phase !== 'run') return null;
-        if (R) return R.id === 'target' ? ['ROUND ' + R.round + ' / ' + R.rounds, aimIs3d() ? 'Flick & click' : 'Click it', ''] : null;
-        if (!run) return null;
-        const bonus = run.tg.find(t => t.kind === 'bonus'), boss = run.tg.find(t => t.kind === 'boss');
-        if (run.el < run.frenzy && run.id === 'endless') return ['FRENZY ×2', aimSecs(run.frenzy - run.el), 's', 'gold', (run.frenzy - run.el) / AIM_FRENZY_MS];
-        if (bonus) return ['BONUS', String(bonus.hp), bonus.hp > 1 ? 'hits left' : 'hit left', 'gold'];
-        if (boss) return boss.armor ? ['STAGE 10', 'Boss', ''] : ['VULNERABLE', aimSecs(Math.max(0, boss.vuln - run.el)), 's', 'red', (boss.vuln - run.el) / AIM_VULN_MS];
-        if (run.G) return run.G.goal === 'track' ? ['NEED', run.G.n + '% · ' + run.G.len + ' s', '', 'acc'] : ['NEED', run.G.goal === 'bonus' ? run.G.n + ' bonus · ' + run.G.len + ' s' : run.G.n + ' hits · ' + run.G.len + ' s', ''];
-        if (run.id === 'tracking') return ['ON TARGET', String(aimLiveAcc(run) || 0), '%', 'acc'];
-        if (run.id === 'flick') return ['AVG TTK', run.kills.length ? String(Math.round(aimMean(run.kills.map(x => x.ttk)))) : '—', run.kills.length ? 'ms' : ''];
-        if (run.id === 'shrink') return ['LIFETIME', aimSecs(run.shr), 's'];
-        return null;
-    }
-    function aimHudSync() {
-        const S = aimS, st = S.st, sc = aimScen(), mode = aimMode().toUpperCase(), narrow = S.hud.classList.contains('is-narrow');
-        aimTiles().forEach((d, i) => {
-            const el = S.tiles[i], x = d[4] || {};
-            aimSet(el.children[0], d[0]); aimSet(el.querySelector('b'), d[1]); aimSet(el.querySelector('u'), d[2]); aimSet(el.querySelector('em'), d[3]);
-            el.classList.toggle('is-hot', !!x.hot);
-            el.classList.toggle('is-alarm', !!x.alarm);
-            el.classList.toggle('has-bar', x.bar >= 0);
-            el.classList.toggle('is-good', x.barC === 'good'); el.classList.toggle('is-red', x.barC === 'red');
-            // A transform (no layout), written only when it moves 0.5%: a style write every frame costs a
-            // full restyle on this page (the host's :has() rules).
-            if (x.bar >= 0) { const b = Math.round(Math.max(0, Math.min(1, x.bar)) * 200) / 200; if (el._bar !== b) { el._bar = b; el.querySelector('.bar i').style.transform = 'scaleX(' + b + ')'; } }
-            el.classList.toggle('has-mark', x.mark !== undefined);
-            if (x.mark !== undefined && el._mark !== x.mark) { el._mark = x.mark; el.querySelector('.mark').style.setProperty('--m', x.mark); }
-            el.classList.toggle('has-pips', x.pips !== undefined);
-            if (x.pips !== undefined) Array.from(el.querySelectorAll('.pips i')).forEach((p, j) => p.classList.toggle('is-on', j < x.pips));
-            el.classList.toggle('has-hearts', x.hearts !== undefined);
-            if (x.hearts !== undefined) Array.from(el.querySelectorAll('.aim-heart')).forEach((p, j) => p.classList.toggle('is-on', j < x.hearts));
-            el.classList.toggle('has-badge', !!x.badge);
-            if (x.badge) aimSet(el.querySelector('.badge'), x.badge);
+            else if (e.k === 'hit') { S.mark = { t: 0, head: e.head }; if (e.pts) rgTally('+' + e.pts, e.head ? 'gold' : 'white'); else if (e.head && r.mode === 'course') rgTally('−' + RG_HEAD + ' s', 'gold');
+                if (r.mode === 'course' && r.w.targets.every(t => t.no || t.st === 'hit')) { S.say = { text: 'All down', sub: 'On to the finish', t: 0, life: 1.4 }; sndPlay('bell', 1 / 3, '', { at: 160 }); } }
+            else if (e.k === 'no') { S.mark = { t: 0, bad: true }; sndPlay('nope', 1); rgTally(line ? '−50' : '+' + RG_NO + ' s', 'hot'); }
+            else if (e.k === 'step') { S.foot = -S.foot; sndPlay('step', e.run ? 1 : 0.4, '', { pan: 0.14 * S.foot }); }
+            else if (e.k === 'reload') sndPlay('reload', r.C.gun === 'pistol' ? 1 : 0.5);
+            else if (e.k === 'tick') sndPlay('timer', 0.3);
+            else if (e.k === 'early') { sndPlay('nope', 1); S.say = { text: 'Too early', sub: e.n + ' of ' + RG_FALSE + ' false starts', hot: true, t: 0, life: 1.3 }; }
+            else if (e.k === 'drawn') S.say = { text: e.ms + ' ms', sub: 'Draw ' + r.round + ' of ' + r.C.rounds, t: 0, life: 0.9 };
+            else if (e.k === 'end') { sndPlay('timer', 1); rgFinish(); }
         });
-        const key = [st.scen, st.diff, mode, narrow, S.phase, S.max].join('|');
-        if (key !== S.hudKey) {
-            S.hudKey = key;
-            const dn = aimDiffLabel(), camp = aimIsCamp(), meta = sc.noCam ? dn : (narrow || sc.name.length > 5) && !camp ? mode + (st.diff !== 'normal' && !narrow ? ' · ' + dn : '') : mode + ' · ' + dn;
-            S.hud.querySelector('.aim-chip-i').innerHTML = aimSvg(AIM_ICON[st.scen]);
-            aimSet(S.hud.querySelector('.aim-chip-t b'), sc.name); aimSet(S.hud.querySelector('.aim-chip-t i'), S.max ? (sc.group === 'react' ? 'Reaction · ' + dn : mode + ' · ' + dn) : meta);
-            const b = aimBestOf(st, st.scen, aimMode(), st.diff);
-            aimSet(S.hud.querySelector('.aim-bestb b'), camp ? aimStarSum(aimCamp(st, aimMode())) + '/30' : b ? aimFmt(b) + (sc.group === 'react' ? ' ms' : '') : '—');
-            S.hud.querySelectorAll('.aim-seg button').forEach(x => x.classList.toggle('is-on', !sc.noCam && x.getAttribute('data-act') === 'mode:' + aimMode()));
-            S.hud.querySelector('.aim-seg').classList.toggle('is-off', !!sc.noCam);
-            S.hud.querySelector('.aim-mode1').classList.toggle('is-off', !!sc.noCam);
-            aimSet(S.hud.querySelector('.aim-mode1 b'), mode);
-            const live = aimLive(), pp = S.hud.querySelector('.aim-pp');
-            pp.innerHTML = aimSvg(live ? AIM_ICON.pause : AIM_ICON.play) + `<span>${live ? 'Pause' : S.phase === 'paused' ? 'Resume' : S.phase === 'intro' ? 'Start' : 'Play'}</span>`;
-            pp.setAttribute('aria-label', live ? 'Pause' : 'Play');
-            S.hud.classList.toggle('is-custom', st.diff !== 'normal' && !camp);
-            const ranked = aimRanked(st.scen, aimMode(), st.diff);
-            aimSet(S.hud.querySelector('.aim-rank'), dn + ' · ' + (ranked ? 'ranked' : st.diff === 'normal' ? 'local best (' + mode + ')' : 'not ranked'));
-        }
-        const done = S.phase === 'ares' || S.phase === 'rres';
-        aimSet(S.hud.querySelector('.aim-status span'), done ? (aimIsCamp() && S.res && S.res.kind === 'camp' ? 'Campaign complete' : 'Run complete') : sc.noCam && S.phase === 'run' ? 'Click anywhere on GO' : (aimIs3d() ? (S.locked ? 'Mouse locked' : 'Mouse free') : 'Free cursor') + (S.max && aimLive() ? ' · Esc to pause' : ''));
-        S.hud.querySelector('.aim-status').classList.toggle('is-on', !done && (aimLive() || S.locked));
-        const chip = aimChip(), vc = S.hud.querySelector('.aim-vchip');
-        vc.classList.toggle('is-on', !!chip);
-        if (chip) {
-            const p = vc.firstChild.children;
-            aimSet(p[0], chip[0]); aimSet(p[1], chip[1]); aimSet(p[2], chip[2] || '');
-            ['acc', 'gold', 'red'].forEach(c => vc.classList.toggle('is-' + c, chip[3] === c));
-            vc.classList.toggle('has-bar', chip[4] !== undefined);
-            if (chip[4] !== undefined) { const b = Math.round(Math.max(0, Math.min(1, chip[4])) * 100) / 100; if (vc._bar !== b) { vc._bar = b; vc.querySelector('.bar i').style.transform = 'scaleX(' + b + ')'; } }
-        }
-        // Frenzy: the viewport edge glows gold (M4b).
-        S.vp.classList.toggle('is-frenzy', !!S.run && S.run.id === 'endless' && S.run.el < S.run.frenzy && S.phase === 'run');
     }
 
-    // ── Overlays (DOM over the canvas): rebuilt only when the state they show changes ──
-    function aimVpBg() {
-        const S = aimS, R = S.R, sc = aimScen();
-        const bg = sc.noCam && R && S.phase !== 'paused' ? (R.phase === 'go' ? 'go' : R.phase === 'soon' ? 'soon' : 'wait') : '';
-        ['wait', 'go', 'soon'].forEach(k => S.vp.classList.toggle('is-' + k, bg === k));
+    // ── The loop ──────────────────────────────────────────────────────
+    function rgWake() { const S = rgS; if (S.on && !S.raf) S.raf = requestAnimationFrame(rgLoop); }
+    function rgLoop(ts) {
+        const S = rgS; S.raf = 0;
+        if (!S.on || !S.run || !S.W) return;
+        const gap = S.last ? (ts - S.last) / 1000 : 0, beat = getFrameInterval() / 1000, r = S.run, run = rgLive() && S.locked, dt = Math.min(gap, r.mode === 'draw' && run ? 0.5 : 0.05), k = S.keys; S.last = ts;
+        if (run) {
+            rgStep(r, dt, { f: (k.f ? 1 : 0) - (k.b ? 1 : 0), s: (k.r ? 1 : 0) - (k.l ? 1 : 0), run: !!k.run, ads: S.ads, fire: S.fire, trig: !!S.trig, reload: S.tap || !!k.reload });
+            S.tap = false; if (S.trig && (r.shots !== S.trig.n || r.t > S.trig.till)) S.trig = null;
+            if (S.drew === 'go') rgShown(r);
+            rgEvents();
+        }
+        // Quick draw: the gun waits low, unless you hold the sights up.
+        const low = r.mode === 'draw' && S.state === 'run' && r.draw !== 'go' && r.draw !== 'hit' && !S.ads ? 0.66 : 1;
+        const fade = (v, to, s) => (to > v ? Math.min(to, v + dt / s) : Math.max(to, v - dt / s)), calm = S.calm;
+        if (S.state !== 'menu') { S.fly = calm ? 1 : fade(S.fly, 1, 1.5); if (S.fly > 0.75) S.raise = fade(S.raise, low, S.raise < low && r.mode === 'draw' && r.phase === 'run' ? 0.12 : 0.35); }
+        S.dash = fade(S.dash, run && r.sprint ? 1 : 0, 0.18); S.kick *= Math.exp(-15 * dt);
+        // The slide: back with each shot, and it stays back on an empty magazine till the new one is in.
+        S.slide = r.phase !== 'ready' && r.ammo === 0 && (!r.reload || r.reload > 0.15 * r.gun.reload) ? 1 : Math.max(0, S.slide - dt / 0.08);
+        S.flash = Math.max(0, S.flash - dt / 0.05);
+        // The hands trail the turn.
+        [0, 1].forEach(i => { S.sway[i] += (Math.max(-0.05, Math.min(0.05, S.swing[i])) - S.sway[i]) * Math.min(1, dt * 12); S.swing[i] *= Math.exp(-14 * dt); });
+        S.fx = S.fx.filter(f => { f.t += dt; f.v[2] -= f.g * dt; f.p = f.p.map((v, i) => v + f.v[i] * dt); return f.t < f.life && f.p[2] > 0; });
+        S.pops = S.pops.filter(p => (p.t += dt) < 0.9); if (S.mark && (S.mark.t += dt) > 0.22) S.mark = null; if (S.say && (S.say.t += dt) > S.say.life) S.say = null; if (S.split && (S.split.t += dt) > 1.8) S.split = null;
+        // ⚙️ Game FPS: the run goes on every frame, the picture as often as asked, to the nearest frame the screen has.
+        S.due += gap; if (run && S.due + Math.min(gap, 0.017) / 2 < beat) { rgWake(); return; }
+        const since = S.due; S.due = 0; S.drew = r.draw;
+        const ok = rgPaint(since > 1.4 * beat && since < 0.4), lights = ok && S.lit < 1;
+        if (lights) S.lit = calm ? 1 : Math.min(1, S.lit + Math.max(dt, 0.008) / 0.45);
+        rgPrint();
+        if (run || (rgLive() && S.fly < 1) || ok === false || lights || S.fx.length || S.state === 'done' && (S.fly < 1 || S.flash > 0)) rgWake(); else S.last = 0;
     }
-    function aimOvCount() {
-        const S = aimS, n = Math.max(1, Math.ceil(S.count / 1000)), el = S.vp.querySelector('.aim-count-n'), ring = S.vp.querySelector('.aim-count-ring');
-        if (el) aimSet(el, String(n));
-        if (ring) ring.style.strokeDasharray = (377 * (S.count % 1000 || 1000) / 1000).toFixed(1) + ' 377';
+    // Where you look from: over the course in the menu, down to your eyes as a run starts.
+    function rgCam() {
+        const S = rgS, r = S.run, w = r.w, H = RG_HOLD[r.C.gun], a = r.ads * r.ads * (3 - 2 * r.ads), step = r.walked / 0.85 * Math.PI, amp = S.calm ? 0 : Math.min(1.3, Math.hypot(r.vx, r.vy) / 3.7) * (1 - 0.8 * a), area = Math.sqrt(S.W * S.H), e = S.fly * S.fly * (3 - 2 * S.fly);
+        const mix = (p, q) => p + (q - p) * a, bob = Math.abs(Math.sin(step)), eye = [r.x, r.y, RG_EYE - 0.03 * amp * bob], look = [r.yaw + r.kick[1], r.pitch + r.kick[0]], dip = r.reload ? Math.pow(Math.sin(Math.PI * (1 - r.reload / r.gun.reload)), 0.6) : 0, low = 1 - S.raise, k = S.kick;
+        const [sx, sy] = w.start, over = [sx, Math.max(0.4, sy - 1.3), 3.35], turn = 0.55 * Math.atan2(w.W / 2 - sx, w.H / 2 - sy), sway = S.sway.map(v => v * (1 - 0.85 * a));
+        const cam = { eye: eye.map((v, i) => over[i] + (v - over[i]) * e), yaw: turn + (look[0] - turn) * e, pitch: -0.23 + (look[1] + 0.23) * e, roll: 0.006 * amp * Math.sin(step), focal: 0.6325 * area / Math.tan(S.set.fov * Math.PI / 360) * (1 + (H.zoom - 1) * a), dim: S.lit * (S.state === 'done' ? 0.45 : S.paused ? 0.6 : 1), time: r.t };
+        const o = [mix(H.hip[0], H.aim[0]) - sway[0] * 0.35 + 0.006 * amp * Math.sin(step), mix(H.hip[1], H.aim[1]) - 0.032 * k, mix(H.hip[2], H.aim[2]) + sway[1] * 0.3 - 0.006 * amp * bob - 0.1 * dip - 0.3 * low - 0.025 * S.dash];
+        const rot = [mix(0.02, 0) + 0.085 * k * (1 - 0.55 * a) - 0.5 * dip - 0.7 * low - 0.16 * S.dash, mix(-0.03, 0) + sway[0] * 1.1 + 0.55 * S.dash, 0.32 * dip + sway[0] * 1.4 - 0.12 * S.dash];
+        const lit = Math.min(1, S.G.hall ? 0.75 + 0.35 * Math.min(1, S.G.hall.lamps.reduce((s, l) => s + Math.exp(-((l[0] - r.x) ** 2 + (l[1] - r.y) ** 2) / 9), 0)) : 1);
+        S.focal = cam.focal; if (S.raise > 0) cam.gun = { o, r: rot, focal: 0.632 * area, light: lit * cam.dim, slide: 0.027 * Math.min(1, S.slide * 1.5) };
+        return cam;
     }
-    function aimOv() {
-        const S = aimS; if (!S.hud) return;
-        aimVpBg();
-        const sc = aimScen(), st = S.st, R = S.R, mode = aimMode().toUpperCase(), dn = aimDiffName(st.diff), I = AIM_ICON, kbd = k => `<kbd>${k}</kbd>`;
-        let key = S.phase + '|' + st.scen + '|' + st.diff + '|' + mode + '|' + S.locked + '|' + S.stageSel + '|' + (S.res ? S.res.kind : ''), h = '';
-        if (R && S.phase === 'run') key += '|' + R.phase + '|' + R.round + '|' + R.fs + '|' + R.times.length;
-        if (key === S.ovKey) return;
-        S.ovKey = key;
-        const needLock = aimIs3d() && !S.locked && aimLive();
-        if (needLock) {
-            h = `<div class="aim-scrimv"></div><div class="aim-ovc"><button type="button" class="aim-card aim-unlock" data-act="lock"><span class="aim-lockic">${aimSvg(I.lock)}</span><b>Click to lock mouse</b><span>Mouse turns the camera. The crosshair stays centred.</span><span class="aim-hint">${kbd('Esc')}to release and pause</span></button></div>`;
-        } else if (S.phase === 'idle' && aimIsCamp()) {
-            h = aimOvMap();
-        } else if (S.phase === 'intro') {
-            h = aimOvIntro();
-        } else if (S.phase === 'idle') {
-            const last = st.last[aimBestKey(st.scen, aimMode(), st.diff)], b = aimBestOf(st, st.scen, aimMode(), st.diff), react = sc.group === 'react';
-            const kick = react ? 'REACTION · ' + sc.name.toUpperCase() : AIM_RANKED.indexOf(st.scen) >= 0 ? 'AIM · RANKED' : 'AIM · SCENARIO';
-            const meta = react ? `${sc.rounds} rounds · ${(sc.minDelay * AIM_DIFF[st.diff].delay[0] / 1000).toFixed(1).replace('.0', '')}–${(sc.maxDelay * AIM_DIFF[st.diff].delay[1] / 1000).toFixed(1).replace('.0', '')} s delay · ${dn}${sc.noCam ? '' : ' · ' + mode}`
-                : st.scen === 'sprint' ? `${sc.goal} targets · +0.5 s a miss · ${dn} · ${mode}` : st.scen === 'endless' ? `15 s · hits add 2–5 s · ${dn} · ${mode}`
-                : `${sc.count === 1 ? (st.scen === 'tracking' ? 'Moving target' : '1 target') : sc.count + ' targets'} · ${sc.len} s · ${dn} · ${mode}`;
-            const lastT = !last ? 'No runs yet' : react ? (last.fail ? 'failed run' : 'avg ' + aimFmt(last.avg) + ' ms') : aimFmt(last.score) + ' pts · ' + last.acc + '%';
-            h = `<div class="aim-ovc"><div class="aim-idle"><div class="aim-kick">${kick}</div><div class="aim-idle-n">${sc.name}</div><div class="aim-idle-m">${meta}</div>` +
-                `<div class="aim-rings"><button type="button" class="aim-playbig" data-act="play" aria-label="Play">${aimSvg(I.play)}</button></div>` +
-                `<div class="aim-hint">Click to start${kbd('Space')}</div></div></div>` +
-                `<div class="aim-lastpill"><span class="aim-kick">LAST</span><b>${lastT}</b>${b ? `<span>· best ${aimFmt(b)}${react ? ' ms' : ''}</span>` : ''}</div>`;
-        } else if (S.phase === 'count') {
-            h = `<div class="aim-scrimv"></div><div class="aim-ovc"><div class="aim-count"><div class="aim-count-d"><svg viewBox="0 0 132 132" width="132" height="132"><circle cx="66" cy="66" r="60" class="aim-count-t"/><circle cx="66" cy="66" r="60" class="aim-count-ring"/></svg><span class="aim-count-n">3</span></div>` +
-                `<b>Get ready</b><span>${aimIsCamp() ? 'Stage ' + (S.stageSel + 1) + ' · ' + aimStageGoal(AIM_STAGES[S.stageSel]) : st.scen === 'sprint' ? sc.name + ' · clear 50 · the clock counts up' : st.scen === 'endless' ? 'Endless · 15 s · hits add time' : sc.name + ' · ' + sc.len + ' s · aim at the first target'}</span></div></div>`;
-        } else if (S.phase === 'paused') {
-            const run = S.run, acc = run ? aimLiveAcc(run) : null;
-            const line = !run ? `${sc.name} · round ${R ? R.round : 1} of ${sc.rounds}` : run.id === 'sprint' ? `${sc.name} · ${sc.goal - run.hits} left` : run.id === 'endless' ? `Endless · ${aimSecs(run.left)} s left`
-                : run.G ? `Stage ${run.stage + 1} · ${aimSecs(run.len - run.el)} s left` : `${sc.name} · ${((run.len - run.el) / 1000).toFixed(1)} s left`;
-            const sub = run ? `${aimFmt(run.score)} pts · ${acc === null ? '—' : acc + '%'} accuracy` : `${R ? R.times.length : 0} rounds timed · ${R ? R.fs : 0}/3 false starts`;
-            h = `<div class="aim-scrimv is-blur"></div><div class="aim-ovc"><div class="aim-card aim-pausec"><div class="aim-kick">PAUSED</div><div class="aim-pause-t">${line}</div><div class="aim-pause-s">${sub}</div>` +
-                `<button type="button" class="aim-btn is-primary" data-act="resume">${aimSvg(I.play)}Resume</button><div class="aim-row2"><button type="button" class="aim-btn" data-act="restart">${aimSvg(I.restart)}Restart</button><button type="button" class="aim-btn is-red" data-act="quit">${aimSvg(I.close)}Quit</button></div>` +
-                `<div class="aim-hint">${kbd('Esc')}to resume</div></div></div>`;
-        } else if (S.phase === 'run' && R) {
-            const avg = R.times.length ? Math.round(aimMean(R.times)) : 0, pa = st.bests[aimBestKey(R.id, aimMode(), R.diff) + '|avg'];
-            if (R.phase === 'wait' && sc.noCam) h = `<div class="aim-ovc aim-rx"><div class="aim-wait"><div class="aim-waitr"><i></i><i></i><i></i></div><b>Wait for green…</b><span>Round ${R.round} of ${R.rounds} · don’t click yet</span></div></div>`;
-            else if (R.phase === 'wait') h = `<div class="aim-ovc aim-rx is-soft"><div class="aim-wait"><b>Wait for the target…</b><span>Round ${R.round} of ${R.rounds} · don’t click yet</span></div></div>`;
-            else if (R.phase === 'go' && sc.noCam) h = '<div class="aim-ovc"><div class="aim-go"><b>GO</b><span>CLICK ANYWHERE</span></div></div>';
-            else if (R.phase === 'time') {
-                const v = R.times[R.times.length - 1], ref = pa || avg, d = v - ref;
-                h = `<div class="aim-ovc aim-rx${sc.noCam ? '' : ' is-soft'}"><div class="aim-time"><div class="aim-kick">ROUND ${R.round} OF ${R.rounds}</div><div class="aim-time-v"><b>${aimFmt(v)}</b><span>ms</span></div>` +
-                    (ref && R.times.length > 1 || pa ? `<div class="aim-time-c${d <= 0 ? ' is-good' : ''}">${d <= 0 ? '−' : '+'}${Math.abs(Math.round(d))} ms vs your average</div>` : '') + `<span>Next round in 0.3 s</span></div></div>`;
-            } else if (R.phase === 'soon') {
-                h = `<div class="aim-ovc aim-rx is-soon"><div class="aim-soon"><span class="aim-soonic">${aimSvg(I.warn)}</span><b>${R.fromWait ? 'Too soon' : 'Missed'}</b><div class="aim-soon-n">False start ${R.fs} of 3<span>${[0, 1, 2].map(i => `<i class="${i < R.fs ? 'is-on' : ''}"></i>`).join('')}</span></div>` +
-                    `<span>${R.fromWait ? 'Wait for green' : 'Click the target itself'}. Round re-arms in 1.2 s.<br>A third false start ends the run.</span></div></div>`;
+    function rgPaint(late) {
+        const S = rgS, r = S.run;
+        if (S.G && S.G.bad) { S.G = null; rgUi(); }
+        if (!S.G) return null;
+        rglLoad(S.G, r.w, S.at);
+        const cam = rgCam(), F = cam.gun, H = RG_HOLD[r.C.gun], boards = S.boards, puffs = S.puffs;
+        boards.length = 0; puffs.length = 0;
+        r.w.targets.forEach(t => {
+            if (!(t.up > 0)) return;
+            // It overshoots a little and shivers; knocked, it carries the hole down with it.
+            const q = r.t - t.at - 0.14, shake = t.st === 'up' && t.up >= 1 && q < 1 && S.state !== 'menu' ? -0.05 * Math.exp(-7 * q) * Math.sin(30 * q) : 0, m = t.mark && t.mark[0], nx = Math.sin(t.dir), ny = Math.cos(t.dir);
+            boards.push([t.x, t.y, t.dir, 1 - (1 - t.up) * (1 - t.up), t.z, t.no ? 3 : Math.floor(Math.abs(t.id) * 7) % 3, shake, 0, m ? (m[0] - t.x) * ny - (m[1] - t.y) * nx : 0, m ? m[2] - t.z : 0, m ? 1 : 0, 0]);
+        });
+        S.holes.forEach(h => puffs.push(h));
+        S.fx.forEach(f => { const q = 1 - f.t / f.life, c = f.a ? f.c : f.c.map(v => v * q); puffs.push([...f.p, f.s + f.grow * f.t, ...c, f.a * q, ...f.n, f.k + f.turn]); });
+        if (S.flash > 0 && F) {
+            // The flame stands where the muzzle shows, a step out in the hall, and lights it.
+            const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), D = 0.95, ty = F.o[1] + H.tip[0], q = F.focal / cam.focal / ty * D, x = F.o[0] * q, z = (F.o[2] + H.tip[1] + F.r[0] * H.tip[0]) * q, f = S.flash, big = r.C.gun === 'smg' ? 0.85 : 1;
+            const at = [sy * cp * D + cy * x - sy * sp * z, cy * cp * D - sy * x - cy * sp * z, sp * D + cp * z].map((v, i) => cam.eye[i] + v), t = S.turn;
+            puffs.push([...at, 0.36 * big, f, 0.42 * f, 0.1 * f, 0, 0, 0, 0, 1 + t * 0.99], [...at, 0.2 * big, f, 0.8 * f, 0.4 * f, 0, 0, 0, 0, 1 + (t * 7) % 0.99], [...at, 0.3 * big, 0.5 * f, 0.2 * f, 0.05 * f, 0, 0, 0, 0, 0]);
+            cam.flash = [...at, 3 * f];
+            if (f === 1) rgPuff({ p: at, v: [sy * 0.4, cy * 0.4, 0.28], s: 0.09, grow: 0.5, c: [0.42, 0.41, 0.42], a: 0.16, life: 0.6 });
+        }
+        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr, late, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F ? r.C.gun : '');
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE PRINT (the run's numbers on a canvas, the menus as elements)
+    // ═══════════════════════════════════════════════════════════════════
+    // Pool's look: white print on the picture, no panels; one accent, plates only for what is picked or new.
+    // The crosshair, gap: px from its middle. In a run it opens as far as a shot can stray.
+    function rgCross(c, x, y, set, z, gap) {
+        const s = z * set.size, l = 7 * s, w = 2 * s, k = set.xh;
+        [['rgba(0,0,0,.65)', w + 2 * z], [set.ink, w]].forEach(([ink, t], i) => {
+            const e = i ? 0 : z, seg = (a, b) => { c.moveTo(x + a * (gap - e), y + b * (gap - e)); c.lineTo(x + a * (gap + l + e), y + b * (gap + l + e)); };
+            c.strokeStyle = c.fillStyle = ink; c.lineWidth = t; c.beginPath();
+            if (k === 'cross' || k === 'crossdot') [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(q => seg(...q)); else if (k === 'circle') c.arc(x, y, gap + 5 * s, 0, 7);
+            c.stroke(); if (k !== 'cross') { c.beginPath(); c.arc(x, y, (k === 'circle' ? 1.3 : 1.8) * s + e, 0, 7); c.fill(); }
+        });
+    }
+    function rgPrint() {
+        const S = rgS, c = S.ctx, W = S.W, H = S.H, r = S.run, T = S.tok;
+        c.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); c.clearRect(0, 0, W, H);
+        if (!rgLive()) return;
+        const u = Math.max(0.76, Math.min(1.35, Math.sqrt(W * H) / 900)), e = 20 * u, X = W / 2, Y = H / 2, ink = { white: '#FFFFFF', gold: T.gold, hot: T.hot };
+        if ('fontStretch' in c) c.fontStretch = 'condensed'; c.textBaseline = 'alphabetic'; c.lineCap = 'butt';
+        const face = px => { c.font = '700 ' + px * u + 'px ' + T.font; }, wide = (t, px) => { face(px); return c.measureText(t).width; };
+        const put = (t, x, y, px, k, al, a) => { face(px); c.textAlign = al || 'center'; c.globalAlpha = a === undefined ? 1 : a; c.lineJoin = 'round'; c.lineWidth = Math.min(4, px * 0.16) * u; c.strokeStyle = 'rgba(6,4,10,.72)'; c.strokeText(t, x, y + 0.6 * u); c.fillStyle = k || '#FFFFFF'; c.fillText(t, x, y); c.globalAlpha = 1; };
+        // A clock's digits each in their own place, so it does not shake.
+        const clock = (t, y, px, k) => { const w = wide('0', px), n = [...t].map(q => (/\d/.test(q) ? w : w * 0.52)); let x = X - n.reduce((a, b) => a + b, 0) / 2; [...t].forEach((q, i) => { put(q, x + n[i] / 2, y, px, k); x += n[i]; }); };
+        const cap = (t, x, y, px) => { const w = Math.max(px * 1.5 * u, wide(t, px) + 9 * u), h = px * 1.5 * u; c.fillStyle = '#FFFFFF'; c.beginPath(); c.roundRect(x, y - h * 0.76, w, h, 4 * u); c.fill(); c.textAlign = 'center'; c.fillStyle = '#141119'; c.fillText(t, x + w / 2, y); return w; };
+        const top = e + 34 * u, line = r.mode === 'line', course = r.mode === 'course';
+
+        if (r.phase === 'ready') {
+            const n = Math.ceil(r.count), q = n - r.count;
+            put(r.C.name.toUpperCase(), X, Y - 92 * u, 24); if (S.locked) put(String(n), X, Y + 26 * u, 112 * (1.18 - 0.18 * Math.min(1, q * 5)), T.lite);
+            // In the narrow column a sentence a line.
+            const say = line ? 'Heads count double. Leave the blue ones.' : course ? 'Every target down, then the finish. Leave the blue ones.' : 'Shoot when the target shows, not before';
+            (wide(say, 17) < W - 24 ? [say] : say.split(/(?<=\.) /)).forEach((t, i) => put(t, X, Y + (70 + 23 * i) * u, 17 * Math.min(1, (W - 24) / wide(t, 17))));
+            const keys = (course ? [['WASD', 'Move'], ['Shift', 'Run']] : []).concat([['Right click', 'Aim'], ['R', 'Reload']]), gap = 16 * u, len = l => l.reduce((s, [k, t]) => s + Math.max(21 * u, wide(k, 14) + 9 * u) + 6 * u + wide(t, 15) + gap, -gap), rows = len(keys) < W - 16 ? [keys] : [keys.slice(0, 2), keys.slice(2)].filter(l => l.length);
+            rows.forEach((l, i) => { let x = X - len(l) / 2; const y = H - e - (4 + 30 * (rows.length - 1 - i)) * u; l.forEach(([k, t]) => { x += cap(k, x, y, 14) + 6 * u; put(t, x, y, 15, null, 'left'); x += wide(t, 15) + gap; }); });
+        } else {
+            if (course) {
+                clock(rgNow(r).toFixed(1), top, 44);
+                // A mark for each target: down, or still to do.
+                const all = r.w.targets.filter(t => !t.no), n = all.length, w = Math.min(9 * u, (W * 0.62) / n), done = all.filter(t => t.st === 'hit' || (t.st === 'up' && t.up === 0)).length;
+                for (let i = 0; i < n; i++) { c.fillStyle = 'rgba(6,4,10,.5)'; c.fillRect(X - n * w / 2 + i * w, top + 12 * u, w - 2 * u, 6 * u); c.fillStyle = i < done ? T.lite : 'rgba(255,255,255,.38)'; c.fillRect(X - n * w / 2 + i * w, top + 11 * u, w - 2 * u, 5 * u); }
+                if (S.split) put((S.split.d > 0 ? '+' : '−') + Math.abs(S.split.d).toFixed(2), X, top + 42 * u, 24, S.split.d > 0 ? T.hot : T.good, null, Math.min(1, S.split.t * 8, (1.8 - S.split.t) * 4));
+            } else if (line) {
+                const left = Math.max(0, r.C.secs - r.clock), s = Math.ceil(left), m = rgMult(r.streak); clock(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), top, 44, s <= 10 ? T.hot : null);
+                const pts = r.score.toLocaleString('en-US'), w = wide(pts, 24); put(pts, X, top + 30 * u, 24); if (m > 1) put('×' + m, X + w / 2 + 10 * u, top + 30 * u, 18, T.lite, 'left');
+                for (let i = 0; i < 5; i++) { c.fillStyle = i < (m >= 3 ? 5 : r.streak % 5) ? T.lite : 'rgba(255,255,255,.3)'; c.fillRect(X + (i - 2.5) * 16 * u + u, top + 39 * u, 14 * u, 3 * u); }
+            } else {
+                const n = r.C.rounds, w = Math.min(74 * u, (W - 2 * e) / n);
+                for (let i = 0; i < n; i++) { const x = X + (i - (n - 1) / 2) * w, v = r.times[i]; put(v ? String(v) : i === r.round - 1 ? '···' : '–', x, top - 6 * u, 22, v ? '#FFFFFF' : i === r.round - 1 ? T.lite : null, null, v || i === r.round - 1 ? 1 : 0.5); c.fillStyle = i === r.round - 1 ? T.lite : 'rgba(255,255,255,.3)'; c.fillRect(x - w / 2 + 4 * u, top + 5 * u, w - 8 * u, 3 * u); }
             }
-        } else if (S.phase === 'ares' && S.res) {
-            const r = S.res;
-            h = r.lines ? aimOvBrk(r) : r.kind === 'fail' || r.kind === 'over' ? aimOvFail(r) : r.kind === 'camp' ? aimOvCamp(r) : aimOvAimRes(r);
-        } else if (S.phase === 'rres' && S.res) h = aimOvReactRes(S.res);
-        S.hud.querySelector('.aim-ov').innerHTML = h;
-        if (S.phase === 'count') aimOvCount();
-        aimLayout(); aimFitOv();
-    }
-    // Overlay cards scale down to fit a short viewport (the 316 px column), and up 1.5× in Max.
-    function aimFitOv() {
-        const S = aimS; if (!S.hud || !S.W) return;
-        S.hud.querySelectorAll('.aim-ovc > *').forEach(el => {
-            el.style.transform = '';
-            const w = el.offsetWidth, h = el.offsetHeight;
-            if (!w || !h) return;
-            const k = Math.min(S.max ? 1.5 : 1, (S.H - 12) / h, (S.W - 8) / w);
-            if (k !== 1) el.style.transform = 'scale(' + k.toFixed(3) + ')';
-        });
-    }
-    const aimBtns = (a, b) => `<div class="aim-row2 is-wide">${a}${b}</div>`;
-    const aimBtnP = (act, label, icon) => `<button type="button" class="aim-btn is-primary" data-act="${act}">${icon ? aimSvg(icon) : ''}${label}</button>`;
-    const aimBtnG = (act, label) => `<button type="button" class="aim-btn" data-act="${act}">${label}</button>`;
-    // Levels idle (M7): the campaign map, ten nodes on a winding path; Continue opens the current stage.
-    const AIM_NODES = [[20, 70], [50, 70], [80, 70], [80, 50], [50, 50], [20, 50], [20, 30], [50, 30], [80, 30], [50, 12]];
-    function aimOvMap() {
-        const S = aimS, c = aimCamp(S.st, aimMode()), cur = Math.min(c.stage, 9), P = AIM_NODES, path = a => 'M' + a.map(p => p.join(' ')).join('L');
-        const nodes = P.map((p, i) => {
-            const st = i < c.stage ? 'is-done' : i === cur ? 'is-cur' : 'is-lock', boss = i === P.length - 1;
-            const inner = st === 'is-lock' ? aimSvg(AIM_ICON.padlock) : String(i + 1);
-            return `<button type="button" class="aim-node ${st}${boss ? ' is-boss' : ''}" style="left:${p[0]}%;top:${p[1]}%" data-act="stage:${i}"${st === 'is-lock' ? ' disabled' : ''} aria-label="Stage ${i + 1}, ${AIM_STAGES[i].name}">` +
-                `<span class="aim-node-d">${inner}</span><span class="aim-node-s">${boss ? '<b>BOSS</b>' : aimStars3(c.stars[i])}</span></button>`;
-        }).join('');
-        return `<div class="aim-map"><svg class="aim-map-p" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="is-done" d="${path(P.slice(0, cur + 1))}"/><path d="${path(P.slice(cur))}"/></svg>${nodes}` +
-            `<div class="aim-skill"><span>SKILL</span><b>${c.skill.toFixed(2)}</b><i>adaptive</i></div>` +
-            `<button type="button" class="aim-btn is-primary aim-map-go" data-act="stage:${cur}">${aimSvg(AIM_ICON.play)}${c.stage ? 'Continue' : 'Start'} · Stage ${cur + 1} · ${AIM_STAGES[cur].name}</button></div>`;
-    }
-    // The stage card (M8): goal, the three star bars, your best and the skill rating.
-    function aimOvIntro() {
-        const S = aimS, c = aimCamp(S.st, aimMode()), i = S.stageSel, G = AIM_STAGES[i], crit = aimStageCrit(G), replay = i < c.stage;
-        return `<div class="aim-scrimv is-blur"></div><div class="aim-ovc"><div class="aim-card aim-intro"><div><div class="aim-kick">STAGE ${i + 1} OF ${AIM_STAGES.length}${replay ? ' · REPLAY' : ''}</div><div class="aim-intro-t">Stage ${i + 1} · ${G.name}</div></div>` +
-            `<div class="aim-goal">${aimSvg(AIM_ICON[G.goal === 'boss' ? 'shield' : G.base])}<span><span class="aim-kick">GOAL</span><b>${aimStageGoal(G)}</b></span></div>` +
-            `<div class="aim-crit">${crit.map((t, j) => `<div><span>${aimStars3(j + 1)}</span><b>${t}</b><i>${j ? '' : 'Clear'}</i></div>`).join('')}</div>` +
-            `<div class="aim-intro-f"><span>Your best<span class="aim-stars">${aimStars3(c.stars[i])}</span></span><span>Skill <b>×${c.skill.toFixed(2)}</b></span></div>` +
-            aimBtns(aimBtnP('play', 'Start', AIM_ICON.play), aimBtnG('map', 'Map')) + `</div></div>`;
-    }
-    // Total-score results (M3 Sprint, M6 Endless, M10 stage clear): the lines land one by one (aimBrkStep),
-    // the total counts up through a counter, the medal shows after the last line.
-    function aimOvBrk(r) {
-        const st = r.id === 'levels', mt = r.medal || 0;
-        r.shownN = -1;
-        const stars = st ? `<div class="aim-brk-stars">${[0, 1, 2].map(j => aimStar(j < r.stars, j === r.stars - 1 && r.stars > r.had ? 'is-new' : '')).join('')}<span><b>${r.stars} star${r.stars > 1 ? 's' : ''}</b><i>${aimStageCrit(r.G)[r.stars - 1]}</i></span></div>` : '';
-        const medal = st ? '' : `<div class="aim-brk-medal">${aimMedalHtml(mt, 40)}<span><span><b>${mt ? AIM_TIER[mt] : 'No medal'}</b><i>${r.next}</i></span><i class="aim-meter"><i style="transform:scaleX(${Math.max(0, Math.min(1, r.nextP)).toFixed(3)})"></i></i></span></div>`;
-        const stats = r.stats ? `<div class="aim-stats is-3">${r.stats.map(s => `<div class="aim-stat"><span>${s[0]}</span><b${s[3] ? ' class="is-acc"' : ''}>${s[1]}<u>${s[2]}</u></b></div>`).join('')}</div>` : '';
-        const btns = st ? aimBtns(aimBtnP('again', 'Next stage', AIM_ICON.play), aimBtnG('replay', 'Replay')) : aimBtns(aimBtnP('again', 'Play again', AIM_ICON.restart), aimBtnG('sheet:scenarios', 'Change scenario'));
-        return `<div class="aim-scrimv is-blur"></div>${r.isBest ? '<div class="aim-bestglow"></div>' : ''}<div class="aim-ovc"><div class="aim-res aim-brk${r.shown ? ' is-done' : ''}">` +
-            `<div class="aim-res-h"><span class="aim-kick">${r.kicker}</span>${r.isBest ? `<span class="aim-newbest">${aimSvg(AIM_ICON.trophy)}NEW BEST</span>` : ''}<span class="aim-tag aim-brk-tag">${r.shown ? r.tag || 'Local best' : 'Counting…'}</span></div>${stars}` +
-            `<div class="aim-res-m"><div class="aim-brk-l"><span class="aim-kick">${r.label || 'TOTAL SCORE'}</span><div class="aim-res-big${r.isBest ? ' is-best' : ''}${st ? ' is-sm' : ''}"><b class="aim-brk-total">${r.shown ? aimFmt(r.total) : '0'}</b><span>pts</span></div></div><div class="aim-res-c"><span>${r.side[0]}</span><b class="is-text">${r.side[1]}</b></div></div>` +
-            `<div class="aim-lines">${r.lines.map(l => `<div><span>${l[0]}</span><b>${l[1] ? (l[0] === 'Base' || l[0] === 'Hits' ? '' : l[1] > 0 ? '+' : '−') + aimFmt(Math.abs(l[1])) : '—'}</b><i>···</i></div>`).join('')}</div>` +
-            `${medal}${stats}${btns}</div></div>`;
-    }
-    function aimBrkStep() {
-        const S = aimS, r = S.res, box = S.hud.querySelector('.aim-brk');
-        if (!box) return;
-        const n = r.lines.length, step = 360, el = performance.now() - r.t0, i = Math.min(n, Math.floor(el / step));
-        let sum = 0; for (let k = 0; k < i; k++) sum += r.lines[k][1];
-        const live = i < n ? r.lines[i][1] * Math.min(1, (el - i * step) / step) : 0;
-        aimSet(box.querySelector('.aim-brk-total'), aimFmt(i >= n ? r.total : Math.max(0, sum + live)));
-        if (r.shownN !== i) {
-            r.shownN = i;
-            box.querySelectorAll('.aim-lines > div').forEach((d, k) => { d.classList.toggle('is-in', k < i); d.classList.toggle('is-live', k === i); });
-            if (i < n) aimBeep(520 + i * 90, 50, 'sine', 0.03);
+            // What is in the gun.
+            const bx = W - e, by = H - e; put(RG_GUNS[r.C.gun].name.toUpperCase(), bx, by - 44 * u, 14, null, 'right', 0.8);
+            if (r.reload) { const w = 92 * u; put('RELOADING', bx, by - 14 * u, 19, null, 'right'); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(bx - w, by - 5 * u, w, 4 * u); c.fillStyle = T.lite; c.fillRect(bx - w, by - 5 * u, w * (1 - r.reload / r.gun.reload), 4 * u); }
+            else { const low = r.ammo <= Math.ceil(r.gun.mag / 5), m = '/' + r.gun.mag, w = wide(m, 20); put(m, bx, by - 3 * u, 20, null, 'right', 0.75); put(String(r.ammo), bx - w - 5 * u, by - 3 * u, 42, low ? T.hot : null, 'right'); if (low) { face(15); cap('R', bx - w - 5 * u - wide(String(r.ammo), 42) - 32 * u, by - 6 * u, 15); } }
+            // The crosshair steps aside for the gun's own sights.
+            const a = Math.max(0, Math.min(1, (0.7 - r.ads) / 0.35)), G = r.gun, sc = (G.spread + 1.5 * Math.min(1, Math.hypot(r.vx, r.vy) / 5.8) + r.bloom) * (1 - 0.8 * r.ads) * Math.PI / 180;
+            if (a > 0) { c.globalAlpha = a; rgCross(c, X, Y, S.set, Math.max(1, u), Math.max(3 * u, S.focal * Math.tan(sc))); c.globalAlpha = 1; }
         }
-        if (i >= n) { r.shown = true; box.classList.add('is-done'); aimSet(box.querySelector('.aim-brk-tag'), r.tag || 'Local best'); aimBeep(r.isBest ? 1320 : 990, 160, 'triangle', 0.06); }
-    }
-    // A stage lost (M11), or the campaign over when the last life goes.
-    function aimOvFail(r) {
-        const G = r.G, over = r.kind === 'over', life = !r.replay;
-        const big = G.goal === 'track' ? r.acc + '% on target' : G.goal === 'boss' ? r.hp + ' / ' + G.n + ' left' : r.goalN + ' / ' + G.n + (G.goal === 'bonus' ? ' bonus' : ' hits');
-        const why = G.goal === 'track' ? `Needed ${G.n}%. On target for ${r.onS.toFixed(1)} of ${G.len} s.` : G.goal === 'boss' ? `The boss survived ${G.len} s.` : `Needed ${G.n} in ${G.len} s.`;
-        const hearts = [0, 1, 2].map(j => j < r.lives ? aimHeart(1) : aimHeart(0).replace('aim-heart', 'aim-heart' + (j === r.lives && life ? ' is-lost' : ''))).join('');
-        return `<div class="aim-scrimv is-blur"></div><div class="aim-ovc"><div class="aim-fail"><span class="aim-soonic">${aimSvg(AIM_ICON.close)}</span>` +
-            `<div class="aim-kick is-red">STAGE ${r.stage + 1} · ${over ? 'CAMPAIGN OVER' : 'FAILED'}</div><div class="aim-fail-t">${big}</div>` +
-            `<div class="aim-fail-s">${why}${over ? `<br>Reached stage ${r.reached + 1} · ${aimFmt(r.total)} pts. Your best stays on the board.` : ''}</div>` +
-            `<div class="aim-lives">${hearts}<b>${over ? 'No lives left' : life ? r.lives + (r.lives === 1 ? ' life' : ' lives') + ' left' : 'Replay · no life lost'}</b>${life ? '<i>−1</i>' : ''}</div>` +
-            (over ? aimBtns(aimBtnP('newcamp', 'New campaign', AIM_ICON.restart), aimBtnG('sheet:records', 'Records')) : aimBtns(aimBtnP('again', 'Retry', AIM_ICON.restart), aimBtnG('map', 'Quit to map'))) + `</div></div>`;
-    }
-    // Campaign complete (M13): stars, the campaign medal, the total against your best, the stage strip.
-    function aimOvCamp(r) {
-        const c = aimCamp(aimS.st, r.mode), d = r.total - (r.prev || 0);
-        return `<div class="aim-scrimv is-blur"></div><div class="aim-bestglow"></div><div class="aim-ovc"><div class="aim-res aim-camp">` +
-            `<div class="aim-res-h"><span class="aim-kick">CAMPAIGN COMPLETE · ${r.mode.toUpperCase()}</span><span class="aim-tag">Ranked · posted</span></div>` +
-            `<div class="aim-camp-m"><div class="aim-camp-s">${aimStar(1, 'is-big')}<b>${r.starsAll}</b><span>/30 stars</span></div><div class="aim-camp-md">${aimMedalHtml(r.medal, 48)}<span><b>${r.medal ? AIM_TIER[r.medal] : 'No medal'}</b><i>Campaign medal</i></span></div></div>` +
-            `<div class="aim-camp-t"><span><span class="aim-kick">CAMPAIGN TOTAL</span><b>${aimFmt(r.total)} <u>pts</u></b></span><span><i>vs personal best</i><b class="${d >= 0 ? 'is-good' : ''}">${r.prev ? (d >= 0 ? '+' : '−') + aimFmt(Math.abs(d)) : 'First clear'}</b></span></div>` +
-            `<div class="aim-strip">${c.stars.map((n, i) => `<div class="${i === 9 ? 'is-boss' : ''}"><span>${i === 9 ? 'BOSS' : 'S' + (i + 1)}</span><span class="aim-stars">${aimStars3(n)}</span></div>`).join('')}</div>` +
-            aimBtns(aimBtnP('newcamp', 'Play again', AIM_ICON.restart), aimBtnG('sheet:records', 'Records')) + `</div></div>`;
-    }
-    function aimOvAimRes(r) {
-        const sc = AIM_SCEN[r.id], mode = r.mode.toUpperCase(), track = r.id === 'tracking', I = AIM_ICON;
-        const tag = r.ranked ? 'Ranked · posted' : r.diff !== 'normal' ? 'Custom · not ranked' : 'Local best · ' + mode;
-        const cmp = r.isBest ? [r.prev ? 'Previous best ' + aimFmt(r.prev) : 'First best', r.prev ? '+' + aimFmt(r.score - r.prev) : aimFmt(r.score), 'is-good'] : [r.prev ? 'Personal best ' + aimFmt(r.prev) : 'Personal best', r.prev ? '−' + aimFmt(r.prev - r.score) : '—', ''];
-        const stats = [['ACCURACY', r.acc, '%'], track ? ['ON TARGET', r.onS.toFixed(1), 's'] : ['HITS/SHOTS', r.hits, '/' + r.shots], ['REACTION', track ? '—' : r.react || '—', track || !r.react ? '' : 'ms'],
-            ['AVG TTK', track ? '—' : r.ttk || '—', track || !r.ttk ? '' : 'ms'], [track ? 'BEST HOLD' : 'BEST STREAK', r.bestStreak, track ? 's' : ''], ['XP EARNED', '+' + r.xp, 'xp', 1]];
-        return `<div class="aim-scrimv is-blur"></div>${r.isBest ? '<div class="aim-bestglow"></div>' : ''}<div class="aim-ovc"><div class="aim-res">` +
-            `<div class="aim-res-h"><span class="aim-kick">${sc.name.toUpperCase()} · ${mode} · ${AIM_DIFF[r.diff].name.toUpperCase()}</span>${r.isBest ? `<span class="aim-newbest">${aimSvg(I.trophy)}NEW BEST</span>` : `<span class="aim-tag">${tag}</span>`}</div>` +
-            `<div class="aim-res-m"><div class="aim-res-big${r.isBest ? ' is-best' : ''}"><b>${aimFmt(r.score)}</b><span>pts</span></div><div class="aim-res-c"><span>${cmp[0]}</span><b class="${cmp[2]}">${cmp[1]}</b></div></div>` +
-            `<div class="aim-spark-h"><span>${track ? 'ON TARGET' : 'HITS PER SECOND'}</span><span>0 – ${sc.len} s</span></div><div class="aim-spark">${r.spark.map(v => `<i class="${v >= 0.8 ? 'is-hi' : ''}" style="height:${Math.max(2, Math.round(v * 36))}px"></i>`).join('')}</div>` +
-            `<div class="aim-stats">${stats.map(s => `<div class="aim-stat"><span>${s[0]}</span><b${s[3] ? ' class="is-acc"' : ''}>${s[1]}<u>${s[2]}</u></b></div>`).join('')}</div>` +
-            `<div class="aim-row2 is-wide"><button type="button" class="aim-btn is-primary" data-act="again">${aimSvg(I.restart)}Play again</button><button type="button" class="aim-btn" data-act="sheet:scenarios">Change scenario</button></div></div></div>`;
-    }
-    function aimOvReactRes(r) {
-        const sc = AIM_SCEN[r.id], I = AIM_ICON, fail = r.fail, real = r.times.filter(v => v < r.max || !fail);
-        const tag = fail ? 'Not posted' : r.ranked ? 'Ranked · posted' : r.diff !== 'normal' ? 'Custom · not ranked' : 'Local best · 3D';
-        const top = Math.max(320, ...real.map(v => v * 1.15)), bestV = real.length ? Math.min(...real) : 0, ok = r.times.filter(v => v < r.max).length;
-        const bars = r.times.map((v, i) => { const pen = fail && v >= r.max; return `<div class="aim-rb${pen ? ' is-pen' : !fail && v === bestV ? ' is-best' : ''}"><span>${aimFmt(v)}</span><i style="height:${pen ? 96 : Math.max(3, Math.round(v / top * 96))}px"></i></div>`; }).join('');
-        const cmp = r.isBest ? [r.prev ? 'Previous best ' + aimFmt(r.prev) + ' ms' : 'First best', r.prev ? '−' + aimFmt(r.prev - r.best) + ' ms' : aimFmt(r.best) + ' ms', 'is-good'] : [r.prev ? 'Personal best ' + aimFmt(r.prev) + ' ms' : 'Personal best', r.prev ? (fail ? aimFmt(r.prev) + ' ms' : '+' + aimFmt(r.best - r.prev) + ' ms') : '—', ''];
-        const stats = fail ? [['AVERAGE', aimFmt(r.avg), 'ms'], ['BEST ROUND', bestV ? aimFmt(bestV) : '—', bestV ? 'ms' : ''], ['XP EARNED', '+' + r.xp, 'xp', 1]] : [['FALSE STARTS', r.fs, '/3'], ['BEST ROUND', aimFmt(r.best), 'ms'], ['XP EARNED', '+' + r.xp, 'xp', 1]];
-        return `<div class="aim-scrimv is-blur"></div><div class="aim-ovc"><div class="aim-res">` +
-            `<div class="aim-res-h"><span class="aim-kick${fail ? ' is-red' : ''}">${sc.name.toUpperCase()} · ${fail ? 'RUN FAILED' : AIM_DIFF[r.diff].name.toUpperCase()}</span>${r.isBest ? `<span class="aim-newbest">${aimSvg(I.trophy)}NEW BEST</span>` : `<span class="aim-tag${fail ? ' is-red' : ''}">${tag}</span>`}</div>` +
-            `<div class="aim-res-m"><div><div class="aim-res-big${fail ? ' is-fail' : ''}"><b>${fail ? r.fs : aimFmt(r.avg)}</b><span>${fail ? 'false starts' : 'ms avg'}</span></div><div class="aim-res-sub">${fail ? `Rounds ${ok + 1}–${r.rounds} counted at ${aimFmt(r.max)} ms` : `Best round ${aimFmt(r.best)} ms · dashed line = avg`}</div></div><div class="aim-res-c"><span>${cmp[0]}</span><b class="${cmp[2]}">${cmp[1]}</b></div></div>` +
-            `<div class="aim-rbars${r.times.length > 5 ? ' is-many' : ''}">${fail ? '' : `<div class="aim-avgline" style="bottom:${Math.round(r.avg / top * 96)}px"></div>`}${bars}</div>` +
-            `<div class="aim-rlabels">${r.times.map((v, i) => `<span>R${i + 1}</span>`).join('')}</div>` +
-            `<div class="aim-stats is-3">${stats.map(s => `<div class="aim-stat"><span>${s[0]}</span><b${s[3] ? ' class="is-acc"' : ''}>${s[1]}<u>${s[2]}</u></b></div>`).join('')}</div>` +
-            `<div class="aim-row2 is-wide"><button type="button" class="aim-btn is-primary" data-act="again">${aimSvg(I.restart)}${fail ? 'Try again' : 'Play again'}</button><button type="button" class="aim-btn" data-act="sheet:scenarios">Change scenario</button></div></div></div>`;
+        if (S.mark) { const q = 1 - S.mark.t / 0.22, a = 7 * u, b = (13 + 5 * (1 - q)) * u; c.globalAlpha = q; [['rgba(0,0,0,.6)', 4.5], [S.mark.bad ? T.hot : S.mark.head ? T.gold : '#FFFFFF', 2.4]].forEach(([k, w]) => { c.strokeStyle = k; c.lineWidth = w * u; c.beginPath(); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([i, j]) => { c.moveTo(X + a * i, Y + a * j); c.lineTo(X + b * i, Y + b * j); }); c.stroke(); }); c.globalAlpha = 1; }
+        S.pops.forEach(p => put(p.text, X + 26 * u, Y - (14 + 34 * p.t) * u, 23, ink[p.ink], 'left', Math.min(1, (0.9 - p.t) * 4)));
+        if (S.say && S.locked) { const q = S.say, a = Math.min(1, q.t * 12, (q.life - q.t) * 6); put(q.text, X, H * 0.3, 40 * Math.min(1, (W - 24) / wide(q.text, 40)), q.hot ? T.hot : null, null, a); if (q.sub) put(q.sub, X, H * 0.3 + 26 * u, 17, null, null, a); }
+        if (!S.locked && S.fly > 0.5) put('Click to take aim', X, Y + 26 * u, 26, T.lite);
     }
 
-    // ── Sheets: scenarios, crosshair, settings, personal bests ──
-    function aimSheetOpen(name) {
-        const S = aimS;
-        if (name && aimLive()) aimPause();
-        S.sheet = name; S.confirmReset = false;
-        // Shown first: the crosshair previews measure their canvases.
-        aimLayout(); aimSheet();
-    }
-    function aimSheet() {
-        const S = aimS, w = S.hud && S.hud.querySelector('.aim-sheet');
-        if (!w) return;
-        const st = S.st, I = AIM_ICON, name = S.sheet, T = { scenarios: ['CHOOSE', 'Scenario'], crosshair: ['CROSSHAIR', 'Crosshair editor'], settings: ['AIMLAB', 'Settings'], records: ['MEDALS · ACHIEVEMENTS', 'Records'] }[name];
-        if (!T) { w.innerHTML = ''; return; }
-        const seg = (opts, cur, act) => `<div class="aim-segs">${opts.map(o => `<button type="button" class="${o[0] === cur ? 'is-on' : ''}" data-act="${act}:${o[0]}">${o[1]}</button>`).join('')}</div>`;
-        const tog = (k, on) => `<input type="checkbox" class="aim-tog" data-set="${k}"${on ? ' checked' : ''}>`;
-        const slider = (k, label, v, min, max, step, t) => `<label class="aim-sl"><span class="aim-sl-h"><span>${t || ''}${label}</span><b data-out="${k}">${aimOutVal(k, v)}</b></span><input type="range" data-set="${k}" min="${min}" max="${max}" step="${step || 1}" value="${v}"></label>`;
-        let b = '';
-        if (name === 'scenarios') {
-            // M1: RANKED (medal, best 2D · 3D), PRACTICE (best 2D), REACTION (lower is better).
-            const bb = (id, m) => id === 'levels' ? aimStarSum(aimCamp(st, m)) : aimBestOf(st, id, m, id === 'levels' ? 'normal' : st.diff);
-            const fmtB = (id, v) => !v ? '—' : id === 'levels' ? v + '/30' : aimFmt(v);
-            const ranked = id => {
-                const s = AIM_SCEN[id], on = id === st.scen, b2 = bb(id, '2d'), b3 = bb(id, '3d'), m = Math.max(aimMedal(id, '2d', aimBestOf(st, id, '2d', 'normal')), aimMedal(id, '3d', aimBestOf(st, id, '3d', 'normal')));
-                const md = id === 'levels' ? Math.max(st.rec.boss ? aimMedal('levels', '2d', b2) : 0, st.rec.boss ? aimMedal('levels', '3d', b3) : 0) : m;
-                return `<button type="button" class="aim-card aim-scard${on ? ' is-on' : ''}" data-act="scen:${id}"><span class="aim-scard-i">${aimSvg(I[id])}</span><span class="aim-scard-t"><span><b>${s.name}</b><i>${s.tag || s.len + ' s'}</i></span><span>${id === 'chaos' ? '3 live targets, endless respawns' : s.desc}</span></span>` +
-                    `${aimMedalHtml(md, 28)}<span class="aim-scard-b"><b>2D ${fmtB(id, b2)}</b><span>3D ${fmtB(id, b3)}</span></span></button>`;
-            };
-            const pract = id => { const s = AIM_SCEN[id], v = aimBestOf(st, id, '2d', st.diff); return `<button type="button" class="aim-card aim-pcard${id === st.scen ? ' is-on' : ''}" data-act="scen:${id}"><span>${aimSvg(I[id])}<b>${s.name}</b></span><i>2D ${v ? aimFmt(v) : '—'}</i></button>`; };
-            const react = id => { const s = AIM_SCEN[id], v = aimBestOf(st, id, '2d', st.diff); return `<button type="button" class="aim-card aim-rcard${id === st.scen ? ' is-on' : ''}" data-act="scen:${id}">${aimSvg(I[id])}<span><b>${s.name}</b><i>${s.rounds} rounds</i></span><em>${v ? aimFmt(v) + ' ms' : '—'}</em></button>`; };
-            b = `<div class="aim-segs is-diff">${Object.keys(AIM_DIFF).map(d => `<button type="button" class="${d === st.diff ? 'is-on' : ''}" data-act="diff:${d}"><b>${AIM_DIFF[d].name}</b><span>${AIM_DIFF[d].sub}</span></button>`).join('')}</div>` +
-                `<div class="aim-note"><i></i>Normal runs post to the team board, 2D and 3D. Levels sets its own difficulty.</div>` +
-                `<div class="aim-grp"><span>RANKED · 2D AND 3D</span><span>MEDAL · BEST 2D · 3D</span></div>${AIM_RANKED.map(ranked).join('')}` +
-                `<div class="aim-grp"><span>PRACTICE</span><span>BEST 2D</span></div><div class="aim-grid3">${AIM_PRACTICE.map(pract).join('')}</div>` +
-                `<div class="aim-grp"><span>REACTION · LOWER IS BETTER</span><span>BEST</span></div><div class="aim-grid2">${['screen', 'target'].map(react).join('')}</div>`;
-        } else if (name === 'crosshair') {
-            const x = st.xh;
-            b = `<div class="aim-xhp"><div class="aim-xhbox is-2d"><canvas class="aim-xhc" data-k="2d"></canvas><span>2D ARENA</span></div><div class="aim-xhbox is-3d"><canvas class="aim-xhc" data-k="3d"></canvas><span>3D ROOM</span></div></div>` +
-                `<div class="aim-presets">${[['cross', 'Cross'], ['dot', 'Dot'], ['crossdot', 'Cross+dot'], ['circle', 'Circle'], ['t', 'T-shape']].map(p => `<button type="button" class="aim-preset${x.xs === p[0] ? ' is-on' : ''}" data-act="xs:${p[0]}"><canvas class="aim-xhc" data-k="p" data-xs="${p[0]}"></canvas><span>${p[1]}</span></button>`).join('')}</div>` +
-                `<div class="aim-swatches">${AIM_SWATCH.map(c => `<button type="button" class="aim-sw${x.color.toUpperCase() === c ? ' is-on' : ''}" data-act="xc:${c}" aria-label="Colour ${c}" style="--sw:${c}"></button>`).join('')}<label class="aim-hex"><i style="background:${x.color}"></i><input type="text" maxlength="7" data-set="xh.color" value="${x.color}" aria-label="Custom colour"></label></div>` +
-                `<div class="aim-sliders">${slider('xh.len', 'Length', x.len, 0, 20)}${slider('xh.thick', 'Thickness', x.thick, 1, 6)}${slider('xh.gap', 'Gap', x.gap, 0, 12)}${slider('xh.op', 'Opacity', x.op, 10, 100, 5)}` +
-                `${slider('xh.ow', 'Outline', x.ow, 1, 3, 1, tog('xh.outline', x.outline))}${slider('xh.ds', 'Centre dot', x.ds, 1, 6, 1, tog('xh.dot', x.dot))}</div>` +
-                `<label class="aim-row"><span><b>Dynamic</b><i>Opens briefly on each shot</i></span>${tog('xh.dyn', x.dyn)}</label>` +
-                `<div class="aim-codeh"><input type="text" class="aim-code" data-set="xh.code" value="${aimXhCode(x)}" aria-label="Crosshair code" spellcheck="false"><button type="button" class="aim-btn" data-act="copy">${aimSvg(I.copy)}Copy code</button><button type="button" class="aim-btn" data-act="paste">Paste</button></div>`;
-        } else if (name === 'settings') {
-            const s = st.set, row = (l, d, ctl) => `<label class="aim-row"><span><b>${l}</b>${d ? `<i>${d}</i>` : ''}</span>${ctl}</label>`;
-            b = `<div class="aim-row is-line"><span><b>Mode</b></span>${seg([['2d', '2D'], ['3d', '3D']], st.mode, 'mode')}</div>` +
-                `<div class="aim-row is-line is-sl"><span class="aim-grow"><b>Sensitivity</b><input type="range" data-set="set.sens" min="0.1" max="5" step="0.05" value="${s.sens}"></span><input type="number" class="aim-num" data-set="set.sens" min="0.1" max="5" step="0.05" value="${s.sens}" aria-label="Sensitivity"></div>` +
-                `<div class="aim-row is-line is-sl"><span class="aim-grow"><b>Field of view <i>· 3D only · 70–110</i></b><input type="range" data-set="set.fov" min="70" max="110" step="1" value="${s.fov}"></span><b class="aim-big" data-out="set.fov">${s.fov}°</b></div>` +
-                row('Invert Y', '3D camera pitch', tog('set.invY', s.invY)) + row('Sound', 'Hit, miss and countdown cues', tog('set.sound', s.sound)) + row('Timer bar', 'Draining bar in the TIME tile', tog('set.timerBar', s.timerBar)) +
-                `<div class="aim-row is-line"><span><b>Hit sound</b></span><div class="aim-pills">${[['tick', 'Tick'], ['pop', 'Pop'], ['ding', 'Ding']].map(p => `<button type="button" class="${s.hitSnd === p[0] ? 'is-on' : ''}" data-act="snd:${p[0]}">${p[1]}</button>`).join('')}</div></div>` +
-                `<div class="aim-row is-line"><span><b>Target colour</b></span><div class="aim-tcs">${AIM_TCOLORS.map(c => `<button type="button" class="aim-sw${s.tcolor.toUpperCase() === c ? ' is-on' : ''}" data-act="tc:${c}" aria-label="Target ${c}" style="--sw:${c}"></button>`).join('')}</div></div>` +
-                `<div class="aim-row"><span><b>Background</b></span>${seg([['room', 'Room'], ['grid', 'Grid'], ['plain', 'Plain']], s.bg, 'bg')}</div>`;
-        } else if (name === 'records') {
-            // M15: medals per mode × camera (Normal bests; Levels: campaign stars once the boss is beaten), achievements.
-            const ids = Object.keys(AIM_MEDALS), cells = [], tiers = [0, 0, 0, 0, 0];
-            const rows = ids.map(id => `<div class="aim-mrow"><b>${AIM_SCEN[id].name}</b>${['2d', '3d'].map(m => {
-                const v = id === 'levels' ? aimStarSum(aimCamp(st, m)) : aimBestOf(st, id, m, 'normal'), t = id === 'levels' && !st.rec.boss ? 0 : aimMedal(id, m, v);
-                cells.push(t); for (let k = 1; k <= t; k++) tiers[k]++;
-                return `<span class="aim-mcell">${aimMedalHtml(t, 22)}<span><span class="aim-pips4">${[1, 2, 3, 4].map(k => `<i class="${k <= t ? 't' + k : ''}"></i>`).join('')}</span><i>${!v ? '—' : id === 'levels' ? v + '/30' : aimFmt(v)}</i></span></span>`;
-            }).join('')}</div>`).join('');
-            const got = tiers.reduce((s, v) => s + v, 0), all = ids.length * 8, r = st.rec, stars = Math.max(aimStarSum(aimCamp(st, '2d')), aimStarSum(aimCamp(st, '3d')));
-            const ach = [['Sprinter', 'sprint', 'Gold in Sprint 50, five times', Math.min(r.golds, 5) + '/5', r.golds / 5], ['Survivor', 'endless', 'Survive 2:00 in Endless', aimClock(Math.min(r.survive, 120000)).replace(/\.\d$/, ''), r.survive / 120000],
-                ['Giant Slayer', 'shield', 'Beat the Stage 10 boss', (r.boss ? 1 : 0) + '/1', r.boss ? 1 : 0], ['Campaigner', 'levels', 'Collect all 30 stars', stars + '/30', stars / 30]];
-            b = `<div class="aim-mtot"><div><span><b>${got}</b><i>/ ${all} medals</i></span><span class="aim-mleg">${[1, 2, 3, 4].map(k => `<span>${aimMedalHtml(k, 16)}<b>${tiers[k]}</b></span>`).join('')}</span></div><i class="aim-meter"><i style="transform:scaleX(${(got / all).toFixed(3)})"></i></i></div>` +
-                `<div class="aim-btable aim-mtab"><div class="aim-mrow is-head"><b>MODE</b><span>2D</span><span>3D</span></div>${rows}</div>` +
-                `<div class="aim-grp"><span>ACHIEVEMENTS</span><span></span></div><div class="aim-grid2">${ach.map(a => `<div class="aim-ach${a[4] >= 1 ? ' is-done' : ''}"><span>${aimSvg(I[a[1]])}<b>${a[0]}</b><em>${a[3]}</em></span><i>${a[2]}</i><i class="aim-meter"><i style="transform:scaleX(${Math.max(0, Math.min(1, a[4])).toFixed(3)})"></i></i></div>`).join('')}</div>` +
-                `<div class="aim-row2 is-wide is-end"><button type="button" class="aim-btn is-primary" data-act="board">Open team board</button><button type="button" class="aim-btn is-red is-auto" data-act="reset">Reset</button></div>`;
+    // ── The menus ─────────────────────────────────────────────────────
+    const rgSetText = k => { const v = rgS.set[k]; return k === 'fov' ? v + '°' : k === 'size' ? Math.round(v * 100) + '%' : v.toFixed(2); };
+    function rgUi() {
+        const S = rgS, id = S.pick, C = rgCard(id), state = !S.G ? 'none' : S.sheet ? 'set' : S.state === 'run' && S.paused ? 'pause' : S.state;
+        const btn = (act, k, t, go) => '<button type="button" class="rg-b' + (go ? ' is-go' : '') + '" data-act="' + act + '"><kbd>' + k + '</kbd>' + t + '</button>', ico = (act, k, t) => '<button type="button" class="rg-ico" data-act="' + act + '" aria-label="' + t + '" title="' + t + '">' + rgIcon(k) + '</button>';
+        const pars = () => '<div class="rg-pars">' + [3, 2, 1].map((m, i) => '<span>' + rgDisc(m) + (id === 'line' ? C.par[i].toLocaleString('en-US') : C.par[i]) + '</span>').join('') + '<span>' + rgUnit(id) + '</span></div>';
+        const top = t => '<div class="rg-top"><b>' + t + '</b><span>' + ico('set', 'set', 'Aim and mouse settings') + (S.max ? ico('max', 'min', 'Leave the large view') : ico('max', 'max', 'Large view')) + '</span></div>';
+        let h = '';
+        if (state === 'none') h = '<div class="rg-mid"><div class="rg-h">No 3D graphics</div><p>The range needs graphics acceleration. In the browser’s Settings, under System, turn on “Use graphics acceleration when available”, then restart it.</p></div>';
+        else if (state === 'menu') h = top(S.max ? 'Shooting Range' : '') + '<div class="rg-low"><div class="rg-menu" role="listbox" aria-label="What to shoot">' + RG_LIST.map(k => { const v = rgBest(k), m = rgMedal(k, v); return '<button type="button" role="option" class="rg-row" data-pick="' + k + '" aria-selected="' + (k === id) + '"><span class="rg-n">' + rgCard(k).name + '<small>' + rgTag(k) + '</small></span><span class="rg-v">' + (v ? rgNum(k, v) + ' <u>' + rgUnit(k) + '</u>' : '') + '</span>' + rgDisc(m) + '</button>'; }).join('') + '</div><div class="rg-foot">' + pars() + btn('play', 'Space', 'Shoot', 1) + '</div></div>';
+        else if (state === 'pause') h = top('') + '<div class="rg-mid"><div class="rg-kick">' + C.name + '</div><div class="rg-h">Paused</div><div class="rg-col">' + btn('resume', 'Space', 'Resume', 1) + btn('play', 'R', 'Start again') + btn('menu', 'Esc', 'Leave') + '</div></div>';
+        else if (state === 'done') {
+            const q = S.res, want = q.medal < 3 && !q.fail ? C.par[2 - q.medal] : 0, v = id === 'line' || id === 'draw' ? q.value : q.value / 1000, off = Math.abs(want - v);
+            h = top('') + '<div class="rg-mid" role="status"><div class="rg-kick">' + C.name + '</div>' + (q.fail ? '<div class="rg-h">Three false starts</div>' : '<div class="rg-big">' + rgDisc(q.medal, 1) + '<b>' + rgNum(id, q.value) + '</b><u>' + rgUnit(id) + '</u></div>') +
+                (q.best ? '<div class="rg-plate">New best</div>' : '<div class="rg-sub">' + (q.old ? 'Best ' + rgNum(id, q.old) + ' ' + rgUnit(id) : 'Not timed') + '</div>') +
+                '<dl class="rg-lines">' + q.lines.concat([['Accuracy', q.acc + '%']], q.xp ? [['XP', '+' + q.xp]] : []).map(l => '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>').join('') + '</dl>' +
+                (want ? '<div class="rg-sub">' + (id === 'line' ? Math.ceil(off).toLocaleString('en-US') + ' pts' : id === 'draw' ? Math.ceil(off) + ' ms' : off.toFixed(2) + ' s') + ' to ' + RG_RANK[q.medal + 1] + '</div>' : '') +
+                '<div class="rg-btns">' + btn('play', 'Space', 'Again', 1) + btn('next', 'N', rgCard(rgNextId()).name) + btn('menu', 'Esc', 'Menu') + '</div></div>';
+        } else if (state === 'set') {
+            const s = S.set, bar = (k, t, a, b, n) => '<label class="rg-set"><span>' + t + '<b data-out="' + k + '">' + rgSetText(k) + '</b></span><input type="range" data-set="' + k + '" min="' + a + '" max="' + b + '" step="' + n + '" value="' + s[k] + '"></label>';
+            const pick = (act, v, t, on) => '<button type="button" class="rg-opt" data-act="' + act + ':' + v + '" aria-pressed="' + !!on + '">' + t + '</button>';
+            h = '<div class="rg-sheet" role="dialog" aria-label="Aim and mouse settings"><div class="rg-top"><b>Aim and mouse</b><span>' + ico('shut', 'close', 'Close') + '</span></div>' +
+                bar('sens', 'Sensitivity', 0.1, 5, 0.05) + bar('fov', 'Field of view', 75, 115, 1) +
+                '<div class="rg-set"><span>Sights (right click)</span><div class="rg-opts">' + pick('hold', 1, 'Hold', s.hold) + pick('hold', 0, 'Toggle', !s.hold) + '</div></div>' +
+                '<label class="rg-set is-row"><span>Invert up and down</span><input type="checkbox" data-set="invY"' + (s.invY ? ' checked' : '') + '></label>' +
+                '<div class="rg-set"><span>Crosshair</span><div class="rg-opts">' + Object.keys(RG_XH).map(k => pick('xh', k, '<canvas class="rg-xh" data-xh="' + k + '" width="68" height="68" role="img" aria-label="' + RG_XH[k] + '"></canvas>', s.xh === k)).join('') + '</div><div class="rg-inks">' + RG_INKS.map(k => '<button type="button" class="rg-inkb" data-act="ink:' + k + '" aria-pressed="' + (s.ink.toUpperCase() === k) + '" aria-label="Colour ' + k + '" style="--k:' + k + '"></button>').join('') + '</div></div>' + bar('size', 'Crosshair size', 0.6, 2, 0.1) + '</div>';
         }
-        w.className = 'aim-sheet is-' + name;
-        w.setAttribute('aria-label', T[1]);
-        w.innerHTML = `<div class="aim-grab"></div><div class="aim-sheet-h"><span><span class="aim-kick">${T[0]}</span><b>${T[1]}</b></span><button type="button" class="aim-b" data-act="sheet:" aria-label="Close">${aimSvg(I.close)}</button></div><div class="aim-sheet-b">${b}</div>`;
-        if (name === 'crosshair') aimXhPreview();
-        S.hudKey = '';
+        S.el.dataset.state = state; S.ui.innerHTML = h;
+        if (state === 'set') rgXhShow();
+        if ((state === 'pause' || state === 'done') && (S.max || S.hover)) { const b = S.ui.querySelector('.is-go'); if (b) b.focus({ preventScroll: true }); }
     }
-    // The editor's previews: the live crosshair over a 2D target and the 3D room, and each preset.
-    function aimXhPreview() {
-        const S = aimS, st = S.st;
-        S.hud.querySelectorAll('.aim-xhc').forEach(cv => {
-            const r = cv.getBoundingClientRect(), W = Math.round(cv.clientWidth || r.width), H = Math.round(cv.clientHeight || r.height), d = Math.min(window.devicePixelRatio || 1, 2);
-            if (!W || !H) return;
-            cv.width = W * d; cv.height = H * d;
-            const c = cv.getContext('2d'), k = cv.getAttribute('data-k');
-            c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
-            if (k === 'p') { aimDrawXh(c, W / 2, H / 2, Object.assign({}, st.xh, { xs: cv.getAttribute('data-xs') }), 1.1, 0); return; }
-            if (k === '3d') {
-                const C = { W, H, f: W / 2 / Math.tan(st.set.fov * Math.PI / 360), cy: 1, sy: 0, cp: 1, sp: 0 };
-                aimDrawRoom(c, C, 'room'); aimSphere(c, W * 0.62, H * 0.35, 15, st.set.tcolor, 1, 1);
-            } else aimDisc(c, W * 0.6, H * 0.45, 27, st.set.tcolor, 1, 1);
-            aimDrawXh(c, W / 2, H / 2, st.xh, 2.4, 0);
-        });
-        const code = S.hud.querySelector('.aim-code');
-        if (code && document.activeElement !== code) { code.value = aimXhCode(st.xh); code.classList.remove('is-bad'); }
-    }
-
-    // ── Max: 1280 × 800, scaled to fit; the HUD moves in and out whole ──
-    function aimSyncMaxTheme() {
-        const f = aimS.maxFrame; if (!f) return;
-        const w = document.getElementById('total-time-summary'), cyber = !!(w && w.classList.contains('retro-theme'));
-        f.classList.toggle('retro-theme', cyber);
-        try { if (cyber) { applyCyberTokens(f); applyCyberShape(f); } else { clearCyberTokens(f); clearCyberShape(f); } } catch (_) {}
-    }
-    function aimFitMax() {
-        const S = aimS; if (!S.maxFrame || !S.maxPanel) return;
-        const k = Math.min(1, (window.innerWidth - 32) / 1280, (window.innerHeight - 32) / 800);
-        S.maxPanel.style.width = Math.round(1280 * k) + 'px'; S.maxPanel.style.height = Math.round(800 * k) + 'px';
-        S.maxFrame.style.transform = 'scale(' + k + ')';
-    }
-    function aimBuildMax(panel) {
-        const S = aimS;
-        S.maxPanel = panel; S.maxFrame = document.createElement('div'); S.maxFrame.className = 'aim-max-frame';
-        panel.appendChild(S.maxFrame); S.maxFrame.appendChild(S.hud);
-        S.max = true; aimSyncMaxTheme(); aimFitMax();
-        window.addEventListener('resize', aimFitMax);
-        aimReadTok(); aimLayout(); aimResize(); S.ovKey = ''; aimOv();
-    }
-    function aimUnbuildMax() {
-        const S = aimS;
-        window.removeEventListener('resize', aimFitMax);
-        if (S.root) S.root.appendChild(S.hud);
-        S.maxFrame = null; S.maxPanel = null; S.max = false;
-        aimReadTok(); aimLayout(); aimResize(); S.ovKey = ''; aimOv();
-    }
-    function aimToggleMax() {
-        const S = aimS; if (!S.hud || typeof toggleGameMaxModal !== 'function') return;
-        const locked = S.locked;
-        S.max = toggleGameMaxModal({ canvasId: 'aim-root', title: 'AimLab', panelClass: 'aim-max-panel', build: aimBuildMax, unbuild: aimUnbuildMax, onToggle: aimToggleMax });
-        // Moving the viewport drops the lock; a live 3D run pauses through aimOnLockChange.
-        if (locked && aimIs3d() && aimLive()) aimPause();
-    }
-    // ═══ END AIMLAB ENGINE ═══
+    function rgXhShow() { rgS.ui.querySelectorAll('.rg-xh').forEach(cv => { const c = cv.getContext('2d'); c.clearRect(0, 0, 68, 68); rgCross(c, 34, 34, Object.assign({}, rgS.set, { xh: cv.dataset.xh }), 2, 7); }); }
+    // ═══ END SHOOTING RANGE ENGINE ═══
 
     // ═══ KEYSTORM ENGINE — generated from typist-dev/, do not edit here ═══
     // ═══ Keystorm core: text, typing model, metrics, ghost, weak keys, storage. No DOM ═══
@@ -19422,7 +19717,7 @@
                 break;
 
             case 'aim':
-                aimDetach();
+                rgDetach();
                 break;
 
             case 'typist':
@@ -19462,8 +19757,8 @@
     // starts it. Its controls row and scoreboard are '<key>-controls' and '<key>-scoreboard'.
     const GAME_PANELS = {
         snake: { el: 'snake-canvas', icon: 'g-snake', title: 'Snake', start: () => initSnakeGame() },
-        // AimLab (aim-dev/) builds its own panel and footer, and merges RefleX as its Reaction scenarios.
-        aim: { el: 'aim-root', noControls: true, icon: 'g-aim', title: 'AimLab', start: () => initAimLab(), shown: () => aimSyncScoreBtn() },
+        // The shooting range (aim-dev/) builds its own panel.
+        aim: { el: 'aim-root', noControls: true, icon: 'g-aim', title: 'Shooting Range', start: () => initRange(), shown: () => rgSyncScoreBtn() },
         // Keystorm (typist-dev/) builds its own panel; Esc and Tab+Enter restart inside it.
         typist: { el: 'typist-root', noControls: true, icon: 'g-typist', title: 'Keystorm', start: () => initKeystorm(), shown: () => ksSyncScoreBtn() },
         tetris: { el: 'tetris-canvas', icon: 'g-tetris', title: 'Tetris', start: () => initTetrisGame() },
@@ -19749,12 +20044,9 @@
         const x = userXP, days = x.totalWorkDays || 0, lvl = x.level || 1, games = x.gameSessions || 0;
         const bestStreak = Math.max(x.consecutiveDays || 0, x.longestStreak || 0);
         const snake = lsJSON('snakeHighScores', {}), stage = lsInt('snakeLevelsBest');
-        const reflex = lsJSON('reflexHighScores', {});
-        const reflexBest = reflex.screen && typeof reflex.screen.best === 'number' ? reflex.screen.best : Infinity;
         const snookerHigh = Math.min(155, lsInt('snookerHighBreak'));
-        const aimLab = lsJSON('aimLab', {}) || {}, aimRec = aimLab.rec || {};
+        const range = lsJSON('rangeBests', {}) || {}, medals = RG_LIST.map(m => rgMedal(m, range[m]));
         const ksB = (lsJSON('keystorm', {}) || {}).bests || {}, ksHit = (t, w) => ['text', 'code'].some(m => { const b = ksB[m + '|' + t]; return !!b && b.wpm >= w && b.acc >= 95; });
-        const aimStars30 = ['2d', '3d'].some(m => { const c = (aimLab.camp || {})[m]; return !!c && Array.isArray(c.stars) && c.stars.reduce((a, v) => a + (v || 0), 0) >= 30; });
         // Only what localStorage can prove. Per-run and per-match facts (snakeGourmand, snakeLong,
         // tetrisMaster, brickBuster, ludoFlawless, ludoHunter) are granted live, in checkGameAchievements.
         unlockWhen({
@@ -19770,8 +20062,7 @@
             calledIt: (parseInt(lsJSON('poolWinsByTier', {}).pro, 10) || 0) >= 1,
             snookerCentury: snookerHigh >= 100, snookerMaximum: snookerHigh >= 147,
             ludoChamp: lsInt('ludoGamesWon') >= 100,
-            sharpshooter: lsInt('aimChaosHighScore') >= 600, lightning: reflexBest <= 200 && reflexBest > 0,
-            aimSprinter: (aimRec.golds || 0) >= 5, aimSurvivor: (aimRec.survive || 0) >= 120000, aimGiantSlayer: !!aimRec.boss, aimCampaigner: aimStars30,
+            rangeAlley: medals[0] === 3, rangeClean: !!range.clean, rangeDraw: medals[4] === 3, rangeMedals: medals.every(m => m > 0), rangeMaster: medals.every(m => m === 3),
             teamPlayer: lbRegistered, picturePerfect: !!localStorage.getItem('customImageURL'),
             meditative: lsInt('prayerCount') >= 1000
         }, true);
@@ -19780,7 +20071,7 @@
 
     // Per-game performance achievements — called from awardGameXP after a session ends.
     function checkGameAchievements(gameType, performance) {
-        const p = performance || {}, score = p.score || 0, avg = p.avgTime || 9999;
+        const p = performance || {}, score = p.score || 0;
         const conds = {
             snake: {
                 snakeCharmer: score >= 40, snakeEndless: p.mode === 'endless' && score >= 40, snakeWalled: p.mode === 'walled' && score >= 40,
@@ -19792,9 +20083,8 @@
             },
             typist: { typistFast: p.tier !== 'easy' && (p.wpm || 0) >= 60 && (p.accuracy || 0) >= 95, typistBlaze: p.tier === 'hard' && (p.wpm || 0) >= 100 && (p.accuracy || 0) >= 95 },
             tetris: { tetrisMaster: (p.lines || 0) >= 50 },
-            aim: { sharpshooter: (p.accuracy || 0) >= 95 && score >= 600, aimSprinter: (p.sprintGolds || 0) >= 5, aimSurvivor: (p.survived || 0) >= 120,
-                   aimGiantSlayer: !!p.bossBeaten, aimCampaigner: (p.stars || 0) >= 30 },
-            reflex: { lightning: avg > 0 && avg < 220 && (p.falseStarts || 0) === 0 },
+            aim: { rangeAlley: p.mode === 'alley' && p.medal === 3, rangeClean: p.mode === 'depot' && p.clean, rangeLine: p.mode === 'line' && p.value >= 1900 && p.accuracy >= 90, rangeDraw: p.mode === 'draw' && p.medal === 3,
+                   rangeMedals: (p.medals || [0]).every(m => m > 0), rangeMaster: (p.medals || [0]).every(m => m === 3) },
             breakout: { brickBuster: (p.level || 0) >= 30 },
             // Pro is the one tier that cannot be farmed: it calls every shot, both seats.
             pool: { poolShark: typeof poolGamesWon === 'number' && poolGamesWon >= 100, calledIt: p.vsCPU && p.won && p.tier === 'pro' },
@@ -19817,7 +20107,8 @@
         snakeCharmer: 80, flapMaster: 100, typistFast: 100, typistBlaze: 200, tetrisMaster: 120,
         snakeEndless: 80, snakeWalled: 90, snakeGourmand: 100,
         snakeCampaign: 110, snakeConqueror: 200, snakeLong: 90,
-        sharpshooter: 100, lightning: 120, aimSprinter: 120, aimSurvivor: 100, aimGiantSlayer: 150, aimCampaigner: 200, brickBuster: 100, poolShark: 150, calledIt: 120,
+        sharpshooter: 100, lightning: 120, aimSprinter: 120, aimSurvivor: 100, aimGiantSlayer: 150, aimCampaigner: 200,
+        rangeAlley: 100, rangeClean: 120, rangeLine: 120, rangeDraw: 150, rangeMedals: 100, rangeMaster: 250, brickBuster: 100, poolShark: 150, calledIt: 120,
         snookerCentury: 150, snookerMaximum: 300,
         ludoChamp: 150, ludoFlawless: 120, ludoHunter: 80,
         curator: 40, picturePerfect: 40, meditative: 200, teamPlayer: 60
@@ -20100,30 +20391,11 @@
                 break;
             }
 
-            case 'reflex': {
-                const avgTime = performance.avgTime || 999;
-                xpGained = xpTier(avgTime, [[180, 85], [220, 65], [260, 50], [300, 40], [400, 28]], 15, true);
-                if (performance.falseStarts === 0) xpGained += 15;
-                else xpGained = Math.max(8, xpGained - (performance.falseStarts * 5));
-                if (performance.isHighScore) xpGained += 20;
-                message = `+${xpGained} XP (ReflexX: ${avgTime}ms avg${performance.falseStarts === 0 ? ' · Perfect!' : ''}${performance.isHighScore ? ' · New Record!' : ''})`;
-                break;
-            }
-
             case 'aim': {
-                const aimScoreVal = performance.score || 0;
-                const aimAcc = performance.accuracy || 0;
-                xpGained = xpTier(aimScoreVal, [[400, 100], [300, 80], [250, 65], [200, 50], [150, 38], [100, 25]], 12);
-                if (aimAcc >= 90) {
-                    xpGained += 25;
-                    message = `+${xpGained} XP (Aim: ${aimScoreVal} pts + ${Math.round(aimAcc)}% accuracy)!`;
-                } else if (aimAcc >= 75) {
-                    xpGained += 15;
-                    message = `+${xpGained} XP (Aim: ${aimScoreVal} pts + accuracy bonus)!`;
-                } else {
-                    message = `+${xpGained} XP (Aim: ${aimScoreVal} pts, ${Math.round(aimAcc)}% accuracy)`;
-                }
-                if (performance.isHighScore) xpGained += 20;
+                // The shooting range pays by the medal, the longer courses a little more; without one, by what was hit.
+                const p = performance;
+                xpGained = (p.medal ? [0, 35, 60, 90][p.medal] : Math.min(15, p.hits || 0)) + (p.medal ? { loop: 8, depot: 15 }[p.mode] || 0 : 0) + (p.isHighScore && p.hits ? 20 : 0);
+                message = `+${xpGained} XP (${p.name}: ${p.text}${p.medal ? ' · ' + RG_RANK[p.medal] : ''}${p.isHighScore ? ' · New best!' : ''})`;
                 break;
             }
 
@@ -20607,48 +20879,20 @@
                 left: 0;
                 right: 0;
                 height: 2px;
-                background: linear-gradient(
-                    90deg,
-                    transparent,
-                    var(--aurora-1),
-                    var(--aurora-2),
-                    var(--aurora-3),
-                    var(--aurora-4),
-                    transparent
-                );
-                animation: shimmer 3s ease-in-out infinite;
-                background-size: 200% 100%;
             }
 
             .emoji-display {
                 font-size: 4rem;
                 line-height: 1;
                 filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
-                transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
                 cursor: pointer;
-            }
-
-            .emoji-display:hover {
-                transform: scale(1.15) rotate(5deg);
-                filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
             }
 
             .summary-title {
                 font-size: 1.2rem;
                 font-weight: 700;
                 font-variation-settings: 'wght' 700;
-                background: linear-gradient(
-                    135deg,
-                    var(--aurora-1) 0%,
-                    var(--aurora-2) 25%,
-                    var(--aurora-3) 50%,
-                    var(--aurora-4) 75%,
-                    var(--aurora-1) 100%
-                );
-                background-size: 200% 200%;
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
+                color: var(--att-text);
                 margin: 0;
                 letter-spacing: -0.02em;
             }
@@ -20665,11 +20909,6 @@
                 box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
                 border: 1px solid rgba(255, 255, 255, 0.1);
                 transition: background 0.5s ease, box-shadow 0.5s ease;
-            }
-
-            .modern-table thead {
-                background: linear-gradient(135deg, var(--aurora-1) 0%, var(--aurora-2) 100%);
-                color: white;
             }
 
             .modern-table th {
@@ -20776,8 +21015,8 @@
 
             /* Picture-in-Picture Button Styles - Material Design 3 FAB */
             .pip-button {
-                background: linear-gradient(135deg, var(--aurora-1), var(--aurora-2));
-                color: white;
+                background: var(--att-accent);
+                color: var(--att-on-accent);
                 border: none;
                 border-radius: 16px;
                 padding: 14px 24px;
@@ -20794,9 +21033,7 @@
             }
 
             .pip-button:hover {
-                transform: scale(1.05) translateY(-4px);
-                box-shadow: 0 12px 24px color-mix(in srgb, var(--aurora-1) 40%, transparent), 0 6px 12px rgba(0, 0, 0, 0.2);
-                background: linear-gradient(135deg, var(--aurora-2), var(--aurora-1));
+                transform: none;
             }
 
             .pip-button:active {
@@ -20913,8 +21150,7 @@
             #total-time-summary .ws-head .emoji-display:focus-visible { outline: 2px solid var(--att-ink); outline-offset: 3px; }
             .ws-title { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
             #total-time-summary .ws-head .summary-title { margin: 0; font: 700 26px/1.1 var(--att-display); }
-            /* Plain text in every non-Cyberpunk theme: !important beats the base .summary-title gradient clip. */
-            .attendance-summary:not(.retro-theme) .ws-head .summary-title { background: none !important; color: var(--att-text); -webkit-text-fill-color: var(--att-text) !important; animation: none !important; }
+            .attendance-summary:not(.retro-theme) .ws-head .summary-title { color: var(--att-text); -webkit-text-fill-color: var(--att-text) !important; } /* the portal colours h2 */
             .ws-sub { font-size: 12px; color: var(--att-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             #total-time-summary .ws-head .bottom-control-bar { width: auto; margin: 0; padding: 0; gap: 8px; flex-shrink: 0; }
             #total-time-summary .ws-head .settings-button, #total-time-summary .ws-head .developer-info { width: 44px; height: 44px; padding: 0; border-radius: 12px; background: var(--att-inner); border: 1px solid var(--att-inner-b); box-shadow: none; transform: none; }
@@ -21172,33 +21408,15 @@
 
             .progress-fill {
                 height: 100%;
-                background: linear-gradient(
-                    90deg,
-                    var(--aurora-1),
-                    var(--aurora-2),
-                    var(--aurora-3),
-                    var(--aurora-4)
-                );
-                background-size: 200% 100%;
+                background: var(--att-accent);
                 border-radius: 12px;
                 transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
                 position: relative;
                 overflow: hidden;
-                animation: gradientFlow 3s ease infinite;
-                box-shadow: 0 2px 8px color-mix(in srgb, var(--aurora-1) 40%, transparent);
                 /* Force GPU compositing for smooth width transitions */
                 will-change: width;
                 transform: translateZ(0);
                 backface-visibility: hidden;
-            }
-
-            @keyframes shimmer {
-                0% {
-                    background-position: -200% center;
-                }
-                100% {
-                    background-position: 200% center;
-                }
             }
 
             @keyframes gradientFlow {
@@ -21339,9 +21557,6 @@
                 font-size: 1.5rem;
                 font-weight: 700;
                 margin-bottom: 24px;
-                background: linear-gradient(135deg, var(--aurora-1), var(--aurora-2));
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
             }
 
             .settings-option {
@@ -21358,7 +21573,6 @@
 
             .settings-option:hover {
                 background: rgba(255, 255, 255, 0.1);
-                transform: translateX(4px);
             }
 
             .settings-option.disabled {
@@ -22940,11 +23154,16 @@
                 --pool-text: rgba(255, 255, 255, 0.92);
                 --pool-muted: rgba(255, 255, 255, 0.66);
                 --pool-faint: rgba(255, 255, 255, 0.56);
-                --pool-primary: linear-gradient(135deg, var(--aurora-1), var(--aurora-2));
-                --pool-primary-text: #ffffff;
-                --pool-accent: var(--aurora-4);
-                --pool-accent-rgb: 79, 172, 254;
-                /* The accent as text on the panel (tags, the Max trophy); overlays on the felt keep --pool-accent. */
+                --pool-hover-text-inv: #141119;
+                --pool-primary: #f4f1f7;
+                --pool-primary-text: #141119;
+                /* On the picture: an event's plate, a key's cap, the soft shade under print. */
+                --pool-plate: var(--pool-accent-lite);
+                --pool-plate-text: #141119;
+                --pool-key: #ffffff;
+                --pool-key-text: #141119;
+                --pool-ink: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 12px rgba(0, 0, 0, 0.45);
+                --pool-accent: var(--aurora-3);
                 /* The accent and hot red read under 4.5:1 at tag size on the dark panel, so their
                    text forms are lifted toward white; --pool-accent-lite does it on dark glass. */
                 --pool-accent-lite: color-mix(in srgb, var(--pool-accent) 62%, #ffffff);
@@ -22957,22 +23176,22 @@
                 --pool-hot: #ff5d73;
                 --pool-hot-rgb: 255, 93, 115;
                 --pool-hot-edge: none;
-                --pool-glow: 0 0 24px rgba(var(--pool-accent-rgb), 0.16);
-                --pool-overlay: rgba(8, 10, 11, 0.66);
-                --pool-overlay-strong: rgba(8, 10, 11, 0.82);
+                --pool-glow: 0 0 24px color-mix(in srgb, var(--pool-accent) 16%, transparent);
+                --pool-overlay: rgba(15, 12, 20, 0.84);
+                --pool-overlay-strong: rgba(15, 12, 20, 0.94);
                 --pool-overlay-line: rgba(255, 255, 255, 0.10);
                 --pool-overlay-text: rgba(255, 255, 255, 0.92);
                 --pool-overlay-muted: rgba(255, 255, 255, 0.62);
-                --pool-overlay-blur: blur(8px);
                 --pool-track: rgba(255, 255, 255, 0.14);
-                --pool-display: 'Inter', system-ui, sans-serif;
+                /* Windows' own condensed face; no download. .pool-hud asks for its narrow width. */
+                --pool-display: 'Bahnschrift', 'Barlow Condensed', 'Arial Narrow', 'Inter', system-ui, sans-serif;
                 --pool-display-weight: 700;
                 --pool-body: 'Inter', system-ui, sans-serif;
-                --pool-num: 'Inter', system-ui, sans-serif;
+                --pool-num: var(--pool-display);
                 --pool-canvas-font: 'Inter', system-ui, sans-serif;
                 --pool-label-case: uppercase;
-                --pool-radius: 14px;
-                --pool-radius-sm: 12px;
+                --pool-radius: 10px;
+                --pool-radius-sm: 6px;
                 --pool-backdrop-3d: radial-gradient(ellipse 80% 70% at 50% 28%, #251f33 0%, #101315 55%, #06080a 100%);
                 --pool-backdrop-2d: radial-gradient(ellipse 75% 75% at 50% 50%, #1d1a26 0%, #0b0d0f 80%);
                 --pool-backdrop-grid: none;
@@ -22991,13 +23210,16 @@
                     --pool-text: rgba(0, 0, 0, 0.86);
                     --pool-muted: rgba(0, 0, 0, 0.60);
                     --pool-faint: rgba(0, 0, 0, 0.56);
-                    --pool-glow: 0 0 20px rgba(var(--pool-accent-rgb), 0.18);
-                    /* Aurora blue is 2:1 on the light panel; this deeper blue is over 4.5:1. */
-                    --pool-accent-ink: #1a5cb0;
+                    --pool-glow: 0 0 20px color-mix(in srgb, var(--pool-accent) 18%, transparent);
+                    --pool-accent-ink: color-mix(in srgb, var(--pool-accent) 52%, #14051c);
                     --pool-hot-ink: #a81d35;
+                    --pool-hover-text-inv: #ffffff;
+                    --pool-primary: #1b1722;
+                    --pool-primary-text: #ffffff;
                     --pool-screen: linear-gradient(180deg, #faf9fd 0%, #f3f2fa 100%);
                     --pool-scheme: light;
                 }
+                .pool-hud:not(.retro-theme .pool-hud) :is(.ph-layer, .ph-sheet, .ph-cues, .pu-scrim) { --pool-primary: #f4f1f7; --pool-primary-text: #141119; }
             }
 
             .retro-theme .pool-hud {
@@ -23012,10 +23234,15 @@
                 /* Cyberpunk's faint tone is decoration-grade; text that means something takes dim. */
                 --pool-faint: var(--rt-text-dim);
                 /* The one allowed inversion: --rt-text fill, --rt-bg-1 type. Never an accent fill with text. */
+                --pool-hover-text-inv: var(--rt-bg-1);
                 --pool-primary: var(--rt-text);
                 --pool-primary-text: var(--rt-bg-1);
+                --pool-ink: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 10px rgba(0, 0, 0, 0.5);
+                --pool-plate: var(--rt-text);
+                --pool-plate-text: var(--rt-bg-1);
+                --pool-key: var(--rt-text);
+                --pool-key-text: var(--rt-bg-1);
                 --pool-accent: var(--rt-accent);
-                --pool-accent-rgb: var(--rt-accent-rgb);
                 --pool-accent-ink: var(--rt-accent);
                 --pool-accent-lite: var(--rt-accent);
                 --pool-hot-ink: var(--pool-hot);
@@ -23032,7 +23259,6 @@
                 --pool-overlay-line: var(--rt-border);
                 --pool-overlay-text: var(--rt-text);
                 --pool-overlay-muted: var(--rt-text-dim);
-                --pool-overlay-blur: none;
                 --pool-track: rgba(var(--rt-border-rgb), 0.25);
                 --pool-display: 'Orbitron', sans-serif;
                 --pool-display-weight: 700;
@@ -23061,6 +23287,7 @@
                 gap: 12px;
                 color: var(--pool-text);
                 font-family: var(--pool-body);
+                font-stretch: 75%;
                 container: pool-hud / inline-size;
             }
             .pool-hud[data-layout="compact"] { max-width: 420px; margin: 0 auto; }
@@ -23069,44 +23296,32 @@
                 font-family: var(--pool-display);
                 font-weight: var(--pool-display-weight);
                 text-transform: var(--pool-label-case);
-                letter-spacing: 0.12em;
+                letter-spacing: 0.06em;
             }
             .pool-hud .ph-num { font-family: var(--pool-num); font-variant-numeric: tabular-nums; }
 
-            /* Player cards and the frame count */
-            .pool-hud .ph-cards {
-                height: 72px;
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr);
-                gap: 8px;
-            }
+                        /* Player cards: a scoreboard, not boxes. The line under each player is the shot clock, lit on their turn. */
+            .pool-hud .ph-cards { height: 72px; display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); gap: 10px; }
             .pool-hud .ph-card {
-                position: relative;
-                overflow: hidden;
-                box-sizing: border-box;
-                padding: 10px 12px;
-                border-radius: var(--pool-radius);
-                background: var(--pool-card);
-                border: 1px solid var(--pool-card-line);
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                min-width: 0;
-                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+                position: relative; overflow: hidden; box-sizing: border-box; min-width: 0; padding: 3px 0 11px; color: var(--pool-muted);
+                display: flex; flex-direction: column; justify-content: space-between; transition: color 0.2s ease;
             }
             .pool-hud .ph-card[data-seat="2"] { align-items: flex-end; }
-            .pool-hud .ph-card.is-active { border-color: var(--pool-accent); box-shadow: var(--pool-glow); }
-            .pool-hud .ph-card.is-hot { border-color: var(--pool-hot); box-shadow: 0 0 24px rgba(var(--pool-hot-rgb), 0.18); }
-            .pool-hud .ph-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
+            .pool-hud .ph-card.is-active { color: var(--pool-text); }
+            .pool-hud .ph-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pool-control-line); }
+            .pool-hud .ph-clock { position: absolute; bottom: 0; left: 0; z-index: 1; height: 3px; width: 0; background: var(--pool-accent-ink); }
+            .pool-hud .ph-card[data-seat="2"] .ph-clock { left: auto; right: 0; }
+            .pool-hud .ph-card.is-hot .ph-clock { background: var(--pool-hot); }
+            .pool-hud .ph-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; width: 100%; }
             .pool-hud .ph-card[data-seat="2"] .ph-card-top { flex-direction: row-reverse; }
-            .pool-hud .ph-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-            .pool-hud .ph-tag { font-size: 9px; color: var(--pool-accent-ink); white-space: nowrap; flex-shrink: 0; text-transform: none; letter-spacing: 0.06em; }
+            .pool-hud .ph-name { font-family: var(--pool-display); font-size: 19px; font-weight: var(--pool-display-weight); line-height: 1.15; letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+            .pool-hud .ph-tag { text-transform: none; font-size: 12px; color: var(--pool-accent-ink); white-space: nowrap; flex-shrink: 0; letter-spacing: 0.04em; }
             .pool-hud .ph-tag.is-hot { color: var(--pool-hot-ink); }
             .pool-hud .ph-tag.is-pulse { animation: ph-pulse 1s ease-in-out infinite; }
             @keyframes ph-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
             .pool-hud .ph-rec { font-size: 11px; color: var(--pool-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-            .pool-hud .ph-group { display: flex; gap: 4px; }
-            .pool-hud .ph-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; transition: opacity 0.25s ease; }
+            .pool-hud .ph-group { display: flex; gap: 5px; }
+            .pool-hud .ph-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16); transition: opacity 0.25s ease; }
             .pool-hud .ph-dot.is-down { opacity: 0.2; }
             .pool-hud[data-game="nine"][data-layout="compact"] .ph-group { gap: 3px; }
             .pool-hud[data-game="nine"][data-layout="compact"] .ph-dot { width: 10px; height: 10px; }
@@ -23114,20 +23329,13 @@
             .pool-hud .ph-card[data-seat="2"] .ph-open { flex-direction: row-reverse; }
             .pool-hud .ph-open-balls { display: flex; gap: 3px; }
             .pool-hud .ph-open-balls:empty { display: none; }
-            .pool-hud .ph-clock {
-                position: absolute; bottom: 0; left: 0; height: 3px; width: 0;
-                background: var(--pool-accent);
-                box-shadow: 0 0 8px var(--pool-accent);
-            }
-            .pool-hud .ph-card[data-seat="2"] .ph-clock { left: auto; right: 0; }
-            .pool-hud .ph-card.is-hot .ph-clock { background: var(--pool-hot); box-shadow: 0 0 8px var(--pool-hot); }
-            .pool-hud .ph-frames { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-            .pool-hud .ph-frames-n { font-family: var(--pool-num); font-weight: 700; white-space: nowrap; font-size: 22px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
-            .pool-hud .ph-frames-l { font-size: 9px; color: var(--pool-muted); letter-spacing: 0.14em; }
+            .pool-hud .ph-frames { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+            .pool-hud .ph-frames-n { font-family: var(--pool-display); font-weight: var(--pool-display-weight); white-space: nowrap; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+            .pool-hud .ph-frames-l { font-size: 10px; color: var(--pool-muted); letter-spacing: 0.1em; }
             /* Controls help: a small "?" under FRAMES; its hit area reaches 28px. */
-            .pool-hud .ph-helpq { position: relative; width: 18px; height: 18px; margin-top: 4px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--pool-control-line); background: var(--pool-control); color: var(--pool-muted); font: 700 11px/1 var(--pool-num); cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+            .pool-hud .ph-helpq { position: relative; width: 18px; height: 18px; margin-top: 5px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 0; background: var(--pool-control-line); color: var(--pool-text); font: 700 11px/1 var(--pool-body); cursor: pointer; }
             .pool-hud .ph-helpq::after { content: ''; position: absolute; inset: -5px; }
-            .pool-hud .ph-helpq:hover, .pool-hud .ph-helpq[aria-expanded="true"] { color: var(--pool-accent); border-color: var(--pool-accent); background: var(--pool-hover); }
+            .pool-hud .ph-helpq:hover, .pool-hud .ph-helpq[aria-expanded="true"] { background: var(--pool-text); color: var(--pool-hover-text-inv); }
 
             /* The table viewport */
             .pool-hud .ph-view {
@@ -23144,7 +23352,7 @@
                 user-select: none;
             }
             .pool-hud .ph-view.is-2d { background: var(--pool-backdrop-grid), var(--pool-backdrop-2d); }
-            .pool-hud .ph-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+            .pool-hud .ph-canvas, .pool-hud .ph-gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
             .pool-hud .ph-canvas.is-dragging { cursor: grabbing; }
             .pool-hud .ph-canvas.is-placing { cursor: grab; }
             .pool-hud .ph-layer { position: absolute; inset: 0; pointer-events: none; }
@@ -23152,49 +23360,57 @@
             .pool-hud .ph-glass {
                 background: var(--pool-overlay);
                 border: 1px solid var(--pool-overlay-line);
-                backdrop-filter: var(--pool-overlay-blur);
-                -webkit-backdrop-filter: var(--pool-overlay-blur);
                 color: var(--pool-overlay-text);
             }
             .pool-hud [hidden] { display: none !important; }
-            /* phShy: an overlay the shot passes under fades but stays usable. In 3D hover brings
-               it back (3D aim follows mouse movement); in 2D the pointer is the aim, so it stays
-               see-through. Focus brings it back in both. */
-            .pool-hud .ph-cam, .pool-hud .ph-pill, .pool-hud .ph-lean, .pool-hud .ph-spin, .pool-hud .ph-hint,
-            .pool-hud .ph-mini, .pool-hud .ph-chips, .pool-hud .ph-replace { transition: opacity 0.15s ease; }
+                        /* phShy: whatever the shot passes under fades but stays usable. In 3D hover brings it back (3D aim follows mouse
+               movement); in 2D the pointer is the aim, so it stays see-through. Focus brings it back in both. */
+            .pool-hud .ph-layer > * { transition: opacity 0.15s ease; }
+
             .pool-hud .ph-layer > [data-shy] { opacity: 0.22; }
             .pool-hud .ph-view:not(.is-2d) .ph-layer > [data-shy]:hover, .pool-hud .ph-layer > [data-shy]:focus-visible, .pool-hud .ph-layer > [data-shy]:has(:focus-visible) { opacity: 1; }
             .pool-hud .ph-canvas.is-dragging ~ .ph-layer > [data-shy] { opacity: 0.22; }
 
-            .pool-hud .ph-cam { left: 10px; top: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 11px; pointer-events: auto; }
-            .pool-hud .ph-cam button {
-                display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px;
-                border: 0; border-radius: 8px; background: transparent; color: var(--pool-overlay-muted);
-                font-size: 12px; cursor: pointer;
+                        /* ── The match HUD: print on the picture ────────────────────── */
+            /* No panels: a status, one objective, and the keys that apply now, white on the scene with soft shade at its top and
+               foot. Only what opens (spin picker, chips, call card) gets a plate. --e: edge; --head: the first row's top. */
+            .pool-hud .ph-view { --ctl: 24px; --ctl-max: 24px; --e: 10px; --head: 8px; --fs: 14px; }
+            .pool-hud[data-layout="max"] .ph-view { --ctl: 30px; --ctl-max: 30px; --e: 18px; --head: 12px; --fs: 18px; }
+            .pool-hud[data-bleed] .ph-view { --e: 28px; --head: 100px; }
+            .pool-hud .ph-view:not(.is-2d) .ph-layer { background: linear-gradient(180deg, rgba(9, 6, 13, 0.6), rgba(9, 6, 13, 0.34) 44px, rgba(9, 6, 13, 0) 112px), linear-gradient(0deg, rgba(9, 6, 13, 0.72), rgba(9, 6, 13, 0.42) 34px, rgba(9, 6, 13, 0) 96px); }
+            .pool-hud[data-bleed] .ph-view .ph-layer { background: linear-gradient(180deg, rgba(9, 6, 13, 0.82), rgba(9, 6, 13, 0.6) 92px, rgba(9, 6, 13, 0) 176px), linear-gradient(0deg, rgba(9, 6, 13, 0.7), rgba(9, 6, 13, 0.36) 52px, rgba(9, 6, 13, 0) 130px); }
+            .pool-hud .ph-print {
+                display: flex; align-items: center; gap: 0.5em; height: var(--ctl); padding: 0; border: 0; background: none; color: #ffffff; text-shadow: var(--pool-ink); text-align: left;
+                font-family: var(--pool-display); font-size: var(--fs); font-weight: var(--pool-display-weight); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
             }
-            .pool-hud .ph-cam button[aria-pressed="true"] { background: var(--pool-primary); color: var(--pool-primary-text); }
-            .pool-hud .ph-pill { right: 10px; top: 10px; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+            .pool-hud button.ph-print { pointer-events: auto; cursor: pointer; }
+            .pool-hud button.ph-print:hover { color: var(--pool-accent-lite); }
+            .pool-hud .ph-key {
+                position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 1.45em; height: 1.45em; padding: 0 0.3em; border-radius: 0.32em;
+                background: var(--pool-key); color: var(--pool-key-text); font-family: var(--pool-display); font-size: 0.8em; font-weight: 700; letter-spacing: 0; line-height: 1; text-shadow: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+            }
+            .pool-hud .ph-cam { left: var(--e); top: var(--head); gap: 0.7em; }
+            .pool-hud .ph-cam button { position: relative; height: 100%; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.72); font: inherit; letter-spacing: inherit; text-transform: inherit; text-shadow: inherit; cursor: pointer; pointer-events: auto; }
+            .pool-hud .ph-cam button:hover { color: #ffffff; }
+            .pool-hud .ph-cam button[aria-pressed="true"]:not(.ph-cam-eye) { color: #ffffff; box-shadow: inset 0 -2px 0 var(--pool-accent); }
+            .pool-hud .ph-pill { right: var(--e); top: var(--head); pointer-events: none; }
+
             .pool-hud .ph-pill.has-spots .ph-pill-dot { display: none; }
             .pool-hud .ph-pill.has-spots [data-ph="pillt"] { display: flex; gap: 5px; }
             .pool-hud .ph-spot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); transition: background 0.2s; }
             .pool-hud .ph-spot.is-full { background: #F2EEE4; box-shadow: none; }
             .pool-hud[data-layout="max"] .ph-spot { width: 18px; height: 18px; }
-            .pool-hud .ph-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pool-accent); box-shadow: 0 0 8px var(--pool-accent); }
+                        .pool-hud .ph-pill-dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--pool-accent); }
 
-            .pool-hud .ph-toast {
-                left: 10px; right: 10px; top: 10px; box-sizing: border-box; min-height: 60px; padding: 10px 14px;
-                display: flex; flex-direction: column; justify-content: center; gap: 10px; border-radius: var(--pool-radius);
-                background: var(--pool-overlay-strong); border-color: rgba(var(--pool-accent-rgb), 0.6);
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-            }
-            .pool-hud .ph-toast-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
-            .pool-hud .ph-toast.is-foul { border-color: rgba(var(--pool-hot-rgb), 0.7); background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
-            .pool-hud .ph-toast-icon { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.16); color: var(--pool-accent); }
-            .pool-hud .ph-toast.is-foul .ph-toast-icon { background: rgba(var(--pool-hot-rgb), 0.16); color: var(--pool-hot); }
-            .pool-hud .ph-toast-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-            .pool-hud .ph-toast-title { font-size: 13px; font-weight: 600; color: var(--pool-accent); }
-            .pool-hud .ph-toast.is-foul .ph-toast-title { color: var(--pool-hot); }
-            .pool-hud .ph-toast-sub { font-size: 12px; }
+                        /* An event: a flat plate, its consequence on the strip under it. */
+            .pool-hud .ph-toast { left: var(--e); right: var(--e); top: var(--head); display: flex; flex-direction: column; align-items: flex-start; }
+            .pool-hud .ph-toast-title { box-sizing: border-box; max-width: 100%; padding: 5px 11px 4px; background: var(--pool-plate); color: var(--pool-plate-text); font-family: var(--pool-display); font-size: calc(var(--fs) + 4px); font-weight: var(--pool-display-weight); line-height: 1.15; letter-spacing: 0.02em; text-transform: uppercase; animation: ph-plate 0.22s ease-out; }
+            .pool-hud .ph-toast.is-foul .ph-toast-title { background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-hot-fill); color: #ffffff; }
+            .pool-hud .ph-toast-sub { box-sizing: border-box; max-width: 100%; padding: 5px 11px 6px; background: var(--pool-overlay-strong); color: var(--pool-overlay-text); font-size: 12.5px; font-weight: 500; }
+            .pool-hud .ph-toast-sub:empty { display: none; }
+            @keyframes ph-plate { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+            @media (prefers-reduced-motion: reduce) { .pool-hud .ph-toast-title { animation: none; } }
+
             /* Snooker's choice after a foul: a row of 44 px buttons, the first primary. */
             .pool-hud .ph-toast-acts { display: flex; gap: 6px; pointer-events: auto; min-width: 0; }
             .pool-hud .ph-toast-acts button { height: 44px; padding: 0 12px; flex-shrink: 0; white-space: nowrap; font-family: var(--pool-body); font-size: 12px; font-weight: 600; letter-spacing: 0; }
@@ -23206,20 +23422,29 @@
 
             /* Read by screen readers, never seen (snooker's tracker readout). */
             .pool-hud .ph-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-            .pool-hud .ph-lean {
-                left: 10px; top: 60px; width: 44px; height: min(204px, calc(100% - 84px)); box-sizing: border-box; padding: 10px 0 7px;
-                display: flex; flex-direction: column; align-items: center; gap: 10px; border-radius: 22px; pointer-events: auto;
-            }
-            .pool-hud .ph-lean-l { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
-            .pool-hud .ph-lean-v { font-size: 11px; font-weight: 600; }
-            /* The Eye view under the slider; the badge counts the peeks left. */
-            .pool-hud .ph-eye {
-                position: relative; flex: none; width: 30px; height: 30px; padding: 0; margin-top: -2px; display: flex; align-items: center; justify-content: center;
-                border: 1px solid var(--pool-overlay-muted); border-radius: 50%; background: transparent; color: var(--pool-overlay-text); cursor: pointer;
-            }
-            /* The ring round the Eye button: five pots in a row without a peek earn one. */
-            .pool-hud .ph-eye-ring { position: absolute; left: -6px; top: -6px; width: calc(100% + 12px); height: calc(100% + 12px); overflow: visible; pointer-events: none; }
-            .pool-hud .ph-cam .ph-cam-eye .ph-eye-ring { left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); }
+                        /* The view: a hairline with a mark at each stop (a click jumps there), the thumb between them. */
+            .pool-hud .ph-lean { left: var(--e); top: calc(var(--head) + var(--ctl) + 18px); width: 30px; height: min(186px, calc(100% - var(--head) - var(--ctl) - 112px)); flex-direction: column; gap: 9px; pointer-events: auto; }
+            .pool-hud .ph-lean-v { font-size: 0.86em; }
+            .pool-hud .ph-lean .ph-key { cursor: help; }
+            .pool-hud .ph-rng { position: relative; width: 30px; flex-grow: 1; }
+            .pool-hud .ph-rng-track, .pool-hud .ph-rng-fill { position: absolute; left: 14px; bottom: 0; width: 2px; height: 100%; background: rgba(255, 255, 255, 0.55); box-shadow: 0 0 3px rgba(0, 0, 0, 0.6); }
+            .pool-hud .ph-rng-fill { background: var(--pool-accent); }
+            .pool-hud .ph-rng-thumb { position: absolute; left: 8px; width: 14px; height: 14px; margin-bottom: -7px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+            .pool-hud .ph-stop { position: absolute; left: 24px; width: 8px; height: 2px; margin: 0 0 -1px; padding: 0; z-index: 1; border: 0; background: rgba(255, 255, 255, 0.8); box-shadow: 0 0 3px rgba(0, 0, 0, 0.6); cursor: pointer; }
+            .pool-hud .ph-stop::after { content: ''; position: absolute; inset: -9px -8px; }
+            .pool-hud .ph-stop.is-on { width: 12px; background: var(--pool-accent); }
+            .pool-hud .ph-rng:focus-within .ph-rng-thumb { box-shadow: 0 0 0 3px var(--pool-accent), 0 1px 4px rgba(0, 0, 0, 0.6); }
+            .pool-hud .ph-rng input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: ns-resize; writing-mode: vertical-lr; direction: rtl; }
+            /* The keys that apply now, bottom right; the Eye view's ring is the run to its next peek, the number the peeks left. */
+            .pool-hud .ph-keys { right: var(--e); bottom: calc(var(--e) - 5px); display: flex; flex-direction: column; align-items: flex-end; }
+            .pool-hud .ph-eye .ph-key { width: 1.45em; padding: 0; margin: 0 1px 0 5px; border-radius: 50%; }
+            .pool-hud .ph-eye-ring { position: absolute; left: -5px; top: -5px; width: calc(100% + 10px); height: calc(100% + 10px); overflow: visible; pointer-events: none; }
+            .pool-hud .ph-eye-n { font-size: 0.86em; }
+            .pool-hud .ph-eye-n::before { content: '×'; }
+            .pool-hud .ph-eye.is-on { color: var(--pool-accent-lite); }
+            .pool-hud .ph-eye.is-off, .pool-hud .ph-cam .ph-cam-eye.is-off { opacity: 0.5; cursor: default; }
+
+            .pool-hud .ph-cam .ph-cam-eye .ph-eye-ring { left: 8px; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); }
             .pool-hud .ph-seg { fill: none; stroke: var(--pool-track); stroke-width: 2.5; stroke-linecap: round; transition: stroke 0.25s; }
             .pool-hud .ph-seg.is-lit { stroke: var(--pool-accent); }
             .pool-hud .is-grant .ph-seg { animation: ph-seg-flash 1.1s ease-out forwards; }
@@ -23234,66 +23459,38 @@
             @keyframes ph-eye-plus { 0% { opacity: 0; transform: translate(-50%, 4px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -18px); } }
             @media (prefers-reduced-motion: reduce) { .pool-hud .is-grant .ph-seg, .pool-hud .is-break .ph-seg.is-lit, .pool-hud .is-plus .ph-eye-plus { animation-duration: 0.01s; } }
             /* 2D: the Eye button rides in the 2D / 3D switch, its badge the peeks left. */
-            .pool-hud .ph-cam .ph-cam-eye { position: relative; }
-            .pool-hud .ph-cam .ph-cam-eye.is-off { opacity: 0.38; cursor: default; }
-            .pool-hud .ph-cam .ph-cam-eye .ph-eye-n { top: -6px; right: -6px; }
-            .pool-hud .ph-eye.is-on { background: var(--pool-accent); border-color: var(--pool-accent); color: var(--pool-primary-text); }
-            .pool-hud .ph-eye.is-off { opacity: 0.38; cursor: default; }
-            .pool-hud .ph-eye:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
-            .pool-hud .ph-eye-n {
-                position: absolute; top: -5px; right: -6px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 8px;
-                font-size: 9px; font-weight: 700; line-height: 15px; text-align: center; background: var(--pool-primary); color: var(--pool-primary-text);
-            }
-            .pool-hud .ph-rng { position: relative; width: 32px; flex-grow: 1; margin: 4px 0; }
-            .pool-hud .ph-rng-track { position: absolute; left: 10px; top: 0; width: 4px; height: 100%; border-radius: 2px; background: var(--pool-track); }
-            .pool-hud .ph-rng-fill { position: absolute; left: 10px; bottom: 0; width: 4px; border-radius: 2px; background: var(--pool-accent); }
-            .pool-hud .ph-rng-thumb { position: absolute; left: 3px; width: 18px; height: 18px; margin-bottom: -9px; border-radius: 50%; background: var(--pool-overlay-text); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
-            /* The Cue / Stand / High stops beside the track: a click jumps there. */
-            .pool-hud .ph-stop {
-                position: absolute; left: 24px; width: 7px; height: 7px; margin: 0 0 -3.5px; padding: 0; z-index: 1; cursor: pointer;
-                border: 1.5px solid var(--pool-overlay-muted); border-radius: 50%; background: transparent; box-sizing: border-box;
-            }
-            .pool-hud .ph-stop::after { content: ''; position: absolute; inset: -7px -6px; }
-            .pool-hud .ph-stop.is-on { border-color: var(--pool-accent); background: var(--pool-accent); }
-            .pool-hud .ph-stop:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
-            .pool-hud .ph-rng:focus-within .ph-rng-thumb { box-shadow: 0 0 0 4px rgba(var(--pool-accent-rgb), 0.35), 0 2px 6px rgba(0, 0, 0, 0.5); }
-            .pool-hud .ph-rng input {
-                position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0;
-                cursor: ns-resize; writing-mode: vertical-lr; direction: rtl;
-            }
+                        /* 2D: the Eye button rides in the 2D / 3D switch. */
+            .pool-hud .ph-cam .ph-cam-eye { display: flex; align-items: center; gap: 0.5em; margin-left: 0.5em; color: #ffffff; }
+            .pool-hud .ph-cam .ph-cam-eye[hidden] { display: none; }
 
-            /* Anchored above Move cue ball and the hint. */
-            .pool-hud .ph-gauge {
-                right: 12px; bottom: 82px; width: 8px; height: min(140px, calc(100% - 232px)); border-radius: 4px; overflow: hidden;
-                background: var(--pool-overlay); border: 1px solid var(--pool-overlay-line); opacity: 0.45;
-                transition: opacity 0.15s ease;
-            }
+                        /* 2D's power gauge, on the right rail. */
+            .pool-hud .ph-gauge { right: 12px; bottom: 82px; width: 5px; height: min(140px, calc(100% - 232px)); overflow: hidden; background: rgba(255, 255, 255, 0.3); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); opacity: 0.55; }
             .pool-hud .ph-gauge.is-live { opacity: 1; }
             .pool-hud .ph-gauge.is-locked { opacity: 0.3; }
-            .pool-hud .ph-gauge-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--pool-accent); box-shadow: 0 0 10px var(--pool-accent); }
-            .pool-hud .ph-gauge.is-hot .ph-gauge-fill { background: var(--pool-hot); box-shadow: 0 0 10px var(--pool-hot); }
+            .pool-hud .ph-gauge-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--pool-accent); }
+            .pool-hud .ph-gauge.is-hot .ph-gauge-fill { background: var(--pool-hot); }
             .pool-hud .ph-lock { right: 6px; bottom: calc(86px + min(140px, calc(100% - 232px))); width: 20px; height: 18px; display: flex; align-items: center; justify-content: center; color: var(--pool-overlay-muted); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-gauge { right: calc(var(--rail-right) * 0.5 - 3px); top: calc(var(--rail-top) + var(--rail-pocket) + 16px); bottom: calc(var(--rail-bottom) + var(--rail-pocket)); height: auto; }
+            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-lock { right: calc(var(--rail-right) * 0.5 - 10px); top: calc(var(--rail-top) + var(--rail-pocket) - 6px); bottom: auto; }
+            .pool-hud[data-layout="max"] .ph-gauge { right: 20px; top: 226px; bottom: auto; width: 7px; height: 220px; }
+            .pool-hud[data-layout="max"] .ph-lock { right: 14px; top: 202px; bottom: auto; }
 
-            .pool-hud .ph-spin {
-                left: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; height: 44px;
-                padding: 0 12px 0 5px; border-radius: 22px; cursor: pointer; pointer-events: auto; text-align: left;
-            }
+                        /* Spin: the cue ball, its dot where the tip strikes (it can be dragged there). */
+            .pool-hud .ph-spin { --d: 32px; left: var(--e); bottom: calc(var(--e) - 2px); height: auto; gap: 9px; }
+            .pool-hud[data-layout="max"] .ph-spin { --d: 48px; gap: 12px; }
             .pool-hud .ph-spin-ball {
-                position: relative; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-                background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ede7da 45%, #bdb6a6 100%);
-                box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+                position: relative; width: var(--d); height: var(--d); border-radius: 50%; flex-shrink: 0; cursor: grab; touch-action: none;
+                background: radial-gradient(circle at 36% 26%, #ffffff 0%, #ede7da 42%, #b3ab9a 88%, #8d8676 100%); box-shadow: 0 2px 7px rgba(0, 0, 0, 0.5);
             }
-            .pool-hud .ph-spin-ball::before, .pool-hud .ph-spin-ball::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(20, 25, 27, 0.18); }
-            .pool-hud .ph-spin-ball::before { width: 1px; height: 65%; transform: translate(-50%, -50%); }
-            .pool-hud .ph-spin-ball::after { width: 65%; height: 1px; transform: translate(-50%, -50%); }
-            .pool-hud .ph-spin-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #d2352b; box-shadow: 0 0 0 2px rgba(210, 53, 43, 0.25); transition: left 0.15s ease, top 0.15s ease; }
-            .pool-hud .ph-spin-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
-            .pool-hud .ph-spin-l { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
-            .pool-hud .ph-spin-v { font-size: 12px; font-weight: 600; white-space: nowrap; }
-            .pool-hud .ph-spin.is-open { border-color: rgba(var(--pool-accent-rgb), 0.6); }
-            /* The dot can be dragged on the small ball itself. */
-            .pool-hud .ph-spin-ball { cursor: grab; touch-action: none; }
             .pool-hud .ph-spin-ball:active { cursor: grabbing; }
+            .pool-hud .ph-spin-ball::before, .pool-hud .ph-spin-ball::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(20, 25, 27, 0.2); transform: translate(-50%, -50%); }
+            .pool-hud .ph-spin-ball::before { width: 1px; height: 60%; }
+            .pool-hud .ph-spin-ball::after { width: 60%; height: 1px; }
+            .pool-hud .ph-spin-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #d2352b; box-shadow: 0 0 0 2px rgba(210, 53, 43, 0.25); transition: left 0.15s ease, top 0.15s ease; }
+            .pool-hud[data-layout="max"] .ph-spin .ph-spin-dot { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+            .pool-hud .ph-spin-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.1; }
+            .pool-hud .ph-spin-l { font-size: 0.78em; color: rgba(255, 255, 255, 0.78); }
+            .pool-hud .ph-spin.is-open { color: var(--pool-accent-lite); }
 
             /* The spin picker: a big ball face with the miscue ring (0.6 R), presets beside it. */
             .pool-hud .ph-spinpop {
@@ -23313,7 +23510,7 @@
             .pool-hud .ph-spinpop-ball::before, .pool-hud .ph-spinpop-ball::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(20, 25, 27, 0.18); }
             .pool-hud .ph-spinpop-ball::before { width: 1px; height: 80%; transform: translate(-50%, -50%); }
             .pool-hud .ph-spinpop-ball::after { width: 80%; height: 1px; transform: translate(-50%, -50%); }
-            .pool-hud .ph-spinpop-ball:focus-visible { box-shadow: 0 0 0 3px rgba(var(--pool-accent-rgb), 0.55), 0 6px 14px rgba(0, 0, 0, 0.35); }
+            .pool-hud .ph-spinpop-ball:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pool-accent) 55%, transparent), 0 6px 14px rgba(0, 0, 0, 0.35); }
             .pool-hud .ph-spinpop-ring {
                 position: absolute; left: 20%; top: 20%; width: 60%; height: 60%; box-sizing: border-box;
                 border-radius: 50%; border: 1px dashed rgba(20, 25, 27, 0.35); pointer-events: none;
@@ -23324,19 +23521,14 @@
             .pool-hud .ph-spinpop-chips .ph-btn[aria-pressed="true"] { border-color: var(--pool-accent); color: var(--pool-accent); }
             .pool-hud .ph-spinpop-chips .ph-btn:hover { background: var(--pool-hover); color: var(--pool-hover-text); }
 
-            .pool-hud .ph-hint {
-                right: 10px; bottom: 10px; display: flex; align-items: center; height: 28px; padding: 0 10px;
-                border-radius: 14px; font-size: 12px; font-weight: 600; white-space: nowrap;
-                font-family: var(--pool-body);
-            }
-            /* The view dots (3D aim), GTA-style: the lit one is the lean stop. */
-            .pool-hud .ph-dots { display: inline-flex; gap: 3px; margin-right: 7px; }
-            .pool-hud .ph-dots[hidden] { display: none; }
-            .pool-hud .ph-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--pool-overlay-muted); opacity: 0.6; }
-            .pool-hud .ph-dots[data-on="0"] i:nth-child(1), .pool-hud .ph-dots[data-on="1"] i:nth-child(2), .pool-hud .ph-dots[data-on="2"] i:nth-child(3) { background: var(--pool-overlay-text); opacity: 1; }
-            .pool-hud .ph-hint.is-power { color: var(--pool-accent); }
-            .pool-hud .ph-hint.is-call { border-color: rgba(var(--pool-accent-rgb), 0.6); color: var(--pool-accent); }
-            .pool-hud .ph-hint.is-hot { border-color: rgba(var(--pool-hot-rgb), 0.6); color: var(--pool-hot); background: var(--pool-hot-edge) left top / 3px 100% no-repeat, var(--pool-overlay); }
+                        /* The objective: what to do now, one line, bottom centre in 3D; over it the view dots, the lit one the lean stop. */
+            .pool-hud .ph-hint { left: 50%; bottom: calc(var(--e) - 1px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; color: #ffffff; text-shadow: var(--pool-ink); font-family: var(--pool-body); font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+            .pool-hud[data-layout="max"] .ph-hint { font-size: 16px; gap: 7px; }
+            .pool-hud .ph-dots { display: flex; gap: 5px; }
+            .pool-hud .ph-dots i { width: 4px; height: 4px; border-radius: 50%; background: #ffffff; opacity: 0.45; box-shadow: 0 0 3px rgba(0, 0, 0, 0.7); }
+            .pool-hud .ph-dots[data-on="0"] i:nth-child(1), .pool-hud .ph-dots[data-on="1"] i:nth-child(2), .pool-hud .ph-dots[data-on="2"] i:nth-child(3) { opacity: 1; transform: scale(1.35); }
+            .pool-hud .ph-hint.is-call { color: var(--pool-accent-lite); }
+            .pool-hud .ph-hint.is-hot { color: var(--pool-hot-lite); }
 
             .pool-hud .ph-bihnote {
                 transform: translateX(-50%); height: 24px; padding: 0 10px; border-radius: 12px; display: flex; align-items: center;
@@ -23344,14 +23536,14 @@
                 font-size: 11px; letter-spacing: 0.06em; white-space: nowrap;
             }
 
-            /* Back to ball in hand: sits on the hint, clear of the power gauge and the foul toast. */
-            .pool-hud .ph-replace {
-                right: 10px; bottom: 44px; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
-                border-radius: 14px; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap;
-                cursor: pointer; pointer-events: auto;
-            }
-            .pool-hud .ph-replace:hover { border-color: rgba(var(--pool-accent-rgb), 0.6); color: var(--pool-accent); }
-            .pool-hud .ph-replace:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
+                        /* Back to ball in hand: over the corner keys; bottom left while the call card or the chips hold that corner. */
+            .pool-hud .ph-replace { right: var(--e); bottom: calc(var(--e) + var(--ctl)); }
+            .pool-hud[data-layout="max"] .ph-replace { bottom: calc(var(--e) + 2 * var(--ctl)); }
+            .pool-hud .ph-view:is(.is-calling, .is-nominating) .ph-replace { right: auto; left: var(--e); bottom: calc(var(--e) + 44px); }
+            .pool-hud[data-layout="max"] .ph-view:is(.is-calling, .is-nominating) .ph-replace { bottom: calc(var(--e) + 60px); }
+            .pool-hud .ph-view.is-nominating .ph-keys { bottom: calc(var(--e) + var(--ctl) + 10px); }
+            .pool-hud .ph-view:is(.is-calling, .is-nompad) .ph-keys { bottom: calc(var(--e) + 84px); }
+            .pool-hud[data-layout="max"] .ph-view:is(.is-calling, .is-nompad) .ph-keys { bottom: calc(var(--e) + 66px); }
 
             /* The call card (3D): the hint's corner holds the hint and the pocket map (six 24 px
                targets on a 52 x 26 table); bottom right is the near rail, clear of the shot. */
@@ -23360,7 +23552,7 @@
                 display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: auto;
             }
             .pool-hud .ph-mini-cap { max-width: 100%; font-size: 11px; font-weight: 600; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .pool-hud .ph-mini.is-call { border-color: rgba(var(--pool-accent-rgb), 0.6); }
+            .pool-hud .ph-mini.is-call { border-color: color-mix(in srgb, var(--pool-accent) 60%, transparent); }
             .pool-hud .ph-mini.is-call .ph-mini-cap, .pool-hud .ph-mini.is-power .ph-mini-cap { color: var(--pool-accent); }
             .pool-hud .ph-mini.is-hot { border-color: rgba(var(--pool-hot-rgb), 0.6); background: var(--pool-hot-edge) left top / 3px 100% no-repeat, var(--pool-overlay); }
             .pool-hud .ph-mini.is-hot .ph-mini-cap { color: var(--pool-hot); }
@@ -23372,30 +23564,30 @@
             }
             .pool-hud .ph-mini-pad button span {
                 width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-                border: 2px solid rgba(var(--pool-accent-rgb), 0.55); background: var(--pool-overlay);
+                border: 2px solid color-mix(in srgb, var(--pool-accent) 55%, transparent); background: var(--pool-overlay);
             }
-            .pool-hud .ph-mini-pad button[aria-pressed="true"] span { border-color: var(--pool-accent); background: rgba(var(--pool-accent-rgb), 0.25); }
+            .pool-hud .ph-mini-pad button[aria-pressed="true"] span { border-color: var(--pool-accent); background: color-mix(in srgb, var(--pool-accent) 25%, transparent); }
             .pool-hud .ph-mini-pad button:hover span { border-color: var(--pool-accent); }
             /* With the card in the corner, the gauge and padlock step up over it and Move cue ball
                goes bottom left (the lean slider is hidden). */
-            .pool-hud[data-layout="compact"] .ph-view.is-calling .ph-gauge { bottom: 98px; height: min(140px, calc(100% - 248px)); }
-            .pool-hud[data-layout="compact"] .ph-view.is-calling .ph-lock { bottom: calc(102px + min(140px, calc(100% - 248px))); }
-            .pool-hud[data-layout="compact"] .ph-view.is-calling .ph-replace { right: auto; left: 10px; bottom: 62px; }
+
             .pool-hud .ph-mini-pad button[aria-pressed="true"] span::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--pool-accent); }
 
             /* Frame-over dialog */
             .pool-hud .ph-scrim { inset: 0; background: rgba(7, 9, 10, 0.62); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; pointer-events: auto; }
             .pool-hud .ph-dialog {
                 width: min(320px, calc(100% - 32px)); box-sizing: border-box; padding: 20px; border-radius: var(--pool-radius);
-                background: var(--pool-overlay-strong); border: 1px solid rgba(var(--pool-accent-rgb), 0.45);
-                box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 14px; color: var(--pool-overlay-text);
+                background: linear-gradient(var(--pool-accent), var(--pool-accent)) 0 0 / 100% 3px no-repeat, var(--pool-overlay-strong);
+                box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 14px; color: var(--pool-overlay-text); overflow: hidden;
             }
-            .pool-hud .ph-dialog.is-loss { border-color: rgba(var(--pool-hot-rgb), 0.5); background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
+            .pool-hud .ph-dialog.is-loss { background: linear-gradient(var(--pool-hot), var(--pool-hot)) 0 0 / 100% 3px no-repeat, var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
             .pool-hud .ph-dialog-head { display: flex; align-items: center; gap: 12px; }
-            .pool-hud .ph-dialog-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.14); color: var(--pool-accent); }
-            .pool-hud .ph-dialog.is-loss .ph-dialog-icon { background: rgba(var(--pool-hot-rgb), 0.16); color: var(--pool-hot); }
+            .pool-hud .ph-dialog-icon { width: 36px; flex-shrink: 0; display: flex; justify-content: center; color: var(--pool-accent); }
+            .pool-hud .ph-dialog-icon svg { width: 30px; height: 30px; }
+            .pool-hud .ph-dialog.is-loss .ph-dialog-icon { color: var(--pool-hot); }
             .pool-hud .ph-dialog-kicker { font-size: 10px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
-            .pool-hud .ph-dialog-title { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 24px; line-height: 1.1; }
+            .pool-hud .ph-dialog-title { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 30px; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
+            .retro-theme .pool-hud .ph-dialog-title { font-size: 22px; }
             .pool-hud .ph-dialog-reason { font-size: 13px; color: var(--pool-overlay-muted); }
             .pool-hud .ph-dialog-rec { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--pool-radius-sm); background: rgba(255, 255, 255, 0.06); }
             .pool-hud .ph-dialog-rec-l { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
@@ -23415,20 +23607,21 @@
             .pool-hud .ph-primary:active, .pool-hud .ph-btn:active { transform: translateY(1px); }
             .pool-hud .ph-btn {
                 border: 1px solid var(--pool-control-line); border-radius: var(--pool-radius-sm); cursor: pointer;
-                background: var(--pool-control); color: var(--pool-text); font-size: 11px; font-weight: 600;
+                background: var(--pool-control); color: var(--pool-text); font-family: var(--pool-display); font-size: 13px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
                 transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
             }
             .pool-hud .ph-btn:hover { background: var(--pool-hover); color: var(--pool-hover-text); }
             .pool-hud .ph-dialog .ph-btn { height: 44px; font-size: 13px; color: var(--pool-overlay-text); }
             .pool-hud button:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
 
-            .pool-hud .ph-foot { height: 52px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-            .pool-hud .ph-foot .ph-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; }
+                        .pool-hud .ph-foot { height: 52px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .pool-hud .ph-foot .ph-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0; border-color: transparent; font-size: 14px; }
+
             .pool-hud .ph-handoff {
                 height: 52px; box-sizing: border-box; padding: 4px 4px 4px 10px; display: flex; align-items: center; gap: 10px;
-                border-radius: var(--pool-radius-sm); background: var(--pool-card); border: 1px solid var(--pool-accent);
+                border-radius: var(--pool-radius-sm); background: linear-gradient(var(--pool-accent), var(--pool-accent)) 0 0 / 3px 100% no-repeat, var(--pool-control);
             }
-            .pool-hud .ph-handoff-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.14); color: var(--pool-accent); }
+            .pool-hud .ph-handoff-icon { width: 28px; flex-shrink: 0; display: flex; justify-content: center; color: var(--pool-accent-ink); }
             .pool-hud .ph-handoff-text { display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0; }
             .pool-hud .ph-handoff-to { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-handoff-from { font-size: 11px; color: var(--pool-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -23442,67 +23635,54 @@
             .retro-theme .pool-hud .ph-btn { border-color: var(--rt-border-strong); text-shadow: var(--rt-glow-soft); }
             .retro-theme .pool-hud .ph-btn:hover { text-shadow: none; }
             .retro-theme .pool-hud .ph-view { border-color: var(--rt-border); }
-            /* Orbitron runs wide: a card tag in it squeezes the name to a few letters. */
+                        /* Orbitron runs wide: names and tags in it lose their letters. */
+            .retro-theme .pool-hud .ph-name { font-size: 13px; letter-spacing: 0; }
             .retro-theme .pool-hud .ph-tag { font-family: var(--pool-num); letter-spacing: 0.08em; font-size: 10px; }
+            .retro-theme .pool-hud .ph-print, .retro-theme .pool-hud .ph-key, .retro-theme .pool-hud .ph-toast-title { font-family: var(--pool-num); letter-spacing: 0; }
+            .retro-theme .pool-hud .ph-print { font-size: calc(var(--fs) - 1px); }
 
             /* ── Max layout ─────────────────────────────────────────────── */
             .pool-hud[data-layout="max"] { gap: 16px; height: 100%; }
-            .pool-hud[data-layout="max"] .ph-top {
-                height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px;
-            }
-            .pool-hud[data-layout="max"] .ph-title { display: flex; align-items: center; gap: 12px; font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 24px; }
-            .pool-hud[data-layout="max"] .ph-cards { height: 64px; display: flex; align-items: stretch; gap: 12px; }
-            .pool-hud[data-layout="max"] .ph-card { width: 220px; flex-direction: row; align-items: center; gap: 12px; padding: 10px 14px; }
+                        .pool-hud[data-layout="max"] .ph-top { height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; }
+            .pool-hud[data-layout="max"] .ph-title { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 28px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+            .pool-hud[data-layout="max"] .ph-cards { height: 64px; display: flex; align-items: stretch; gap: 22px; }
+            .pool-hud[data-layout="max"] .ph-card { width: 236px; flex-direction: row; align-items: center; gap: 14px; padding: 0 0 9px; }
             .pool-hud[data-layout="max"] .ph-card[data-seat="2"] { flex-direction: row-reverse; }
-            .pool-hud[data-layout="max"] .ph-avatar {
-                width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-                background: var(--pool-control); color: var(--pool-muted); font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 14px;
-            }
-            .pool-hud[data-layout="max"] .ph-card.is-active .ph-avatar { background: var(--pool-primary); color: var(--pool-primary-text); }
-            .pool-hud[data-layout="max"] .ph-card-body { display: flex; flex-direction: column; gap: 5px; flex-grow: 1; min-width: 0; }
+            .pool-hud[data-layout="max"] .ph-card-body { display: flex; flex-direction: column; gap: 6px; flex-grow: 1; min-width: 0; }
             .pool-hud[data-layout="max"] .ph-card[data-seat="2"] .ph-card-body { align-items: flex-end; }
-            .pool-hud[data-layout="max"] .ph-card-top { align-items: baseline; }
-            .pool-hud[data-layout="max"] .ph-name { font-size: 14px; }
-            .pool-hud[data-layout="max"] .ph-dot { width: 14px; height: 14px; }
-            .pool-hud[data-layout="max"] .ph-frames { width: 96px; }
-            .pool-hud[data-layout="max"] .ph-frames-n { font-size: 30px; line-height: 1; }
-            .pool-hud[data-layout="max"] .ph-frames-l { font-size: 10px; }
-            .pool-hud[data-layout="max"] .ph-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-            .pool-hud[data-layout="max"] .ph-actions .ph-btn { height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; font-size: 12px; }
-            .pool-hud[data-layout="max"] .ph-actions .ph-btn.is-icon { padding: 0; width: 44px; }
-            .pool-hud[data-layout="max"] .ph-lead { display: flex; align-items: center; gap: 12px; min-width: 0; }
+            .pool-hud[data-layout="max"] .ph-name { font-size: 25px; line-height: 1.05; }
+            .pool-hud[data-layout="max"] .ph-rec { font-size: 12px; }
+            .pool-hud[data-layout="max"] .ph-dot { width: 15px; height: 15px; }
+            .pool-hud[data-layout="max"] .ph-frames { width: 84px; }
+            .pool-hud[data-layout="max"] .ph-frames-n { font-size: 36px; }
+            .pool-hud[data-layout="max"] .ph-frames-l { font-size: 11px; }
+            .pool-hud[data-layout="max"] .ph-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+            .pool-hud[data-layout="max"] :is(.ph-actions, .ph-lead) .ph-btn { height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-color: transparent; background: none; font-size: 16px; flex-shrink: 0; }
+            .pool-hud[data-layout="max"] :is(.ph-actions, .ph-lead) .ph-btn:hover { background: var(--pool-hover); }
+            .pool-hud[data-layout="max"] :is(.ph-actions, .ph-lead) .ph-btn.is-icon { padding: 0; width: 44px; }
+            .pool-hud[data-layout="max"] .ph-lead { display: flex; align-items: center; gap: 8px; min-width: 0; }
             .pool-hud[data-layout="max"] .ph-lead > .ph-tourhead { flex: 1; min-width: 0; }
-            .pool-hud[data-layout="max"] .ph-lead .ph-btn { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
-            .pool-hud[data-layout="max"] .ph-trophy {
-                display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 18px;
-                background: var(--pool-card); border: 1px solid rgba(var(--pool-accent-rgb), 0.28); color: var(--pool-accent-ink); font-size: 16px; font-weight: 700;
-            }
-            .pool-hud[data-layout="max"] .ph-view { aspect-ratio: 1232 / 672; border-radius: 18px; flex: 1 1 auto; }
-            .pool-hud[data-layout="max"] .ph-cam { left: 16px; top: 16px; gap: 3px; padding: 4px; border-radius: 13px; }
-            .pool-hud[data-layout="max"] .ph-cam button { height: 36px; padding: 0 14px; font-size: 13px; gap: 7px; border-radius: 9px; }
-            .pool-hud[data-layout="max"] .ph-pill { right: 16px; top: 16px; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 12px; gap: 8px; }
-            .pool-hud[data-layout="max"] .ph-toast { left: 16px; right: auto; top: 16px; width: 420px; }
-            .pool-hud[data-layout="max"] .ph-lean { left: 16px; top: 150px; width: 50px; height: 252px; border-radius: 25px; }
-            .pool-hud[data-layout="max"] .ph-eye { width: 36px; height: 36px; }
-            .pool-hud[data-layout="max"] .ph-lean-l { font-size: 10px; }
-            .pool-hud[data-layout="max"] .ph-lean-v { font-size: 12px; }
-            .pool-hud[data-layout="max"] .ph-gauge { right: 20px; top: 226px; bottom: auto; width: 10px; height: 220px; border-radius: 5px; }
-            .pool-hud[data-layout="max"] .ph-lock { right: 15px; top: 202px; bottom: auto; }
-            .pool-hud[data-layout="max"] .ph-spin { left: 16px; bottom: 16px; height: 72px; padding: 0 18px 0 6px; gap: 12px; border-radius: 36px; }
-            .pool-hud[data-layout="max"] .ph-spin-ball { width: 60px; height: 60px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15), 0 6px 14px rgba(0, 0, 0, 0.35); }
-            .pool-hud[data-layout="max"] .ph-spin-dot { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 3px rgba(210, 53, 43, 0.25); }
-            .pool-hud[data-layout="max"] .ph-spin-l { font-size: 10px; }
-            .pool-hud[data-layout="max"] .ph-spin-v { font-size: 16px; }
-            .pool-hud[data-layout="max"] .ph-spinpop { left: 16px; bottom: 100px; padding: 14px; gap: 10px; }
+            .pool-hud[data-layout="max"] .ph-trophy { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 10px; font-size: 18px; font-weight: 700; }
+            .pool-hud[data-layout="max"] .ph-view { aspect-ratio: 1232 / 672; border: 0; border-radius: 12px; flex: 1 1 auto; }
+            .pool-hud[data-layout="max"] .ph-toast { right: auto; max-width: 460px; }
+            .pool-hud[data-layout="max"] .ph-toast-sub { font-size: 14px; }
+            .pool-hud[data-layout="max"] .ph-spinpop { padding: 14px; gap: 10px; }
             .pool-hud[data-layout="max"] .ph-spinpop-read { font-size: 13px; }
             .pool-hud[data-layout="max"] .ph-spinpop-ball { width: 160px; height: 160px; }
             .pool-hud[data-layout="max"] .ph-spinpop-ball .ph-spin-dot { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
             .pool-hud[data-layout="max"] .ph-spinpop-chips { gap: 6px; }
             .pool-hud[data-layout="max"] .ph-spinpop-chips .ph-btn { height: 26px; padding: 0 14px; font-size: 12px; }
-            .pool-hud[data-layout="max"] .ph-replace { right: 16px; bottom: 58px; height: 32px; padding: 0 13px; border-radius: 16px; font-size: 12px; }
-            .pool-hud[data-layout="max"] .ph-hint { right: 16px; bottom: 16px; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; }
-            .pool-hud[data-layout="max"] .ph-mini { right: 16px; bottom: 16px; transform: scale(1.3); transform-origin: right bottom; }
-            .pool-hud[data-layout="max"] .ph-view.is-calling .ph-replace { right: auto; left: 16px; bottom: 100px; }
+            /* 3D: the scene fills the frame to its edges and the header prints on it (white in every scheme). */
+            .pool-hud[data-bleed] .ph-view { position: absolute; inset: calc(-1 * var(--pt)) calc(-1 * var(--px)) calc(-1 * var(--pb)); width: auto; height: auto; aspect-ratio: auto; border-radius: 0; }
+            .pool-hud[data-bleed] :is(.ph-top, .ph-track) {
+                position: relative; z-index: 2; color: #ffffff; text-shadow: var(--pool-ink); --pool-text: #ffffff; --pool-muted: rgba(255, 255, 255, 0.78); --pool-accent-ink: var(--pool-accent-lite); --pool-hot-ink: var(--pool-hot-lite);
+                --pool-control: rgba(255, 255, 255, 0.12); --pool-control-line: rgba(255, 255, 255, 0.3); --pool-card-line: rgba(255, 255, 255, 0.3); --pool-hover: rgba(255, 255, 255, 0.16); --pool-hover-text-inv: #141119;
+            }
+            .pool-hud[data-bleed] .ph-top .ph-btn { text-shadow: inherit; }
+            .pool-hud[data-bleed] .ph-handoff { margin-top: auto; position: relative; z-index: 2; background: var(--pool-overlay-strong); color: var(--pool-overlay-text); --pool-muted: var(--pool-overlay-muted); }
+            .pool-hud[data-bleed] :is(.ph-sheet-scrim, .pu-scrim, .pu-screen) { inset: calc(-1 * var(--pt)) calc(-1 * var(--px)) calc(-1 * var(--pb)); border-radius: 0; }
+            .pool-hud[data-layout="max"][data-bleed] .pu-screen { padding: var(--pt) var(--px) var(--pb); }
+
             .pool-hud[data-layout="max"] .ph-handoff { width: 520px; align-self: center; }
 
             /* ── The Max view's surface ─────────────────────────────────── */
@@ -23527,17 +23707,18 @@
                 width: 1280px;
                 height: 800px;
                 box-sizing: border-box;
-                padding: 24px;
+                --pt: 24px; --px: 24px; --pb: 24px;
+                padding: var(--pt) var(--px) var(--pb);
                 border-radius: 20px;
                 transform-origin: 0 0;
                 overflow: hidden;
-                background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(118, 75, 162, 0.30) 0%, rgba(12, 13, 20, 0.98) 72%), #0b0c12;
+                background: linear-gradient(180deg, #17131d 0%, #0d0b11 100%);
                 border: 1px solid rgba(255, 255, 255, 0.12);
                 box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
             }
             @media (prefers-color-scheme: light) {
                 .pool-max-frame {
-                    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(118, 75, 162, 0.14) 0%, rgba(247, 246, 253, 0.98) 72%), #f5f4fb;
+                    background: linear-gradient(180deg, #faf8fc 0%, #efecf3 100%);
                     border-color: rgba(0, 0, 0, 0.08);
                     box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
                 }
@@ -23553,15 +23734,11 @@
             @container pool-hud (max-width: 359px) {
                 /* More room for a name beside its tag: a slimmer frames column, tighter padding. */
                 .pool-hud .ph-cards { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 6px; }
-                .pool-hud .ph-card { padding: 10px 9px; }
                 .pool-hud .ph-card-top { gap: 4px; }
                 /* The hand-off strip: the READY button gives the "Pass to" text its room. */
                 .pool-hud .ph-handoff { gap: 8px; padding-left: 8px; }
-                .pool-hud .ph-handoff-icon { width: 28px; height: 28px; }
+                .pool-hud .ph-handoff-icon { width: 22px; }
                 .pool-hud .ph-handoff .ph-primary { padding: 0 10px; font-size: 11px; letter-spacing: 0.03em; }
-                .pool-hud .ph-cam-more { display: none; }
-                .pool-hud .ph-cam button { padding: 0 8px; }
-                .pool-hud .ph-pill { padding: 0 9px; }
             }
             /* phRender marks a card is-tight when its name would be cut off beside the tag. */
             .pool-hud .ph-tag-short { display: none; }
@@ -23570,10 +23747,8 @@
             .pool-hud .ph-spin-side-s { display: none; }
             /* Cyberpunk's wider face: snooker's break-off pill would meet "2D · AUTO", so the toggle says 2D. */
             .retro-theme .pool-hud[data-game="snooker"][data-layout="compact"] .ph-cam-more { display: none; }
-            @container pool-hud (max-width: 359px) {
-                .pool-hud .ph-spin-side { display: none; }
-                .pool-hud .ph-spin-side-s { display: inline; }
-            }
+            .pool-hud[data-layout="compact"] .ph-spin-side { display: none; }
+            .pool-hud[data-layout="compact"] .ph-spin-side-s { display: inline; }
             .pool-hud .ph-ready-short { display: none; }
             .pool-hud .ph-handoff.is-tight .ph-ready-long { display: none; }
             .pool-hud .ph-handoff.is-tight .ph-ready-short { display: inline; }
@@ -23614,8 +23789,8 @@
                 border-radius: var(--pool-radius-sm); border: 1px solid var(--pool-overlay-line); background: transparent;
                 color: var(--pool-overlay-text); font-size: 12px; font-weight: 600; cursor: pointer;
             }
-            .pool-hud .ph-sheet-mode[aria-checked="true"] { border-color: var(--pool-accent); background: rgba(var(--pool-accent-rgb), 0.12); }
-            .pool-hud .ph-sheet-mode:hover { background: rgba(var(--pool-accent-rgb), 0.08); }
+            .pool-hud .ph-sheet-mode[aria-checked="true"] { border-color: var(--pool-accent); background: color-mix(in srgb, var(--pool-accent) 12%, transparent); }
+            .pool-hud .ph-sheet-mode:hover { background: color-mix(in srgb, var(--pool-accent) 8%, transparent); }
             .pool-hud .ph-sheet-l { font-size: 10px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); margin-bottom: 8px; }
             .pool-hud .ph-sheet-diffs { display: flex; flex-direction: column; gap: 4px; }
             .pool-hud .ph-sheet-diff {
@@ -23623,8 +23798,8 @@
                 border-radius: var(--pool-radius-sm); border: 1px solid transparent; background: transparent;
                 color: var(--pool-overlay-text); text-align: left; cursor: pointer;
             }
-            .pool-hud .ph-sheet-diff:hover { background: rgba(var(--pool-accent-rgb), 0.06); }
-            .pool-hud .ph-sheet-diff[aria-checked="true"] { border-color: rgba(var(--pool-accent-rgb), 0.45); background: rgba(var(--pool-accent-rgb), 0.08); }
+            .pool-hud .ph-sheet-diff:hover { background: color-mix(in srgb, var(--pool-accent) 6%, transparent); }
+            .pool-hud .ph-sheet-diff[aria-checked="true"] { border-color: color-mix(in srgb, var(--pool-accent) 45%, transparent); background: color-mix(in srgb, var(--pool-accent) 8%, transparent); }
             .pool-hud .ph-sheet-radio {
                 width: 18px; height: 18px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%;
                 border: 2px solid var(--pool-overlay-muted); display: flex; align-items: center; justify-content: center;
@@ -23637,7 +23812,7 @@
             .pool-hud .ph-sheet-dd { font-size: 11px; color: var(--pool-overlay-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-sheet-chip {
                 display: inline-flex; align-items: center; height: 16px; padding: 0 6px; border-radius: 8px; white-space: nowrap;
-                border: 1px solid rgba(var(--pool-accent-rgb), 0.45); color: var(--pool-accent-lite); font-size: 8px; letter-spacing: 0.12em;
+                border: 1px solid color-mix(in srgb, var(--pool-accent) 45%, transparent); color: var(--pool-accent-lite); font-size: 8px; letter-spacing: 0.12em;
             }
             .pool-hud .ph-sheet-note { font-size: 11px; color: var(--pool-overlay-muted); padding: 6px 12px 0; }
             .pool-hud .ph-sheet-pvp {
@@ -23655,11 +23830,11 @@
                 font: inherit; font-size: 13px; outline: none;
             }
             .pool-hud .ph-sheet-input::placeholder { color: var(--pool-overlay-muted); }
-            .pool-hud .ph-sheet-input:focus { border-color: var(--pool-accent); box-shadow: 0 0 0 3px rgba(var(--pool-accent-rgb), 0.2); }
+            .pool-hud .ph-sheet-input:focus { border-color: var(--pool-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pool-accent) 20%, transparent); }
             .pool-hud[data-layout="max"] .ph-sheet { left: 50%; right: auto; width: 520px; transform: translateX(-50%); bottom: 24px; }
             .pool-hud[data-layout="max"] .ph-sheet-scrim { border-radius: 20px; }
             @container pool-hud (max-width: 359px) {
-                .pool-hud .ph-sheet { padding: 12px; gap: 10px; }
+                .pool-hud .ph-sheet { padding: 12px; gap: 9px; }
                 .pool-hud .ph-sheet-diff { gap: 10px; padding: 0 10px; }
             }
 
@@ -23671,7 +23846,7 @@
             .pool-hud .ph-tourhead-n { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-tourhead-f {
                 display: flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; flex-shrink: 0; white-space: nowrap;
-                border: 1px solid rgba(var(--pool-accent-rgb), 0.35); color: var(--pool-accent-ink); font-size: 10px;
+                border: 1px solid color-mix(in srgb, var(--pool-accent) 35%, transparent); color: var(--pool-accent-ink); font-size: 10px;
             }
             .pool-hud[data-layout="max"] .ph-tourhead { justify-content: flex-start; gap: 14px; }
             .pool-hud[data-layout="max"] .ph-tourhead-n { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 20px; line-height: 1.1; white-space: normal; text-wrap: balance; }
@@ -23701,7 +23876,7 @@
                 height: 40px; padding: 0 12px; flex-shrink: 0; font-size: 12px;
                 color: var(--pool-overlay-text); background: rgba(255, 255, 255, 0.06); border-color: var(--pool-overlay-line);
             }
-            .pool-hud .ph-net-row .ph-btn.is-go { color: var(--pool-accent-lite); border-color: rgba(var(--pool-accent-rgb), 0.6); background: rgba(var(--pool-accent-rgb), 0.12); }
+            .pool-hud .ph-net-row .ph-btn.is-go { color: var(--pool-accent-lite); border-color: color-mix(in srgb, var(--pool-accent) 60%, transparent); background: color-mix(in srgb, var(--pool-accent) 12%, transparent); }
             .pool-hud .ph-net-row a.ph-btn { display: inline-flex; align-items: center; text-decoration: none; }
             .pool-hud .ph-net-row .ph-btn:disabled { opacity: 0.45; cursor: default; }
             .pool-hud .ph-net-st { font-size: 12px; color: var(--pool-overlay-muted); min-height: 16px; }
@@ -23713,7 +23888,7 @@
                 min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; box-sizing: border-box;
                 border-radius: var(--pool-radius-sm); border: 1px solid var(--pool-overlay-line);
             }
-            .pool-hud .ph-net-row.is-invite { border-color: rgba(var(--pool-accent-rgb), 0.55); background: rgba(var(--pool-accent-rgb), 0.08); }
+            .pool-hud .ph-net-row.is-invite { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); background: color-mix(in srgb, var(--pool-accent) 8%, transparent); }
             .pool-hud .ph-net-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-net-sub { font-size: 11px; font-weight: 500; color: var(--pool-overlay-muted); white-space: normal; }
             .pool-hud .ph-net-bo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -23734,7 +23909,7 @@
             /* Online reactions: a small bubble under each player's card, and the React tray. */
             .pool-hud .ph-bubble {
                 position: absolute; top: 52px; z-index: 4; max-width: calc(50% - 16px); box-sizing: border-box; padding: 5px 9px;
-                border-radius: 10px; background: var(--pool-overlay-strong); border: 1px solid rgba(var(--pool-accent-rgb), 0.55);
+                border-radius: 10px; background: var(--pool-overlay-strong); border: 1px solid color-mix(in srgb, var(--pool-accent) 55%, transparent);
                 color: var(--pool-overlay-text); font-size: 11px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;
                 box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); pointer-events: none; animation: ph-bubble-in 0.18s ease-out;
             }
@@ -23752,8 +23927,8 @@
                 height: 36px; padding: 0; border-radius: var(--pool-radius-sm); border: 1px solid var(--pool-overlay-line); background: rgba(255, 255, 255, 0.04);
                 color: var(--pool-overlay-text); font: 600 16px var(--pool-body, system-ui), system-ui, sans-serif; cursor: pointer;
             }
-            .pool-hud .ph-react-q:hover { background: rgba(var(--pool-accent-rgb), 0.14); }
-            .pool-hud .ph-react-q:focus-visible, .pool-hud .ph-react-in:focus { outline: none; border-color: var(--pool-accent); box-shadow: 0 0 0 3px rgba(var(--pool-accent-rgb), 0.2); }
+            .pool-hud .ph-react-q:hover { background: color-mix(in srgb, var(--pool-accent) 14%, transparent); }
+            .pool-hud .ph-react-q:focus-visible, .pool-hud .ph-react-in:focus { outline: none; border-color: var(--pool-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pool-accent) 20%, transparent); }
             .pool-hud .ph-react-form { display: flex; gap: 6px; }
             .pool-hud .ph-react-in {
                 flex: 1 1 auto; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 10px; border-radius: var(--pool-radius-sm);
@@ -23767,7 +23942,7 @@
             .pool-hud .ph-cuenew.ph-invite { flex-wrap: wrap; row-gap: 6px; padding-bottom: 6px; z-index: 8; }
             .pool-hud .ph-invite .ph-cuenew-t { flex: 1 1 calc(100% - 52px); }
             .pool-hud .ph-invite [data-ph="invitego"] { flex: 1 1 auto; margin-left: 42px; }
-            .pool-hud .ph-net-bo .ph-btn[aria-checked="true"] { border-color: var(--pool-accent); background: rgba(var(--pool-accent-rgb), 0.16); color: var(--pool-accent-lite); }
+            .pool-hud .ph-net-bo .ph-btn[aria-checked="true"] { border-color: var(--pool-accent); background: color-mix(in srgb, var(--pool-accent) 16%, transparent); color: var(--pool-accent-lite); }
 
             /* ── Tournament screens (pool-tour-ui.js) ───────────────────── */
             /* Each screen covers the panel; its body scrolls, its primary button stays pinned.
@@ -23791,7 +23966,7 @@
             .pool-hud .pu-title:empty { display: none; }
             .pool-hud .pu-pill {
                 display: flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; flex-shrink: 0; white-space: nowrap;
-                border: 1px solid rgba(var(--pool-accent-rgb), 0.35); color: var(--pool-accent-ink);
+                border: 1px solid color-mix(in srgb, var(--pool-accent) 35%, transparent); color: var(--pool-accent-ink);
                 font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 9px; letter-spacing: 0.12em;
             }
             .pool-hud .pu-body {
@@ -23841,7 +24016,7 @@
                 font: inherit; font-size: 13px; outline: none;
             }
             .pool-hud .pu-input::placeholder { color: var(--pool-faint); }
-            .pool-hud .pu-input:focus { border-color: var(--pool-accent); box-shadow: 0 0 0 3px rgba(var(--pool-accent-rgb), 0.2); }
+            .pool-hud .pu-input:focus { border-color: var(--pool-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pool-accent) 20%, transparent); }
             .pool-hud .pu-input.is-you { padding-right: 64px; }
             .pool-hud .pu-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
             .pool-hud .pu-count-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -23860,7 +24035,7 @@
             .pool-hud .pu-player-in { position: relative; }
             .pool-hud .pu-you {
                 position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px;
-                height: 20px; padding: 0 7px; border-radius: 10px; border: 1px solid rgba(var(--pool-accent-rgb), 0.4); color: var(--pool-accent-ink);
+                height: 20px; padding: 0 7px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--pool-accent) 40%, transparent); color: var(--pool-accent-ink);
                 font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 9px; letter-spacing: 0.12em; pointer-events: none;
             }
             .pool-hud .pu-races { display: grid; gap: 8px; }
@@ -23898,13 +24073,13 @@
                 display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; overflow: hidden;
             }
             .pool-hud .pu-tabs button svg { color: var(--pool-accent-ink); flex-shrink: 0; }
-            .pool-hud .pu-tabs button[aria-selected="true"] { background: var(--pool-card); border-color: rgba(var(--pool-accent-rgb), 0.5); color: var(--pool-text); }
+            .pool-hud .pu-tabs button[aria-selected="true"] { background: var(--pool-card); border-color: color-mix(in srgb, var(--pool-accent) 50%, transparent); color: var(--pool-text); }
             .pool-hud .pu-match {
                 display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--pool-radius-sm);
                 background: var(--pool-card); border: 1px solid var(--pool-card-line); flex-shrink: 0;
             }
             .pool-hud .pu-match.is-live { border-color: var(--pool-accent); box-shadow: var(--pool-glow); }
-            .pool-hud .pu-match.is-next { border-color: rgba(var(--pool-accent-rgb), 0.55); }
+            .pool-hud .pu-match.is-next { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); }
             .pool-hud .pu-match-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
             .pool-hud .pu-mrow { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 13px; }
             .pool-hud .pu-mseed { font-family: var(--pool-num); font-size: 11px; color: var(--pool-faint); }
@@ -23919,7 +24094,7 @@
                 font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 8px; letter-spacing: 0.12em; font-style: normal;
             }
             .pool-hud .pu-chip.is-live { border-color: var(--pool-accent); color: var(--pool-accent-ink); }
-            .pool-hud .pu-chip.is-next { border-color: rgba(var(--pool-accent-rgb), 0.5); color: var(--pool-accent-ink); }
+            .pool-hud .pu-chip.is-next { border-color: color-mix(in srgb, var(--pool-accent) 50%, transparent); color: var(--pool-accent-ink); }
             .pool-hud .pu-chip.is-bye { color: var(--pool-faint); }
 
             /* The tree (laid out by puTree) */
@@ -23937,9 +24112,9 @@
                 border-radius: 8px; border: 1px solid var(--pool-card-line); background: var(--pool-screen);
             }
             .pool-hud .pu-tr-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--pool-card); pointer-events: none; }
-            .pool-hud .pu-tr-card.is-path { border-color: rgba(var(--pool-accent-rgb), 0.55); }
+            .pool-hud .pu-tr-card.is-path { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); }
             .pool-hud .pu-tr-card.is-live { border-color: var(--pool-accent); box-shadow: var(--pool-glow); }
-            .pool-hud .pu-tr-card.is-next { border-color: rgba(var(--pool-accent-rgb), 0.55); }
+            .pool-hud .pu-tr-card.is-next { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); }
             .pool-hud .pu-tr-card .pu-chip { position: absolute; right: 6px; top: -8px; }
             .pool-hud .pu-tr-row { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 12px; min-height: 0; flex: 1 1 0; }
             .pool-hud .pu-tr-seed { font-family: var(--pool-num); font-size: 10px; color: var(--pool-faint); }
@@ -23949,7 +24124,7 @@
             .pool-hud .pu-tr-row.is-lose { color: var(--pool-muted); }
             .pool-hud .pu-tr-row.is-tbd { color: var(--pool-faint); font-style: italic; }
             .pool-hud .pu-tree.is-mini .pu-tr-card { padding: 0 5px; border-radius: 6px; }
-            .pool-hud .pu-tree.is-mini .pu-tr-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; font-size: 9.5px; }
+            .pool-hud .pu-tree.is-mini .pu-tr-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; font-size: 9px; line-height: 1; }
             .pool-hud .pu-tr-champ {
                 position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
                 padding: 0 8px; border-radius: var(--pool-radius-sm); border: 1px solid var(--pool-card-line); background: var(--pool-card); color: var(--pool-muted);
@@ -23986,7 +24161,7 @@
             /* Match result */
             .pool-hud .pu-won {
                 display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: var(--pool-radius);
-                border: 1px solid rgba(var(--pool-accent-rgb), 0.45); background: rgba(var(--pool-accent-rgb), 0.08); flex-shrink: 0;
+                border: 1px solid color-mix(in srgb, var(--pool-accent) 45%, transparent); background: color-mix(in srgb, var(--pool-accent) 8%, transparent); flex-shrink: 0;
             }
             .pool-hud .pu-won-top { display: flex; align-items: center; gap: 12px; }
             .pool-hud .pu-won-top .pu-avatar { width: 44px; height: 44px; font-size: 17px; }
@@ -23999,7 +24174,7 @@
                 background: var(--pool-control); border: 1px solid var(--pool-control-line); font-size: 12px;
             }
             .pool-hud .pu-frame > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .pool-hud .pu-frame.is-win { border-color: rgba(var(--pool-accent-rgb), 0.45); }
+            .pool-hud .pu-frame.is-win { border-color: color-mix(in srgb, var(--pool-accent) 45%, transparent); }
             /* Snooker's result: a 28 px row per frame (its points, winner first), then the high break. */
             .pool-hud .pu-frows { display: flex; flex-direction: column; gap: 4px; }
             .pool-hud .pu-frow { height: 28px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--pool-radius-sm); background: var(--pool-control); min-width: 0; }
@@ -24008,7 +24183,7 @@
             .pool-hud .pu-frow-n { flex-grow: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .pu-frow-p { font-family: var(--pool-num); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; flex-shrink: 0; }
             .pool-hud .pu-frow.is-lost .pu-frow-n, .pool-hud .pu-frow.is-lost .pu-frow-p { color: var(--pool-muted); font-weight: 500; }
-            .pool-hud .pu-frow.is-high { background: transparent; border: 1px solid rgba(var(--pool-accent-rgb), 0.35); }
+            .pool-hud .pu-frow.is-high { background: transparent; border: 1px solid color-mix(in srgb, var(--pool-accent) 35%, transparent); }
             .pool-hud .pu-frow.is-high .pu-frow-l { color: var(--pool-accent-ink); }
             .pool-hud .pu-frow.is-high .pu-frow-p { font-weight: 700; }
             .pool-hud .pu-out {
@@ -24021,7 +24196,7 @@
             /* Champion: a quiet rise, the run, the final bracket */
             .pool-hud .pu-champ-x { position: absolute; right: 12px; top: 12px; z-index: 1; }
             .pool-hud .pu-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 44px 4px; text-align: center; flex-shrink: 0; animation: pu-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-            .pool-hud .pu-hero-cup { display: flex; padding: 10px; border-radius: 50%; color: var(--pool-accent-ink); background: radial-gradient(circle, rgba(var(--pool-accent-rgb), 0.2) 0%, rgba(var(--pool-accent-rgb), 0) 70%); }
+            .pool-hud .pu-hero-cup { display: flex; padding: 10px; border-radius: 50%; color: var(--pool-accent-ink); background: radial-gradient(circle, color-mix(in srgb, var(--pool-accent) 20%, transparent) 0%, color-mix(in srgb, var(--pool-accent) 0%, transparent) 70%); }
             .pool-hud .pu-hero .pu-note { text-wrap: balance; }
             .pool-hud .pu-hero-n { max-width: 100%; font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
             @keyframes pu-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -24030,7 +24205,7 @@
                 display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px;
                 border-radius: var(--pool-radius-sm); background: var(--pool-card); border: 1px solid var(--pool-card-line);
             }
-            .pool-hud .pu-run.is-final { border-color: rgba(var(--pool-accent-rgb), 0.45); }
+            .pool-hud .pu-run.is-final { border-color: color-mix(in srgb, var(--pool-accent) 45%, transparent); }
             .pool-hud .pu-run-t { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .pu-run-t.is-muted { color: var(--pool-muted); }
             .pool-hud .pu-run-s { font-family: var(--pool-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; }
@@ -24075,11 +24250,11 @@
             }
             .pool-hud .pu-dlg {
                 width: min(320px, calc(100% - 32px)); box-sizing: border-box; padding: 20px; border-radius: var(--pool-radius);
-                background: var(--pool-overlay-strong); border: 1px solid rgba(var(--pool-accent-rgb), 0.45); color: var(--pool-overlay-text);
+                background: var(--pool-overlay-strong); border: 1px solid color-mix(in srgb, var(--pool-accent) 45%, transparent); color: var(--pool-overlay-text);
                 box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 14px;
             }
             .pool-hud .pu-dlg.is-hot { border-color: rgba(var(--pool-hot-rgb), 0.5); background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
-            .pool-hud .pu-dlg-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.14); color: var(--pool-accent); }
+            .pool-hud .pu-dlg-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--pool-accent) 14%, transparent); color: var(--pool-accent); }
             .pool-hud .pu-dlg.is-hot .pu-dlg-icon { background: rgba(var(--pool-hot-rgb), 0.16); color: var(--pool-hot); }
             .pool-hud .pu-dlg-t { display: flex; flex-direction: column; gap: 4px; }
             .pool-hud .pu-dlg-title { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
@@ -24203,7 +24378,7 @@
                 right: 10px; bottom: 10px; width: 160px; box-sizing: border-box; padding: 8px 8px 10px; border-radius: var(--pool-radius);
                 display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
             }
-            .pool-hud .ph-chips.is-set, .pool-hud .ph-chips.is-power { border-color: rgba(var(--pool-accent-rgb), 0.55); }
+            .pool-hud .ph-chips.is-set, .pool-hud .ph-chips.is-power { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); }
             .pool-hud .ph-chips.is-hot { border-color: rgba(var(--pool-hot-rgb), 0.6); }
             .pool-hud .ph-chips-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 44px; }
             .pool-hud .ph-chip { height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -24219,7 +24394,7 @@
             .pool-hud .ph-chips-cap { text-align: center; font-size: 12px; font-weight: 600; color: var(--pool-overlay-text); white-space: nowrap; }
             .pool-hud .ph-chips.is-set .ph-chips-cap, .pool-hud .ph-chips.is-power .ph-chips-cap { color: var(--pool-accent-lite); }
             .pool-hud .ph-chips.is-hot .ph-chips-cap { color: var(--pool-hot-lite); }
-            .pool-hud .ph-chips.is-call { border-color: rgba(var(--pool-accent-rgb), 0.6); }
+            .pool-hud .ph-chips.is-call { border-color: color-mix(in srgb, var(--pool-accent) 60%, transparent); }
             .pool-hud .ph-chips.is-call .ph-chips-cap { color: var(--pool-accent-lite); }
             /* Folded with a call to make (3D): the pocket map beside the chip, the caption under
                them in compact (a 144 x 78 card, gauge stepped up over it); Max keeps a row. */
@@ -24230,17 +24405,12 @@
             .pool-hud[data-layout="compact"] .ph-chips[data-fold][data-pad] .ph-chips-grid { grid-area: chip; }
             .pool-hud[data-layout="compact"] .ph-chips[data-fold][data-pad] .ph-chips-cap { grid-area: cap; }
             .pool-hud[data-layout="compact"] .ph-chips[data-fold][data-pad] .ph-chips-pad { grid-area: pad; }
-            .pool-hud[data-layout="compact"] .ph-view.is-nompad .ph-gauge { bottom: 98px; height: min(140px, calc(100% - 248px)); }
-            .pool-hud[data-layout="compact"] .ph-view.is-nompad .ph-lock { bottom: calc(102px + min(140px, calc(100% - 248px))); }
-            /* With the chips in the corner, the gauge steps up and Move cue ball goes bottom left. */
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating:not(.is-nomfold) .ph-gauge { bottom: 146px; height: min(140px, calc(100% - 290px)); }
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating:not(.is-nomfold) .ph-lock { bottom: calc(150px + min(140px, calc(100% - 290px))); }
+
             /* Folded once nominated: that chip and the caption in a row; the chip reopens the six. */
             .pool-hud .ph-chips[data-fold] { width: max-content; flex-direction: row; align-items: center; gap: 4px; padding: 6px 14px 6px 6px; }
             .pool-hud .ph-chips[data-fold] .ph-chips-grid { display: flex; }
             .pool-hud .ph-chips[data-fold] .ph-chip { width: 44px; }
             .pool-hud .ph-chips[data-fold] .ph-chip:not([aria-checked="true"]) { display: none; }
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating .ph-replace { right: auto; left: 10px; bottom: 62px; }
 
             /* The frame-over dialog: tighter, with SCORE and HIGH BREAK two up. */
             .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-dialog { padding: 16px; gap: 10px; }
@@ -24253,13 +24423,13 @@
 
             /* Concede the frame?: an alert dialog, CONCEDE hot. */
             .pool-hud .ph-dialog.is-alert { width: min(300px, calc(100% - 32px)); padding: 20px; gap: 14px; border-color: rgba(var(--pool-hot-rgb), 0.55); background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
-            .pool-hud .ph-dialog.is-alert .ph-dialog-icon { background: rgba(var(--pool-hot-rgb), 0.16); color: var(--pool-hot); }
+            .pool-hud .ph-dialog.is-alert .ph-dialog-icon { color: var(--pool-hot); }
             .pool-hud .ph-cdlg-t { display: flex; flex-direction: column; gap: 6px; }
             .pool-hud .ph-cdlg-t .ph-dialog-title { font-size: 22px; line-height: 1.15; }
             .pool-hud .ph-primary.is-hot { background: var(--pool-hot-fill); color: #ffffff; font-size: 14px; }
 
             /* Max. */
-            .pool-max-frame.is-snooker { padding: 12px 24px 16px; }
+            .pool-max-frame.is-snooker { --pt: 12px; --pb: 16px; }
             .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] { gap: 8px; }
             .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-frames { width: 80px; }
             .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-frames-n { font-size: 28px; }
@@ -24280,41 +24450,22 @@
             .pool-hud[data-layout="max"] .ph-chip span { width: 42px; height: 42px; font-size: 18px; }
             .pool-hud[data-layout="max"] .ph-chips-cap { font-size: 14px; }
 
-            /* Max: the corner overlays leave the true-scale pockets. ⚙️ Max View puts them on the
-               full table (default; between corner and middle pockets, with phShy) or off it,
-               between two bars (data-bars). Only the lean slider and gauge stay by the cushions. */
-            /* Both: spin, the chips and the call card in rows, 56 px tall. */
-            .pool-hud[data-layout="max"] .ph-spin { height: 56px; padding: 0 18px 0 5px; border-radius: 28px; }
-            .pool-hud[data-layout="max"] .ph-spin-ball { width: 46px; height: 46px; }
-            .pool-hud[data-layout="max"] .ph-mini { transform: none; flex-direction: row; gap: 10px; padding: 3px 6px 3px 14px; }
+                        /* Max: the chips and the call card in rows. ⚙️ Max View "bars" lays the table between two bars that take the controls. */
+            .pool-hud[data-layout="max"] .ph-mini { flex-direction: row; gap: 10px; padding: 3px 6px 3px 14px; }
             .pool-hud[data-layout="max"] .ph-mini-cap { font-size: 13px; }
-            .pool-hud[data-layout="max"] .ph-chips, .pool-hud[data-layout="max"] .ph-chips[data-fold] {
-                width: max-content; flex-direction: row; align-items: center; gap: 10px; padding: 3px 18px 3px 3px; border-radius: 28px;
-            }
-            .pool-hud[data-layout="max"] .ph-chips-grid { display: grid; grid-template-columns: repeat(7, 50px); grid-auto-rows: 50px; }
-            .pool-hud[data-layout="max"] .ph-chips[data-fold] .ph-chips-grid { display: flex; }
-            .pool-hud[data-layout="max"] .ph-chip, .pool-hud[data-layout="max"] .ph-chips[data-fold] .ph-chip { width: 50px; height: 50px; }
-            /* Full table: each on a long cushion a quarter of the way in; Move cue ball and the picker above spin. */
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-cam, .pool-hud[data-layout="max"]:not([data-bars]) .ph-spin, .pool-hud[data-layout="max"]:not([data-bars]) .ph-spinpop,
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-view .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-view.is-calling .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-view.is-nominating .ph-replace { left: 25%; right: auto; transform: translateX(-50%); }
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-pill, .pool-hud[data-layout="max"]:not([data-bars]) .ph-hint, .pool-hud[data-layout="max"]:not([data-bars]) .ph-mini, .pool-hud[data-layout="max"]:not([data-bars]) .ph-chips { left: 75%; right: auto; transform: translateX(-50%); }
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-view .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-view.is-calling .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-view.is-nominating .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-spinpop { bottom: 84px; }
-            /* Between bars: poolFit sizes the canvas between them; canvas-placed marks offset by the top bar. */
             .pool-hud[data-layout="max"][data-bars] { --ph-bar-t: 60px; --ph-bar-b: 68px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-canvas { top: var(--ph-bar-t); height: calc(100% - var(--ph-bar-t) - var(--ph-bar-b)); }
-            .pool-hud[data-layout="max"][data-bars] .ph-view::before {
-                content: ''; position: absolute; inset: 0; pointer-events: none;
-                background: linear-gradient(var(--pool-overlay-line), var(--pool-overlay-line)) 0 calc(var(--ph-bar-t) - 1px) / 100% 1px no-repeat,
-                    linear-gradient(var(--pool-overlay-line), var(--pool-overlay-line)) 0 calc(100% - var(--ph-bar-b)) / 100% 1px no-repeat;
-            }
+            .pool-hud[data-layout="max"][data-bars] .ph-canvas, .pool-hud[data-layout="max"][data-bars] .ph-gl { top: var(--ph-bar-t); height: calc(100% - var(--ph-bar-t) - var(--ph-bar-b)); }
+            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-layer { background: none; }
             .pool-hud[data-layout="max"][data-bars] .ph-bihnote { margin-top: var(--ph-bar-t); }
-            .pool-hud[data-layout="max"][data-bars] .ph-cam { top: 8px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-pill { top: 13px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-spin, .pool-hud[data-layout="max"][data-bars] .ph-mini, .pool-hud[data-layout="max"][data-bars] .ph-chips { bottom: 6px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-spinpop { bottom: calc(var(--ph-bar-b) + 8px); }
-            .pool-hud[data-layout="max"][data-bars] .ph-hint { bottom: 17px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-replace, .pool-hud[data-layout="max"][data-bars] .ph-view.is-calling .ph-replace,
-            .pool-hud[data-layout="max"][data-bars] .ph-view.is-nominating .ph-replace { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); }
+            .pool-hud[data-layout="max"][data-bars] :is(.ph-cam, .ph-pill) { top: 15px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-lean { top: calc(var(--ph-bar-t) + 20px); }
+            .pool-hud[data-layout="max"][data-bars] .ph-spin { bottom: 10px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-hint { bottom: 16px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-keys { bottom: 4px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-view:is(.is-nominating, .is-calling) .ph-keys { right: 380px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-view :is(.ph-mini, .ph-chips) { bottom: 6px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-spinpop { bottom: calc(var(--ph-bar-b) + 8px); }
+            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-replace { left: 200px; right: auto; bottom: 19px; transform: none; }
 
             /* The pool panel's title (poolRenderTitle): 🎱 | 🔴, the game on the table lit, then its name.
                The 8-ball is black: fainter than 0.6 and it disappears on the dark panel. */
@@ -24330,7 +24481,7 @@
             }
             /* ── The cue collection ─────────────────────────────────────── */
             /* Dark glass over the panel, as the Game mode sheet; Max centres it as a column. */
-            .pool-hud .ph-cues { position: absolute; inset: 0; z-index: 9; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border: 1px solid var(--pool-overlay-line); color: var(--pool-overlay-text); backdrop-filter: var(--pool-overlay-blur); -webkit-backdrop-filter: var(--pool-overlay-blur); }
+            .pool-hud .ph-cues { position: absolute; inset: 0; z-index: 9; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border: 1px solid var(--pool-overlay-line); color: var(--pool-overlay-text); }
             .pool-hud[data-layout="max"] .ph-cues { inset: 72px auto 16px 50%; width: min(520px, calc(100% - 32px)); transform: translateX(-50%); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); }
             .pool-hud .ph-cues-head { flex-shrink: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
             .pool-hud .ph-cues-t, .pool-hud .ph-cue-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex-grow: 1; }
@@ -24347,8 +24498,8 @@
             .pool-hud .ph-cues-filter .ph-btn:hover { background: var(--pool-hover); color: var(--pool-hover-text); }
             .pool-hud .ph-cues-list { flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: var(--pool-overlay-line) transparent; }
             .pool-hud .ph-cue-card { flex-shrink: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; border-radius: var(--pool-radius); border: 1px solid var(--pool-overlay-line); background: rgba(255, 255, 255, 0.04); }
-            .pool-hud .ph-cue-card.is-eq, .pool-hud .ph-cue-card.is-hero { border-color: rgba(var(--pool-accent-rgb), 0.45); }
-            .pool-hud .ph-cue-card.is-just { border-color: rgba(var(--pool-accent-rgb), 0.8); }
+            .pool-hud .ph-cue-card.is-eq, .pool-hud .ph-cue-card.is-hero { border-color: color-mix(in srgb, var(--pool-accent) 45%, transparent); }
+            .pool-hud .ph-cue-card.is-just { border-color: color-mix(in srgb, var(--pool-accent) 80%, transparent); }
             /* The cues are materials: the same in every theme, on a dark strip. */
             .pool-hud .ph-cue-cv { display: block; width: 100%; height: 24px; border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
             .pool-hud .ph-cue-show { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
@@ -24358,12 +24509,12 @@
             .pool-hud .ph-cue-card.is-locked .ph-cue-cv { opacity: 0.5; }
             .pool-hud .ph-cue-row { min-height: 44px; display: flex; align-items: center; gap: 10px; }
             .pool-hud .ph-cue-row.is-head { min-height: 32px; }
-            .pool-hud .ph-cue-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.14); color: var(--pool-accent-lite); }
+            .pool-hud .ph-cue-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--pool-accent) 14%, transparent); color: var(--pool-accent-lite); }
             .pool-hud .is-locked .ph-cue-icon { background: rgba(255, 255, 255, 0.06); color: var(--pool-overlay-muted); }
             .pool-hud .ph-cue-n { display: flex; align-items: center; gap: 6px; font-family: var(--pool-display); font-size: 15px; font-weight: 600; white-space: nowrap; }
-            .pool-hud .ph-cue-tag { flex-shrink: 0; height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 5px; border-radius: var(--pool-radius-sm); font-size: 10px; letter-spacing: 0.12em; color: var(--pool-accent-lite); background: rgba(var(--pool-accent-rgb), 0.12); }
+            .pool-hud .ph-cue-tag { flex-shrink: 0; height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 5px; border-radius: var(--pool-radius-sm); font-size: 10px; letter-spacing: 0.12em; color: var(--pool-accent-lite); background: color-mix(in srgb, var(--pool-accent) 12%, transparent); }
             .pool-hud .ph-cue-tag.is-lock { padding: 0 4px; background: transparent; color: var(--pool-overlay-muted); }
-            .pool-hud .ph-cue-new { height: 16px; padding: 0 6px; display: inline-flex; align-items: center; border-radius: 8px; font-size: 8px; letter-spacing: 0.12em; border: 1px solid rgba(var(--pool-accent-rgb), 0.55); color: var(--pool-accent-lite); }
+            .pool-hud .ph-cue-new { height: 16px; padding: 0 6px; display: inline-flex; align-items: center; border-radius: 8px; font-size: 8px; letter-spacing: 0.12em; border: 1px solid color-mix(in srgb, var(--pool-accent) 55%, transparent); color: var(--pool-accent-lite); }
             /* Rarity in 8 Ball Pool's colours: Common grey, Rare blue, Epic purple, Legendary gold. */
             .pool-hud .ph-cue-rar { font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pool-overlay-muted); }
             .pool-hud .ph-cue-rar[data-rarity="rare"] { color: #6CB4F5; }
@@ -24376,7 +24527,7 @@
             .pool-hud .ph-cue-bar .ph-label { width: 38px; flex-shrink: 0; font-size: 9px; letter-spacing: 0.1em; color: var(--pool-overlay-muted); }
             .pool-hud .ph-cue-segs { flex-grow: 1; display: flex; gap: 2px; }
             .pool-hud .ph-cue-segs i { flex: 1; height: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); }
-            .pool-hud .ph-cue-segs i.up { background: transparent; box-shadow: inset 0 0 0 1px rgba(var(--pool-accent-rgb), 0.6); }
+            .pool-hud .ph-cue-segs i.up { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pool-accent) 60%, transparent); }
             .pool-hud .ph-cue-segs i.on { background: var(--pool-accent); }
             .pool-hud .ph-cue-bar .ph-num { width: 16px; text-align: right; font-size: 11px; font-weight: 600; }
             .pool-hud .ph-cue-just { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--pool-accent-lite); }
@@ -24402,9 +24553,9 @@
             .retro-theme .pool-hud .ph-ctrls { background: var(--pool-screen); }
             .retro-theme .pool-hud .ph-ctrl-sec, .retro-theme .pool-hud .ph-kbd, .retro-theme .pool-hud .ph-helpq { border-radius: 0; }
             /* "New cue": over the table, below the camera toggle, until equipped or dismissed. */
-            .pool-hud .ph-cuenew { left: 10px; right: 10px; top: 50px; box-sizing: border-box; padding: 6px 6px 6px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border-color: rgba(var(--pool-accent-rgb), 0.6); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); pointer-events: auto; z-index: 3; }
+            .pool-hud .ph-cuenew { left: 10px; right: 10px; top: 50px; box-sizing: border-box; padding: 6px 6px 6px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border-color: color-mix(in srgb, var(--pool-accent) 60%, transparent); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); pointer-events: auto; z-index: 3; }
             .pool-hud[data-layout="max"] .ph-cuenew { left: 16px; right: auto; top: 16px; width: 420px; }
-            .pool-hud .ph-cuenew-i { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.16); color: var(--pool-accent); }
+            .pool-hud .ph-cuenew-i { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--pool-accent) 16%, transparent); color: var(--pool-accent); }
             .pool-hud .ph-cuenew-t { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-cuenew-t .ph-label { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-accent-lite); }
             .pool-hud .ph-cuenew .ph-btn { flex-shrink: 0; height: 44px; padding: 0 14px; font-size: 12px; color: var(--pool-overlay-text); background: rgba(255, 255, 255, 0.06); border-color: var(--pool-overlay-line); }
@@ -24421,717 +24572,197 @@
                 .attendance-summary:not(.retro-theme) .pool-cue-pill:hover { background: rgba(0, 0, 0, 0.08); }
             }
 
-            /* ── Table controls, compact ────────────────────────────────── */
-            /* Small enough to stay off the cloth: the 2D/3D switch and the shot pill top, spin and
-               the colour chips / hint bottom. Information (pill, hint) lets clicks through. */
-            .pool-hud .ph-view { --ctl: 24px; --ctl-max: 24px; }
-            .pool-hud[data-layout="max"] .ph-view { --ctl: 28px; --ctl-max: 28px; }
-            .pool-hud .ph-view .ph-cam, .pool-hud[data-layout="max"] .ph-view .ph-cam { top: 8px; left: 8px; gap: 2px; padding: 2px; border-radius: calc(var(--ctl) / 2); }
-            .pool-hud .ph-view .ph-cam button, .pool-hud[data-layout="max"] .ph-view .ph-cam button { height: calc(var(--ctl) - 4px); padding: 0 9px; gap: 4px; font-size: 11px; border-radius: calc(var(--ctl) / 2 - 2px); }
-            .pool-hud .ph-view .ph-pill, .pool-hud[data-layout="max"] .ph-view .ph-pill { top: 8px; right: 8px; height: var(--ctl); padding: 0 10px; gap: 6px; border-radius: calc(var(--ctl) / 2); font-size: 11px; pointer-events: none; }
-            .pool-hud .ph-view .ph-hint, .pool-hud[data-layout="max"] .ph-view .ph-hint { bottom: 8px; right: 8px; height: var(--ctl); padding: 0 10px; border-radius: calc(var(--ctl) / 2); font-size: 11px; pointer-events: none; }
-            .pool-hud .ph-view .ph-spin, .pool-hud[data-layout="max"] .ph-view .ph-spin { bottom: 8px; left: 8px; height: var(--ctl); padding: 0 10px 0 2px; gap: 6px; border-radius: calc(var(--ctl) / 2); }
-            .pool-hud .ph-view .ph-spin-ball, .pool-hud[data-layout="max"] .ph-view .ph-spin-ball { width: calc(var(--ctl) - 4px); height: calc(var(--ctl) - 4px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
-            .pool-hud .ph-view .ph-spin-dot, .pool-hud[data-layout="max"] .ph-view .ph-spin .ph-spin-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: 0 0 0 1px rgba(210, 53, 43, 0.3); }
-            .pool-hud .ph-view .ph-spin-l { display: none; }
-            .pool-hud .ph-view .ph-spin-v, .pool-hud[data-layout="max"] .ph-view .ph-spin-v { font-size: 11px; }
-            .pool-hud .ph-view .ph-spinpop, .pool-hud[data-layout="max"] .ph-view .ph-spinpop { bottom: calc(var(--ctl) + 16px); }
-            .pool-hud .ph-view .ph-replace, .pool-hud[data-layout="max"] .ph-view .ph-replace { bottom: calc(var(--ctl) + 14px); height: var(--ctl); padding: 0 10px; font-size: 11px; border-radius: calc(var(--ctl) / 2); }
-            .pool-hud[data-layout="max"] .ph-view .ph-mini { right: 8px; bottom: 8px; transform: none; }
+                        /* ── In the corners, and 2D's rails ─────────────────────────── */
+            .pool-hud .ph-view .ph-mini { right: var(--e); bottom: var(--e); }
+            .pool-hud .ph-view .ph-spinpop { left: var(--e); bottom: calc(var(--e) + 42px); }
+            .pool-hud[data-layout="max"] .ph-view .ph-spinpop { bottom: calc(var(--e) + 62px); }
             /* Snooker's colour chips: one row of small balls, the caption beside them. */
-            .pool-hud .ph-view .ph-chips, .pool-hud[data-layout="max"] .ph-view .ph-chips { right: 8px; bottom: 8px; width: max-content; flex-direction: row; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border-radius: calc(var(--ctl) / 2 + 2px); }
+            .pool-hud .ph-view .ph-chips { right: var(--e); bottom: var(--e); width: max-content; flex-direction: row; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border-radius: 4px; }
             .pool-hud .ph-view .ph-chips-grid { display: flex; gap: 2px; grid-auto-rows: auto; }
             .pool-hud .ph-view .ph-chip, .pool-hud .ph-view .ph-chips[data-fold] .ph-chip { width: var(--ctl); height: var(--ctl); }
-            .pool-hud .ph-view .ph-chip span { width: calc(var(--ctl) - 4px); height: calc(var(--ctl) - 4px); font-size: 10px; }
+            .pool-hud .ph-view .ph-chip span { width: calc(var(--ctl) - 4px); height: calc(var(--ctl) - 4px); font-size: 11px; }
             .pool-hud .ph-view .ph-chip[aria-checked="true"] span { box-shadow: 0 0 0 1px var(--pool-overlay-strong), 0 0 0 2px var(--pool-accent); }
-            .pool-hud .ph-view .ph-chips-cap { font-size: 11px; }
-            .pool-hud .ph-view .ph-chips[data-fold] { padding: 2px 10px 2px 3px; }
-            /* Max too sits in the corners (its quarter-way placement was for the tall controls). */
-            .pool-hud[data-layout="max"] .ph-view .ph-cam, .pool-hud[data-layout="max"] .ph-view .ph-spin { right: auto; transform: none; }
-            .pool-hud[data-layout="max"] .ph-view .ph-spinpop { left: 8px; right: auto; transform: none; }
-            .pool-hud[data-layout="max"] .ph-view .ph-pill, .pool-hud[data-layout="max"] .ph-view .ph-hint,
-            .pool-hud[data-layout="max"] .ph-view .ph-mini, .pool-hud[data-layout="max"] .ph-view .ph-chips { left: auto; transform: none; }
-            /* Move cue ball, 3D: above the hint, or above spin while the call card or chips hold that corner. */
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-view .ph-replace { left: auto; right: 8px; transform: none; bottom: calc(var(--ctl) + 16px); }
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-view:is(.is-calling, .is-nominating) .ph-replace { left: 8px; right: auto; transform: none; }
-            /* The narrow column: tighter, so the switch and the pill don't meet. */
-            @container pool-hud (max-width: 359px) {
-                .pool-hud .ph-view .ph-cam button { padding: 0 7px; }
-                .pool-hud .ph-view .ph-pill { padding: 0 8px; gap: 5px; }
-            }
-            /* The gauge and Move cue ball no longer need to step over a tall card. */
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating:not(.is-nomfold) .ph-gauge { bottom: 82px; height: min(140px, calc(100% - 232px)); }
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating:not(.is-nomfold) .ph-lock { bottom: calc(86px + min(140px, calc(100% - 232px))); }
+            .pool-hud .ph-view .ph-chips-cap { font-size: 12px; }
+            /* The widget's open chips take spin's side of the foot too, so the status alone asks for the colour. */
+            .pool-hud[data-layout="compact"] .ph-chips:not([data-fold]) .ph-chips-cap { display: none; }
+            .pool-hud[data-layout="compact"] .ph-chips:not([data-fold]) { padding: 2px 3px; }
 
             /* 2D: on the rails. phRender sets --rail-top/bottom/left/right (the cloth's edges, px
-               from each side) and --rail-pocket; each control takes the rail's height (18 to 28 px),
+               from each side) and --rail-pocket; each control takes the rail's height (18 to 30 px),
                centred on it, and starts a pocket's width past the corner pocket. */
-            .pool-hud:not([data-bars]) .ph-view.is-rails { --ctl-t: clamp(18px, calc(var(--rail-top) - 6px), var(--ctl-max)); --ctl-b: clamp(18px, calc(var(--rail-bottom) - 6px), var(--ctl-max)); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-cam { --ctl: var(--ctl-t); top: max(2px, calc((var(--rail-top) - var(--ctl-t)) / 2)); left: calc(var(--rail-left) + var(--rail-pocket) + 6px); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-pill { --ctl: var(--ctl-t); top: max(2px, calc((var(--rail-top) - var(--ctl-t)) / 2)); right: calc(var(--rail-right) + var(--rail-pocket) + 6px); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-spin { --ctl: var(--ctl-b); bottom: max(2px, calc((var(--rail-bottom) - var(--ctl-b)) / 2)); left: calc(var(--rail-left) + var(--rail-pocket) + 6px); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-hint, .pool-hud:not([data-bars]) .ph-view.is-rails .ph-chips, .pool-hud:not([data-bars]) .ph-view.is-rails .ph-mini { --ctl: var(--ctl-b); bottom: max(2px, calc((var(--rail-bottom) - var(--ctl-b)) / 2)); right: calc(var(--rail-right) + var(--rail-pocket) + 6px); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-replace { --ctl: var(--ctl-b); bottom: max(2px, calc((var(--rail-bottom) - var(--ctl-b)) / 2)); left: auto; right: calc(50% + var(--rail-pocket) / 2 + 8px); transform: none; }
+            .pool-hud .ph-view.is-2d .ph-hint { left: auto; right: var(--e); transform: none; flex-direction: row; height: var(--ctl); font-size: 12px; }
+            .pool-hud .ph-view.is-2d .ph-spin { --d: calc(var(--ctl) - 4px); height: var(--ctl); gap: 6px; }
+            .pool-hud .ph-view.is-2d .ph-spin-l { display: none; }
+            .pool-hud .ph-view.is-2d .ph-spin .ph-spin-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: none; }
+            .pool-hud .ph-view.is-2d :is(.ph-cam, .ph-pill, .ph-spin, .ph-replace) { font-size: min(var(--fs), calc(var(--ctl) * 0.62)); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails { --ctl-t: clamp(18px, calc(var(--rail-top) - 6px), var(--ctl-max)); --ctl-b: clamp(18px, calc(var(--rail-bottom) - 6px), var(--ctl-max)); --in-l: calc(var(--rail-left) + var(--rail-pocket) + 6px); --in-r: calc(var(--rail-right) + var(--rail-pocket) + 6px); --y-t: max(2px, calc((var(--rail-top) - var(--ctl-t)) / 2)); --y-b: max(2px, calc((var(--rail-bottom) - var(--ctl-b)) / 2)); }
             /* A letterboxed table (the widget's 2D): the band past the wood takes them, in its corners. */
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t .ph-cam, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t .ph-pill { --ctl: var(--ctl-max); top: calc((var(--rail-band-top) - var(--ctl-max)) / 2); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t .ph-cam { left: 8px; }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t .ph-pill { right: 8px; }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-spin, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-hint,
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-chips, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-mini { --ctl: var(--ctl-max); bottom: calc((var(--rail-band-bottom) - var(--ctl-max)) / 2); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-spin, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-spinpop { left: 8px; }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-hint, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-chips,
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-mini { right: 8px; }
+            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t { --ctl-t: var(--ctl-max); --y-t: calc((var(--rail-band-top) - var(--ctl-max)) / 2); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b { --ctl-b: var(--ctl-max); --y-b: calc((var(--rail-band-bottom) - var(--ctl-max)) / 2); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails :is(.ph-cam, .ph-pill) { --ctl: var(--ctl-t); top: var(--y-t); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails :is(.ph-spin, .ph-hint, .ph-chips, .ph-mini, .ph-replace) { --ctl: var(--ctl-b); bottom: var(--y-b); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-t) .ph-cam, .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) .ph-spin { left: var(--in-l); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-t) .ph-pill, .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) :is(.ph-hint, .ph-chips, .ph-mini) { right: var(--in-r); }
+            /* On the wood they need a ground to read on. */
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-t) :is(.ph-cam, .ph-pill), .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) :is(.ph-spin, .ph-hint, .ph-replace) { padding: 0 9px; border-radius: 4px; background: rgba(12, 9, 15, 0.72); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) .ph-spin { padding-left: 2px; }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) .ph-spinpop { left: var(--in-l); bottom: calc(var(--rail-bottom) + 6px); }
             /* Move cue ball on the rail, ending short of the middle pocket; in a band, centred in it,
                or above spin while the colour chips take the band's width. */
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-replace { --ctl: var(--ctl-max); bottom: calc((var(--rail-band-bottom) - var(--ctl-max)) / 2); left: 50%; right: auto; transform: translateX(-50%); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b.is-nominating .ph-replace { left: 8px; transform: none; bottom: calc((var(--rail-band-bottom) - var(--ctl-max)) / 2 + var(--ctl-max) + 6px); }
-            /* The widget's table is narrow between the pockets: "2D" alone, and the pill already
-               asks for a colour, so the open chips drop their caption. */
-            .pool-hud[data-layout="compact"] .ph-cam-more { display: none; }
-            .pool-hud[data-layout="compact"] .ph-view.is-rails:not(.is-band-b) .ph-chips:not([data-fold]) .ph-chips-cap { display: none; }
-            .pool-hud[data-layout="compact"] .ph-view.is-rails:not(.is-band-b) .ph-chips:not([data-fold]) { padding: 2px 3px; }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-spinpop { left: calc(var(--rail-left) + var(--rail-pocket) + 6px); bottom: calc(var(--rail-bottom) + 6px); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) .ph-replace { left: auto; right: calc(50% + var(--rail-pocket) / 2 + 8px); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-replace { left: 50%; right: auto; transform: translateX(-50%); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b.is-nominating .ph-replace { left: var(--e); transform: none; bottom: calc(var(--y-b) + var(--ctl-max) + 6px); }
+            .pool-hud[data-layout="compact"] :is(.ph-cam-more, .ph-w) { display: none; }
+            @container pool-hud (max-width: 359px) {
+                .pool-hud .ph-view { --fs: 13px; }
+                .pool-hud .ph-hint { font-size: 12px; }
+            }
+            @container pool-hud (max-width: 330px) {
+                .pool-hud .ph-view:not(.is-2d) .ph-hint { bottom: calc(var(--e) + 32px); }
+                .pool-hud .ph-n { display: none; }
+            }
             /* ═══ END POOL THEME ═══ */
-            /* ═══ AIMLAB THEME — generated from aim-dev/aim-theme.css, do not edit here ═══ */
-            /* ═══ AimLab — tokens per preset (Aurora dark, Aurora light, Cyberpunk), then components.
-               Design: aim-dev/ref/design. The canvas reads the --aim-* tokens (aimReadTok), so
-               every colour it draws comes from here too. Cyberpunk follows the light block. */
-            .aim-hud {
-                --aim-text: #F4F2FA; --aim-muted: #A9A6BC; --aim-glass: rgba(255, 255, 255, 0.08); --aim-border: rgba(255, 255, 255, 0.16); --aim-hair: rgba(255, 255, 255, 0.08);
-                --aim-accent: #4FACFE; --aim-ac-text: #6CBBFF; --aim-red: #FF5D73; --aim-red-text: #FF8396; --aim-gold: #FFCB6B; --aim-good: #3DDC97;
-                --aim-primary: linear-gradient(135deg, #7048FF 0%, #3D5CF5 52%, #2563EB 100%); --aim-on-primary: #FFFFFF;
-                --aim-font: 'Inter', system-ui, sans-serif; --aim-num: 'Inter', system-ui, sans-serif; --aim-r: 14px; --aim-rc: 12px; --aim-rc-in: 9px; --aim-rs: 22px 22px 0 0; --aim-knob: 50%;
-                --aim-clip: none; --aim-clip-c: none; --aim-clip-s: none;
-                --aim-track: rgba(255, 255, 255, 0.14); --aim-sel-bg: rgba(79, 172, 254, 0.18); --aim-sel-bd: rgba(79, 172, 254, 0.6); --aim-sw-gap: #141220;
-                --aim-sheet-bg: linear-gradient(180deg, #221D31 0%, #141220 100%); --aim-backdrop: rgba(4, 5, 8, 0.55); --aim-scrim: rgba(6, 7, 12, 0.6); --aim-card: rgba(22, 20, 34, 0.8); --aim-hud: rgba(18, 16, 28, 0.66);
-                --aim-ring: rgba(255, 255, 255, 0.09); --aim-vp-border: rgba(255, 255, 255, 0.12); --aim-key: rgba(255, 255, 255, 0.1); --aim-pop-shadow: rgba(0, 0, 0, 0.6);
-                --aim-btn-sh: 0 6px 18px rgba(61, 92, 245, 0.4); --aim-play-glow: 0 0 0 6px rgba(112, 72, 255, 0.16), 0 12px 32px rgba(61, 92, 245, 0.45); --aim-best-glow: rgba(112, 72, 255, 0.35); --aim-logo-sh: 0 4px 14px rgba(112, 72, 255, 0.45);
-                --aim-arena: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1.5px) 0 0 / 22px 22px, radial-gradient(95% 80% at 50% 30%, #1B1729 0%, #0C0B13 68%, #07080B 100%);
-                --aim-wait: radial-gradient(85% 75% at 50% 42%, #1E2850 0%, #0F142B 70%, #0A0D1C 100%); --aim-go: radial-gradient(85% 75% at 50% 42%, #34E07F 0%, #19B45A 70%, #14974B 100%); --aim-go-text: #03230F;
-                --aim-soon: radial-gradient(85% 75% at 50% 42%, #4E1527 0%, #2A0A13 70%, #1D060C 100%);
-                --aim-rx-text: #DFE6FF; --aim-rx-muted: #A3AED6; --aim-rx-ring: rgba(160, 180, 255, 0.16); --aim-rx-chip: rgba(61, 220, 151, 0.14); --aim-soon-text: #FF8EA0; --aim-soon-muted: #E8B0BA;
-                --aim-room-ceil: #0C0B12; --aim-room-side: #15131E; --aim-room-back: #1D1A2A; --aim-room-floor: #100F18; --aim-room-grid: rgba(146, 128, 255, 0.26); --aim-room-wgrid: rgba(255, 255, 255, 0.045);
-                --aim-room-edge: rgba(255, 255, 255, 0.10); --aim-room-light: rgba(160, 140, 255, 0.22); --aim-vign: rgba(0, 0, 0, 0.5); --aim-shadow: rgba(0, 0, 0, 0.9); --aim-cyber: 0; --aim-light: 0;
-                --aim-max-bg: #06080A; --aim-arena-flat: radial-gradient(95% 80% at 50% 30%, #1B1729 0%, #0C0B13 68%, #07080B 100%);
-                --aim-gold-c: #FFC24B; --aim-violet: #B06CFF; --aim-star-off: rgba(255, 255, 255, 0.4);
+            /* ═══ SHOOTING RANGE THEME — generated from aim-dev/range-theme.css, do not edit here ═══ */
+            /* ═══════════════════════════════════════════════════════════════
+               SHOOTING RANGE
+               ═══════════════════════════════════════════════════════════════
+               Print on the picture, as pool's: white in every scheme, since what is behind it is always the hall.
+               A theme gives the accent, the face and the corners; nothing else changes. */
+            .rg-hud {
+                --rg-accent: var(--aurora-3, #f093fb);
+                --rg-lite: color-mix(in srgb, var(--rg-accent) 62%, #ffffff);
+                --rg-font: 'Bahnschrift', 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+                --rg-text: 'Inter', system-ui, sans-serif;
+                --rg-ink: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 12px rgba(0, 0, 0, 0.45);
+                --rg-key: #ffffff;
+                --rg-key-ink: #141119;
+                --rg-r: 10px;
+                max-width: 420px; margin: 0 auto; color: #ffffff; color-scheme: dark; font-family: var(--rg-font); font-stretch: 75%;
             }
-            @media (prefers-color-scheme: light) {
-                .aim-hud {
-                    --aim-text: #0F172A; --aim-muted: #475569; --aim-glass: rgba(255, 255, 255, 0.7); --aim-border: rgba(15, 23, 42, 0.11); --aim-hair: rgba(15, 23, 42, 0.07);
-                    --aim-ac-text: #0369A1; --aim-red-text: #BE123C; --aim-gold: #B45309; --aim-good: #15803D;
-                    --aim-track: rgba(15, 23, 42, 0.12); --aim-sel-bg: rgba(79, 172, 254, 0.16); --aim-sel-bd: rgba(3, 105, 161, 0.45); --aim-sw-gap: #FFFFFF;
-                    --aim-sheet-bg: rgba(255, 255, 255, 0.97); --aim-backdrop: rgba(15, 23, 42, 0.25); --aim-scrim: rgba(241, 244, 249, 0.72); --aim-card: rgba(255, 255, 255, 0.9); --aim-hud: rgba(255, 255, 255, 0.82);
-                    --aim-ring: rgba(15, 23, 42, 0.08); --aim-vp-border: rgba(15, 23, 42, 0.08); --aim-key: rgba(15, 23, 42, 0.06); --aim-pop-shadow: rgba(255, 255, 255, 0.9);
-                    --aim-btn-sh: 0 6px 16px rgba(61, 92, 245, 0.3); --aim-play-glow: 0 0 0 6px rgba(112, 72, 255, 0.12), 0 12px 28px rgba(61, 92, 245, 0.3); --aim-best-glow: rgba(112, 72, 255, 0.2); --aim-logo-sh: 0 4px 12px rgba(112, 72, 255, 0.3);
-                    --aim-arena: radial-gradient(rgba(15, 23, 42, 0.10) 1px, transparent 1.5px) 0 0 / 22px 22px, radial-gradient(95% 80% at 50% 30%, #FFFFFF 0%, #F1F4F9 68%, #E7ECF4 100%);
-                    --aim-wait: radial-gradient(85% 75% at 50% 42%, #E9EEFB 0%, #D4DEF3 100%); --aim-soon: radial-gradient(85% 75% at 50% 42%, #FFE7EB 0%, #FBCFD7 100%);
-                    --aim-rx-text: #1E2A55; --aim-rx-muted: #4A5785; --aim-rx-ring: rgba(30, 42, 85, 0.14); --aim-rx-chip: rgba(21, 128, 61, 0.1); --aim-soon-text: #9F1239; --aim-soon-muted: #7F2A3D;
-                    --aim-room-ceil: #E2E6EF; --aim-room-side: #D7DDE8; --aim-room-back: #EEF1F7; --aim-room-floor: #CDD5E3; --aim-room-grid: rgba(61, 92, 245, 0.28); --aim-room-wgrid: rgba(15, 23, 42, 0.05);
-                    --aim-room-edge: rgba(15, 23, 42, 0.12); --aim-room-light: rgba(255, 255, 255, 0.8); --aim-vign: rgba(15, 23, 42, 0.14); --aim-shadow: rgba(15, 23, 42, 0.4); --aim-light: 1;
-                    --aim-max-bg: #F1F4F9; --aim-arena-flat: radial-gradient(95% 80% at 50% 30%, #FFFFFF 0%, #F1F4F9 68%, #E7ECF4 100%);
-                    --aim-gold-c: #F0A500; --aim-violet: #8B5CF6; --aim-star-off: rgba(15, 23, 42, 0.35);
-                }
+            .retro-theme .rg-hud {
+                --rg-accent: var(--rt-accent); --rg-lite: var(--rt-accent); --rg-key: var(--rt-text); --rg-key-ink: var(--rt-bg-1); --rg-r: var(--rt-radius);
+                --rg-font: 'Share Tech Mono', monospace; --rg-text: 'Share Tech Mono', monospace;
             }
-            /* Cyberpunk: the widget's --rt-* colours. The one inversion (--rt-text fill, --rt-bg-1 type) is the primary. */
-            .retro-theme .aim-hud {
-                --aim-text: var(--rt-text); --aim-muted: var(--rt-text-dim); --aim-glass: rgba(var(--rt-accent-rgb), 0.05); --aim-border: var(--rt-border); --aim-hair: rgba(var(--rt-accent-rgb), 0.14);
-                --aim-accent: var(--rt-accent); --aim-ac-text: var(--rt-accent); --aim-red: #FF2E63; --aim-red-text: #FF6B8F; --aim-gold: #FFE600; --aim-good: #39FF88;
-                --aim-primary: var(--rt-text); --aim-on-primary: var(--rt-bg-1);
-                --aim-font: 'Share Tech Mono', monospace; --aim-num: 'Share Tech Mono', monospace; --aim-r: 0px; --aim-rc: 0px; --aim-rc-in: 0px; --aim-rs: 0; --aim-knob: 0;
-                --aim-clip: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-                --aim-clip-c: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
-                --aim-clip-s: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px);
-                --aim-track: rgba(var(--rt-accent-rgb), 0.18); --aim-sel-bg: rgba(var(--rt-accent-rgb), 0.14); --aim-sel-bd: var(--rt-accent); --aim-sw-gap: var(--rt-bg-1);
-                --aim-sheet-bg: var(--rt-bg-1); --aim-backdrop: rgba(0, 0, 0, 0.6); --aim-scrim: rgba(1, 6, 9, 0.72); --aim-card: var(--rt-panel-strong); --aim-hud: var(--rt-panel-strong);
-                --aim-ring: rgba(var(--rt-accent-rgb), 0.16); --aim-vp-border: rgba(var(--rt-accent-rgb), 0.32); --aim-key: rgba(var(--rt-accent-rgb), 0.12); --aim-pop-shadow: rgba(var(--rt-accent-rgb), 0.6);
-                --aim-btn-sh: var(--rt-glow-soft); --aim-play-glow: var(--rt-glow-soft); --aim-best-glow: rgba(var(--rt-accent-rgb), 0.25); --aim-logo-sh: var(--rt-glow-soft);
-                --aim-arena: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 3px), linear-gradient(rgba(var(--rt-accent-rgb), 0.075) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(var(--rt-accent-rgb), 0.075) 1px, transparent 1px) 0 0 / 24px 24px, radial-gradient(95% 80% at 50% 35%, var(--rt-bg-2) 0%, var(--rt-bg-1) 100%);
-                --aim-wait: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px), radial-gradient(85% 75% at 50% 42%, var(--rt-bg-2) 0%, var(--rt-bg-1) 100%);
-                --aim-go: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px), radial-gradient(85% 75% at 50% 42%, #5BFFA0 0%, #22E070 100%); --aim-go-text: #02200D;
-                --aim-soon: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px), radial-gradient(85% 75% at 50% 42%, #2E0714 0%, #120207 100%);
-                --aim-rx-text: var(--rt-text); --aim-rx-muted: var(--rt-text-dim); --aim-rx-ring: rgba(var(--rt-accent-rgb), 0.22); --aim-rx-chip: rgba(57, 255, 136, 0.1); --aim-soon-text: #FF6B8F; --aim-soon-muted: #D99AAB;
-                --aim-room-ceil: var(--rt-bg-1); --aim-room-side: var(--rt-bg-2); --aim-room-back: var(--rt-bg-2); --aim-room-floor: var(--rt-bg-1); --aim-room-grid: rgba(var(--rt-accent-rgb), 0.42); --aim-room-wgrid: rgba(var(--rt-accent-rgb), 0.08);
-                --aim-room-edge: rgba(var(--rt-accent-rgb), 0.5); --aim-room-light: rgba(var(--rt-accent-rgb), 0.12); --aim-vign: rgba(0, 0, 0, 0.6); --aim-shadow: rgba(0, 0, 0, 0.8); --aim-cyber: 1; --aim-light: 0;
-                --aim-max-bg: var(--rt-bg-1); --aim-arena-flat: radial-gradient(95% 80% at 50% 35%, var(--rt-bg-2) 0%, var(--rt-bg-1) 100%);
-                --aim-gold-c: #FFE600; --aim-violet: #FF4FD8; --aim-star-off: rgba(var(--rt-accent-rgb), 0.45);
+            .rg-view { position: relative; aspect-ratio: 368 / 540; overflow: hidden; border-radius: var(--rg-r); background: #0b090f; container: rg / size; user-select: none; touch-action: none; }
+            .rg-gl, .rg-cv, .rg-ui { position: absolute; inset: 0; width: 100%; height: 100%; }
+            .rg-ui { color: var(--rg-lite); }
+            .rg-hud[data-state="run"] .rg-cv { cursor: crosshair; background: linear-gradient(180deg, rgba(9, 6, 13, 0.62), rgba(9, 6, 13, 0) 110px), linear-gradient(0deg, rgba(9, 6, 13, 0.6), rgba(9, 6, 13, 0) 90px); }
+            .rg-hud[data-state="run"] .rg-ui { display: none; }
+            .rg-ui > * { color: #ffffff; }
+            .rg-ui button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+            .rg-ui button:focus-visible, .rg-ui input:focus-visible { outline: 2px solid var(--rg-lite); outline-offset: 2px; }
+
+            .rg-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 8px 8px 0 16px; text-shadow: var(--rg-ink); }
+            .rg-top b { font-size: 19px; text-transform: uppercase; letter-spacing: 0.02em; }
+            .rg-top span { display: flex; gap: 2px; }
+            .rg-ui .rg-ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 6px; }
+            .rg-ui .rg-ico svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); }
+            .rg-ui .rg-ico:hover { background: rgba(255, 255, 255, 0.16); }
+
+            /* The menu: the five of them over the picture's foot, the one picked on a plate. */
+            .rg-hud[data-state="menu"] .rg-ui { background: linear-gradient(180deg, rgba(9, 6, 13, 0.7), rgba(9, 6, 13, 0) 90px), linear-gradient(0deg, rgba(9, 6, 13, 0.92) 22%, rgba(9, 6, 13, 0.62) 56%, rgba(9, 6, 13, 0) 78%); }
+            .rg-low { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 10px 10px; }
+            .rg-menu { display: grid; gap: 1px; }
+            .rg-ui .rg-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; height: 52px; padding: 0 12px 0 10px; border-radius: 4px; text-align: left; text-shadow: var(--rg-ink); }
+            .rg-ui .rg-row:hover { background: rgba(255, 255, 255, 0.12); }
+            .rg-ui .rg-row[aria-selected="true"] { background: var(--rg-lite); color: #141119; text-shadow: none; }
+            .rg-n { font-size: 20px; font-weight: 700; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
+            .rg-n small { display: block; font: 500 12px/1.3 var(--rg-text); font-stretch: 100%; text-transform: none; letter-spacing: 0; opacity: 0.85; }
+            .rg-v { font-size: 18px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+            .rg-v u { font-size: 0.72em; text-decoration: none; opacity: 0.8; }
+            .rg-m { --c: transparent; --d: currentColor; flex: none; display: inline-block; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--d); background: var(--c); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+            .rg-m[data-m="0"] { opacity: 0.45; box-shadow: none; }
+            .rg-m[data-m="1"] { --c: #c67b45; --d: #8a4d24; }
+            .rg-m[data-m="2"] { --c: #dfe5ee; --d: #8f9bb0; }
+            .rg-m[data-m="3"] { --c: #ffce57; --d: #b67a10; }
+            .rg-m.is-big { width: 44px; height: 44px; border-width: 5px; }
+            .rg-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-left: 10px; }
+            .rg-pars { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 700; text-shadow: var(--rg-ink); }
+            .rg-pars span { display: flex; align-items: center; gap: 5px; }
+            .rg-pars span:last-child { margin-left: -6px; font-weight: 400; opacity: 0.8; }
+
+            .rg-ui .rg-b { display: flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 16px 0 12px; border-radius: 6px; background: rgba(24, 19, 31, 0.78); font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+            .rg-ui .rg-b:hover { background: rgba(70, 60, 86, 0.9); }
+            .rg-ui .rg-b.is-go { background: #ffffff; color: #141119; }
+            .rg-ui .rg-b.is-go:hover { background: var(--rg-lite); }
+            .rg-ui .rg-b kbd { min-width: 1.5em; height: 1.5em; padding: 0 0.35em; box-sizing: border-box; display: grid; place-items: center; border-radius: 4px; background: var(--rg-key); color: var(--rg-key-ink); font: 700 13px/1 var(--rg-font); font-stretch: 75%; letter-spacing: 0; }
+            .rg-ui .rg-b.is-go kbd { background: #141119; color: #ffffff; }
+            .retro-theme .rg-ui .rg-b, .retro-theme .rg-ui .rg-row { clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%, 0 7px); }
+
+            /* Paused, and how it went. */
+            .rg-hud:is([data-state="pause"], [data-state="done"], [data-state="none"]) .rg-ui { background: rgba(9, 6, 13, 0.6); }
+            .rg-mid { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; padding: 0 16px; text-align: center; text-shadow: var(--rg-ink); }
+            .rg-mid p { margin: 8px 0 0; max-width: 34ch; font: 400 14px/1.5 var(--rg-text); font-stretch: 100%; }
+            .rg-kick { font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--rg-lite); }
+            .rg-h { font-size: 38px; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+            .rg-col { display: grid; gap: 6px; width: 220px; margin-top: 18px; }
+            .rg-col .rg-b { justify-content: flex-start; }
+            .rg-big { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+            .rg-big b { font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+            .rg-big u { align-self: flex-end; padding-bottom: 7px; font-size: 24px; text-decoration: none; opacity: 0.85; }
+            .rg-plate { margin-top: 8px; padding: 4px 11px 3px; background: var(--rg-lite); color: #141119; font-size: 18px; font-weight: 700; line-height: 1.2; text-transform: uppercase; text-shadow: none; }
+            .rg-sub { margin-top: 8px; font-size: 17px; font-weight: 600; opacity: 0.92; }
+            .rg-lines { width: min(300px, 100%); margin: 14px 0 0; font: 500 14px/1 var(--rg-text); font-stretch: 100%; }
+            .rg-lines div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 2px; border-top: 1px solid rgba(255, 255, 255, 0.18); }
+            .rg-lines dt, .rg-lines dd { margin: 0; } .rg-lines dd { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+            .rg-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+
+            /* Aim and mouse. The picture stays in sight, so the field of view shows as it is dragged. */
+            .rg-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 0 16px 16px; background: rgba(15, 12, 20, 0.92); }
+            .rg-sheet .rg-top { padding: 6px 0 2px; }
+            .rg-set { display: grid; gap: 6px; padding: 9px 0; font: 500 14px/1.2 var(--rg-text); font-stretch: 100%; }
+            .rg-set > span { display: flex; justify-content: space-between; }
+            .rg-set.is-row { grid-template-columns: 1fr auto; align-items: center; }
+            .rg-set input { accent-color: var(--rg-lite); margin: 0; cursor: pointer; }
+            .rg-set input[type="range"] { width: 100%; height: 20px; }
+            .rg-set input[type="checkbox"] { width: 20px; height: 20px; }
+            .rg-opts { display: flex; gap: 6px; }
+            .rg-ui .rg-opt { flex: 1; min-height: 36px; display: grid; place-items: center; border-radius: 6px; background: rgba(255, 255, 255, 0.1); }
+            .rg-ui .rg-opt:hover { background: rgba(255, 255, 255, 0.2); }
+            .rg-ui .rg-opt[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--rg-lite); }
+            .rg-xh { width: 34px; height: 34px; }
+            .rg-inks { display: flex; gap: 10px; padding-top: 4px; }
+            .rg-ui .rg-inkb { width: 26px; height: 26px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+            .rg-ui .rg-inkb[aria-pressed="true"] { box-shadow: 0 0 0 2px #0f0c14, 0 0 0 4px #ffffff; }
+
+            /* Max: as large as the window allows; the menu goes to the side. */
+            .pool-modal-panel.rg-max-panel { width: min(1680px, 100vw - 32px); height: min(1000px, 100vh - 32px); max-width: none; max-height: none; padding: 0; overflow: hidden; background: #0b090f; border: 0; border-radius: 16px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); backdrop-filter: none; -webkit-backdrop-filter: none; }
+            .rg-max-panel .rg-hud { max-width: none; height: 100%; }
+            .rg-max-panel .rg-view { aspect-ratio: auto; height: 100%; border-radius: inherit; }
+            @container rg (min-width: 700px) {
+                .rg-top { height: 56px; padding: 16px 20px 0 36px; }
+                .rg-top b { font-size: 30px; }
+                .rg-hud[data-state="menu"] .rg-ui { background: linear-gradient(90deg, rgba(9, 6, 13, 0.86), rgba(9, 6, 13, 0.6) 340px, rgba(9, 6, 13, 0) 620px), linear-gradient(180deg, rgba(9, 6, 13, 0.6), rgba(9, 6, 13, 0) 120px); }
+                .rg-low { right: auto; width: 460px; bottom: 34px; padding: 0 0 0 24px; }
+                .rg-ui .rg-row { height: 60px; }
+                .rg-n { font-size: 25px; } .rg-n small { font-size: 13px; }
+                .rg-v { font-size: 22px; }
+                .rg-m { width: 20px; height: 20px; }
+                .rg-foot { margin-top: 18px; }
+                .rg-pars { font-size: 19px; }
+                .rg-ui .rg-b { height: 48px; font-size: 19px; }
+                .rg-h { font-size: 56px; }
+                .rg-kick { font-size: 22px; }
+                .rg-big b { font-size: 92px; } .rg-big u { font-size: 32px; padding-bottom: 11px; } .rg-m.is-big { width: 60px; height: 60px; }
+                .rg-lines { width: 340px; font-size: 15px; }
+                .rg-sheet { left: auto; right: 0; top: 0; width: 380px; padding: 0 24px 24px; }
+                .rg-sheet .rg-top { padding: 14px 0 6px; } .rg-sheet .rg-top b { font-size: 24px; }
             }
-
-            /* ── Compact panel: chip row, four tiles, the viewport (the hero), a 44 px icon footer.
-               During a run the footer goes and Pause/Max sit in the viewport corner. ── */
-            .aim-root { width: 100%; container-type: inline-size; }
-            /* The viewport keeps the design's 368:438 at any column width; the rows around it are fixed (170 px). */
-            .aim-hud { position: relative; width: 100%; aspect-ratio: 368 / 608; height: calc(100cqw * 438 / 368 + 170px); display: flex; flex-direction: column; gap: 10px; font-family: var(--aim-font); color: var(--aim-text); line-height: 1.3; -webkit-font-smoothing: antialiased; user-select: none; }
-            /* Zero specificity, so each component's own size and colour win. */
-            :where(.aim-hud) button { font-family: inherit; font-size: 13px; color: inherit; margin: 0; }
-            :where(.aim-hud) input { font-family: inherit; }
-            .aim-hud button:focus-visible, .aim-hud input:focus-visible { outline: 2px solid var(--aim-accent); outline-offset: 2px; }
-            /* Live numbers (aimSet): counters, not text, so a changing value restyles one element. */
-            @counter-style aim-pad3 { system: extends decimal; pad: 3 "0"; }
-            .aim-cnt::after { counter-reset: a var(--a) b var(--b) c var(--c); content: counter(a); }
-            .aim-cnt.is-k::after { content: counter(a) "," counter(b, aim-pad3); }
-            @counter-style aim-pad2 { system: extends decimal; pad: 2 "0"; }
-            .aim-cnt.is-d::after { content: counter(a) "." counter(c); }
-            .aim-cnt.is-d2::after { content: counter(a) "." counter(c, aim-pad2); }
-            .aim-i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-            .aim-i.is-gold { stroke: var(--aim-gold); }
-            .aim-hud kbd { padding: 1px 5px; border: 1px solid var(--aim-border); border-radius: 4px; background: var(--aim-key); font: 700 9.5px var(--aim-font); color: var(--aim-text); }
-            .aim-kick { font-size: 9.5px; font-weight: 600; letter-spacing: 0.2em; color: var(--aim-muted); }
-            .aim-kick.is-red { color: var(--aim-red-text); }
-            .aim-top { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; }
-            .aim-brand { display: none; }
-            .aim-chip, .aim-bestb { height: 44px; box-sizing: border-box; display: flex; align-items: center; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); cursor: pointer; }
-            .aim-chip { flex: 1; min-width: 0; padding: 0 6px 0 9px; gap: 6px; text-align: left; }
-            .aim-chip-i { display: flex; color: var(--aim-ac-text); }
-            .aim-chip-t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; overflow: hidden; }
-            .aim-chip-t b { font-size: 13px; font-weight: 650; }
-            .aim-chip-t i { font-style: normal; font-size: 10.5px; color: var(--aim-muted); overflow: hidden; text-overflow: ellipsis; }
-            .aim-chip .is-chev { color: var(--aim-muted); transform: scale(0.75); margin: 0 -3px; stroke-width: 1.8; }
-            .aim-bestb { flex: none; min-width: 44px; padding: 0 10px 0 8px; gap: 5px; }
-            .aim-bestb b { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-            .aim-bestb i { display: none; font-style: normal; font-size: 12px; color: var(--aim-muted); }
-            /* Compact: the header's board button carries the score; this one opens Personal bests. Max shows both. */
-            .aim-hud:not(.is-max) .aim-bestb { width: 44px; padding: 0; justify-content: center; }
-            .aim-hud:not(.is-max) .aim-bestb b { display: none; }
-            .aim-tiles { height: 52px; flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-            .aim-tile { position: relative; min-width: 0; padding: 6px 9px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; overflow: hidden; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); }
-            .aim-tile .l { font-size: 8px; font-weight: 600; letter-spacing: 0.08em; color: var(--aim-muted); white-space: nowrap; overflow: hidden; }
-            .aim-tile .v { display: flex; align-items: baseline; gap: 2px; font-family: var(--aim-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
-            .aim-tile .v b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
-            .aim-tile .v u { text-decoration: none; font-size: 10px; font-weight: 600; color: var(--aim-muted); }
-            .aim-tile .v em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--aim-ac-text); margin-left: 3px; }
-            .aim-tile .v em:empty { display: none; }
-            .aim-tile.is-hot .v b { color: var(--aim-red-text); }
-            .aim-tile .bar { display: none; position: absolute; left: 9px; right: 9px; bottom: 5px; height: 3px; border-radius: 2px; background: var(--aim-track); overflow: hidden; }
-            .aim-tile.has-bar .bar { display: block; }
-            .aim-tile .bar i { display: block; width: 100%; height: 100%; background: var(--aim-primary); border-radius: 2px; transform-origin: 0 50%; }
-            .aim-tile.is-hot .bar i { background: var(--aim-red); }
-            .aim-tile .pips { display: none; position: absolute; left: 9px; bottom: 7px; gap: 3px; }
-            .aim-tile.has-pips .pips { display: flex; }
-            .aim-tile .pips i { width: 12px; height: 3px; border-radius: 2px; background: var(--aim-track); }
-            .aim-tile .pips i.is-on { background: var(--aim-red); }
-            .aim-tile.is-good .bar i { background: var(--aim-good); }
-            .aim-tile.is-red .bar i { background: var(--aim-red); }
-            .aim-tile .hearts, .aim-tile .badge, .aim-tile .mark { display: none; }
-            .aim-tile.has-hearts .v { display: none; }
-            .aim-tile.has-hearts .hearts { display: flex; gap: 2px; height: 20px; align-items: center; }
-            .aim-tile .badge { position: absolute; right: 4px; top: 4px; height: 15px; padding: 0 4px; align-items: center; border-radius: 4px; background: var(--aim-gold-c); color: #2A1A00; font-size: 9.5px; font-weight: 800; line-height: 1; }
-            .aim-tile.has-badge .badge { display: flex; }
-            .aim-tile .mark { position: absolute; left: calc(9px + (100% - 18px) * var(--m, 0)); bottom: 3px; width: 2px; height: 7px; margin-left: -1px; border-radius: 1px; background: var(--aim-text); }
-            .aim-tile.has-mark .mark { display: block; }
-            /* Endless under 5 s: the tile runs hot; the glow pulses on opacity (composited, no restyle). */
-            .aim-tile.is-alarm { background: color-mix(in srgb, var(--aim-red) 16%, transparent); border-color: var(--aim-red); overflow: visible; }
-            .aim-tile.is-alarm::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; box-shadow: 0 0 0 3px color-mix(in srgb, var(--aim-red) 20%, transparent), 0 0 18px color-mix(in srgb, var(--aim-red) 50%, transparent); animation: aim-pulse 0.9s ease-in-out infinite alternate; pointer-events: none; }
-            @keyframes aim-pulse { from { opacity: 0.35; } to { opacity: 1; } }
-            .aim-star { width: 12px; height: 12px; flex: none; fill: none; stroke: var(--aim-star-off); stroke-width: 1.6; stroke-linejoin: round; }
-            .aim-star.is-on { fill: var(--aim-gold-c); stroke: var(--aim-gold-c); }
-            .aim-stars { display: inline-flex; gap: 1px; }
-            .aim-heart { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--aim-muted); stroke-width: 1.7; stroke-linejoin: round; }
-            .aim-heart.is-on { fill: var(--aim-red); stroke: var(--aim-red); }
-            .aim-heart.is-lost { stroke: var(--aim-red-text); stroke-dasharray: 2 2; }
-            /* Medal (design Medal): Bronze, Silver, Gold, Platinum; empty is a dashed ring. Cyberpunk cuts a hexagon. */
-            .aim-medal { position: relative; width: var(--ms); height: var(--ms); flex: none; box-sizing: border-box; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
-            .aim-medal.t0 { border: 1.5px dashed color-mix(in srgb, var(--aim-text) 35%, transparent); }
-            .aim-medal.t1 { --mb: #C8834F; --mh: #F1BE8E; --ml: #7A4520; --mi: #4A2409; }
-            .aim-medal.t2 { --mb: #C3CAD6; --mh: #F4F7FB; --ml: #6E7787; --mi: #323946; }
-            .aim-medal.t3 { --mb: #F2BE45; --mh: #FFE9A8; --ml: #9A6410; --mi: #5A3800; }
-            .aim-medal.t4 { --mb: #BFD3FF; --mh: #FFFFFF; --ml: #6A6FD1; --mi: #262872; }
-            .aim-medal:not(.t0) { background: radial-gradient(circle at 35% 28%, var(--mh) 0%, var(--mb) 45%, var(--ml) 100%); box-shadow: 0 calc(var(--ms) * 0.06) calc(var(--ms) * 0.2) rgba(0, 0, 0, 0.3); }
-            .aim-medal:not(.t0)::after { content: ''; position: absolute; inset: 14%; border-radius: inherit; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mi) 33%, transparent); }
-            .aim-medal svg { width: 50%; height: 50%; fill: color-mix(in srgb, var(--mh) 67%, transparent); stroke: var(--mi); stroke-width: 1.6; stroke-linejoin: round; }
-            .retro-theme .aim-medal { border-radius: 0; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
-            .retro-theme .aim-medal.t0 { clip-path: none; border-radius: 50%; }
-            .aim-meter { display: block; height: 4px; border-radius: 2px; background: var(--aim-track); overflow: hidden; }
-            .aim-meter > i { display: block; width: 100%; height: 100%; background: var(--aim-primary); transform-origin: 0 50%; }
-
-            .aim-vp { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; border-radius: var(--aim-r); clip-path: var(--aim-clip); background: var(--aim-arena); isolation: isolate; touch-action: none; }
-            .aim-vp::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--aim-vp-border); pointer-events: none; z-index: 5; }
-            .aim-vp.is-flat { background: var(--aim-arena-flat); }
-            .aim-vp.is-wait { background: var(--aim-wait); }
-            .aim-vp.is-go { background: var(--aim-go); }
-            .aim-vp.is-soon { background: var(--aim-soon); }
-            .aim-vp.is-aim { cursor: none; }
-            .aim-cv { position: absolute; left: 0; top: 0; display: block; }
-            .aim-vchip { display: none; position: absolute; left: 10px; top: 10px; padding: 0 10px; flex-direction: column; background: var(--aim-card); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); pointer-events: none; z-index: 2; }
-            .aim-vchip.is-on { display: flex; }
-            .aim-vchip span { font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--aim-muted); }
-            .aim-vchip b { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-            .aim-vchip.is-acc b { color: var(--aim-ac-text); }
-            .aim-vchip > div { height: 28px; display: flex; align-items: center; gap: 8px; }
-            .aim-vchip em { font-style: normal; font-size: 10.5px; color: var(--aim-muted); margin-left: -5px; }
-            .aim-vchip em:empty { display: none; }
-            .aim-vchip .bar { display: none; height: 3px; margin: -3px 0 6px; border-radius: 2px; background: var(--aim-track); overflow: hidden; }
-            .aim-vchip.has-bar .bar { display: block; }
-            .aim-vchip .bar i { display: block; width: 100%; height: 100%; background: var(--aim-accent); transform-origin: 0 50%; }
-            .aim-vchip.is-gold { border-color: color-mix(in srgb, var(--aim-gold-c) 60%, transparent); }
-            .aim-vchip.is-gold :is(span, b) { color: var(--aim-gold); }
-            .aim-vchip.is-gold .bar i { background: var(--aim-gold-c); }
-            .aim-vchip.is-red { border-color: color-mix(in srgb, var(--aim-red) 60%, transparent); }
-            .aim-vchip.is-red :is(span, b) { color: var(--aim-red-text); }
-            .aim-vchip.is-red .bar i { background: var(--aim-red); }
-            /* Frenzy (M4b): the viewport edge glows gold. */
-            .aim-vp::before { content: ''; display: none; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--aim-gold-c), inset 0 0 48px color-mix(in srgb, var(--aim-gold-c) 42%, transparent); pointer-events: none; z-index: 4; }
-            .aim-vp.is-frenzy::before { display: block; }
-            .aim-vbtns { display: none; position: absolute; right: 8px; top: 8px; gap: 6px; z-index: 4; }
-            .aim-hud.is-run:not(.is-3d):not(.is-max) .aim-vbtns { display: flex; }
-            .aim-vb { width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--aim-card); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); cursor: pointer; padding: 0; }
-            .aim-vb .aim-i { stroke-width: 1.8; }
-            .aim-esc { display: none; position: absolute; right: 10px; top: 10px; height: 30px; padding: 0 10px; align-items: center; gap: 7px; background: var(--aim-card); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); font-size: 11px; color: var(--aim-muted); z-index: 2; }
-            .aim-hud.is-run.is-3d:not(.is-max):not(.is-react) .aim-esc { display: flex; }
-            .aim-custom { display: none; position: absolute; left: 10px; bottom: 10px; height: 24px; padding: 0 9px; align-items: center; gap: 6px; background: var(--aim-card); border: 1px solid var(--aim-border); border-radius: 999px; font-size: 10px; font-weight: 600; color: var(--aim-muted); z-index: 2; pointer-events: none; }
-            .aim-hud.is-custom:not(.is-max):not(.is-done) .aim-custom { display: flex; }
-            .aim-custom i { width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--aim-muted); box-sizing: border-box; }
-
-            /* Overlays */
-            .aim-ov { position: absolute; inset: 0; z-index: 3; }
-            .aim-ov:empty { display: none; }
-            .aim-ovc { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-            .aim-scrimv { position: absolute; inset: 0; background: var(--aim-scrim); }
-            .aim-scrimv.is-blur { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-            .aim-hint { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; color: var(--aim-muted); }
-            .aim-idle { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: -18px; text-align: center; }
-            .aim-idle-n { font-size: 34px; font-weight: 700; letter-spacing: -0.025em; line-height: 1; margin-top: -6px; }
-            .aim-idle-m { font-size: 12px; color: var(--aim-muted); margin-top: -6px; }
-            .aim-rings { position: relative; width: 148px; height: 148px; display: flex; align-items: center; justify-content: center;
-                background: linear-gradient(var(--aim-ring), var(--aim-ring)) 50% -6px / 1px 14px no-repeat, linear-gradient(var(--aim-ring), var(--aim-ring)) 50% calc(100% + 6px) / 1px 14px no-repeat,
-                    linear-gradient(var(--aim-ring), var(--aim-ring)) -6px 50% / 14px 1px no-repeat, linear-gradient(var(--aim-ring), var(--aim-ring)) calc(100% + 6px) 50% / 14px 1px no-repeat; }
-            .aim-rings::before, .aim-rings::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--aim-ring); }
-            .aim-rings::after { inset: 20px; }
-            .aim-playbig { position: relative; z-index: 1; width: 84px; height: 84px; border: 0; border-radius: 50%; clip-path: var(--aim-clip-c); background: var(--aim-primary); color: var(--aim-on-primary) !important; display: flex; align-items: center; justify-content: center; box-shadow: var(--aim-play-glow); cursor: pointer; padding: 0; }
-            .retro-theme .aim-playbig { border-radius: 0; }
-            .aim-playbig .aim-i { transform: scale(1.8) translateX(1px); stroke-width: 1.7; }
-            .aim-lastpill { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); height: 30px; padding: 0 12px; display: flex; align-items: center; gap: 8px; background: var(--aim-card); border: 1px solid var(--aim-border); border-radius: 999px; font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-            .aim-lastpill .aim-kick { font-size: 8.5px; letter-spacing: 0.16em; }
-            .aim-lastpill b { font-weight: 600; }
-            .aim-lastpill > span:last-child { color: var(--aim-muted); }
-            .aim-count { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-            .aim-count-d { position: relative; width: 132px; height: 132px; display: flex; align-items: center; justify-content: center; }
-            .aim-count-d svg { position: absolute; left: 0; top: 0; transform: rotate(-90deg); }
-            .aim-count-t, .aim-count-ring { fill: none; stroke-width: 4; }
-            .aim-count-t { stroke: var(--aim-ring); }
-            .aim-count-ring { stroke: var(--aim-accent); stroke-linecap: round; }
-            .aim-count-n { font-size: 76px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-            .aim-count b { font-size: 15px; font-weight: 600; }
-            .aim-count > span { font-size: 11.5px; color: var(--aim-muted); }
-            .aim-card { background: var(--aim-card); border: 1px solid var(--aim-border); border-radius: var(--aim-r); clip-path: var(--aim-clip); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); }
-            .aim-unlock { position: relative; width: 250px; padding: 22px 20px 18px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; cursor: pointer; }
-            .aim-unlock b { font-size: 16px; font-weight: 700; }
-            .aim-unlock > span:not(.aim-hint):not(.aim-lockic) { font-size: 12px; line-height: 1.45; color: var(--aim-muted); }
-            .aim-lockic { width: 56px; height: 56px; border-radius: 50%; background: var(--aim-primary); color: var(--aim-on-primary); display: flex; align-items: center; justify-content: center; }
-            .aim-lockic .aim-i { transform: scale(1.35); }
-            .aim-pausec { position: relative; width: 260px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
-            .aim-pause-t { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: -10px; }
-            .aim-pause-s { font-size: 12px; color: var(--aim-muted); font-variant-numeric: tabular-nums; margin-top: -10px; }
-            .aim-btn { height: 44px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-            .aim-btn.is-primary { background: var(--aim-primary); color: var(--aim-on-primary) !important; border: 0; font-size: 13.5px; }
-            .aim-btn.is-red { color: var(--aim-red-text) !important; }
-            .aim-btn.is-done { border-color: var(--aim-good); }
-            .aim-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-            .aim-row2.is-wide { grid-template-columns: 1.25fr 1fr; }
-            .aim-rx { color: var(--aim-rx-text); text-align: center; }
-            .aim-rx.is-soft { color: var(--aim-text); }
-            .aim-wait, .aim-time, .aim-soon, .aim-go { display: flex; flex-direction: column; align-items: center; text-align: center; }
-            .aim-wait { gap: 16px; }
-            .aim-waitr { position: relative; width: 96px; height: 96px; }
-            .aim-waitr i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--aim-rx-ring); }
-            .aim-waitr i:nth-child(2) { inset: 16px; }
-            .aim-waitr i:nth-child(3) { inset: 34px; background: var(--aim-rx-ring); border: 0; }
-            .aim-wait b { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
-            .aim-wait span, .aim-time > span { font-size: 12px; color: var(--aim-rx-muted); }
-            .aim-rx.is-soft .aim-wait span, .aim-rx.is-soft .aim-time > span { color: var(--aim-muted); }
-            .aim-go { gap: 6px; color: var(--aim-go-text); }
-            .aim-go b { font-size: 128px; font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; }
-            .aim-go span { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; }
-            .aim-time { gap: 10px; }
-            .aim-time-v { display: flex; align-items: baseline; gap: 6px; }
-            .aim-time-v b { font-size: 80px; font-weight: 800; letter-spacing: -0.04em; line-height: 0.9; font-variant-numeric: tabular-nums; }
-            .aim-time-v span { font-size: 24px; font-weight: 600; color: var(--aim-ac-text); }
-            .aim-time-c { height: 26px; padding: 0 10px; display: flex; align-items: center; border-radius: 999px; background: var(--aim-rx-chip); font-size: 12px; font-weight: 600; color: var(--aim-muted); font-variant-numeric: tabular-nums; }
-            .aim-time-c.is-good { color: var(--aim-good); }
-            .aim-soon { gap: 12px; color: var(--aim-soon-text); }
-            .aim-rx.is-soon:not(.is-soft) { color: var(--aim-soon-text); }
-            .aim-soonic { width: 56px; height: 56px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-            .aim-soonic .aim-i { transform: scale(1.2); stroke-width: 2; }
-            .aim-soon b { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-            .aim-soon-n { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; }
-            .aim-soon-n span { display: flex; gap: 4px; }
-            .aim-soon-n i { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid currentColor; }
-            .aim-soon-n i.is-on { background: currentColor; }
-            .aim-soon > span:last-child { font-size: 12px; line-height: 1.45; color: var(--aim-soon-muted); }
-
-            /* Results */
-            .aim-bestglow { position: absolute; left: 50%; top: 0; width: 340px; height: 240px; transform: translateX(-50%); background: radial-gradient(closest-side, var(--aim-best-glow), transparent); pointer-events: none; }
-            .aim-res { position: relative; width: min(100%, 380px); box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-            .aim-res-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-            .aim-res-h .aim-kick { letter-spacing: 0.18em; }
-            .aim-tag { height: 22px; padding: 0 9px; display: flex; align-items: center; border-radius: 999px; border: 1px solid var(--aim-border); font-size: 10px; font-weight: 600; color: var(--aim-muted); white-space: nowrap; }
-            .aim-tag.is-red { color: var(--aim-red-text); border-color: color-mix(in srgb, var(--aim-red) 50%, transparent); }
-            .aim-newbest { height: 24px; padding: 0 10px; display: flex; align-items: center; gap: 5px; border-radius: 999px; clip-path: var(--aim-clip-c); background: var(--aim-primary); color: var(--aim-on-primary); font-size: 10px; font-weight: 800; letter-spacing: 0.14em; }
-            .aim-newbest .aim-i { transform: scale(0.7); margin: 0 -4px; stroke-width: 2; }
-            .aim-res-m { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-            .aim-res-big { display: flex; align-items: baseline; gap: 6px; }
-            .aim-res-big b { font-size: 58px; font-weight: 800; letter-spacing: -0.04em; line-height: 0.85; font-variant-numeric: tabular-nums; }
-            .aim-res-big span { font-size: 15px; font-weight: 600; color: var(--aim-muted); }
-            .aim-res-big.is-best b { background: var(--aim-primary); -webkit-background-clip: text; background-clip: text; color: transparent; }
-            .aim-res-big.is-fail b { font-size: 54px; color: var(--aim-red-text); }
-            .aim-res-sub { font-size: 11.5px; color: var(--aim-muted); margin-top: 4px; }
-            .aim-res-c { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; text-align: right; }
-            .aim-res-c span { font-size: 11px; color: var(--aim-muted); }
-            .aim-res-c b { font-size: 16px; font-weight: 700; color: var(--aim-muted); }
-            .aim-res-c b.is-good { color: var(--aim-good); }
-            .aim-spark-h { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 600; letter-spacing: 0.16em; color: var(--aim-muted); margin-bottom: -6px; }
-            .aim-spark { height: 38px; display: flex; align-items: flex-end; gap: 2px; }
-            .aim-spark i { flex: 1; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--aim-accent) 38%, transparent); }
-            .aim-spark i.is-hi { background: var(--aim-accent); }
-            .aim-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-            .aim-stat { height: 50px; padding: 8px 9px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); }
-            .aim-stat span { font-size: 8px; font-weight: 600; letter-spacing: 0.12em; color: var(--aim-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .aim-stat b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
-            .aim-stat b.is-acc { color: var(--aim-ac-text); }
-            .aim-stat u { text-decoration: none; font-size: 10px; font-weight: 600; color: var(--aim-muted); margin-left: 2px; }
-            .aim-rbars { position: relative; height: 118px; display: flex; align-items: flex-end; gap: 8px; padding: 0 2px; border-bottom: 1px solid var(--aim-border); }
-            .aim-rbars.is-many { gap: 4px; }
-            .aim-rb { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
-            .aim-rb span { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
-            .is-many .aim-rb span { font-size: 9px; }
-            .aim-rb i { width: 100%; max-width: 44px; box-sizing: border-box; border-radius: var(--aim-rc-in) var(--aim-rc-in) 2px 2px; background: color-mix(in srgb, var(--aim-accent) 35%, transparent); }
-            .aim-rb.is-best span { color: var(--aim-ac-text); }
-            .aim-rb.is-best i { background: var(--aim-primary); }
-            .aim-rb.is-pen span { color: var(--aim-red-text); }
-            .aim-rb.is-pen i { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--aim-red) 45%, transparent) 0 3px, transparent 3px 7px); border: 1px solid color-mix(in srgb, var(--aim-red) 60%, transparent); }
-            .aim-avgline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--aim-ac-text); opacity: 0.8; }
-            .aim-rlabels { display: flex; gap: 8px; margin-top: -6px; padding: 0 2px; }
-            .aim-rbars.is-many + .aim-rlabels { gap: 4px; }
-            .aim-rlabels span { flex: 1; text-align: center; font-size: 8.5px; font-weight: 600; letter-spacing: 0.12em; color: var(--aim-muted); }
-
-            /* Footer */
-            .aim-foot { height: 44px; flex: none; display: flex; gap: 8px; }
-            .aim-hud.is-run:not(.is-max) .aim-foot { display: none; }
-            .aim-b { width: 44px; height: 44px; flex: none; box-sizing: border-box; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); cursor: pointer; }
-            .aim-b.is-primary { flex: 1; min-width: 44px; background: var(--aim-primary); color: var(--aim-on-primary) !important; border: 0; box-shadow: var(--aim-btn-sh); }
-            .aim-b.is-primary .aim-i { stroke-width: 1.8; }
-            .aim-pp span, .aim-sep, .aim-maxb .is-out, .aim-maxb span { display: none; }
-            .aim-seg { width: 88px; height: 44px; flex: none; box-sizing: border-box; padding: 3px; display: flex; gap: 2px; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); }
-            .aim-seg button, .aim-segs button { flex: 1; box-sizing: border-box; border-radius: var(--aim-rc-in); background: transparent; border: 1px solid transparent; font-size: 12px; font-weight: 700; color: var(--aim-muted) !important; cursor: pointer; padding: 0; }
-            .aim-seg button.is-on, .aim-segs button.is-on { background: var(--aim-sel-bg); border-color: var(--aim-sel-bd); color: var(--aim-text) !important; }
-            .aim-seg.is-off, .aim-mode1.is-off { opacity: 0.38; pointer-events: none; }
-            .aim-mode1 { display: none; flex-direction: column; gap: 1px; }
-            .aim-mode1 b { font-size: 12px; font-weight: 800; }
-            .aim-mode1 span { font-size: 7.5px; font-weight: 600; letter-spacing: 0.1em; color: var(--aim-muted); }
-            .aim-hud.is-narrow .aim-seg { display: none; }
-            .aim-hud.is-narrow .aim-mode1 { display: flex; }
-            .aim-status, .aim-rank { display: none; }
-
-            /* Sheets */
-            .aim-sheetw { display: none; position: absolute; inset: 0; z-index: 10; }
-            .aim-hud.is-sheet .aim-sheetw { display: block; }
-            .aim-scrim { position: absolute; inset: 0; background: var(--aim-backdrop); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-            .aim-sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 24px; box-sizing: border-box; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 12px; background: var(--aim-sheet-bg); border-top: 1px solid var(--aim-border); border-radius: var(--aim-rs); clip-path: var(--aim-clip-s); box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.35); overflow: hidden; }
-            .aim-sheet.is-crosshair, .aim-sheet.is-settings { top: 0; }
-            .aim-grab { width: 36px; height: 4px; flex: none; border-radius: 2px; background: var(--aim-track); margin: 0 auto -4px; }
-            .aim-sheet-h { height: 44px; flex: none; display: flex; align-items: center; gap: 10px; }
-            .aim-sheet-h > span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-            .aim-sheet-h .aim-kick { font-size: 9px; letter-spacing: 0.18em; }
-            .aim-sheet-h b { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
-            .aim-sheet-b { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 12px; padding: 2px 6px 2px 0; margin-right: -6px; scrollbar-width: auto; scrollbar-color: auto; }
-            /* The game tabs' scrollbar (thin, round, theme ink), so it reads the same in every preset. */
-            .aim-sheet-b::-webkit-scrollbar { width: 4px; }
-            .aim-sheet-b::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
-            .aim-sheet-b::-webkit-scrollbar-thumb { border-radius: 999px; background: color-mix(in srgb, var(--aim-text) 22%, transparent); }
-            .aim-sheet-b::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--aim-text) 40%, transparent); }
-            /* Cyberpunk's monospace is wider: the small tracked labels close up so they fit. */
-            .retro-theme .aim-hud :is(.aim-tile .l, .aim-stat span, .aim-kick, .aim-grp, .aim-brow.is-head, .aim-segs.is-diff span, .aim-vchip span) { letter-spacing: 0.03em; }
-            .aim-segs { height: 44px; flex: none; box-sizing: border-box; padding: 3px; display: flex; gap: 3px; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); }
-            .aim-segs.is-diff button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
-            .aim-segs.is-diff b { font-size: 12.5px; font-weight: 650; }
-            .aim-segs.is-diff span { font-size: 8px; font-weight: 600; letter-spacing: 0.1em; color: var(--aim-muted); }
-            .aim-segs button { font-size: 12px; font-weight: 650; }
-            .aim-note { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--aim-muted); margin-top: -6px; }
-            .aim-note i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--aim-accent); }
-            .aim-grp { display: flex; justify-content: space-between; font-size: 9px; font-weight: 600; letter-spacing: 0.18em; color: var(--aim-muted); margin-bottom: -6px; }
-            .aim-scard { width: 100%; height: 58px; flex: none; box-sizing: border-box; padding: 0 12px 0 8px; display: flex; align-items: center; gap: 10px; text-align: left; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); cursor: pointer; backdrop-filter: none; box-shadow: none; }
-            .aim-scard.is-on { background: var(--aim-sel-bg); border-color: var(--aim-sel-bd); }
-            .aim-scard-i { width: 40px; height: 40px; flex: none; border-radius: 10px; clip-path: var(--aim-clip-c); background: var(--aim-glass); display: flex; align-items: center; justify-content: center; color: var(--aim-ac-text); }
-            .aim-scard.is-on .aim-scard-i { background: var(--aim-primary); color: var(--aim-on-primary); }
-            .aim-scard-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-            .aim-scard-t > span:first-child { display: flex; align-items: baseline; gap: 6px; }
-            .aim-scard-t b { font-size: 13.5px; font-weight: 650; }
-            .aim-scard-t i { font-style: normal; font-size: 10.5px; color: var(--aim-muted); }
-            .aim-scard-t > span:last-child { font-size: 11.5px; color: var(--aim-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .aim-scard-b { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: var(--aim-num); font-variant-numeric: tabular-nums; }
-            .aim-scard-b b { font-size: 12.5px; font-weight: 700; }
-            .aim-scard-b span { font-size: 11px; color: var(--aim-muted); }
-            .aim-xhp { height: 132px; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-            .aim-xhbox { position: relative; overflow: hidden; border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); background: var(--aim-arena); }
-            .aim-xhbox.is-3d { background: var(--aim-room-back); }
-            .aim-xhbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-            .aim-xhbox span { position: absolute; left: 8px; bottom: 6px; font-size: 8.5px; font-weight: 600; letter-spacing: 0.16em; color: var(--aim-muted); }
-            .aim-presets { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-            .aim-preset { height: 54px; box-sizing: border-box; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); color: var(--aim-muted) !important; font-size: 9.5px; font-weight: 600; cursor: pointer; }
-            .aim-preset.is-on { background: var(--aim-sel-bg); border-color: var(--aim-sel-bd); color: var(--aim-text) !important; }
-            .aim-preset canvas { width: 30px; height: 30px; }
-            .aim-swatches, .aim-tcs { display: flex; align-items: center; gap: 4px; }
-            .aim-swatches { height: 44px; flex: none; }
-            .aim-tcs { gap: 2px; }
-            .aim-sw { position: relative; width: 38px; height: 44px; flex: none; padding: 0; background: none; border: 0; cursor: pointer; }
-            .aim-swatches .aim-sw { flex: 1 1 0; width: auto; min-width: 28px; max-width: 38px; }
-            .aim-swatches .aim-hex { flex: 0 0 96px; }
-            .aim-tcs .aim-sw { width: 32px; }
-            .aim-sw::before { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
-            .aim-tcs .aim-sw::before { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
-            .aim-sw.is-on::before { box-shadow: 0 0 0 2px var(--aim-sw-gap), 0 0 0 4px var(--aim-text); }
-            .aim-hex { flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 7px; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc-in); clip-path: var(--aim-clip-c); }
-            .aim-hex i { width: 12px; height: 12px; flex: none; border-radius: 3px; }
-            .aim-hex input, .aim-code { min-width: 0; background: none; border: 0; color: var(--aim-text); font: 11.5px 'JetBrains Mono', ui-monospace, monospace; outline: none; }
-            .aim-hex input { flex: 1; width: 100%; }
-            .aim-hex input.is-bad, .aim-code.is-bad { color: var(--aim-red-text); }
-            .aim-sliders { flex: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; row-gap: 2px; }
-            .aim-sl { min-width: 0; height: 44px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-            .aim-sl-h { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; }
-            .aim-sl-h > span { display: flex; align-items: center; gap: 6px; color: var(--aim-muted); }
-            .aim-sl-h b, .aim-big { font-family: var(--aim-num); font-weight: 700; font-variant-numeric: tabular-nums; }
-            .aim-hud input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: 16px; margin: 0; background: transparent; cursor: pointer; }
-            .aim-hud input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--aim-track); }
-            .aim-hud input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: var(--aim-knob); background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
-            .aim-hud input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--aim-track); }
-            .aim-hud input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: var(--aim-knob); background: #FFFFFF; }
-            .aim-tog { -webkit-appearance: none; appearance: none; position: relative; width: 40px; height: 24px; flex: none; margin: 0; border-radius: 999px; background: var(--aim-track); cursor: pointer; }
-            .aim-tog::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: left 0.15s; }
-            .aim-tog:checked { background: var(--aim-primary); }
-            .aim-tog:checked::after { left: 19px; }
-            .aim-sl .aim-tog { width: 26px; height: 15px; }
-            .aim-sl .aim-tog::after { left: 2px; top: 2px; width: 11px; height: 11px; }
-            .aim-sl .aim-tog:checked::after { left: 13px; }
-            .aim-row { min-height: 46px; flex: none; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--aim-hair); }
-            .aim-row > span:first-child { flex: 1; display: flex; flex-direction: column; gap: 1px; }
-            .aim-row b { font-size: 13px; font-weight: 600; }
-            .aim-row i { font-style: normal; font-size: 10.5px; font-weight: 500; color: var(--aim-muted); }
-            .aim-row.is-line { min-height: 50px; }
-            .aim-row.is-sl { min-height: 56px; }
-            .aim-row .aim-grow { gap: 10px; }
-            .aim-row .aim-segs { width: 132px; height: 40px; }
-            .aim-row:last-child .aim-segs { width: 190px; }
-            .is-crosshair .aim-row { border-top: 1px solid var(--aim-border); border-bottom: 0; }
-            .aim-num { width: 64px; height: 40px; flex: none; box-sizing: border-box; text-align: center; background: var(--aim-glass); border: 1px solid var(--aim-sel-bd); border-radius: var(--aim-rc-in); color: var(--aim-text); font: 600 13px 'JetBrains Mono', ui-monospace, monospace; }
-            .aim-big { width: 64px; flex: none; text-align: right; font-size: 15px; }
-            .aim-pills { display: flex; gap: 4px; }
-            .aim-pills button { height: 36px; padding: 0 12px; border-radius: 999px; background: none; border: 1px solid var(--aim-border); font-size: 12px; color: var(--aim-muted) !important; cursor: pointer; }
-            .aim-pills button.is-on { background: var(--aim-sel-bg); border-color: var(--aim-sel-bd); color: var(--aim-text) !important; font-weight: 600; }
-            .aim-codeh { height: 44px; flex: none; display: flex; gap: 6px; }
-            .aim-code { flex: 1; width: 0; box-sizing: border-box; padding: 0 10px; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); font-size: 11px; color: var(--aim-muted); }
-            .aim-legend { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 10.5px; color: var(--aim-muted); }
-            .aim-legend span:first-child { display: flex; align-items: center; gap: 5px; }
-            .aim-legend i { width: 14px; height: 14px; box-sizing: border-box; border-radius: 4px; background: var(--aim-sel-bg); border: 1px solid var(--aim-sel-bd); }
-            .aim-btable { flex: none; display: flex; flex-direction: column; overflow: hidden; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); }
-            .aim-brow { height: 34px; display: grid; grid-template-columns: 1.25fr 0.55fr 1fr 1fr 1fr; align-items: center; padding: 0 10px; border-top: 1px solid var(--aim-border); font-family: var(--aim-num); font-variant-numeric: tabular-nums; }
-            .aim-brow.is-sub { border-top-color: var(--aim-hair); }
-            .aim-brow.is-head { height: 30px; border-top: 0; font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--aim-muted); }
-            .aim-brow b { font-family: var(--aim-font); font-size: 12px; font-weight: 650; }
-            .aim-brow.is-head b, .aim-brow.is-head span { font-size: 8.5px; font-weight: 600; }
-            .aim-brow i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--aim-muted); }
-            .aim-brow span { text-align: right; font-size: 12px; }
-            .aim-brow span.is-rk { justify-self: end; padding: 3px 6px; margin-right: -6px; border-radius: 6px; background: var(--aim-sel-bg); border: 1px solid var(--aim-sel-bd); font-weight: 700; }
-            .aim-brow span.is-none { color: var(--aim-muted); }
-            .aim-row2.is-end { margin-top: auto; }
-            .aim-btn.is-auto { padding: 0 14px; }
-
-            /* ── Ranked modes (design M1–M15): campaign map, stage card, breakdown results, fail, campaign, records ── */
-            .aim-map { position: absolute; inset: 0; }
-            .aim-map-p { position: absolute; inset: 0; width: 100%; height: 100%; }
-            .aim-map-p path { fill: none; stroke: var(--aim-muted); stroke-width: 1.5; stroke-dasharray: 3 6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0.6; }
-            .aim-map-p path.is-done { stroke: var(--aim-accent); stroke-width: 2.5; stroke-dasharray: none; opacity: 0.75; }
-            .aim-node { --d: 40px; position: absolute; transform: translate(-50%, calc(var(--d) / -2)); padding: 0; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-            .aim-node:disabled { cursor: default; }
-            .aim-node.is-cur { --d: 46px; }
-            .aim-node.is-boss { --d: 54px; }
-            .aim-node-d { width: var(--d); height: var(--d); box-sizing: border-box; border-radius: 50%; clip-path: var(--aim-clip-c); display: flex; align-items: center; justify-content: center; background: var(--aim-card); border: 1.5px solid var(--aim-border); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--aim-muted); }
-            .retro-theme .aim-node-d { border-radius: 0; }
-            .aim-node.is-done .aim-node-d { border-color: var(--aim-sel-bd); color: var(--aim-text); }
-            .aim-node.is-cur .aim-node-d { background: var(--aim-primary); border: 0; color: var(--aim-on-primary); font-size: 17px; box-shadow: var(--aim-play-glow); }
-            .aim-node.is-boss:not(.is-cur) .aim-node-d { border: 1.5px dashed color-mix(in srgb, var(--aim-red) 70%, transparent); }
-            .aim-node.is-boss .aim-i { transform: scale(1.1); }
-            .aim-node-s { height: 12px; display: flex; align-items: center; gap: 1px; }
-            .aim-node-s b { font-size: 8.5px; font-weight: 700; letter-spacing: 0.18em; color: var(--aim-red-text); }
-            .aim-skill { position: absolute; left: 12px; top: 12px; height: 30px; padding: 0 10px; display: flex; align-items: center; gap: 7px; background: var(--aim-card); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); }
-            .aim-skill span { font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--aim-muted); }
-            .aim-skill b { font-size: 12.5px; font-weight: 700; color: var(--aim-ac-text); font-variant-numeric: tabular-nums; }
-            .aim-skill i { font-style: normal; font-size: 10.5px; color: var(--aim-muted); }
-            .aim-hud.is-narrow .aim-skill i { display: none; }
-            .aim-map-go { position: absolute; left: 14px; right: 14px; bottom: 14px; box-shadow: var(--aim-play-glow); }
-            .aim-intro { position: relative; width: 316px; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
-            .aim-intro > div:first-child { display: flex; flex-direction: column; gap: 4px; }
-            .aim-intro-t { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-            .aim-goal { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--aim-sel-bg); border: 1px solid var(--aim-sel-bd); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); color: var(--aim-ac-text); }
-            .aim-goal > span { display: flex; flex-direction: column; gap: 2px; }
-            .aim-goal .aim-kick { font-size: 8.5px; letter-spacing: 0.16em; }
-            .aim-goal b { font-size: 14px; font-weight: 650; color: var(--aim-text); }
-            .aim-crit > div { height: 30px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--aim-hair); }
-            .aim-crit > div > span { width: 50px; display: flex; gap: 2px; }
-            .aim-crit .aim-star { width: 15px; height: 15px; }
-            .aim-crit b { flex: 1; font-size: 12.5px; font-weight: 400; }
-            .aim-crit i { font-style: normal; font-size: 11px; color: var(--aim-muted); }
-            .aim-intro-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--aim-muted); }
-            .aim-intro-f > span { display: flex; align-items: center; gap: 6px; }
-            .aim-intro-f .aim-star { width: 13px; height: 13px; }
-            .aim-intro-f b { color: var(--aim-ac-text); font-weight: 700; }
-            .aim-brk-l { display: flex; flex-direction: column; gap: 5px; }
-            .aim-brk-l .aim-kick { font-size: 8.5px; letter-spacing: 0.16em; }
-            .aim-res-big.is-sm b { font-size: 46px; }
-            .aim-res-c b.is-text { color: var(--aim-text); }
-            .aim-brk .aim-res-h { min-height: 24px; }
-            .aim-brk .aim-newbest + .aim-tag { display: none; }
-            .aim-brk-stars { display: flex; align-items: center; gap: 6px; height: 44px; }
-            .aim-brk-stars .aim-star { width: 34px; height: 34px; stroke-width: 1.3; }
-            .aim-brk-stars .aim-star.is-new { width: 42px; height: 42px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--aim-gold-c) 55%, transparent)); }
-            .aim-brk-stars > span { margin-left: 6px; display: flex; flex-direction: column; gap: 2px; }
-            .aim-brk-stars b { font-size: 13.5px; font-weight: 700; }
-            .aim-brk-stars i { font-style: normal; font-size: 11px; color: var(--aim-muted); }
-            .aim-lines { display: flex; flex-direction: column; border-top: 1px solid var(--aim-hair); }
-            .aim-lines > div { height: 24px; padding: 0 6px; margin: 0 -6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--aim-hair); font-size: 12px; opacity: 0.45; }
-            .aim-lines span { color: var(--aim-muted); }
-            .aim-lines b { display: none; font-weight: 700; font-variant-numeric: tabular-nums; }
-            .aim-lines i { font-style: normal; font-weight: 700; }
-            .aim-lines > div.is-live { opacity: 1; background: var(--aim-sel-bg); }
-            .aim-lines > div.is-live span { color: var(--aim-text); }
-            .aim-lines > div.is-live i { color: var(--aim-ac-text); }
-            .aim-lines > div.is-in, .aim-brk.is-done .aim-lines > div { opacity: 1; background: none; }
-            :is(.aim-lines > div.is-in, .aim-brk.is-done .aim-lines > div) b { display: inline; }
-            :is(.aim-lines > div.is-in, .aim-brk.is-done .aim-lines > div) i { display: none; }
-            .aim-brk-medal { display: flex; align-items: center; gap: 10px; height: 44px; visibility: hidden; }
-            .aim-brk.is-done .aim-brk-medal { visibility: visible; }
-            .aim-brk-medal > span:last-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-            .aim-brk-medal > span:last-child > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-            .aim-brk-medal b { font-size: 14px; font-weight: 700; }
-            .aim-brk-medal span i { font-style: normal; font-size: 11.5px; color: var(--aim-muted); white-space: nowrap; }
-            .aim-fail { position: relative; width: 300px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-            .aim-fail .aim-soonic { color: var(--aim-red-text); }
-            .aim-fail-t { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-            .aim-fail-s { font-size: 12px; line-height: 1.45; color: var(--aim-muted); }
-            .aim-lives { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--aim-border); border-radius: 999px; background: var(--aim-glass); }
-            .aim-lives .aim-heart { width: 18px; height: 18px; margin-right: -6px; }
-            .aim-lives b { margin-left: 6px; font-size: 12.5px; font-weight: 650; }
-            .aim-lives i { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--aim-red-text); }
-            .aim-fail .aim-row2 { width: 100%; margin-top: 4px; }
-            .aim-camp-m { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-            .aim-camp-s { display: flex; align-items: center; gap: 8px; }
-            .aim-camp-s .aim-star { width: 38px; height: 38px; stroke-width: 1.3; }
-            .aim-camp-s b { font-size: 58px; font-weight: 800; letter-spacing: -0.04em; line-height: 0.85; font-variant-numeric: tabular-nums; }
-            .aim-camp-s span { font-size: 14px; font-weight: 600; color: var(--aim-muted); align-self: flex-end; margin-bottom: 4px; }
-            .aim-camp-md { display: flex; align-items: center; gap: 8px; }
-            .aim-camp-md > span:last-child, .aim-camp-t > span { display: flex; flex-direction: column; gap: 2px; }
-            .aim-camp-md b { font-size: 14px; font-weight: 700; }
-            .aim-camp-md i, .aim-camp-t i { font-style: normal; font-size: 10.5px; color: var(--aim-muted); }
-            .aim-camp-t { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); }
-            .aim-camp-t .aim-kick { font-size: 8.5px; letter-spacing: 0.16em; }
-            .aim-camp-t > span:first-child b { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
-            .aim-camp-t u { text-decoration: none; font-size: 12px; font-weight: 600; color: var(--aim-muted); }
-            .aim-camp-t > span:last-child { align-items: flex-end; }
-            .aim-camp-t > span:last-child b { font-size: 15px; font-weight: 700; }
-            .aim-camp-t b.is-good { color: var(--aim-good); }
-            .aim-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-            .aim-strip > div { height: 44px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc-in); clip-path: var(--aim-clip-c); }
-            .aim-strip > div > span:first-child { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: var(--aim-muted); }
-            .aim-strip > div.is-boss { border-color: color-mix(in srgb, var(--aim-red) 50%, transparent); }
-            .aim-strip > div.is-boss > span:first-child { color: var(--aim-red-text); }
-            .aim-strip .aim-star { width: 11px; height: 11px; }
-            /* Scenario sheet groups (M1) and Records (M15) */
-            .aim-scard .aim-medal { margin-left: 2px; }
-            .aim-scard-t > span:first-child { white-space: nowrap; overflow: hidden; }
-            .aim-scard-t i { overflow: hidden; text-overflow: ellipsis; }
-            .aim-hud.is-narrow .aim-scard-t i { display: none; }
-            .aim-scard-b { min-width: 62px; }
-            .aim-grid3, .aim-grid2 { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-            .aim-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .aim-pcard, .aim-rcard, .aim-ach { box-sizing: border-box; min-width: 0; text-align: left; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); backdrop-filter: none; box-shadow: none; }
-            .aim-pcard, .aim-rcard { cursor: pointer; }
-            .aim-pcard.is-on, .aim-rcard.is-on { background: var(--aim-sel-bg); border-color: var(--aim-sel-bd); }
-            .aim-pcard { height: 60px; padding: 0 10px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
-            .aim-pcard > span, .aim-ach > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
-            .aim-pcard .aim-i, .aim-rcard .aim-i { color: var(--aim-ac-text); }
-            .aim-pcard b, .aim-rcard b { font-size: 12.5px; font-weight: 650; }
-            .aim-pcard i { font-style: normal; font-size: 11px; color: var(--aim-muted); font-variant-numeric: tabular-nums; }
-            .aim-rcard { height: 52px; padding: 0 10px; display: flex; align-items: center; gap: 8px; }
-            .aim-rcard > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-            .aim-rcard i { font-style: normal; font-size: 10.5px; color: var(--aim-muted); }
-            .aim-rcard em { font-style: normal; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-            .aim-sheet.is-records { top: 0; }
-            .aim-mtot { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: var(--aim-glass); border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); }
-            .aim-mtot > div { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
-            .aim-mtot > div > span:first-child { display: flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
-            .aim-mtot > div > span:first-child b { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-            .aim-mtot > div > span:first-child i { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--aim-muted); }
-            .aim-mleg { display: flex; gap: 8px; }
-            .aim-mleg > span { display: flex; align-items: center; gap: 4px; }
-            .aim-mleg b { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
-            .aim-mtot .aim-meter { height: 6px; }
-            .aim-mrow { height: 40px; display: grid; grid-template-columns: minmax(0, 1fr) 78px 78px; gap: 8px; align-items: center; padding: 0 10px; border-top: 1px solid var(--aim-hair); }
-            .aim-mrow.is-head { height: 26px; border-top: 0; font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--aim-muted); }
-            .aim-mrow.is-head b { font-size: 8.5px; font-weight: 600; }
-            .aim-mrow b { font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .aim-mcell { display: flex; align-items: center; gap: 6px; }
-            .aim-mcell > span { display: flex; flex-direction: column; gap: 3px; }
-            .aim-mcell i { font-style: normal; font-size: 10.5px; color: var(--aim-muted); font-family: var(--aim-num); font-variant-numeric: tabular-nums; }
-            .aim-pips4 { display: flex; gap: 2px; }
-            .aim-pips4 i { width: 9px; height: 3px; border-radius: 2px; background: var(--aim-track); }
-            .aim-pips4 i.t1 { background: #C8834F; } .aim-pips4 i.t2 { background: #AEB6C4; } .aim-pips4 i.t3 { background: #E9B23C; } .aim-pips4 i.t4 { background: #9DB6FF; }
-            .aim-ach { height: 64px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; }
-            .aim-ach .aim-i { transform: scale(0.85); color: var(--aim-muted); }
-            .aim-ach.is-done .aim-i { color: var(--aim-ac-text); }
-            .aim-ach b { flex: 1; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
-            .aim-ach em { font-style: normal; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
-            .aim-ach > i:not(.aim-meter) { font-style: normal; font-size: 10.5px; color: var(--aim-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .retro-theme .aim-hud :is(.aim-skill span, .aim-mrow.is-head, .aim-strip span, .aim-node-s b) { letter-spacing: 0.03em; }
-
-            /* ── Max: 1280 × 800 with the HUD over the edges ── */
-            .pool-modal-panel.aim-max-panel { position: relative; width: auto; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-            .aim-max-frame { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; transform-origin: 0 0; overflow: hidden; border-radius: 14px; background: #06080A; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); }
-            .aim-max-frame.retro-theme { border-radius: 0; background: var(--rt-bg-1); }
-            .aim-hud.is-max { position: absolute; inset: 0; width: 1280px; height: 800px; aspect-ratio: auto; display: block; }
-            .is-max .aim-vp { position: absolute; inset: 0; border-radius: 0; clip-path: none; }
-            .is-max .aim-top { position: absolute; left: 24px; right: 24px; top: 24px; z-index: 6; pointer-events: none; gap: 10px; }
-            .is-max .aim-top > * { pointer-events: auto; }
-            .is-max .aim-brand { display: flex; align-items: center; gap: 10px; }
-            .is-max .aim-logo { width: 44px; height: 44px; border-radius: 12px; clip-path: var(--aim-clip-c); background: var(--aim-primary); color: var(--aim-on-primary); display: flex; align-items: center; justify-content: center; box-shadow: var(--aim-logo-sh); }
-            .is-max .aim-logo .aim-i { transform: scale(1.2); stroke-width: 1.7; }
-            .is-max .aim-brand b { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
-            .is-max .aim-chip, .is-max .aim-bestb, .is-max .aim-tile, .is-max .aim-foot, .is-max .aim-status, .is-max .aim-rank { background: var(--aim-hud); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-            .is-max .aim-chip { flex: none; padding: 0 14px; gap: 8px; }
-            .is-max .aim-chip-t b { font-size: 14px; }
-            .is-max .aim-chip-t i { font-size: 12.5px; }
-            .is-max .aim-bestb { margin-left: auto; padding: 0 14px; gap: 7px; }
-            .is-max .aim-bestb b { font-size: 13.5px; }
-            .is-max .aim-bestb i { display: inline; }
-            .is-max .aim-tiles { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); height: 62px; display: flex; gap: 8px; z-index: 6; }
-            .is-max.is-done .aim-tiles { display: none; }
-            .is-max .aim-tile { width: 132px; height: 62px; padding: 9px 12px 0; gap: 3px; }
-            .is-max .aim-tile .l { font-size: 9px; letter-spacing: 0.14em; }
-            .is-max .aim-tile .v b { font-size: 26px; }
-            .is-max .aim-tile .v u, .is-max .aim-tile .v em { font-size: 12px; }
-            .is-max .aim-tile .bar { left: 12px; right: 12px; bottom: 7px; }
-            .is-max .aim-tile .pips { left: 12px; }
-            .is-max .aim-tile .pips i { width: 16px; }
-            .is-max .aim-foot { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); height: auto; padding: 6px; gap: 6px; border: 1px solid var(--aim-border); border-radius: 16px; clip-path: var(--aim-clip-c); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); z-index: 6; }
-            .retro-theme .is-max .aim-foot { border-radius: 0; }
-            .is-max .aim-b { background: none; border: 0; }
-            .is-max .aim-b.is-primary { flex: none; width: auto; padding: 0 18px; gap: 8px; background: var(--aim-primary); box-shadow: none; font-size: 13.5px; font-weight: 650; }
-            .is-max .aim-pp span { display: inline; }
-            .is-max .aim-seg { background: none; }
-            .is-max .aim-sep { display: block; width: 1px; margin: 8px 2px; background: var(--aim-border); }
-            .is-max .aim-maxb { width: auto; padding: 0 12px; gap: 7px; font-size: 12.5px; font-weight: 600; }
-            .is-max .aim-maxb .is-in { display: none; }
-            .is-max .aim-maxb .is-out, .is-max .aim-maxb span { display: inline; }
-            .is-max .aim-status, .is-max .aim-rank { display: flex; position: absolute; bottom: 30px; height: 34px; box-sizing: border-box; padding: 0 12px; align-items: center; gap: 8px; border: 1px solid var(--aim-border); border-radius: var(--aim-rc); clip-path: var(--aim-clip-c); font-size: 12px; color: var(--aim-muted); z-index: 6; }
-            .is-max .aim-status { left: 24px; }
-            /* A run in Max: the dock and the rank pill step out of the play area; Esc pauses and brings them back. */
-            .is-max .aim-foot, .is-max .aim-rank { transition: opacity 0.2s; }
-            .is-max.is-live .aim-foot, .is-max.is-live .aim-rank { opacity: 0; pointer-events: none; }
-            .is-max .aim-rank { right: 24px; }
-            .aim-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--aim-muted); }
-            .aim-status.is-on i { background: var(--aim-good); }
-            .is-max .aim-vchip { top: 96px; left: 24px; transform: scale(1.5); transform-origin: 0 0; }
-            .is-max .aim-res { width: 420px; }
-            .is-max .aim-lastpill { bottom: 110px; transform: translateX(-50%) scale(1.5); transform-origin: 50% 100%; }
-            .is-max .aim-sheet { left: 50%; right: auto; top: auto; width: 420px; height: 680px; transform: translateX(-50%); border-radius: var(--aim-r) var(--aim-r) 0 0; }
-            /* ═══ END AIMLAB THEME ═══ */
+            /* The widget's column, as narrow as 294 px: tighter, and Cyberpunk's wide face still fits. */
+            @container rg (max-width: 420px) {
+                .rg-hud[data-state="done"] .rg-top { display: none; }
+                .rg-big b { font-size: 56px; } .rg-big u { font-size: 21px; padding-bottom: 5px; } .rg-m.is-big { width: 38px; height: 38px; }
+                .rg-lines { margin-top: 11px; } .rg-lines div { padding: 5px 2px; } .rg-btns { margin-top: 11px; } .rg-hud[data-state="done"] .rg-ui .rg-b { height: 40px; }
+            }
+            @container rg (max-width: 345px) {
+                .rg-ui .rg-row { height: 47px; gap: 8px; } .rg-n { font-size: 18px; } .rg-n small { font-size: 11.5px; } .rg-v { font-size: 16px; }
+                .rg-foot { gap: 6px; padding-left: 6px; flex-wrap: wrap; justify-content: flex-end; } .rg-pars { margin-right: auto; gap: 6px; font-size: 13px; } .rg-pars span { gap: 3px; } .rg-m { width: 14px; height: 14px; }
+                .rg-ui .rg-b { gap: 7px; padding: 0 11px 0 9px; font-size: 15px; } .rg-ui .rg-b kbd { font-size: 12px; } .rg-ui .rg-foot .rg-b { gap: 6px; padding: 0 9px 0 7px; }
+                .rg-set { gap: 4px; padding: 5px 0; } .rg-sheet { padding-bottom: 8px; } .rg-ui .rg-opt { min-height: 32px; } .rg-xh { width: 30px; height: 30px; }
+                .retro-theme .rg-n { font-size: 16px; } .retro-theme .rg-pars { font-size: 12px; gap: 6px; } .retro-theme .rg-pars span:last-child { display: none; } .retro-theme .rg-ui .rg-b { font-size: 13px; }
+            }
+            @container rg (max-width: 275px) { .rg-hud[data-state="done"] .rg-kick { display: none; } .rg-lines div { padding: 3px 2px; } }
+            /* ═══ END SHOOTING RANGE THEME ═══ */
             /* ═══ KEYSTORM THEME — generated from typist-dev/typist-theme.css, do not edit here ═══ */
             /* ═══ Keystorm: the widget's --att-* tokens (every theme sets them), then the compact panel, then Max. Design: typist-dev/ref/design ═══ */
             .typist-root { width: 100%; }
@@ -26529,7 +26160,8 @@
                 border-radius: 12px;
                 color: white;
                 font-weight: 600;
-                box-shadow: 0 8px 24px color-mix(in srgb, var(--aurora-5) 50%, transparent);
+                background: #24202F;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
                 z-index: 10000;
                 animation: slideInRight 0.5s ease, fadeOut 0.5s ease 2.5s forwards;
                 pointer-events: none;
@@ -26539,38 +26171,9 @@
                 opacity: 1 !important;
             }
 
-            .xp-notif-hourly {
-                background: linear-gradient(135deg, #4a5bd4, #5a3a8a);
-                box-shadow: 0 8px 24px color-mix(in srgb, var(--aurora-1) 70%, transparent), 0 0 0 1px rgba(255,255,255,0.15);
-            }
-
-            .xp-notif-milestone {
-                background: linear-gradient(135deg, #c94bce, #c03d5a);
-                box-shadow: 0 8px 24px rgba(245, 87, 108, 0.7), 0 0 0 1px rgba(255,255,255,0.15);
-            }
-
-            .xp-notif-streak {
-                background: linear-gradient(135deg, #c84e1e, #c46910);
-                box-shadow: 0 8px 24px rgba(255, 107, 53, 0.7), 0 0 0 1px rgba(255,255,255,0.15);
-            }
-
-            .xp-notif-levelup {
-                background: linear-gradient(135deg, #008a6e, #009a9a);
-                box-shadow: 0 8px 24px rgba(0, 184, 148, 0.7), 0 0 0 1px rgba(255,255,255,0.15);
-                font-size: 1.1rem;
-            }
-
-            .xp-notif-achievement {
-                background: linear-gradient(135deg, #d4971a, #b84e1e);
-                box-shadow: 0 8px 24px rgba(253, 203, 110, 0.7), 0 0 0 1px rgba(255,255,255,0.15);
-                font-size: 1.05rem;
-            }
-
-            .xp-notif-game {
-                background: linear-gradient(135deg, #1a7fc4, #6b2ab8);
-                box-shadow: 0 8px 24px color-mix(in srgb, var(--aurora-4) 70%, transparent), 0 0 0 1px rgba(255,255,255,0.15);
-                font-size: 1rem;
-            }
+            .xp-notif-levelup { font-size: 1.1rem; }
+            .xp-notif-achievement { font-size: 1.05rem; }
+            .xp-notif-game { font-size: 1rem; }
 
             @keyframes slideInRight {
                 from { transform: translateX(400px); opacity: 0; }
@@ -26659,7 +26262,7 @@
             }
             /* The settings modal is on <body>, so a light page needs its own ring: white disappears there. */
             body:has(.attendance-summary.biz-theme) .settings-modal .pool-color-swatch { border-color: rgba(0, 0, 0, 0.18); }
-            body:has(.attendance-summary.biz-theme) .settings-modal .pool-color-swatch.active { border-color: #1E88E5; box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.3); }
+            body:has(.attendance-summary.biz-theme) .settings-modal .pool-color-swatch.active { border-color: #1565C0; box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.3); }
             @media (prefers-color-scheme: light) {
                 body:not(:has(.attendance-summary.retro-theme)) .settings-modal .pool-color-swatch { border-color: rgba(0, 0, 0, 0.18); }
                 body:not(:has(.attendance-summary.retro-theme)) .settings-modal .pool-color-swatch:hover { border-color: rgba(0, 0, 0, 0.4); }
@@ -27248,22 +26851,20 @@
     const BIZ = 'body:has(.attendance-summary.biz-theme)';
     const BIZ_W = `:is(.attendance-summary.biz-theme,${BIZ} :is(.settings-modal,.settings-modal-overlay,.ach-ui,.achievements-modal-overlay,.pool-modal-overlay,.xp-milestone-notification))`;
     const BIZ_CSS = `
-${BIZ}{--aurora-1:#1E88E5;--aurora-2:#1E88E5;--aurora-3:#1E88E5;--aurora-4:#1E88E5}
-.attendance-summary.biz-theme{--att-panel:#FFFFFF;--att-border:#E3E8EF;--att-shadow:0 1px 3px rgba(16,24,40,.08);--att-text:#2B2B2B;--att-muted:#6B7280;--att-accent:#1E88E5;--att-on-accent:#FFFFFF;--att-ink:#1565C0;--att-track:#E3EAF3;--att-inner:#F5F8FC;--att-inner-b:#E3E8EF;--att-display:'Segoe UI',Roboto,Arial,sans-serif;--att-scheme:light;--att-card:#FFFFFF;--att-ok:#2E7D32;--att-danger:#C62828;--att-low:#1565C0;--att-tense:#B26A00;--att-void:#5E35B1;--att-up:#2E7D32;--att-run:#B26A00;--att-home:#C2185B;color-scheme:light}
-.attendance-summary.biz-theme:is(*,:hover){background:#EEF2F6;border:1px solid #E3E8EF;border-radius:10px;box-shadow:0 1px 3px rgba(16,24,40,.08);color:#2B2B2B}
+${BIZ}{--aurora-1:#1565C0;--aurora-2:#1565C0;--aurora-3:#1565C0;--aurora-4:#1565C0;--aurora-5:#1565C0;--aurora-6:#1565C0}
+.attendance-summary.biz-theme{--att-panel:#FFFFFF;--att-border:#DDE1E7;--att-shadow:none;--att-text:#1D2939;--att-muted:#56606F;--att-accent:#1565C0;--att-on-accent:#FFFFFF;--att-ink:#1565C0;--att-track:#DDE1E7;--att-inner:#F7F8FA;--att-inner-b:#DDE1E7;--att-display:'Segoe UI',Roboto,Arial,sans-serif;--att-scheme:light;--att-card:#FFFFFF;--att-ok:#2E7D32;--att-danger:#C62828;--att-low:#1565C0;--att-tense:#B26A00;--att-void:#5E35B1;--att-up:#2E7D32;--att-run:#B26A00;--att-home:#C2185B;color-scheme:light}
+.attendance-summary.biz-theme:is(*,:hover){background:#F4F5F7;border:1px solid #DDE1E7;border-radius:6px;box-shadow:none;color:#1D2939}
 .attendance-summary.biz-theme::before{display:none}
-${BIZ} .ach-ui{--ach-surface:#FFFFFF;--ach-panel:#FFFFFF;--ach-border:#E3E8EF;--ach-shadow:0 1px 3px rgba(16,24,40,.08);--ach-text:#2B2B2B;--ach-muted:#6B7280;--ach-accent:#1E88E5;--ach-on-accent:#FFFFFF;--ach-ink:#1565C0;--ach-inner:#F5F8FC;--ach-inner-border:#E3E8EF;--ach-track:#E3EAF3;--ach-focus:#1565C0}
-${BIZ} .settings-modal{--att-accent:#1E88E5;--att-on-accent:#FFFFFF}
-${BIZ} .settings-tab.is-active{background:#E3F2FD;border-color:#90CAF9;color:#1565C0}
-${BIZ} .xp-milestone-notification{background:#1E88E5;box-shadow:0 2px 8px rgba(16,24,40,.2);border-color:transparent}
+${BIZ} .ach-ui{--ach-surface:#FFFFFF;--ach-panel:#FFFFFF;--ach-border:#DDE1E7;--ach-shadow:none;--ach-text:#1D2939;--ach-muted:#56606F;--ach-accent:#1565C0;--ach-on-accent:#FFFFFF;--ach-ink:#1565C0;--ach-inner:#F7F8FA;--ach-inner-border:#DDE1E7;--ach-track:#DDE1E7;--ach-focus:#1565C0}
+${BIZ} .settings-modal{--att-accent:#1565C0;--att-on-accent:#FFFFFF}
+${BIZ} .settings-tab.is-active{background:#ECEEF2;border-color:transparent;color:#1D2939}
 ${BIZ_W},${BIZ_W} *{font-family:'Segoe UI',Roboto,Arial,sans-serif!important}
-.attendance-summary.biz-theme .ws-card{border-radius:8px}
-.attendance-summary.biz-theme :is(.settings-button,.developer-info,.prayer-label){color:#1E88E5}
-.attendance-summary.biz-theme .prayer-plus-btn{background:#1E88E5;border-color:#1E88E5;box-shadow:none}
-.attendance-summary.biz-theme .prayer-screen{border-color:#E3E8EF;box-shadow:none}
-.attendance-summary.biz-theme .snake-skin-card.active{border-color:#1E88E5;box-shadow:inset 0 0 0 1px #1E88E5}
+.attendance-summary.biz-theme .ws-card{border-radius:6px}
+.attendance-summary.biz-theme :is(.settings-button,.developer-info,.prayer-label){color:#56606F}
+.attendance-summary.biz-theme .prayer-plus-btn{background:#1565C0;border-color:#1565C0;box-shadow:none}
+.attendance-summary.biz-theme .prayer-screen{border-color:#DDE1E7;box-shadow:none}
+.attendance-summary.biz-theme .snake-skin-card.active{border-color:#1565C0;box-shadow:inset 0 0 0 1px #1565C0}
 .attendance-summary.biz-theme :is(.snake-canvas,#breakout-canvas,#ludo-canvas){box-shadow:none}
-#total-time-summary.biz-theme .ws-head .summary-title{color:#1B3A6B;-webkit-text-fill-color:#1B3A6B!important}
 .attendance-summary.biz-theme :is(.emoji-display,.progress-bar,.modern-table tr,.settings-button,.developer-info,.pip-button,.game-switch-btn):hover{transform:none!important}
 ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W} *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}`;
     const bizScope = s => (s = s.trim(), /^(body|html|:root)\b/.test(s) ? s.replace(/^(body|html|:root)/, '$1:where(:has(.attendance-summary.biz-theme))') : `:where(${BIZ}) ${s}`);
@@ -27295,7 +26896,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     // ABOUT (design: Attendance widget · revamped, B1 About): the (i) button opens a dialog over the
     // control bar; its close button, Escape or a click outside shuts it.
     const ATT_ABOUT_GAMES = [['g-snake', 'Snake', '3 modes, 12 stages, golden bite, 5 skins'], ['g-pool', 'Pool', '8-Ball, 9-Ball, Snooker and Quick Fire, 4 CPU tiers, tournaments, 10 cues'],
-        ['g-typist', 'Keystorm', 'Text &amp; code typing, 3 tiers, ghost race, weak-key drills'], ['g-aim', 'AimLab', '6 aim &amp; reaction scenarios, 2D/3D, crosshair editor'],
+        ['g-typist', 'Keystorm', 'Text &amp; code typing, 3 tiers, ghost race, weak-key drills'], ['g-aim', 'Shooting Range', '3 timed courses, a firing line and a quick draw, in 3D'],
         ['g-tasbih', 'Tasbih', 'Digital prayer counter with memory'], ['g-ludo', 'Ludo', 'Ludo Star rules, 2–4 players: CPUs, one screen or online tables'],
         ['g-tetris', 'Tetris', '7-bag + next piece, ghost, wall kicks'], ['g-breakout', 'Breakout', '11 powerups, multi-ball, combo system'],
         ['g-board', 'Leaderboard', 'Team by total XP, finds you; per-game boards']];
@@ -27307,7 +26908,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         if (focus) btn.focus();
     }
     document.addEventListener('click', e => document.querySelectorAll('.att-about:not([hidden])').forEach(p => { if (!p.contains(e.target)) attAboutClose(p); }));
-    // Window capture: ahead of Pool's and AimLab's own Escape (also window capture, added later), so a game behind never sees it.
+    // Window capture: ahead of Pool's and the range's own Escape (also window capture, added later), so a game behind never sees it.
     window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const ab = [...document.querySelectorAll('.att-about:not([hidden]), [popover]:popover-open')]; ab.forEach(p => p.matches('[popover]') ? p.hidePopover() : attAboutClose(p, true));
         if (document.querySelector('#attendance-settings-modal.active')) toggleSettingsModal(); else if (!ab.length) return; e.stopImmediatePropagation(); }, true);
 
@@ -27489,6 +27090,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 </div>
                 ${sel('gameFps', 'VSync', [['60', 'Full (60 FPS)'], ['30', 'Half (30 FPS)']], { id: 'fps-selector', icon: 'monitor' })}
                 ${sel('gameSound', 'Game Sounds', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off']], { def: 'medium', icon: 'g-pool' })}
+                ${sel('gameAmbience', 'Room Sounds', [['on', 'On — the pub, the range'], ['off', 'Off']], { def: 'on', icon: 'g-pool' })}
             </div>
             <div class="settings-group" role="tabpanel" data-settings-group="theme" hidden>
                 <div class="settings-subhead">Look</div>${sel('displayTheme', 'Display Theme', [['glassmorphic', 'Glassmorphic Aurora'], ['liquid', 'Liquid Glass'], ['retro-futuristic', 'Cyberpunk HUD'], ['business', 'Just Business'], ['material', 'Material You']], { id: 'theme-selector', icon: 'f-theme' })}
@@ -27499,7 +27101,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 ${sel('myColor', 'Colour', [['blue', 'Blue'], ['purple', 'Purple'], ['teal', 'Teal'], ['green', 'Green'], ['amber', 'Amber'], ['red', 'Red'], ['pink', 'Pink'], ['custom', 'Custom colour'], ...['', 2, 3, 4].map(n => ['image' + n, 'From my desk image' + (n && ' ' + n)])], { row: lgRow('material'), icon: 'f-skins' })}<div class="settings-option my-seed"${lgRow('material')}><span class="settings-option-label">${attIcon('f-theme')} Hue</span><div class="cyber-color-pickers"><label><input type="color" data-pref="mySeed" value="${userPreferences.mySeed}"><span>Seed</span></label></div></div>
                 ${sel('myStyle', 'Intensity', [['neutral', 'Neutral'], ['soft', 'Soft'], ['bright', 'Bright'], ['bold', 'Bold']], { def: 'soft', row: lgRow('material'), icon: 'sparkle' })}${sel('myMode', 'Mode', [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark']], { row: lgRow('material'), icon: 'monitor' })}${sel('myContrast', 'Contrast', [['std', 'Standard'], ['medium', 'Medium'], ['high', 'High']], { row: lgRow('material'), icon: 'f-theme' })}
                 ${sel('auPalette', 'Palette', [['glacier', 'Glacier'], ['sage', 'Sage'], ['clay', 'Clay'], ['graphite', 'Graphite'], ['tide', 'Tide'], ['classic', 'Classic']], { row: lgRow('glassmorphic'), icon: 'f-skins' })}
-                ${bgRows('au', 'glassmorphic', [['mesh', 'Aurora mesh'], ['auto', 'Aurora glass image'], ['image', 'My image — the URL or file below']])}
+                ${bgRows('au', 'glassmorphic', [['mesh', 'Aurora sky'], ['auto', 'Aurora glass image'], ['image', 'My image — the URL or file below']])}
                 ${sel('lgPalette', 'Palette', [['violet', 'Violet'], ['ocean', 'Arctic'], ['graphite', 'Graphite'], ['teal', 'Teal'], ['green', 'Green'], ['dusk', 'Dusk'], ['custom', 'Custom — the colours below']], { row: lgRow(), icon: 'f-skins' })}
                 <div class="settings-option lg-colors"${lgRow()}><span class="settings-option-label">${attIcon('f-theme')} Glass Colors</span><div class="cyber-color-pickers">${[['lgAccent', 'Accent'], ['lgInk', 'Tint'], ['lgHi', 'Highlight']].map(([k, t]) => `<label><input type="color" data-pref="${k}" value="${userPreferences[k]}"><span>${t}</span></label>`).join('')}</div></div>
                 ${bgRows('lg', 'liquid', [['auto', 'Palette image (Custom: mesh)'], ['mesh', 'Mesh'], ['image', 'My image — the URL or file below']])}
@@ -28154,6 +27756,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     let cyBgObj = ['', '']; const cyberBgSrc = v => { if (!v.startsWith('idb:')) return v; if (cyBgObj[0] !== v) { if (cyBgObj[1]) URL.revokeObjectURL(cyBgObj[1]); cyBgObj = [v, '']; loadImageBlob('cyberWidget').then(b => { if (b && cyBgObj[0] === v) { cyBgObj[1] = URL.createObjectURL(b); applyPreferences(); } }, () => {}); } return cyBgObj[1]; };
     function applyPreferences() {
         ATC.apply?.();
+        if (sndS.scene) sndTune();
         const container = document.getElementById('total-time-summary');
         if (!container) return;
         container.classList.toggle('biz-theme', userPreferences.displayTheme === 'business');
@@ -28206,7 +27809,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         applyGameMode();
         // The pool canvas cannot read CSS, so it caches the theme's colours; drop them.
         if (typeof poolOnThemeChange === 'function') poolOnThemeChange();
-        if (typeof aimOnThemeChange === 'function') aimOnThemeChange();
+        if (typeof rgOnThemeChange === 'function') rgOnThemeChange();
         if (typeof ksOnThemeChange === 'function') ksOnThemeChange();
     }
 
@@ -28251,7 +27854,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         document.querySelectorAll('[data-plus-only]').forEach(r => { r.style.display = gamesUnlocked ? '' : 'none'; });
     }
 
-    // A game in play: started and not paused or over (Pool: past PLAY; AimLab: countdown or run).
+    // A game in play: started and not paused or over (Pool: past PLAY; the range: countdown or run).
     function atcGamePlaying() {
         const box = document.getElementById('total-time-summary');
         if (!box || box.classList.contains('game-mode-off')) return false;
@@ -28261,7 +27864,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 case 'tetris': return tetrisGameRunning && !tetrisGameOver;
                 case 'breakout': return breakoutGameRunning && !breakoutGameOver;
                 case 'pool': return poolS.phase !== 'over' && !poolS.awaitStart;
-                case 'aim': return aimS.phase === 'run' || aimS.phase === 'count';
+                case 'aim': return rgLive();
                 case 'typist': return ksS.phase === 'run' && !ksS.paused;
                 case 'ludo': return ludoStarted && !ludoGameOver;
             }
@@ -28531,6 +28134,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         .txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
         .time { font: 700 clamp(18px, min(11.5vw, 42vh), 44px)/1 var(--att-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .label { font-size: clamp(8px, min(3.2vw, 12vh), 11px); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--att-muted); white-space: nowrap; }
+        .quiet .label { font-size: clamp(10px, min(4.8vw, 15vh), 13px); font-weight: 500; letter-spacing: 0; text-transform: none; }
         .rail { width: max(6px, 1.6vw); height: clamp(24px, 62vh, 72px); flex-shrink: 0; border-radius: 99px; background: var(--att-track); display: flex; align-items: flex-end; overflow: hidden; }
         .rail i { width: 100%; background: var(--fill); transition: height .6s ease; }
         @media (max-width: 230px) { .label { display: none; } }
@@ -28558,7 +28162,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 const cs = host && getComputedStyle(host), shift = getShiftSeconds(), worked = Math.max(0, host ? lastTotalWorkedTime : Math.floor((ATC.worked && ATC.worked()) || 0)), left = shift - worked;
                 const m = attMood(worked, shift), pct = Math.round(Math.min(1, worked / shift) * 100), id = userPreferences.emojiSet === 'none' ? 'calendar' : m.id;
                 ATT_PIP_VARS.forEach(k => b.style.setProperty('--att-' + k, cs ? cs.getPropertyValue('--att-' + k) : (v && v[k]) || ''));
-                b.style.setProperty('--tone', `var(--att-${m.tone})`); b.classList.toggle('biz', host ? host.classList.contains('biz-theme') : userPreferences.displayTheme === 'business');
+                b.style.setProperty('--tone', `var(--att-${m.tone})`); b.classList.toggle('biz', host ? host.classList.contains('biz-theme') : userPreferences.displayTheme === 'business'); b.classList.toggle('quiet', /^(glassmorphic|business)$/.test(userPreferences.displayTheme));
                 b.style.setProperty('--fill', m.kind === 'shift' ? 'var(--att-accent)' : 'var(--tone)');
                 if (id !== face) q('.mood').innerHTML = (face = id) && attIcon(id, '68%');
                 q('.time').textContent = (left < 0 ? '+' : '') + secondsToHHMMSS(Math.abs(left));
@@ -28667,10 +28271,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
     // Players ranked on one board, best first.
     function lbRanked(game, mode) {
-        // AimLab's campaigns rank by the stage reached first (aim:levelsStage), then the score.
-        const st = game === 'aim' && /^levels/.test(mode) ? p => parseInt((p.gameModeBests || {})['aim:' + mode + 'Stage'], 10) || 0 : () => 0;
-        return leaderboardData.map(p => ({ p, v: lbBoardValue(p, game, mode), stage: st(p) })).filter(r => r.v > 0)
-            .sort((a, b) => (b.stage - a.stage) || (lbLower(game, mode) ? a.v - b.v : b.v - a.v));
+        return leaderboardData.map(p => ({ p, v: lbBoardValue(p, game, mode) })).filter(r => r.v > 0).sort((a, b) => (lbLower(game, mode) ? a.v - b.v : b.v - a.v));
     }
 
     // THE LEADERBOARD (left column; it replaced the Leaderboard tab): the team by total XP. Each game's
@@ -28891,7 +28492,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                         <button id="game-switch-snake" class="game-switch-btn active" onclick="window.switchGame('snake')" title="Snake Game">${attIcon('g-snake')}</button>
                         <button id="game-switch-typist" class="game-switch-btn" onclick="window.switchGame('typist')" title="Keystorm">${attIcon('g-typist')}</button>
                         <button id="game-switch-tetris" class="game-switch-btn" onclick="window.switchGame('tetris')" title="Tetris">${attIcon('g-tetris')}</button>
-                        <button id="game-switch-aim" class="game-switch-btn" onclick="window.switchGame('aim')" title="AimLab">${attIcon('g-aim')}</button>
+                        <button id="game-switch-aim" class="game-switch-btn" onclick="window.switchGame('aim')" title="Shooting Range">${attIcon('g-aim')}</button>
                         <button id="game-switch-breakout" class="game-switch-btn" onclick="window.switchGame('breakout')" title="Breakout">${attIcon('g-breakout')}</button>
                         <button id="game-switch-pool" class="game-switch-btn" onclick="window.switchGame('pool')" title="8-Ball Pool">${attIcon('g-pool')}</button>
                         <button id="game-switch-ludo" class="game-switch-btn" onclick="window.switchGame('ludo')" title="Ludo">${attIcon('g-ludo')}</button>
@@ -28960,7 +28561,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                         </div>
                     </div>
 
-                    <!-- AimLab: initAimLab() builds the panel in here (aim-dev/). -->
+                    <!-- The shooting range: initRange() builds the panel in here (aim-dev/). -->
                     <div id="aim-root" class="aim-root" style="display: none;"></div>
 
                     <div id="prayer-panel" class="prayer-panel" style="display: none;">

@@ -1,5 +1,8 @@
 # AimLab: merging Chaos Aim Trainer and RefleX — analysis, Claude Design prompt, build plan
 
+> **Replaced (2026-12-24):** the user asked to scrap AimLab for a GTA VI style shooting range. It lives in `aim-dev/` (see its README);
+> this plan is kept for the reasoning. AimLab's code is in git before that day.
+>
 > **Status (2026-12-21): shipped (merged into the widget, ranked modes live).** Earlier status (2026-10-28): built and tested by the user (gameplay and sound, no issues found), not committed. The design came back from Claude Design and is frozen in `aim-dev/ref/design/`. Phases A–D are done:
 > - AimLab lives in `aim-dev/` (see its README) and is spliced into the userscript.
 > - Chaos Aim Trainer and RefleX are removed. The switcher has 8 buttons.

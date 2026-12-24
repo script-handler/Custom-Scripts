@@ -1,46 +1,22 @@
-// Evaluates aim-core.js + aim-ui.js as one unit against stub host helpers and hands back the
-// internals. Both files are indented blocks of the userscript's IIFE body (no exports of their
-// own), so wrapping them in a Function makes the same source drop-in-able and testable.
-const fs = require('fs');
-const path = require('path');
+// The shooting range's files, in the order the userscript carries them, and a way to run them headless: the pool modules they
+// stand on (the seeded random, the camera, the GPU layer, the sounds) and stubs for what the host lends. Hands back the internals.
+const fs = require('fs'), path = require('path');
+const FILES = ['range-core.js', 'range-world.js', 'range-gl.js', 'range-sound.js', 'range-ui.js', 'range-hud.js'];
+const POOL = ['pool-physics.js', 'pool-camera.js', 'pool-render.js', 'pool-gpu.js', 'pool-sound.js'];
+const read = (dir, f) => fs.readFileSync(path.join(__dirname, dir, f), 'utf8');
+const source = () => FILES.map(f => read('.', f)).join('\n\n');
+// Every top-level name, a const line's second and third too.
+const names = s => [...new Set([...s.matchAll(/^    (?:async )?(?:function\*? |const )(.*)$/gm)].flatMap(m => [...('const ' + m[1]).matchAll(/(?:const |, )((?:rg|RG_|RGL_|initRange|snd|SND_)\w*)(?= = |\()/g)].map(q => q[1])))].filter(n => new RegExp('^    (?:async )?(?:function\\*? ' + n + '\\(|const (?:.*, )?' + n + ' = )', 'm').test(s));
 
-const FILES = ['aim-core.js', 'aim-ui.js'];
-const source = () => FILES.map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n\n');
-
-function stubEnvironment(store) {
-    global.localStorage = {
-        _s: store || {},
-        getItem(k) { return Object.prototype.hasOwnProperty.call(this._s, k) ? this._s[k] : null; },
-        setItem(k, v) { this._s[k] = String(v); },
-        removeItem(k) { delete this._s[k]; }
+module.exports = function load(store) {
+    const kept = Object.assign({}, store), xp = [];
+    const host = {
+        localStorage: { getItem: k => (k in kept ? kept[k] : null), setItem: (k, v) => { kept[k] = String(v); }, removeItem: k => { delete kept[k]; } },
+        lsJSON: (k, d) => { try { return k in kept ? JSON.parse(kept[k]) : d; } catch (_) { return d; } },
+        userPreferences: { gameAmbience: 'off' }, userXP: { totalXP: 0 }, sfxCtx: () => null, sfxS: {}, getFrameInterval: () => 16.7,
+        awardGameXP: (type, p) => { xp.push([type, p]); host.userXP.totalXP += 10; }, updateGameScoreBtn: (...a) => { host.score = a; }, toggleGameMaxModal: () => false
     };
-    if (typeof global.performance !== 'object') global.performance = { now: () => Date.now() };
-}
-
-// The host helpers AimLab calls, as the userscript defines them (lsJSON, lsInt, the RefleX store).
-const HOST = `
-    function lsJSON(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (_) { return fallback; } }
-    function lsInt(key, fallback = 0) { const n = parseInt(localStorage.getItem(key), 10); return Number.isFinite(n) ? n : fallback; }
-    const saveAimHighScore = n => localStorage.setItem('aimChaosHighScore', String(n));
-    function _m(r) { const b = r && typeof r.best === 'number' && r.best > 0 ? r.best : Infinity, a = r && typeof r.avg === 'number' && r.avg > 0 ? r.avg : Infinity; return { best: b, avg: a }; }
-    function loadReflexHighScores() { const raw = lsJSON('reflexHighScores', null) || {}; return { screen: _m(raw.screen), target: _m(raw.target) }; }
-    function saveReflexHighScores(s) { localStorage.setItem('reflexHighScores', JSON.stringify(s)); }
-    const userXP = { totalXP: 0 };
-    const __xp = [];
-    function awardGameXP(type, perf) { __xp.push({ type, perf }); userXP.totalXP += 10; }
-`;
-
-module.exports = function load(opts) {
-    opts = opts || {};
-    stubEnvironment(opts.store);
-    return new Function(HOST + source() + `
-        return { AIM_SCEN, AIM_ORDER, AIM_DIFF, AIM_STAGES, AIM_MEDALS, aimMedal, aimNextMedal, aimLegacy, aimStart, aimBreakdown, aimStars, aimSkillNext, aimCamp, aimStarSum, aimStageGoal, aimStageCrit, AIM_GAP_PX, AIM_EDGE_PX, AIM_CLEAR_PX, AIM_GAP_DEG, AIM_CLEAR_DEG, AIM_FS_LIMIT, AIM_SOON_MS, AIM_NEXT_MS,
-            aimDist, aimAngle, aimMult, aimRanked, aimBestKey, aimSpace2d, aimSpace3d, aimRadius, aimSpawnAt,
-            aimNewRun, aimAddTarget, aimFill, aimShoot, aimTick, aimSummary, aimHitAt, aimRescale, aimLiveAcc,
-            aimReactNew, aimReactArm, aimReactNext, aimReactTick, aimReactPainted, aimReactClick, aimReactSummary,
-            aimLoad, aimSave, aimBestOf, aimXhCode, aimXhParse, AIM_XH_DEFAULT,
-            initAimLab, aimDetach, aimToggleMax, aimReactLbMode, aimOnThemeChange, xp: __xp };
-    `)();
+    const s = POOL.map(f => read('../pool-dev', f)).join('\n\n') + '\n\n' + source();
+    return Object.assign(new Function(...Object.keys(host), s + '\nreturn { ' + names(s).join(', ') + ' };')(...Object.values(host)), { host, kept, xp });
 };
-module.exports.source = source;
-module.exports.FILES = FILES;
+Object.assign(module.exports, { FILES, POOL, source, names });

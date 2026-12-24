@@ -1,57 +1,55 @@
-# aim-dev
+# aim-dev: the Shooting Range
 
-AimLab: the aim and reaction trainer that replaced Chaos Aim Trainer and RefleX. It is kept
-outside `AttendanceTimeCheckerPlus.js` so it can be read, diffed and tested on its own. The
-userscript carries a verbatim copy of `aim-core.js` + `aim-ui.js` (the *engine* block) and of
-`aim-theme.css` (the *theme* block), and `aim-verify.js` asserts both are byte-identical.
+A first-person shooting range in the widget, after GTA VI's. It replaced AimLab (2026-12-24), which had replaced Chaos Aim
+Trainer and RefleX. The panel's key in the host is still `aim`, so old settings and shortcuts keep working.
+
+- **Three courses** against the clock: The Alley (short), The Loop (medium), The Depot (long, SMG). Walk, shoot every target,
+  reach the finish. A head is −0.5 s, a target left standing +3 s, a blue one hit +5 s.
+- **Firing Line**: 60 seconds for points. Heads count double, far ones pay more, a streak multiplies up to ×3, a blue one takes 50.
+- **Quick Draw**: five draws, timed from the frame that shows the board. Three false starts end it.
 
 **Edit the files here, never the copy in the userscript.**
 
 ```
 node aim-dev/reinsert.js            # splice both blocks into the userscript
 node aim-dev/reinsert.js --check    # exit 1 if either copy differs
-node aim-dev/aim-verify.js          # spawner (25k spawns), drift, scoring, RefleX parity, 3D hits, storage, host wiring
-node aim-dev/host-run.js [dir]      # the REAL userscript in headless Chrome: every mode, sheets, Max, themes, PNGs
-node aim-dev/perf-check.js          # frame cost on the GPU, full speed and 4× throttle; a gate (exits 1); --ab adds probes, --max Max at 150%
+node aim-dev/range-verify.js        # courses, rules, bots, sounds, splice and host wiring; no browser
+node aim-dev/host-run.js [dir]      # the REAL userscript in hidden Chrome, played by mouse and keys, with PNGs
+node aim-dev/flow-run.js [part…]   # real mouse and key flows with an emulated mouse lock; parts: lock hands panel course
+node aim-dev/perf-check.js          # speed on this PC's GPU, docked and Max, 1× and 2×; a gate (exits 1)
+node aim-dev/range-bot.js           # times of three bots on every mode: look here after changing a course
+start aim-dev/range.html            # the whole game without the portal (?max=1 &pick=loop &theme=cyber &w=316)
+start aim-dev/range-look.html       # one still from any spot (?hall=depot&x=22&y=14&yaw=-15&fx=1)
+start pool-dev/sound-board.html     # every sound, to hear
 ```
 
-Use `"C:/Program Files/nodejs/node.exe"`; the default `node` here is v10. `host-run.js` needs Node 22.
+Use `"C:/Program Files/nodejs/node.exe"`; the default `node` here is v10. The browser tools need Node 22.
 
 ## Files
 
+The engine block is these six, in this order (`load.js` `FILES`). They stand on pool's modules, which come earlier in the
+userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
+
 | file | what it is |
 |---|---|
-| `aim-core.js` | scenarios and difficulties, the spawn rules (no overlaps, ever), drift, tracking paths, scoring, Sprint/Endless/Levels rules (bonus target, boss, stages, skill rating, medals), RefleX's reaction rules, storage, the crosshair share code. No DOM |
-| `aim-ui.js` | the panel, the canvas (2D arena and the 3D room), pointer lock, input, overlays (campaign map, stage card, breakdown results), sheets (scenarios, Records), results, XP, Max |
-| `aim-theme.css` | `--aim-*` tokens for Aurora dark, Aurora light and Cyberpunk, then the components. The canvas reads the same tokens |
-| `load.js` | evaluates both modules against stub host helpers and returns the internals |
-| `reinsert.js` | the sentinel splice, as in `snake-dev/` and `pool-dev/` |
-| `aim-verify.js` | headless checks, plus a static audit of the host wiring |
-| `host-run.js` | real-Chrome run on a stand-in portal (headless has no pointer lock, so 3D sets the lock flag through the probe) |
-| `ref/` | the frozen Claude Design canvas; see `ref/README.md` |
+| `range-core.js` | the rules: guns, the courses as text maps, targets and zones, walking and walls, shots and scatter, the three modes, results and medals. No DOM, no drawing |
+| `range-world.js` | a map as things to draw: walls, barrels, crates, lamps, one light map; the painted surfaces, boards and signs; the gun and hands |
+| `range-gl.js` | the picture: bakes the hall's light once (lamps with soft shadows, neon, dark corners), then draws it with the targets, holes, smoke, muzzle flame and the gun |
+| `range-sound.js` | the sounds, added to `pool-sound.js`: shots, what a bullet meets, steps, reload, the shot timer, the bell, and the hall's loop |
+| `range-ui.js` | the panel, the loop, mouse and keys, camera and gun movement, effects, storage, Max. What the host calls |
+| `range-hud.js` | the print: the run's numbers and crosshair on a canvas, the menus, pause, results and settings as elements |
+| `range-theme.css` | the theme block. White print on the picture in every scheme; a theme gives only accent, face and corners |
+| `load.js`, `range-bot.js`, `range-verify.js`, `host-run.js`, `perf-check.js`, `reinsert.js` | the tools above. Keystorm's run and `tools/page-perf.js` borrow `boot` from `host-run.js` |
+| `ref/` | AimLab's frozen design canvas; nothing here uses it |
 
 ## Things not to break
 
-- **The legacy records keep their old meaning** (`aimLegacy`). Only 2D Chaos, Screen and 2D Target at
-  Normal write `aimChaosHighScore` / `reflexHighScores`. Chaos is always hits × 10 over 30 s.
-- **The ranked boards** (`aimRanked`): Chaos, Sprint 50, Endless and Levels in 2D and 3D, Screen and
-  Target, at Normal (Levels always). Their bests live in `aimLab.bests` as `<mode>|<2d|3d>|normal`, and
-  the host's `collectGameModeBests` sends them as `aim:<mode>` (3D: `aim:<mode>Fps`, Target 3D:
-  `reflex:targetFps`). Levels also sends `aim:levelsStage` and ranks by stage, then score. Practice
-  scenarios and Easy/Hard keep local bests only.
-- **Sprint and Endless score a breakdown** (`aimBreakdown`); the total is always the sum of its lines.
-  Endless must always end: each hit's 2–5 s shrinks as hits grow (×40 / (40 + hits)) and the clock
-  drains 10% faster each level. `aim-verify.js` plays a perfect bot to the end in 2D and 3D.
-- **Levels' campaign** (`aimCamp`, one per camera): a first clear adds its score and moves the
-  campaign on; a fail costs a life unless it is a replay; three lost ends it. Best stars per stage
-  outlive campaigns. The skill rating stays within 0.8–1.25.
-- **The reaction rules are RefleX's.** These are pinned by 300 scripted runs against a simulator of the old code:
-  - the 80 ms debounce
-  - early clicks and off-target clicks count as false starts
-  - a click during the cool-off after an early click is another false start
-  - the third false start ends the run, with the remaining rounds counted at the max delay
-  - 1.2 s before the round re-arms, and 0.3 s between rounds
-- **GO is timed from the frame that painted it** (`aimReactPainted`), not from the timer.
-- **The spawner never overlaps.** A failed candidate relaxes the gap down to 0. When no position fits, it returns null and the slot stays empty; it never forces an overlap.
-- **No text changes per frame.** On this page a text change costs a full restyle (the host has 43 `:has()` rules). Live numbers go through `aimSet`, which drives CSS counters; `perf-check.js` fails if a run restyles much more than the idle panel.
-- **Drift is re-checked every frame.** Targets that close to the gap swap velocities and are pushed back apart, so they can't pass through each other.
+- **Board keys.** Times are filed under `reflex:rangeAlley` and so on, because `sync.yml` keeps the lower of two under `reflex:`
+  and the higher under anything else. The line's points are `aim:rangeLine`.
+- **Storage.** `rangeBests` is the account's (cleared at logout, restored from the cloud); `rangeSettings` is this browser's.
+  Sensitivity, inversion and crosshair colour are taken from the old `aimLab` store once; that store is never written or deleted.
+- **AimLab's scores** stay in the cloud record (the bot never drops a key of `gameModeBests`; the client sends the rest back up as it came) and its six badges stay with who earned them, marked retired.
+- **No text changes in the page during a run.** One costs a full restyle here (the host has 43 `:has()` rules): the canvas prints them.
+- **Nothing is drawn behind a still menu**, and leaving the panel stops the loop, the sound and the mouse lock.
+- **A course is a text map**; `range-verify.js` walks it, checks that each call's targets are in sight, and plays it with three bots.
+- **`G` is shared** with `pool-gpu.js`. A field of the same name there and here breaks one of them silently (`G.at` did).

@@ -331,7 +331,7 @@
     // The panel and match live in one object, so a reset is a reassignment, not thirty lets.
     const poolS = {
         game: 'pool',                        // the game on the table: a key of POOL_GAMES
-        root: null, hudC: null, hudM: null, hud: null, canvas: null, ctx: null, maxFrame: null, maxPanel: null,
+        root: null, hudC: null, hudM: null, hud: null, canvas: null, ctx: null, gl: null, maxFrame: null, maxPanel: null,
         W: 0, H: 0, dpr: 1, cfg: null, director: null, cache: {},
         world: null, frame: null, rackId: 0, awardedRack: -1, breaker: 1, frames: [0, 0], seed: 0, rng: null,
         phase: 'aim', aim: 0, power: 0, tip: { x: 0, y: 0 }, spinOpen: false, called: -1, guide: null, guideKey: '',
@@ -571,7 +571,7 @@
         const S = poolS, r = poolMode === 'net' && S.netRoom ? S.netRoom.rules : poolMode === 'pvp' ? poolPrefRules() : { call: false, guides: true };
         S.guideMode = r.guides ? 'full' : 'off'; S.callEvery = r.call; S.callMode = r.call ? 'all' : 'off';
     }
-    function poolNewFrame(breaker, seed) {
+    function poolNewFrame(breaker, seed, quiet) {
         const S = poolS, R = poolRules();
         if (!S.cfg) poolUseGame(S.game);
         if (poolMode !== 'tour') poolQuickRules();
@@ -582,6 +582,7 @@
         S.frame = R.newFrame({ breaker: S.breaker, callEvery: S.callEvery, seed: S.seed });
         poolLockTier();
         S.rackId++;
+        if (S.attached && !quiet) poolSfx('rack');
         const home = R.cueHome(S.world);
         S.world.balls[0].x = home[0]; S.world.balls[0].y = home[1];
         S.down = new Set(); S.drops = []; S.called = -1; S.guide = null; S.guideKey = ''; S.pots = { 1: [], 2: [] }; S.cpuSafeRun = 0; S.cueShots = {};
@@ -727,7 +728,7 @@
             const c = poolCueBall();
             if (c.state === 'pocketed' || (S.frame.ballInHand === 'D' && R.canPlace(S.world, c.x, c.y, 'D'))) { const home = R.cueHome(S.world); R.placeCue(S.world, home[0], home[1]); }
             S.phase = 'bih'; S.placed = false;
-        } else { S.phase = 'aim'; poolAimAtNearest(); }
+        } else { S.phase = 'aim'; poolAimAtNearest(); if (!poolCpuTurn() && !poolRemoteTurn() && S.attached && Math.random() < 0.6) poolSfx('chalk'); }
         S.clockLeft = poolTurnClock() || POOL_CLOCK_S;
     }
 
@@ -1007,7 +1008,7 @@
         if (S.netLocal) { const c = poolCueBall(); poolNetMove({ k: 'strike', n: S.netFrameNo, shot, cue: [c.x, c.y], called: S.called, nom: S.nom }); }
         ppStrike(S.world, shot);
         const st = S.world.log[S.world.log.length - 1];
-        poolSfx('strike', st && st.type === 'strike' ? st.speed / S.cfg.maxSpeed : 0.5);
+        poolSfx('strike', st && st.type === 'strike' ? st.speed / S.cfg.maxSpeed : 0.5, poolCueBall());
         S.sndAt = S.world.log.length;
         // Your shots against the CPU, by cue: the frame's win goes to the one that played most.
         if (poolMode === 'cpu' && !poolCpuTurn()) { const id = poolSeatCueId(1); S.cueShots[id] = (S.cueShots[id] || 0) + 1; }
@@ -1018,7 +1019,6 @@
     function poolQuickPot(id) {
         const S = poolS, r = poolRules().drop(S.frame, id);
         poolShowToast({ kind: 'notice', title: '+' + r.gain, sub: (r.up ? 'Multiplier ×' : '×') + S.frame.qf.mult.toFixed(1) + ' · +' + r.bonus + 's' });
-        poolSfx('pocket', 1);
     }
     // One 60 Hz step of a shot in flight; true once it is judged.
     function poolStepMoving() {
@@ -1039,17 +1039,38 @@
         ppSimulate(S.world, 0.001); poolSettle();
         return true;
     }
-    // Sound (the host's sfxPlay): the table's own events, never a replayed or fast-forwarded table.
-    function poolSfx(name, k) { if (typeof sfxPlay === 'function' && !poolS.netReplay) sfxPlay(name, k, poolS.game); }
-    // The shot's contacts since the last step, from the physics log: each by how hard it was (the
-    // balls' speed after it, against half a break), the four loudest a step.
+    // Sound (pool-sound.js, through the host's sfxPlay): the table's own events, never a replayed or fast-forwarded table.
+    // at: the ball it comes from; ms: how far into this step.
+    function poolSfx(name, k, at, ms) { if (typeof sfxPlay === 'function' && !poolS.netReplay && !(poolS.canvas && poolS.canvas.clientWidth === 0)) sfxPlay(name, k, poolS.game, at && poolEar(at, ms)); }
+    // As the camera hears it: across the view, and with distance fainter and more of the room.
+    function poolEar(at, ms) {
+        const S = poolS, pose = S.director && S.director.pose, v = pose && S.W ? pcView(pose) : null, p = v && pcProject(v, [at.x, at.y, S.cfg.ballR]);
+        return { pan: p ? 0.75 * Math.max(-1, Math.min(1, 2 * p[0] / S.W - 1)) : 0, far: !v || v.ortho ? 0.35 : Math.min(1, Math.hypot(v.eye[0] - at.x, v.eye[1] - at.y, v.eye[2]) / 2200), at: ms || 0 };
+    }
+    // The shot's contacts since the last step, from the physics log, each when it happened and by how hard it was: two balls part
+    // along their line as fast as they met, less a little; a ball leaves a cushion a little slower. Against half a break; the eight loudest.
     function poolSfxLog() {
         const S = poolS, log = S.world.log, from = S.sndAt || 0;
         if (log.length <= from) { S.sndAt = log.length; return; }
         S.sndAt = log.length;
-        const V = S.cfg.maxSpeed * 0.5, sp = id => { const b = S.world.balls.find(q => q.id === id); return b ? Math.hypot(b.vx, b.vy) / V : 0; };
-        log.slice(from).map(e => e.type === 'ball' ? ['clack', sp(e.a) + sp(e.b)] : e.type === 'cushion' ? [e.kind === 'cushion' ? 'cushion' : 'jaw', sp(e.ball)] : e.type === 'pocket' ? ['pocket', 1] : null)
-            .filter(e => e && e[1] > 0.004).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(e => poolSfx(e[0], Math.sqrt(Math.min(1, e[1]))));
+        const V = S.cfg.maxSpeed * 0.5, t0 = S.world.t - 1 / 60, of = id => S.world.balls.find(q => q.id === id) || S.world.balls[0], sp = b => Math.hypot(b.vx, b.vy) / V;
+        const met = (a, b) => { const x = b.x - a.x, y = b.y - a.y; return Math.max(Math.abs((b.vx - a.vx) * x + (b.vy - a.vy) * y) / (Math.hypot(x, y) || 1) / V, 0.12 * (sp(a) + sp(b))); };
+        log.slice(from).map(e => [e.type === 'ball' ? 'clack' : e.type === 'pocket' ? 'pocket' : e.type === 'cushion' ? (e.kind === 'cushion' ? 'cushion' : 'jaw') : '', e.type === 'ball' ? met(of(e.a), of(e.b)) : e.type === 'pocket' ? 1 : e.type === 'cushion' ? sp(of(e.ball)) : 0, of(e.type === 'ball' ? e.a : e.ball), (e.t - t0) * 1000])
+            .filter(e => e[1] > 0.002).sort((a, b) => b[1] - a[1]).slice(0, 8)
+            // The physics breaks a rack in one instant; the hit really runs from ball to ball, and that is the crack.
+            .forEach((e, i, all) => { const n = all.slice(0, i).filter(q => q[3] === e[3]).length; poolSfx(e[0], Math.sqrt(Math.min(1, e[1])), e[2], e[3] + n * (0.5 + 1.1 * Math.random())); });
+    }
+    // What goes on under the hits: the balls rolling, and the pub, which fades out once nobody has touched the table for a while.
+    const POOL_ROOM_MS = 25000;
+    function poolHear(dt) {
+        const S = poolS;
+        let v = 0;
+        if (S.phase === 'moving' && !S.netReplay) for (const b of S.world.balls) if (b.state !== 'pocketed') v += Math.hypot(b.vx, b.vy);
+        sndRoll(v / (S.cfg.maxSpeed * 0.7));
+        if ((S.hearIn = (S.hearIn || 0) - dt) > 0) return;
+        S.hearIn = 1000; if (S.phase === 'moving') S.touched = performance.now();
+        const room = S.canvas.clientWidth > 0 && performance.now() - (S.touched || -1e9) < POOL_ROOM_MS ? 'pub' : '';
+        if (sndS.scene !== room) sndScene(room);
     }
     // The shot clock ran out on the player at the table.
     function poolTimeout() {
@@ -1101,6 +1122,7 @@
         if (S.phase !== 'moving') S.down = new Set(S.world.balls.filter(b => b.state === 'pocketed').map(b => b.id));
     }
 
+    const POOL_HEAD = 104;                   // px the header takes over Max's full-bleed scene
     function poolFit() {
         const S = poolS, c = S.canvas;
         const w = Math.round(c.clientWidth), h = Math.round(c.clientHeight);
@@ -1110,6 +1132,7 @@
         c.width = Math.round(w * S.dpr); c.height = Math.round(h * S.dpr);
         if (!S.director) S.director = pcDirector(w, h, S.cfg);
         pcResize(S.director, w, h);
+        S.director.clear = S.hud.el.hasAttribute('data-bleed') ? POOL_HEAD : 0;
         S.cache = {}; S.drawKey = '';
         return true;
     }
@@ -1172,10 +1195,10 @@
             S.drawKey = key;
             // Hawkeye: full paths; never 0, which reads as Guideline None and hides the cue ball's path.
             const guideLen = poolHawk() ? POOL_HAWK_REACH * S.cfg.halfLength : poolGuideLen();
-            pgRender(S.ctx, {
-                view: v, world: S.world, felt, dpr: S.dpr, cache: S.cache, theme,
+            const drawn = pgRender(S.ctx, {
+                view: v, world: S.world, felt, dpr: S.dpr, gl: S.gl, late: dt > 1.4 * getFrameInterval() && dt < 400, cache: S.cache, theme,
                 makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }),
-                aim: aiming ? { angle: S.aim, power: S.power, gap, dragging, hot: S.power >= PH_POWER_HOT } : null, cue, cueT,
+                aim: aiming ? { angle: S.aim, power: S.power, gap, dragging, hot: S.power >= PH_POWER_HOT, idle: S.phase === 'aim' && !poolCpuTurn() && !poolRemoteTurn() } : null, cue, cueT,
                 guide: aiming ? S.guide : null, guideMode: poolHawk() ? 'full' : S.guideMode, guideLen, pathK: poolHawk() ? 1e3 : poolHumanStats().aim,
                 illegal: !!(S.guide && S.guide.hit > 0 && !poolLegalTarget(S.guide.hit)),
                 bih: S.phase === 'bih' ? { x: c.x, y: c.y, valid: !bihBad } : null,
@@ -1185,6 +1208,7 @@
                 drops: S.drops, landing: land,
                 legal: land ? S.world.balls.filter(b => b.id && b.state !== 'pocketed' && poolLegalTarget(b.id)).map(b => b.id) : null,
             });
+            if (drawn === false) S.drawKey = '';
         }
         const gs = S.phase === 'bih' ? pcProject(v, [c.x, c.y, S.cfg.ballR]) : null;
         // Top-down, the cloth is a rectangle: its edges (to the cushion line) and the corner
@@ -1260,10 +1284,12 @@
         S.raf = requestAnimationFrame(poolLoop);
         const dt = S.lastMs ? Math.min(100, Math.max(0, ms - S.lastMs)) : 16;
         S.lastMs = ms;
-        poolTick(dt);
-        // Logic runs every animation frame; drawing honours the FPS setting.
+        // Out of sight (Game Mode off, another portal page) a frame waits, as in a background tab; an online one goes on, unheard.
+        if (S.canvas.clientWidth === 0 && poolMode !== 'net') { S.lastMs = S.hearIn = 0; sndRoll(0); if (sndS.scene) sndScene(''); return; }
+        poolTick(dt); poolHear(dt);
+        // Logic runs every animation frame; drawing honours the FPS setting, to the nearest frame the screen has.
         S.sinceDraw += dt;
-        if (S.sinceDraw + 0.5 < getFrameInterval()) return;
+        if (S.sinceDraw + Math.min(dt, 17) / 2 < getFrameInterval()) return;
         const elapsed = S.sinceDraw;
         S.sinceDraw = 0;
         poolDraw(elapsed);
@@ -1338,7 +1364,7 @@
     function poolOnEnter(e) { poolS.armed = true; poolS.lastX = e.clientX; }
     function poolOnDown(e) {
         const S = poolS;
-        S.spinOpen = false;
+        S.spinOpen = false; S.touched = performance.now();
         // The clock runs while the collection is open; a press on the table (Max) closes it.
         if (S.cues || S.help) { S.cues = S.help = false; return; }
         if (!poolCanAct() || !S.W) return;
@@ -1385,6 +1411,7 @@
     function poolOnMove(e) {
         const S = poolS;
         if (!S.W) return;
+        if (S.armed) S.touched = performance.now();
         if (S.lock) {
             if (Math.abs(e.movementX || 0) > POOL_LOCK_SPIKE || Math.abs(e.movementY || 0) > POOL_LOCK_SPIKE) return;
             const r = S.canvas.getBoundingClientRect();
@@ -1423,7 +1450,7 @@
         if (d.kind === 'place') {
             const c = poolCueBall();
             if (!poolRules().canPlace(S.world, c.x, c.y, S.frame.ballInHand)) {
-                S.placed = true; S.phase = 'aim'; poolAimAtNearest();
+                S.placed = true; S.phase = 'aim'; poolAimAtNearest(); poolSfx('place', 1, poolCueBall());
                 // The foul toast has no timer; left up, it would hide the spin control, hint and
                 // call card for the whole shot (against the CPU no hand-off clears it).
                 if (S.toast && S.toast.kind === 'foul') S.toast = null;
@@ -1685,8 +1712,15 @@
         S.ctx = S.canvas.getContext('2d');
         S.hudC = phBuild(root, { layout: 'compact', on: poolOn, canvas: S.canvas });
         S.hud = S.hudC;
+        // The GPU's canvas, under the marks': one for the page's life (browsers cap contexts).
+        if (S.gl === null) S.gl = pglCreate(Object.assign(document.createElement('canvas'), { className: 'ph-gl' })) || false;
+        // A driver reset: an idle table is drawn again, in 2D meanwhile.
+        if (S.gl && !S.glHooked) { S.glHooked = true; ['webglcontextlost', 'webglcontextrestored'].forEach(t => S.gl.canvas.addEventListener(t, () => { S.drawKey = ''; })); }
+        poolSeatGl();
         S.W = S.H = 0;
     }
+
+    const poolSeatGl = () => { if (poolS.gl) poolS.canvas.before(poolS.gl.canvas); };
 
     // ── Lifecycle ─────────────────────────────────────────────────────
     function initPoolGame() {
@@ -1752,7 +1786,9 @@
         S.running = false;
         if (S.raf) { cancelAnimationFrame(S.raf); S.raf = null; }
         if (!S.attached) return;
-        S.attached = false;
+        S.attached = false; S.hearIn = 0; sndScene('');
+        // Another game is up: hand back the GPU's frame buffers (the next draw sizes them again).
+        if (S.gl) S.gl.canvas.width = S.gl.canvas.height = 1;
         const c = S.canvas;
         c.removeEventListener('pointerenter', poolOnEnter);
         c.removeEventListener('pointerdown', poolOnDown);
@@ -1796,7 +1832,7 @@
     }
     function poolApplySnap(snap, world) {
         const S = poolS, R = poolRules();
-        poolNewFrame(snap.breaker === 2 ? 2 : 1);
+        poolNewFrame(snap.breaker === 2 ? 2 : 1, undefined, true);
         S.world = world; S.frame = JSON.parse(JSON.stringify(snap.frame));
         S.fouled = snap.fouled === 1 || snap.fouled === 2 ? snap.fouled : 0;
         const potsOf = a => (Array.isArray(a) ? a.filter(id => Number.isInteger(id) && R.tracksPot(id)) : []);
@@ -2304,7 +2340,7 @@
             // In flight: the shot is played out first, as switching games does.
             if (S.phase === 'strike') { S.phase = 'aim'; S.shot = null; }
             if (S.phase === 'moving') { ppSimulate(S.world, 60); S.phase = 'aim'; }
-            S.frames[room.seat - 1]++;
+            S.frames[room.seat - 1]++; poolSfx('win');
             if (poolNetMarkAwarded(room.id, S.netFrameNo)) {
                 const R = poolRules();
                 R.fileNet(true);
@@ -2389,7 +2425,7 @@
                 if (S.phase !== 'aim' && S.phase !== 'bih') return;
                 S.nom = Number.isInteger(m.nom) ? m.nom : -1;
                 const v = R.timeout(S.frame, S.world);
-                poolShowToast(R.text(v, poolNames()));
+                poolShowToast(R.text(v, poolNames())); poolSfx('foul');
                 poolAfterTurn(v);
             } else if (m.k === 'concede') {
                 if (R.concede && !S.frame.over && S.phase !== 'over') poolAfterTurn(R.concede(S.frame, S.frame.turn));
@@ -2537,6 +2573,7 @@
         panel.appendChild(S.maxFrame);
         S.hudM = phBuild(S.maxFrame, { layout: 'max', on: poolOn, canvas: S.canvas, title: poolRules().title });
         S.hud = S.hudM;
+        poolSeatGl();
         poolSyncMaxTheme();
         poolFitMax();
         window.addEventListener('resize', poolFitMax);
@@ -2546,6 +2583,7 @@
         const S = poolS;
         window.removeEventListener('resize', poolFitMax);
         S.hudC.view.insertBefore(S.canvas, S.hudC.view.firstChild);
+        poolSeatGl();
         S.hudM = null; S.hud = S.hudC; S.maxFrame = null; S.maxPanel = null;
         S.W = S.H = 0; S.drawKey = '';
     }

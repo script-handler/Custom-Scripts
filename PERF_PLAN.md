@@ -4,7 +4,7 @@ The page and every game ran at a low frame rate on every theme. The heavier the 
 
 ## Measuring
 
-`tools/page-perf.js` runs the real userscript on AimLab's stand-in page (`aim-dev/host-run.js` `boot()`) in headless Chrome with GPU rasterisation:
+`tools/page-perf.js` runs the real userscript on the shooting range's stand-in page (`aim-dev/host-run.js` `boot()`) in headless Chrome with GPU rasterisation:
 
 - **Grid:** 5 themes × idle, Pool 3D, Snooker 3D, AimLab Chaos 3D and Breakout.
 - **Input:** a 1000 Hz pointer over each game.

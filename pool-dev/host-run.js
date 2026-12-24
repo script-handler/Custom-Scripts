@@ -195,7 +195,8 @@ async function main() {
             ok('viewport keeps the design\\'s 368:412', Math.abs(vr.width / vr.height - 368 / 412) < 0.01, (vr.width / vr.height).toFixed(4));
             const col = hud.el.parentElement.clientWidth, w = hud.el.getBoundingClientRect().width;
             ok('the panel fills its column, up to 420 px', Math.abs(w - Math.min(420, col)) < 1, w + ' in ' + col);
-        } else ok('Max viewport keeps 1232:672', Math.abs(vr.width / vr.height - 1232 / 672) < 0.01, (vr.width / vr.height).toFixed(4));
+        } else if (hud.el.hasAttribute('data-bleed')) ok('Max in 3D runs to the frame\\'s edges', Math.abs(vr.width / vr.height - 1278 / 798) < 0.01, (vr.width / vr.height).toFixed(4));
+        else ok('Max viewport keeps 1232:672', Math.abs(vr.width / vr.height - 1232 / 672) < 0.01, (vr.width / vr.height).toFixed(4));
         const layer = Array.from(hud.view.querySelectorAll('.ph-layer > *')).filter(visible);
         const outside = layer.filter(el => { const r = el.getBoundingClientRect(); return r.left < vr.left - 1 || r.right > vr.right + 1 || r.top < vr.top - 1 || r.bottom > vr.bottom + 1; });
         ok('every overlay stays inside the table', !outside.length, outside.map(e => e.className).join(', '));
@@ -214,7 +215,7 @@ async function main() {
         ok('canvas backing store is its CSS size × dpr', S.canvas.width === Math.round(S.W * S.dpr) && S.W === S.canvas.clientWidth, S.canvas.width + ' for ' + S.W);
         // Host rules that reach into the panel: buttons must keep pool's own look.
         const btn = hud.el.querySelector('.ph-btn'), bcs = btn && getComputedStyle(btn);
-        ok('host button rules do not restyle the footer buttons', !bcs || (bcs.textTransform !== 'uppercase' || document.getElementById('total-time-summary').classList.contains('retro-theme')), bcs && bcs.textTransform);
+        ok('host button rules do not restyle the footer buttons', !bcs || /Bahnschrift/.test(bcs.fontFamily) || document.getElementById('total-time-summary').classList.contains('retro-theme'), bcs && bcs.fontFamily);
         return out;
     })()`);
     const report = async label => { const r = await audit(); r.forEach(([n, c, d]) => ok(label + ': ' + n, c, d || undefined)); };
@@ -444,11 +445,11 @@ async function main() {
     await click('#pool-root [data-ph=max]');
     await sleep(500);
     const mx = await ev(`(() => { const f = document.querySelector('.pool-modal-overlay .pool-max-frame'); const S = window.__probe.S;
-        return { frame: !!f, canvasIn: !!(f && f.contains(S.canvas)), maximized: window.__probe.maximized, W: S.W, H: S.H, VH: S.canvas.parentElement.clientHeight,
+        return { frame: !!f, canvasIn: !!(f && f.contains(S.canvas)), maximized: window.__probe.maximized, W: S.W, H: S.H, VH: S.canvas.parentElement.clientHeight, bleed: S.hud.el.hasAttribute('data-bleed'),
             header: !!document.querySelector('.pool-modal-overlay .pool-modal-header'), size: f && [f.getBoundingClientRect().width | 0, f.getBoundingClientRect().height | 0] }; })()`);
-    // ⚙️ Max View's default: the whole 1232 × 672 view is the table (the bars would take 128 px of it).
-    ok('Max opens the design\'s full view with the table moved into it, the whole view the table', mx.frame && mx.canvasIn && mx.maximized && Math.abs(mx.W - 1230) <= 2 &&
-       Math.abs(mx.VH - 670) <= 3 && Math.abs(mx.H - mx.VH) <= 1, mx);
+    // ⚙️ Max View's default: the whole view is the table, 1232 × 672 in 2D, the full frame in 3D (the bars would take 128 px of it).
+    ok('Max opens the design\'s full view with the table moved into it, the whole view the table', mx.frame && mx.canvasIn && mx.maximized && Math.abs(mx.W - (mx.bleed ? 1278 : 1232)) <= 2 &&
+       Math.abs(mx.VH - (mx.bleed ? 798 : 672)) <= 3 && Math.abs(mx.H - mx.VH) <= 1, mx);
     ok('…inside the shared modal, without its canvas header', !mx.header, mx);
     await report('Max, Glassmorphic dark');
     await shot('host-max-dark', '.pool-max-frame');

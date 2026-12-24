@@ -21,7 +21,7 @@ Plus is a per-browser licence (or a login on the leaderboard). Everything below 
 - **Navbar chip**: your countdown on every page; its popover holds the rest.
 - **Auto shift**: your office start to end, minus today's approved short leave. Achievements and XP milestones use it too.
 - **Missing punches**: a count on the chip and a notice on Attendance, before they become absents.
-- **My requests**: leave, late sitting, early coming, vehicle pass and resignation statuses in one list, with a toast when one changes. "Notify me" adds desktop notifications.
+- **My requests**: leave, late sitting, early coming, vehicle pass and resignation statuses from the last 30 days in one list, waiting ones first, with a toast when one changes. A vehicle pass drops off once it is issued. "Notify me" adds desktop notifications.
 - **Late-sitting nudge**: 15 minutes past your shift with no request today, a button opens the portal's own Late Sitting form.
 - **My month**: a calendar of the month, attendance % (present ÷ (present + absent), as the Ops Dashboard counts it; holidays don't count), late days, average hours and times, extra hours approved or not, copy and CSV.
 - **Leave**: your balances, and a planner that shows what a range costs, weekend days under the sandwich rule included.
@@ -35,7 +35,7 @@ Plus is a per-browser licence (or a login on the leaderboard). Everything below 
 |---|---|
 | Snake | Endless, Walled, Levels; skins |
 | 8-Ball, 9-Ball, Snooker, Quick Fire | vs CPU (adaptive), hot-seat, online over the office LAN, tournaments; 10 cues |
-| AimLab | Chaos, Sprint, Endless, Levels, Screen, Target, in 2D and 3D |
+| Shooting Range | three timed courses, a firing line and a quick draw, in first-person 3D |
 | Keystorm (typing) | Text and Code × Easy, Normal, Hard; ghosts, weak-key drills |
 | Ludo | vs CPU (adaptive), 2–4 player hot-seat |
 | Tetris, Breakout | one mode each |

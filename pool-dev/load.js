@@ -20,11 +20,11 @@ const path = require('path');
 
 // Splice order: each file only uses names from the ones before it at call time,
 // but keeping the dependency order makes the block read top-down.
-const FILES = ['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-modes.js', 'pool-tour.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-hud.js', 'pool-tour-ui.js', 'pool-ai.js', 'pool-snooker-ai.js', 'pool-net.js', 'pool-game.js'];
+const FILES = ['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-modes.js', 'pool-tour.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-gpu.js', 'pool-pub.js', 'pool-gl.js', 'pool-sound.js', 'pool-hud.js', 'pool-tour-ui.js', 'pool-ai.js', 'pool-snooker-ai.js', 'pool-net.js', 'pool-game.js'];
 const TARGET = path.join(__dirname, '..', 'AttendanceTimeCheckerPlus.js');
 // Module prefixes, plus the host-facing names pool-game.js keeps from v1. ps / PS_ is
 // snooker's (pool-snooker.js, from Phase S1): the userscript has no ps* names of its own.
-const PREFIX = /^    (?:function|const)\s+((?:pp|PP_|pr|PR_|ps(?=[A-Z])|PS_|pn(?=[A-Z])|pt|PT_|pc|PC_|pg|PG_|ph|PH_|pu|PU_|pa|PA_|pq|PQ_|pool|POOL_|initPool|resetPool|togglePool)[\w$]*)/gm;
+const PREFIX = /^    (?:function\*?|const)\s+((?:pp|PP_|pr|PR_|ps(?=[A-Z])|PS_|pn(?=[A-Z])|pt|PT_|pc|PC_|pg|PG_|PGL_|ph|PH_|pu|PU_|pa|PA_|pq|PQ_|snd|SND_|pool|POOL_|initPool|resetPool|togglePool)[\w$]*)/gm;
 
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 
@@ -41,10 +41,10 @@ function rules() { return v2(['pool-physics.js', 'pool-rules.js']); }
 // Snooker's table and rules on the same physics and placement helpers.
 function snooker() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-snooker.js']); }
 // Physics, rules, camera and renderer together (snooker's table included, to draw it).
-function render() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js']); }
+function render() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-gpu.js', 'pool-pub.js', 'pool-gl.js']); }
 // Everything above plus the HUD. Its DOM functions touch `document` only when
 // called, so the pure view model (phModel) loads and runs in Node.
-function hud() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-hud.js']); }
+function hud() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-gpu.js', 'pool-pub.js', 'pool-gl.js', 'pool-hud.js']); }
 // The rules plus the CPU.
 function ai() { return v2(['pool-physics.js', 'pool-rules.js', 'pool-modes.js', 'pool-ai.js']); }
 // Snooker's rules and CPU (it borrows pool's geometry and aim helpers).
@@ -121,7 +121,7 @@ function game(opts) {
         toggleGameMaxModal: cfg => { log.maxModal.push(cfg); modalOpen = !modalOpen; return modalOpen; },
         applyCyberTokens: noop, applyCyberShape: noop, clearCyberTokens: noop, clearCyberShape: noop,
         // The host's sound bank, recorded so the suites hear what played.
-        sfxPlay: (n, k, g) => log.sfx.push({ n, k, g }),
+        sfxPlay: (n, k, g, w) => log.sfx.push({ n, k, g, w }),
     };
     const src = FILES.map(read).join('\n');
     const names = [...src.matchAll(PREFIX)].map(m => m[1]);

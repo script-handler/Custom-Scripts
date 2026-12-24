@@ -927,9 +927,9 @@ ok('pool bests are collected via the seeding loader, not the raw key',
 ok('snakeCampaign is gated on stages CLEARED, matching its backfill',
    /snakeCampaign: \(p\.stagesCleared \|\| 0\) >= 6/.test(src));
 ok('the board registry exists', has('const LB_BOARDS'));
-ok('every game has a board', ['snake', 'tetris', 'breakout', 'typist', 'aim', 'reflex', 'pool', 'ludo']
+ok('every game has a board', ['snake', 'tetris', 'breakout', 'typist', 'aim', 'pool', 'ludo']
    .every(g => new RegExp('\\b' + g + ':\\s*\\{[^}]*label:').test(src)));
-ok('RefleX is marked lower-is-better', has('lowerIsBetter: true'));
+ok('the range ranks its times low first, its points high', /lower: \{ alley: true, loop: true, depot: true, draw: true \}/.test(src));
 // The per-game boards used to be a section appended under the Leaderboard
 // panel, which stretched the whole widget taller than the games beside it.
 // They now open over each game's own board and cost the panel no height.
@@ -941,7 +941,6 @@ ok('the leaderboard is the left-column panel: player rows that carry their achie
 
 // Every ranked game needs a button, or its board is unreachable now that the
 // panel section is gone.
-// RefleX's boards are AimLab's Screen and Target tabs, behind the aim button.
 const LB_GAMES = ['snake', 'tetris', 'breakout', 'typist', 'aim', 'pool', 'ludo'];
 LB_GAMES.forEach(g => {
     ok(g + ' has a scoreboard button wired to its board',
@@ -950,7 +949,7 @@ LB_GAMES.forEach(g => {
 // The overlay must follow the mode actually being played, not a remembered
 // preference that may have drifted from it.
 ok('the overlay reads the live mode for every multi-mode game',
-   /function gameLbMode\(game\)[\s\S]{0,500}?return snakeMode[\s\S]{0,200}?return aimReactLbMode\(\)[\s\S]{0,120}?return aimLbMode\(\)[\s\S]{0,200}?poolMode/.test(src));
+   /function gameLbMode\(game\)[\s\S]{0,500}?return snakeMode[\s\S]{0,200}?return rgLbMode\(\)[\s\S]{0,200}?poolMode/.test(src));
 // Career-win games have no per-frame scoreboard function to hang off, and
 // Ludo's lives inside the byte-identical engine block and can't be edited.
 // Pool's button is filled by pool-game.js (poolRefreshScoreBtn): the tier being played.
@@ -987,8 +986,8 @@ ok('the old "Best: …" label pairs are gone',
 // that panel opens — which no static grep for structure would notice. Assert
 // every identifier the new scoreboard code reads is actually declared.
 [
-    // AimLab (aim-dev/) holds both aim and RefleX's reaction state in aimS; the scenarios in AIM_SCEN.
-    ['aimS', 'const'], ['AIM_SCEN', 'const'],
+    // The shooting range (aim-dev/) keeps its state in rgS, its courses in RG_COURSES.
+    ['rgS', 'const'], ['RG_COURSES', 'const'],
     // Keystorm (typist-dev/) keeps its state in ksS.
     ['ksS', 'const'],
     ['tetrisScore', 'let'], ['tetrisLines', 'let'], ['tetrisLevel', 'let'],
@@ -1000,13 +999,9 @@ ok('the old "Best: …" label pairs are gone',
     ok('scoreboard state "' + name + '" is declared',
        new RegExp('(?:let|const|var)\\s+' + name + '\\b').test(src));
 });
-['loadAimHighScore', 'loadReflexHighScores', 'loadPoolWinsByMode', 'ludoLoadWins']
+['loadPoolWinsByMode', 'ludoLoadWins']
     .forEach(fn => ok('scoreboard helper "' + fn + '" is defined',
                       new RegExp('function\\s+' + fn + '\\b|const \\[' + fn + '\\b').test(src)));
-// AimLab's chip reads .name off the scenario and its icon from AIM_ICON, for both reaction scenarios.
-ok('every Reaction scenario has the fields the chip renders',
-   /screen:\s*\{\s*name:/.test(src) && /target:\s*\{\s*name:/.test(src) &&
-   /const AIM_ICON = \{[\s\S]{0,900}?screen:[\s\S]{0,120}?target:/.test(src));
 ok('collectGameModeBests exists', has('function collectGameModeBests()'));
 ok('the snapshot carries gameModeBests and the ruleset version',
    /gameModeBests: collectGameModeBests\(\)/.test(src) && has('rulesetVersion'));
@@ -1045,19 +1040,19 @@ head('Leaderboard board values (behavioural)');
 
     const boards  = block('const LB_BOARDS = ');
     const primary = block('const LB_PRIMARY_MODE = ');
-    const blobFn  = block('function lbReflexBlobBest(');
+    const rangeKey = src.match(/const rangeKey = m => .*;/);
     const fn      = block('function lbBoardValue(');
-    if (!boards || !primary || !blobFn || !fn) {
+    if (!boards || !primary || !rangeKey || !fn) {
         ok('lbBoardValue could be lifted out of the host', false, 'block not found');
         return;
     }
-    const lbBoardValue = new Function(boards + '\n' + primary + '\n' + blobFn + '\n' + fn +
+    const lbBoardValue = new Function(boards + '\n' + primary + '\n' + rangeKey[0] + '\n' + fn +
                                       '\nreturn lbBoardValue;')();
 
     // A v2 player who has only ever played Levels. Their legacy scalar is the
     // max ACROSS modes, so a per-mode fallback would print 142 under Walled.
     const v2 = {
-        gameBests: { snake: 142, tetris: 9000, ludo: 14, reflex: 198 },
+        gameBests: { snake: 142, tetris: 9000, ludo: 14 },
         gameModeBests: { 'snake:levels': 142, 'snake:levelsStage': 8, 'ludo:cpu': 14 }
     };
     ok('a v2 record reads its own per-mode value',
@@ -1074,15 +1069,14 @@ head('Leaderboard board values (behavioural)');
 
     // A player who has never run this build — without the backfill every board
     // would be empty on day one.
-    const v1 = { gameBests: { snake: 37, tetris: 4000, ludo: 9, reflex: 210 } };
+    const v1 = { gameBests: { snake: 37, tetris: 4000, ludo: 9, aim: 510 } };
     ok('a pre-v2 record backfills into the primary mode',
        lbBoardValue(v1, 'snake', 'walled') === 37);
     ok('a pre-v2 record shows nothing for the other modes',
        lbBoardValue(v1, 'snake', 'endless') === 0 &&
        lbBoardValue(v1, 'snake', 'levels') === 0);
-    ok('a pre-v2 record backfills RefleX into screen only',
-       lbBoardValue(v1, 'reflex', 'screen') === 210 &&
-       lbBoardValue(v1, 'reflex', 'target') === 0);
+    ok('an AimLab score never shows on a range board',
+       ['alley', 'loop', 'depot', 'line', 'draw'].every(m => lbBoardValue(v1, 'aim', m) === 0 && lbBoardValue({ gameModeBests: { 'aim:chaos': 510, 'reflex:screen': 198 } }, 'aim', m) === 0));
     ok('a pre-v2 record still reports mode-less games',
        lbBoardValue(v1, 'tetris', null) === 4000);
     ok('a pre-v2 record backfills single-mode Ludo',
@@ -1092,47 +1086,22 @@ head('Leaderboard board values (behavioural)');
        lbBoardValue({}, 'snake', 'walled') === 0 &&
        lbBoardValue({}, 'tetris', null) === 0);
 
-    // RefleX is the one game whose per-mode figures are synced in their own
-    // right — buildPlayerSnapshot has always sent the whole reflexHighScores
-    // blob. Reading only gameModeBests made a real Target best invisible: there
-    // is a record in the live gist holding target.best = 640 that ranked nowhere.
-    const blobOnly = {
-        gameBests: { reflex: 0 },
-        reflexHighScores: { screen: { best: null, avg: null }, target: { best: 640, avg: 1375 } }
-    };
-    ok('a Target best carried only in the blob still ranks',
-       lbBoardValue(blobOnly, 'reflex', 'target') === 640,
-       'got ' + lbBoardValue(blobOnly, 'reflex', 'target'));
-    ok('a null mode in the blob is no score, not zero-beats-everything',
-       lbBoardValue(blobOnly, 'reflex', 'screen') === 0);
-
-    // Infinity does not survive JSON, so an untouched mode arrives as null.
-    const nulled = {
-        gameBests: { reflex: 305 },
-        gameModeBests: { 'reflex:screen': 305 },
-        reflexHighScores: { screen: { best: 305, avg: 327 }, target: { best: null, avg: null } }
-    };
-    ok('a nulled mode does not fabricate a record', lbBoardValue(nulled, 'reflex', 'target') === 0);
-
-    // RefleX ranks ascending, so merging the two sources means taking the smaller.
-    const both = {
-        gameModeBests: { 'reflex:target': 300 },
-        reflexHighScores: { target: { best: 240, avg: 400 } }
-    };
-    ok('the two RefleX sources merge to the better time',
-       lbBoardValue(both, 'reflex', 'target') === 240);
+    // The range: times under 'reflex:' (sync.yml keeps the lower of two), the line's points under 'aim:'.
+    const shot = { gameModeBests: { 'reflex:rangeAlley': 14320, 'aim:rangeLine': 2140, 'reflex:rangeDraw': 612 } };
+    ok('the range reads each of its five boards from its own key',
+       lbBoardValue(shot, 'aim', 'alley') === 14320 && lbBoardValue(shot, 'aim', 'line') === 2140 && lbBoardValue(shot, 'aim', 'draw') === 612 && lbBoardValue(shot, 'aim', 'depot') === 0);
 
     // gameLbMode reads live game state, so the board a player opens always
     // matches the mode they are playing.
     const modeFn = block('function gameLbMode(');
     if (!modeFn) { ok('gameLbMode could be lifted out', false); return; }
-    const mk = (snakeMode, reflexMode, poolMode, ludoCpuTier, poolCpuTier) => new Function(
-        'snakeMode', 'reflexMode', 'poolMode', 'ludoCpuTier', 'poolCpuTier',
-        'const ludoMode = "cpu2", aimReactLbMode = () => reflexMode;\n' + boards + '\n' + modeFn + '\nreturn gameLbMode;')(snakeMode, reflexMode, poolMode, ludoCpuTier, poolCpuTier || 'normal');
+    const mk = (snakeMode, rangePick, poolMode, ludoCpuTier, poolCpuTier) => new Function(
+        'snakeMode', 'rangePick', 'poolMode', 'ludoCpuTier', 'poolCpuTier',
+        'const ludoMode = "cpu2", rgLbMode = () => rangePick;\n' + boards + '\n' + modeFn + '\nreturn gameLbMode;')(snakeMode, rangePick, poolMode, ludoCpuTier, poolCpuTier || 'normal');
 
-    const gm = mk('levels', 'target', 'pvp', 'hard');
+    const gm = mk('levels', 'depot', 'pvp', 'hard');
     ok('the snake board follows the mode being played', gm('snake') === 'levels');
-    ok('the reflex board follows the mode being played', gm('reflex') === 'target');
+    ok('the range\'s board follows the course picked', gm('aim') === 'depot');
     ok('the pool board follows the mode being played', gm('pool') === 'pvp');
     ok('a mode-less game reports no mode', gm('tetris') === null);
     ok('an unknown game reports no mode', gm('nope') === null);
@@ -1187,7 +1156,7 @@ head('gameModeBests collection (behavioural)');
         return;
     }
 
-    const QF = 'const QF_CAP = ' + (/QF_CAP = (\d+)/.exec(src) || [])[1] + ';\n';      // Quick Fire's cap, which both read
+    const QF = 'const QF_CAP = ' + (/QF_CAP = (\d+)/.exec(src) || [])[1] + ';\nconst RG_LIST = ["alley", "loop", "depot", "line", "draw"];\n' + src.match(/const rangeKey = m => .*;/)[0] + '\n';      // Quick Fire's cap and the range's keys, which both read
     const run = store => {
         const ls = {
             _s: Object.assign({}, store),
@@ -1218,14 +1187,14 @@ head('gameModeBests collection (behavioural)');
         poolWinsByMode: '{"cpu":12,"pvp":3}',
         snakeHighScores: '{"endless":61,"walled":97,"levels":142}',
         snakeLevelsBest: '8',
-        reflexHighScores: '{"screen":{"best":198},"target":{"best":240}}'
+        rangeBests: '{"alley":14320,"line":2140,"golds":3,"clean":1}'
     });
     ok('per-mode snake bests are collected',
        played['snake:endless'] === 61 && played['snake:walled'] === 97 &&
        played['snake:levels'] === 142);
     ok('the campaign stage is collected', played['snake:levelsStage'] === 8);
-    ok('both RefleX modes are collected',
-       played['reflex:screen'] === 198 && played['reflex:target'] === 240);
+    ok('the range\'s bests are collected, times under reflex:, and nothing else of its store',
+       played['reflex:rangeAlley'] === 14320 && played['aim:rangeLine'] === 2140 && Object.keys(played).filter(k => /range/i.test(k)).length === 2, JSON.stringify(played));
     ok('the pool split is collected',
        played['pool:cpu'] === 12 && played['pool:pvp'] === 3);
     const tiered = run({ poolWinsByMode: '{"cpu":12,"pvp":3}', poolWinsByTier: '{"easy":2,"normal":0,"hard":5,"pro":1}' });
@@ -1234,7 +1203,7 @@ head('gameModeBests collection (behavioural)');
     ok('a corrupt poolWinsByTier collects nothing rather than throwing', run({ poolWinsByTier: '{nope' })['pool:hard'] === undefined);
 
     // The restore raises each tier, never lowers one.
-    const restoreFn = block('function applySnakeModeBests(');
+    const restoreFn = [block('function applySnakeModeBests('), block('function rangeRaise(')].join('\n');
     if (restoreFn) {
         const restore = (store, gmb) => {
             const ls = { _s: Object.assign({}, store), getItem(k) { return Object.prototype.hasOwnProperty.call(this._s, k) ? this._s[k] : null; }, setItem(k, v) { this._s[k] = String(v); } };
@@ -1245,16 +1214,6 @@ head('gameModeBests collection (behavioural)');
         ok('restoring pool tiers only raises', after.easy === 4 && after.hard === 6 && after.pro === 3, JSON.stringify(after));
     } else ok('applySnakeModeBests could be lifted out of the host', false);
 
-    // A mode that has never scored is stored as null, because Infinity does not
-    // survive JSON.stringify. Emitting that as a figure would plant a 0 at the
-    // top of an ascending board.
-    const halfPlayed = run({
-        reflexHighScores: '{"screen":{"best":305,"avg":327},"target":{"best":null,"avg":null}}'
-    });
-    ok('a nulled RefleX mode is not emitted as a score',
-       halfPlayed['reflex:screen'] === 305 && halfPlayed['reflex:target'] === undefined,
-       JSON.stringify(halfPlayed));
-
     // Zero is absent rather than present-and-zero, so lbBoardValue's
     // parseInt(undefined) || 0 and a real 0 mean the same thing downstream.
     const empty = run({});
@@ -1262,106 +1221,14 @@ head('gameModeBests collection (behavioural)');
        Object.keys(empty).length === 0, JSON.stringify(empty));
 })();
 
-head('RefleX per-mode storage (behavioural)');
+head('Shooting range host wiring');
 
-// The bug this section exists for: Infinity was the never-scored sentinel, and
-// JSON.stringify(Infinity) is "null". So the first save — which happens the
-// first time Screen sets a record — wrote target as null, and every subsequent
-// run asked `time < null`, which coerces to `time < 0` and is false for every
-// real reaction. Target mode could never score again. The live gist still shows
-// it: target has been {"avg":null,"best":null} across every revision.
-(function reflexStorageChecks() {
-    function block(start) {
-        const at = src.indexOf(start);
-        if (at === -1) return null;
-        let depth = 0, i = src.indexOf('{', at);
-        for (; i < src.length; i++) {
-            if (src[i] === '{') depth++;
-            else if (src[i] === '}') { depth--; if (depth === 0) break; }
-        }
-        return src.slice(at, i + 1);
-    }
-
-    const norm = block('function _reflexModeScores(');
-    const load = block('function loadReflexHighScores(');
-    const save = block('function saveReflexHighScores(');
-    if (!norm || !load || !save) {
-        ok('the RefleX storage pair could be lifted out of the host', false, 'block not found');
-        return;
-    }
-
-    const mk = store => {
-        const ls = {
-            _s: Object.assign({}, store),
-            getItem(k) { return Object.prototype.hasOwnProperty.call(this._s, k) ? this._s[k] : null; },
-            setItem(k, v) { this._s[k] = String(v); }
-        };
-        const api = new Function('localStorage',
-            block('function lsJSON(') + '\n' + norm + '\n' + load + '\n' + save +
-            '\nreturn { load: loadReflexHighScores, save: saveReflexHighScores, ls: localStorage };')(ls);
-        return api;
-    };
-
-    // Exactly the blob sitting in the gist for a player who has played Screen
-    // and then tried Target.
-    const live = mk({ reflexHighScores: '{"screen":{"avg":327,"best":305},"target":{"avg":null,"best":null}}' });
-    const loaded = live.load();
-    ok('a nulled mode loads as the never-scored sentinel, not as null',
-       loaded.target.best === Infinity && loaded.target.avg === Infinity,
-       JSON.stringify(loaded.target));
-    ok('a real stored figure survives the normalisation',
-       loaded.screen.best === 305 && loaded.screen.avg === 327);
-
-    // The comparison finishReflexGame makes. Against null this was false for
-    // every possible time.
-    ok('a Target run can beat the never-scored sentinel', 427 < loaded.target.best);
-
-    loaded.target.best = 427;
-    loaded.target.avg  = 541;
-    live.save(loaded);
-    const back = live.load();
-    ok('a Target record survives the save/load round trip',
-       back.target.best === 427 && back.target.avg === 541,
-       JSON.stringify(back.target));
-    // Saving must not disturb the mode that was not played.
-    ok('saving Target leaves Screen alone',
-       back.screen.best === 305 && back.screen.avg === 327);
-
-    // A second, better run still lowers it; a worse one does not.
-    ok('a better Target time beats the stored record', 300 < back.target.best);
-    ok('a worse Target time does not', !(500 < back.target.best));
-
-    const virgin = mk({});
-    const v = virgin.load();
-    ok('an absent blob loads as both modes never-scored',
-       v.screen.best === Infinity && v.target.best === Infinity);
-    virgin.save(v);
-    ok('saving an untouched blob writes nulls rather than dropping the shape',
-       JSON.parse(virgin.ls.getItem('reflexHighScores')).target.best === null);
-
-    // Garbage in storage must not throw the panel open — this runs inside
-    // initReflexGame, before anything is on screen to show an error in.
-    const junk = mk({ reflexHighScores: '{not json' });
-    ok('unparseable storage falls back to never-scored rather than throwing',
-       junk.load().screen.best === Infinity);
-})();
-
-head('RefleX host wiring (now AimLab Reaction)');
-
-// The reported symptom: the title said "Target Mode" while the chip beneath it
-// and the board behind the score button were still Screen. In AimLab a scenario
-// change goes through aimQuit(), which refreshes the button and the open board.
-ok('switching the Reaction scenario refreshes the button and open board',
-   /case 'scen':[\s\S]{0,120}?aimQuit\(\)/.test(src) && /function aimQuit\(\)[\s\S]{0,300}?aimSyncScoreBtn\(\)/.test(src));
-// One AimLab button: its Screen and Target tabs show the reaction best, in ms.
-ok('the Reaction score button feeds the shared overlay',
-   /function aimSyncScoreBtn\(\)[\s\S]{0,900}?if \(m === 'screen' \|\| m === 'target'\) updateGameScoreBtn\('aim', res \? res\.best/.test(src));
+ok('picking a course refreshes the button and the open board',
+   /function rgPick\(id\)[\s\S]{0,160}?rgMenu\(\)/.test(src) && /function rgMenu\(\)[\s\S]{0,700}?rgSyncScoreBtn\(\)/.test(src));
 ok('updateGameScoreBtn re-renders an open board',
    /function updateGameScoreBtn\([\s\S]{0,1400}?refreshGameLeaderboard\(game\)/.test(src));
-// A finished run with no recorded reaction leaves both figures at 0, and RefleX
-// ranks ascending — storing that would plant an unbeatable 0ms at the top.
-ok('a run with no reactions cannot set a 0ms record',
-   /function aimReactFinish\(\)[\s\S]{0,1600}?sm\.avg > 0 && sm\.avg < hs\[id\]\.avg[\s\S]{0,120}?sm\.best > 0 && sm\.best < hs\[id\]\.best/.test(src));
+// A run that failed has no time, and the times rank ascending: a 0 kept would sit at the top for good.
+ok('a failed run cannot set a 0 ms record', /best = !q\.fail && r\.hits > 0 && rgBeats\(/.test(src) && /rgBeats = \(id, v, old\) => v > 0 &&/.test(src));
 
 head('Streak invariant');
 
@@ -1387,10 +1254,8 @@ ok('queueScoreSync exists and is debounced', has('function queueScoreSync()') &&
 ok('a new record queues a sync', /performance\.isHighScore\) queueScoreSync\(\)/.test(src));
 ok('the queue respects the anti-cheat cooldown rather than firing into it',
    /function queueScoreSync\(\)[\s\S]{0,700}?AC_SYNC_COOLDOWN_MS/.test(src));
-// gameModeBests was write-only for RefleX: collectGameModeBests emitted
-// reflex:target and nothing ever read it back into localStorage.
-ok('a restore reads reflex per-mode bests back out of gameModeBests',
-   /_reflexResetActive[\s\S]{0,1400}?recModes\['reflex:' \+ mode\]/.test(src));
+ok('a restore reads the range\'s bests back out of gameModeBests: times down, points up',
+   /gmb\[rangeKey\(m\)\][\s\S]{0,120}?m === 'line' \? v > range\[m\] : v < range\[m\]/.test(src));
 
 console.log('\n' + '='.repeat(52));
 console.log('  ' + pass + ' passed, ' + fail + ' failed');

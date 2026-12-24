@@ -55,7 +55,7 @@ const vm = o => P.phModel(game(o));
     const m = vm({});
     ok('main: seat 1 "TO SHOOT", seat 2 shows the CPU tier, frames "0–0"',
         m.cards[0].tag === 'TO SHOOT' && m.cards[0].active && !m.cards[1].active && m.cards[1].rec === 'Adaptive · Normal' && m.frames === '0–0');
-    ok('main: pill "Solids", hint "Drag for power", spin "Center"', m.pill.text === 'Solids' && m.hint.text === 'Drag for power' && m.spin.label === 'Center');
+    ok('main: pill "Solids", objective "Drag back to shoot", spin "Center"', m.pill.text === 'Solids' && m.hint.text === 'Drag back to shoot' && m.spin.label === 'Center');
     ok('main: the view rail shows in 3D, named for the nearest stop (Stand at 35)', m.lean.show && m.lean.label === 'Stand' && m.lean.stop === 1, m.lean.label);
     ok('main: the aim hint carries the view dots, the lit one the stop', m.hint.dots === 1 && vm({ lean: 0 }).hint.dots === 0 && vm({ lean: 90 }).hint.dots === 2);
     ok('…not in 2D, nor mid-stroke', vm({ camera: '2d' }).hint.dots === -1 && vm({ dragging: true, power: 40 }).hint.dots === -1);
@@ -70,12 +70,12 @@ const vm = o => P.phModel(game(o));
     ok('eye: both buttons carry the five-segment ring and the +1', (P.phViewHTML(false).match(/class="ph-seg"/g) || []).length === 10 && (P.phViewHTML(false).match(/ph-eye-plus/g) || []).length === 2);
     ok('eye: greyed with no peeks, or no target; a paid shot or a lit button stays pressable',
         !ev({ can: true, left: 0 }).enabled && !ev({ can: false, left: 3 }).enabled && ev({ can: true, left: 0, paid: true }).enabled && ev({ on: true, left: 0 }).on && ev({ on: true, left: 0 }).enabled);
-    ok('eye: in 2D it rides in the 2D / 3D switch (no slider); in 3D it sits under the slider',
+    ok('eye: in 2D it rides in the 2D / 3D switch (no slider); in 3D it is one of the corner keys',
         vm({ camera: '2d' }).eye.solo && !vm({ camera: '2d' }).lean.show && vm({}).eye.show && !vm({}).eye.solo &&
-        /data-ph="cam3d"[\s\S]*?<\/button><button[^>]*data-ph="eye2"[^>]*hidden>[\s\S]*?data-ph="eye2n"[\s\S]*?<\/button><\/div>/.test(P.phViewHTML(false)));
+        /data-ph="cam3d"[\s\S]*?<\/button><span class="ph-key"[^>]*>C<\/span><button[^>]*data-ph="eye2"[^>]*hidden>[\s\S]*?data-ph="eye2n"[\s\S]*?<\/button><\/div>/.test(P.phViewHTML(false)) && /data-ph="keys"><button[^>]*data-ph="eye"/.test(P.phViewHTML(false)));
     ok('…not with the ball in hand, while balls run, or under the sheet',
         !vm({ camera: '2d', phase: 'bih', frame: { ballInHand: 'anywhere' }, bih: { valid: true } }).eye.show && !vm({ camera: '2d', phase: 'moving' }).eye.solo && !vm({ camera: '2d', sheet: { open: true } }).eye.solo);
-    ok('eye: the button sits in the View rail, under its label', [false, true].every(mx => /data-ph="leanv"><\/span><button[^>]*data-ph="eye"[^>]*>[\s\S]*?data-ph="eyen"[\s\S]*?<\/button><\/div>/.test(P.phViewHTML(mx))));
+    ok('eye: the corner key carries its label, the looks left and the X in its ring', [false, true].every(mx => /data-ph="keys"><button[^>]*data-ph="eye"[^>]*><span>Target[\s\S]*?data-ph="eyen"><\/span><span class="ph-key">X[\s\S]*?<\/span><\/button>/.test(P.phViewHTML(mx))));
     const trk = m.cards[0].group;
     ok('main: the tracker lists the seven solids, potted ones dimmed', trk.length === 7 && trk.filter(d => d.down).map(d => d.id).join() === '2,5', trk.filter(d => d.down).map(d => d.id).join());
     ok('main: seat 2 tracks the stripes', m.cards[1].group.map(d => d.id).join() === '9,10,11,12,13,14,15');
@@ -93,7 +93,7 @@ const vm = o => P.phModel(game(o));
     const d0 = vm({ dragging: true, power: 0 });
     ok('dragging in the dead zone (0%): "Release to cancel"', d0.hint.text === 'Release to cancel');
     const d = vm({ dragging: true, power: 62 });
-    ok('dragging: "Release · 62%", the gauge lit', d.hint.text === 'Release · 62%' && d.hint.tone === 'power' && d.gauge.live && d.gauge.power === 62);
+    ok('dragging: "Release to shoot" (the arc has the number; 2D says it), the gauge lit', d.hint.text === 'Release to shoot' && vm({ camera: '2d', dragging: true, power: 62 }).hint.text === 'Release to shoot · 62%' && d.hint.tone === 'power' && d.gauge.live && d.gauge.power === 62);
     const h = vm({ dragging: true, power: 90 });
     ok('power ≥ 85% goes hot', h.hint.tone === 'hot' && h.gauge.hot);
 
@@ -111,7 +111,7 @@ const vm = o => P.phModel(game(o));
     const bp = vm({ phase: 'bih', frame: { ballInHand: 'anywhere' }, bih: { valid: true, placed: true } });
     ok('placed: "Placed · aim"', bp.hint.text === 'Placed · aim');
     const rp = { frame: { ballInHand: 'anywhere' }, canReplace: true };
-    ok('placed, aiming: "Move cue ball" shows beside the aim controls', vm(rp).replace.show && vm(Object.assign({ camera: '2d' }, rp)).gauge.show && vm(rp).hint.text === 'Drag for power');
+    ok('placed, aiming: "Move cue ball" shows beside the aim controls', vm(rp).replace.show && vm(Object.assign({ camera: '2d' }, rp)).gauge.show && vm(rp).hint.text === 'Drag back to shoot');
     ok('"Move cue ball" hides mid-stroke, in the hand-off, while placing and once balls run',
         !vm(Object.assign({ dragging: true, power: 40 }, rp)).replace.show && !vm(Object.assign({ handoff: 2 }, rp)).replace.show &&
         !vm(Object.assign({ phase: 'bih' }, rp)).replace.show && !vm(Object.assign({ phase: 'moving' }, rp)).replace.show);
@@ -127,13 +127,13 @@ const vm = o => P.phModel(game(o));
 
     const c3 = vm({ down: SOLIDS.concat([10, 13]) });
     ok('on the 8: the pill says the state, "On the 8", and nothing about calling', c3.pill.text === 'On the 8');
-    ok('3D: one call card, bottom right, "Tap a pocket"; the hint steps aside for it', c3.mini.show && c3.mini.caption === 'Tap a pocket' && c3.mini.tone === 'call' && !c3.hint.show && c3.mini.called === -1);
+    ok('3D: one call card, bottom right, "Click a pocket"; the hint steps aside for it', c3.mini.show && c3.mini.caption === 'Click a pocket' && c3.mini.tone === 'call' && !c3.hint.show && c3.mini.called === -1);
     ok('on the 8, uncalled: the gauge locks, the lean stays', c3.gauge.locked && c3.lean.show);
     const c3c = vm({ down: SOLIDS, called: 2 });
     ok('called: the card says "Drag to shoot" (the lit pocket names the call), gauge unlocked', c3c.mini.caption === 'Drag to shoot' && c3c.mini.tone === '' && !c3c.gauge.locked && c3c.mini.called === 2);
     const c3d = vm({ down: SOLIDS, called: 2, dragging: true, power: 90 });
     ok('dragging: the card carries the power, hot past 85%', c3d.mini.caption === 'Release · 90%' && c3d.mini.tone === 'hot' && !c3d.hint.show);
-    ok('the card steps aside for the spin picker, and the hint comes back', !vm({ down: SOLIDS, spinOpen: true }).mini.show && vm({ down: SOLIDS, spinOpen: true }).hint.show);
+    ok('the card, the objective and the corner keys step aside for the spin picker', [vm({ down: SOLIDS, spinOpen: true })].every(v => !v.mini.show && !v.hint.show && !v.keys) && vm({}).keys);
     ok('on the CPU\'s turn there is no card, only its hint', !vm({ down: SOLIDS.concat([9]), frame: { turn: 2, groups: { 1: 'solids', 2: 'stripes' } }, cpuTurn: true, every: true }).mini.show);
     const c2 = vm({ camera: '2d', every: true, called: 1 });
     ok('2D: no card; every pocket is on screen, so the hint names the call', !c2.mini.show && c2.hint.show && c2.hint.text === 'Top side called');
@@ -159,8 +159,7 @@ const vm = o => P.phModel(game(o));
     const mx = vm({ layout: 'max', names: { 1: 'You', 2: 'CPU' } });
     ok('Max: the short "2D" / "3D" (it sits on the rail), pill "Your shot · Solids"', mx.cam.label2d === '2D' && mx.cam.label3d === '3D' && mx.pill.text === 'Your shot · Solids', mx.pill.text);
     ok('Max: someone else\'s shot reads "Bilal\'s shot · Stripes"', vm({ layout: 'max', mode: 'pvp', frame: { turn: 2 } }).pill.text === "Bilal's shot · Stripes");
-    ok('Max: YOU on your avatar, the CPU gets its chip', mx.cards[0].initials === 'YOU' && mx.cards[1].cpu);
-    ok('initials: two words give two letters, one word its first two', P.phInitials('Player 1', 1) === 'P1' && P.phInitials('Ayesha Khan', 1) === 'AK' && P.phInitials('Bilal', 2) === 'BI' && P.phInitials('', 2) === 'P2');
+    ok('Max: the corner names the zoom key as well', /Zoom<span class="ph-key">Z/.test(P.phViewHTML(true)) && !/Zoom/.test(P.phViewHTML(false)));
     ok('spin presets cycle through all five', [0, 1, 2, 3, 4, 5].map(i => vm({ spin: i }).spin.label).join() === 'Center,Follow,Draw,Left,Right,Center');
     ok('spin presets sit inside the miscue circle', P.PH_SPINS.every(s => Math.hypot(s.x, s.y) <= P.ppCreateWorld().cfg.maxTip));
     // The Game mode sheet (InMatch.dc.html's ModeSheet).
@@ -219,7 +218,7 @@ head("Snooker's in-match states");
        !m.cards[0].group.length && !m.cards[0].open && m.game === 'snooker');
     ok('snkRed: the pill "On a red"; the tracker: REDS × 9, six colours, 99 REMAINING, no snookers', m.pill.text === 'On a red' && m.track.show && m.track.reds === 9 && m.track.dots.length === 6 &&
        m.track.rem === '99 REMAINING' && !m.track.snookers && !m.track.concede && m.track.aria === 'Reds left 9, colours yellow, green, brown, blue, pink, black, 99 points remaining');
-    ok('snkRed: no chips, the gauge unlocked, the usual hint', !m.chips.show && !m.gauge.locked && m.hint.text === 'Drag for power');
+    ok('snkRed: no chips, the gauge unlocked, the usual hint', !m.chips.show && !m.gauge.locked && m.hint.text === 'Drag back to shoot');
     // The tracker read out (S7): once the shot is over, what is on, the score and the tracker.
     ok('snkRed: the readout says what is on, the score and the tracker',
        m.track.say === 'On a red. Ayesha 34, CPU 21. Reds left 9, colours yellow, green, brown, blue, pink, black, 99 points remaining.', m.track.say);
@@ -230,7 +229,7 @@ head("Snooker's in-match states");
        m.chips.items.length === 6 && m.chips.items.every(c => c.live && !c.checked) &&
        m.gauge.locked && !m.hint.show && m.pill.text === 'Nominate a colour' && m.chips.label === 'No colour nominated. Aim at one, or press to pick');
     m = snkGame({ frame: { phase: 'colour', brk: 35 }, chipsOpen: true });
-    ok('…opened: the selector (Tap a colour)', !m.chips.folded && m.chips.caption === 'Tap a colour' && m.chips.label === 'Nominate a colour');
+    ok('…opened: the selector (Click a colour)', !m.chips.folded && m.chips.caption === 'Click a colour' && m.chips.label === 'Nominate a colour');
     m = snkGame({ frame: { phase: 'colour' }, nom: 6 });
     ok('snkNomPink: the pink checked, "Drag to shoot", the pill "On the pink", the gauge free, the pink ringed in the tracker',
        m.chips.items.find(c => c.id === 6).checked && m.chips.caption === 'Drag to shoot' && m.pill.text === 'On the pink' && !m.gauge.locked && m.track.dots.find(d => d.id === 6).on);
@@ -239,13 +238,13 @@ head("Snooker's in-match states");
     // The call pocket with a colour: the folded chips carry the call, in 3D with the map.
     m = snkGame({ frame: { phase: 'colour', call: 'colours' }, nom: 6 });
     ok('called colours, the pink nominated: the folded chip asks for a pocket (the map in 3D), the power padlocked, no call card beside it',
-       m.chips.folded && m.chips.caption === 'Tap a pocket' && m.chips.tone === 'call' && m.chips.pad && m.gauge.locked && !m.mini.show);
+       m.chips.folded && m.chips.caption === 'Click a pocket' && m.chips.tone === 'call' && m.chips.pad && m.gauge.locked && !m.mini.show);
     m = snkGame({ frame: { phase: 'colour', call: 'colours' }, nom: 6, called: 5 });
     ok('…called: "Drag to shoot", the pocket lit, the padlock open', m.chips.caption === 'Drag to shoot' && m.chips.called === 5 && !m.gauge.locked);
     ok('…in 2D no map: the pockets are tapped on the table', !snkGame({ frame: { phase: 'colour', call: 'colours' }, nom: 6, camera: '2d' }).chips.pad);
     m = snkGame({ frame: { call: 'all' } });
-    ok('called on a red (all): no chips, pool\'s call card in 3D, the padlock', !m.chips.show && m.mini.show && m.mini.caption === 'Tap a pocket' && m.gauge.locked);
-    ok('…in 2D, the hint asks for it', snkGame({ frame: { call: 'all' }, camera: '2d' }).hint.text === 'Tap a pocket');
+    ok('called on a red (all): no chips, pool\'s call card in 3D, the padlock', !m.chips.show && m.mini.show && m.mini.caption === 'Click a pocket' && m.gauge.locked);
+    ok('…in 2D, the hint asks for it', snkGame({ frame: { call: 'all' }, camera: '2d' }).hint.text === 'Click a pocket to call it');
     // The user's test: the lean slider went missing whenever a call was due (Hard, Pro, a
     // tournament calling pockets). It stays, before the call and after.
     ok('with a call due the lean stays: on a red (all), on a colour (colours), and once called',
@@ -362,7 +361,7 @@ head('Theme contract');
     ok('every --pool-* the components read is defined in the default block', undef.length === 0, undef.join(', ') || used.size + ' tokens');
     const leak = [...L].filter(n => !C.has(n));
     ok('Cyberpunk redefines everything light mode sets, so light never leaks into it', leak.length === 0, leak.join(', ') || L.size + ' tokens');
-    const colourish = [...D].filter(n => !/radius|display-weight|label-case|blur/.test(n));
+    const colourish = [...D].filter(n => !/radius|display-weight|label-case/.test(n));
     const cyberMissing = colourish.filter(n => !C.has(n) && !/hover-text/.test(n));
     ok('Cyberpunk maps every colour and type token', cyberMissing.length === 0, cyberMissing.join(', ') || colourish.length + ' tokens');
     const rtOutside = rules.filter(r => /var\(--rt-/.test(r.body) && !/\.retro-theme/.test(r.sel));

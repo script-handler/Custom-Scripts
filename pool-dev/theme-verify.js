@@ -17,6 +17,8 @@ const fs = require('fs'), os = require('os'), path = require('path');
 
 const CHROME = require('./browser').browserPath();     // Chrome, else Edge, or POOL_BROWSER
 const QUICK = process.argv.includes('--quick');
+// --part=1/3: every third load from the first, so three can run side by side (together they are the whole suite).
+const [PART, PARTS] = ((process.argv.find(a => a.startsWith('--part=')) || '--part=1/1').slice(7)).split('/').map(Number);
 const page = 'file:///' + path.join(__dirname, 'pool-table.html').replace(/\\/g, '/').replace(/ /g, '%20');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -51,7 +53,7 @@ const CYBER_STATES = ['scene=mid&camera=3d', 'scene=win', 'scene=mid&camera=3d&s
 const SHAPES = ['notched', 'chamfered', 'stepped', 'rounded'];
 const PALETTES = ['yellowCyan', 'bladeAmber', 'magentaNoir', 'acidGreen', 'ghostMono', 'violetHaze'];
 
-const loads = [];
+let loads = [];
 STATES.concat(MAX).forEach(q => { loads.push({ q, light: false, label: 'glass dark' }); loads.push({ q, light: true, label: 'glass light' }); });
 PALETTES.forEach((pal, pi) => (QUICK ? [SHAPES[pi % 4]] : SHAPES).forEach(shape => CYBER_STATES.forEach(q =>
     loads.push({ q: q + '&theme=cyber&shape=' + shape + '&palette=' + pal, light: false, label: 'cyber ' + pal + '/' + shape }))));
@@ -109,12 +111,15 @@ const CONTRAST = `(() => {
                 const stops = (baseLayer(s.backgroundImage).match(/rgba?\\([^)]+\\)|color\\(srgb[^)]+\\)|#[0-9a-fA-F]{6}/g) || []).map(v => v[0] === '#' ? [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16), 1] : parse(v)).filter(Boolean);
                 if (stops.length) { const avg = [0, 1, 2, 3].map(i => stops.reduce((t, p) => t + p[i], 0) / stops.length); stack.push(avg); if (avg[3] >= 0.999) break; }
             }
-            // Over the table the canvas is the base; in Max's bars (off the canvas) the view's own backdrop is.
+            // Over the table the canvas is the base (Max in 3D prints its header there too, on the top scrim); in Max's bars (off the canvas) the view's own backdrop is.
+            if (n.classList && root.hasAttribute('data-bleed') && n.matches('.ph-top, .ph-track, .ph-handoff')) { base = over([9, 6, 13, 0.5], over(under(el.getBoundingClientRect()), pageBg)); break; }
             if (n.classList && n.classList.contains('ph-layer')) { const r = el.getBoundingClientRect(); if (r.bottom > cr.top && r.top < cr.bottom) { base = over(under(r), pageBg); break; } }
             n = n.parentElement;
         }
         let bg = base || pageBg;
         for (let i = stack.length - 1; i >= 0; i--) bg = over(stack[i], bg);
+        // Print on the picture carries its own shade: --pool-ink, a dark halo round every letter.
+        if (/rgba\\(0, 0, 0, 0\\.[4-9]/.test(cs.textShadow)) bg = over([0, 0, 0, 0.45], bg);
         const fg0 = parse(cs.color); if (!fg0) continue;
         const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * alpha], bg);
         const L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
@@ -149,6 +154,7 @@ const CONTRAST = `(() => {
 
     let layoutChecks = 0, layoutFails = 0, textChecks = 0;
     const lowContrast = new Map();       // "what" → [labels]
+    loads = loads.filter((_, i) => i % PARTS === PART - 1);
     for (const L of loads) {
         await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: L.light ? 'light' : 'dark' }] });
         await send('Page.navigate', { url: page + '?still=1&' + L.q });
@@ -167,7 +173,7 @@ const CONTRAST = `(() => {
 
     // A theme switch mid-frame repaints the canvas: no reload, no stale pixels.
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
-    await send('Page.navigate', { url: page + '?still=1&scene=mid&camera=3d' });
+    await send('Page.navigate', { url: page + '?still=1&scene=mid&camera=3d&power=60' });    // the power arc wears the accent
     for (let i = 0; i < 60; i++) { await sleep(80); if (await evaluate('window.__ready === true')) break; }
     const sw = await evaluate(`(() => {
         const S = poolS, sum = () => { const d = S.ctx.getImageData(0, 0, S.canvas.width, S.canvas.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + 3 * d[i + 1] + 7 * d[i + 2]) >>> 0; return h; };

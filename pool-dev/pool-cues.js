@@ -287,6 +287,13 @@
         return tile;
     }
 
+    // Where the sheen is at t ms, [from, to] along the cue, or null: it moves for 72 % of each cycle.
+    function pqBand(cue, t) {
+        if (!cue.sheen || t == null) return null;
+        const T = cue.sheen.s * 1000, p = (t % T) / T / 0.72, w = cue.sheen.band / 100, x = -w + (1 + w) * p * p * (3 - 2 * p);
+        return p < 1 ? [x, x + w] : null;
+    }
+
     // Draws a cue. V maps it to the screen:
     //   pt(s, w)    the rod's point at s (0 tip … 1 butt), w ball diameters to the side
     //   scr(p)      that point on screen as [x, y], or null; poly(pts) a polygon to screen points
@@ -334,14 +341,8 @@
             });
             return g;
         };
-        // The cue's sheen: one band along the parts it names, moving for 72 % of each cycle;
-        // Epic's at three quarters of Legendary's strength.
-        const SH = cue.sheen, glint = p => !!SH && SH.on.split(' ').indexOf(p) >= 0;
-        let band = null;
-        if (SH && V.t != null) {
-            const T = SH.s * 1000, p = (V.t % T) / T, w = SH.band / 100;
-            if (p < 0.72) { const e = p / 0.72, x = -w + (1 + w) * e * e * (3 - 2 * e); band = [x, x + w]; }
-        }
+        // The cue's sheen: one band along the parts it names; Epic's at three quarters of Legendary's strength.
+        const SH = cue.sheen, glint = p => !!SH && SH.on.split(' ').indexOf(p) >= 0, band = pqBand(cue, V.t);
         const sheen = (a, b, on) => {
             if (!on || !band || b < band[0] || a > band[1]) return;
             const p = V.scr(V.pt(band[0], 0)), q = V.scr(V.pt(band[1], 0));

@@ -1,97 +1,36 @@
-// AimLab frame cost in real Chrome (the userscript on the stand-in portal, via host-run's boot).
-// Chaos runs in 2D and 3D while a 1000 Hz "gaming mouse" moves over the viewport (pointer
-// events fired in the page: CDP's own input manages ~10 a second), at full speed and at 4× CPU
-// throttle (a slower PC). Per second of play: Chrome's counts of layouts and style recalcs and
-// their cost, script time, and the frame times. Headless paints in software, so frame times are
-// an upper bound (a slow PC, roughly); the layout and recalc counts are exact.
-//
-//   "C:/Program Files/nodejs/node.exe" aim-dev/perf-check.js            the 2D / 3D table
-//   "C:/Program Files/nodejs/node.exe" aim-dev/perf-check.js --ab       plus the A/B probes
+// The shooting range's speed in real Chrome, on this PC's GPU: the real userscript on the stand-in portal (host-run's boot), a
+// run of walking, turning and shooting, docked and in Max at 1× and 2×. A gate: exits 1 when frames come late or the page works too long.
+// Late is by the screen's own beat, measured first: over Remote Desktop that is 32 a second, for any page.
+//   "C:/Program Files/nodejs/node.exe" aim-dev/perf-check.js
 const { boot, sleep } = require('./host-run');
-
-const SECS = 3, AB = process.argv.includes('--ab');
-
-// A/B probes, applied in the page before a sample (test-only).
-const PROBES = {
-    none: '',
-    noShadow: "Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { set() {}, get() { return 0; }, configurable: true });",
-    flatBg: "window.__aim.S.vp.style.background = '#0C0B13';",
-};
-
-async function run(ctx, label, { mode, throttle, mouse = true, play = true, probe = 'none', max = false, dpr = 1 }) {
-    const { send, ev } = ctx;
-    await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1000, deviceScaleFactor: dpr, mobile: false });
-    await send('Emulation.setCPUThrottlingRate', { rate: throttle });
-    await ev(`(() => { const S = window.__aim.S; S.vp.style.background = ''; S.st.scen = 'chaos'; S.st.mode = '${mode}'; S.st.diff = 'normal';
-        const act = a => { const b = document.createElement('button'); b.setAttribute('data-act', a); S.hud.appendChild(b); b.click(); b.remove(); };
-        if (S.max !== ${max}) act('max');
-        act('quit'); if (${play}) act('play'); if ('${mode}' === '3d') { S.locked = true; S.ovKey = ''; } ${PROBES[probe]} return 1; })()`);
-    if (play) {
-        for (let i = 0; i < 200 && !(await ev("window.__aim.S.phase === 'run'")); i++) await sleep(100);
-        // Keep the run alive with the clock reading as it does in play (25.0 down to 24.8, not 999999.5).
-        await ev('(() => { const r = window.__aim.S.run; clearInterval(window.__keep); window.__keep = setInterval(() => { r.len = r.el + 25000; }, 200); return 1; })()');
-    }
-    // Frames, and the mouse: ~1000 pointermoves a second on the viewport, circling.
-    await ev(`(() => {
-        window.__fr = []; window.__stop = false;
-        const f = t => { if (window.__stop) return; window.__fr.push(t); requestAnimationFrame(f); }; requestAnimationFrame(f);
-        if (${mouse}) {
-            const vp = window.__aim.S.vp, ch = new MessageChannel(); let a = 0, last = performance.now();
-            ch.port1.onmessage = () => {
-                if (window.__stop) return;
-                const now = performance.now();
-                if (now - last >= 1) { last = now; a += 0.01; const b = vp.getBoundingClientRect();
-                    vp.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: b.left + b.width * (0.5 + 0.35 * Math.cos(a)), clientY: b.top + b.height * (0.5 + 0.35 * Math.sin(a * 0.7)) })); }
-                ch.port2.postMessage(0);
-            };
-            ch.port2.postMessage(0);
-        }
-        return 1; })()`);
-    const metrics = async () => Object.fromEntries((await send('Performance.getMetrics')).result.metrics.map(m => [m.name, m.value]));
-    await sleep(300);
-    const m0 = await metrics(), t0 = Date.now();
-    await sleep(SECS * 1000);
-    const m1 = await metrics(), secs = (Date.now() - t0) / 1000;
-    const fr = await ev('(() => { window.__stop = true; const f = window.__fr, d = []; for (let i = 1; i < f.length; i++) d.push(f[i] - f[i - 1]); return d.slice(-400); })()');
-    await send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    // The probes are page-wide: put shadowBlur back.
-    if (probe === 'noShadow') await ev("delete CanvasRenderingContext2D.prototype.shadowBlur; 1");
-    const d = fr.slice().sort((x, y) => x - y), q = p => d.length ? +d[Math.min(d.length - 1, Math.floor(d.length * p))].toFixed(1) : 0;
-    const per = k => (m1[k] - m0[k]) / secs;
-    return { case: label, throttle: throttle + '×', layouts: Math.round(per('LayoutCount')), recalcs: Math.round(per('RecalcStyleCount')),
-        layoutMs: Math.round(per('LayoutDuration') * 1000), recalcMs: Math.round(per('RecalcStyleDuration') * 1000), scriptMs: Math.round(per('ScriptDuration') * 1000),
-        fps: Math.round(fr.length / secs), frameMedian: q(0.5), frameP95: q(0.95), over33ms: fr.filter(x => x > 33).length };
-}
-
+const SECS = 3.5;
 (async () => {
-    const ctx = await boot({ gpu: !process.argv.includes('--cpu') });
-    await ctx.send('Performance.enable');
-    for (let i = 0; i < 100 && !(await ctx.ev("typeof window.switchGame === 'function' && !!window.__aim")); i++) await sleep(200);
-    await ctx.ev("window.switchGame('aim')");
-    await sleep(800);
-    const rows = [];
-    const idle = {}, play2d = {};
-    for (const throttle of [1, 4]) {
-        rows.push(idle[throttle] = await run(ctx, 'idle panel, no mouse', { mode: '2d', throttle, play: false, mouse: false }));
-        rows.push(play2d[throttle] = await run(ctx, '2D', { mode: '2d', throttle }));
-        if (AB) rows.push(await run(ctx, '2D, no mouse', { mode: '2d', throttle, mouse: false }));
-        if (AB) rows.push(await run(ctx, '2D, no shadowBlur', { mode: '2d', throttle, probe: 'noShadow' }));
-        if (AB) rows.push(await run(ctx, '2D, flat background', { mode: '2d', throttle, probe: 'flatBg' }));
-        rows.push(await run(ctx, '3D', { mode: '3d', throttle }));
+    const { send, ev, proc, ws, bail } = await boot({ gpu: true });
+    let bad = 0;
+    for (let i = 0; i < 100 && !(await ev("typeof window.switchGame === 'function' && !!window.__rg")); i++) await sleep(150);
+    await ev("window.switchGame('aim')"); await sleep(1500);
+    const beat = await ev("(async () => { let n = 0, t0 = 0, t1 = 0, on = true; const t = x => { if (n++ > 5) { t0 = t0 || x; t1 = x; } if (on) requestAnimationFrame(t); }; requestAnimationFrame(t); await new Promise(f => setTimeout(f, 1200)); on = false; return 1000 * (n - 7) / (t1 - t0); })()");
+    console.log(`  the screen: ${beat.toFixed(1)} frames a second` + (beat < 50 ? ' (a remote or slow one: the game can only be as quick)' : ''));
+    for (const [name, id, max, dpr] of [['docked 1×', 'alley', false, 1], ['docked 2×', 'alley', false, 2], ['Max 1×', 'depot', true, 1], ['Max 2×', 'depot', true, 2]]) {
+        await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1000, deviceScaleFactor: dpr, mobile: false });
+        if (await ev('window.__rg.S.max') !== max) { await ev("document.querySelector('.rg-ui [data-act=\"max\"]').click()"); await sleep(400); }
+        await ev(`(() => { const q = window.__rg, S = q.S; q.rgPlay('${id}'); clearTimeout(S.relock); S.locked = true; S.run.count = 0.05; S.fly = 1; q.rgWake(); return 1; })()`);
+        await sleep(900);
+        const r = await ev(`(async () => {
+            const S = window.__rg.S, r = S.run, gaps = [], work = [], raf = window.requestAnimationFrame, gl = S.G.gl, end = gl.clearColor; let last = 0, on = true, drawn = 0;
+            gl.clearColor = function (...a) { drawn++; return end.apply(gl, a); };
+            window.requestAnimationFrame = f => raf.call(window, t => { const a = performance.now(); f(t); if (/rgStep/.test(f.toString())) work.push(performance.now() - a); });
+            const tick = t => { if (last) gaps.push(t - last); last = t; if (on) raf.call(window, tick); }; raf.call(window, tick);
+            const press = (type, target) => target.dispatchEvent(new MouseEvent(type, { button: 0, bubbles: true }));
+            for (let i = 0, t0 = performance.now(); performance.now() - t0 < ${SECS * 1000} && S.state === 'run'; i++) { S.keys.f = i % 60 < 30; S.keys.r = i % 90 < 30; r.yaw += 0.02 * Math.sin(i / 14); if (i % 12 === 0) { press('mousedown', S.view); press('mouseup', window); } await new Promise(f => setTimeout(f, 16)); }
+            on = false; window.requestAnimationFrame = raf; gl.clearColor = end; const q = (a, p) => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length * p)] || 0; };
+            return { px: S.gl.width + '×' + S.gl.height, sharp: S.G.q, gpu: S.G.ms, fps: 1000 * drawn / gaps.reduce((a, b) => a + b, 0), late: gaps.filter(g => g > ${1.5 * 1000 / beat}).length / gaps.length, work: q(work, 0.5), work95: q(work, 0.95), shots: r.shots };
+        })()`);
+        // 2× may give up some sharpness, never smoothness, and its page may wait for the GPU; on a slow screen it is trying whether less would help.
+        const ok = r.fps > beat * 0.92 && r.late < 0.06 && r.work95 < (dpr > 1 ? 8 : 4) && r.shots > 3 && (dpr > 1 || beat < 50 || r.sharp === 1); if (!ok) bad++;
+        console.log(`  ${ok ? '✓' : '✗'} ${name.padEnd(10)} ${r.fps.toFixed(1)} fps · ${(100 * r.late).toFixed(1)}% late · page work ${r.work.toFixed(2)} ms, 95% under ${r.work95.toFixed(2)} · GPU ${r.gpu.toFixed(1)} ms · ${r.px} (${Math.round(100 * r.sharp)}% sharp) · ${r.shots} shots`);
+        await ev("window.dispatchEvent(new Event('blur')) && window.__rg.rgMenu()"); await sleep(200);
     }
-    // Max, at a laptop's 150% display scaling: the 2D targets are 1.7× there.
-    if (process.argv.includes('--max')) for (const throttle of [1, 4]) for (const mode of ['2d', '3d'])
-        rows.push(await run(ctx, mode.toUpperCase() + ' Max @150%', { mode, throttle, max: true, dpr: 1.5 }));
-    console.table(rows);
-    if (ctx.errors.length) console.log('page errors:', ctx.errors.slice(0, 3));
-    // The gate: a 2D run costs little more than the idle panel, even on a slow PC (4×), and holds
-    // 60 fps with no long frames at full speed.
-    const gates = [
-        ['full speed: 2D holds 60 fps', play2d[1].fps >= 55 && play2d[1].over33ms <= idle[1].over33ms + 2, play2d[1].fps + ' fps, ' + play2d[1].over33ms + ' long'],
-        ['4×: 2D restyle within 1.5× the idle panel', play2d[4].recalcMs <= Math.max(1.5 * idle[4].recalcMs, idle[4].recalcMs + 30), play2d[4].recalcMs + ' vs ' + idle[4].recalcMs + ' ms/s'],
-        ['4×: at most 3 more long frames than idle', play2d[4].over33ms <= idle[4].over33ms + 3, play2d[4].over33ms + ' vs ' + idle[4].over33ms],
-    ];
-    gates.forEach(g => console.log((g[1] ? '  ✓ ' : '  ✗ ') + g[0] + ' — ' + g[2]));
-    clearTimeout(ctx.bail); try { ctx.ws.close(); ctx.proc.kill(); } catch (_) {}
-    process.exit(gates.every(g => g[1]) ? 0 : 1);
+    console.log(bad ? `\n✗ ${bad} too slow` : '\n✓ fast enough everywhere'); clearTimeout(bail); try { ws.close(); proc.kill(); } catch (_) {}
+    process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

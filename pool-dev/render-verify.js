@@ -415,33 +415,10 @@ function frame(scene, w, h) {
     const c3 = P.pcProject(chase, [rack.table.headX, 0, cfg.ballR]);
     const cue3 = t3.px(c3[0], c3[1]);
     ok('3D: the cue ball sits where the camera puts it', ivory(cue3), cue3.join(','));
+    // The room is the GPU's (section 7); the 2D painter leaves its backdrop clear, in 3D as in 2D.
     const sky = t3.px(W / 2, 20), sky2 = frame({ view: ortho, world: rack }).px(W / 2, 4);
-    ok('3D: above the far rail is the room: dark and warm, not felt', sky.every(c => c < 70) && sky[0] >= sky[2] && sky[0] >= sky[1], sky.join(','));
-    ok('2D draws no room: its backdrop stays cleared', sky2.every(c => c < 10), sky2.join(','));
-    const sm = (P.pgDrawRoom.toString() + P.pgDrawAir.toString()).match(/createRadialGradient|createLinearGradient/g) || [];
-    // The signs: the picture as 4×3×2 textured triangles on the wall ahead, from either end; the one behind is skipped.
-    {
-        let draws = 0;
-        const was = P.PG_SIGN.img, v0 = P.pgSignVersion();
-        Ctx.prototype.clip = function () {}; Ctx.prototype.drawImage = function () { draws++; };
-        P.PG_SIGN.img = { complete: true, naturalWidth: 640, naturalHeight: 360 };
-        frame({ view: chase, world: rack });
-        const ahead = draws; draws = 0;
-        frame({ view: P.pcView(P.pcChase([rack.table.footX, 0], Math.PI, 35, W, H, cfg)), world: rack });
-        const behind = draws; draws = 0;
-        delete Ctx.prototype.clip; Ctx.prototype.drawImage = function () {};
-        P.PG_SIGN.img = was;
-        ok('looking up the table or down it, the sign ahead is drawn (24 triangles) and the one behind is not', ahead === 24 && behind === 24, ahead + ' / ' + behind);
-        ok('the sign\'s load bumps a version that keys the table cache and the game\'s redraw', P.pgSignVersion() === v0 && /pgSignVersion\(\)/.test(P.pgRender.toString()));
-    }
-    {
-        const made = [], mk = (w, h) => { made.push([w, h]); return { width: w, height: h, getContext: () => new Ctx(new Raster(w, h), 1) }; };
-        frame({ view: chase, world: rack, makeCanvas: mk }); frame({ view: chase, world: rack, makeCanvas: mk });
-        const has = (w, h) => made.filter(m => m[0] === w && m[1] === h).length;
-        ok('the room draws into a half-size layer, and the vignette is baked at an eighth once per size (aiming redraws the table each frame)',
-            has(Math.ceil(W / 2), Math.ceil(H / 2)) === 1 && has(Math.ceil(W / 8), Math.ceil(H / 8)) === 1, JSON.stringify(made));
-    }
-    ok('the room is drawn with the table layer (cached per pose), not per frame', sm.length >= 4 && !/pgDrawRoom|pgDrawAir/.test(P.pgRender.toString()));
+    ok('without a GPU no room is drawn: the backdrop stays cleared', sky.concat(sky2).every(c => c < 10), sky.join(',') + ' / ' + sky2.join(','));
+    ok('the sign\'s load keys the table cache and the game\'s redraw', /pgSignVersion\(\)/.test(P.pgTableLayer.toString()));
     const hidden = frame({ view: ortho, world: rack, bih: { x: 0, y: 0, valid: true } }).px(...at(rack.table.headX, 0));
     ok('ball in hand hides the real cue ball', !ivory(hidden), hidden.join(','));
 
@@ -620,6 +597,101 @@ head('Landing map: stripes, solids and the legal balls (the user, 2026-12-03)');
     ok('the legal ball is ringed in the accent, the other is not', m.ring(sx, sy) > 180 && m.ring(tx, ty) < 150, [m.ring(sx, sy), m.ring(tx, ty)]);
     const all = draw(null), dim = m.px(tx, ty - 0.75 * m.br), full = all.px(tx, ty - 0.75 * all.br);
     ok('…which is dimmed (no legal list: nothing dimmed, nothing ringed)', dim[0] < full[0] - 20 && all.ring(sx, sy) < 150, [dim, full]);
+}
+
+// ── 7. The GPU renderer, on a recording context ───────────────────────
+head('GPU renderer (pool-gl.js)');
+{
+    // A WebGL2 stand-in: constants are their names, calls are logged, programs always link, no extensions.
+    const fake = () => {
+        const calls = [], known = { getExtension: () => null, getProgramParameter: () => true, getUniformBlockIndex: () => 0, isContextLost: () => false, getError: () => 0 };
+        const gl = new Proxy({}, { get: (t, k) => (/^[A-Z][A-Z0-9_]*$/.test(k) ? k : (...a) => { calls.push([k, ...a]); return known[k] ? known[k](...a) : { of: k }; }) });
+        return { gl, calls };
+    };
+    const c2d = () => new Proxy({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), measureText: () => ({ width: 10 }) }, { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: () => true });
+    const mk = (w, h) => ({ width: w, height: h, getContext: () => c2d() });
+    const f = fake(), canvas = { width: 0, height: 0, hidden: false, getContext: () => f.gl, addEventListener() {} };
+    const G = P.pglCreate(canvas), snk = P.psRack(P.psCreateWorld(), P.ppRandom(7), 15), rack = P.ppRack(P.ppCreateWorld(), P.ppRandom(5));
+    ok('no WebGL2, no renderer: the 2D painter takes over', P.pglCreate({ getContext: () => null }) === null);
+    ok('its programs link', P.pglReady(G) && !G.bad);
+
+    // The meshes: finite, inside the table, and light enough for an office laptop.
+    [['pool', cfg, rack], ['snooker', snk.cfg, snk]].forEach(([name, c, w]) => {
+        const m = P.pglTableMesh(c, w.table), n = m.length / 7, OX = c.halfLength + c.railWidth, OY = c.halfWidth + c.railWidth;
+        let bad = 0;
+        for (let i = 0; i < m.length; i += 7) if (![0, 1, 2, 3, 4, 5].every(k => Number.isFinite(m[i + k])) || Math.abs(m[i]) > OX + 0.01 || Math.abs(m[i + 1]) > OY + 0.01 || Math.abs(Math.hypot(m[i + 3], m[i + 4], m[i + 5]) - 1) > 0.02) bad++;
+        ok(name + ': the table mesh is finite, inside the rails, its normals unit length', bad === 0 && n % 3 === 0, bad + ' bad of ' + n);
+        ok(name + ': …and under 40,000 triangles', n / 3 < 40000, Math.round(n / 3));
+        // Cushion tops are cut into ears: the triangles cover exactly the outline.
+        const area = p => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+        const off = Math.max(...P.pgCushions(c, w.table).map(q => { const t = P.pglEars(q.top), sum = t.reduce((s, _, i) => (i % 3 ? s : s + area([q.top[t[i]], q.top[t[i + 1]], q.top[t[i + 2]]])), 0); return Math.abs(sum - area(q.top)) / area(q.top); }));
+        ok(name + ': each cushion\'s triangles cover its outline, no more', off < 1e-3, off.toExponential(1));
+    });
+
+    // The pub: hung a piece a frame before the first picture, then what stands in it.
+    const first = { view: P.pcView(P.pcBroadcast(W, H, cfg, 60)), world: rack, dpr: 1, makeCanvas: mk, theme: {} };
+    let waits = 0;
+    while (P.pglDraw(G, first, null, []) === false && waits < 20) waits++;
+    ok('the pub is hung a piece a frame, and nothing is drawn till it is', waits === 6 && f.calls.filter(c => c[0] === 'texSubImage2D').map(c => c[3]).join() === '0,1024,2048,3072', waits + ' frames');
+    const B = P.pglCreate(canvas), warn = console.warn; console.warn = () => {};
+    ok('a pub that cannot be painted leaves the game to the 2D painter', P.pglDraw(B, Object.assign({}, first, { makeCanvas: () => { throw new Error('no canvas'); } }), null, []) === null && B.bad); console.warn = warn;
+    const props = P.pglProps(), corners = Array.from({ length: props.length / 7 }, (_, i) => props.slice(i * 7, i * 7 + 7));
+    ok('what stands in it: finite, its colours 24-bit whole numbers, under 12,000 triangles', corners.every(v => v.every(Number.isFinite) && Number.isInteger(v[6]) && v[6] >= 0 && v[6] < 2 ** 24) && corners.length / 3 < 12000, Math.round(corners.length / 3));
+    ok('…and out of the way: nothing by the table, nothing above its bed where the camera goes', corners.every(([x, y, z]) => Math.abs(x) > 900 || Math.abs(y) > (z > 0 ? 660 : 540)) && corners.every(([x, y]) => Math.abs(x) < 1500 && Math.abs(y) < 1350));
+    ok('every lamp hangs well clear of the table under it', P.PGL_SEATS.every(([x, y, high]) => { const near = corners.filter(v => Math.hypot(v[0] - x, v[1] - y) < 70).map(v => v[2]), lz = P.pglLampZ(high); return Math.max(...near.filter(z => z < lz - 5)) < lz - 50; }));
+    const paint = P.pglPub(mk);
+    let last = paint.next(), sheets = 0;
+    while (!last.done) { sheets++; last = paint.next(); }
+    ok('four walls and a floor are painted, and every bulb hangs inside them', sheets === 5 && last.value.length > 100 && last.value.every(([x, y, z, r, ink]) => Math.abs(x) <= 1500 && Math.abs(y) <= 1350 && z > -301 && z < 500 && r > 0 && /^#[0-9A-F]{6}$/i.test(ink)), last.value.length + ' bulbs');
+
+    // The matrix agrees with the camera, or the guides would slide off the balls they mark.
+    f.calls.length = 0;
+    const world = rack, views = { chase: P.pcView(P.pcChase([-250, 30], 0.3, 20, W, H, cfg)), survey: P.pcView(P.pcSurvey(0.7, W, H, cfg)), broadcast: P.pcView(P.pcBroadcast(W, H, cfg, 60)), '2D': P.pcView(P.pcOrtho(W, H, cfg)) };
+    Object.entries(views).forEach(([name, view]) => {
+        const drawn = P.pglDraw(G, { view, world, dpr: 1, makeCanvas: mk, theme: {} }, null, world.balls.map(b => ({ b, p: [b.x, b.y, cfg.ballR] })));
+        let worst = 0;
+        [[0, 0, 0], [200, -120, 14], [-420, 210, 16], [480, 240, 0], [-100, 90, 30]].forEach(p => {
+            const s = P.pcProject(view, p), M = G.data, c = [0, 1, 3].map(r => M[r] * p[0] + M[4 + r] * p[1] + M[8 + r] * p[2] + M[12 + r]);
+            if (s) worst = Math.max(worst, Math.abs((c[0] / c[2] + 1) * W / 2 - s[0]), Math.abs((1 - c[1] / c[2]) * H / 2 - s[1]));
+        });
+        ok(name + ': drawn, and a point lands within a hundredth of a pixel of the camera\'s', drawn === true && worst < 0.01, worst.toExponential(1));
+    });
+    const inst = f.calls.filter(c => c[0] === 'drawArraysInstanced');
+    ok('one instanced draw for the balls, one for their shadows, a frame', inst.length === 2 * Object.keys(views).length && inst.every(c => c[4] === 16), inst.length);
+
+    // With it, the 2D canvas carries only the marks: no table, no balls; and the balls are cut out of them.
+    const log = [], ctx = new Proxy({ createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => { log.push('radial'); return { addColorStop() {} }; }, measureText: () => ({ width: 5 }) },
+        { get: (t, k) => (k in t ? t[k] : (...a) => { log.push(k); }), set: (t, k, v) => { log.push(k + '=' + v); return true; } });
+    const scene = { view: views.chase, world, dpr: 1, makeCanvas: mk, theme: {}, gl: G, aim: { angle: 0.3, power: 0, idle: true }, guide: P.pgGuide(world, { angle: 0.3, speed: 1500 }), guideMode: 'full' };
+    const r = P.pgRender(ctx, scene);
+    ok('pgRender over the GPU: the balls and the cue are cut out of the marks, and nothing is painted as a ball', r !== false && log.includes('globalCompositeOperation=destination-out') && !log.includes('radial') && !canvas.hidden, log.length + ' calls');
+    G.lost = true;
+    P.pgRender(ctx, scene);
+    ok('a lost context hides the GPU canvas and paints the table in 2D', canvas.hidden === true && log.includes('radial'));
+    G.lost = false; G.ready = false; G.since = performance.now(); const link = G.par;
+    G.par = { COMPLETION_STATUS_KHR: 'C' }; const was = G.gl; G.gl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => false : was[k]) });
+    ok('while its programs link nothing is drawn, and the caller is told to come back', P.pgRender(ctx, scene) === false);
+    G.gl = was; G.par = link;
+
+    // The resolution, on made-up machines: what a frame costs the GPU at full size (ms), and the screen's own beat. Late frames
+    // step it down, smooth ones bring it back; on a slow screen, where that gains nothing, it stays sharp.
+    const machine = (cost, beat, frames, then) => {
+        const Q = { gl: { createQuery: () => 1, beginQuery() {}, getQueryParameter: () => null }, q: 1, top: 1, ms: 0, n: 0, late: 0, gap: 0, was: 0, good: 1, free: 0, then: 0, rose: false, timer: {}, query: null }, now = performance.now, seen = [1], gaps = []; let clock = 1e6;
+        performance.now = () => clock;
+        try { for (let i = 0; i < frames; i++) { if (then && i === then[0]) [cost, beat] = then[1]; const mine = cost * Q.q * Q.q, gap = Math.max(1, Math.ceil((mine + 3) / beat - 0.02)) * beat; clock += gap; Q.ms += (mine - Q.ms) * 0.1; P.pglPace(Q, gap > 23.4 && gap < 400); gaps.push(gap); if (Math.abs(seen[seen.length - 1] - Q.q) > 1e-9) seen.push(Q.q); } } finally { performance.now = now; }
+        return { q: +Q.q.toFixed(2), fps: Math.round(1e3 * 100 / gaps.slice(-100).reduce((a, b) => a + b, 0)), steps: seen.length - 1 };
+    };
+    const is = (m, q, fps) => m.q === q && Math.abs(m.fps - fps) <= 1, light = machine(8, 16.7, 2000), heavy = machine(20, 16.7, 3000), worst = machine(90, 16.7, 3000);
+    ok('a light frame is drawn at full size', is(light, 1, 60) && light.steps === 0, light);
+    ok('frames that keep coming late step the resolution down, only as far as it takes', is(heavy, 0.7, 60), heavy);
+    ok('…to its floor on a hopeless machine, which still gains', is(worst, 0.55, 30), worst);
+    const back = machine(20, 16.7, 12000, [600, [6, 16.7]]); ok('smooth play brings it all the way back', is(back, 1, 60), back);
+    ok('a step up that brings the late frames back is not tried again at once', heavy.steps <= 4, heavy);
+    const far = machine(9.5, 31, 4000), slow = machine(40, 31, 4000); ok('a 30 Hz screen or Remote Desktop, where lowering gains nothing, goes back to sharp and stays', is(far, 1, 32) && far.steps === 3, far); ok('…and one with a slow GPU too keeps the step that helped', is(slow, 0.7, 32), slow);
+    // The cue unrolled: every cue bakes both maps.
+    let err = null;
+    try { P.PQ_SET.forEach(q => ['pool', 'snooker'].forEach(g => [false, true].forEach(k => P.pglCueMap(q, g, mk, 512, 64, k)))); } catch (e) { err = e; }
+    ok('every cue unrolls to its colour and material maps, both games', !err, err && err.message);
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

@@ -36,7 +36,7 @@ BLOCKS.forEach(b => {
     ok(b.name + ': sentinels appear exactly once each', host.split(b.open).length === 2 && host.split(b.close).length === 2);
     ok(b.name + ': the userscript copy is byte-identical to pool-dev/', trim(hostBlock(host, b)) === trim(devBlock(b, '\n')));
 });
-ok('the engine is spliced in dependency order', FILES.join() === 'pool-physics.js,pool-rules.js,pool-snooker.js,pool-modes.js,pool-tour.js,pool-camera.js,pool-cues.js,pool-render.js,pool-hud.js,pool-tour-ui.js,pool-ai.js,pool-snooker-ai.js,pool-net.js,pool-game.js');
+ok('the engine is spliced in dependency order', FILES.join() === 'pool-physics.js,pool-rules.js,pool-snooker.js,pool-modes.js,pool-tour.js,pool-camera.js,pool-cues.js,pool-render.js,pool-gpu.js,pool-pub.js,pool-gl.js,pool-sound.js,pool-hud.js,pool-tour-ui.js,pool-ai.js,pool-snooker-ai.js,pool-net.js,pool-game.js');
 ok('userscript has one line ending throughout', eolOf(host) === '\n' ? host.indexOf('\r') === -1 : host.split('\r\n').length === host.split('\n').length);
 ok('the theme CSS is safe inside the template literal', templateProblem(devBlock(BLOCKS[1], '\n')) === null);
 ok('the pool theme follows the Cyberpunk theme, as pool-table.html loads them',
@@ -95,7 +95,7 @@ ok('⚙️ offers the shot camera: Overhead or Stay 3D', /sel\('poolShotCam', [^
     ok('userPreferences defaults the clocks and 2 Players\' names', /poolClock: 30,/.test(src) && /snookerClock: 45,/.test(src) && /poolP1Name: '',/.test(src) && /poolP2Name: '',/.test(src));
     ok('the pool panel\'s title goes through poolRenderTitle', /if \(gameKey === 'pool' && typeof poolRenderTitle === 'function'\) poolRenderTitle\(el\);/.test(src));
 }
-ok('applyPreferences tells pool the theme changed', /applyGameMode\(\);\n[^\n]*\n\s+if \(typeof poolOnThemeChange === 'function'\) poolOnThemeChange\(\);\n(?:[^\n]*(?:aim|ks)OnThemeChange\(\);\n)*    \}/.test(src.replace(/\r\n/g, '\n')));
+ok('applyPreferences tells pool the theme changed', /applyGameMode\(\);\n[^\n]*\n\s+if \(typeof poolOnThemeChange === 'function'\) poolOnThemeChange\(\);\n(?:[^\n]*(?:rg|ks)OnThemeChange\(\);\n)*    \}/.test(src.replace(/\r\n/g, '\n')));
 {
     const m = /function toggleGameMaxModal\(cfg\) \{[\s\S]*?\n    \}\n/.exec(src);
     const fn = m ? m[0] : '';
@@ -1483,8 +1483,9 @@ head('Sound');
     T.power = 100; T.phase = 'strike'; T.strikeT = 999; B.poolTick(16);
     let worst = 0;
     for (let i = 0; i < 400 && T.phase === 'moving'; i++) { const n0 = B.log.sfx.length; B.poolStepMoving(); worst = Math.max(worst, B.log.sfx.length - n0 - (T.phase !== 'moving' ? 2 : 0)); }
-    ok('a step plays at most four contacts', worst <= 4, worst);
+    ok('a step plays at most eight contacts', worst > 3 && worst <= 8, worst);
     ok('a full-power break strikes loud', B.log.sfx[0].n === 'strike' && B.log.sfx[0].k > 0.9, B.log.sfx[0]);
+    ok('each contact says where it is, and when within its step', B.log.sfx.filter(e => e.n === 'clack').every(e => e.w && Math.abs(e.w.pan) <= 0.75 && e.w.far >= 0 && e.w.far <= 1 && e.w.at >= -0.01 && e.w.at < 30));
     // The shot clock's last five seconds tick, the last one higher; running out is a foul.
     const C = L.game({ seed: 3 }), U = C.poolS;
     C.poolNewFrame(1); C.prPlaceCue(U.world, U.world.table.headX - 60, 0); U.placed = true; U.phase = 'aim';
@@ -1496,6 +1497,25 @@ head('Sound');
     // A replayed table (online catch-up) is silent.
     const n0 = C.log.sfx.length; U.netReplay = true; C.poolSfx('clack', 1); U.netReplay = false;
     ok('a replayed table plays nothing', C.log.sfx.length === n0);
+}
+
+// Sound switched off mid-shot, the room, a table nobody sees.
+{
+    const par = () => ({ value: 0, setTargetAtTime(v) { this.value = v; } }), src = [], mk = o => Object.assign({ connect() {}, disconnect() {} }, o);
+    const ac = { sampleRate: 8000, currentTime: 0, createGain: () => mk({ gain: par() }), createWaveShaper: () => mk({}), createConvolver: () => mk({ buffer: null }), createStereoPanner: () => mk({ pan: par() }), createBiquadFilter: () => mk({ frequency: par() }),
+        createBuffer: (c, n, r) => { const d = Array.from({ length: c }, () => new Float32Array(n)); return { duration: n / r, getChannelData: i => d[i], copyToChannel(a, i) { d[i].set(a); } }; },
+        createBufferSource: () => { const s = mk({ on: false, start() { this.on = true; }, stop() { this.on = false; } }); src.push(s); return s; } };
+    let on = true; global.sfxCtx = () => (on ? ac : null); global.sfxS = { out: {} };
+    const G = L.game({ seed: 21 }), S = G.poolS, room = G.sndS, going = () => src.filter(s => s.loop && s.on).length;
+    room.hooked = true; G.poolNewFrame(1); S.canvas = { clientWidth: 300, clientHeight: 0 };
+    G.sndRoll(0.8); ok('the balls roll on one loop', going() === 1);
+    on = false; G.sndRoll(0.8); ok('Game Sounds off mid-shot stops it', going() === 0, going());
+    G.sndScene('range'); on = true; G.sndDesk(); ok('sound back on in another room: that room\'s echo', room.room === G.SND_ROOMS.range);
+    S.touched = -1e9; S.phase = 'moving'; S.hearIn = 0; G.poolHear(16); S.phase = 'aim'; S.hearIn = 0; G.poolHear(16);
+    ok('the pub stays between the CPU\'s shots', room.scene === 'pub', room.scene);
+    S.awaitStart = null; S.phase = 'aim'; S.clockTotal = 30; S.clockLeft = 9; S.canvas.clientWidth = 0; S.running = true; S.lastMs = 0; [16, 32, 48].forEach(t => G.poolLoop(t));
+    ok('a hidden table waits: no clock, no room', S.clockLeft === 9 && room.scene === '', [S.clockLeft, room.scene]);
+    delete global.sfxCtx; delete global.sfxS;
 }
 
 head('The Eye view and peeks');

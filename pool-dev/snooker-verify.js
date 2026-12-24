@@ -80,13 +80,14 @@ const head = t => console.log('\n── ' + t + ' ' + '─'.repeat(Math.max(0, 5
 // Then the long pockets back (the user, 2026-11-27: the round hole with a fall read as a sink gutter) and tighter
 // pockets ("tight but not too realistically tight": pool 36/32, snooker 15.5/12.5, ~15% fewer probe drops, the CPU's
 // drop tolerances scaled with them). Before: table efe049c72ec8ab25, breaks 9286bb317c3c31b8, fuzz 998e89c68e280ea5, judge 3f7cb57ff43b72e2, cpu 3d9f07124cfa1be3, render b720d81a7e760df9, match ac5deb34f08b1805.
+// Then the GPU renderer (2026-12-24): the 2D painter loses the room, the power ring is an arc; only the render moves; before it c1d324ff845cead4.
 const POOL_ON_MAIN = {
     table: 'e1d119635eec1e88',
     breaks: 'e1b039027e3693e0',
     fuzz: 'a575e3c32562fcea',
     judge: '0af16c33296386a6',
     cpu: 'eb8683978c54f78d',
-    render: 'c1d324ff845cead4',
+    render: '624bca98dac83a2c',
     match: 'e44bd144bb476465',
 };
 const WHAT = {

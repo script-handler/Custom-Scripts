@@ -20,4 +20,7 @@ function browserPath() {
     return exe;
 }
 
-module.exports = { browserPath };
+// The GPU stays off unless a tool is run with --gpu: pool then draws with pool-gl.js, not its 2D painter.
+const gpuArgs = () => (process.argv.includes('--gpu') ? ['--enable-gpu', '--ignore-gpu-blocklist'] : ['--disable-gpu']);
+
+module.exports = { browserPath, gpuArgs };

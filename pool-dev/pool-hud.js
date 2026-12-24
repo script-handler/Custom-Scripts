@@ -79,15 +79,6 @@
 
     const phWins = (name) => (name === 'You' ? 'You win' : name + ' wins');
 
-    // The Max avatar: YOU for you, the first letter of two words (Player 1 → P1,
-    // Ayesha Khan → AK), or the first two letters of one (Bilal → BI).
-    function phInitials(name, seat) {
-        const n = String(name || '').trim();
-        if (n === 'You') return 'YOU';
-        const words = n.split(/\s+/).map(w => w.replace(/[^A-Za-z0-9]/g, '')).filter(Boolean);
-        const s = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '').slice(0, 2);
-        return s.toUpperCase() || 'P' + seat;
-    }
 
     // ── View model ────────────────────────────────────────────────────
     // game = {
@@ -161,7 +152,6 @@
                 // On an open table the card shows what this player has potted, so the break's
                 // balls are known before the groups are. Beyond three the balls carry it alone.
                 potted: !group && g.pots ? (g.pots[seat] || []).filter(id => !onTable.has(id)) : [],
-                initials: phInitials(g.names[seat], seat),
                 cpu: g.mode === 'cpu' && seat === 2,
             };
         });
@@ -188,14 +178,14 @@
             else if (g.bih && g.bih.valid === false) hint = { text: 'Drop on open felt', tone: 'hot' };
             else hint = { text: g.frame.ballInHand === 'kitchen' ? 'Place in kitchen' : 'Drag to place', tone: '' };
         } else if (aiming && g.cpuTurn) {
-            hint = { text: (g.names[g.frame.turn] || 'CPU') + ' is aiming', tone: '' };
+            hint = { text: 'Wait your turn', tone: '' };
         } else if (aiming) {
             const pw = Math.round(g.power || 0);
             // Inside the dead zone (0%) a release calls the stroke off, and it says so.
-            if (g.dragging) hint = { text: pw > 0 ? 'Release · ' + pw + '%' : 'Release to cancel', tone: pw >= PH_POWER_HOT ? 'hot' : 'power' };
-            else if (callNeeded) hint = { text: 'Tap a pocket', tone: 'call' };
+            if (g.dragging) hint = { text: pw > 0 ? 'Release to shoot' + (g.camera === '3d' ? '' : ' · ' + pw + '%') : 'Release to cancel', tone: pw >= PH_POWER_HOT ? 'hot' : 'power' };
+            else if (callNeeded) hint = { text: 'Click a pocket to call it', tone: 'call' };
             else if (st.callRequired && g.called >= 0) hint = { text: PH_POCKETS[g.called] + ' called', tone: '', dots: true };
-            else hint = { text: 'Drag for power', tone: '', dots: true };
+            else hint = { text: g.frame.isBreak ? 'Drag back to break' : 'Drag back to shoot', tone: '', dots: true };
         }
 
         // The call card (3D): pocket map and hint in one, bottom right; the lit pocket names the
@@ -203,7 +193,7 @@
         const card = aiming && st.callRequired && g.camera === '3d' && !g.cpuTurn && !g.handoff && !toast && !pickerOpen && !sheetOpen;
         const pwr = Math.round(g.power || 0);
         const cardCap = g.dragging ? { text: pwr > 0 ? 'Release · ' + pwr + '%' : 'Release to cancel', tone: pwr >= PH_POWER_HOT ? 'hot' : 'power' }
-            : callNeeded ? { text: 'Tap a pocket', tone: 'call' } : { text: 'Drag to shoot', tone: '' };
+            : callNeeded ? { text: 'Click a pocket', tone: 'call' } : { text: 'Drag to shoot', tone: '' };
 
         const spin = g.tip ? phClampTip(g.tip.x, g.tip.y)
             : PH_SPINS[((g.spin || 0) % PH_SPINS.length + PH_SPINS.length) % PH_SPINS.length];
@@ -244,7 +234,9 @@
                 return { show, solo, on, left, enabled, run, fx,
                     label: 'Target view (X) · ' + left + (left === 1 ? ' peek' : ' peeks') + ' left · ' + run + ' of ' + PH_PEEK_RUN + ' pots to the next' };
             })(),
-            // 2D only: in 3D the ring beside the cue ball shows the power.
+            // The corner keys: for the player at the table.
+            keys: !g.cpuTurn && !g.handoff && !g.dragging && !toast && !pickerOpen,
+            // 2D only: in 3D the arc beside the cue ball shows the power.
             gauge: {
                 show: aiming && !is3d,
                 power: Math.max(0, Math.min(100, g.power || 0)),
@@ -255,7 +247,7 @@
                 open: pickerOpen,
                 preset: PH_SPINS.findIndex(p => Math.abs(p.x - spin.x) < 1e-6 && Math.abs(p.y - spin.y) < 1e-6),
             },
-            hint: { show: !!hint && !over && !toast && !sheetOpen && !card, text: hint ? hint.text : '', tone: hint ? hint.tone : '',
+            hint: { show: !!hint && !over && !toast && !sheetOpen && !card && !pickerOpen, text: hint ? hint.text : '', tone: hint ? hint.tone : '',
                 // GTA-style view dots beside the aim hint (3D): the lit one is the lean stop.
                 dots: hint && hint.dots && is3d ? phLeanStop(lean) : -1 },
             bihNote: note ? { show: true, text: note.text, x: note.x, y: note.y } : { show: false },
@@ -311,7 +303,7 @@
     function phQuickModel(g, vm) {
         const q = g.frame.qf, best = Math.max(g.trophies || 0, q.score), mult = '×' + q.mult.toFixed(1), c = vm.cards, bare = { open: false, group: [], potted: [], tagShort: '', tagPulse: false, active: true };
         Object.assign(c[0], bare, { rec: 'Best ' + best, tag: 'RUN ' + q.streak + '/' + PH_PEEK_RUN, tagHot: false, hot: false, score: String(q.score), clock: 0 });
-        Object.assign(c[1], bare, { name: 'TIME', rec: '', tag: '', tagHot: q.left <= 10, hot: q.left <= 10, score: phClock(q.left), clock: Math.min(100, q.left / 120 * 100), cpu: false, initials: 'T' });
+        Object.assign(c[1], bare, { name: 'TIME', rec: '', tag: '', tagHot: q.left <= 10, hot: q.left <= 10, score: phClock(q.left), clock: Math.min(100, q.left / 120 * 100), cpu: false });
         vm.frames = mult; vm.framesLabel = 'MULT';
         vm.pill.text = 'Ball in hand';
         if (g.phase !== 'bih') vm.pill.spots = Array.from({ length: PH_PEEK_RUN }, (_, i) => i < q.streak ? q.run[i] || 0 : -1);
@@ -450,7 +442,7 @@
                 : nom < 0 ? 'No colour nominated. Aim at one, or press to pick'
                 : (st.freeBall ? 'Free ball: the ' : 'Nominated: the ') + phSnkName(nom) + '. Press it to change',
             items: PH_SNK.map(b => ({ id: b.id, name: b.name, live: (on.nominable || []).indexOf(b.id) >= 0, checked: nom === b.id })),
-            caption: !folded ? 'Tap a colour' : nom < 0 ? 'Aim at a colour' : g.dragging ? (pw > 0 ? 'Release · ' + pw + '%' : 'Release to cancel') : callNeeded ? 'Tap a pocket' : 'Drag to shoot',
+            caption: !folded ? 'Click a colour' : nom < 0 ? 'Aim at a colour' : g.dragging ? (pw > 0 ? 'Release · ' + pw + '%' : 'Release to cancel') : callNeeded ? 'Click a pocket' : 'Drag to shoot',
             tone: nom < 0 ? '' : g.dragging ? (pw >= PH_POWER_HOT ? 'hot' : 'power') : callNeeded ? 'call' : 'set',
             // With a call to make, the folded chips carry the pocket map in 3D (2D taps the table).
             pad: folded && !!st.callRequired && g.camera === '3d', called: g.called >= 0 ? g.called : -1,
@@ -478,8 +470,6 @@
 
     // ── DOM ───────────────────────────────────────────────────────────
     const PH_ICON = {
-        d2: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 12h16M12 4v16"></path></svg>',
-        d3: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path></svg>',
         warn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 16.5h-19L12 3z"></path><path d="M12 10v4M12 17.2v.1"></path></svg>',
         info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.1"></path></svg>',
         up: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>',
@@ -586,7 +576,7 @@
         // Snooker's third line (its tag, or BREAK 34) and its score; hidden for pool.
         const l3 = '<span class="ph-l3 ph-label" data-ph="l3"></span>', score = '<span class="ph-score ph-num" data-ph="score"></span>';
         const body = max
-            ? '<div class="ph-avatar" data-ph="avatar"></div><div class="ph-card-body">' + top + l3 + group + '</div>' + score
+            ? '<div class="ph-card-body">' + top + l3 + group + '</div>' + score
             : top + '<div class="ph-rec" data-ph="rec"></div>' + l3 + group + score;
         return '<div class="ph-card" data-seat="' + seat + '">' + body + '<div class="ph-clock" data-ph="clock"></div></div>';
     }
@@ -659,25 +649,27 @@
             .join('');
         const mini = pad('data-ph-call');
         return '<div class="ph-view" data-ph="view"><canvas class="ph-canvas" data-ph="canvas"></canvas><div class="ph-layer">' +
-            '<div class="ph-cam ph-glass" data-ph="cam"><button type="button" class="ph-label" data-ph="cam2d" aria-pressed="false">' + PH_ICON.d2 + '<span data-ph="cam2dl">2D</span></button>' +
-            '<button type="button" class="ph-label" data-ph="cam3d" aria-pressed="true">' + PH_ICON.d3 + '<span data-ph="cam3dl">3D</span></button>' +
+            '<div class="ph-cam ph-print" data-ph="cam"><button type="button" data-ph="cam2d" aria-pressed="false"><span data-ph="cam2dl">2D</span></button>' +
+            '<button type="button" data-ph="cam3d" aria-pressed="true"><span data-ph="cam3dl">3D</span></button><span class="ph-key" aria-hidden="true">C</span>' +
             // 2D's Eye button: up into 3D behind the target ball.
-            '<button type="button" class="ph-label ph-cam-eye" data-ph="eye2" aria-pressed="false" title="Target view (X)" hidden>' + PH_ICON.eye + PH_EYE_RING + '<span class="ph-eye-n ph-num" data-ph="eye2n"></span></button></div>' +
-            '<div class="ph-pill ph-glass" data-ph="pill"><span class="ph-pill-dot"></span><span data-ph="pillt"></span></div>' +
-            '<div class="ph-toast ph-glass" role="status" data-ph="toast" hidden><div class="ph-toast-row"><span class="ph-toast-icon" data-ph="toasti"></span>' +
-            '<span class="ph-toast-text"><span class="ph-toast-title" data-ph="toastt"></span><span class="ph-toast-sub" data-ph="toasts"></span></span></div>' +
+            '<button type="button" class="ph-cam-eye" data-ph="eye2" aria-pressed="false" title="Target view (X)" hidden>' + PH_ICON.eye + PH_EYE_RING + '<span class="ph-eye-n ph-num" data-ph="eye2n"></span></button></div>' +
+            '<div class="ph-pill ph-print" data-ph="pill"><span class="ph-pill-dot"></span><span data-ph="pillt"></span></div>' +
+            // An event: a flat plate, and what follows from it on the strip below.
+            '<div class="ph-toast" role="status" data-ph="toast" hidden><span class="ph-toast-title" data-ph="toastt"></span><span class="ph-toast-sub" data-ph="toasts"></span>' +
             '<div class="ph-toast-acts" role="group" data-ph="toastacts" hidden></div></div>' +
-            '<div class="ph-lean ph-glass" data-ph="lean" title="V cycles the view"><label class="ph-lean-l ph-label" for="ph-lean-' + (max ? 'm' : 'c') + '">VIEW</label>' +
+            '<div class="ph-lean ph-print" data-ph="lean" title="V cycles the view"><label class="ph-key" for="ph-lean-' + (max ? 'm' : 'c') + '" aria-label="View">V</label>' +
             '<div class="ph-rng"><div class="ph-rng-track"></div><div class="ph-rng-fill" data-ph="leanf"></div><div class="ph-rng-thumb" data-ph="leant"></div>' +
             '<input id="ph-lean-' + (max ? 'm' : 'c') + '" type="range" min="0" max="100" step="1" data-ph="leani">' +
             PH_LEAN_STOPS.map((v, i) => '<button type="button" class="ph-stop" data-ph="stop' + i + '" style="bottom:' + v + '%" aria-label="' + PH_LEAN_NAMES[i] + ' view" aria-pressed="false"></button>').join('') +
-            '</div><span class="ph-lean-v" data-ph="leanv"></span>' +
-            // The Eye view: behind the target ball, X; the badge is the peeks left.
-            '<button type="button" class="ph-eye" data-ph="eye" aria-pressed="false" title="Target view (X)">' + PH_ICON.eye + PH_EYE_RING + '<span class="ph-eye-n ph-num" data-ph="eyen"></span></button></div>' +
+            '</div><span class="ph-lean-v" data-ph="leanv"></span></div>' +
+            // What else the keys do now, bottom right: the Eye view (its ring: the run to the next peek; the number: peeks left), the zoom.
+            '<div class="ph-keys" data-ph="keys"><button type="button" class="ph-eye ph-print" data-ph="eye" aria-pressed="false" title="Target view (X)"><span>Target<span class="ph-w"> view</span></span>' +
+            '<span class="ph-eye-n" data-ph="eyen"></span><span class="ph-key">X' + PH_EYE_RING + '</span></button>' +
+            (max ? '<span class="ph-print" title="Hold Z">Zoom<span class="ph-key">Z</span></span>' : '') + '</div>' +
             '<div class="ph-gauge" data-ph="gauge" aria-hidden="true"><div class="ph-gauge-fill" data-ph="gaugef"></div></div>' +
             '<div class="ph-lock" data-ph="lock" hidden>' + PH_ICON.lock + '</div>' +
-            '<button type="button" class="ph-spin ph-glass" data-ph="spin" aria-haspopup="dialog" aria-expanded="false"><span class="ph-spin-ball" data-ph="spinball"><span class="ph-spin-dot" data-ph="spind"></span></span>' +
-            '<span class="ph-spin-text"><span class="ph-spin-l ph-label">SPIN</span><span class="ph-spin-v" data-ph="spinv"></span></span></button>' +
+            '<button type="button" class="ph-spin ph-print" data-ph="spin" aria-haspopup="dialog" aria-expanded="false"><span class="ph-spin-ball" data-ph="spinball"><span class="ph-spin-dot" data-ph="spind"></span></span>' +
+            '<span class="ph-spin-text"><span class="ph-spin-l">Spin</span><span class="ph-spin-v" data-ph="spinv"></span></span></button>' +
             // The big picker: drag the dot anywhere inside the miscue ring, or take a preset.
             '<div class="ph-spinpop ph-glass" data-ph="spinpop" role="dialog" aria-label="Cue ball spin" hidden>' +
             '<div class="ph-spinpop-read ph-num" data-ph="spinr"></div>' +
@@ -685,7 +677,7 @@
             '<span class="ph-spinpop-ring"></span><span class="ph-spin-dot" data-ph="spinbigd"></span></div>' +
             '<div class="ph-spinpop-chips">' + PH_SPINS.map((p, i) => '<button type="button" class="ph-btn" data-ph-tip="' + i + '" aria-pressed="false">' + p.label + '</button>').join('') + '</div></div>' +
             '</div>' +
-            '<div class="ph-hint ph-glass" data-ph="hint"><span class="ph-dots" data-ph="hintd" aria-hidden="true" hidden><i></i><i></i><i></i></span><span data-ph="hintt"></span></div>' +
+            '<div class="ph-hint" data-ph="hint"><span class="ph-dots" data-ph="hintd" aria-hidden="true" hidden><i></i><i></i><i></i></span><span data-ph="hintt"></span></div>' +
             '<div class="ph-cuenew ph-glass" role="status" data-ph="cuenew" hidden><span class="ph-cuenew-i">' + PH_ICON.cue + '</span>' +
             '<span class="ph-cuenew-t"><span class="ph-label">NEW CUE</span><span data-ph="cuenewn"></span></span>' +
             '<button type="button" class="ph-btn" data-ph="cuenewgo">Equip</button><button type="button" class="ph-btn is-icon" data-ph="cuenewx" aria-label="Dismiss">' + PH_ICON.close + '</button></div>' +
@@ -704,7 +696,7 @@
             '<div class="ph-react-quick" role="group" aria-label="Quick reactions">' + PH_REACTIONS.map(r => '<button type="button" class="ph-react-q" data-ph-react="' + r + '">' + r + '</button>').join('') + '</div>' +
             '<form class="ph-react-form" data-ph="reactform"><input type="text" class="ph-react-in" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Say something (30 max)" aria-label="Message, up to 30 characters" data-ph="reacti">' +
             '<button type="submit" class="ph-btn ph-react-send">Send</button></form></div>' +
-            '<button type="button" class="ph-replace ph-glass" data-ph="replace" hidden>' + PH_ICON.hand + '<span>Move cue ball</span></button>' +
+            '<button type="button" class="ph-replace ph-print" data-ph="replace" hidden>' + PH_ICON.hand + '<span>Move<span class="ph-n"> cue</span> ball</span></button>' +
             '<div class="ph-mini ph-glass" data-ph="mini" hidden><span class="ph-mini-cap" data-ph="minicap"></span>' +
             '<div class="ph-mini-pad"><div class="ph-mini-table"></div>' + mini + '</div></div>' +
             // Snooker's colour chips: a 3 × 2 grid, each ball carrying its value.
@@ -823,8 +815,8 @@
         const q = (sel, scope) => (scope || el).querySelector(sel);
         const ref = n => q('[data-ph="' + n + '"]');
         const hud = { el, layout: max ? 'max' : 'compact', last: {}, theme: null };
-        ['view', 'canvas', 'frames', 'trophies', 'cam', 'cam2d', 'cam3d', 'cam2dl', 'cam3dl', 'pill', 'pillt', 'toast', 'toasti', 'toastt', 'toasts',
-            'lean', 'leanv', 'leanf', 'leant', 'leani', 'stop0', 'stop1', 'stop2', 'eye', 'eyen', 'eye2', 'eye2n', 'gauge', 'gaugef', 'lock', 'spin', 'spind', 'spinv', 'spinball', 'spinpop', 'spinr', 'spinbig', 'spinbigd',
+        ['view', 'canvas', 'frames', 'trophies', 'cam', 'cam2d', 'cam3d', 'cam2dl', 'cam3dl', 'pill', 'pillt', 'toast', 'toastt', 'toasts',
+            'lean', 'leanv', 'leanf', 'leant', 'leani', 'stop0', 'stop1', 'stop2', 'keys', 'eye', 'eyen', 'eye2', 'eye2n', 'gauge', 'gaugef', 'lock', 'spin', 'spind', 'spinv', 'spinball', 'spinpop', 'spinr', 'spinbig', 'spinbigd',
             'hint', 'hintt', 'hintd', 'bihnote', 'replace',
             'mini', 'minicap', 'scrim', 'dialog', 'dlgi', 'dlgk', 'dlgt', 'dlgr', 'dlgrec', 'dlgrl', 'dlgrv', 'dlgd', 'dlgn', 'dlgnt', 'dlgp', 'dlgs',
             'foot', 'mode', 'model', 'reset', 'max', 'handoff', 'hot', 'hof', 'ready',
@@ -838,7 +830,7 @@
         hud.cards = [1, 2].map(seat => {
             const c = q('.ph-card[data-seat="' + seat + '"]');
             const r = n => q('[data-ph="' + n + '"]', c);
-            return { el: c, name: r('name'), tag: r('tag'), rec: r('rec'), group: r('group'), open: r('open'), openl: r('openl'), openb: r('openb'), clock: r('clock'), avatar: r('avatar'), l3: r('l3'), score: r('score'), dots: [] };
+            return { el: c, name: r('name'), tag: r('tag'), rec: r('rec'), group: r('group'), open: r('open'), openl: r('openl'), openb: r('openb'), clock: r('clock'), l3: r('l3'), score: r('score'), dots: [] };
         });
         hud.miniButtons = Array.prototype.slice.call(el.querySelectorAll('[data-ph-call]'));
 
@@ -1081,7 +1073,6 @@
                     if (c.tagShort && r.name.scrollWidth > r.name.clientWidth + 1) r.el.classList.add('is-tight');
                 });
             }
-            if (r.avatar) s(k + 'avatar', c.cpu ? '' : c.initials, v => { r.avatar.innerHTML = c.cpu ? PH_ICON.chip : ''; if (!c.cpu) r.avatar.textContent = v; });
             s(k + 'active', c.active, v => r.el.classList.toggle('is-active', v));
             s(k + 'hot', c.hot, v => r.el.classList.toggle('is-hot', v));
             s(k + 'clock', c.clock, v => { r.clock.style.width = v + '%'; });
@@ -1131,10 +1122,7 @@
 
         s('toast.show', vm.toast.show, v => phShow(hud.toast, v));
         if (vm.toast.show) {
-            s('toast.foul', vm.toast.foul + '|' + (vm.toast.icon || ''), () => {
-                hud.toast.classList.toggle('is-foul', vm.toast.foul);
-                hud.toasti.innerHTML = vm.toast.foul ? PH_ICON.warn : vm.toast.icon === 'trophy' ? PH_ICON.cup : PH_ICON.info;
-            });
+            s('toast.foul', !!vm.toast.foul, v => hud.toast.classList.toggle('is-foul', v));
             s('toast.title', vm.toast.title, v => { hud.toastt.textContent = v; });
             s('toast.sub', vm.toast.sub || '', v => { hud.toasts.textContent = v; });
         }
@@ -1192,6 +1180,9 @@
 
         s('lean.show', vm.lean.show, v => phShow(hud.lean, v));
         s('eye.solo', !!vm.eye.solo, v => phShow(hud.eye2, v));
+        s('keys.show', !!(vm.eye.show && !vm.eye.solo && vm.keys), v => phShow(hud.keys, v));
+        // Max in 3D: the scene runs to the frame's edges, under the header.
+        s('bleed', vm.layout === 'max' && vm.cam.is3d && !vm.maxBars, v => hud.el.toggleAttribute('data-bleed', v));
         s('lean.value', vm.lean.value, v => {
             if (+hud.leani.value !== v) hud.leani.value = v;
             hud.leanf.style.height = v + '%';
@@ -1256,7 +1247,7 @@
 
         s('hint.show', vm.hint.show, v => phShow(hud.hint, v));
         s('hint.text', vm.hint.text, v => { hud.hintt.textContent = v; });
-        s('hint.tone', vm.hint.tone, v => { hud.hint.className = 'ph-hint ph-glass' + (v ? ' is-' + v : ''); });
+        s('hint.tone', vm.hint.tone, v => { hud.hint.className = 'ph-hint' + (v ? ' is-' + v : ''); });
         s('hint.dots', vm.hint.dots, v => { hud.hintd.hidden = v < 0; hud.hintd.setAttribute('data-on', String(v)); });
 
         s('bih.show', vm.bihNote.show, v => phShow(hud.bihnote, v));
@@ -1412,7 +1403,7 @@
     // line, object ball's path, contact, target pocket) passes under one, it gets data-shy and
     // pool-theme.css fades it (in 3D, back under the pointer). Max keeps its corner overlays in
     // bars above and below the table, so there it only ever touches the lean slider.
-    const PH_SHY = ['cam', 'pill', 'lean', 'spin', 'hint', 'mini', 'chips', 'replace'];
+    const PH_SHY = ['cam', 'pill', 'lean', 'spin', 'hint', 'keys', 'mini', 'chips', 'replace'];
     const PH_SHY_PAD = 6;
     // Does the segment (x0, y0)–(x1, y1) cross the box { l, t, r, b }? (Liang–Barsky)
     function phSegInBox(x0, y0, x1, y1, q) {

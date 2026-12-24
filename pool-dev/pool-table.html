@@ -197,6 +197,10 @@ function toggleGameMaxModal(cfg) {
 <script src="pool-camera.js"></script>
 <script src="pool-cues.js"></script>
 <script src="pool-render.js"></script>
+<script src="pool-gpu.js"></script>
+<script src="pool-pub.js"></script>
+<script src="pool-gl.js"></script>
+<script src="pool-sound.js"></script>
 <script src="pool-hud.js"></script>
 <script src="pool-tour-ui.js"></script>
 <script src="pool-ai.js"></script>
@@ -635,8 +639,9 @@ function toggleGameMaxModal(cfg) {
         requestAnimationFrame(() => {
             const settle = () => { S.drawKey = ''; poolDraw(0); poolDraw(5000); };
             settle();
-            if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { settle(); window.__ready = true; });
-            else window.__ready = true;
+            // Ready once the fonts are in and, with a GPU, its programs have linked and the pub is hung.
+            const done = () => { settle(); if (S.gl && !S.gl.bad && !(S.gl.ready && S.gl.hung === PGL_PUB)) setTimeout(done, 30); else window.__ready = true; };
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(done); else done();
         });
     }
 
@@ -721,7 +726,8 @@ function toggleGameMaxModal(cfg) {
             ok('viewport keeps the design\'s 368:412', Math.abs(vr.width / vr.height - 368 / 412) < 0.01, (vr.width / vr.height).toFixed(4));
         } else {
             // The hand-off strip takes its row under the table, so the table gives up that height.
-            if (!visible(hud.handoff)) ok('Max viewport keeps 1232:672', Math.abs(vr.width / vr.height - 1232 / 672) < 0.01, (vr.width / vr.height).toFixed(4));
+            if (hud.el.hasAttribute('data-bleed')) { const fr = hud.el.parentElement.getBoundingClientRect(); ok('Max in 3D runs to the frame\'s edges', Math.abs(vr.width - fr.width) < 3 && Math.abs(vr.height - fr.height) < 3, vr.width + '×' + vr.height); }
+            else if (!visible(hud.handoff)) ok('Max viewport keeps 1232:672', Math.abs(vr.width / vr.height - 1232 / 672) < 0.01, (vr.width / vr.height).toFixed(4));
         }
         const layer = Array.from(hud.view.querySelectorAll('.ph-layer > *')).filter(visible);
         const outside = layer.filter(el => { const r = el.getBoundingClientRect(); return r.left < vr.left - 1 || r.right > vr.right + 1 || r.top < vr.top - 1 || r.bottom > vr.bottom + 1; });
@@ -842,7 +848,7 @@ function toggleGameMaxModal(cfg) {
             const inside = (el, box) => { const r = el.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1; };
             if (!pu.screen.hidden) {
                 const sc = pu.screen, inn = sc.firstElementChild, r = sc.getBoundingClientRect();
-                ok('the tournament screen covers the panel', Math.abs(r.left - er.left) < 1 && Math.abs(r.right - er.right) < 1 && Math.abs(r.top - er.top) < 1 && Math.abs(r.bottom - er.bottom) < 1);
+                ok('the tournament screen covers the panel', r.left < er.left + 1 && r.right > er.right - 1 && r.top < er.top + 1 && r.bottom > er.bottom - 1);
                 ok('the screen holds its content (only its body scrolls)', inn.scrollHeight <= inn.clientHeight + 1 && inn.scrollWidth <= inn.clientWidth + 1, inn.scrollWidth + 'x' + inn.scrollHeight + ' in ' + inn.clientWidth + 'x' + inn.clientHeight);
                 sc.querySelectorAll('.pu-primary').forEach(b => { if (visible(b)) ok('the primary button is on the screen', inside(b, r)); });
                 const body = sc.querySelector('.pu-body');

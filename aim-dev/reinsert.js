@@ -1,6 +1,6 @@
-// Re-inserts aim-dev/ into AttendanceTimeCheckerPlus.js: the engine (aim-core.js + aim-ui.js) and
-// the theme (aim-theme.css, inside the modernStyles template literal). Same contract as snake-dev/
-// and pool-dev/: sentinel comments, refuses to guess, never a partial splice.
+// Re-inserts aim-dev/ into AttendanceTimeCheckerPlus.js: the shooting range's engine (load.js lists its files) and its
+// theme (range-theme.css, inside the modernStyles template literal). Same contract as snake-dev/ and pool-dev/:
+// sentinel comments, refuses to guess, never a partial splice.
 //
 //   node aim-dev/reinsert.js           # splice
 //   node aim-dev/reinsert.js --check   # exit 1 if either copy differs
@@ -10,14 +10,14 @@ const { FILES } = require('./load');
 
 const TARGET = path.join(__dirname, '..', 'AttendanceTimeCheckerPlus.js');
 const BLOCKS = [
-    { name: 'engine', files: FILES, open: '    // ═══ AIMLAB ENGINE — generated from aim-dev/, do not edit here ═══', close: '    // ═══ END AIMLAB ENGINE ═══' },
-    { name: 'theme CSS', files: ['aim-theme.css'], open: '            /* ═══ AIMLAB THEME — generated from aim-dev/aim-theme.css, do not edit here ═══ */', close: '            /* ═══ END AIMLAB THEME ═══ */', css: true }
+    { name: 'engine', files: FILES, open: '    // ═══ SHOOTING RANGE ENGINE — generated from aim-dev/, do not edit here ═══', close: '    // ═══ END SHOOTING RANGE ENGINE ═══' },
+    { name: 'theme CSS', files: ['range-theme.css'], open: '            /* ═══ SHOOTING RANGE THEME — generated from aim-dev/range-theme.css, do not edit here ═══ */', close: '            /* ═══ END SHOOTING RANGE THEME ═══ */', css: true }
 ];
 const trim = s => s.replace(/\r\n/g, '\n').replace(/\n+$/, '');
 
 function devBlock(b, eol) {
     const s = b.files.map(f => trim(fs.readFileSync(path.join(__dirname, f), 'utf8'))).join('\n\n');
-    if (b.css && (s.includes('`') || s.includes('${'))) throw new Error('aim-theme.css has a backtick or "${", which would break the template literal');
+    if (b.css && (s.includes('`') || s.includes('${'))) throw new Error('range-theme.css has a backtick or "${", which would break the template literal');
     return s.replace(/\n/g, eol);
 }
 function locate(src, b) {

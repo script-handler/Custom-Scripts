@@ -102,21 +102,26 @@ function requests() {
     arr(egp('timeandabsence/searchLeaveRecord', LEAVE_Q, 18e5)).forEach(r => out.push({ id: 'lv' + (r.LEAVE_ID || r.LEAVE_DATE_FROM), what: (r.Leave_Type || r.LEAVETYPE || 'Leave') + ' · ' + reqDay(r.LEAVE_DATE_FROM) + (r.LEAVE_DATE_TO && dayOf(r.LEAVE_DATE_TO) !== dayOf(r.LEAVE_DATE_FROM) ? '–' + reqDay(r.LEAVE_DATE_TO) : ''), st: String(r.LEAVE_STATUS || ''), at: r.MODIFIED_DATE || r.LEAVE_DATE_FROM }));
     arr(egp('Home/getEmployeeLateSittingHistory', ECQ(), 18e5)).forEach(r => out.push({ id: 'ls' + r.DATE_FROM + r.REQUEST_TIME, what: 'Late sitting · ' + reqDay(r.DATE_FROM) + (r.REQUEST_TIME ? ' · ' + r.REQUEST_TIME : ''), st: String(r.STATUS || ''), at: r.REQUEST_DATE || r.DATE_FROM }));
     arr(egp('Home/getEmployeeEarlyComingHistory', ECQ(), 18e5)).forEach(r => out.push({ id: 'ec' + r.DATE_FROM + r.REQUEST_TIME, what: 'Early coming · ' + reqDay(r.DATE_FROM) + (r.REQUEST_TIME ? ' · ' + r.REQUEST_TIME : ''), st: String(r.STATUS || ''), at: r.REQUEST_DATE || r.DATE_FROM }));
-    arr(egp('Selfcare/getMyVehiclePassRequests', {}, 36e5)).forEach(r => out.push({ id: 'vp' + r.vehicle_id, what: 'Vehicle pass · ' + (r.registration_no || r.vehicle_type || ''), st: String(r.Status_Label || r.STATUS || ''), at: r.Action_Date || r.Created_Date }));
+    // One row per vehicle: the portal keeps old "Un Issued" rows beside the issued pass. An issued one is done: watched, not listed.
+    const vp = {}; arr(egp('Selfcare/getMyVehiclePassRequests', {}, 36e5)).forEach(r => { const st = String(r.Status_Label || r.STATUS || '').trim(), at = r.Action_Date || r.Created_Date || '2000', id = 'vp:' + (String(r.registration_no || '').replace(/\W/g, '').toUpperCase() || r.vehicle_id), done = /^(issued|temporary issue)$/i.test(st), o = vp[id];
+        if (st && (!o || done > o.done || done === o.done && (Date.parse(at) || 0) > (Date.parse(o.at) || 0))) vp[id] = { id, what: 'Vehicle pass · ' + (r.registration_no || r.vehicle_type || ''), st, at, done }; });
+    out.push(...Object.values(vp));
     return out.filter(x => x.st).sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)).slice(0, 12);
 }
+// Listed: not done, and from the last 30 days (leave comes that way from the portal, by leave date). The rest is still watched for a change.
+const reqShown = x => !x.done && (x.id.startsWith('lv') || !(Date.parse(x.at) < Date.now() - 30 * 864e5));
 // Seen statuses per login; the first look only records, so nothing old is announced.
 const reqSeenK = () => 'atcReqSeen:' + (sessionStorage.getItem('authUser') || '');
 function reqWatch(list) {
     if (!list.length) return;
-    const k = reqSeenK(), seen = lsJSON(k), first = !Object.keys(seen).length, news = [];
-    list.forEach(x => { if (!first && seen[x.id] !== undefined && seen[x.id] !== x.st) news.push(x); seen[x.id] = x.st; });
+    const k = reqSeenK(), seen = lsJSON(k), first = !Object.keys(seen).length, news = [], did = new Set(); // two rows under one id must not flip the status every poll
+    list.forEach(x => { if (did.has(x.id)) return; did.add(x.id); if (!first && seen[x.id] !== undefined && seen[x.id] !== x.st) news.push(x); seen[x.id] = x.st; });
     try { localStorage.setItem(k, JSON.stringify(seen)); } catch (_) {}
     news.forEach(x => { toast(x.what + ': ' + x.st); if (window.Notification && Notification.permission === 'granted' && D.visibilityState !== 'visible') try { new Notification('Request ' + x.st.toLowerCase(), { body: x.what, tag: 'atc-' + x.id }); } catch (_) {} });
 }
 let toastEl = null;
 function toast(msg) {
-    if (!toastEl) { toastEl = D.createElement('div'); toastEl.className = 'atc-toast'; toastEl.setAttribute('role', 'status'); }
+    if (!toastEl) { toastEl = D.createElement('div'); toastEl.className = 'atc-toast'; toastEl.setAttribute('role', 'status'); toastEl.title = 'Click to dismiss'; toastEl.onclick = () => toastEl.classList.remove('is-on'); }
     if (!toastEl.isConnected) D.body.appendChild(toastEl);
     toastEl.textContent = msg; toastEl.classList.add('is-on'); clearTimeout(toastEl.t); toastEl.t = setTimeout(() => toastEl.classList.remove('is-on'), 6000);
 }
@@ -199,7 +204,7 @@ function openMonth() {
             if (v === 'r1' || v === 'r3') { moR = v.slice(1); } else if (v === 'month' || v === 'leave') { moTab = v; } else if (v === 'copy' || v === 'csv') return moExport(v); else return;
             paintMonth(); });
         mo.addEventListener('input', () => { const f = mo.querySelector('[name=lf]').value, t = mo.querySelector('[name=lt]').value, c = f && t ? leaveCost(f, t) : null, o = mo.querySelector('.atc-lp-o');
-            put(o, !c ? 'Pick the first and last day.' : `Counts as ${c.all} day${c.all === 1 ? '' : 's'}: ${c.wd} weekday${c.wd === 1 ? '' : 's'}${c.sw ? ` + ${c.sw} weekend days under the sandwich rule` : ''}.`); });
+            put(o, !c ? 'Pick the first and last day.' : `Counts as ${c.all} day${c.all === 1 ? '' : 's'}: ${c.wd} weekday${c.wd === 1 ? '' : 's'}${c.sw ? ` + ${c.sw} weekend days under the sandwich rule` : ''}.`); o.classList.toggle('is-on', !!c); });
         mo.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeMonth(); } });
     }
     if (!mo.isConnected) D.body.appendChild(mo); paintMonth(); mo.querySelector('.atc-mo-d').focus();
@@ -213,33 +218,45 @@ function moExport(kind) {
     const csv = 'date,status,first in,last out,hours\n' + m.list.map(d => [new Date(d.k).toLocaleDateString('en-CA'), d.st, tod(d.in), tod(d.out), d.h.toFixed(2)].join(',')).join('\n');
     const a = D.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'attendance-' + (moR === '3' ? 'last-month' : 'this-month') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+// Colour and icon of a leave type, the Leave Record's own (LR_TYPE).
+const LT_C = { 2: 'var(--md-sys-color-primary,#2f6fe0)', low: 'var(--x-low,#9a5200)', home: 'var(--x-home,#a3365f)', ok: 'var(--x-ok,#1e8a5a)', 3: 'var(--x-void,#6b4fd8)' };
+const ltOf = s => { const t = LR_TYPE.find(([re]) => re.test(s)); return { ic: icon(t[1]), c: LT_C[t[2]] }; };
+// Repaints replace the dialog's body, so focus goes back to the same control (else Escape stops working).
 function paintMonth() {
-    if (!mo) return; const box = mo.querySelector('.atc-mo-d'), m = monthData(moR), tabs = `<div class="atc-mo-t"><button type="button" data-mo="month" class="${moTab === 'month' ? 'is-on' : ''}">My month</button><button type="button" data-mo="leave" class="${moTab === 'leave' ? 'is-on' : ''}">Leave</button><button type="button" class="atc-mo-x" data-mo="x" aria-label="Close">✕</button></div>`;
+    if (!mo) return; const box = mo.querySelector('.atc-mo-d'), a = box.contains(D.activeElement) ? D.activeElement : null, q = a && (a.dataset.mo ? `[data-mo=${a.dataset.mo}]` : a.name ? `[name=${a.name}]` : '');
+    monthBody(box); if (a) { const n = q && box.querySelector(q); (n && !n.disabled ? n : box).focus(); }
+}
+function monthBody(box) {
+    const m = monthData(moR), tab = (k, l) => `<button type="button" data-mo="${k}" aria-pressed="${moTab === k}" class="${moTab === k ? 'is-on' : ''}">${l}</button>`;
+    const tabs = `<div class="atc-mo-t"><div class="atc-mseg">${tab('month', 'My month') + tab('leave', 'Leave')}</div><button type="button" class="atc-x" data-mo="x" aria-label="Close">${sym('close')}</button></div>`;
     if (moTab === 'leave') {
         // getLeaveBucket counts days used; the left = the portal's own totals (Leave Record: 6 casual, 1 short, 15 medical) − used.
         const b = egp('timeandabsence/getLeaveBucket', { EmployeeId: '' }, 36e5) || {}, n = k => b[k] == null || b[k] === '' || isNaN(b[k]) ? null : +b[k];
         // As the portal's Leave Record shows it: "10.5 left", "Used 4.5 of 15", and a bar of what is left.
-        const nf = x => +x.toFixed(2), bal = (l, used, tot) => used == null || tot == null ? '' : `<div class="atc-kp atc-bal"><i>${l}</i><b>${nf(tot - used)} <small>left</small></b><span>Used ${nf(used)} of ${tot}</span><u style="--p:${tot > 0 ? Math.max(0, Math.min(1, (tot - used) / tot)) : 0}"></u></div>`;
-        const lf = mo.querySelector('[name=lf]'), lt = mo.querySelector('[name=lt]'), keep = [lf && lf.value, lt && lt.value];
-        box.innerHTML = tabs + `<div class="atc-kps">${bal('Casual', n('CasualLeaves'), 6) + bal('Short', n('CasualShortLeaves'), 1) + bal('Medical', n('CombinedMedicalLeaves'), 15) + bal('Off days', n('TotalOffDays') == null || n('RemainingOffDays') == null ? null : n('TotalOffDays') - n('RemainingOffDays'), n('TotalOffDays')) || (mo.lbTry > 5 ? '<p>No balances from the portal.</p>' : '<p>Balances are loading…</p>')}</div>`
-            + `<div class="atc-lp"><b>Plan a leave</b><label>From <input type="date" name="lf" value="${keep[0] || ''}"></label><label>To <input type="date" name="lt" value="${keep[1] || ''}"></label><p class="atc-lp-o">Pick the first and last day.</p>`
-            + `<p class="atc-mo-n">Short, earned, off-day and off-site leave don't pull weekends in. The portal confirms the count when you apply.</p><a class="atc-btn" href="#/time-absence/leave-record">Open Leave Record</a></div>`;
+        const nf = x => +x.toFixed(2), bal = (l, used, tot) => { if (used == null || tot == null) return ''; const t = ltOf(l), left = nf(tot - used);
+            return `<div class="atc-kp atc-bal${left > 0 ? '' : ' is-zero'}" style="--c:${t.c};--p:${tot > 0 ? Math.max(0, Math.min(1, left / tot)) : 0}"><i>${t.ic}${l}</i><b>${left} <small>left</small></b><span>Used ${nf(used)} of ${tot}</span><u></u></div>`; };
+        const lf = box.querySelector('[name=lf]'), lt = box.querySelector('[name=lt]'), keep = [lf && lf.value, lt && lt.value];
+        box.innerHTML = tabs + `<div class="atc-kps is-lv">${bal('Casual', n('CasualLeaves'), 6) + bal('Short', n('CasualShortLeaves'), 1) + bal('Medical', n('CombinedMedicalLeaves'), 15) + bal('Off days', n('TotalOffDays') == null || n('RemainingOffDays') == null ? null : n('TotalOffDays') - n('RemainingOffDays'), n('TotalOffDays')) || (mo.lbTry > 5 ? '<p>No balances from the portal.</p>' : '<p>Balances are loading…</p>')}</div>`
+            + `<div class="atc-lp"><b>Plan a leave</b><div class="atc-lp-f"><label>From<input type="date" name="lf" value="${keep[0] || ''}"></label><label>To<input type="date" name="lt" value="${keep[1] || ''}"></label></div><p class="atc-lp-o" role="status">Pick the first and last day.</p>`
+            + `<p class="atc-mo-n">Short, earned, off-day and off-site leave don't pull weekends in. The portal confirms the count when you apply.</p></div><a class="atc-btn" href="#/time-absence/leave-record">Open Leave Record</a>`;
         if (keep[0] && keep[1]) mo.dispatchEvent(new Event('input'));
         if (!Object.keys(b).length && (mo.lbTry = (mo.lbTry || 0) + 1) <= 6) setTimeout(() => { if (mo && mo.isConnected && moTab === 'leave') paintMonth(); }, 1500); return;
     }
-    const seg = `<div class="atc-mo-s"><button type="button" data-mo="r1" class="${moR === '1' ? 'is-on' : ''}">This month</button><button type="button" data-mo="r3" class="${moR === '3' ? 'is-on' : ''}">Last month</button></div>`;
-    if (!m) { box.innerHTML = tabs + seg + '<p class="atc-mo-n">Loading your month…</p>'; setTimeout(() => { if (mo && mo.isConnected) paintMonth(); }, 1500); return; }
-    const kp = (v, l, warn) => `<div class="atc-kp${warn ? ' is-warn' : ''}"><b>${v}</b><i>${l}</i></div>`;
-    const tgt = ATC.shift() / 3600, first = m.ym, y = first.getFullYear(), mi = first.getMonth(), lead = (new Date(y, mi, 1).getDay() + 6) % 7, nd = new Date(y, mi + 1, 0).getDate();
-    const byDay = {}; m.list.forEach(d => { byDay[new Date(d.k).getDate()] = d; });
+    const now = new Date(), ym = new Date(now.getFullYear(), now.getMonth() - (moR === '3' ? 1 : 0), 1), y = ym.getFullYear(), mi = ym.getMonth(), step = (r, l, c) => `<button type="button" class="atc-x${c}" data-mo="r${r}" aria-label="${l}" title="${l}"${moR === r ? ' disabled' : ''}>${icon('next')}</button>`;
+    const bar = `<div class="atc-mo-s">${step('3', 'Last month', ' is-prev')}<b>${ym.toLocaleDateString([], { month: 'long', year: 'numeric' })}</b>${step('1', 'This month', '')}`
+        + (m ? `<span class="atc-mo-b"><button type="button" class="atc-btn is-tonal" data-mo="copy" title="Copy summary">${icon('doc')}Copy</button><button type="button" class="atc-btn is-tonal" data-mo="csv" title="Download CSV">${icon('sheet')}CSV</button></span>` : '') + '</div>';
+    if (!m) { box.innerHTML = tabs + bar + '<p class="atc-mo-n">Loading your month…</p>'; setTimeout(() => { if (mo && mo.isConnected && moTab === 'month') paintMonth(); }, 1500); return; }
+    const kp = (v, l, warn, c) => `<div class="atc-kp${warn ? ' is-warn' : ''}"><b>${v}</b><i>${c ? `<s class="c-${c}"></s>` : ''}${l}</i></div>`;
+    const tgt = ATC.shift() / 3600, lead = (ym.getDay() + 6) % 7, nd = new Date(y, mi + 1, 0).getDate(), byDay = {}; m.list.forEach(d => { byDay[new Date(d.k).getDate()] = d; });
+    // A day: its number, then the hours worked (a bar of the shift under them) or what the portal calls it.
     let cal = '<div class="atc-cal">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<i>${x}</i>`).join('') + '<span></span>'.repeat(lead);
-    for (let i = 1; i <= nd; i++) { const d = byDay[i], st = d ? d.st : 'none', a = d && d.p.length ? Math.min(1, d.h / tgt) : 0;
-        cal += `<span class="c-${st}" style="--a:${a.toFixed(2)}" title="${new Date(y, mi, i).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} · ${st === 'none' ? 'no record' : st}${d && d.p.length ? ' · ' + d.h.toFixed(1) + 'h · in ' + tod(d.in) : ''}">${i}</span>`; }
-    cal += '</div><div class="atc-cal-k"><span class="c-present">Present</span><span class="c-late">Late</span><span class="c-leave">Leave</span><span class="c-absent">Absent</span><span class="c-off">Off</span></div>';
-    box.innerHTML = tabs + seg + `<div class="atc-kps">${kp(pc(m.pct), 'Attendance · target 80%', m.pct != null && m.pct < .8) + kp(m.abs, 'Absent · ' + pc(m.absPct) + ' (≤5%)', m.absPct > .05) + kp(m.late, 'Late · ' + pc(m.latePct) + ' (≤10%)', m.latePct > .1)
-        + kp(m.hrs == null ? '—' : m.hrs.toFixed(1) + 'h', 'Avg per day worked') + kp(tod(m.in) + ' – ' + tod(m.out), 'Avg in – out') + kp(m.ext + 'h', 'Extra' + (m.extNo ? ' · ' + m.extNo + ' day(s) unapproved' : ''), m.extNo > 0) + kp(m.leave, 'Leave days')}</div>`
-        + cal + '<div class="atc-mo-b"><button type="button" class="atc-btn is-tonal" data-mo="copy">Copy summary</button><button type="button" class="atc-btn is-tonal" data-mo="csv">Download CSV</button></div>'
-        + '<p class="atc-mo-n">Present ÷ (present + absent), as the Ops Dashboard counts it; days the portal marks as neither (holidays, weekends) don\'t count. Late = in more than 15 min after your shift start.</p>';
+    for (let i = 1; i <= nd; i++) { const d = byDay[i], st = d ? d.st : 'none', p = d && d.p.length, dt = new Date(y, mi, i);
+        cal += `<span class="c-${st}${dt.toDateString() === now.toDateString() ? ' is-today' : ''}" style="--a:${p ? Math.min(1, d.h / tgt).toFixed(2) : 0}" title="${dt.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} · ${st === 'none' ? 'no record' : st}${p ? ' · ' + d.h.toFixed(1) + 'h · in ' + tod(d.in) : ''}"><b>${i}</b><small>${p ? d.h.toFixed(1) + 'h' : { leave: 'Leave', absent: 'Absent', off: 'Off', present: 'Off-site', late: 'Late' }[st] || ''}</small></span>`; }
+    cal += '</div><div class="atc-cal-k">' + [['present', 'On time'], ['late', 'Late'], ['leave', 'Leave'], ['absent', 'Absent'], ['off', 'Off']].map(([k, l]) => `<span><s class="c-${k}"></s>${l}</span>`).join('') + '</div>';
+    box.innerHTML = tabs + bar + `<div class="atc-kps is-mo"><div class="atc-kp is-hero${m.pct != null && m.pct < .8 ? ' is-warn' : ''}"><u style="--p:${m.pct || 0}"><b>${pc(m.pct)}</b></u><i>Attendance · target 80%</i></div>`
+        + kp(m.abs, 'Absent · ' + pc(m.absPct) + ' (≤5%)', m.absPct > .05, 'absent') + kp(m.late, 'Late · ' + pc(m.latePct) + ' (≤10%)', m.latePct > .1, 'late') + kp(m.leave, 'Leave days', false, 'leave')
+        + kp(m.hrs == null ? '—' : m.hrs.toFixed(1) + 'h', 'Avg per day worked') + kp(tod(m.in), 'Avg in · out\u00a0' + tod(m.out).replace(/\s/g, '\u00a0')) + kp(m.ext + 'h', 'Extra' + (m.extNo ? ' · ' + m.extNo + ' day(s) unapproved' : ''), m.extNo > 0) + '</div>'
+        + cal + '<p class="atc-mo-n">Attendance = present ÷ (present + absent), as the Ops Dashboard counts it; holidays and weekends don\'t count. Late = in more than 15 min after your shift start.</p>';
 }
 // END OF SHIFT (Plus): a toast at 0:00 and at +10 min, a desktop notification too when allowed and the tab is away;
 // while on shift the tab title carries the countdown.
@@ -457,8 +474,8 @@ const hsl = h => { const [r, g, b] = hex(h).map(v => v / 255), mx = Math.max(r, 
     const hu = !d ? 0 : mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [hu * 60, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
 // The USA map is a blue raster (about hsl 205° 65%): turned to the primary's hue and saturation.
 const mapFilter = p => { const [h, sat] = hsl(p); return `hue-rotate(${Math.round(h - 205)}deg) saturate(${Math.max(.15, sat / .65).toFixed(2)})`; };
-// Just Business and Liquid Glass never morph, so their circles and squares are exact.
-const sh = (n, flat) => flat && n === 'circle' ? 'circle(50%)' : flat && n === 'square' ? 'inset(0 round 22%)' : `polygon(${SHAPES[n].replace(/(\d+) (\d+)/g, '$1% $2%')})`;
+// Just Business, Aurora and Liquid Glass never morph, so their circles and squares are exact.
+const sh = (n, flat) => flat && n === 'circle' ? 'circle(50%)' : flat && n === 'square' ? `inset(0 round ${flat === 'biz' ? '4px' : '22%'})` : `polygon(${SHAPES[n].replace(/(\d+) (\d+)/g, '$1% $2%')})`;
 const SPR = { // M3 Expressive springs as CSS linear()
     es: '414ms linear(0,0.061,0.202,0.379,0.56,0.724,0.859,0.961,1.028,1.071,1.09,1.093,1.084,1.07,1.053,1.036,1.022,1.01,1.002,0.996,0.993,0.991,0.992,0.993,0.994,0.995,0.997,0.998,0.999,1,1,1.001,1)',
     ed: '478ms linear(0,0.038,0.127,0.242,0.366,0.486,0.597,0.693,0.771,0.838,0.89,0.931,0.961,0.982,0.996,1.006,1.011,1.014,1.014,1.014,1.013,1.011,1.009,1.007,1.006,1.005,1.003,1.002,1.002,1.001,1.001,1,1)',
@@ -485,32 +502,33 @@ const SH_KEYS = ['avatar', 'avatar-2', 'i1', 'i2', 'i3', 'i4', 'i5', 'i6', 'badg
 const meshOf = (at, stops, base) => stops.map(([r, gg, b, a], i) => `radial-gradient(${at[i]}, rgba(${r},${gg},${b},${a}) 0, transparent ${base ? 60 : 70}%)`).join(',') + (base ? ',' + base : '');
 const MESH_AT = ['42% 52% at 12% 8%', '40% 50% at 88% 4%', '46% 56% at 78% 92%', '40% 48% at 20% 96%'];
 const W = a => `rgba(255,255,255,${a})`;
-// Glassmorphic Aurora: frosted glass (heavy blur, more fill than Liquid) over its mesh, following the browser's light/dark.
-// P: a palette (AU_PAL); none is Classic, the original violet/blue/pink aurora.
-const AURORA = (d, P) => {
-    const M = P ? P[3].map(hex) : [[102, 126, 234], [79, 172, 254], [240, 147, 251], [118, 75, 162]], m = (...a) => M.map((v, i) => [...v, a[i]]);
-    const N = P ? hex(P[2]).join(',') : '36,32,48', S = P ? N : '60,40,120', ac = P && rgba(P[0], 1).slice(5, -3);
-    const g = meshOf, HERO = ['80% 120% at 0% 0%', '70% 120% at 100% 0%', '90% 120% at 90% 100%', '80% 120% at 10% 100%'], MESH = MESH_AT;
-    return { page: MSC('surface'), region: 'transparent', 'r-card-sm': '20px', 'r-btn-inner': '10px', 'r-chip': '12px', 'r-field': '20px', 'mesh-d': 'block', 'glass-blur': 'blur(28px) saturate(160%)',
-        'tile-2': MSC('primary-container'), 'on-tile-2': MSC('on-primary-container'), 'on-hero': MSC('on-surface'),
-        sh: ['flower', 'puffy', 'puffy', 'flower', 'pill', 'oval', 'puffy-diamond', 'cookie6', 'flower', 'puffy', 'flower'],
-        'font-display': "'Sora','Roboto Flex',sans-serif", 'font-num': "'Sora','Roboto Flex',sans-serif", 'num-fvs': 'normal', 'num-fvs-sm': 'normal', 'display-fvs': 'normal', 'title-ls': '-.01em',
-        spatial: SPR.ss, 'spatial-fast': SPR.sd, effects: SPR.xs, drift: 'atcDrift 36s ease-in-out infinite alternate',
-        'au-line': P ? `linear-gradient(90deg,transparent,${P[0]},${P[1]},transparent)` : 'linear-gradient(90deg,transparent,#667eea,#f093fb,#4facfe,transparent)',
-        'au-glow': P ? `rgba(${ac},.22)` : 'rgba(118,75,162,.6)', 'au-glow-h': P ? `rgba(${ac},.32)` : 'rgba(240,147,251,.55)', 'au-glow-l': P ? `rgba(${ac},.14)` : 'rgba(118,75,162,.3)', 'au-sh': `rgba(${S},.1)`,
-        ...(d ? { card: `rgba(${N},.5)`, 'card-border': '1px solid rgba(255,255,255,.09)', 'card-shadow': 'inset 0 1px 0 rgba(255,255,255,.10),0 12px 32px rgba(0,0,0,.35)',
-            hero: g(HERO, P ? m(.42, .28, .24, .5) : m(.55, .4, .42, .55), `rgba(${N},.6)`), 'hero-ink': P ? P[4] : '#B3A6FF', 'hero-shadow': 'inset 0 1px 0 rgba(255,255,255,.14),0 16px 40px rgba(0,0,0,.4)',
-            mesh: g(MESH, P ? m(.4, .24, .2, .5) : m(.5, .34, .34, .55)), glass: `rgba(${N},.45)`, nav: `rgba(${N},.4)`, 'nav-border': 'rgba(255,255,255,.08)', tile: 'rgba(255,255,255,.06)' }
-            : { card: 'rgba(255,255,255,.45)', 'card-border': '1px solid rgba(255,255,255,.85)', 'card-shadow': `inset 0 1px 0 rgba(255,255,255,.95),0 12px 32px rgba(${S},.14)`,
-            hero: g(HERO, P ? m(.3, .24, .3, .2) : m(.38, .34, .4, .28), 'rgba(255,255,255,.5)'), 'hero-ink': P ? P[5] : '#5A47BF', 'hero-shadow': `inset 0 1px 0 #FFFFFF,0 16px 40px rgba(${S},.18)`,
-            mesh: g(MESH, P ? m(.32, .24, .3, .2) : m(.42, .38, .4, .3)), glass: 'rgba(255,255,255,.4)', nav: 'rgba(255,255,255,.4)', 'nav-border': 'rgba(255,255,255,.85)', tile: 'rgba(255,255,255,.5)' }) };
+const BIZ_SH = ['circle', 'circle', 'square', 'square', 'square', 'square', 'square', 'square', 'circle', 'circle', 'circle'];
+// Glassmorphic Aurora: neutral frosted panes with the light behind them, following the browser's light/dark.
+// The sky is one curtain of light in the palette's two accents (auSky): bright along its lower edge, fading upward, drawn once and still.
+// P: [accent, second accent, ink, light ink, deep ink] from auroraPal; none is Classic, the original violet.
+const AU_CLASSIC = ['#6D5BD0', '#4FACFE', '#1E1B2E', '#B3A6FF', '#5A47BF'];
+const SKY_A = .33, skyInk = (x, d) => d ? x : mix(x, '#FFFFFF', .72);
+function auSky(d, [a, b]) {
+    const E = [[0, 22, .55], [-34, 70, .3], [-90, 110, .2], [-180, 170, .12]], k = d ? .78 : .8, c = x => skyInk(x, d);
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMin slice'><defs><linearGradient id='g'><stop offset='0' stop-color='${c(b)}' stop-opacity='.25'/><stop offset='.32' stop-color='${c(a)}'/><stop offset='.68' stop-color='${c(b)}'/><stop offset='1' stop-color='${c(a)}' stop-opacity='.35'/></linearGradient>`
+        + `<filter id='f' x='-10%' y='-60%' width='120%' height='220%'><feGaussianBlur stdDeviation='26'/></filter></defs><g fill='none' stroke='url(#g)' filter='url(#f)'>`
+        + E.map(([y, w, o]) => `<path transform='translate(0 ${y})' d='M-120 300C220 430 470 170 830 236S1380 420 1740 190' stroke-width='${w}' stroke-opacity='${(o * k).toFixed(2)}'/>`).join('') + `</g></svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center top/cover no-repeat`;
+}
+const AURORA = (d, P = AU_CLASSIC) => {
+    const n = P[2], N = mix('#FFFFFF', n, .06), F = a => d ? rgba(N, a) : W(a), line = d ? W(.12) : rgba(n, .13), cs = d ? '0 0 0 transparent' : `0 1px 2px ${rgba(n, .06)}`, so = "'Sora','Roboto Flex',sans-serif";
+    return { page: MSC('surface'), region: 'transparent', 'r-region': '0px', 'r-card': '20px', 'r-hero': '20px', 'r-card-sm': '12px', 'r-btn': '10px', 'r-btn-inner': '4px', 'r-chip': '8px', 'r-field': '10px',
+        'mesh-d': 'block', mesh: auSky(d, P), 'glass-blur': 'blur(24px) saturate(130%)', line, 'line-2': d ? W(.26) : rgba(n, .28), card: F(d ? .74 : .7), 'card-border': '1px solid ' + line, 'card-shadow': cs,
+        hero: F(.5), 'on-hero': MSC('on-surface'), 'hero-ink': P[d ? 3 : 4], 'hero-shadow': cs, glass: F(.62), nav: F(.62), 'nav-border': line, pop: d ? mix('#FFFFFF', n, .08) : '#FFFFFF', 'pop-shadow': d ? '0 16px 40px rgba(0,0,0,.45)' : `0 12px 32px ${rgba(n, .18)}`,
+        tile: d ? W(.055) : rgba(n, .045), 'tile-2': d ? W(.09) : rgba(n, .08), 'on-tile-2': MSC('on-surface'), 'tile-3': d ? W(.1) : rgba(n, .08), 'on-tile-3': MSC('on-surface'), ...(d && { fill: mix('#FFFFFF', P[0], .88), 'on-fill': n }),
+        sh: BIZ_SH, 'font-display': so, 'font-num': so, 'num-fvs': 'normal', 'num-fvs-sm': 'normal', 'display-fvs': 'normal', 'title-ls': '-.01em', spatial: SPR.xd, 'spatial-fast': SPR.xf, effects: SPR.xf, 'wavy-d': 'none', 'flat-d': 'inline', anim: 'paused' };
 };
-// Glassmorphic palettes (Settings › Palette): accent, second accent, ink (the dark neutral), the mesh's four colours. Classic is the
+// Glassmorphic palettes (Settings › Palette): accent, second accent, ink (the dark neutral). Classic is the
 // generated aurora scheme. Roles are derived per light/dark: surfaces from the ink, one accent for what you act on, the second for
 // secondary/tertiary, neutral outlines, type held to 4.5:1 (lift).
-const AU_PAL = { glacier: ['#4F7CAC', '#7FB7BE', '#1C2530', ['#4F7CAC', '#7FB7BE', '#A9C2D9', '#2E4A66']], sage: ['#6E8B5E', '#C8A35A', '#1E241D', ['#6E8B5E', '#C8A35A', '#A9B89A', '#3E5236']],
-    clay: ['#B8613F', '#6F9C9A', '#2A201C', ['#B8613F', '#6F9C9A', '#D9B79C', '#6E3A26']], graphite: ['#7D8592', '#D9A441', '#1D1F23', ['#7D8592', '#D9A441', '#B9BEC6', '#3B3F46']],
-    tide: ['#2E7D83', '#E07A5F', '#14262A', ['#2E7D83', '#E07A5F', '#9CCFCF', '#1D4D52']] };
+const AU_PAL = { glacier: ['#4F7CAC', '#7FB7BE', '#1C2530'], sage: ['#6E8B5E', '#C8A35A', '#1E241D'],
+    clay: ['#B8613F', '#6F9C9A', '#2A201C'], graphite: ['#7D8592', '#D9A441', '#1D1F23'],
+    tide: ['#2E7D83', '#E07A5F', '#14262A'] };
 const auPal = p => p.auPalette === 'classic' ? null : AU_PAL[p.auPalette] || AU_PAL.glacier;
 const lift = (c, bg, to, k = 4.5) => { for (let i = 0; i < 40 && contrast(c, bg) < k; i++) c = mix(c, to, .9); return c; };
 function auroraPal(P0, d) {
@@ -525,15 +543,28 @@ function auroraPal(P0, d) {
         'inverse-surface': d ? t(.88) : mix(n, K, .9), 'inverse-on-surface': d ? n : t(.05), scrim: K, shadow: K };
     ROLES.forEach((k, i) => { if (/^(on-)?error/.test(k)) c[k] = A[i]; });
     const st = {}; ST.forEach((k, i) => st[k] = A[ROLES.length + i]);
-    const ink = d ? lift(mix(acc, W, .55), con, W) : pri, x = { ink, fill: pri, 'on-fill': c['on-primary'], track: t(d ? .1 : .15), 'state-ink': on, ...AURORA(d, [acc, sec, n, P0[3], ink, pri]) };
+    const ink = d ? lift(mix(acc, W, .55), con, W) : pri, x = { ink, fill: pri, 'on-fill': c['on-primary'], track: t(d ? .1 : .15), 'state-ink': on, ...AURORA(d, [acc, sec, n, ink, pri]) };
     return { c, st, x, aur: [acc, mix(acc, n, .7), ter, sec, acc, mix(acc, W, .45)] };
 }
-const BIZ = { page: '#EEF2F6', region: 'transparent', 'r-region': '0px', card: '#FFFFFF', 'card-border': '1px solid #E3E8EF', 'card-shadow': '0 1px 3px rgba(16,24,40,.08)', 'r-card': '8px', 'r-card-sm': '8px',
-    hero: '#FFFFFF', 'on-hero': '#2B2B2B', 'hero-ink': '#1565C0', 'hero-shadow': '0 1px 3px rgba(16,24,40,.08),inset 0 3px 0 #1E88E5', 'r-hero': '10px', glass: '#FFFFFF', nav: '#FFFFFF', 'nav-border': '#E3E8EF',
-    tile: '#F5F8FC', 'tile-2': '#E3F2FD', 'on-tile-2': '#0D47A1', 'tile-3': '#F5F8FC', 'on-tile-3': '#1565C0', 'r-btn': '8px', 'r-btn-inner': '4px', 'r-field': '8px',
-    sh: ['circle', 'circle', 'square', 'square', 'square', 'square', 'square', 'square', 'circle', 'circle', 'circle'],
-    'font-display': "'Segoe UI','Roboto Flex','Roboto',sans-serif", 'font-num': "'Segoe UI','Roboto Flex','Roboto',sans-serif", 'font-body': "'Segoe UI','Roboto Flex',sans-serif",
+// Just Business: a ruled timesheet. White sheets on neutral grey, one blue, no shadows on the page, no motion. BIZ_C and BIZ_ST go over the generated scheme.
+const SEG = "'Segoe UI','Roboto Flex','Roboto',sans-serif";
+const BIZ_C = { primary: '#1565C0', 'primary-container': '#E8EEF6', 'on-primary-container': '#0D3B73', secondary: '#56606F', 'secondary-container': '#ECEEF2', 'on-secondary-container': '#1D2939', tertiary: '#56606F', 'tertiary-container': '#ECEEF2', 'on-tertiary-container': '#1D2939',
+    'surface-dim': '#DDE1E7', 'surface-container-low': '#FAFBFC', 'surface-container': '#F4F5F7', 'surface-container-high': '#ECEEF2', 'surface-container-highest': '#E3E6EB', 'on-surface': '#1D2939', 'on-surface-variant': '#56606F', outline: '#858E9C', 'outline-variant': '#DDE1E7', 'inverse-surface': '#1D2939' };
+const BIZ_ST = { ok: '#1B7446', tense: '#8A5200', home: '#A3184B' };
+const BIZ = { page: '#F4F5F7', region: 'transparent', 'r-region': '0px', line: '#DDE1E7', 'line-2': '#B4BBC6', card: '#FFFFFF', 'card-border': '1px solid #DDE1E7', 'card-shadow': '0 0 0 transparent', 'r-card': '6px', 'r-card-sm': '4px',
+    hero: '#FFFFFF', 'on-hero': '#1D2939', 'hero-ink': '#1565C0', 'hero-shadow': '0 0 0 transparent', 'r-hero': '6px', glass: '#FFFFFF', nav: '#FFFFFF', 'nav-border': '#DDE1E7', pop: '#FFFFFF', 'pop-shadow': '0 8px 24px rgba(29,41,57,.16)',
+    tile: '#F7F8FA', 'tile-2': '#ECEEF2', 'on-tile-2': '#1D2939', 'tile-3': '#ECEEF2', 'on-tile-3': '#1D2939', track: '#DDE1E7', 'r-btn': '4px', 'r-btn-inner': '3px', 'r-chip': '4px', 'r-field': '4px', sh: BIZ_SH, 'font-display': SEG, 'font-num': SEG, 'font-body': SEG,
     'num-fvs': 'normal', 'num-fvs-sm': 'normal', 'display-fvs': 'normal', spatial: '0ms linear', 'spatial-fast': '0ms linear', effects: '0ms linear', 'wavy-d': 'none', 'flat-d': 'inline', anim: 'paused' };
+// Type held to 4.5:1 on the toughest surface it can sit on (Aurora: a tile on the clearest pane over the sky at its brightest, SKY_A), then
+// status chips as quiet tints of their own colour. For the two themes above; shell-dev/quiet-contrast.js checks every pairing.
+const lay = (v, bg) => { const m = /^rgba\((\d+),(\d+),(\d+),([\d.]+)\)$/.exec(v); return m ? mix('#' + m.slice(1, 4).map(q => (+q).toString(16).padStart(2, '0')).join(''), bg, +m[4]) : v; };
+function calmSt(c, st, d, x, P) {
+    const to = d ? '#FFFFFF' : '#000000', V = 'on-surface-variant', sky = P ? P.slice(0, 2).map(a => mix(skyInk(a, d), c.surface, SKY_A)).sort((a, b) => contrast(c['on-surface'], a) - contrast(c['on-surface'], b))[0] : x.page, hero = lay(x.hero, sky);
+    for (const b of [sky, lay(x['tile-2'], hero), lay(x['tile-2'], x.pop)]) c[V] = lift(c[V], b, to);
+    x['hero-ink'] = x.ink = lift(x.ink, lay(x.tile, hero), to); for (const k of ['ok', 'danger', 'low', 'tense', 'void', 'home']) st[k] = lift(lift(st[k], lay(x.card, sky), to), x.pop, to);
+    ['ok', 'danger', 'low', 'tense', 'void', 'home'].forEach(k => { const b = mix(st[k], c.surface, d ? .24 : .13), o = lift(mix(st[k], d ? '#FFFFFF' : '#000000', d ? .5 : .7), b, d ? '#FFFFFF' : '#000000');
+    st[k + '-container'] = b; st['on-' + k + '-container'] = o; if (k === 'danger') { c['error-container'] = b; c['on-error-container'] = o; } });
+}
 // Cyberpunk: M3 roles and the HUD's component tokens from the 8 widget colours, one meaning each: Border frames, Highlight is what is
 // active or measured (and the main button), Accent the countdown (--x-cd), Panel the page's horizon light, Text all type. Danger is a solid red plate, never a frame.
 const CY = ['cyberBgPrimary', 'cyberBgSecondary', 'cyberAccent', 'cyberHighlight', 'cyberPanelTint', 'cyberText', 'cyberGlow', 'cyberBorder'];
@@ -732,14 +763,12 @@ function tokens() {
     else if (ap) ({ c, st, x, aur } = auroraPal(ap, dark));
     else { const v = SCHEMES[fam + '-' + (dark ? 'dark' : 'light')].split(' '); ROLES.forEach((r, i) => c[r] = v[i]); ST.forEach((r, i) => st[r] = v[ROLES.length + i]);
         const [ink, fill, onFill, track] = v.slice(ROLES.length + ST.length); x = { ink, fill, 'on-fill': onFill, track, 'state-ink': c['on-surface'], ...(fam === 'aurora' ? AURORA(dark) : fam === 'biz' ? BIZ : {}) }; }
+    if (fam === 'biz') { Object.assign(c, BIZ_C); Object.assign(st, BIZ_ST); x['state-ink'] = c['on-surface']; } if (fam === 'biz' || fam === 'aurora') calmSt(c, st, dark, x, fam === 'aurora' && (ap ? ap.slice(0, 2).map(h => calm(h, .6)) : AU_CLASSIC));
     const t = { ...DEF, ...x };
     const vars = Object.entries(c).map(([k, v]) => `--md-sys-color-${k}:${v}`).concat(Object.entries(st).map(([k, v]) => `--x-${k}:${v}`),
-        Object.entries(t).filter(([k]) => k !== 'sh').map(([k, v]) => `--x-${k}:${v}`), t.sh.map((n, i) => `--x-sh-${SH_KEYS[i]}:${sh(n, fam === 'biz' || fam === 'lg')}`), [`--x-wave:${WAVE}`, `--x-map:${fam === 'cyber' ? 'grayscale(.85) brightness(.62) contrast(1.25)' : mapFilter(c.primary)}`]);
-    // A palette also recolours the widget panel (its --aurora-* and --att-* tokens) and the float.
-    const AW = 'html[data-atc-theme=glassmorphic] .attendance-summary:not(.retro-theme)', mc = (n, a) => `color-mix(in srgb,${MSC(n)} ${a}%,transparent)`;
-    style('atc-x-tokens', `html{${vars.join(';')}}` + (aur ? `:root:root{${aur.map((v, i) => `--aurora-${i + 1}:${v}`).join(';')}}${AW}{--att-panel:${MSC('surface')};--att-text:${MSC('on-surface')};--att-muted:${MSC('on-surface-variant')};`
-        + `--att-accent:var(--x-fill);--att-on-accent:var(--x-on-fill);--att-ink:var(--x-ink);--att-track:var(--x-track);--att-card:${mc('surface', 72)};--att-inner-b:${mc('primary', dark ? 22 : 14)}${dark ? `;background:linear-gradient(135deg,${mc('surface-dim', 92)},${mc('surface-container-lowest', 88)})` : ''}}`
-        + `html[data-atc-theme=glassmorphic] .ach-ui{--ach-surface:${MSC('surface')};--ach-panel:${mc('surface', 72)};--ach-text:${MSC('on-surface')};--ach-muted:${MSC('on-surface-variant')};--ach-accent:var(--x-fill);--ach-on-accent:var(--x-on-fill);--ach-ink:var(--x-ink);--ach-track:var(--x-track);--ach-focus:var(--x-ink)}` : ''));
+        Object.entries(t).filter(([k]) => k !== 'sh').map(([k, v]) => `--x-${k}:${v}`), t.sh.map((n, i) => `--x-sh-${SH_KEYS[i]}:${sh(n, /^(biz|lg|aurora)$/.test(fam) && fam)}`), [`--x-wave:${WAVE}`, `--x-map:${fam === 'cyber' ? 'grayscale(.85) brightness(.62) contrast(1.25)' : mapFilter(c.primary)}`]);
+    // A palette also recolours what still reads --aurora-* (the games).
+    style('atc-x-tokens', `html{${vars.join(';')}}` + (aur ? `:root:root{${aur.map((v, i) => `--aurora-${i + 1}:${v}`).join(';')}}` : ''));
     H.dataset.xFam = fam; H.toggleAttribute('data-x-glass', fam === 'lg' || fam === 'aurora'); H.toggleAttribute('data-x-dark', dark); isDark = dark;
     let f = D.getElementById('atc-x-fonts'); const href = FONT[fam] && 'https://fonts.googleapis.com/css2?' + FONT[fam] + '&display=swap';
     if (!href) { if (f) f.remove(); } else { if (!f) { f = D.createElement('link'); f.id = 'atc-x-fonts'; f.rel = 'stylesheet'; D.head.appendChild(f); } if (f.getAttribute('href') !== href) f.href = href; }
@@ -940,7 +969,7 @@ html[data-att-skin=dark]{color-scheme:dark}
 .atc-hide{display:none!important}
 .atc-time{box-sizing:border-box;display:flex;align-items:center;gap:14px;margin-top:.5rem;padding:10px 14px 10px 10px;border-radius:var(--x-r-card-sm);background:var(--x-glass);border:var(--x-card-border);
  color:var(--md-sys-color-on-surface);font-family:var(--x-font-body);clip-path:var(--x-card-clip)}
-.atc-tm{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.atc-tm>:not(.atc-big){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atc-tm{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.atc-tm>:not(.atc-big){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atc-tm>.atc-k{white-space:normal}
 .atc-time .atc-k{color:var(--x-ink);letter-spacing:.5px}.atc-time .atc-big{font-size:34px;line-height:38px;color:var(--md-sys-color-on-surface)}
 .atc-sub{font-size:12px;line-height:16px;letter-spacing:.3px;color:var(--md-sys-color-on-surface-variant);white-space:nowrap}
 .atc-tg{flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));gap:6px 12px}.atc-tg>div{display:flex;flex-direction:column;min-width:0}
@@ -971,36 +1000,48 @@ html[data-att-skin=dark]{color-scheme:dark}
 .atc-rq{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:16px}.atc-rq>b,.atc-rq>summary{font-weight:700;cursor:default}details.atc-rq>summary{cursor:pointer}
 .atc-rq ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;max-height:156px;overflow:auto}.atc-rq li{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .atc-st{flex:none;padding:1px 8px;border-radius:10px;font:600 11px/16px var(--x-font-body,inherit);font-style:normal;background:var(--x-tile-2,rgba(127,127,127,.15))}
-.atc-st.is-ok{background:var(--x-ok-container,#C4EED0);color:var(--x-on-ok-container,#072711)}.atc-st.is-no{background:var(--x-danger-container,#FFE2DD);color:var(--x-on-danger-container,#7E0004)}
-.atc-lnk{align-self:flex-start;padding:0;border:0;background:none;color:var(--md-sys-color-primary,inherit);font:600 12px/16px inherit;cursor:pointer;text-decoration:underline}.atc-lnk[hidden]{display:none}
+.atc-st.is-ok{background:var(--x-ok-container,#C4EED0);color:var(--x-on-ok-container,#072711)}.atc-st.is-wait{background:var(--x-tense-container,#FFE3D0);color:var(--x-on-tense-container,#5D2F00)}.atc-st.is-no{background:var(--x-danger-container,#FFE2DD);color:var(--x-on-danger-container,#7E0004)}
+.atc-lnk{align-self:flex-start;padding:0;border:0;background:none;color:var(--md-sys-color-primary,inherit);font:inherit;font-weight:600;font-size:12px;line-height:16px;cursor:pointer;text-decoration:underline}.atc-lnk[hidden]{display:none}
 .atc-rn{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.atc-rn-bar{display:flex;gap:8px;flex-wrap:wrap}.atc-rn-bar .atc-btn{width:auto;height:36px;padding:0 14px;font-size:13px}
 .atc-rq-n{min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;font:700 11px/1 var(--x-font-num,inherit);background:var(--md-sys-color-primary,#3b5bdb);color:var(--md-sys-color-on-primary,#fff)}
 .atc-rqp{position:fixed;inset:0;margin:auto;height:fit-content;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);box-sizing:border-box;padding:16px;border:0;border-radius:var(--x-r-hero,20px);background:var(--md-sys-color-surface-container,#fff);color:var(--md-sys-color-on-surface,#1f1f1f);box-shadow:0 12px 40px rgba(0,0,0,.35);font:400 13px/18px var(--x-font-body,system-ui)}
 .atc-rqp:popover-open{display:flex;flex-direction:column;gap:12px}.atc-rqp::backdrop{background:rgba(0,0,0,.25)}.atc-rqp-h{display:flex;align-items:flex-start;gap:8px}.atc-rqp-h>span,.atc-rqt{flex:1;min-width:0;display:flex;flex-direction:column}
-.atc-rqp small{font-size:11px;line-height:15px;color:var(--md-sys-color-on-surface-variant,#5f6368)}.atc-rqp-h button{width:32px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--x-tile-2);color:inherit;cursor:pointer}.atc-rqp-h svg{width:18px;height:18px}
-.atc-rqp ul{margin:0;padding:0;list-style:none;overflow:auto;display:flex;flex-direction:column}.atc-rqp li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--md-sys-color-outline-variant,rgba(127,127,127,.25))}
-.atc-rqi{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--x-tile-2);color:var(--x-on-tile-2)}.atc-rqi svg{width:20px;height:20px}.atc-rqt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.atc-rqp-f{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.atc-rqp small{font-size:11px;line-height:15px;color:var(--md-sys-color-on-surface-variant,#5f6368)}.atc-rqp-h b{font-size:18px;line-height:24px}
+.atc-x{width:32px;height:32px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--md-sys-color-surface-container-high,#eef2f6);color:inherit;cursor:pointer}.atc-x svg{width:18px;height:18px}.atc-x:disabled{opacity:.35;cursor:default}.atc-x.is-prev svg{transform:scaleX(-1)}
+:is(.atc-x,.atc-mseg button):focus-visible{outline:2px solid var(--md-sys-color-primary,#3b5bdb);outline-offset:2px}
+.atc-rqp ul{margin:0;padding:0;list-style:none;overflow:auto;display:flex;flex-direction:column;gap:6px}.atc-rqp li:not(.atc-rqg){display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:var(--x-r-card-sm,12px);background:var(--md-sys-color-surface-container-high,#eef2f6)}
+.atc-rqg{padding:6px 2px 0;font-size:12px;line-height:16px;font-weight:600;color:var(--md-sys-color-on-surface-variant,#5f6368)}.atc-rqg:first-child{padding-top:0}
+.atc-rqi{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:min(var(--x-r-card-sm,12px),12px);background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 80%,var(--md-sys-color-on-surface,#1f1f1f))}.atc-rqi svg{width:20px;height:20px}.atc-rqt b{font-size:14px;line-height:20px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atc-rqp .atc-st{padding:3px 10px;border-radius:12px;font-size:12px;line-height:18px}.atc-rqp-f{display:flex;gap:8px}.atc-rqp-f .atc-btn{flex:1 1 auto;height:36px;font-size:13px;white-space:nowrap}
 .atc-toast{position:fixed;left:50%;bottom:24px;z-index:2147483000;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(520px,90vw);padding:10px 16px;border-radius:12px;background:var(--md-sys-color-inverse-surface,#303030);color:var(--md-sys-color-inverse-on-surface,#F2F2F2);font:500 13px/18px var(--x-font-body,system-ui);box-shadow:0 6px 20px rgba(0,0,0,.3);transition:opacity .2s,transform .2s}
-.atc-toast.is-on{opacity:1;transform:translate(-50%,0)}
+.atc-toast.is-on{opacity:1;pointer-events:auto;cursor:pointer;transform:translate(-50%,0)}
 .atc-mo-open{width:100%;gap:8px;border:0;cursor:pointer}.atc-mo-open[hidden]{display:none}.atc-rn>.atc-mo-open{align-self:flex-start;width:auto}
 .atc-mo{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:rgba(0,0,0,.42);font:400 13px/18px var(--x-font-body,system-ui)}
 .atc-mo-d{width:min(560px,94vw);max-height:90vh;overflow:auto;box-sizing:border-box;padding:16px 18px 18px;border-radius:var(--x-r-hero,20px);background:var(--md-sys-color-surface-container,#fff);color:var(--md-sys-color-on-surface,#1f1f1f);box-shadow:0 12px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;outline:none}
-.atc-mo-t,.atc-mo-s,.atc-mo-b{display:flex;gap:6px;align-items:center}.atc-mo-t button,.atc-mo-s button{padding:6px 14px;border:1px solid var(--md-sys-color-outline-variant,#ccc);border-radius:16px;background:none;color:inherit;font:600 13px/18px inherit;cursor:pointer}
-.atc-mo-t button.is-on,.atc-mo-s button.is-on{background:var(--md-sys-color-secondary-container,#d3e3fd);color:var(--md-sys-color-on-secondary-container,#041e49);border-color:transparent}
-.atc-mo-t .atc-mo-x{margin-left:auto;border:0;font-size:16px;padding:4px 10px}.atc-mo-b .atc-btn{flex:1;border:0;cursor:pointer;height:36px;font-size:13px}
-.atc-kps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.atc-kp{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:var(--md-sys-color-surface-container-high,#eef2f6)}
-.atc-kp b{font:700 20px/26px var(--x-font-num,inherit)}.atc-bal{gap:2px}.atc-bal b small{font:600 12px/16px var(--x-font-body,inherit);opacity:.75}.atc-bal span{font-size:11px;line-height:15px;opacity:.75}
-.atc-bal u{display:block;height:4px;margin-top:6px;border-radius:2px;background:linear-gradient(90deg,var(--md-sys-color-primary,#3b5bdb) calc(var(--p) * 100%),var(--md-sys-color-surface-container-highest,rgba(127,127,127,.25)) 0)}.atc-kp i{font-style:normal;font-size:11px;line-height:15px;opacity:.75}.atc-kp.is-warn b{color:var(--x-tense,#b3261e)}
-.atc-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.atc-cal>i{font-style:normal;font-size:11px;opacity:.6}
-.atc-cal>span{aspect-ratio:1.6;display:grid;place-items:center;border-radius:8px;font:600 12px var(--x-font-num,inherit);background:var(--md-sys-color-surface-container-high,#eef2f6)}.atc-cal>span:empty{background:none}
-.atc-cal .c-present,.atc-cal-k .c-present{background:color-mix(in srgb,var(--x-ok,#1e8a5a) calc(25% + var(--a,1) * 55%),transparent);color:#fff}
-.atc-cal .c-late,.atc-cal-k .c-late{background:color-mix(in srgb,var(--x-tense,#9a5200) calc(30% + var(--a,1) * 50%),transparent);color:#fff}
-.atc-cal .c-leave,.atc-cal-k .c-leave{background:color-mix(in srgb,#2f6fe0 38%,var(--md-sys-color-surface-container-high,#eef2f6));color:color-mix(in srgb,#0b3a8f 80%,var(--md-sys-color-on-surface,#1b1b1f))}.atc-cal .c-absent,.atc-cal-k .c-absent{background:var(--x-danger-container,#ffe2dd);color:var(--x-on-danger-container,#7e0004)}
-.atc-cal .c-off,.atc-cal-k .c-off{background:var(--x-void-container,#ece4ff);color:var(--x-on-void-container,#401e9c)}
-.atc-cal-k{display:flex;gap:6px;flex-wrap:wrap;font-size:11px}.atc-cal-k span{padding:1px 8px;border-radius:8px}
-.atc-mo-n{margin:0;font-size:11px;line-height:15px;opacity:.7}.atc-lp{display:flex;flex-direction:column;gap:8px}.atc-lp label{display:flex;gap:8px;align-items:center;justify-content:space-between;max-width:280px}
-.atc-lp input{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--md-sys-color-outline-variant,#ccc);background:none;color:inherit}.atc-lp-o{margin:0;font-weight:600}.atc-lp .atc-btn{align-self:flex-start;padding:0 16px}
+.atc-mo-t,.atc-mo-s{display:flex;gap:8px;align-items:center}.atc-mo-t{justify-content:space-between}.atc-mo-s>b{min-width:128px;text-align:center;font-size:15px;line-height:20px;font-weight:700}
+.atc-mseg{display:flex;gap:2px;padding:3px;border-radius:var(--x-r-btn,20px);background:var(--md-sys-color-surface-container-high,#eef2f6)}.atc-mseg button{padding:6px 18px;border:0;border-radius:var(--x-r-btn,18px);background:none;color:var(--md-sys-color-on-surface-variant,#5f6368);font:inherit;font-weight:600;cursor:pointer}
+.atc-mseg button.is-on{background:var(--md-sys-color-primary,#3b5bdb);color:var(--md-sys-color-on-primary,#fff)}
+.atc-mo-b{display:flex;gap:6px;margin-left:auto}.atc-mo-b .atc-btn{height:32px;padding:0 12px;gap:6px;font-size:12px}.atc-mo-b svg{width:16px;height:16px}
+.atc-mo{--k:var(--md-sys-color-surface-container-high,#eef2f6);--v:var(--md-sys-color-on-surface-variant,#5f6368)}.atc-mo-d>*{flex:none}.atc-mo p{font-family:inherit!important}
+.atc-kps{display:grid;gap:8px}.atc-kps p{margin:0;grid-column:1/-1}.atc-kps.is-mo{grid-template-columns:1.3fr repeat(3,minmax(0,1fr))}.atc-kps.is-lv{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+.atc-kp{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border-radius:var(--x-r-card-sm,12px);background:var(--k)}.atc-kp b{font-family:var(--x-font-num,inherit);font-weight:700;font-size:18px;line-height:24px;font-variant-numeric:tabular-nums}
+.atc-kp i,.atc-kp span{font-style:normal;font-size:11px;line-height:15px;color:var(--v)}.atc-kp s{margin-right:5px}.atc-kp.is-warn b{color:var(--x-tense,#b3261e)}
+.atc-kp.is-hero{grid-row:span 2;align-items:center;justify-content:center;gap:8px;text-align:center}.is-hero u{--c:var(--x-ok,#1e8a5a);width:88px;height:88px;display:grid;place-items:center;border-radius:50%;text-decoration:none;background:radial-gradient(closest-side,var(--k) 80%,transparent 81%),conic-gradient(var(--c) calc(var(--p)*1turn),color-mix(in srgb,var(--c) 20%,transparent) 0)}
+.is-hero.is-warn u{--c:var(--x-tense,#b3261e)}.is-hero b{font-size:22px}
+.atc-bal i{display:flex;align-items:center;gap:6px;font-weight:600}.atc-bal i svg{width:16px;height:16px;color:var(--c)}.atc-bal b{font-size:22px;line-height:28px}.atc-bal b small{font:inherit;font-family:var(--x-font-body,inherit);font-size:12px;font-weight:600;color:var(--v)}.atc-bal.is-zero b{color:var(--v)}
+.atc-bal u{height:6px;margin-top:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) calc(var(--p)*100%),color-mix(in srgb,var(--c) 18%,transparent) 0)}
+.atc-mo .c-present{--c:var(--x-ok,#1e8a5a)}.atc-mo .c-late{--c:var(--x-tense,#9a5200)}.atc-mo .c-leave{--c:#2f6fe0}.atc-mo .c-absent{--c:var(--x-danger,#b3261e)}.atc-mo .c-off{--c:var(--x-void,#6b4fd8)}
+.atc-mo s{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.atc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.atc-cal>i{font-style:normal;font-size:11px;line-height:16px;font-weight:600;color:var(--v)}
+.atc-cal>span{position:relative;height:44px;box-sizing:border-box;padding-bottom:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:min(var(--x-r-card-sm,10px),10px);background:color-mix(in srgb,var(--c) 16%,var(--k))}
+.atc-cal b{font-family:var(--x-font-num,inherit);font-weight:700;font-size:13px;line-height:17px}.atc-cal small{font-size:10px;line-height:13px;color:var(--v)}.atc-cal>:is(:empty,.c-none){background:none}.atc-cal .c-none b{font-weight:500;color:var(--v)}.atc-cal .c-none small{display:none}
+.atc-cal>:is(.c-present,.c-late)::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:calc(var(--a)*100%);background:var(--c)}.atc-cal .is-today{box-shadow:inset 0 0 0 2px var(--md-sys-color-primary,#3b5bdb)}
+.atc-cal-k{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:11px;line-height:16px;color:var(--v)}.atc-cal-k s{margin-right:5px}
+.atc-mo-n{margin:0;font-size:11px;line-height:15px;color:var(--v)}.atc-lp{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--x-r-card-sm,12px);background:var(--k)}.atc-lp>b{font-size:14px;line-height:20px}
+.atc-lp-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}.atc-lp label{display:flex;flex-direction:column;gap:4px;margin:0;font-size:11px;line-height:15px;font-weight:600;color:var(--v)}
+.atc-lp input{width:100%;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid var(--md-sys-color-outline-variant,#ccc);border-radius:min(var(--x-r-card-sm,10px),10px);background:var(--md-sys-color-surface-container,#fff);color:var(--md-sys-color-on-surface,#1f1f1f);font:inherit;font-size:14px}.atc-lp input:focus{outline:2px solid var(--md-sys-color-primary,#3b5bdb);outline-offset:-1px}
+.atc-lp-o{margin:0;font-size:13px;line-height:18px;color:var(--v)}.atc-lp-o.is-on{padding:10px 12px;border-radius:min(var(--x-r-card-sm,10px),10px);background:var(--x-tile-2,#d3e3fd);color:var(--x-on-tile-2,#041e49);font-weight:600}
+@media (max-width:480px){.atc-kps.is-mo{grid-template-columns:repeat(3,minmax(0,1fr))}.atc-kp.is-hero{grid-row:auto;grid-column:1/-1}.atc-mo-s{flex-wrap:wrap}}
 .atc-td{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px}.atc-td[hidden]{display:none}.atc-td ul{margin:0;padding:0 0 0 16px}
 .atc-pal{position:fixed;inset:0;z-index:2147482500;display:flex;justify-content:center;align-items:flex-start;padding-top:14vh;background:rgba(0,0,0,.35);font:400 14px/20px var(--x-font-body,system-ui)}
 .atc-pal-d{width:min(560px,92vw);border-radius:var(--x-r-hero,16px);overflow:hidden;background:var(--md-sys-color-surface-container-high,#fff);color:var(--md-sys-color-on-surface,#1f1f1f);box-shadow:0 16px 48px rgba(0,0,0,.4)}
@@ -1016,22 +1057,22 @@ const spring = (z, k, ms) => { const w = Math.sqrt(k), wd = w * Math.sqrt(1 - z 
     for (let i = 0; i < 40; i++) { const t = i / 40 * ms / 1000; v.push(+(1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t))).toFixed(3)); }
     return `linear(${v.join(',')},1)`; };
 const LI = { my: [['soft-burst', 'cookie9', 'pentagon', 'pill', 'sunny', 'cookie4', 'oval'], spring(.6, 200, 650)],
-    aurora: [['soft-burst', 'cookie9', 'pentagon', 'pill', 'sunny', 'cookie4', 'oval'], spring(.75, 130, 650)],
+    lg: [['soft-burst', 'cookie9', 'pentagon', 'pill', 'sunny', 'cookie4', 'oval'], spring(.75, 130, 650)],
     cyber: [['gem', 'diamond', 'pentagon', 'pixel-circle', 'burst', 'slanted', 'pixel-triangle'], spring(.5, 520, 650)],
     biz: [['square', 'circle', 'pill', 'oval'], 'cubic-bezier(.2,0,0,1)'] };
-LI.lg = LI.aurora;
+LI.aurora = LI.biz;
 const GIF = 'img[src$="images/loading.gif"]', MSG = '.blockUI.blockMsg.blockPage';
 const LOADER_CSS = `
 @keyframes atcLiTurn{0%{rotate:0deg}25%{rotate:90deg}50%{rotate:180deg}75%{rotate:270deg}100%{rotate:360deg}}
 ${Object.entries(LI).map(([f, [s, e]]) => `@keyframes atcLi-${f}{${s.concat(s[0]).map((n, i) => `${+(i / s.length * 100).toFixed(3)}%{clip-path:${sh(n)}}`).join('')}}
 html[data-x-fam=${f}] ${GIF}{clip-path:${sh(s[0])};animation:atcLi-${f} ${s.length * 650}ms ${e} infinite,atcLiTurn 2600ms ${e} infinite,atcSpin 4666ms linear infinite}`).join('\n')}
 html[data-x-fam] ${GIF}{content:url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");box-sizing:border-box;width:38px!important;height:38px!important;margin:5px;vertical-align:middle;border:0;background:var(--li,var(--md-sys-color-primary))}
-html[data-x-fam=aurora]{--li:linear-gradient(135deg,var(--md-sys-color-primary),var(--md-sys-color-tertiary))}html[data-x-fam=lg]{--li:var(--md-sys-color-primary)}
+html[data-x-fam=aurora]{--li:var(--md-sys-color-primary)}html[data-x-fam=lg]{--li:var(--md-sys-color-primary)}
 html[data-x-fam] .blockUI.blockOverlay{background:var(--md-sys-color-surface)!important}
 html[data-x-fam=aurora] .blockUI.blockOverlay{backdrop-filter:blur(8px)}
 html[data-x-fam] ${MSG}{top:50%!important;left:50%!important;width:72px!important;height:72px!important;translate:-50% -50%;box-sizing:border-box;border-radius:50%;background:var(--md-sys-color-primary-container)!important;--li:var(--md-sys-color-on-primary-container)}
 html[data-x-fam] ${MSG} ${GIF}{display:block;width:57px!important;height:57px!important;margin:7px auto 0}
-html[data-x-fam=aurora] ${MSG}{background:var(--x-glass)!important;border:var(--x-card-border)!important;box-shadow:var(--x-card-shadow);backdrop-filter:var(--x-glass-blur);--li:linear-gradient(135deg,var(--md-sys-color-primary),var(--md-sys-color-tertiary))}
+html[data-x-fam=aurora] ${MSG}{background:var(--x-glass)!important;border:var(--x-card-border)!important;box-shadow:var(--x-card-shadow);backdrop-filter:var(--x-glass-blur);--li:var(--md-sys-color-primary)}
 html[data-x-fam=aurora] ${MSG} ${GIF}{margin-top:6px}
 html[data-x-fam=lg] ${MSG}{background:var(--x-pop)!important;border:0!important;box-shadow:var(--lg-line),var(--lg-drop)}html[data-x-fam=lg] ${MSG} ${GIF}{margin-top:6px}
 html[data-x-fam=cyber] ${MSG}{border-radius:var(--x-r-btn);border:1px solid var(--md-sys-color-outline)!important;box-shadow:var(--x-glow);--li:var(--md-sys-color-primary)}
@@ -1115,7 +1156,7 @@ ${RD} .kb-modal-content :is(.header-titles,.kb-total-label,.kb-cancel-notice,.kb
    the ring shrinks, then the countdown, then the ring goes (the "% of shift" line still tells progress). */
 .atc-time{flex-wrap:nowrap;container-type:inline-size}
 @container (min-width: 520px){.atc-tg{grid-template-columns:repeat(4,minmax(max-content,1fr))}}
-@container (max-width: 379px){.atc-time{gap:12px}.atc-time .atc-r{--rs:52px!important}}
+@container (max-width: 379px){.atc-time .atc-k{letter-spacing:0}.atc-time{gap:12px}.atc-time .atc-r{--rs:52px!important}}
 @container (max-width: 339px){.atc-time{gap:10px}.atc-time .atc-r{--rs:44px!important}.atc-time .atc-big{font-size:28px;line-height:32px}.atc-tg{column-gap:10px}}
 @container (max-width: 299px){.atc-time .atc-r{display:none}}
 @container (max-width: 259px){.atc-time{gap:8px}.atc-time .atc-big{font-size:24px;line-height:28px}.atc-time .atc-k{font-size:10px;letter-spacing:.3px}.atc-tg{column-gap:6px}.atc-tg b{font-size:13px}.atc-tg i{font-size:10px;letter-spacing:.2px}}
@@ -1567,6 +1608,8 @@ ${R} .atc-c-profile::before{content:"";position:absolute;left:0;right:0;top:0;he
 ${R} .atc-c-profile .border-bottom{border-color:transparent!important}
 ${R} .atc-c-profile .border-bottom>.row{flex-wrap:nowrap;align-items:flex-start!important}${R} .atc-c-profile .border-bottom>.row>.col-md-9{flex:1 1 auto;width:auto;min-width:0}${R} .atc-c-profile .border-bottom>.row>.col-md-3{flex:none;width:auto}
 ${R} .atc-c-profile .gp-user-horizontal-fig{display:flex;align-items:center;gap:14px}
+/* EGP stacks the photo over the name at these widths: both on the left edge. */
+@media (min-width:1201px) and (max-width:1680px){${R} .atc-c-profile .gp-user-horizontal-fig{align-items:flex-start}}
 ${R} .atc-c-profile .fig-pod.lg{position:relative;width:76px!important;height:76px!important;flex:none}
 ${R} .atc-c-profile .fig-pod.lg::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,${MSC('primary')},${MSC('tertiary')});clip-path:var(--x-sh-avatar);transition:clip-path var(--x-spatial)}
 ${R} .atc-c-profile .fig-pod.lg:hover::before{clip-path:var(--x-sh-avatar-2)}
@@ -1647,9 +1690,9 @@ ${AT} .attendence-inner>.row.mb-2{--bs-gutter-x:0;display:flex;flex-wrap:nowrap;
 ${AT} .attendence-inner>.row.mb-2>[class*=col-]{flex:none;width:auto;max-width:none;padding:0;margin:0!important}
 ${AT} .attendence-inner>.row.mb-2>:nth-child(1){width:340px}${AT} .attendence-inner>.row.mb-2>:nth-child(2){width:220px}
 ${ATL} .form-floating-label{position:relative}
-${ATL} .form-floating-label>:is(input,select),${ATL} .form-floating-label>.input-group>input{box-sizing:border-box;width:100%;height:52px!important;padding:20px 16px 4px!important;border:0!important;border-radius:var(--x-r-card-sm) var(--x-r-card-sm) 4px 4px!important;clip-path:var(--x-btn-clip);
+${ATL} .form-floating-label :is(input,select){box-sizing:border-box;width:100%;height:52px!important;padding:20px 16px 4px!important;border:0!important;border-radius:var(--x-r-card-sm) var(--x-r-card-sm) 4px 4px!important;clip-path:var(--x-btn-clip);
  background-color:${MSC('surface-container-highest')}!important;box-shadow:inset 0 -1px 0 ${OSV}!important;font-size:14px!important;line-height:20px;color:${OS}!important;transition:box-shadow var(--x-effects)}
-${ATL} .form-floating-label>select{padding-right:40px!important}${ATL} .form-floating-label>:is(input,select):focus,${ATL} .form-floating-label>.input-group>input:focus{box-shadow:inset 0 -2px 0 ${MSC('primary')}!important}
+${ATL} .form-floating-label>select{padding-right:40px!important}${ATL} .form-floating-label :is(input,select):focus{box-shadow:inset 0 -2px 0 ${MSC('primary')}!important}
 ${ATL} .form-floating-label>label{position:absolute;top:8px!important;left:16px!important;right:auto;margin:0;padding:0!important;transform:none!important;opacity:1;font-size:11px!important;line-height:14px;font-weight:600;color:${OSV}!important;background:transparent!important;pointer-events:none}
 ${ATL} .form-floating-label:focus-within>label{color:${MSC('primary')}!important}
 ${AT} .attendence-inner>.row.mb-2 .gp-btn-primary{height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 28px 0 22px!important;font-size:16px!important;font-weight:700!important;line-height:1}
@@ -1759,7 +1802,7 @@ const MI = (d, x = '') => `<path d='${d}'/>${x}`, MYI = {
     smile: MI('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm3.5 6.5a5.5 5.5 0 0 0 5.11-3.5H6.89A5.5 5.5 0 0 0 12 17.5z'),
     'f-shifts': MI('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z'), 'f-cloud': MI('M19.35 10.04A7.49 7.49 0 0 0 5.35 8.04 6 6 0 0 0 6 20h13a5 5 0 0 0 .35-9.96z') };
 MYI['g-board'] = MYI.trophy; MYI.spark = MYI.sparkle; MYI.gear = MYI['u-settings']; MYI.check = MI('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z');
-const MYI_CSS = Object.entries(MYI).map(([k, v]) => { const u = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${v}</svg>`)}") center/100% no-repeat`, q = `html:is(.atc-mat,.atc-cy,.atc-liquid) ${k === 'smile' ? '#attendance-settings-modal' : ':is(#total-time-summary,#attendance-settings-modal)'} svg[data-icon=${k}]`; // smile is also a mood face
+const MYI_CSS = Object.entries(MYI).map(([k, v]) => { const u = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${v}</svg>`)}") center/100% no-repeat`, q = `html:is(.atc-mat,.atc-cy,.atc-liquid,.atc-aurora,.atc-biz) ${k === 'smile' ? '#attendance-settings-modal' : ':is(#total-time-summary,#attendance-settings-modal)'} svg[data-icon=${k}]`; // smile is also a mood face
     return `${q}{background:currentColor;-webkit-mask:${u};mask:${u}}${q}>*{display:none}`; }).join('');
 
 // MATERIAL YOU: the widget panel on the M3 roles tokens() writes. Expressive layout: a primary-container hero for the countdown, tinted
@@ -1899,7 +1942,7 @@ html.atc-mat :is(.atc-bg:not(.is-hero) .atc-bt,.atc-lr-ct:not(.is-total),.atc-lr
 ${LR} .atc-lr-tbl{padding:0 12px 4px}${LR} .atc-lr-g{margin-bottom:2px}${LR} .atc-lr-g.is-h>div{height:34px;background:none}${LR} .atc-lr-g.is-r>div{border:0;background-color:var(--x-tile)}${LR} .atc-lr-g.is-r:hover>div{background-image:${LAY(6)};background-color:var(--x-tile)}
 ${LR} .atc-lr-g.is-r{border-radius:4px;overflow:hidden}${LR} .atc-lr-g.is-h+.is-r{border-top-left-radius:16px;border-top-right-radius:16px}${LR} .atc-lr-g.is-r:last-child{border-bottom-left-radius:16px;border-bottom-right-radius:16px}${LR} [data-atc-lr=list]>.d-flex{border-top:0}${LR} h6{font-family:${MYF}}
 ${AT} .attendence-outer .attendence-box{border-radius:20px!important}
-${ATL} .form-floating-label>:is(input,select),${ATL} .form-floating-label>.input-group>input{border-radius:26px!important;box-shadow:none!important;padding-left:22px!important}${ATL} .form-floating-label>label{left:22px!important}${ATL} .form-floating-label>:is(input,select):focus,${ATL} .form-floating-label>.input-group>input:focus{box-shadow:inset 0 0 0 2px ${MSC('primary')}!important}
+${ATL} .form-floating-label :is(input,select){border-radius:26px!important;box-shadow:none!important;padding-left:22px!important}${ATL} .form-floating-label>label{left:22px!important}${ATL} .form-floating-label :is(input,select):focus{box-shadow:inset 0 0 0 2px ${MSC('primary')}!important}
 ${AT} .main-attendance-table{padding:0 12px 10px}${AT} .main-attendance-table>table{border-spacing:0 2px}
 ${AT} .main-attendance-table thead th{background:var(--x-card)!important;color:${MSC('on-surface-variant')}!important;position:sticky;top:0;z-index:2}
 ${AT} .main-attendance-table tbody tr>td{height:40px;border:0!important;background-color:var(--x-tile)!important;font-size:13px!important}${AT} .main-attendance-table tbody tr:hover>td{background-image:${LAY(6)}!important;background-color:var(--x-tile)!important}
@@ -1916,7 +1959,7 @@ const LG_CARD = [`${LP} .box-widget:not(.box-widget .box-widget)`, `${LP} .gp-fo
 const LG_TILE = [`${L} .atc-bt`, `${L} .attendence-outer .attendence-box`, `${L} app-health-widget li`, `${L} .box-widget .highlighted-content`];
 const LG_CTRL = [`${LA} .pagination .page-link`, `${L} .atc-lg`, `${LA} li[data-atc-xl] .gp-btn`];
 const LG_FILL = [`${LP} :is(.gp-btn-primary,.btn-primary)${NW}`, `${LA} .pagination :is(.page-item.active .page-link,input.page-link)`, `${L} .atc-lg.is-on`];
-const LG_FIELD = [`${LA} .form-floating-label>:is(input,select)`, `${LA} .form-floating-label>.input-group>input`, `${LA} .search-box .custom-search-input`];
+const LG_FIELD = [`${LA} .form-floating-label :is(input,select)`, `${LA} .search-box .custom-search-input`];
 const LG_BAR = [`${L} nav.gp-main-navbar`], LG_HOV = LG_CARD.slice(0, 3), LG_KNOB = LG_CTRL.concat(LG_FILL);
 const J = (a, s = '', f = x => x) => a.map(x => f(x) + s).join(','), hov = s => s.replace(L, LH), onGL = s => s.replace(L, LGL);
 const LG_FLAT = LG_TILE.filter(t => !/attendence-box/.test(t)).concat(`${L} .atc-lr-rt`, `${L} .atc-lr-ct`), LG_SLAB = LG_CARD.concat(LG_TILE[1], `${LP} #leave-record-tab [data-atc-lr=tools]`, `${LP} #leave-record-tab [data-atc-lr=list]`);
@@ -2013,22 +2056,96 @@ ${LSM} .settings-option:has(>.atc-lgp){flex-wrap:wrap;row-gap:12px}${LSM} .setti
 .atc-lgp button span{position:absolute;left:12px;right:8px;bottom:9px;text-align:left;font:600 13px/18px 'Sora',system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .atc-lgp button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #FFFFFF}.atc-lgp button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 .settings-modal:not(:has([data-pref=lgPalette] option[value=custom]:checked)) .lg-colors{display:none!important}`;
-// GLASSMORPHIC AURORA surfaces: classic frosted glassmorphism, apart from Liquid's clear bevelled glass. A light gradient over the tint,
-// heavy blur, a uniform 1px white border and a soft palette glow; on hover the palette's hairline fades in along the card's
-// top edge. No refraction engine: an image background sits behind the frost (the mesh token). The widget panel keeps the widget's own.
-const A = 'html[data-att-skin][data-x-fam=aurora]', toA = s => s.replace(L, A), toAH = s => s.replace(L, A + ':not(.lg-nofx)'), toAL = s => s.replace(L, A + '[data-att-skin=light]');
+// GLASSMORPHIC AURORA AND JUST BUSINESS share one quiet layer: one frame per block, sections on hairlines, sentence case, one weight step,
+// single-colour icons, solid pop-ups. Aurora is neutral frost over a drawn sky (auSky); Business is ruled white sheets. Radii and lines are tokens.
+const U = 'html:is(.atc-aurora,.atc-biz)', UR = 'html[data-att-skin]:is(.atc-aurora,.atc-biz)', UP = UR + ' #global-portal', UT = U + ' #total-time-summary', US = U + ' #attendance-settings-modal';
+const A = 'html[data-att-skin][data-x-fam=aurora]', toA = s => s.replace(L, A), toAH = s => s.replace(L, A + ':not(.lg-nofx)');
+const LINE = '1px solid var(--x-line)', BZ = 'html[data-att-skin].atc-biz', FLAT0 = 'border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none', TILE2 = 'background:var(--x-tile-2);color:var(--x-on-tile-2)';
 const AU_CSS = `
-${J(LG_CARD, '', toA)}{isolation:isolate;border:1px solid rgba(255,255,255,.16)!important;backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);
- background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 55%),var(--lg-base,var(--x-card))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.25),0 22px 50px -24px var(--x-au-glow)!important}
-${J(LG_HOV.concat(LG_CARD[5]), '', toA)}{position:relative}${A} :is(.atc-c-profile,.atc-c-careers,.atc-bg.is-hero){--lg-base:var(--x-hero)}
-${J(LG_HOV, '::after', toA)}{content:"";position:absolute;left:20px;right:20px;top:-1px;height:2px;z-index:1;border-radius:2px;pointer-events:none;background:var(--x-au-line);opacity:0;transition:opacity .35s}
-${J(LG_HOV, ':hover', toAH)}{border-color:rgba(255,255,255,.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 10px 28px rgba(0,0,0,.28),0 26px 60px -22px var(--x-au-glow-h)!important}
-${J(LG_HOV, ':hover::after', toAH)}{opacity:1}
-${J(LG_TILE, '', toA)}{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
-${J(LG_FILL, '', toA)}{background:linear-gradient(135deg,${MSC('primary')},${MSC('tertiary')})!important;color:${MSC('on-primary')}!important;border:0!important;box-shadow:0 6px 18px -6px ${MSC('primary')}!important}
-${J(LG_BAR, '', toA)}{backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur);border-bottom:1px solid rgba(255,255,255,.1)!important}
-${J(LG_CARD, '', toAL)}{border-color:rgba(255,255,255,.75)!important;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.15) 55%),var(--lg-base,var(--x-card))!important;
- box-shadow:inset 0 1px 0 #FFFFFF,0 8px 24px var(--x-au-sh),0 22px 50px -24px var(--x-au-glow-l)!important}${J(LG_TILE, '', toAL)}{background:rgba(255,255,255,.45)!important;border-color:rgba(255,255,255,.8)!important}`;
+${J(LG_CARD, '', toA)}{isolation:isolate;border:${LINE}!important;background:var(--lg-base,var(--x-card))!important;box-shadow:var(--x-card-shadow)!important;backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur)}
+${A} :is(.atc-c-profile,.atc-bg.is-hero){--lg-base:var(--x-hero)}
+${J(LG_HOV, '', toA)}{transition:border-color .2s}${J(LG_HOV, ':hover', toAH)}{border-color:var(--x-line-2)!important}
+${J(LG_TILE, '', toA)}{background:var(--x-tile)!important;border:0!important;box-shadow:none!important}
+${toA(LG_TILE[1])}{border:${LINE}!important;background:var(--x-card)!important;backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur)}${J(LG_FIELD, '', toA)}{background:var(--x-card)!important}
+${J(LG_FILL, '', toA)}{background:var(--x-fill)!important;color:var(--x-on-fill)!important;border:0!important;box-shadow:none!important}
+${J(LG_BAR, '', toA)}{backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur)}`;
+const FLOAT_M = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${MYI.float}</svg>`)}") center/100% no-repeat`;
+const UN_CSS = `
+${UT} .pip-placeholder svg{background:currentColor;-webkit-mask:${FLOAT_M};mask:${FLOAT_M}}${UT} .pip-placeholder svg>*{display:none}${UT} .pip-ph-disc{color:var(--x-ink)}
+${U} .atc-pop{background:var(--x-pop);backdrop-filter:none;-webkit-backdrop-filter:none;border:${LINE};box-shadow:var(--x-pop-shadow)}${U} :is(.atc-pal-d,.atc-rqp,.atc-mo-d){background:var(--x-pop);box-shadow:var(--x-pop-shadow)}
+${U} .atc-k{font-size:13px;line-height:18px;font-weight:500;letter-spacing:0;text-transform:none;color:${OSV}}${U} .atc-big{font-weight:600;letter-spacing:-.02em}
+@container (max-width:339px){${U} .atc-time .atc-k{font-size:12px;line-height:16px}}${U} :is(.atc-pop,.atc-time).st-over .atc-k{color:var(--x-tense)}${U} .atc-mood{background:none;clip-path:none;width:40px;height:40px;animation:none}
+${U} .atc-streak{padding:0;border:0}${U} .atc-lv{${TILE2};clip-path:none;border-radius:var(--x-r-btn-inner)}${U} .atc-btn.is-tonal{border-radius:var(--x-r-btn)}
+${UP} .body_content .gp-users-detail.mr-auto>* span{letter-spacing:0;text-transform:none}${UR} .atc-v-sup small{font-weight:500;letter-spacing:0;text-transform:none}
+${UR} #sidebarNav{border-radius:var(--x-r-card)!important}${UR} .gp-main-navbar .navbar-brand::before{background:var(--x-ink)}
+${UR} .atc-c-profile .atc-time{padding:12px 0 0;border:0;border-top:${LINE};border-radius:0;background:none}
+${UR} .atc-c-profile .fig-pod.lg::before,${UR} .atc-v-sl-av{background:var(--x-line)}${UR} .atc-v-offer>i{display:none}
+${UR} .atc-v-offer:nth-child(1){${TILE2}}${UR} .atc-c-company-awards .fig-pod::before{background:${OSV}}
+${UR} .main-attendance-table thead :is(tr,th){background:var(--x-pop)!important}
+/* Business: tiles become columns between rules. */
+${BZ} :is(.atc-bt,.atc-lr-ct,.atc-lr-rt,.atc-v-person,.atc-v-pr,app-health-widget li){border-radius:0;background:none}${BZ} :is(.atc-bg-tiles,.atc-lr-cnt,.atc-lr-rings){gap:0}
+${BZ} :is(.atc-bt,.atc-lr-rt,app-health-widget li)+:is(.atc-bt,.atc-lr-rt,li),${BZ} .atc-lr-ct:not(:nth-child(4n+1)){border-left:${LINE}}${BZ} .atc-lr-ct:nth-child(n+5){border-top:${LINE}}${BZ} .atc-bt:first-child{padding-left:0}${BZ} .atc-bt:not(:first-child){padding-left:16px}
+${BZ} .atc-v-person+.atc-v-person{box-shadow:0 -1px 0 var(--x-line)}${BZ} .atc-v-pr+.atc-v-pr{box-shadow:-1px 0 0 var(--x-line)}${BZ} .atc-c-happening-around-me ul.news-scroll>li{border-radius:0;background:none;box-shadow:0 1px 0 var(--x-line)}
+@media (max-width:1365px){${BZ} .atc-lr-ct:nth-child(2n+1){border-left:0}${BZ} .atc-lr-ct:nth-child(n+3){border-top:${LINE}}}
+${U} .xp-milestone-notification{padding:12px 16px;border:${LINE};border-radius:var(--x-r-card-sm);background:var(--x-pop);box-shadow:var(--x-pop-shadow);color:${OS};font:500 14px/20px var(--x-font-body);text-shadow:none}
+${U} .ach-toast{border-radius:var(--x-r-card-sm)}${U} .ach-toast-label{font-weight:500;letter-spacing:0;text-transform:none}
+/* The widget: no panel of its own; the day is one pane, the games, board, rewards and desk card are one each. */
+${UT}{--att-panel:var(--x-pop);--att-border:var(--x-line);--att-shadow:var(--x-card-shadow);--att-text:${OS};--att-muted:${OSV};--att-accent:var(--x-fill);--att-on-accent:var(--x-on-fill);--att-ink:var(--x-ink);--att-track:var(--x-track);
+ --att-inner:var(--x-tile);--att-inner-b:var(--x-line);--att-display:var(--x-font-num);--att-card:var(--x-card);--att-ok:var(--x-ok);--att-danger:var(--x-danger);--att-low:var(--x-low);--att-tense:var(--x-tense);--att-void:var(--x-void);--att-up:var(--x-ok);--att-run:var(--x-tense);--att-home:var(--x-home)}
+${U} .ach-ui{--ach-surface:var(--x-pop);--ach-panel:var(--x-pop);--ach-border:var(--x-line);--ach-shadow:var(--x-pop-shadow);--ach-text:${OS};--ach-muted:${OSV};--ach-accent:var(--x-fill);--ach-on-accent:var(--x-on-fill);--ach-ink:var(--x-ink);--ach-inner:var(--x-tile);--ach-inner-border:var(--x-line);--ach-track:var(--x-track);--ach-ok:var(--x-ok);--ach-focus:var(--x-ink)}
+${UT}:is(*,:hover){padding:0;color:var(--att-text);font-family:var(--x-font-body);${FLAT0};box-shadow:none!important}${UT}::before{display:none}
+/* No page skin (Web Theme off, or no Plus): the portal's own light page is behind, so panes, the chip and search are solid. */
+html.atc-aurora:not([data-att-skin]){--x-card:var(--x-pop);--x-hero:var(--x-pop);--x-glass:var(--x-pop);--x-tile-2:color-mix(in srgb,${OS} 9%,var(--x-pop))}
+html.atc-aurora:not([data-att-skin]) #total-time-summary:is(*,:hover){padding:20px;border-radius:24px;background:${MSC('surface')}}html.atc-aurora:not([data-att-skin]) #total-time-summary.game-mode-off:is(*,:hover){padding:0}
+${UT}>.ws-center,${UT} .left-panel :is(.snake-game-container,.ws-card),${UT} .xpr,${UT} .desk-body{border:${LINE};border-radius:var(--x-r-card);background:var(--x-card);box-shadow:var(--x-card-shadow);backdrop-filter:var(--x-glass-blur);-webkit-backdrop-filter:var(--x-glass-blur)}
+${UT}>.ws-center{--att-accent:var(--x-ink);gap:20px;padding:20px 24px;background:var(--x-hero)}${UT} .left-panel :is(.snake-game-container,.ws-card){padding:16px}${UT} .xpr{padding:16px 20px}
+${UT}>.ws-center>.ws-card{padding:0;${FLAT0}}${UT}>.ws-center>.ws-day{padding-top:20px;border-top:${LINE}}
+${UT} .ws-head{height:auto;padding:0;gap:12px;container-type:inline-size}
+${UT} .ws-head .emoji-display{width:44px;height:44px;font-size:40px;border:0;background:none;filter:none}
+${UT} .ws-head .summary-title{color:var(--att-text);-webkit-text-fill-color:var(--att-text)!important;font:600 20px/26px var(--x-font-display);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}${UT} .ws-sub{font-size:13px}
+${UT} .ws-head :is(.settings-button,.developer-info,.pip-button){height:36px;border:${LINE};border-radius:var(--x-r-btn);background:none;color:var(--att-text)}${UT} .ws-head :is(.settings-button,.developer-info){width:36px;color:var(--att-muted)}
+${UT} .ws-head .pip-button{padding:0 12px 0 10px;font-weight:500}${UT} .ws-head :is(.settings-button,.developer-info,.pip-button):hover{background:var(--x-tile-2);color:var(--att-text)}
+@container (max-width:460px){${UT} .ws-head .pip-text{display:none}${UT} .ws-head .pip-button{width:36px;padding:0;justify-content:center}}
+@container (max-width:380px){${UT} .ws-head .emoji-display{display:none}${UT} .ws-head .summary-title{font-size:17px}}
+${UT} .ws-k{font-size:13px;line-height:18px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--att-muted)}
+${UT} .ws-big{font-size:64px;font-weight:600;letter-spacing:-.035em}${UT}.game-mode-off .ws-big{font-size:56px}
+${UT} .ws-at{font-size:13px}${UT} .ws-at b{font-size:20px;line-height:26px;font-weight:600;color:var(--att-text)}
+${UT} .ws-slot.is-now{border-color:transparent;background:var(--x-tile-2)}
+${UT} .ws-time .progress-bar{height:6px;border-radius:3px}${UT} .ws-time .progress-fill{border-radius:3px}
+${UT} .ws-day-head{font-weight:600}${UT} .ws-pill{height:auto;padding:0;border:0;background:none;font-size:13px;font-weight:500}
+${UT} .ws-tl-bar{border:0;border-radius:var(--x-r-btn-inner)}${UT} .ws-tl-shift{border:0;background:var(--x-tile-2)}${UT} .ws-tl-work{top:0;bottom:0;border-radius:0;background-image:none;animation:none}${UT} .ws-tl-now{top:0;bottom:0}${UT} .ws-tl-ticks span{font-size:11px}
+${UT} .ws-day .modern-table{border:0;border-radius:0;overflow:visible}${UT} .ws-day .modern-table :is(tr,td){border-bottom:0}${UT} .ws-day .modern-table :is(thead,tr,th){background:none!important}
+${UT} .ws-day .modern-table th{height:32px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}${UT} .ws-day .modern-table td{height:44px;font-weight:500}${UT} .ws-day .modern-table :is(th,td):first-child{width:28px;padding-left:0}
+${UT} .ws-total-row td{background:none;font-weight:600}${UT} td.gap-warning{padding:0 14px!important;border-radius:0;background:none!important;color:var(--att-tense)!important;text-align:left;animation:none}${UT} .ws-hint{min-height:0;padding:12px 0 0;border:0;border-top:${LINE};border-radius:0;justify-content:flex-start;text-align:left}
+${UT} .ws-totals{gap:0;border-top:${LINE}}${UT} .ws-tot{height:auto;padding:14px 16px 0 0;font-size:12px;${FLAT0}}${UT} .ws-tot+.ws-tot{padding-left:16px;border-left:${LINE}}${UT} .ws-tot b{font-weight:600}${UT} .ws-tot.is-target b{color:var(--att-text)}
+${UT} .ws-rw-streak{font-weight:600}${UT} .ws-rw-xp b{height:auto;padding:0;background:none;color:var(--att-text);font-weight:600}${UT} :is(.ws-rw-xp i,.xpr-fill,.xp-task-bar i){background:var(--x-ink)}
+${UT} .game-switcher{padding:0;background:none}${UT} .game-switch-btn{border-radius:var(--x-r-btn)}${UT} .game-switch-btn.active{border-color:transparent;background:var(--x-tile-2)}
+${UT} :is(.snake-game-title,.ws-board-head){font-weight:600}${UT} :is(.snake-mode-chip,.game-score-btn){border-radius:var(--x-r-chip);font-weight:500}
+${UT} :is(.snake-btn,.desk-primary,.desk-ghost,.lb-register-btn,.ws-join-in){border-radius:var(--x-r-btn)}${UT} .snake-btn{height:40px;background:none}${UT} .snake-btn:hover{transform:none;border-color:var(--x-line-2);background:var(--x-tile)}
+${UT} .snake-btn.is-primary{border-color:transparent;background:var(--att-accent)}${UT} :is(.snake-canvas,#breakout-canvas,#tetris-canvas,#ludo-canvas){border-radius:var(--x-r-btn);box-shadow:none}
+${UT} .ws-row.is-me,${UT} button.ws-row.is-me{border-color:transparent;border-radius:var(--x-r-btn);background:linear-gradient(var(--x-tile-2),var(--x-tile-2)),var(--x-pop)}${UT} .ws-row em{background:var(--x-tile-2);font-weight:600}${UT} .ws-board-sync{border-radius:var(--x-r-chip)}
+${UT} .xpr-title{color:var(--att-muted)}${UT} .xpr-level{height:auto;padding:0;background:none;color:var(--att-text)}${UT} .xpr-bar{height:6px}
+${UT} :is(.xpr-row,.xpr-stat,.xp-achievements){${FLAT0}}${UT} .xpr{gap:0}${UT} .xpr-progress{padding:12px 0 14px}${UT} :is(.xpr-row,.xp-achievements){border-top:${LINE}}${UT} .xpr-row{height:44px;justify-content:flex-start;padding:0}
+${UT} .xpr-stats{gap:0;border-top:${LINE}}${UT} .xpr-stat{height:68px;align-items:flex-start}${UT} .xpr-stat+.xpr-stat{padding-left:16px;border-left:${LINE}}${UT} .xpr-stat-v{font-weight:600;color:var(--att-text)}${UT} .xp-achievements{padding:14px 0 0}
+${UT} .xp-achievements-view-all{border:${LINE};border-radius:var(--x-r-btn);background:none;color:var(--att-text);box-shadow:none}${UT} .xp-achievements-view-all:hover{background:var(--x-tile)}
+${UT} .desk-qbg{background:none}${UT} .desk-q blockquote{font-style:normal;font-weight:500;font-size:20px;line-height:28px;letter-spacing:-.01em}${UT} .desk.has-img .desk-q blockquote{font-size:15px;line-height:22px}${UT} .desk-q svg{display:none}${UT} .desk-q{left:20px;right:20px}
+${UT} .desk-menu,${UT} .att-about{border-radius:var(--x-r-card-sm);box-shadow:var(--x-pop-shadow)}${UT} .desk-ml{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}${UT} :is(.att-about-app,.att-about-x,.att-about-tile,.att-about-ver,.att-about-chips span){border:0;border-radius:var(--x-r-chip)}
+${UT} :is(.emoji-display,.progress-bar,.modern-table tr,.settings-button,.developer-info,.pip-button,.game-switch-btn):hover{transform:none!important}
+${UT} :is(.att-about-chips,.att-about-foot) svg{display:none}
+${U} :is(.achievements-modal,.xp-tasks){border-radius:var(--x-r-card)}${U} :is(.achievements-modal-close,.ach-tab){border-radius:var(--x-r-btn)}${U} .ach-card{border-color:transparent;border-radius:var(--x-r-card-sm)}${U} .ach-card-tier{font-size:11px;font-weight:500;letter-spacing:0;text-transform:none}
+/* Settings: a plain sheet, its rows on hairlines. */
+${U} .settings-modal-overlay{background:rgba(0,0,0,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+${US}.settings-modal{--att-accent:var(--x-fill);--att-on-accent:var(--x-on-fill);border:${LINE};border-radius:var(--x-r-card);background:var(--x-pop);box-shadow:var(--x-pop-shadow);backdrop-filter:none;-webkit-backdrop-filter:none;color:${OS};font-family:var(--x-font-body)}
+${US} .settings-title{margin-bottom:16px;background:none;color:${OS};-webkit-text-fill-color:${OS};font:600 0/28px var(--x-font-display)}${US} .settings-title svg{display:none}${US} .settings-title::before{content:"Settings";font-size:20px;letter-spacing:-.01em}
+${US} .settings-tabs{gap:4px;margin:0 0 12px}${US} .settings-tab{border:0;border-radius:var(--x-r-btn);background:none;color:${OSV};font-size:13px;font-weight:500}${US} .settings-tab:hover{background:var(--x-tile);color:${OS}}${US} .settings-tab.is-active{${TILE2}}
+${US} .settings-subhead{margin:20px 0 4px;color:${OSV};font-size:13px;font-weight:500;letter-spacing:0;text-transform:none}${US} .settings-group>.settings-subhead:first-child{margin-top:8px}
+${US} .settings-option{gap:16px;margin:0;padding:12px 0;${FLAT0};border-bottom:${LINE}}${US} .settings-option:hover{transform:none;background:none}${US} .settings-option-label{color:${OS}}${US} .settings-option>:is(.toggle-switch,select){flex:none}${US} .settings-option svg{color:${OSV}}${US} svg:is([data-icon=image],[data-icon=wave]){filter:grayscale(1)}
+${US} .settings-group :is(span,small,label):not([style*=color],.settings-option-label){color:${OSV}}${US} .settings-option [class*=plus]{${TILE2}}
+${US} .toggle-switch{width:40px;height:24px;border-radius:12px;background:var(--x-track);box-shadow:none}${US} .toggle-switch::after{top:3px;left:3px;width:18px;height:18px;background:#FFFFFF;box-shadow:none;transition:transform .16s}${US} .toggle-switch.active{background:var(--x-ink)}${US} .toggle-switch.active::after{transform:translateX(16px);background:var(--x-pop)}
+${US} :is(.settings-select,.cyber-bg-btn){border:${LINE};border-radius:var(--x-r-btn);background-color:var(--x-tile);color:${OS}}${US} .settings-select option{background:var(--x-pop);color:${OS}}${US} input[type=range]{accent-color:var(--x-ink)}
+${US} .close-modal-button{height:40px;padding:0;border:0;border-radius:var(--x-r-btn);background:var(--x-fill);color:var(--x-on-fill);box-shadow:none;transform:none}${US} .close-modal-button svg{display:none}
+html.atc-biz .ws-time .ws-big,html.atc-biz .atc-pop:not(.st-over) .atc-big,html.atc-biz .atc-time:not(.st-over) .atc-big{color:var(--x-ink)}
+${US} .settings-option-label [style*="0.62rem"]{padding:1px 6px!important;border-radius:var(--x-r-btn-inner)!important;background:var(--x-tile-2)!important;color:${OS}!important;font-weight:500!important;letter-spacing:0!important}`;
 // CYBERPUNK on the web theme's pages. Effects (cyFx, data-cy-fx): Calm glitches once on load and on hover and boots the cards in; Full adds
 // the crawling hazard band, the scan line, the drifting grid and the title bursts; Performance has none of it. Endless ones follow --x-anim
 // and the widget's calm-while-playing. Full moves even under reduced motion (picking it is asking for it); Calm obeys it. Transform, opacity or a band's background-position only.
@@ -2041,7 +2158,7 @@ const CY_CSS = () => `
 /* Every surface that cut its corners with a clip takes the palette's corner shape instead. */
 ${BEV ? cutSel().map(s => `html[data-x-fam=cyber] ${s}{corner-shape:var(--x-cs)}`).join('') : ''}
 html[data-x-fam=cyber] .atc-chip-b{border-radius:0 0 0 8px;corner-shape:var(--x-cs)}html[data-x-fam=cyber] .atc-chip-t{border-radius:0 8px 0 0;corner-shape:var(--x-cs)}
-html[data-x-fam=cyber] :is(.atc-k,.atc-btn,.atc-chip-b,.atc-srch){font-family:${CYL};font-weight:700}html[data-x-fam=cyber] .atc-k{font-size:13px;letter-spacing:.08em}html[data-x-fam=cyber] :is(.atc-chip-b,.atc-srch,.atc-btn){font-size:15px}
+html[data-x-fam=cyber] :is(.atc-k,.atc-btn,.atc-chip-b,.atc-srch){font-family:${CYL};font-weight:700}html[data-x-fam=cyber] .atc-k{font-size:13px;letter-spacing:.08em}@container (max-width:379px){html[data-x-fam=cyber] .atc-time .atc-k{letter-spacing:0}}@container (max-width:299px){html[data-x-fam=cyber] .atc-time .atc-k{font-size:12px;letter-spacing:0}}@container (max-width:259px){html[data-x-fam=cyber] .atc-time .atc-k{font-size:11px}}html[data-x-fam=cyber] :is(.atc-chip-b,.atc-srch,.atc-btn){font-size:15px}
 html[data-x-fam=cyber] :is(.atc-pop,.atc-time) :is(.atc-k,.atc-big){color:var(--x-cd)}html[data-x-fam=cyber] :is(.atc-pop,.atc-time) .atc-big{text-shadow:0 0 calc(26px*var(--rt-glow-k,.6)) color-mix(in srgb,var(--x-cd) calc(80%*var(--rt-glow-k,.6)),transparent)}
 html[data-x-fam=cyber]:root{--x-r-btn-c:0px 8px 0px 8px}html[data-x-fam=cyber] :is(.atc-srch,.atc-chip>button,.atc-btn.is-tonal){box-shadow:none}
 /* pop-ups: one dark plate; the kind shows on its edge */
@@ -2523,7 +2640,7 @@ function reqAct(e) {
 }
 let reqT = 0, reqL = [], nudge = false, rnote = null, todL = [];
 function paintReq(onAtt) {
-    if (Date.now() - reqT > 5000) { reqT = Date.now(); const plus = !!(ATC.plus && ATC.plus()); reqL = plus ? requests() : []; reqWatch(reqL); nudge = plus && nudgeDue(times()); todL = plus ? todayRows() : []; if (plus) { palLearn(); palMe(); } }
+    if (Date.now() - reqT > 5000) { reqT = Date.now(); const plus = !!(ATC.plus && ATC.plus()); reqL = plus ? requests() : []; reqWatch(reqL); reqL = reqL.filter(reqShown); nudge = plus && nudgeDue(times()); todL = plus ? todayRows() : []; if (plus) { palLearn(); palMe(); } }
     const tdRows = todL.map(t => `<li>${esc(t)}</li>`).join(''), rows = reqL.map(x => `<li><span>${esc(x.what)}</span><i class="atc-st is-${reqTone(x.st)}">${esc(x.st)}</i></li>`).join(''), k = rows + nudge + tdRows;
     const canAsk = !!window.Notification && Notification.permission === 'default', plusNow = !!(ATC.plus && ATC.plus());
     if (chip && chip.isConnected) {
@@ -2536,13 +2653,14 @@ function paintReq(onAtt) {
     if (!t) { if (rnote) { rnote.remove(); rnote = null; } return; }
     if (!rnote) { rnote = D.createElement('div'); rnote.className = 'atc-rn'; rnote.addEventListener('click', reqAct); }
     // One row of two pills (My month, Requests + pending count); the requests open in a popover, by type, newest first.
-    if (rnote.dataset.sig !== k + canAsk) { rnote.dataset.sig = k + canAsk; const pend = reqL.filter(x => reqTone(x.st) === 'wait').length, IC = { lv: 'event_busy', ls: 'more_time', ec: 'more_time', vp: 'id_card' };
-        const items = reqL.map(x => { const [a, ...b] = x.what.split(' · '); return `<li><span class="atc-rqi">${sym(IC[x.id.slice(0, 2)] || 'receipt_long')}</span><span class="atc-rqt"><b>${esc(a)}</b><small>${esc(b.join(' · '))}</small></span><i class="atc-st is-${reqTone(x.st)}">${esc(x.st)}</i></li>`; }).join('');
+    if (rnote.dataset.sig !== k + canAsk) { rnote.dataset.sig = k + canAsk; const wait = reqL.filter(x => reqTone(x.st) === 'wait'), rest = reqL.filter(x => !wait.includes(x)), pend = wait.length, IC = { ls: ['more_time', 'low'], ec: ['more_time', 'ok'], vp: ['id_card', 'home'] };
+        const li = x => { const [a, ...b] = x.what.split(' · '), i = IC[x.id.slice(0, 2)], t = i ? { ic: sym(i[0]), c: LT_C[i[1]] } : ltOf(a); return `<li><span class="atc-rqi" style="--c:${t.c}">${t.ic}</span><span class="atc-rqt"><b>${esc(a)}</b><small>${esc(b.join(' · '))}</small></span><i class="atc-st is-${reqTone(x.st)}">${esc(x.st)}</i></li>`; };
+        const grp = (l, a) => a.length ? (wait.length && rest.length ? `<li class="atc-rqg">${l}</li>` : '') + a.map(li).join('') : '', items = grp('Waiting', wait) + grp('Answered', rest);
         rnote.innerHTML = `<div class="atc-rn-bar"><button type="button" class="atc-btn is-tonal atc-mo-open" data-act="month">${sym('calendar_month')}<span>My month &amp; leave</span></button>`
             + (reqL.length ? `<button type="button" class="atc-btn is-tonal atc-rq-b" popovertarget="atc-rq-pop" aria-haspopup="dialog">${sym('receipt_long')}<span>Requests</span>${pend ? `<b class="atc-rq-n" title="${pend} pending">${pend}</b>` : ''}</button>` : '') + '</div>'
             + (nudge ? NUDGE_HTML.replace(' hidden', '') : '') + (todL.length ? `<div class="atc-td"><b>Today</b><ul>${tdRows}</ul></div>` : '')
-            + (reqL.length ? `<div id="atc-rq-pop" class="atc-rqp" popover role="dialog" aria-label="My requests"><div class="atc-rqp-h"><span><b>My requests</b><small>Leave, late sitting, early coming and vehicle passes${pend ? ' · ' + pend + ' pending' : ''}</small></span><button type="button" popovertarget="atc-rq-pop" popovertargetaction="hide" aria-label="Close">${sym('close')}</button></div><ul>${items}</ul>`
-                + `<div class="atc-rqp-f">${canAsk ? '<button type="button" class="atc-lnk" data-act="notify">Notify me when a status changes</button>' : ''}<a class="atc-lnk" href="#/time-absence/leave-record">Leave Record</a></div></div>` : ''); }
+            + (reqL.length ? `<div id="atc-rq-pop" class="atc-rqp" popover role="dialog" aria-label="My requests"><div class="atc-rqp-h"><span><b>My requests</b><small>Last 30 days${pend ? ' · ' + pend + ' pending' : ''}</small></span><button type="button" popovertarget="atc-rq-pop" popovertargetaction="hide" class="atc-x" aria-label="Close">${sym('close')}</button></div><ul>${items}</ul>`
+                + `<div class="atc-rqp-f">${canAsk ? `<button type="button" class="atc-btn is-tonal" data-act="notify">${icon('bell')}Notify me of changes</button>` : ''}<a class="atc-btn is-tonal" href="#/time-absence/leave-record">Leave Record</a></div></div>` : ''); }
     const before = mnote && mnote.isConnected ? mnote : t; if (rnote.nextElementSibling !== before) before.before(rnote);
 }
 
@@ -2976,6 +3094,7 @@ main{height:100%;box-sizing:border-box;padding:0 max(6px,4vw);display:flex;align
 .mood:hover{background:color-mix(in srgb,var(--pr) 28%,transparent)}.txt{min-width:0;display:flex;flex-direction:column;gap:2px}
 .time{font:700 clamp(18px,min(11.5vw,42vh),44px)/1 var(--fn),system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .label{font-size:clamp(8px,min(3.2vw,12vh),11px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--osv);white-space:nowrap}
+.quiet .label{font-size:clamp(10px,min(4.8vw,15vh),13px);font-weight:500;letter-spacing:0;text-transform:none}
 .rail{width:max(6px,1.6vw);height:clamp(24px,62vh,72px);flex:none;border-radius:99px;background:var(--tr);display:flex;align-items:flex-end;overflow:hidden}.rail i{width:100%;background:var(--pr);transition:height .6s ease}
 @media (max-width:230px){.label{display:none}}@media (max-width:170px){.rail{display:none}}`;
 let fw = null;
@@ -2990,7 +3109,7 @@ async function floatWin() {
         const tick = () => { const { st, act, left, shift } = times(), cs = getComputedStyle(H), v = n => cs.getPropertyValue(n), b = d.body;
             [['sc', '--md-sys-color-surface-container'], ['os', '--md-sys-color-on-surface'], ['osv', '--md-sys-color-on-surface-variant'], ['pr', '--md-sys-color-primary'], ['tr', '--x-track'], ['fn', '--x-font-num']]
                 .forEach(([k, n]) => b.style.setProperty('--' + k, v(n)));
-            put(q('.time'), { live: hms(left), over: '+' + hms(-left), out: hms(act) }[st] || hms(null));
+            b.classList.toggle('quiet', H.classList.contains('atc-aurora') || H.classList.contains('atc-biz')); put(q('.time'), { live: hms(left), over: '+' + hms(-left), out: hms(act) }[st] || hms(null));
             put(q('.label'), { live: 'Left in shift', over: 'Overtime', out: 'Worked today', none: 'Not checked in' }[st] || 'Today');
             put(q('.mood'), (P().emojiSet === 'none' ? '' : MOOD[st]) || '✕');
             const pct = Math.round(act == null ? 0 : Math.min(1, act / shift) * 100) + '%'; if (q('.rail i').style.height !== pct) q('.rail i').style.height = pct; };
@@ -3134,8 +3253,8 @@ ATC.vars = () => { const cs = getComputedStyle(H), v = n => cs.getPropertyValue(
         low: v('--x-low'), tense: v('--x-tense'), void: v('--x-void'), up: v('--x-ok'), run: v('--x-tense'), home: v('--x-home') }; };
 ATC.apply = () => {
     const p = P(), mat = p.displayTheme === 'material', lg = p.displayTheme === 'liquid', glass = lg || p.displayTheme === 'glassmorphic';
-    H.dataset.atcTheme = p.displayTheme; H.classList.toggle('atc-mat', mat); H.classList.toggle('atc-liquid', lg); const cy = p.displayTheme === 'retro-futuristic'; H.classList.toggle('atc-cy', cy); if (cy) H.dataset.cyFx = cyFx(p); else delete H.dataset.cyFx; H.classList.toggle('lg-nofx', p.lgHoverFx === false);
+    H.dataset.atcTheme = p.displayTheme; H.classList.toggle('atc-mat', mat); H.classList.toggle('atc-liquid', lg); const biz = p.displayTheme === 'business', au = glass && !lg; H.classList.toggle('atc-aurora', au); H.classList.toggle('atc-biz', biz); const cy = p.displayTheme === 'retro-futuristic'; H.classList.toggle('atc-cy', cy); if (cy) H.dataset.cyFx = cyFx(p); else delete H.dataset.cyFx; H.classList.toggle('lg-nofx', p.lgHoverFx === false);
     if (lg) safe('lgDark', lgDarkOnly);
-        style('atc-base-css', BASE_CSS); style('atc-loader-css', LOADER_CSS); style('atc-skin-css', SKIN_CSS); style('atc-cy-css', cy ? CY_CSS() + MYI_CSS + CYS_CSS + CYW_CSS() : null); style('atc-mat-css', mat ? MAT_CSS : null); style('atc-lg-css', lg ? LG_CSS() + MYI_CSS + LGW_CSS : glass ? AU_CSS : null);
+        style('atc-base-css', BASE_CSS); style('atc-loader-css', LOADER_CSS); style('atc-skin-css', SKIN_CSS); style('atc-cy-css', cy ? CY_CSS() + MYI_CSS + CYS_CSS + CYW_CSS() : null); style('atc-mat-css', mat ? MAT_CSS : null); style('atc-lg-css', lg ? LG_CSS() + MYI_CSS + LGW_CSS : au || biz ? (au ? AU_CSS : '') + MYI_CSS + UN_CSS : null);
     ATC.tick(ATC.onAtt());
 };

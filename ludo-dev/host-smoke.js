@@ -177,6 +177,8 @@ const EXPORTS = `
         revalidateAchievements, collectGameBests, buildPlayerSnapshot,
         applyPlayerRecordToLocal, ACHIEVEMENTS, ACHIEVEMENT_XP, achTier, achMedal, achRarestFirst,
         collectGameModeBests, applySnakeModeBests, LB_BOARDS,
+        ACCOUNT_KEYS, RG_LIST, rgS, achOn, lbBoardRowsHtml, atcGamePlaying,
+        set board(v) { leaderboardData = v; }, set me(v) { lbClientId = v; }, set game(v) { currentGame = v; },
         AC_MAX_XP_PER_GAME, LUDO_CANVAS_W, LUDO_CANVAS_H, LUDO_SAFE_RING,
         get userXP() { return userXP; },
         get prefs() { return userPreferences; },
@@ -226,9 +228,10 @@ ok('each has an XP value',
    ['ludoChamp', 'ludoFlawless', 'ludoHunter'].every(k => H.ACHIEVEMENT_XP[k] > 0));
 // 30 before Snake v2, which added six (snakeEndless, snakeWalled,
 // snakeGourmand, snakeCampaign, snakeConqueror, snakeLong); Pool v2 added Called It, and
-// snooker (S6) Century and Maximum; AimLab's ranked modes Sprinter, Survivor, Giant Slayer, Campaigner; Keystorm its two.
+// snooker (S6) Century and Maximum; AimLab's ranked modes Sprinter, Survivor, Giant Slayer, Campaigner (all six of AimLab's now retired); Keystorm its two; the
+// shooting range six.
 const total = Object.keys(H.ACHIEVEMENTS).length;
-ok('achievement grid total is 45', total === 45, 'got ' + total);
+ok('achievement grid total is 51, 7 of them retired', total === 51 && Object.values(H.ACHIEVEMENTS).filter(a => a.retired).length === 7, 'got ' + total);
 
 head('Achievement icons (POOL_V2_PLAN.md, Achievement icons)');
 {
@@ -239,8 +242,8 @@ head('Achievement icons (POOL_V2_PLAN.md, Achievement icons)');
     ok('no two share a glyph', new Set(keys.map(k => A[k].d)).size === keys.length);
     const by = {};
     keys.forEach(k => { const t = H.achTier(k); by[t] = (by[t] || 0) + 1; });
-    ok('tiers follow ACHIEVEMENT_XP: 12 common, 22 rare, 9 epic, 2 legendary',
-       by.common === 12 && by.rare === 22 && by.epic === 9 && by.legendary === 2, JSON.stringify(by));
+    ok('tiers follow ACHIEVEMENT_XP: 12 common, 27 rare, 10 epic, 2 legendary',
+       by.common === 12 && by.rare === 27 && by.epic === 10 && by.legendary === 2, JSON.stringify(by));
     ok('Centurion and Legend are the legendary pair, Maximum is epic',
        H.achTier('centurion') === 'legendary' && H.achTier('level100') === 'legendary' && H.achTier('snookerMaximum') === 'epic');
     const leg = H.achMedal('level100', 40), lock = H.achMedal('level100', 40, true), small = H.achMedal('firstDay', 20);
@@ -336,7 +339,7 @@ const cues = JSON.parse(store.poolCueRecord);
 ok('restore keeps each cue\'s highest win count', cueSnap.poolCueRecord.ember === 12 && cues.ember === 12 && cues.crown === 3 && cues.malachite === 9, store.poolCueRecord);
 
 // A corrupt value reads as its default: the snapshot and the restore carry on.
-Object.assign(store, { poolRecord: '{bad', snookerRecord: 'nope', reflexHighScores: '{', prayerCount: 'x', userXP: '{' });
+Object.assign(store, { poolRecord: '{bad', snookerRecord: 'nope', rangeBests: '{', prayerCount: 'x', userXP: '{' });
 let corrupt = null;
 try { corrupt = H.buildPlayerSnapshot(); H.applyPlayerRecordToLocal(snap); } catch (e) { corrupt = e; }
 ok('corrupt storage neither throws nor syncs garbage',
@@ -388,10 +391,10 @@ ok('revalidate restores Called It from poolWinsByTier', H.userXP.achievements.in
        !['centurion', 'level50', 'gamer50', 'streak30', 'snakeWalled', 'snakeConqueror', 'snakeGourmand', 'snakeLong'].some(has) && x.totalXP === xp0);
     x.achievements = [];
     H.checkGameAchievements('snooker', { vsCPU: false, highBreak: 147 });
-    H.checkGameAchievements('reflex', { avgTime: 210, falseStarts: 1 });
+    H.checkGameAchievements('aim', { mode: 'line', medal: 2, value: 1950, accuracy: 89, medals: [3, 3, 3, 2, 0] });
     H.checkGameAchievements('snake', { mode: 'walled', score: 40, bigEaten: 10, stagesCleared: 5 });
-    ok('live checks: 2 Players\' breaks and a false start earn nothing; a walled 40 and 10 golden bites do',
-       !has('snookerCentury') && !has('lightning') && has('snakeWalled') && has('snakeCharmer') && has('snakeGourmand') && !has('snakeEndless') && !has('snakeCampaign'));
+    ok('live checks: 2 Players\' breaks and a firing line at 89% earn nothing; a walled 40 and 10 golden bites do',
+       !has('snookerCentury') && !has('rangeLine') && !has('rangeMedals') && has('snakeWalled') && has('snakeCharmer') && has('snakeGourmand') && !has('snakeEndless') && !has('snakeCampaign'));
     delete store.snakeHighScores; delete store.snakeLevelsBest;
     Object.assign(x, JSON.parse(saved));
     // The score ladders: the first step reached pays, plus that game's bonuses (and any achievement).
@@ -400,9 +403,10 @@ ok('revalidate restores Called It from poolWinsByTier', H.userXP.achievements.in
         H.awardGameXP(game, perf);
         return x.totalXP - t0 - x.achievements.filter(k => a0.indexOf(k) < 0).reduce((n, k) => n + (H.ACHIEVEMENT_XP[k] || 50), 0);
     };
-    ok('XP ladders: retired Flappy 0, reflex 200 ms clean 65 + 15, breakout 99 at level 2 12 + 16, aim 0 pts at 80% 12 + 15',
-       paid('flappy', { score: 10 }) === 0 && paid('reflex', { avgTime: 200, falseStarts: 0 }) === 80 &&
-       paid('breakout', { score: 99, level: 2 }) === 28 && paid('aim', { score: 0, accuracy: 80 }) === 27);
+    ok('XP ladders: retired Flappy and RefleX 0, breakout 99 at level 2 12 + 16; the range: silver on the Depot 60 + 15, a new best 20 more, a run past the targets nothing',
+       paid('flappy', { score: 10 }) === 0 && paid('reflex', { avgTime: 200, falseStarts: 0 }) === 0 &&
+       paid('breakout', { score: 99, level: 2 }) === 28 && paid('aim', { mode: 'depot', medal: 2, hits: 20 }) === 75 &&
+       paid('aim', { mode: 'alley', medal: 1, hits: 9, isHighScore: true }) === 55 && paid('aim', { mode: 'alley', medal: 0, hits: 0, isHighScore: true }) === 0);
 }
 {
     const xp0 = H.userXP.totalXP, s0 = H.userXP.gameSessions || 0;
@@ -467,6 +471,58 @@ ok('…and Maximum from a 147', H.userXP.achievements.indexOf('snookerMaximum') 
     ok('the Snooker board: Pro, Hard, Normal, Easy, All-time, Hot-seat, Online and High break, points on the last',
        Object.keys(B.modes).join() === 'pro,hard,normal,easy,cpu,pvp,online,highBreak' && B.unit === 'wins' && B.units.highBreak === 'pts' && B.notes.highBreak && B.icon === 'snooker');
     ok('pool\'s and Ludo\'s boards keep their All-time notes', /predate/.test(H.LB_BOARDS.pool.notes.cpu) && /predate/.test(H.LB_BOARDS.ludo.notes.cpu));
+}
+
+head('The shooting range\'s data');
+{
+    const x = H.userXP, saved = JSON.stringify(x), kept = Object.assign({}, store), AIMLAB = ['sharpshooter', 'lightning', 'aimSprinter', 'aimSurvivor', 'aimGiantSlayer', 'aimCampaigner'];
+    const has = id => x.achievements.indexOf(id) !== -1, mine = () => H.RG_LIST.map(m => JSON.parse(store.rangeBests)[m]).join();
+    // AimLab's own keys stay in the browser: never sent, never worth a badge again.
+    const old = { aimLab: '{"bests":{"sprint|2d|normal":10400},"rec":{"golds":9,"boss":1}}', aimChaosHighScore: '655', reflexHighScores: '{"screen":{"best":187}}' };
+    Object.assign(store, old, { rangeBests: '{"alley":14320,"line":2140,"golds":3,"clean":1,"splits":{"alley":{"1":3000}}}' });
+    x.achievements = ['aimSprinter']; const xp0 = x.totalXP;
+    H.revalidateAchievements();
+    ok('AimLab\'s badges: the one held stays, none is granted, no XP moves', AIMLAB.filter(has).join() === 'aimSprinter' && x.totalXP === xp0, x.achievements.join());
+    ok('the total counts a retired badge only for who holds it', Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, [])).length === 44 && Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, x.achievements)).length === 45);
+    const sent = H.collectGameModeBests();
+    ok('the upload has the range\'s bests, and neither its golds, clean and splits nor AimLab\'s scores',
+       Object.keys(sent).filter(k => /^(aim|reflex):/.test(k)).sort().join() === 'aim:rangeLine,reflex:rangeAlley' && !/splits/.test(JSON.stringify(H.buildPlayerSnapshot())), JSON.stringify(sent));
+    H.applySnakeModeBests({ 'reflex:rangeAlley': 15000, 'reflex:rangeLoop': 22000, 'reflex:rangeDepot': null, 'aim:rangeLine': 2600, 'reflex:rangeDraw': -5, 'aim:sprint': 9 });
+    ok('a restore lowers times, raises points and skips odd values', mine() === '14320,22000,,2600,' && JSON.parse(store.rangeBests).splits.alley[1] === 3000, store.rangeBests);
+    ok('AimLab\'s own keys are as they were', Object.keys(old).every(k => store[k] === old[k]));
+    ok('a logout clears the bests, not the mouse feel or AimLab\'s keys', H.ACCOUNT_KEYS.includes('rangeBests') && !['rangeSettings', ...Object.keys(old)].some(k => H.ACCOUNT_KEYS.includes(k)));
+
+    // Boards: old clients, odd values and mine.
+    const P = (clientId, v, more) => Object.assign({ clientId, displayName: clientId, gameModeBests: { 'reflex:rangeAlley': v, 'aim:rangeLine': v } }, more);
+    H.me = 'me'; H.board = [P('slow', 21340), P('me', 14300), P('quick', 11050), P('nil', null), P('txt', 'x'), P('zero', 0), P('neg', -5), { clientId: 'old', gameBests: { aim: 700 } }, { clientId: 'lab', gameModeBests: { 'aim:chaos': 510, 'reflex:screen': 187 } }];
+    const row = m => [...H.lbBoardRowsHtml('aim', m).matchAll(/<tr class="([^"]*)">[\s\S]*?lb-board-value">([^<]*) <span class="lb-board-unit">([^<]*)/g)].map(r => (r[1] ? '*' : '') + r[2] + r[3]).join(' ');
+    ok('times rank low first in seconds, points high first, my row marked, old and odd records left out', row('alley') === '11.05s *14.30s 21.34s' && row('line') === '21,340pts *14,300pts 11,050pts', row('alley') + ' | ' + row('line'));
+    H.board = [];
+
+    // XP: every mode, medal, new best and hit count; a session exactly when it pays.
+    x.achievements = Object.keys(H.ACHIEVEMENTS); store.atcDaily = JSON.stringify(Object.assign(JSON.parse(store.atcDaily), { done: [1, 1, 1] }));
+    let bad = 0, max = 0;
+    H.RG_LIST.forEach(mode => [0, 1, 2, 3].forEach(medal => [false, true].forEach(isHighScore => [0, 9, 60].forEach(hits => {
+        const t = x.totalXP, s = x.gameSessions; H.awardGameXP('aim', { mode, medal, isHighScore, hits, name: mode, text: '1' });
+        const got = x.totalXP - t, want = (medal ? [0, 35, 60, 90][medal] + ({ loop: 8, depot: 15 }[mode] || 0) : Math.min(15, hits)) + (isHighScore && hits ? 20 : 0);
+        max = Math.max(max, got); if (got !== want || x.gameSessions - s !== (got > 0 ? 1 : 0)) bad++;
+    }))));
+    ok('120 results pay by the rule, 125 at most, and count a session only when they pay', bad === 0 && max === 125, bad + ' wrong, most ' + max);
+
+    // Badges, each at its own limit.
+    const RANGE = Object.keys(H.ACHIEVEMENTS).filter(k => /^range/.test(k)), got = p => { x.achievements = []; H.checkGameAchievements('aim', p); return x.achievements.join(); };
+    ok('each badge at its own limit, and not a step short', got({ mode: 'alley', medal: 3 }) === 'rangeAlley' && got({ mode: 'loop', medal: 3, clean: true }) === '' && got({ mode: 'depot', clean: true }) === 'rangeClean' &&
+       got({ mode: 'line', value: 1900, accuracy: 90 }) === 'rangeLine' && got({ mode: 'line', value: 1899, accuracy: 99 }) === '' && got({ mode: 'draw', medal: 3 }) === 'rangeDraw' && got({ mode: 'draw', medal: 2 }) === '' &&
+       got({ mode: 'loop', medals: [1, 1, 1, 1, 0] }) === '' && got({ mode: 'loop', medals: [1, 1, 1, 1, 1] }) === 'rangeMedals' && got({ mode: 'loop', medals: [3, 3, 3, 3, 3] }) === 'rangeMedals,rangeMaster');
+    const t1 = x.totalXP; H.checkGameAchievements('aim', { mode: 'loop', medals: [3, 3, 3, 3, 3] }); ok('…and paid once', x.totalXP === t1);
+    x.achievements = []; store.rangeBests = '{"alley":11000,"loop":16000,"depot":26000,"line":3200,"draw":520}'; H.revalidateAchievements();
+    ok('five golds in storage bring back four, silently (Dead Eye and Clean Sweep they cannot prove)', RANGE.filter(has).join() === 'rangeAlley,rangeDraw,rangeMedals,rangeMaster' && x.totalXP === t1, x.achievements.join());
+
+    // A game in play: the countdown and the run, not the menu, a pause, the results or another game.
+    makeEl('total-time-summary'); const R = H.rgS, was = { on: R.on, state: R.state, paused: R.paused }, live = (game, on, state, paused) => { H.game = game; Object.assign(R, { on, state, paused }); return H.atcGamePlaying(); };
+    ok('a run counts as a game in play', live('aim', true, 'run', false) && !live('aim', true, 'menu', false) && !live('aim', true, 'run', true) && !live('aim', true, 'done', false) && !live('snake', true, 'run', false));
+    Object.assign(R, was); H.game = 'snake'; delete elements['total-time-summary'];
+    Object.keys(store).forEach(k => { if (!(k in kept)) delete store[k]; }); Object.assign(store, kept); Object.assign(x, JSON.parse(saved));
 }
 
 head('Settings toggles reach the rules engine');

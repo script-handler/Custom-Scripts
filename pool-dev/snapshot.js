@@ -2,7 +2,7 @@
 // as a PNG: the real canvas, real fonts and real gradients, which the
 // software rasterizer in preview.js cannot show.
 //
-//   node pool-dev/snapshot.js [out-dir] [scene …]
+//   node pool-dev/snapshot.js [out-dir] [scene …]          --gpu: the GPU renderer, not the 2D painter
 //
 // A scene is a name from SCENES below, or a raw query string such as
 // "scene=mid&camera=3d&lean=80". With no scenes, all of SCENES render.
@@ -211,7 +211,7 @@ const SCENES = {
 
 const CHROME = require('./browser').browserPath();     // Chrome, else Edge, or POOL_BROWSER
 const CHECK = process.argv.includes('--check');         // also run the page's HUD audit on each scene
-const ARGS = process.argv.slice(2).filter(a => a !== '--check');
+const ARGS = process.argv.slice(2).filter(a => a !== '--check' && a !== '--gpu');
 const outDir = ARGS[0] || path.join(os.tmpdir(), 'pool-snapshots');
 const picks = ARGS.slice(1);
 // The widget's narrow column (350 wide on screens up to 1400 px, so 316 for the HUD):
@@ -230,7 +230,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     fs.mkdirSync(outDir, { recursive: true });
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'pool-chrome-'));
     const port = 9300 + Math.floor(Math.random() * 400);
-    const proc = spawn(CHROME, ['--headless=new', '--disable-gpu', '--remote-debugging-port=' + port,
+    const proc = spawn(CHROME, ['--headless=new', ...require('./browser').gpuArgs(), '--remote-debugging-port=' + port,
         '--allow-file-access-from-files', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
     // Each run's profile is ~55 MB; left behind they filled the disk.
     process.on('exit', () => { try { proc.kill(); } catch (_) {} try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch (_) {} });

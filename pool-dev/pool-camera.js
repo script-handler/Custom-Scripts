@@ -68,13 +68,14 @@
     // A perspective pose: eye, target, up hint and focal length. Sized in ball diameters, so
     // snooker frames like pool. focus: cue ball to contact, table units (none: no zoom).
     // far: [[along, across], …] aim-frame points (the far rail, the object ball's pocket) kept in view.
-    function pcChase(cue, aim, lean, W, H, cfg, focus, far) {
+    // clear: px at the top the HUD's header takes (0 without one); the same in the poses below.
+    function pcChase(cue, aim, lean, W, H, cfg, focus, far, clear) {
         const R = cfg ? cfg.ballR : 14, D = 2 * R, lean0 = Math.max(0, Math.min(100, lean));
         const z0 = 1 + (pcZoom(focus, D) - 1) * (1 - lean0 / 100);
         const phi = Math.max(pcLeanLerp(PC_CHASE.phi, lean0) * Math.PI / 180, Math.atan(pcCueRise(cue, aim, cfg)) + PC_EYE_OVER), dist0 = pcLeanLerp(PC_CHASE.dist, lean0) * D, drop0 = pcLeanLerp(PC_CHASE.drop, lean0);
         let z = z0, u = 1, drop, F, back, up;
         // [along, across, pad, top, side room]; a far point's demands ease in with its cone weight.
-        const m = PC_SURVEY_MARGIN, pts = [];
+        const m = { side: PC_SURVEY_MARGIN.side, top: Math.max(PC_SURVEY_MARGIN.top, clear || 0) }, pts = [];
         if (focus > 0) pts.push([focus, 0, 1.6 * R, m.top, W / 2 - m.side]);
         (far || []).forEach(([a, s]) => {
             const t = Math.max(0, Math.min(1, (PC_FAR_CONE * a - Math.abs(s)) / (PC_FAR_FADE * PC_FAR_CONE * a))), k = t * t * (3 - 2 * t);
@@ -114,11 +115,11 @@
 
     // Straight down, screen-up = +y. The long focal length keeps it near
     // orthographic, so the cut to and from 2D barely moves anything.
-    function pcBroadcast(W, H, cfg) {
+    function pcBroadcast(W, H, cfg, clear) {
         const { OX, OY } = pcTableExtent(cfg);
-        const F = 4 * H, top = pcRailTop(cfg);    // fit the rail top
-        const h = top + F * Math.max(OX / (W / 2 - PC_MARGIN), OY / (H / 2 - PC_MARGIN));
-        return { kind: 'persp', eye: [0, 0, h], target: [0, 0, 0], up: [0, 1, 0], F, W, H };
+        const F = 4 * H, top = pcRailTop(cfg), c = clear || 0;    // fit the rail top
+        const h = top + F * Math.max(OX / (W / 2 - PC_MARGIN), OY / ((H - c) / 2 - PC_MARGIN)), y = c / 2 * h / F;
+        return { kind: 'persp', eye: [0, y, h], target: [0, y, 0], up: [0, 1, 0], F, W, H };
     }
 
     // Standing up after the shot: facing the way it went, high and pulled back
@@ -128,9 +129,9 @@
     const PC_SURVEY_MARGIN = { side: 14, top: 52, bottom: 14 };
     const PC_APRON_Z = -46;            // the apron's bottom edge, as the renderer draws it
 
-    function pcSurvey(aim, W, H, cfg) {
+    function pcSurvey(aim, W, H, cfg, clear) {
         const { OX, OY } = pcTableExtent(cfg);
-        const top = pcRailTop(cfg), F = 1.1 * H, m = PC_SURVEY_MARGIN;
+        const top = pcRailTop(cfg), F = 1.1 * H, m = Object.assign({}, PC_SURVEY_MARGIN, clear > PC_SURVEY_MARGIN.top ? { top: clear } : null);
         const cx = W / 2, cy = (m.top + H - m.bottom) / 2;     // the middle of the clear box
         const corners = [];
         [top, PC_APRON_Z].forEach(z => [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => corners.push([a * OX, b * OY, z])));
@@ -283,7 +284,7 @@
     const PC_HOLD_ZOOM = 2.2, PC_HOLD_MS = 110;
 
     function pcDirector(W, H, cfg) {
-        return { W, H, cfg, key: null, from: null, t: 1, ms: 1, pose: null, base: null, survey: null, focus: 0, far: null, farKey: 'chase', peekAngle: 0, zoom: 0 };
+        return { W, H, cfg, clear: 0, key: null, from: null, t: 1, ms: 1, pose: null, base: null, survey: null, focus: 0, far: null, farKey: 'chase', peekAngle: 0, zoom: 0 };
     }
 
     // The lens at k (0–1): focal up to PC_HOLD_ZOOM, the centre ray swung onto `at` (none: straight ahead). Eye unmoved.
@@ -327,15 +328,15 @@
         // Z's zoom centres the target: the contact (the Eye view: the pocket), else the rail ahead.
         const R = dir.cfg ? dir.cfg.ballR : 14;
         const ahead = (o, a) => { const s = dir.focus > 0 ? dir.focus : dir.far && dir.far[0] ? dir.far[0][0] : 0; return s > 0 ? [o[0] + Math.cos(a) * s, o[1] + Math.sin(a) * s, R] : null; };
-        if (pcPeekOn(input)) return { key: 'peek', zoomAt: ahead(input.peek.at, dir.peekAngle), pose: pcChase(input.peek.at, dir.peekAngle, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
+        if (pcPeekOn(input)) return { key: 'peek', zoomAt: ahead(input.peek.at, dir.peekAngle), pose: pcChase(input.peek.at, dir.peekAngle, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far, dir.clear) };
         if (two) return { key: 'ortho', pose: pcOrtho(dir.W, dir.H, dir.cfg) };
         if (input.phase === 'moving') {
-            if (input.shotCam !== '3d') return { key: 'broadcast', pose: pcBroadcast(dir.W, dir.H, dir.cfg) };
+            if (input.shotCam !== '3d') return { key: 'broadcast', pose: pcBroadcast(dir.W, dir.H, dir.cfg, dir.clear) };
             // Stay in 3D: face the way the shot was played, fixed for the whole shot.
-            if (dir.key !== 'survey') dir.survey = pcSurvey(input.aim, dir.W, dir.H, dir.cfg);
+            if (dir.key !== 'survey') dir.survey = pcSurvey(input.aim, dir.W, dir.H, dir.cfg, dir.clear);
             return { key: 'survey', pose: dir.survey };
         }
-        return { key: 'chase', zoomAt: ahead(input.cue, input.aim), pose: pcChase(input.cue, input.aim, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far) };
+        return { key: 'chase', zoomAt: ahead(input.cue, input.aim), pose: pcChase(input.cue, input.aim, input.lean, dir.W, dir.H, dir.cfg, dir.focus, dir.far, dir.clear) };
     }
 
     // Advances by dtMs. A chase target is live (follows aim, lean and focus), so the

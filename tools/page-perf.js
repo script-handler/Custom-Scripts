@@ -1,6 +1,6 @@
 // Frame cost of the whole widget, per theme, while each game is played (PERF_PLAN.md). The userscript runs on
-// AimLab's stand-in portal (aim-dev/host-run.js boot) in headless Chrome with GPU rasterisation. A 1000 Hz pointer
-// is fired at the game's canvas, so Pool and Snooker aim (a full repaint per frame) and AimLab tracks.
+// the shooting range's stand-in portal (aim-dev/host-run.js boot) in headless Chrome with GPU rasterisation. A 1000 Hz pointer
+// is fired at the game's canvas, so Pool and Snooker aim (a full repaint per frame) and the range looks round.
 // Per sample: FPS, frame p95, style recalcs and layouts per second and their ms, script ms.
 // Headless timings are an upper bound; the comparisons between rows hold.
 //
@@ -11,7 +11,7 @@ const { boot, sleep } = require('../aim-dev/host-run');
 const SECS = 2.5, PROBES = process.argv.includes('--probes');
 const THEMES = { glassmorphic: 'Default', 'retro-futuristic': 'Cyberpunk', liquid: 'Liquid', material: 'Material', business: 'Business' };
 const EXPOSE = `
-    window.__pp = { get prefs() { return userPreferences; }, applyPreferences, applyGameMode, poolNewFrame, get pool() { return poolS; }, get aim() { return aimS; },
+    window.__pp = { get prefs() { return userPreferences; }, applyPreferences, applyGameMode, poolNewFrame, get pool() { return poolS; }, get range() { return rgS; }, rgPlay, rgWake,
         stopTick() { cancelAnimationFrame(animationFrameId); }, startTick() { cancelAnimationFrame(animationFrameId); startUpdateLoop(); } };
 `;
 // Page-wide A/B probes; each is undone after its sample.
@@ -38,10 +38,8 @@ const SCENE = {
     snooker: `(async () => { window.switchGame('pool'); await new Promise(r => setTimeout(r, 300)); const S = window.__pp.pool;
         if (S.game !== 'snooker') { const b = document.querySelector('#game-title .pool-cue-switch'); if (b) b.click(); await new Promise(r => setTimeout(r, 400)); }
         window.__pp.poolNewFrame(1); await new Promise(r => setTimeout(r, 300)); const go = document.querySelector('#pool-root [data-ph="startgo"]'); if (go && S.awaitStart) go.click(); return '#pool-root canvas'; })()`,
-    aim3d: `(async () => { window.switchGame('aim'); await new Promise(r => setTimeout(r, 400)); const S = window.__pp.aim;
-        S.st.scen = 'chaos'; S.st.mode = '3d'; S.st.diff = 'normal';
-        const act = a => { const b = document.createElement('button'); b.setAttribute('data-act', a); S.hud.appendChild(b); b.click(); b.remove(); };
-        act('quit'); act('play'); for (let i = 0; i < 60 && S.phase !== 'run'; i++) await new Promise(r => setTimeout(r, 100)); S.locked = true; S.ovKey = ''; return '#aim-root canvas'; })()`,
+    range: `(async () => { window.switchGame('aim'); await new Promise(r => setTimeout(r, 1200)); const S = window.__pp.range; window.__pp.rgPlay('depot'); clearTimeout(S.relock); S.locked = true; window.__pp.rgWake();
+        for (let i = 0; i < 60 && S.run.phase !== 'run'; i++) await new Promise(r => setTimeout(r, 100)); return '#aim-root canvas'; })()`,
     breakout: `(async () => { window.switchGame('breakout'); await new Promise(r => setTimeout(r, 400)); window.startBreakoutGameBtn(); return '#breakout-canvas'; })()`,
 };
 
@@ -83,7 +81,7 @@ async function sample(ctx, theme, scene, probe = 'none') {
     for (let i = 0; i < 100 && !(await ctx.ev("typeof window.switchGame === 'function' && !!window.__pp")); i++) await sleep(200);
     const rows = [];
     const jobs = PROBES
-        ? ['retro-futuristic', 'business'].flatMap(t => ['idle', 'pool', 'aim3d'].flatMap(s => Object.keys(PROBE).map(p => [t, s, p])))
+        ? ['retro-futuristic', 'business'].flatMap(t => ['idle', 'pool', 'range'].flatMap(s => Object.keys(PROBE).map(p => [t, s, p])))
         : Object.keys(THEMES).flatMap(t => Object.keys(SCENE).map(s => [t, s, 'none']));
     for (const [t, s, p] of jobs) {
         try { const r = await sample(ctx, t, s, p); rows.push(r); console.log(`  ${r.theme.padEnd(10)} ${r.scene.padEnd(9)} ${r.probe.padEnd(8)} ${r.calm.padEnd(7)} ${String(r.fps).padStart(3)} fps  p95 ${String(r.p95).padStart(5)} ms  recalc ${r.recalcs}/s ${r.recalcMs} ms  layout ${r.layouts}/s ${r.layoutMs} ms  script ${r.scriptMs} ms`); }

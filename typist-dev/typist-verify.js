@@ -208,8 +208,8 @@ function bot(mode, tier, cpm, opts) {
     if (gmb) {
         const store = { keystorm: JSON.stringify({ bests: { 'text|normal': { score: 900 }, 'code|hard': { score: 640 }, 'text|easy': { score: 0 } } }) };
         const S = load({ store });
-        const run = new Function('lsJSON', 'lsInt', 'loadPoolWinsByMode', 'QF_CAP', gmb + '\nreturn collectGameModeBests();');
-        const out = run((k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; } catch (_) { return f; } }, () => 0, () => ({}), 500000);
+        const run = new Function('lsJSON', 'lsInt', 'loadPoolWinsByMode', 'QF_CAP', 'RG_LIST', gmb + '\nreturn collectGameModeBests();');
+        const out = run((k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; } catch (_) { return f; } }, () => 0, () => ({}), 500000, []);
         const ks = Object.keys(out).filter(k => k.startsWith('typist:')).sort();
         eq(ks, ['typist:hardCode', 'typist:normal'], 'host sends typist:<tier> and typist:<tier>Code, only tiers with a best');
         eq([out['typist:normal'], out['typist:hardCode']], [900, 640], 'with their scores');

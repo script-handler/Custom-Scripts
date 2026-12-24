@@ -43,6 +43,8 @@ const SUITES = [
     ['Snooker',        '../pool-dev/snooker-verify.js'],
     // The sync bot (github-actions-bot, its own repo beside this one): the gameModeBests merge the tier boards need.
     ['Sync bot',       '../pool-dev/sync-verify.js'],
+    // The shooting range (aim-dev/), on pool's graphics and sound: courses, rules, bots, splice, wiring. In a browser: aim-dev/host-run.js.
+    ['Shooting range', '../aim-dev/range-verify.js'],
 ];
 
 const results = [];

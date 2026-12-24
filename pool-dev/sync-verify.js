@@ -190,7 +190,10 @@ const send = (player, players, opts) => dispatch({ player, build_token: 'tok-now
     ok('…and takes a better one', r.player('c1').gameModeBests['reflex:screen'] === 181);
     r = await send(next({ 'reflex:target': 0 }, 1), [stored({ 'reflex:target': 250 })]);
     ok('a RefleX 0 (never scored) does not replace a real time', r.player('c1').gameModeBests['reflex:target'] === 250);
-    // AimLab's ranked boards (aim-dev): aim:* rank high first, Target 3D low first by its reflex: prefix.
+    // The shooting range's boards (aim-dev): its times low first by their reflex: prefix, the line's points high first. AimLab's old keys stay as they are.
+    r = await send(next({ 'reflex:rangeAlley': 14320, 'reflex:rangeDepot': 41000, 'aim:rangeLine': 2140 }, 1), [stored({ 'reflex:rangeAlley': 15100, 'reflex:rangeDepot': 39800, 'aim:rangeLine': 2600, 'aim:chaos': 510 })]);
+    const gr = r.player('c1').gameModeBests;
+    ok('the range keeps the lower time and the higher points, and AimLab\'s scores are not lost', gr['reflex:rangeAlley'] === 14320 && gr['reflex:rangeDepot'] === 39800 && gr['aim:rangeLine'] === 2600 && gr['aim:chaos'] === 510, gr);
     r = await send(next({ 'aim:sprintFps': 9800, 'aim:levels': 41000, 'aim:levelsStage': 9, 'aim:endless': 12000, 'reflex:targetFps': 310 }, 1), [stored({ 'aim:sprintFps': 10400, 'aim:levelsStage': 7, 'reflex:targetFps': 290 })]);
     const ga = r.player('c1').gameModeBests;
     ok('AimLab keys are kept: aim:* keeps the higher, reflex:targetFps the lower', ga['aim:sprintFps'] === 10400 && ga['aim:levels'] === 41000 && ga['aim:levelsStage'] === 9 && ga['aim:endless'] === 12000 && ga['reflex:targetFps'] === 290, ga);

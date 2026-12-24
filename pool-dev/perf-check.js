@@ -1,6 +1,6 @@
 // Frame cost and the FPS cap (POOL_V2_PLAN.md, Phase 9), in real Chrome over pool-table.html.
 //
-//   node pool-dev/perf-check.js
+//   node pool-dev/perf-check.js [--gpu]                    --gpu: the GPU renderer (its page work, not its GPU time)
 //
 // For the compact panel (and the widget's 316 px column) in 3D and 2D it times poolDraw:
 //   aim     a full repaint every frame (the aim turning, so the camera and the guide move)
@@ -29,6 +29,8 @@ const MEASURE = `(async () => {
     out.moving = time(150, () => { ppStep(S.world, 1 / 60); poolDraw(16); });
     S.phase = 'aim'; poolDraw(16); poolDraw(5000);
     out.idle = time(200, () => poolDraw(16));
+    // The screen's own beat: the best of three spells, as the frames queued above are still being drawn.
+    out.beat = 0; for (let i = 0; i < 3; i++) out.beat = Math.max(out.beat, await new Promise(done => { let n = 0; const t0 = performance.now(), f = () => { n++; const s = performance.now() - t0; if (s > 700) done(+(1000 * n / s).toFixed(1)); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
     const real = poolDraw;
     let draws = 0;
     window.poolDraw = function (dt) { draws++; return real(dt); };
@@ -68,7 +70,7 @@ const SNK_CPU = `(() => {
 (async () => {
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'pool-chrome-'));
     const port = 9300 + Math.floor(Math.random() * 400);
-    const proc = spawn(CHROME, ['--headless=new', '--disable-gpu', '--remote-debugging-port=' + port, '--allow-file-access-from-files', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
+    const proc = spawn(CHROME, ['--headless=new', ...require('./browser').gpuArgs(), '--remote-debugging-port=' + port, '--allow-file-access-from-files', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
     // Each run's profile is ~55 MB; left behind they filled the disk.
     process.on('exit', () => { try { proc.kill(); } catch (_) {} try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch (_) {} });
     let target;
@@ -95,7 +97,8 @@ const SNK_CPU = `(() => {
         ok('a full repaint (aiming) under 4 ms', r.aim.median < 4, fmt(r.aim));
         ok('a shot rolling under 4 ms', r.moving.median < 4, fmt(r.moving));
         ok('an unchanged frame costs next to nothing', r.idle.median < 0.5, fmt(r.idle));
-        ok('the 60 and 30 FPS settings are kept', Math.abs(r.fps60 - 60) <= 6 && Math.abs(r.fps30 - 30) <= 3, r.fps60 + ' and ' + r.fps30 + ' draws a second');
+        const top = Math.min(60, r.beat), low = r.beat < 45 ? r.beat : 30;     // Remote Desktop's screen has 32 frames a second
+        ok('the 60 and 30 FPS settings are kept', Math.abs(r.fps60 - top) <= 6 && Math.abs(r.fps30 - low) <= 3, r.fps60 + ' and ' + r.fps30 + ' draws a second, on a screen of ' + r.beat);
     }
     for (const [label, q] of [['on a red', 'game=snooker&scene=red&camera=3d'], ['on the colours', 'game=snooker&scene=colours&camera=3d'], ['needing snookers', 'game=snooker&scene=snookers&camera=3d']]) {
         await send('Page.navigate', { url: page + '?still=1&' + q });

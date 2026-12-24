@@ -23,11 +23,16 @@
                 --pool-text: rgba(255, 255, 255, 0.92);
                 --pool-muted: rgba(255, 255, 255, 0.66);
                 --pool-faint: rgba(255, 255, 255, 0.56);
-                --pool-primary: linear-gradient(135deg, var(--aurora-1), var(--aurora-2));
-                --pool-primary-text: #ffffff;
-                --pool-accent: var(--aurora-4);
-                --pool-accent-rgb: 79, 172, 254;
-                /* The accent as text on the panel (tags, the Max trophy); overlays on the felt keep --pool-accent. */
+                --pool-hover-text-inv: #141119;
+                --pool-primary: #f4f1f7;
+                --pool-primary-text: #141119;
+                /* On the picture: an event's plate, a key's cap, the soft shade under print. */
+                --pool-plate: var(--pool-accent-lite);
+                --pool-plate-text: #141119;
+                --pool-key: #ffffff;
+                --pool-key-text: #141119;
+                --pool-ink: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 12px rgba(0, 0, 0, 0.45);
+                --pool-accent: var(--aurora-3);
                 /* The accent and hot red read under 4.5:1 at tag size on the dark panel, so their
                    text forms are lifted toward white; --pool-accent-lite does it on dark glass. */
                 --pool-accent-lite: color-mix(in srgb, var(--pool-accent) 62%, #ffffff);
@@ -40,22 +45,22 @@
                 --pool-hot: #ff5d73;
                 --pool-hot-rgb: 255, 93, 115;
                 --pool-hot-edge: none;
-                --pool-glow: 0 0 24px rgba(var(--pool-accent-rgb), 0.16);
-                --pool-overlay: rgba(8, 10, 11, 0.66);
-                --pool-overlay-strong: rgba(8, 10, 11, 0.82);
+                --pool-glow: 0 0 24px color-mix(in srgb, var(--pool-accent) 16%, transparent);
+                --pool-overlay: rgba(15, 12, 20, 0.84);
+                --pool-overlay-strong: rgba(15, 12, 20, 0.94);
                 --pool-overlay-line: rgba(255, 255, 255, 0.10);
                 --pool-overlay-text: rgba(255, 255, 255, 0.92);
                 --pool-overlay-muted: rgba(255, 255, 255, 0.62);
-                --pool-overlay-blur: blur(8px);
                 --pool-track: rgba(255, 255, 255, 0.14);
-                --pool-display: 'Inter', system-ui, sans-serif;
+                /* Windows' own condensed face; no download. .pool-hud asks for its narrow width. */
+                --pool-display: 'Bahnschrift', 'Barlow Condensed', 'Arial Narrow', 'Inter', system-ui, sans-serif;
                 --pool-display-weight: 700;
                 --pool-body: 'Inter', system-ui, sans-serif;
-                --pool-num: 'Inter', system-ui, sans-serif;
+                --pool-num: var(--pool-display);
                 --pool-canvas-font: 'Inter', system-ui, sans-serif;
                 --pool-label-case: uppercase;
-                --pool-radius: 14px;
-                --pool-radius-sm: 12px;
+                --pool-radius: 10px;
+                --pool-radius-sm: 6px;
                 --pool-backdrop-3d: radial-gradient(ellipse 80% 70% at 50% 28%, #251f33 0%, #101315 55%, #06080a 100%);
                 --pool-backdrop-2d: radial-gradient(ellipse 75% 75% at 50% 50%, #1d1a26 0%, #0b0d0f 80%);
                 --pool-backdrop-grid: none;
@@ -74,13 +79,16 @@
                     --pool-text: rgba(0, 0, 0, 0.86);
                     --pool-muted: rgba(0, 0, 0, 0.60);
                     --pool-faint: rgba(0, 0, 0, 0.56);
-                    --pool-glow: 0 0 20px rgba(var(--pool-accent-rgb), 0.18);
-                    /* Aurora blue is 2:1 on the light panel; this deeper blue is over 4.5:1. */
-                    --pool-accent-ink: #1a5cb0;
+                    --pool-glow: 0 0 20px color-mix(in srgb, var(--pool-accent) 18%, transparent);
+                    --pool-accent-ink: color-mix(in srgb, var(--pool-accent) 52%, #14051c);
                     --pool-hot-ink: #a81d35;
+                    --pool-hover-text-inv: #ffffff;
+                    --pool-primary: #1b1722;
+                    --pool-primary-text: #ffffff;
                     --pool-screen: linear-gradient(180deg, #faf9fd 0%, #f3f2fa 100%);
                     --pool-scheme: light;
                 }
+                .pool-hud:not(.retro-theme .pool-hud) :is(.ph-layer, .ph-sheet, .ph-cues, .pu-scrim) { --pool-primary: #f4f1f7; --pool-primary-text: #141119; }
             }
 
             .retro-theme .pool-hud {
@@ -95,10 +103,15 @@
                 /* Cyberpunk's faint tone is decoration-grade; text that means something takes dim. */
                 --pool-faint: var(--rt-text-dim);
                 /* The one allowed inversion: --rt-text fill, --rt-bg-1 type. Never an accent fill with text. */
+                --pool-hover-text-inv: var(--rt-bg-1);
                 --pool-primary: var(--rt-text);
                 --pool-primary-text: var(--rt-bg-1);
+                --pool-ink: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 10px rgba(0, 0, 0, 0.5);
+                --pool-plate: var(--rt-text);
+                --pool-plate-text: var(--rt-bg-1);
+                --pool-key: var(--rt-text);
+                --pool-key-text: var(--rt-bg-1);
                 --pool-accent: var(--rt-accent);
-                --pool-accent-rgb: var(--rt-accent-rgb);
                 --pool-accent-ink: var(--rt-accent);
                 --pool-accent-lite: var(--rt-accent);
                 --pool-hot-ink: var(--pool-hot);
@@ -115,7 +128,6 @@
                 --pool-overlay-line: var(--rt-border);
                 --pool-overlay-text: var(--rt-text);
                 --pool-overlay-muted: var(--rt-text-dim);
-                --pool-overlay-blur: none;
                 --pool-track: rgba(var(--rt-border-rgb), 0.25);
                 --pool-display: 'Orbitron', sans-serif;
                 --pool-display-weight: 700;
@@ -144,6 +156,7 @@
                 gap: 12px;
                 color: var(--pool-text);
                 font-family: var(--pool-body);
+                font-stretch: 75%;
                 container: pool-hud / inline-size;
             }
             .pool-hud[data-layout="compact"] { max-width: 420px; margin: 0 auto; }
@@ -152,44 +165,32 @@
                 font-family: var(--pool-display);
                 font-weight: var(--pool-display-weight);
                 text-transform: var(--pool-label-case);
-                letter-spacing: 0.12em;
+                letter-spacing: 0.06em;
             }
             .pool-hud .ph-num { font-family: var(--pool-num); font-variant-numeric: tabular-nums; }
 
-            /* Player cards and the frame count */
-            .pool-hud .ph-cards {
-                height: 72px;
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr);
-                gap: 8px;
-            }
+                        /* Player cards: a scoreboard, not boxes. The line under each player is the shot clock, lit on their turn. */
+            .pool-hud .ph-cards { height: 72px; display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); gap: 10px; }
             .pool-hud .ph-card {
-                position: relative;
-                overflow: hidden;
-                box-sizing: border-box;
-                padding: 10px 12px;
-                border-radius: var(--pool-radius);
-                background: var(--pool-card);
-                border: 1px solid var(--pool-card-line);
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                min-width: 0;
-                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+                position: relative; overflow: hidden; box-sizing: border-box; min-width: 0; padding: 3px 0 11px; color: var(--pool-muted);
+                display: flex; flex-direction: column; justify-content: space-between; transition: color 0.2s ease;
             }
             .pool-hud .ph-card[data-seat="2"] { align-items: flex-end; }
-            .pool-hud .ph-card.is-active { border-color: var(--pool-accent); box-shadow: var(--pool-glow); }
-            .pool-hud .ph-card.is-hot { border-color: var(--pool-hot); box-shadow: 0 0 24px rgba(var(--pool-hot-rgb), 0.18); }
-            .pool-hud .ph-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
+            .pool-hud .ph-card.is-active { color: var(--pool-text); }
+            .pool-hud .ph-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pool-control-line); }
+            .pool-hud .ph-clock { position: absolute; bottom: 0; left: 0; z-index: 1; height: 3px; width: 0; background: var(--pool-accent-ink); }
+            .pool-hud .ph-card[data-seat="2"] .ph-clock { left: auto; right: 0; }
+            .pool-hud .ph-card.is-hot .ph-clock { background: var(--pool-hot); }
+            .pool-hud .ph-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; width: 100%; }
             .pool-hud .ph-card[data-seat="2"] .ph-card-top { flex-direction: row-reverse; }
-            .pool-hud .ph-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-            .pool-hud .ph-tag { font-size: 9px; color: var(--pool-accent-ink); white-space: nowrap; flex-shrink: 0; text-transform: none; letter-spacing: 0.06em; }
+            .pool-hud .ph-name { font-family: var(--pool-display); font-size: 19px; font-weight: var(--pool-display-weight); line-height: 1.15; letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+            .pool-hud .ph-tag { text-transform: none; font-size: 12px; color: var(--pool-accent-ink); white-space: nowrap; flex-shrink: 0; letter-spacing: 0.04em; }
             .pool-hud .ph-tag.is-hot { color: var(--pool-hot-ink); }
             .pool-hud .ph-tag.is-pulse { animation: ph-pulse 1s ease-in-out infinite; }
             @keyframes ph-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
             .pool-hud .ph-rec { font-size: 11px; color: var(--pool-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-            .pool-hud .ph-group { display: flex; gap: 4px; }
-            .pool-hud .ph-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; transition: opacity 0.25s ease; }
+            .pool-hud .ph-group { display: flex; gap: 5px; }
+            .pool-hud .ph-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16); transition: opacity 0.25s ease; }
             .pool-hud .ph-dot.is-down { opacity: 0.2; }
             .pool-hud[data-game="nine"][data-layout="compact"] .ph-group { gap: 3px; }
             .pool-hud[data-game="nine"][data-layout="compact"] .ph-dot { width: 10px; height: 10px; }
@@ -197,20 +198,13 @@
             .pool-hud .ph-card[data-seat="2"] .ph-open { flex-direction: row-reverse; }
             .pool-hud .ph-open-balls { display: flex; gap: 3px; }
             .pool-hud .ph-open-balls:empty { display: none; }
-            .pool-hud .ph-clock {
-                position: absolute; bottom: 0; left: 0; height: 3px; width: 0;
-                background: var(--pool-accent);
-                box-shadow: 0 0 8px var(--pool-accent);
-            }
-            .pool-hud .ph-card[data-seat="2"] .ph-clock { left: auto; right: 0; }
-            .pool-hud .ph-card.is-hot .ph-clock { background: var(--pool-hot); box-shadow: 0 0 8px var(--pool-hot); }
-            .pool-hud .ph-frames { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-            .pool-hud .ph-frames-n { font-family: var(--pool-num); font-weight: 700; white-space: nowrap; font-size: 22px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
-            .pool-hud .ph-frames-l { font-size: 9px; color: var(--pool-muted); letter-spacing: 0.14em; }
+            .pool-hud .ph-frames { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+            .pool-hud .ph-frames-n { font-family: var(--pool-display); font-weight: var(--pool-display-weight); white-space: nowrap; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+            .pool-hud .ph-frames-l { font-size: 10px; color: var(--pool-muted); letter-spacing: 0.1em; }
             /* Controls help: a small "?" under FRAMES; its hit area reaches 28px. */
-            .pool-hud .ph-helpq { position: relative; width: 18px; height: 18px; margin-top: 4px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--pool-control-line); background: var(--pool-control); color: var(--pool-muted); font: 700 11px/1 var(--pool-num); cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+            .pool-hud .ph-helpq { position: relative; width: 18px; height: 18px; margin-top: 5px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 0; background: var(--pool-control-line); color: var(--pool-text); font: 700 11px/1 var(--pool-body); cursor: pointer; }
             .pool-hud .ph-helpq::after { content: ''; position: absolute; inset: -5px; }
-            .pool-hud .ph-helpq:hover, .pool-hud .ph-helpq[aria-expanded="true"] { color: var(--pool-accent); border-color: var(--pool-accent); background: var(--pool-hover); }
+            .pool-hud .ph-helpq:hover, .pool-hud .ph-helpq[aria-expanded="true"] { background: var(--pool-text); color: var(--pool-hover-text-inv); }
 
             /* The table viewport */
             .pool-hud .ph-view {
@@ -227,7 +221,7 @@
                 user-select: none;
             }
             .pool-hud .ph-view.is-2d { background: var(--pool-backdrop-grid), var(--pool-backdrop-2d); }
-            .pool-hud .ph-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+            .pool-hud .ph-canvas, .pool-hud .ph-gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
             .pool-hud .ph-canvas.is-dragging { cursor: grabbing; }
             .pool-hud .ph-canvas.is-placing { cursor: grab; }
             .pool-hud .ph-layer { position: absolute; inset: 0; pointer-events: none; }
@@ -235,49 +229,57 @@
             .pool-hud .ph-glass {
                 background: var(--pool-overlay);
                 border: 1px solid var(--pool-overlay-line);
-                backdrop-filter: var(--pool-overlay-blur);
-                -webkit-backdrop-filter: var(--pool-overlay-blur);
                 color: var(--pool-overlay-text);
             }
             .pool-hud [hidden] { display: none !important; }
-            /* phShy: an overlay the shot passes under fades but stays usable. In 3D hover brings
-               it back (3D aim follows mouse movement); in 2D the pointer is the aim, so it stays
-               see-through. Focus brings it back in both. */
-            .pool-hud .ph-cam, .pool-hud .ph-pill, .pool-hud .ph-lean, .pool-hud .ph-spin, .pool-hud .ph-hint,
-            .pool-hud .ph-mini, .pool-hud .ph-chips, .pool-hud .ph-replace { transition: opacity 0.15s ease; }
+                        /* phShy: whatever the shot passes under fades but stays usable. In 3D hover brings it back (3D aim follows mouse
+               movement); in 2D the pointer is the aim, so it stays see-through. Focus brings it back in both. */
+            .pool-hud .ph-layer > * { transition: opacity 0.15s ease; }
+
             .pool-hud .ph-layer > [data-shy] { opacity: 0.22; }
             .pool-hud .ph-view:not(.is-2d) .ph-layer > [data-shy]:hover, .pool-hud .ph-layer > [data-shy]:focus-visible, .pool-hud .ph-layer > [data-shy]:has(:focus-visible) { opacity: 1; }
             .pool-hud .ph-canvas.is-dragging ~ .ph-layer > [data-shy] { opacity: 0.22; }
 
-            .pool-hud .ph-cam { left: 10px; top: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 11px; pointer-events: auto; }
-            .pool-hud .ph-cam button {
-                display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px;
-                border: 0; border-radius: 8px; background: transparent; color: var(--pool-overlay-muted);
-                font-size: 12px; cursor: pointer;
+                        /* ── The match HUD: print on the picture ────────────────────── */
+            /* No panels: a status, one objective, and the keys that apply now, white on the scene with soft shade at its top and
+               foot. Only what opens (spin picker, chips, call card) gets a plate. --e: edge; --head: the first row's top. */
+            .pool-hud .ph-view { --ctl: 24px; --ctl-max: 24px; --e: 10px; --head: 8px; --fs: 14px; }
+            .pool-hud[data-layout="max"] .ph-view { --ctl: 30px; --ctl-max: 30px; --e: 18px; --head: 12px; --fs: 18px; }
+            .pool-hud[data-bleed] .ph-view { --e: 28px; --head: 100px; }
+            .pool-hud .ph-view:not(.is-2d) .ph-layer { background: linear-gradient(180deg, rgba(9, 6, 13, 0.6), rgba(9, 6, 13, 0.34) 44px, rgba(9, 6, 13, 0) 112px), linear-gradient(0deg, rgba(9, 6, 13, 0.72), rgba(9, 6, 13, 0.42) 34px, rgba(9, 6, 13, 0) 96px); }
+            .pool-hud[data-bleed] .ph-view .ph-layer { background: linear-gradient(180deg, rgba(9, 6, 13, 0.82), rgba(9, 6, 13, 0.6) 92px, rgba(9, 6, 13, 0) 176px), linear-gradient(0deg, rgba(9, 6, 13, 0.7), rgba(9, 6, 13, 0.36) 52px, rgba(9, 6, 13, 0) 130px); }
+            .pool-hud .ph-print {
+                display: flex; align-items: center; gap: 0.5em; height: var(--ctl); padding: 0; border: 0; background: none; color: #ffffff; text-shadow: var(--pool-ink); text-align: left;
+                font-family: var(--pool-display); font-size: var(--fs); font-weight: var(--pool-display-weight); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
             }
-            .pool-hud .ph-cam button[aria-pressed="true"] { background: var(--pool-primary); color: var(--pool-primary-text); }
-            .pool-hud .ph-pill { right: 10px; top: 10px; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+            .pool-hud button.ph-print { pointer-events: auto; cursor: pointer; }
+            .pool-hud button.ph-print:hover { color: var(--pool-accent-lite); }
+            .pool-hud .ph-key {
+                position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 1.45em; height: 1.45em; padding: 0 0.3em; border-radius: 0.32em;
+                background: var(--pool-key); color: var(--pool-key-text); font-family: var(--pool-display); font-size: 0.8em; font-weight: 700; letter-spacing: 0; line-height: 1; text-shadow: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+            }
+            .pool-hud .ph-cam { left: var(--e); top: var(--head); gap: 0.7em; }
+            .pool-hud .ph-cam button { position: relative; height: 100%; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.72); font: inherit; letter-spacing: inherit; text-transform: inherit; text-shadow: inherit; cursor: pointer; pointer-events: auto; }
+            .pool-hud .ph-cam button:hover { color: #ffffff; }
+            .pool-hud .ph-cam button[aria-pressed="true"]:not(.ph-cam-eye) { color: #ffffff; box-shadow: inset 0 -2px 0 var(--pool-accent); }
+            .pool-hud .ph-pill { right: var(--e); top: var(--head); pointer-events: none; }
+
             .pool-hud .ph-pill.has-spots .ph-pill-dot { display: none; }
             .pool-hud .ph-pill.has-spots [data-ph="pillt"] { display: flex; gap: 5px; }
             .pool-hud .ph-spot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); transition: background 0.2s; }
             .pool-hud .ph-spot.is-full { background: #F2EEE4; box-shadow: none; }
             .pool-hud[data-layout="max"] .ph-spot { width: 18px; height: 18px; }
-            .pool-hud .ph-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pool-accent); box-shadow: 0 0 8px var(--pool-accent); }
+                        .pool-hud .ph-pill-dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--pool-accent); }
 
-            .pool-hud .ph-toast {
-                left: 10px; right: 10px; top: 10px; box-sizing: border-box; min-height: 60px; padding: 10px 14px;
-                display: flex; flex-direction: column; justify-content: center; gap: 10px; border-radius: var(--pool-radius);
-                background: var(--pool-overlay-strong); border-color: rgba(var(--pool-accent-rgb), 0.6);
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-            }
-            .pool-hud .ph-toast-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
-            .pool-hud .ph-toast.is-foul { border-color: rgba(var(--pool-hot-rgb), 0.7); background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
-            .pool-hud .ph-toast-icon { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.16); color: var(--pool-accent); }
-            .pool-hud .ph-toast.is-foul .ph-toast-icon { background: rgba(var(--pool-hot-rgb), 0.16); color: var(--pool-hot); }
-            .pool-hud .ph-toast-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-            .pool-hud .ph-toast-title { font-size: 13px; font-weight: 600; color: var(--pool-accent); }
-            .pool-hud .ph-toast.is-foul .ph-toast-title { color: var(--pool-hot); }
-            .pool-hud .ph-toast-sub { font-size: 12px; }
+                        /* An event: a flat plate, its consequence on the strip under it. */
+            .pool-hud .ph-toast { left: var(--e); right: var(--e); top: var(--head); display: flex; flex-direction: column; align-items: flex-start; }
+            .pool-hud .ph-toast-title { box-sizing: border-box; max-width: 100%; padding: 5px 11px 4px; background: var(--pool-plate); color: var(--pool-plate-text); font-family: var(--pool-display); font-size: calc(var(--fs) + 4px); font-weight: var(--pool-display-weight); line-height: 1.15; letter-spacing: 0.02em; text-transform: uppercase; animation: ph-plate 0.22s ease-out; }
+            .pool-hud .ph-toast.is-foul .ph-toast-title { background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-hot-fill); color: #ffffff; }
+            .pool-hud .ph-toast-sub { box-sizing: border-box; max-width: 100%; padding: 5px 11px 6px; background: var(--pool-overlay-strong); color: var(--pool-overlay-text); font-size: 12.5px; font-weight: 500; }
+            .pool-hud .ph-toast-sub:empty { display: none; }
+            @keyframes ph-plate { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+            @media (prefers-reduced-motion: reduce) { .pool-hud .ph-toast-title { animation: none; } }
+
             /* Snooker's choice after a foul: a row of 44 px buttons, the first primary. */
             .pool-hud .ph-toast-acts { display: flex; gap: 6px; pointer-events: auto; min-width: 0; }
             .pool-hud .ph-toast-acts button { height: 44px; padding: 0 12px; flex-shrink: 0; white-space: nowrap; font-family: var(--pool-body); font-size: 12px; font-weight: 600; letter-spacing: 0; }
@@ -289,20 +291,29 @@
 
             /* Read by screen readers, never seen (snooker's tracker readout). */
             .pool-hud .ph-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-            .pool-hud .ph-lean {
-                left: 10px; top: 60px; width: 44px; height: min(204px, calc(100% - 84px)); box-sizing: border-box; padding: 10px 0 7px;
-                display: flex; flex-direction: column; align-items: center; gap: 10px; border-radius: 22px; pointer-events: auto;
-            }
-            .pool-hud .ph-lean-l { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
-            .pool-hud .ph-lean-v { font-size: 11px; font-weight: 600; }
-            /* The Eye view under the slider; the badge counts the peeks left. */
-            .pool-hud .ph-eye {
-                position: relative; flex: none; width: 30px; height: 30px; padding: 0; margin-top: -2px; display: flex; align-items: center; justify-content: center;
-                border: 1px solid var(--pool-overlay-muted); border-radius: 50%; background: transparent; color: var(--pool-overlay-text); cursor: pointer;
-            }
-            /* The ring round the Eye button: five pots in a row without a peek earn one. */
-            .pool-hud .ph-eye-ring { position: absolute; left: -6px; top: -6px; width: calc(100% + 12px); height: calc(100% + 12px); overflow: visible; pointer-events: none; }
-            .pool-hud .ph-cam .ph-cam-eye .ph-eye-ring { left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); }
+                        /* The view: a hairline with a mark at each stop (a click jumps there), the thumb between them. */
+            .pool-hud .ph-lean { left: var(--e); top: calc(var(--head) + var(--ctl) + 18px); width: 30px; height: min(186px, calc(100% - var(--head) - var(--ctl) - 112px)); flex-direction: column; gap: 9px; pointer-events: auto; }
+            .pool-hud .ph-lean-v { font-size: 0.86em; }
+            .pool-hud .ph-lean .ph-key { cursor: help; }
+            .pool-hud .ph-rng { position: relative; width: 30px; flex-grow: 1; }
+            .pool-hud .ph-rng-track, .pool-hud .ph-rng-fill { position: absolute; left: 14px; bottom: 0; width: 2px; height: 100%; background: rgba(255, 255, 255, 0.55); box-shadow: 0 0 3px rgba(0, 0, 0, 0.6); }
+            .pool-hud .ph-rng-fill { background: var(--pool-accent); }
+            .pool-hud .ph-rng-thumb { position: absolute; left: 8px; width: 14px; height: 14px; margin-bottom: -7px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+            .pool-hud .ph-stop { position: absolute; left: 24px; width: 8px; height: 2px; margin: 0 0 -1px; padding: 0; z-index: 1; border: 0; background: rgba(255, 255, 255, 0.8); box-shadow: 0 0 3px rgba(0, 0, 0, 0.6); cursor: pointer; }
+            .pool-hud .ph-stop::after { content: ''; position: absolute; inset: -9px -8px; }
+            .pool-hud .ph-stop.is-on { width: 12px; background: var(--pool-accent); }
+            .pool-hud .ph-rng:focus-within .ph-rng-thumb { box-shadow: 0 0 0 3px var(--pool-accent), 0 1px 4px rgba(0, 0, 0, 0.6); }
+            .pool-hud .ph-rng input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: ns-resize; writing-mode: vertical-lr; direction: rtl; }
+            /* The keys that apply now, bottom right; the Eye view's ring is the run to its next peek, the number the peeks left. */
+            .pool-hud .ph-keys { right: var(--e); bottom: calc(var(--e) - 5px); display: flex; flex-direction: column; align-items: flex-end; }
+            .pool-hud .ph-eye .ph-key { width: 1.45em; padding: 0; margin: 0 1px 0 5px; border-radius: 50%; }
+            .pool-hud .ph-eye-ring { position: absolute; left: -5px; top: -5px; width: calc(100% + 10px); height: calc(100% + 10px); overflow: visible; pointer-events: none; }
+            .pool-hud .ph-eye-n { font-size: 0.86em; }
+            .pool-hud .ph-eye-n::before { content: '×'; }
+            .pool-hud .ph-eye.is-on { color: var(--pool-accent-lite); }
+            .pool-hud .ph-eye.is-off, .pool-hud .ph-cam .ph-cam-eye.is-off { opacity: 0.5; cursor: default; }
+
+            .pool-hud .ph-cam .ph-cam-eye .ph-eye-ring { left: 8px; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); }
             .pool-hud .ph-seg { fill: none; stroke: var(--pool-track); stroke-width: 2.5; stroke-linecap: round; transition: stroke 0.25s; }
             .pool-hud .ph-seg.is-lit { stroke: var(--pool-accent); }
             .pool-hud .is-grant .ph-seg { animation: ph-seg-flash 1.1s ease-out forwards; }
@@ -317,66 +328,38 @@
             @keyframes ph-eye-plus { 0% { opacity: 0; transform: translate(-50%, 4px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -18px); } }
             @media (prefers-reduced-motion: reduce) { .pool-hud .is-grant .ph-seg, .pool-hud .is-break .ph-seg.is-lit, .pool-hud .is-plus .ph-eye-plus { animation-duration: 0.01s; } }
             /* 2D: the Eye button rides in the 2D / 3D switch, its badge the peeks left. */
-            .pool-hud .ph-cam .ph-cam-eye { position: relative; }
-            .pool-hud .ph-cam .ph-cam-eye.is-off { opacity: 0.38; cursor: default; }
-            .pool-hud .ph-cam .ph-cam-eye .ph-eye-n { top: -6px; right: -6px; }
-            .pool-hud .ph-eye.is-on { background: var(--pool-accent); border-color: var(--pool-accent); color: var(--pool-primary-text); }
-            .pool-hud .ph-eye.is-off { opacity: 0.38; cursor: default; }
-            .pool-hud .ph-eye:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
-            .pool-hud .ph-eye-n {
-                position: absolute; top: -5px; right: -6px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 8px;
-                font-size: 9px; font-weight: 700; line-height: 15px; text-align: center; background: var(--pool-primary); color: var(--pool-primary-text);
-            }
-            .pool-hud .ph-rng { position: relative; width: 32px; flex-grow: 1; margin: 4px 0; }
-            .pool-hud .ph-rng-track { position: absolute; left: 10px; top: 0; width: 4px; height: 100%; border-radius: 2px; background: var(--pool-track); }
-            .pool-hud .ph-rng-fill { position: absolute; left: 10px; bottom: 0; width: 4px; border-radius: 2px; background: var(--pool-accent); }
-            .pool-hud .ph-rng-thumb { position: absolute; left: 3px; width: 18px; height: 18px; margin-bottom: -9px; border-radius: 50%; background: var(--pool-overlay-text); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
-            /* The Cue / Stand / High stops beside the track: a click jumps there. */
-            .pool-hud .ph-stop {
-                position: absolute; left: 24px; width: 7px; height: 7px; margin: 0 0 -3.5px; padding: 0; z-index: 1; cursor: pointer;
-                border: 1.5px solid var(--pool-overlay-muted); border-radius: 50%; background: transparent; box-sizing: border-box;
-            }
-            .pool-hud .ph-stop::after { content: ''; position: absolute; inset: -7px -6px; }
-            .pool-hud .ph-stop.is-on { border-color: var(--pool-accent); background: var(--pool-accent); }
-            .pool-hud .ph-stop:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
-            .pool-hud .ph-rng:focus-within .ph-rng-thumb { box-shadow: 0 0 0 4px rgba(var(--pool-accent-rgb), 0.35), 0 2px 6px rgba(0, 0, 0, 0.5); }
-            .pool-hud .ph-rng input {
-                position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0;
-                cursor: ns-resize; writing-mode: vertical-lr; direction: rtl;
-            }
+                        /* 2D: the Eye button rides in the 2D / 3D switch. */
+            .pool-hud .ph-cam .ph-cam-eye { display: flex; align-items: center; gap: 0.5em; margin-left: 0.5em; color: #ffffff; }
+            .pool-hud .ph-cam .ph-cam-eye[hidden] { display: none; }
 
-            /* Anchored above Move cue ball and the hint. */
-            .pool-hud .ph-gauge {
-                right: 12px; bottom: 82px; width: 8px; height: min(140px, calc(100% - 232px)); border-radius: 4px; overflow: hidden;
-                background: var(--pool-overlay); border: 1px solid var(--pool-overlay-line); opacity: 0.45;
-                transition: opacity 0.15s ease;
-            }
+                        /* 2D's power gauge, on the right rail. */
+            .pool-hud .ph-gauge { right: 12px; bottom: 82px; width: 5px; height: min(140px, calc(100% - 232px)); overflow: hidden; background: rgba(255, 255, 255, 0.3); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); opacity: 0.55; }
             .pool-hud .ph-gauge.is-live { opacity: 1; }
             .pool-hud .ph-gauge.is-locked { opacity: 0.3; }
-            .pool-hud .ph-gauge-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--pool-accent); box-shadow: 0 0 10px var(--pool-accent); }
-            .pool-hud .ph-gauge.is-hot .ph-gauge-fill { background: var(--pool-hot); box-shadow: 0 0 10px var(--pool-hot); }
+            .pool-hud .ph-gauge-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--pool-accent); }
+            .pool-hud .ph-gauge.is-hot .ph-gauge-fill { background: var(--pool-hot); }
             .pool-hud .ph-lock { right: 6px; bottom: calc(86px + min(140px, calc(100% - 232px))); width: 20px; height: 18px; display: flex; align-items: center; justify-content: center; color: var(--pool-overlay-muted); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-gauge { right: calc(var(--rail-right) * 0.5 - 3px); top: calc(var(--rail-top) + var(--rail-pocket) + 16px); bottom: calc(var(--rail-bottom) + var(--rail-pocket)); height: auto; }
+            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-lock { right: calc(var(--rail-right) * 0.5 - 10px); top: calc(var(--rail-top) + var(--rail-pocket) - 6px); bottom: auto; }
+            .pool-hud[data-layout="max"] .ph-gauge { right: 20px; top: 226px; bottom: auto; width: 7px; height: 220px; }
+            .pool-hud[data-layout="max"] .ph-lock { right: 14px; top: 202px; bottom: auto; }
 
-            .pool-hud .ph-spin {
-                left: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; height: 44px;
-                padding: 0 12px 0 5px; border-radius: 22px; cursor: pointer; pointer-events: auto; text-align: left;
-            }
+                        /* Spin: the cue ball, its dot where the tip strikes (it can be dragged there). */
+            .pool-hud .ph-spin { --d: 32px; left: var(--e); bottom: calc(var(--e) - 2px); height: auto; gap: 9px; }
+            .pool-hud[data-layout="max"] .ph-spin { --d: 48px; gap: 12px; }
             .pool-hud .ph-spin-ball {
-                position: relative; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-                background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ede7da 45%, #bdb6a6 100%);
-                box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+                position: relative; width: var(--d); height: var(--d); border-radius: 50%; flex-shrink: 0; cursor: grab; touch-action: none;
+                background: radial-gradient(circle at 36% 26%, #ffffff 0%, #ede7da 42%, #b3ab9a 88%, #8d8676 100%); box-shadow: 0 2px 7px rgba(0, 0, 0, 0.5);
             }
-            .pool-hud .ph-spin-ball::before, .pool-hud .ph-spin-ball::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(20, 25, 27, 0.18); }
-            .pool-hud .ph-spin-ball::before { width: 1px; height: 65%; transform: translate(-50%, -50%); }
-            .pool-hud .ph-spin-ball::after { width: 65%; height: 1px; transform: translate(-50%, -50%); }
-            .pool-hud .ph-spin-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #d2352b; box-shadow: 0 0 0 2px rgba(210, 53, 43, 0.25); transition: left 0.15s ease, top 0.15s ease; }
-            .pool-hud .ph-spin-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
-            .pool-hud .ph-spin-l { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
-            .pool-hud .ph-spin-v { font-size: 12px; font-weight: 600; white-space: nowrap; }
-            .pool-hud .ph-spin.is-open { border-color: rgba(var(--pool-accent-rgb), 0.6); }
-            /* The dot can be dragged on the small ball itself. */
-            .pool-hud .ph-spin-ball { cursor: grab; touch-action: none; }
             .pool-hud .ph-spin-ball:active { cursor: grabbing; }
+            .pool-hud .ph-spin-ball::before, .pool-hud .ph-spin-ball::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(20, 25, 27, 0.2); transform: translate(-50%, -50%); }
+            .pool-hud .ph-spin-ball::before { width: 1px; height: 60%; }
+            .pool-hud .ph-spin-ball::after { width: 60%; height: 1px; }
+            .pool-hud .ph-spin-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #d2352b; box-shadow: 0 0 0 2px rgba(210, 53, 43, 0.25); transition: left 0.15s ease, top 0.15s ease; }
+            .pool-hud[data-layout="max"] .ph-spin .ph-spin-dot { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+            .pool-hud .ph-spin-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.1; }
+            .pool-hud .ph-spin-l { font-size: 0.78em; color: rgba(255, 255, 255, 0.78); }
+            .pool-hud .ph-spin.is-open { color: var(--pool-accent-lite); }
 
             /* The spin picker: a big ball face with the miscue ring (0.6 R), presets beside it. */
             .pool-hud .ph-spinpop {
@@ -396,7 +379,7 @@
             .pool-hud .ph-spinpop-ball::before, .pool-hud .ph-spinpop-ball::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(20, 25, 27, 0.18); }
             .pool-hud .ph-spinpop-ball::before { width: 1px; height: 80%; transform: translate(-50%, -50%); }
             .pool-hud .ph-spinpop-ball::after { width: 80%; height: 1px; transform: translate(-50%, -50%); }
-            .pool-hud .ph-spinpop-ball:focus-visible { box-shadow: 0 0 0 3px rgba(var(--pool-accent-rgb), 0.55), 0 6px 14px rgba(0, 0, 0, 0.35); }
+            .pool-hud .ph-spinpop-ball:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pool-accent) 55%, transparent), 0 6px 14px rgba(0, 0, 0, 0.35); }
             .pool-hud .ph-spinpop-ring {
                 position: absolute; left: 20%; top: 20%; width: 60%; height: 60%; box-sizing: border-box;
                 border-radius: 50%; border: 1px dashed rgba(20, 25, 27, 0.35); pointer-events: none;
@@ -407,19 +390,14 @@
             .pool-hud .ph-spinpop-chips .ph-btn[aria-pressed="true"] { border-color: var(--pool-accent); color: var(--pool-accent); }
             .pool-hud .ph-spinpop-chips .ph-btn:hover { background: var(--pool-hover); color: var(--pool-hover-text); }
 
-            .pool-hud .ph-hint {
-                right: 10px; bottom: 10px; display: flex; align-items: center; height: 28px; padding: 0 10px;
-                border-radius: 14px; font-size: 12px; font-weight: 600; white-space: nowrap;
-                font-family: var(--pool-body);
-            }
-            /* The view dots (3D aim), GTA-style: the lit one is the lean stop. */
-            .pool-hud .ph-dots { display: inline-flex; gap: 3px; margin-right: 7px; }
-            .pool-hud .ph-dots[hidden] { display: none; }
-            .pool-hud .ph-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--pool-overlay-muted); opacity: 0.6; }
-            .pool-hud .ph-dots[data-on="0"] i:nth-child(1), .pool-hud .ph-dots[data-on="1"] i:nth-child(2), .pool-hud .ph-dots[data-on="2"] i:nth-child(3) { background: var(--pool-overlay-text); opacity: 1; }
-            .pool-hud .ph-hint.is-power { color: var(--pool-accent); }
-            .pool-hud .ph-hint.is-call { border-color: rgba(var(--pool-accent-rgb), 0.6); color: var(--pool-accent); }
-            .pool-hud .ph-hint.is-hot { border-color: rgba(var(--pool-hot-rgb), 0.6); color: var(--pool-hot); background: var(--pool-hot-edge) left top / 3px 100% no-repeat, var(--pool-overlay); }
+                        /* The objective: what to do now, one line, bottom centre in 3D; over it the view dots, the lit one the lean stop. */
+            .pool-hud .ph-hint { left: 50%; bottom: calc(var(--e) - 1px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; color: #ffffff; text-shadow: var(--pool-ink); font-family: var(--pool-body); font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+            .pool-hud[data-layout="max"] .ph-hint { font-size: 16px; gap: 7px; }
+            .pool-hud .ph-dots { display: flex; gap: 5px; }
+            .pool-hud .ph-dots i { width: 4px; height: 4px; border-radius: 50%; background: #ffffff; opacity: 0.45; box-shadow: 0 0 3px rgba(0, 0, 0, 0.7); }
+            .pool-hud .ph-dots[data-on="0"] i:nth-child(1), .pool-hud .ph-dots[data-on="1"] i:nth-child(2), .pool-hud .ph-dots[data-on="2"] i:nth-child(3) { opacity: 1; transform: scale(1.35); }
+            .pool-hud .ph-hint.is-call { color: var(--pool-accent-lite); }
+            .pool-hud .ph-hint.is-hot { color: var(--pool-hot-lite); }
 
             .pool-hud .ph-bihnote {
                 transform: translateX(-50%); height: 24px; padding: 0 10px; border-radius: 12px; display: flex; align-items: center;
@@ -427,14 +405,14 @@
                 font-size: 11px; letter-spacing: 0.06em; white-space: nowrap;
             }
 
-            /* Back to ball in hand: sits on the hint, clear of the power gauge and the foul toast. */
-            .pool-hud .ph-replace {
-                right: 10px; bottom: 44px; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
-                border-radius: 14px; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap;
-                cursor: pointer; pointer-events: auto;
-            }
-            .pool-hud .ph-replace:hover { border-color: rgba(var(--pool-accent-rgb), 0.6); color: var(--pool-accent); }
-            .pool-hud .ph-replace:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
+                        /* Back to ball in hand: over the corner keys; bottom left while the call card or the chips hold that corner. */
+            .pool-hud .ph-replace { right: var(--e); bottom: calc(var(--e) + var(--ctl)); }
+            .pool-hud[data-layout="max"] .ph-replace { bottom: calc(var(--e) + 2 * var(--ctl)); }
+            .pool-hud .ph-view:is(.is-calling, .is-nominating) .ph-replace { right: auto; left: var(--e); bottom: calc(var(--e) + 44px); }
+            .pool-hud[data-layout="max"] .ph-view:is(.is-calling, .is-nominating) .ph-replace { bottom: calc(var(--e) + 60px); }
+            .pool-hud .ph-view.is-nominating .ph-keys { bottom: calc(var(--e) + var(--ctl) + 10px); }
+            .pool-hud .ph-view:is(.is-calling, .is-nompad) .ph-keys { bottom: calc(var(--e) + 84px); }
+            .pool-hud[data-layout="max"] .ph-view:is(.is-calling, .is-nompad) .ph-keys { bottom: calc(var(--e) + 66px); }
 
             /* The call card (3D): the hint's corner holds the hint and the pocket map (six 24 px
                targets on a 52 x 26 table); bottom right is the near rail, clear of the shot. */
@@ -443,7 +421,7 @@
                 display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: auto;
             }
             .pool-hud .ph-mini-cap { max-width: 100%; font-size: 11px; font-weight: 600; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .pool-hud .ph-mini.is-call { border-color: rgba(var(--pool-accent-rgb), 0.6); }
+            .pool-hud .ph-mini.is-call { border-color: color-mix(in srgb, var(--pool-accent) 60%, transparent); }
             .pool-hud .ph-mini.is-call .ph-mini-cap, .pool-hud .ph-mini.is-power .ph-mini-cap { color: var(--pool-accent); }
             .pool-hud .ph-mini.is-hot { border-color: rgba(var(--pool-hot-rgb), 0.6); background: var(--pool-hot-edge) left top / 3px 100% no-repeat, var(--pool-overlay); }
             .pool-hud .ph-mini.is-hot .ph-mini-cap { color: var(--pool-hot); }
@@ -455,30 +433,30 @@
             }
             .pool-hud .ph-mini-pad button span {
                 width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-                border: 2px solid rgba(var(--pool-accent-rgb), 0.55); background: var(--pool-overlay);
+                border: 2px solid color-mix(in srgb, var(--pool-accent) 55%, transparent); background: var(--pool-overlay);
             }
-            .pool-hud .ph-mini-pad button[aria-pressed="true"] span { border-color: var(--pool-accent); background: rgba(var(--pool-accent-rgb), 0.25); }
+            .pool-hud .ph-mini-pad button[aria-pressed="true"] span { border-color: var(--pool-accent); background: color-mix(in srgb, var(--pool-accent) 25%, transparent); }
             .pool-hud .ph-mini-pad button:hover span { border-color: var(--pool-accent); }
             /* With the card in the corner, the gauge and padlock step up over it and Move cue ball
                goes bottom left (the lean slider is hidden). */
-            .pool-hud[data-layout="compact"] .ph-view.is-calling .ph-gauge { bottom: 98px; height: min(140px, calc(100% - 248px)); }
-            .pool-hud[data-layout="compact"] .ph-view.is-calling .ph-lock { bottom: calc(102px + min(140px, calc(100% - 248px))); }
-            .pool-hud[data-layout="compact"] .ph-view.is-calling .ph-replace { right: auto; left: 10px; bottom: 62px; }
+
             .pool-hud .ph-mini-pad button[aria-pressed="true"] span::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--pool-accent); }
 
             /* Frame-over dialog */
             .pool-hud .ph-scrim { inset: 0; background: rgba(7, 9, 10, 0.62); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; pointer-events: auto; }
             .pool-hud .ph-dialog {
                 width: min(320px, calc(100% - 32px)); box-sizing: border-box; padding: 20px; border-radius: var(--pool-radius);
-                background: var(--pool-overlay-strong); border: 1px solid rgba(var(--pool-accent-rgb), 0.45);
-                box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 14px; color: var(--pool-overlay-text);
+                background: linear-gradient(var(--pool-accent), var(--pool-accent)) 0 0 / 100% 3px no-repeat, var(--pool-overlay-strong);
+                box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 14px; color: var(--pool-overlay-text); overflow: hidden;
             }
-            .pool-hud .ph-dialog.is-loss { border-color: rgba(var(--pool-hot-rgb), 0.5); background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
+            .pool-hud .ph-dialog.is-loss { background: linear-gradient(var(--pool-hot), var(--pool-hot)) 0 0 / 100% 3px no-repeat, var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
             .pool-hud .ph-dialog-head { display: flex; align-items: center; gap: 12px; }
-            .pool-hud .ph-dialog-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.14); color: var(--pool-accent); }
-            .pool-hud .ph-dialog.is-loss .ph-dialog-icon { background: rgba(var(--pool-hot-rgb), 0.16); color: var(--pool-hot); }
+            .pool-hud .ph-dialog-icon { width: 36px; flex-shrink: 0; display: flex; justify-content: center; color: var(--pool-accent); }
+            .pool-hud .ph-dialog-icon svg { width: 30px; height: 30px; }
+            .pool-hud .ph-dialog.is-loss .ph-dialog-icon { color: var(--pool-hot); }
             .pool-hud .ph-dialog-kicker { font-size: 10px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
-            .pool-hud .ph-dialog-title { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 24px; line-height: 1.1; }
+            .pool-hud .ph-dialog-title { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 30px; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
+            .retro-theme .pool-hud .ph-dialog-title { font-size: 22px; }
             .pool-hud .ph-dialog-reason { font-size: 13px; color: var(--pool-overlay-muted); }
             .pool-hud .ph-dialog-rec { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--pool-radius-sm); background: rgba(255, 255, 255, 0.06); }
             .pool-hud .ph-dialog-rec-l { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); }
@@ -498,20 +476,21 @@
             .pool-hud .ph-primary:active, .pool-hud .ph-btn:active { transform: translateY(1px); }
             .pool-hud .ph-btn {
                 border: 1px solid var(--pool-control-line); border-radius: var(--pool-radius-sm); cursor: pointer;
-                background: var(--pool-control); color: var(--pool-text); font-size: 11px; font-weight: 600;
+                background: var(--pool-control); color: var(--pool-text); font-family: var(--pool-display); font-size: 13px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
                 transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
             }
             .pool-hud .ph-btn:hover { background: var(--pool-hover); color: var(--pool-hover-text); }
             .pool-hud .ph-dialog .ph-btn { height: 44px; font-size: 13px; color: var(--pool-overlay-text); }
             .pool-hud button:focus-visible { outline: 2px solid var(--pool-accent); outline-offset: 2px; }
 
-            .pool-hud .ph-foot { height: 52px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-            .pool-hud .ph-foot .ph-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; }
+                        .pool-hud .ph-foot { height: 52px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .pool-hud .ph-foot .ph-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0; border-color: transparent; font-size: 14px; }
+
             .pool-hud .ph-handoff {
                 height: 52px; box-sizing: border-box; padding: 4px 4px 4px 10px; display: flex; align-items: center; gap: 10px;
-                border-radius: var(--pool-radius-sm); background: var(--pool-card); border: 1px solid var(--pool-accent);
+                border-radius: var(--pool-radius-sm); background: linear-gradient(var(--pool-accent), var(--pool-accent)) 0 0 / 3px 100% no-repeat, var(--pool-control);
             }
-            .pool-hud .ph-handoff-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.14); color: var(--pool-accent); }
+            .pool-hud .ph-handoff-icon { width: 28px; flex-shrink: 0; display: flex; justify-content: center; color: var(--pool-accent-ink); }
             .pool-hud .ph-handoff-text { display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0; }
             .pool-hud .ph-handoff-to { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-handoff-from { font-size: 11px; color: var(--pool-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -525,67 +504,54 @@
             .retro-theme .pool-hud .ph-btn { border-color: var(--rt-border-strong); text-shadow: var(--rt-glow-soft); }
             .retro-theme .pool-hud .ph-btn:hover { text-shadow: none; }
             .retro-theme .pool-hud .ph-view { border-color: var(--rt-border); }
-            /* Orbitron runs wide: a card tag in it squeezes the name to a few letters. */
+                        /* Orbitron runs wide: names and tags in it lose their letters. */
+            .retro-theme .pool-hud .ph-name { font-size: 13px; letter-spacing: 0; }
             .retro-theme .pool-hud .ph-tag { font-family: var(--pool-num); letter-spacing: 0.08em; font-size: 10px; }
+            .retro-theme .pool-hud .ph-print, .retro-theme .pool-hud .ph-key, .retro-theme .pool-hud .ph-toast-title { font-family: var(--pool-num); letter-spacing: 0; }
+            .retro-theme .pool-hud .ph-print { font-size: calc(var(--fs) - 1px); }
 
             /* ── Max layout ─────────────────────────────────────────────── */
             .pool-hud[data-layout="max"] { gap: 16px; height: 100%; }
-            .pool-hud[data-layout="max"] .ph-top {
-                height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px;
-            }
-            .pool-hud[data-layout="max"] .ph-title { display: flex; align-items: center; gap: 12px; font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 24px; }
-            .pool-hud[data-layout="max"] .ph-cards { height: 64px; display: flex; align-items: stretch; gap: 12px; }
-            .pool-hud[data-layout="max"] .ph-card { width: 220px; flex-direction: row; align-items: center; gap: 12px; padding: 10px 14px; }
+                        .pool-hud[data-layout="max"] .ph-top { height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; }
+            .pool-hud[data-layout="max"] .ph-title { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 28px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+            .pool-hud[data-layout="max"] .ph-cards { height: 64px; display: flex; align-items: stretch; gap: 22px; }
+            .pool-hud[data-layout="max"] .ph-card { width: 236px; flex-direction: row; align-items: center; gap: 14px; padding: 0 0 9px; }
             .pool-hud[data-layout="max"] .ph-card[data-seat="2"] { flex-direction: row-reverse; }
-            .pool-hud[data-layout="max"] .ph-avatar {
-                width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-                background: var(--pool-control); color: var(--pool-muted); font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 14px;
-            }
-            .pool-hud[data-layout="max"] .ph-card.is-active .ph-avatar { background: var(--pool-primary); color: var(--pool-primary-text); }
-            .pool-hud[data-layout="max"] .ph-card-body { display: flex; flex-direction: column; gap: 5px; flex-grow: 1; min-width: 0; }
+            .pool-hud[data-layout="max"] .ph-card-body { display: flex; flex-direction: column; gap: 6px; flex-grow: 1; min-width: 0; }
             .pool-hud[data-layout="max"] .ph-card[data-seat="2"] .ph-card-body { align-items: flex-end; }
-            .pool-hud[data-layout="max"] .ph-card-top { align-items: baseline; }
-            .pool-hud[data-layout="max"] .ph-name { font-size: 14px; }
-            .pool-hud[data-layout="max"] .ph-dot { width: 14px; height: 14px; }
-            .pool-hud[data-layout="max"] .ph-frames { width: 96px; }
-            .pool-hud[data-layout="max"] .ph-frames-n { font-size: 30px; line-height: 1; }
-            .pool-hud[data-layout="max"] .ph-frames-l { font-size: 10px; }
-            .pool-hud[data-layout="max"] .ph-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-            .pool-hud[data-layout="max"] .ph-actions .ph-btn { height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; font-size: 12px; }
-            .pool-hud[data-layout="max"] .ph-actions .ph-btn.is-icon { padding: 0; width: 44px; }
-            .pool-hud[data-layout="max"] .ph-lead { display: flex; align-items: center; gap: 12px; min-width: 0; }
+            .pool-hud[data-layout="max"] .ph-name { font-size: 25px; line-height: 1.05; }
+            .pool-hud[data-layout="max"] .ph-rec { font-size: 12px; }
+            .pool-hud[data-layout="max"] .ph-dot { width: 15px; height: 15px; }
+            .pool-hud[data-layout="max"] .ph-frames { width: 84px; }
+            .pool-hud[data-layout="max"] .ph-frames-n { font-size: 36px; }
+            .pool-hud[data-layout="max"] .ph-frames-l { font-size: 11px; }
+            .pool-hud[data-layout="max"] .ph-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+            .pool-hud[data-layout="max"] :is(.ph-actions, .ph-lead) .ph-btn { height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-color: transparent; background: none; font-size: 16px; flex-shrink: 0; }
+            .pool-hud[data-layout="max"] :is(.ph-actions, .ph-lead) .ph-btn:hover { background: var(--pool-hover); }
+            .pool-hud[data-layout="max"] :is(.ph-actions, .ph-lead) .ph-btn.is-icon { padding: 0; width: 44px; }
+            .pool-hud[data-layout="max"] .ph-lead { display: flex; align-items: center; gap: 8px; min-width: 0; }
             .pool-hud[data-layout="max"] .ph-lead > .ph-tourhead { flex: 1; min-width: 0; }
-            .pool-hud[data-layout="max"] .ph-lead .ph-btn { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
-            .pool-hud[data-layout="max"] .ph-trophy {
-                display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 18px;
-                background: var(--pool-card); border: 1px solid rgba(var(--pool-accent-rgb), 0.28); color: var(--pool-accent-ink); font-size: 16px; font-weight: 700;
-            }
-            .pool-hud[data-layout="max"] .ph-view { aspect-ratio: 1232 / 672; border-radius: 18px; flex: 1 1 auto; }
-            .pool-hud[data-layout="max"] .ph-cam { left: 16px; top: 16px; gap: 3px; padding: 4px; border-radius: 13px; }
-            .pool-hud[data-layout="max"] .ph-cam button { height: 36px; padding: 0 14px; font-size: 13px; gap: 7px; border-radius: 9px; }
-            .pool-hud[data-layout="max"] .ph-pill { right: 16px; top: 16px; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 12px; gap: 8px; }
-            .pool-hud[data-layout="max"] .ph-toast { left: 16px; right: auto; top: 16px; width: 420px; }
-            .pool-hud[data-layout="max"] .ph-lean { left: 16px; top: 150px; width: 50px; height: 252px; border-radius: 25px; }
-            .pool-hud[data-layout="max"] .ph-eye { width: 36px; height: 36px; }
-            .pool-hud[data-layout="max"] .ph-lean-l { font-size: 10px; }
-            .pool-hud[data-layout="max"] .ph-lean-v { font-size: 12px; }
-            .pool-hud[data-layout="max"] .ph-gauge { right: 20px; top: 226px; bottom: auto; width: 10px; height: 220px; border-radius: 5px; }
-            .pool-hud[data-layout="max"] .ph-lock { right: 15px; top: 202px; bottom: auto; }
-            .pool-hud[data-layout="max"] .ph-spin { left: 16px; bottom: 16px; height: 72px; padding: 0 18px 0 6px; gap: 12px; border-radius: 36px; }
-            .pool-hud[data-layout="max"] .ph-spin-ball { width: 60px; height: 60px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15), 0 6px 14px rgba(0, 0, 0, 0.35); }
-            .pool-hud[data-layout="max"] .ph-spin-dot { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 3px rgba(210, 53, 43, 0.25); }
-            .pool-hud[data-layout="max"] .ph-spin-l { font-size: 10px; }
-            .pool-hud[data-layout="max"] .ph-spin-v { font-size: 16px; }
-            .pool-hud[data-layout="max"] .ph-spinpop { left: 16px; bottom: 100px; padding: 14px; gap: 10px; }
+            .pool-hud[data-layout="max"] .ph-trophy { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 10px; font-size: 18px; font-weight: 700; }
+            .pool-hud[data-layout="max"] .ph-view { aspect-ratio: 1232 / 672; border: 0; border-radius: 12px; flex: 1 1 auto; }
+            .pool-hud[data-layout="max"] .ph-toast { right: auto; max-width: 460px; }
+            .pool-hud[data-layout="max"] .ph-toast-sub { font-size: 14px; }
+            .pool-hud[data-layout="max"] .ph-spinpop { padding: 14px; gap: 10px; }
             .pool-hud[data-layout="max"] .ph-spinpop-read { font-size: 13px; }
             .pool-hud[data-layout="max"] .ph-spinpop-ball { width: 160px; height: 160px; }
             .pool-hud[data-layout="max"] .ph-spinpop-ball .ph-spin-dot { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
             .pool-hud[data-layout="max"] .ph-spinpop-chips { gap: 6px; }
             .pool-hud[data-layout="max"] .ph-spinpop-chips .ph-btn { height: 26px; padding: 0 14px; font-size: 12px; }
-            .pool-hud[data-layout="max"] .ph-replace { right: 16px; bottom: 58px; height: 32px; padding: 0 13px; border-radius: 16px; font-size: 12px; }
-            .pool-hud[data-layout="max"] .ph-hint { right: 16px; bottom: 16px; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; }
-            .pool-hud[data-layout="max"] .ph-mini { right: 16px; bottom: 16px; transform: scale(1.3); transform-origin: right bottom; }
-            .pool-hud[data-layout="max"] .ph-view.is-calling .ph-replace { right: auto; left: 16px; bottom: 100px; }
+            /* 3D: the scene fills the frame to its edges and the header prints on it (white in every scheme). */
+            .pool-hud[data-bleed] .ph-view { position: absolute; inset: calc(-1 * var(--pt)) calc(-1 * var(--px)) calc(-1 * var(--pb)); width: auto; height: auto; aspect-ratio: auto; border-radius: 0; }
+            .pool-hud[data-bleed] :is(.ph-top, .ph-track) {
+                position: relative; z-index: 2; color: #ffffff; text-shadow: var(--pool-ink); --pool-text: #ffffff; --pool-muted: rgba(255, 255, 255, 0.78); --pool-accent-ink: var(--pool-accent-lite); --pool-hot-ink: var(--pool-hot-lite);
+                --pool-control: rgba(255, 255, 255, 0.12); --pool-control-line: rgba(255, 255, 255, 0.3); --pool-card-line: rgba(255, 255, 255, 0.3); --pool-hover: rgba(255, 255, 255, 0.16); --pool-hover-text-inv: #141119;
+            }
+            .pool-hud[data-bleed] .ph-top .ph-btn { text-shadow: inherit; }
+            .pool-hud[data-bleed] .ph-handoff { margin-top: auto; position: relative; z-index: 2; background: var(--pool-overlay-strong); color: var(--pool-overlay-text); --pool-muted: var(--pool-overlay-muted); }
+            .pool-hud[data-bleed] :is(.ph-sheet-scrim, .pu-scrim, .pu-screen) { inset: calc(-1 * var(--pt)) calc(-1 * var(--px)) calc(-1 * var(--pb)); border-radius: 0; }
+            .pool-hud[data-layout="max"][data-bleed] .pu-screen { padding: var(--pt) var(--px) var(--pb); }
+
             .pool-hud[data-layout="max"] .ph-handoff { width: 520px; align-self: center; }
 
             /* ── The Max view's surface ─────────────────────────────────── */
@@ -610,17 +576,18 @@
                 width: 1280px;
                 height: 800px;
                 box-sizing: border-box;
-                padding: 24px;
+                --pt: 24px; --px: 24px; --pb: 24px;
+                padding: var(--pt) var(--px) var(--pb);
                 border-radius: 20px;
                 transform-origin: 0 0;
                 overflow: hidden;
-                background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(118, 75, 162, 0.30) 0%, rgba(12, 13, 20, 0.98) 72%), #0b0c12;
+                background: linear-gradient(180deg, #17131d 0%, #0d0b11 100%);
                 border: 1px solid rgba(255, 255, 255, 0.12);
                 box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
             }
             @media (prefers-color-scheme: light) {
                 .pool-max-frame {
-                    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(118, 75, 162, 0.14) 0%, rgba(247, 246, 253, 0.98) 72%), #f5f4fb;
+                    background: linear-gradient(180deg, #faf8fc 0%, #efecf3 100%);
                     border-color: rgba(0, 0, 0, 0.08);
                     box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
                 }
@@ -636,15 +603,11 @@
             @container pool-hud (max-width: 359px) {
                 /* More room for a name beside its tag: a slimmer frames column, tighter padding. */
                 .pool-hud .ph-cards { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 6px; }
-                .pool-hud .ph-card { padding: 10px 9px; }
                 .pool-hud .ph-card-top { gap: 4px; }
                 /* The hand-off strip: the READY button gives the "Pass to" text its room. */
                 .pool-hud .ph-handoff { gap: 8px; padding-left: 8px; }
-                .pool-hud .ph-handoff-icon { width: 28px; height: 28px; }
+                .pool-hud .ph-handoff-icon { width: 22px; }
                 .pool-hud .ph-handoff .ph-primary { padding: 0 10px; font-size: 11px; letter-spacing: 0.03em; }
-                .pool-hud .ph-cam-more { display: none; }
-                .pool-hud .ph-cam button { padding: 0 8px; }
-                .pool-hud .ph-pill { padding: 0 9px; }
             }
             /* phRender marks a card is-tight when its name would be cut off beside the tag. */
             .pool-hud .ph-tag-short { display: none; }
@@ -653,10 +616,8 @@
             .pool-hud .ph-spin-side-s { display: none; }
             /* Cyberpunk's wider face: snooker's break-off pill would meet "2D · AUTO", so the toggle says 2D. */
             .retro-theme .pool-hud[data-game="snooker"][data-layout="compact"] .ph-cam-more { display: none; }
-            @container pool-hud (max-width: 359px) {
-                .pool-hud .ph-spin-side { display: none; }
-                .pool-hud .ph-spin-side-s { display: inline; }
-            }
+            .pool-hud[data-layout="compact"] .ph-spin-side { display: none; }
+            .pool-hud[data-layout="compact"] .ph-spin-side-s { display: inline; }
             .pool-hud .ph-ready-short { display: none; }
             .pool-hud .ph-handoff.is-tight .ph-ready-long { display: none; }
             .pool-hud .ph-handoff.is-tight .ph-ready-short { display: inline; }
@@ -697,8 +658,8 @@
                 border-radius: var(--pool-radius-sm); border: 1px solid var(--pool-overlay-line); background: transparent;
                 color: var(--pool-overlay-text); font-size: 12px; font-weight: 600; cursor: pointer;
             }
-            .pool-hud .ph-sheet-mode[aria-checked="true"] { border-color: var(--pool-accent); background: rgba(var(--pool-accent-rgb), 0.12); }
-            .pool-hud .ph-sheet-mode:hover { background: rgba(var(--pool-accent-rgb), 0.08); }
+            .pool-hud .ph-sheet-mode[aria-checked="true"] { border-color: var(--pool-accent); background: color-mix(in srgb, var(--pool-accent) 12%, transparent); }
+            .pool-hud .ph-sheet-mode:hover { background: color-mix(in srgb, var(--pool-accent) 8%, transparent); }
             .pool-hud .ph-sheet-l { font-size: 10px; letter-spacing: 0.14em; color: var(--pool-overlay-muted); margin-bottom: 8px; }
             .pool-hud .ph-sheet-diffs { display: flex; flex-direction: column; gap: 4px; }
             .pool-hud .ph-sheet-diff {
@@ -706,8 +667,8 @@
                 border-radius: var(--pool-radius-sm); border: 1px solid transparent; background: transparent;
                 color: var(--pool-overlay-text); text-align: left; cursor: pointer;
             }
-            .pool-hud .ph-sheet-diff:hover { background: rgba(var(--pool-accent-rgb), 0.06); }
-            .pool-hud .ph-sheet-diff[aria-checked="true"] { border-color: rgba(var(--pool-accent-rgb), 0.45); background: rgba(var(--pool-accent-rgb), 0.08); }
+            .pool-hud .ph-sheet-diff:hover { background: color-mix(in srgb, var(--pool-accent) 6%, transparent); }
+            .pool-hud .ph-sheet-diff[aria-checked="true"] { border-color: color-mix(in srgb, var(--pool-accent) 45%, transparent); background: color-mix(in srgb, var(--pool-accent) 8%, transparent); }
             .pool-hud .ph-sheet-radio {
                 width: 18px; height: 18px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%;
                 border: 2px solid var(--pool-overlay-muted); display: flex; align-items: center; justify-content: center;
@@ -720,7 +681,7 @@
             .pool-hud .ph-sheet-dd { font-size: 11px; color: var(--pool-overlay-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-sheet-chip {
                 display: inline-flex; align-items: center; height: 16px; padding: 0 6px; border-radius: 8px; white-space: nowrap;
-                border: 1px solid rgba(var(--pool-accent-rgb), 0.45); color: var(--pool-accent-lite); font-size: 8px; letter-spacing: 0.12em;
+                border: 1px solid color-mix(in srgb, var(--pool-accent) 45%, transparent); color: var(--pool-accent-lite); font-size: 8px; letter-spacing: 0.12em;
             }
             .pool-hud .ph-sheet-note { font-size: 11px; color: var(--pool-overlay-muted); padding: 6px 12px 0; }
             .pool-hud .ph-sheet-pvp {
@@ -738,11 +699,11 @@
                 font: inherit; font-size: 13px; outline: none;
             }
             .pool-hud .ph-sheet-input::placeholder { color: var(--pool-overlay-muted); }
-            .pool-hud .ph-sheet-input:focus { border-color: var(--pool-accent); box-shadow: 0 0 0 3px rgba(var(--pool-accent-rgb), 0.2); }
+            .pool-hud .ph-sheet-input:focus { border-color: var(--pool-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pool-accent) 20%, transparent); }
             .pool-hud[data-layout="max"] .ph-sheet { left: 50%; right: auto; width: 520px; transform: translateX(-50%); bottom: 24px; }
             .pool-hud[data-layout="max"] .ph-sheet-scrim { border-radius: 20px; }
             @container pool-hud (max-width: 359px) {
-                .pool-hud .ph-sheet { padding: 12px; gap: 10px; }
+                .pool-hud .ph-sheet { padding: 12px; gap: 9px; }
                 .pool-hud .ph-sheet-diff { gap: 10px; padding: 0 10px; }
             }
 
@@ -754,7 +715,7 @@
             .pool-hud .ph-tourhead-n { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-tourhead-f {
                 display: flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; flex-shrink: 0; white-space: nowrap;
-                border: 1px solid rgba(var(--pool-accent-rgb), 0.35); color: var(--pool-accent-ink); font-size: 10px;
+                border: 1px solid color-mix(in srgb, var(--pool-accent) 35%, transparent); color: var(--pool-accent-ink); font-size: 10px;
             }
             .pool-hud[data-layout="max"] .ph-tourhead { justify-content: flex-start; gap: 14px; }
             .pool-hud[data-layout="max"] .ph-tourhead-n { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 20px; line-height: 1.1; white-space: normal; text-wrap: balance; }
@@ -784,7 +745,7 @@
                 height: 40px; padding: 0 12px; flex-shrink: 0; font-size: 12px;
                 color: var(--pool-overlay-text); background: rgba(255, 255, 255, 0.06); border-color: var(--pool-overlay-line);
             }
-            .pool-hud .ph-net-row .ph-btn.is-go { color: var(--pool-accent-lite); border-color: rgba(var(--pool-accent-rgb), 0.6); background: rgba(var(--pool-accent-rgb), 0.12); }
+            .pool-hud .ph-net-row .ph-btn.is-go { color: var(--pool-accent-lite); border-color: color-mix(in srgb, var(--pool-accent) 60%, transparent); background: color-mix(in srgb, var(--pool-accent) 12%, transparent); }
             .pool-hud .ph-net-row a.ph-btn { display: inline-flex; align-items: center; text-decoration: none; }
             .pool-hud .ph-net-row .ph-btn:disabled { opacity: 0.45; cursor: default; }
             .pool-hud .ph-net-st { font-size: 12px; color: var(--pool-overlay-muted); min-height: 16px; }
@@ -796,7 +757,7 @@
                 min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; box-sizing: border-box;
                 border-radius: var(--pool-radius-sm); border: 1px solid var(--pool-overlay-line);
             }
-            .pool-hud .ph-net-row.is-invite { border-color: rgba(var(--pool-accent-rgb), 0.55); background: rgba(var(--pool-accent-rgb), 0.08); }
+            .pool-hud .ph-net-row.is-invite { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); background: color-mix(in srgb, var(--pool-accent) 8%, transparent); }
             .pool-hud .ph-net-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-net-sub { font-size: 11px; font-weight: 500; color: var(--pool-overlay-muted); white-space: normal; }
             .pool-hud .ph-net-bo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -817,7 +778,7 @@
             /* Online reactions: a small bubble under each player's card, and the React tray. */
             .pool-hud .ph-bubble {
                 position: absolute; top: 52px; z-index: 4; max-width: calc(50% - 16px); box-sizing: border-box; padding: 5px 9px;
-                border-radius: 10px; background: var(--pool-overlay-strong); border: 1px solid rgba(var(--pool-accent-rgb), 0.55);
+                border-radius: 10px; background: var(--pool-overlay-strong); border: 1px solid color-mix(in srgb, var(--pool-accent) 55%, transparent);
                 color: var(--pool-overlay-text); font-size: 11px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;
                 box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); pointer-events: none; animation: ph-bubble-in 0.18s ease-out;
             }
@@ -835,8 +796,8 @@
                 height: 36px; padding: 0; border-radius: var(--pool-radius-sm); border: 1px solid var(--pool-overlay-line); background: rgba(255, 255, 255, 0.04);
                 color: var(--pool-overlay-text); font: 600 16px var(--pool-body, system-ui), system-ui, sans-serif; cursor: pointer;
             }
-            .pool-hud .ph-react-q:hover { background: rgba(var(--pool-accent-rgb), 0.14); }
-            .pool-hud .ph-react-q:focus-visible, .pool-hud .ph-react-in:focus { outline: none; border-color: var(--pool-accent); box-shadow: 0 0 0 3px rgba(var(--pool-accent-rgb), 0.2); }
+            .pool-hud .ph-react-q:hover { background: color-mix(in srgb, var(--pool-accent) 14%, transparent); }
+            .pool-hud .ph-react-q:focus-visible, .pool-hud .ph-react-in:focus { outline: none; border-color: var(--pool-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pool-accent) 20%, transparent); }
             .pool-hud .ph-react-form { display: flex; gap: 6px; }
             .pool-hud .ph-react-in {
                 flex: 1 1 auto; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 10px; border-radius: var(--pool-radius-sm);
@@ -850,7 +811,7 @@
             .pool-hud .ph-cuenew.ph-invite { flex-wrap: wrap; row-gap: 6px; padding-bottom: 6px; z-index: 8; }
             .pool-hud .ph-invite .ph-cuenew-t { flex: 1 1 calc(100% - 52px); }
             .pool-hud .ph-invite [data-ph="invitego"] { flex: 1 1 auto; margin-left: 42px; }
-            .pool-hud .ph-net-bo .ph-btn[aria-checked="true"] { border-color: var(--pool-accent); background: rgba(var(--pool-accent-rgb), 0.16); color: var(--pool-accent-lite); }
+            .pool-hud .ph-net-bo .ph-btn[aria-checked="true"] { border-color: var(--pool-accent); background: color-mix(in srgb, var(--pool-accent) 16%, transparent); color: var(--pool-accent-lite); }
 
             /* ── Tournament screens (pool-tour-ui.js) ───────────────────── */
             /* Each screen covers the panel; its body scrolls, its primary button stays pinned.
@@ -874,7 +835,7 @@
             .pool-hud .pu-title:empty { display: none; }
             .pool-hud .pu-pill {
                 display: flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; flex-shrink: 0; white-space: nowrap;
-                border: 1px solid rgba(var(--pool-accent-rgb), 0.35); color: var(--pool-accent-ink);
+                border: 1px solid color-mix(in srgb, var(--pool-accent) 35%, transparent); color: var(--pool-accent-ink);
                 font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 9px; letter-spacing: 0.12em;
             }
             .pool-hud .pu-body {
@@ -924,7 +885,7 @@
                 font: inherit; font-size: 13px; outline: none;
             }
             .pool-hud .pu-input::placeholder { color: var(--pool-faint); }
-            .pool-hud .pu-input:focus { border-color: var(--pool-accent); box-shadow: 0 0 0 3px rgba(var(--pool-accent-rgb), 0.2); }
+            .pool-hud .pu-input:focus { border-color: var(--pool-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pool-accent) 20%, transparent); }
             .pool-hud .pu-input.is-you { padding-right: 64px; }
             .pool-hud .pu-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
             .pool-hud .pu-count-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -943,7 +904,7 @@
             .pool-hud .pu-player-in { position: relative; }
             .pool-hud .pu-you {
                 position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px;
-                height: 20px; padding: 0 7px; border-radius: 10px; border: 1px solid rgba(var(--pool-accent-rgb), 0.4); color: var(--pool-accent-ink);
+                height: 20px; padding: 0 7px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--pool-accent) 40%, transparent); color: var(--pool-accent-ink);
                 font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 9px; letter-spacing: 0.12em; pointer-events: none;
             }
             .pool-hud .pu-races { display: grid; gap: 8px; }
@@ -981,13 +942,13 @@
                 display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; overflow: hidden;
             }
             .pool-hud .pu-tabs button svg { color: var(--pool-accent-ink); flex-shrink: 0; }
-            .pool-hud .pu-tabs button[aria-selected="true"] { background: var(--pool-card); border-color: rgba(var(--pool-accent-rgb), 0.5); color: var(--pool-text); }
+            .pool-hud .pu-tabs button[aria-selected="true"] { background: var(--pool-card); border-color: color-mix(in srgb, var(--pool-accent) 50%, transparent); color: var(--pool-text); }
             .pool-hud .pu-match {
                 display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--pool-radius-sm);
                 background: var(--pool-card); border: 1px solid var(--pool-card-line); flex-shrink: 0;
             }
             .pool-hud .pu-match.is-live { border-color: var(--pool-accent); box-shadow: var(--pool-glow); }
-            .pool-hud .pu-match.is-next { border-color: rgba(var(--pool-accent-rgb), 0.55); }
+            .pool-hud .pu-match.is-next { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); }
             .pool-hud .pu-match-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
             .pool-hud .pu-mrow { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 13px; }
             .pool-hud .pu-mseed { font-family: var(--pool-num); font-size: 11px; color: var(--pool-faint); }
@@ -1002,7 +963,7 @@
                 font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 8px; letter-spacing: 0.12em; font-style: normal;
             }
             .pool-hud .pu-chip.is-live { border-color: var(--pool-accent); color: var(--pool-accent-ink); }
-            .pool-hud .pu-chip.is-next { border-color: rgba(var(--pool-accent-rgb), 0.5); color: var(--pool-accent-ink); }
+            .pool-hud .pu-chip.is-next { border-color: color-mix(in srgb, var(--pool-accent) 50%, transparent); color: var(--pool-accent-ink); }
             .pool-hud .pu-chip.is-bye { color: var(--pool-faint); }
 
             /* The tree (laid out by puTree) */
@@ -1020,9 +981,9 @@
                 border-radius: 8px; border: 1px solid var(--pool-card-line); background: var(--pool-screen);
             }
             .pool-hud .pu-tr-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--pool-card); pointer-events: none; }
-            .pool-hud .pu-tr-card.is-path { border-color: rgba(var(--pool-accent-rgb), 0.55); }
+            .pool-hud .pu-tr-card.is-path { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); }
             .pool-hud .pu-tr-card.is-live { border-color: var(--pool-accent); box-shadow: var(--pool-glow); }
-            .pool-hud .pu-tr-card.is-next { border-color: rgba(var(--pool-accent-rgb), 0.55); }
+            .pool-hud .pu-tr-card.is-next { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); }
             .pool-hud .pu-tr-card .pu-chip { position: absolute; right: 6px; top: -8px; }
             .pool-hud .pu-tr-row { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 12px; min-height: 0; flex: 1 1 0; }
             .pool-hud .pu-tr-seed { font-family: var(--pool-num); font-size: 10px; color: var(--pool-faint); }
@@ -1032,7 +993,7 @@
             .pool-hud .pu-tr-row.is-lose { color: var(--pool-muted); }
             .pool-hud .pu-tr-row.is-tbd { color: var(--pool-faint); font-style: italic; }
             .pool-hud .pu-tree.is-mini .pu-tr-card { padding: 0 5px; border-radius: 6px; }
-            .pool-hud .pu-tree.is-mini .pu-tr-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; font-size: 9.5px; }
+            .pool-hud .pu-tree.is-mini .pu-tr-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; font-size: 9px; line-height: 1; }
             .pool-hud .pu-tr-champ {
                 position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
                 padding: 0 8px; border-radius: var(--pool-radius-sm); border: 1px solid var(--pool-card-line); background: var(--pool-card); color: var(--pool-muted);
@@ -1069,7 +1030,7 @@
             /* Match result */
             .pool-hud .pu-won {
                 display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: var(--pool-radius);
-                border: 1px solid rgba(var(--pool-accent-rgb), 0.45); background: rgba(var(--pool-accent-rgb), 0.08); flex-shrink: 0;
+                border: 1px solid color-mix(in srgb, var(--pool-accent) 45%, transparent); background: color-mix(in srgb, var(--pool-accent) 8%, transparent); flex-shrink: 0;
             }
             .pool-hud .pu-won-top { display: flex; align-items: center; gap: 12px; }
             .pool-hud .pu-won-top .pu-avatar { width: 44px; height: 44px; font-size: 17px; }
@@ -1082,7 +1043,7 @@
                 background: var(--pool-control); border: 1px solid var(--pool-control-line); font-size: 12px;
             }
             .pool-hud .pu-frame > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .pool-hud .pu-frame.is-win { border-color: rgba(var(--pool-accent-rgb), 0.45); }
+            .pool-hud .pu-frame.is-win { border-color: color-mix(in srgb, var(--pool-accent) 45%, transparent); }
             /* Snooker's result: a 28 px row per frame (its points, winner first), then the high break. */
             .pool-hud .pu-frows { display: flex; flex-direction: column; gap: 4px; }
             .pool-hud .pu-frow { height: 28px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--pool-radius-sm); background: var(--pool-control); min-width: 0; }
@@ -1091,7 +1052,7 @@
             .pool-hud .pu-frow-n { flex-grow: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .pu-frow-p { font-family: var(--pool-num); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; flex-shrink: 0; }
             .pool-hud .pu-frow.is-lost .pu-frow-n, .pool-hud .pu-frow.is-lost .pu-frow-p { color: var(--pool-muted); font-weight: 500; }
-            .pool-hud .pu-frow.is-high { background: transparent; border: 1px solid rgba(var(--pool-accent-rgb), 0.35); }
+            .pool-hud .pu-frow.is-high { background: transparent; border: 1px solid color-mix(in srgb, var(--pool-accent) 35%, transparent); }
             .pool-hud .pu-frow.is-high .pu-frow-l { color: var(--pool-accent-ink); }
             .pool-hud .pu-frow.is-high .pu-frow-p { font-weight: 700; }
             .pool-hud .pu-out {
@@ -1104,7 +1065,7 @@
             /* Champion: a quiet rise, the run, the final bracket */
             .pool-hud .pu-champ-x { position: absolute; right: 12px; top: 12px; z-index: 1; }
             .pool-hud .pu-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 44px 4px; text-align: center; flex-shrink: 0; animation: pu-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-            .pool-hud .pu-hero-cup { display: flex; padding: 10px; border-radius: 50%; color: var(--pool-accent-ink); background: radial-gradient(circle, rgba(var(--pool-accent-rgb), 0.2) 0%, rgba(var(--pool-accent-rgb), 0) 70%); }
+            .pool-hud .pu-hero-cup { display: flex; padding: 10px; border-radius: 50%; color: var(--pool-accent-ink); background: radial-gradient(circle, color-mix(in srgb, var(--pool-accent) 20%, transparent) 0%, color-mix(in srgb, var(--pool-accent) 0%, transparent) 70%); }
             .pool-hud .pu-hero .pu-note { text-wrap: balance; }
             .pool-hud .pu-hero-n { max-width: 100%; font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
             @keyframes pu-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -1113,7 +1074,7 @@
                 display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px;
                 border-radius: var(--pool-radius-sm); background: var(--pool-card); border: 1px solid var(--pool-card-line);
             }
-            .pool-hud .pu-run.is-final { border-color: rgba(var(--pool-accent-rgb), 0.45); }
+            .pool-hud .pu-run.is-final { border-color: color-mix(in srgb, var(--pool-accent) 45%, transparent); }
             .pool-hud .pu-run-t { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .pu-run-t.is-muted { color: var(--pool-muted); }
             .pool-hud .pu-run-s { font-family: var(--pool-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; }
@@ -1158,11 +1119,11 @@
             }
             .pool-hud .pu-dlg {
                 width: min(320px, calc(100% - 32px)); box-sizing: border-box; padding: 20px; border-radius: var(--pool-radius);
-                background: var(--pool-overlay-strong); border: 1px solid rgba(var(--pool-accent-rgb), 0.45); color: var(--pool-overlay-text);
+                background: var(--pool-overlay-strong); border: 1px solid color-mix(in srgb, var(--pool-accent) 45%, transparent); color: var(--pool-overlay-text);
                 box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 14px;
             }
             .pool-hud .pu-dlg.is-hot { border-color: rgba(var(--pool-hot-rgb), 0.5); background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
-            .pool-hud .pu-dlg-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.14); color: var(--pool-accent); }
+            .pool-hud .pu-dlg-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--pool-accent) 14%, transparent); color: var(--pool-accent); }
             .pool-hud .pu-dlg.is-hot .pu-dlg-icon { background: rgba(var(--pool-hot-rgb), 0.16); color: var(--pool-hot); }
             .pool-hud .pu-dlg-t { display: flex; flex-direction: column; gap: 4px; }
             .pool-hud .pu-dlg-title { font-family: var(--pool-display); font-weight: var(--pool-display-weight); font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
@@ -1286,7 +1247,7 @@
                 right: 10px; bottom: 10px; width: 160px; box-sizing: border-box; padding: 8px 8px 10px; border-radius: var(--pool-radius);
                 display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
             }
-            .pool-hud .ph-chips.is-set, .pool-hud .ph-chips.is-power { border-color: rgba(var(--pool-accent-rgb), 0.55); }
+            .pool-hud .ph-chips.is-set, .pool-hud .ph-chips.is-power { border-color: color-mix(in srgb, var(--pool-accent) 55%, transparent); }
             .pool-hud .ph-chips.is-hot { border-color: rgba(var(--pool-hot-rgb), 0.6); }
             .pool-hud .ph-chips-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 44px; }
             .pool-hud .ph-chip { height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -1302,7 +1263,7 @@
             .pool-hud .ph-chips-cap { text-align: center; font-size: 12px; font-weight: 600; color: var(--pool-overlay-text); white-space: nowrap; }
             .pool-hud .ph-chips.is-set .ph-chips-cap, .pool-hud .ph-chips.is-power .ph-chips-cap { color: var(--pool-accent-lite); }
             .pool-hud .ph-chips.is-hot .ph-chips-cap { color: var(--pool-hot-lite); }
-            .pool-hud .ph-chips.is-call { border-color: rgba(var(--pool-accent-rgb), 0.6); }
+            .pool-hud .ph-chips.is-call { border-color: color-mix(in srgb, var(--pool-accent) 60%, transparent); }
             .pool-hud .ph-chips.is-call .ph-chips-cap { color: var(--pool-accent-lite); }
             /* Folded with a call to make (3D): the pocket map beside the chip, the caption under
                them in compact (a 144 x 78 card, gauge stepped up over it); Max keeps a row. */
@@ -1313,17 +1274,12 @@
             .pool-hud[data-layout="compact"] .ph-chips[data-fold][data-pad] .ph-chips-grid { grid-area: chip; }
             .pool-hud[data-layout="compact"] .ph-chips[data-fold][data-pad] .ph-chips-cap { grid-area: cap; }
             .pool-hud[data-layout="compact"] .ph-chips[data-fold][data-pad] .ph-chips-pad { grid-area: pad; }
-            .pool-hud[data-layout="compact"] .ph-view.is-nompad .ph-gauge { bottom: 98px; height: min(140px, calc(100% - 248px)); }
-            .pool-hud[data-layout="compact"] .ph-view.is-nompad .ph-lock { bottom: calc(102px + min(140px, calc(100% - 248px))); }
-            /* With the chips in the corner, the gauge steps up and Move cue ball goes bottom left. */
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating:not(.is-nomfold) .ph-gauge { bottom: 146px; height: min(140px, calc(100% - 290px)); }
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating:not(.is-nomfold) .ph-lock { bottom: calc(150px + min(140px, calc(100% - 290px))); }
+
             /* Folded once nominated: that chip and the caption in a row; the chip reopens the six. */
             .pool-hud .ph-chips[data-fold] { width: max-content; flex-direction: row; align-items: center; gap: 4px; padding: 6px 14px 6px 6px; }
             .pool-hud .ph-chips[data-fold] .ph-chips-grid { display: flex; }
             .pool-hud .ph-chips[data-fold] .ph-chip { width: 44px; }
             .pool-hud .ph-chips[data-fold] .ph-chip:not([aria-checked="true"]) { display: none; }
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating .ph-replace { right: auto; left: 10px; bottom: 62px; }
 
             /* The frame-over dialog: tighter, with SCORE and HIGH BREAK two up. */
             .pool-hud:is([data-game="snooker"], [data-game="quick"]) .ph-dialog { padding: 16px; gap: 10px; }
@@ -1336,13 +1292,13 @@
 
             /* Concede the frame?: an alert dialog, CONCEDE hot. */
             .pool-hud .ph-dialog.is-alert { width: min(300px, calc(100% - 32px)); padding: 20px; gap: 14px; border-color: rgba(var(--pool-hot-rgb), 0.55); background: var(--pool-hot-edge) left top / 4px 100% no-repeat, var(--pool-overlay-strong); }
-            .pool-hud .ph-dialog.is-alert .ph-dialog-icon { background: rgba(var(--pool-hot-rgb), 0.16); color: var(--pool-hot); }
+            .pool-hud .ph-dialog.is-alert .ph-dialog-icon { color: var(--pool-hot); }
             .pool-hud .ph-cdlg-t { display: flex; flex-direction: column; gap: 6px; }
             .pool-hud .ph-cdlg-t .ph-dialog-title { font-size: 22px; line-height: 1.15; }
             .pool-hud .ph-primary.is-hot { background: var(--pool-hot-fill); color: #ffffff; font-size: 14px; }
 
             /* Max. */
-            .pool-max-frame.is-snooker { padding: 12px 24px 16px; }
+            .pool-max-frame.is-snooker { --pt: 12px; --pb: 16px; }
             .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] { gap: 8px; }
             .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-frames { width: 80px; }
             .pool-hud:is([data-game="snooker"], [data-game="quick"])[data-layout="max"] .ph-frames-n { font-size: 28px; }
@@ -1363,41 +1319,22 @@
             .pool-hud[data-layout="max"] .ph-chip span { width: 42px; height: 42px; font-size: 18px; }
             .pool-hud[data-layout="max"] .ph-chips-cap { font-size: 14px; }
 
-            /* Max: the corner overlays leave the true-scale pockets. ⚙️ Max View puts them on the
-               full table (default; between corner and middle pockets, with phShy) or off it,
-               between two bars (data-bars). Only the lean slider and gauge stay by the cushions. */
-            /* Both: spin, the chips and the call card in rows, 56 px tall. */
-            .pool-hud[data-layout="max"] .ph-spin { height: 56px; padding: 0 18px 0 5px; border-radius: 28px; }
-            .pool-hud[data-layout="max"] .ph-spin-ball { width: 46px; height: 46px; }
-            .pool-hud[data-layout="max"] .ph-mini { transform: none; flex-direction: row; gap: 10px; padding: 3px 6px 3px 14px; }
+                        /* Max: the chips and the call card in rows. ⚙️ Max View "bars" lays the table between two bars that take the controls. */
+            .pool-hud[data-layout="max"] .ph-mini { flex-direction: row; gap: 10px; padding: 3px 6px 3px 14px; }
             .pool-hud[data-layout="max"] .ph-mini-cap { font-size: 13px; }
-            .pool-hud[data-layout="max"] .ph-chips, .pool-hud[data-layout="max"] .ph-chips[data-fold] {
-                width: max-content; flex-direction: row; align-items: center; gap: 10px; padding: 3px 18px 3px 3px; border-radius: 28px;
-            }
-            .pool-hud[data-layout="max"] .ph-chips-grid { display: grid; grid-template-columns: repeat(7, 50px); grid-auto-rows: 50px; }
-            .pool-hud[data-layout="max"] .ph-chips[data-fold] .ph-chips-grid { display: flex; }
-            .pool-hud[data-layout="max"] .ph-chip, .pool-hud[data-layout="max"] .ph-chips[data-fold] .ph-chip { width: 50px; height: 50px; }
-            /* Full table: each on a long cushion a quarter of the way in; Move cue ball and the picker above spin. */
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-cam, .pool-hud[data-layout="max"]:not([data-bars]) .ph-spin, .pool-hud[data-layout="max"]:not([data-bars]) .ph-spinpop,
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-view .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-view.is-calling .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-view.is-nominating .ph-replace { left: 25%; right: auto; transform: translateX(-50%); }
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-pill, .pool-hud[data-layout="max"]:not([data-bars]) .ph-hint, .pool-hud[data-layout="max"]:not([data-bars]) .ph-mini, .pool-hud[data-layout="max"]:not([data-bars]) .ph-chips { left: 75%; right: auto; transform: translateX(-50%); }
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-view .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-view.is-calling .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-view.is-nominating .ph-replace, .pool-hud[data-layout="max"]:not([data-bars]) .ph-spinpop { bottom: 84px; }
-            /* Between bars: poolFit sizes the canvas between them; canvas-placed marks offset by the top bar. */
             .pool-hud[data-layout="max"][data-bars] { --ph-bar-t: 60px; --ph-bar-b: 68px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-canvas { top: var(--ph-bar-t); height: calc(100% - var(--ph-bar-t) - var(--ph-bar-b)); }
-            .pool-hud[data-layout="max"][data-bars] .ph-view::before {
-                content: ''; position: absolute; inset: 0; pointer-events: none;
-                background: linear-gradient(var(--pool-overlay-line), var(--pool-overlay-line)) 0 calc(var(--ph-bar-t) - 1px) / 100% 1px no-repeat,
-                    linear-gradient(var(--pool-overlay-line), var(--pool-overlay-line)) 0 calc(100% - var(--ph-bar-b)) / 100% 1px no-repeat;
-            }
+            .pool-hud[data-layout="max"][data-bars] .ph-canvas, .pool-hud[data-layout="max"][data-bars] .ph-gl { top: var(--ph-bar-t); height: calc(100% - var(--ph-bar-t) - var(--ph-bar-b)); }
+            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-layer { background: none; }
             .pool-hud[data-layout="max"][data-bars] .ph-bihnote { margin-top: var(--ph-bar-t); }
-            .pool-hud[data-layout="max"][data-bars] .ph-cam { top: 8px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-pill { top: 13px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-spin, .pool-hud[data-layout="max"][data-bars] .ph-mini, .pool-hud[data-layout="max"][data-bars] .ph-chips { bottom: 6px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-spinpop { bottom: calc(var(--ph-bar-b) + 8px); }
-            .pool-hud[data-layout="max"][data-bars] .ph-hint { bottom: 17px; }
-            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-replace, .pool-hud[data-layout="max"][data-bars] .ph-view.is-calling .ph-replace,
-            .pool-hud[data-layout="max"][data-bars] .ph-view.is-nominating .ph-replace { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); }
+            .pool-hud[data-layout="max"][data-bars] :is(.ph-cam, .ph-pill) { top: 15px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-lean { top: calc(var(--ph-bar-t) + 20px); }
+            .pool-hud[data-layout="max"][data-bars] .ph-spin { bottom: 10px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-hint { bottom: 16px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-keys { bottom: 4px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-view:is(.is-nominating, .is-calling) .ph-keys { right: 380px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-view :is(.ph-mini, .ph-chips) { bottom: 6px; }
+            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-spinpop { bottom: calc(var(--ph-bar-b) + 8px); }
+            .pool-hud[data-layout="max"][data-bars] .ph-view .ph-replace { left: 200px; right: auto; bottom: 19px; transform: none; }
 
             /* The pool panel's title (poolRenderTitle): 🎱 | 🔴, the game on the table lit, then its name.
                The 8-ball is black: fainter than 0.6 and it disappears on the dark panel. */
@@ -1413,7 +1350,7 @@
             }
             /* ── The cue collection ─────────────────────────────────────── */
             /* Dark glass over the panel, as the Game mode sheet; Max centres it as a column. */
-            .pool-hud .ph-cues { position: absolute; inset: 0; z-index: 9; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border: 1px solid var(--pool-overlay-line); color: var(--pool-overlay-text); backdrop-filter: var(--pool-overlay-blur); -webkit-backdrop-filter: var(--pool-overlay-blur); }
+            .pool-hud .ph-cues { position: absolute; inset: 0; z-index: 9; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border: 1px solid var(--pool-overlay-line); color: var(--pool-overlay-text); }
             .pool-hud[data-layout="max"] .ph-cues { inset: 72px auto 16px 50%; width: min(520px, calc(100% - 32px)); transform: translateX(-50%); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); }
             .pool-hud .ph-cues-head { flex-shrink: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
             .pool-hud .ph-cues-t, .pool-hud .ph-cue-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex-grow: 1; }
@@ -1430,8 +1367,8 @@
             .pool-hud .ph-cues-filter .ph-btn:hover { background: var(--pool-hover); color: var(--pool-hover-text); }
             .pool-hud .ph-cues-list { flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: var(--pool-overlay-line) transparent; }
             .pool-hud .ph-cue-card { flex-shrink: 0; padding: 8px; display: flex; flex-direction: column; gap: 6px; border-radius: var(--pool-radius); border: 1px solid var(--pool-overlay-line); background: rgba(255, 255, 255, 0.04); }
-            .pool-hud .ph-cue-card.is-eq, .pool-hud .ph-cue-card.is-hero { border-color: rgba(var(--pool-accent-rgb), 0.45); }
-            .pool-hud .ph-cue-card.is-just { border-color: rgba(var(--pool-accent-rgb), 0.8); }
+            .pool-hud .ph-cue-card.is-eq, .pool-hud .ph-cue-card.is-hero { border-color: color-mix(in srgb, var(--pool-accent) 45%, transparent); }
+            .pool-hud .ph-cue-card.is-just { border-color: color-mix(in srgb, var(--pool-accent) 80%, transparent); }
             /* The cues are materials: the same in every theme, on a dark strip. */
             .pool-hud .ph-cue-cv { display: block; width: 100%; height: 24px; border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
             .pool-hud .ph-cue-show { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
@@ -1441,12 +1378,12 @@
             .pool-hud .ph-cue-card.is-locked .ph-cue-cv { opacity: 0.5; }
             .pool-hud .ph-cue-row { min-height: 44px; display: flex; align-items: center; gap: 10px; }
             .pool-hud .ph-cue-row.is-head { min-height: 32px; }
-            .pool-hud .ph-cue-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.14); color: var(--pool-accent-lite); }
+            .pool-hud .ph-cue-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--pool-accent) 14%, transparent); color: var(--pool-accent-lite); }
             .pool-hud .is-locked .ph-cue-icon { background: rgba(255, 255, 255, 0.06); color: var(--pool-overlay-muted); }
             .pool-hud .ph-cue-n { display: flex; align-items: center; gap: 6px; font-family: var(--pool-display); font-size: 15px; font-weight: 600; white-space: nowrap; }
-            .pool-hud .ph-cue-tag { flex-shrink: 0; height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 5px; border-radius: var(--pool-radius-sm); font-size: 10px; letter-spacing: 0.12em; color: var(--pool-accent-lite); background: rgba(var(--pool-accent-rgb), 0.12); }
+            .pool-hud .ph-cue-tag { flex-shrink: 0; height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 5px; border-radius: var(--pool-radius-sm); font-size: 10px; letter-spacing: 0.12em; color: var(--pool-accent-lite); background: color-mix(in srgb, var(--pool-accent) 12%, transparent); }
             .pool-hud .ph-cue-tag.is-lock { padding: 0 4px; background: transparent; color: var(--pool-overlay-muted); }
-            .pool-hud .ph-cue-new { height: 16px; padding: 0 6px; display: inline-flex; align-items: center; border-radius: 8px; font-size: 8px; letter-spacing: 0.12em; border: 1px solid rgba(var(--pool-accent-rgb), 0.55); color: var(--pool-accent-lite); }
+            .pool-hud .ph-cue-new { height: 16px; padding: 0 6px; display: inline-flex; align-items: center; border-radius: 8px; font-size: 8px; letter-spacing: 0.12em; border: 1px solid color-mix(in srgb, var(--pool-accent) 55%, transparent); color: var(--pool-accent-lite); }
             /* Rarity in 8 Ball Pool's colours: Common grey, Rare blue, Epic purple, Legendary gold. */
             .pool-hud .ph-cue-rar { font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pool-overlay-muted); }
             .pool-hud .ph-cue-rar[data-rarity="rare"] { color: #6CB4F5; }
@@ -1459,7 +1396,7 @@
             .pool-hud .ph-cue-bar .ph-label { width: 38px; flex-shrink: 0; font-size: 9px; letter-spacing: 0.1em; color: var(--pool-overlay-muted); }
             .pool-hud .ph-cue-segs { flex-grow: 1; display: flex; gap: 2px; }
             .pool-hud .ph-cue-segs i { flex: 1; height: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); }
-            .pool-hud .ph-cue-segs i.up { background: transparent; box-shadow: inset 0 0 0 1px rgba(var(--pool-accent-rgb), 0.6); }
+            .pool-hud .ph-cue-segs i.up { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pool-accent) 60%, transparent); }
             .pool-hud .ph-cue-segs i.on { background: var(--pool-accent); }
             .pool-hud .ph-cue-bar .ph-num { width: 16px; text-align: right; font-size: 11px; font-weight: 600; }
             .pool-hud .ph-cue-just { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--pool-accent-lite); }
@@ -1485,9 +1422,9 @@
             .retro-theme .pool-hud .ph-ctrls { background: var(--pool-screen); }
             .retro-theme .pool-hud .ph-ctrl-sec, .retro-theme .pool-hud .ph-kbd, .retro-theme .pool-hud .ph-helpq { border-radius: 0; }
             /* "New cue": over the table, below the camera toggle, until equipped or dismissed. */
-            .pool-hud .ph-cuenew { left: 10px; right: 10px; top: 50px; box-sizing: border-box; padding: 6px 6px 6px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border-color: rgba(var(--pool-accent-rgb), 0.6); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); pointer-events: auto; z-index: 3; }
+            .pool-hud .ph-cuenew { left: 10px; right: 10px; top: 50px; box-sizing: border-box; padding: 6px 6px 6px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--pool-radius); background: var(--pool-overlay-strong); border-color: color-mix(in srgb, var(--pool-accent) 60%, transparent); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); pointer-events: auto; z-index: 3; }
             .pool-hud[data-layout="max"] .ph-cuenew { left: 16px; right: auto; top: 16px; width: 420px; }
-            .pool-hud .ph-cuenew-i { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--pool-accent-rgb), 0.16); color: var(--pool-accent); }
+            .pool-hud .ph-cuenew-i { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--pool-accent) 16%, transparent); color: var(--pool-accent); }
             .pool-hud .ph-cuenew-t { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .pool-hud .ph-cuenew-t .ph-label { font-size: 9px; letter-spacing: 0.14em; color: var(--pool-accent-lite); }
             .pool-hud .ph-cuenew .ph-btn { flex-shrink: 0; height: 44px; padding: 0 14px; font-size: 12px; color: var(--pool-overlay-text); background: rgba(255, 255, 255, 0.06); border-color: var(--pool-overlay-line); }
@@ -1504,73 +1441,53 @@
                 .attendance-summary:not(.retro-theme) .pool-cue-pill:hover { background: rgba(0, 0, 0, 0.08); }
             }
 
-            /* ── Table controls, compact ────────────────────────────────── */
-            /* Small enough to stay off the cloth: the 2D/3D switch and the shot pill top, spin and
-               the colour chips / hint bottom. Information (pill, hint) lets clicks through. */
-            .pool-hud .ph-view { --ctl: 24px; --ctl-max: 24px; }
-            .pool-hud[data-layout="max"] .ph-view { --ctl: 28px; --ctl-max: 28px; }
-            .pool-hud .ph-view .ph-cam, .pool-hud[data-layout="max"] .ph-view .ph-cam { top: 8px; left: 8px; gap: 2px; padding: 2px; border-radius: calc(var(--ctl) / 2); }
-            .pool-hud .ph-view .ph-cam button, .pool-hud[data-layout="max"] .ph-view .ph-cam button { height: calc(var(--ctl) - 4px); padding: 0 9px; gap: 4px; font-size: 11px; border-radius: calc(var(--ctl) / 2 - 2px); }
-            .pool-hud .ph-view .ph-pill, .pool-hud[data-layout="max"] .ph-view .ph-pill { top: 8px; right: 8px; height: var(--ctl); padding: 0 10px; gap: 6px; border-radius: calc(var(--ctl) / 2); font-size: 11px; pointer-events: none; }
-            .pool-hud .ph-view .ph-hint, .pool-hud[data-layout="max"] .ph-view .ph-hint { bottom: 8px; right: 8px; height: var(--ctl); padding: 0 10px; border-radius: calc(var(--ctl) / 2); font-size: 11px; pointer-events: none; }
-            .pool-hud .ph-view .ph-spin, .pool-hud[data-layout="max"] .ph-view .ph-spin { bottom: 8px; left: 8px; height: var(--ctl); padding: 0 10px 0 2px; gap: 6px; border-radius: calc(var(--ctl) / 2); }
-            .pool-hud .ph-view .ph-spin-ball, .pool-hud[data-layout="max"] .ph-view .ph-spin-ball { width: calc(var(--ctl) - 4px); height: calc(var(--ctl) - 4px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
-            .pool-hud .ph-view .ph-spin-dot, .pool-hud[data-layout="max"] .ph-view .ph-spin .ph-spin-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: 0 0 0 1px rgba(210, 53, 43, 0.3); }
-            .pool-hud .ph-view .ph-spin-l { display: none; }
-            .pool-hud .ph-view .ph-spin-v, .pool-hud[data-layout="max"] .ph-view .ph-spin-v { font-size: 11px; }
-            .pool-hud .ph-view .ph-spinpop, .pool-hud[data-layout="max"] .ph-view .ph-spinpop { bottom: calc(var(--ctl) + 16px); }
-            .pool-hud .ph-view .ph-replace, .pool-hud[data-layout="max"] .ph-view .ph-replace { bottom: calc(var(--ctl) + 14px); height: var(--ctl); padding: 0 10px; font-size: 11px; border-radius: calc(var(--ctl) / 2); }
-            .pool-hud[data-layout="max"] .ph-view .ph-mini { right: 8px; bottom: 8px; transform: none; }
+                        /* ── In the corners, and 2D's rails ─────────────────────────── */
+            .pool-hud .ph-view .ph-mini { right: var(--e); bottom: var(--e); }
+            .pool-hud .ph-view .ph-spinpop { left: var(--e); bottom: calc(var(--e) + 42px); }
+            .pool-hud[data-layout="max"] .ph-view .ph-spinpop { bottom: calc(var(--e) + 62px); }
             /* Snooker's colour chips: one row of small balls, the caption beside them. */
-            .pool-hud .ph-view .ph-chips, .pool-hud[data-layout="max"] .ph-view .ph-chips { right: 8px; bottom: 8px; width: max-content; flex-direction: row; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border-radius: calc(var(--ctl) / 2 + 2px); }
+            .pool-hud .ph-view .ph-chips { right: var(--e); bottom: var(--e); width: max-content; flex-direction: row; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border-radius: 4px; }
             .pool-hud .ph-view .ph-chips-grid { display: flex; gap: 2px; grid-auto-rows: auto; }
             .pool-hud .ph-view .ph-chip, .pool-hud .ph-view .ph-chips[data-fold] .ph-chip { width: var(--ctl); height: var(--ctl); }
-            .pool-hud .ph-view .ph-chip span { width: calc(var(--ctl) - 4px); height: calc(var(--ctl) - 4px); font-size: 10px; }
+            .pool-hud .ph-view .ph-chip span { width: calc(var(--ctl) - 4px); height: calc(var(--ctl) - 4px); font-size: 11px; }
             .pool-hud .ph-view .ph-chip[aria-checked="true"] span { box-shadow: 0 0 0 1px var(--pool-overlay-strong), 0 0 0 2px var(--pool-accent); }
-            .pool-hud .ph-view .ph-chips-cap { font-size: 11px; }
-            .pool-hud .ph-view .ph-chips[data-fold] { padding: 2px 10px 2px 3px; }
-            /* Max too sits in the corners (its quarter-way placement was for the tall controls). */
-            .pool-hud[data-layout="max"] .ph-view .ph-cam, .pool-hud[data-layout="max"] .ph-view .ph-spin { right: auto; transform: none; }
-            .pool-hud[data-layout="max"] .ph-view .ph-spinpop { left: 8px; right: auto; transform: none; }
-            .pool-hud[data-layout="max"] .ph-view .ph-pill, .pool-hud[data-layout="max"] .ph-view .ph-hint,
-            .pool-hud[data-layout="max"] .ph-view .ph-mini, .pool-hud[data-layout="max"] .ph-view .ph-chips { left: auto; transform: none; }
-            /* Move cue ball, 3D: above the hint, or above spin while the call card or chips hold that corner. */
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-view .ph-replace { left: auto; right: 8px; transform: none; bottom: calc(var(--ctl) + 16px); }
-            .pool-hud[data-layout="max"]:not([data-bars]) .ph-view:is(.is-calling, .is-nominating) .ph-replace { left: 8px; right: auto; transform: none; }
-            /* The narrow column: tighter, so the switch and the pill don't meet. */
-            @container pool-hud (max-width: 359px) {
-                .pool-hud .ph-view .ph-cam button { padding: 0 7px; }
-                .pool-hud .ph-view .ph-pill { padding: 0 8px; gap: 5px; }
-            }
-            /* The gauge and Move cue ball no longer need to step over a tall card. */
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating:not(.is-nomfold) .ph-gauge { bottom: 82px; height: min(140px, calc(100% - 232px)); }
-            .pool-hud[data-layout="compact"] .ph-view.is-nominating:not(.is-nomfold) .ph-lock { bottom: calc(86px + min(140px, calc(100% - 232px))); }
+            .pool-hud .ph-view .ph-chips-cap { font-size: 12px; }
+            /* The widget's open chips take spin's side of the foot too, so the status alone asks for the colour. */
+            .pool-hud[data-layout="compact"] .ph-chips:not([data-fold]) .ph-chips-cap { display: none; }
+            .pool-hud[data-layout="compact"] .ph-chips:not([data-fold]) { padding: 2px 3px; }
 
             /* 2D: on the rails. phRender sets --rail-top/bottom/left/right (the cloth's edges, px
-               from each side) and --rail-pocket; each control takes the rail's height (18 to 28 px),
+               from each side) and --rail-pocket; each control takes the rail's height (18 to 30 px),
                centred on it, and starts a pocket's width past the corner pocket. */
-            .pool-hud:not([data-bars]) .ph-view.is-rails { --ctl-t: clamp(18px, calc(var(--rail-top) - 6px), var(--ctl-max)); --ctl-b: clamp(18px, calc(var(--rail-bottom) - 6px), var(--ctl-max)); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-cam { --ctl: var(--ctl-t); top: max(2px, calc((var(--rail-top) - var(--ctl-t)) / 2)); left: calc(var(--rail-left) + var(--rail-pocket) + 6px); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-pill { --ctl: var(--ctl-t); top: max(2px, calc((var(--rail-top) - var(--ctl-t)) / 2)); right: calc(var(--rail-right) + var(--rail-pocket) + 6px); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-spin { --ctl: var(--ctl-b); bottom: max(2px, calc((var(--rail-bottom) - var(--ctl-b)) / 2)); left: calc(var(--rail-left) + var(--rail-pocket) + 6px); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-hint, .pool-hud:not([data-bars]) .ph-view.is-rails .ph-chips, .pool-hud:not([data-bars]) .ph-view.is-rails .ph-mini { --ctl: var(--ctl-b); bottom: max(2px, calc((var(--rail-bottom) - var(--ctl-b)) / 2)); right: calc(var(--rail-right) + var(--rail-pocket) + 6px); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-replace { --ctl: var(--ctl-b); bottom: max(2px, calc((var(--rail-bottom) - var(--ctl-b)) / 2)); left: auto; right: calc(50% + var(--rail-pocket) / 2 + 8px); transform: none; }
+            .pool-hud .ph-view.is-2d .ph-hint { left: auto; right: var(--e); transform: none; flex-direction: row; height: var(--ctl); font-size: 12px; }
+            .pool-hud .ph-view.is-2d .ph-spin { --d: calc(var(--ctl) - 4px); height: var(--ctl); gap: 6px; }
+            .pool-hud .ph-view.is-2d .ph-spin-l { display: none; }
+            .pool-hud .ph-view.is-2d .ph-spin .ph-spin-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: none; }
+            .pool-hud .ph-view.is-2d :is(.ph-cam, .ph-pill, .ph-spin, .ph-replace) { font-size: min(var(--fs), calc(var(--ctl) * 0.62)); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails { --ctl-t: clamp(18px, calc(var(--rail-top) - 6px), var(--ctl-max)); --ctl-b: clamp(18px, calc(var(--rail-bottom) - 6px), var(--ctl-max)); --in-l: calc(var(--rail-left) + var(--rail-pocket) + 6px); --in-r: calc(var(--rail-right) + var(--rail-pocket) + 6px); --y-t: max(2px, calc((var(--rail-top) - var(--ctl-t)) / 2)); --y-b: max(2px, calc((var(--rail-bottom) - var(--ctl-b)) / 2)); }
             /* A letterboxed table (the widget's 2D): the band past the wood takes them, in its corners. */
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t .ph-cam, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t .ph-pill { --ctl: var(--ctl-max); top: calc((var(--rail-band-top) - var(--ctl-max)) / 2); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t .ph-cam { left: 8px; }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t .ph-pill { right: 8px; }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-spin, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-hint,
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-chips, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-mini { --ctl: var(--ctl-max); bottom: calc((var(--rail-band-bottom) - var(--ctl-max)) / 2); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-spin, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-spinpop { left: 8px; }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-hint, .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-chips,
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-mini { right: 8px; }
+            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-t { --ctl-t: var(--ctl-max); --y-t: calc((var(--rail-band-top) - var(--ctl-max)) / 2); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b { --ctl-b: var(--ctl-max); --y-b: calc((var(--rail-band-bottom) - var(--ctl-max)) / 2); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails :is(.ph-cam, .ph-pill) { --ctl: var(--ctl-t); top: var(--y-t); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails :is(.ph-spin, .ph-hint, .ph-chips, .ph-mini, .ph-replace) { --ctl: var(--ctl-b); bottom: var(--y-b); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-t) .ph-cam, .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) .ph-spin { left: var(--in-l); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-t) .ph-pill, .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) :is(.ph-hint, .ph-chips, .ph-mini) { right: var(--in-r); }
+            /* On the wood they need a ground to read on. */
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-t) :is(.ph-cam, .ph-pill), .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) :is(.ph-spin, .ph-hint, .ph-replace) { padding: 0 9px; border-radius: 4px; background: rgba(12, 9, 15, 0.72); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) .ph-spin { padding-left: 2px; }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) .ph-spinpop { left: var(--in-l); bottom: calc(var(--rail-bottom) + 6px); }
             /* Move cue ball on the rail, ending short of the middle pocket; in a band, centred in it,
                or above spin while the colour chips take the band's width. */
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-replace { --ctl: var(--ctl-max); bottom: calc((var(--rail-band-bottom) - var(--ctl-max)) / 2); left: 50%; right: auto; transform: translateX(-50%); }
-            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b.is-nominating .ph-replace { left: 8px; transform: none; bottom: calc((var(--rail-band-bottom) - var(--ctl-max)) / 2 + var(--ctl-max) + 6px); }
-            /* The widget's table is narrow between the pockets: "2D" alone, and the pill already
-               asks for a colour, so the open chips drop their caption. */
-            .pool-hud[data-layout="compact"] .ph-cam-more { display: none; }
-            .pool-hud[data-layout="compact"] .ph-view.is-rails:not(.is-band-b) .ph-chips:not([data-fold]) .ph-chips-cap { display: none; }
-            .pool-hud[data-layout="compact"] .ph-view.is-rails:not(.is-band-b) .ph-chips:not([data-fold]) { padding: 2px 3px; }
-            .pool-hud:not([data-bars]) .ph-view.is-rails .ph-spinpop { left: calc(var(--rail-left) + var(--rail-pocket) + 6px); bottom: calc(var(--rail-bottom) + 6px); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails:not(.is-band-b) .ph-replace { left: auto; right: calc(50% + var(--rail-pocket) / 2 + 8px); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b .ph-replace { left: 50%; right: auto; transform: translateX(-50%); }
+            .pool-hud:not([data-bars]) .ph-view.is-rails.is-band-b.is-nominating .ph-replace { left: var(--e); transform: none; bottom: calc(var(--y-b) + var(--ctl-max) + 6px); }
+            .pool-hud[data-layout="compact"] :is(.ph-cam-more, .ph-w) { display: none; }
+            @container pool-hud (max-width: 359px) {
+                .pool-hud .ph-view { --fs: 13px; }
+                .pool-hud .ph-hint { font-size: 12px; }
+            }
+            @container pool-hud (max-width: 330px) {
+                .pool-hud .ph-view:not(.is-2d) .ph-hint { bottom: calc(var(--e) + 32px); }
+                .pool-hud .ph-n { display: none; }
+            }
+

@@ -2,7 +2,7 @@
 
 The 8-Ball Pool engine, kept outside `AttendanceTimeCheckerPlus.js` so it can be read,
 diffed and tested on its own. Since Phase 5 the userscript runs **v2**: it carries a
-verbatim copy of the nine modules below (the *engine* block) and of `pool-theme.css`
+verbatim copy of the eighteen modules below (the *engine* block) and of `pool-theme.css`
 (the *theme* block), and `pool-verify.js` asserts both are byte-identical.
 
 **Edit the files here, never the copy in the userscript.** Editing the copy is how they
@@ -31,8 +31,9 @@ node pool-dev/net-verify.js               # online: two whole engines through mp
 node pool-dev/net-browser.js [dir]        # online in two real Chromes: Online tab, challenge, invite, the break by mouse
 node pool-dev/snapshot.js [dir] [scene]   # real-Chrome PNGs of the prototype, every scene by default
 node pool-dev/snapshot.js --check [dir]   # …plus an in-browser layout and theme audit per scene
-node pool-dev/theme-verify.js [--quick]   # every state × theme, shape and preset: layout, WCAG AA text contrast, live theme switch
-node pool-dev/perf-check.js               # frame cost (3D and 2D, the 316 px column), the FPS cap, snooker's CPU per shot and slice, in Chrome
+node pool-dev/snapshot.js --gpu [dir] [scene]   # …drawn by the GPU renderer, as players see it (without it: the 2D painter)
+node pool-dev/theme-verify.js [--quick] [--part=1/3]   # every state × theme, shape and preset: layout, WCAG AA text contrast, live theme switch; parts run side by side
+node pool-dev/perf-check.js [--gpu]       # frame cost (3D and 2D, the 316 px column), the FPS cap, snooker's CPU per shot and slice, in Chrome
 start pool-dev/pool-table.html            # the widget's own controller on host stand-ins, plus design scenes
 start pool-dev/pool-harness.html          # shoot and tune the v2 physics live (?preset=snooker for snooker's table)
 start "" "pool-dev/pool-table.html?game=snooker"   # snooker in the widget's own controller and HUD (Vs CPU or 2 Players)
@@ -56,7 +57,7 @@ default `node` here is 10, so use a newer one:
 
 ## Files
 
-The engine block is these fourteen, in this order (`load.js` `FILES`):
+The engine block is these eighteen, in this order (`load.js` `FILES`):
 
 | file | what it is |
 |---|---|
@@ -66,12 +67,16 @@ The engine block is these fourteen, in this order (`load.js` `FILES`):
 | `pool-modes.js` | 9-Ball and Quick Fire (POOL_V2_PLAN.md, *9-Ball and Quick Fire*). 9-Ball: `pnRack` (the diamond, 1 on the foot spot, 9 in the centre), `pnNewFrame`, `pnLowest`, `pnStatus`, `pnJudge` (lowest ball first, a ball down or a rail after contact, the 9 wins, a 9 on a foul re-spots), `pnText`. Quick Fire: `PN_QF`, `pnQuickFrame`, `pnQuickDrop` (each ball scores as it drops), `pnQuickJudge` (a miss, a scratch, a cleared table), `pnQuickApply` (the re-rack), `pnQuickEnd`, `pnQuickText`. Pure |
 | `pool-tour.js` | the tournament model: brackets for 3–16 players (byes to the top seeds, the standard seeding order, a reproducible shuffle), advancement, who breaks, frame recording, save validation and the trophy cabinet. Pure; per game (`t.game`, settings normalised by `ptSettings`, a save resumed only by its own game), snooker keeping each frame's points and the match's high break, and `ptRaceText` (race to N, or best of 2N − 1 in snooker) |
 | `pool-camera.js` | chase, broadcast, survey and 2D poses, projection, near-plane clipping, unprojection, and the director that eases between them. Pure |
-| `pool-render.js` | the table, 3D pocket shafts, rolling balls, shadows, cue, physics-true guides, rings, ball in hand, pocket drops. Canvas only |
+| `pool-render.js` | one frame: `pgRender` hands the scene to the GPU, then draws the marks over it (physics-true guides, rings, power arc, ball in hand, landing map), cut out where a ball or the cue stands in front. Without WebGL2 it paints the table, balls and cue too. Canvas 2D only |
+| `pool-gpu.js` | the WebGL2 layer pool, snooker and the shooting range (`../aim-dev/`) share: context, programs linked in the background, meshes, images, the canvas's size and the resolution that follows late frames (and stays sharp where the screen itself is slow: 30 Hz, Remote Desktop), a painter and a builder for rooms made once |
+| `pool-pub.js` | the pub round the table (3D, GPU only): `pglPub` paints its four walls and floor once, `pglProps` builds what stands in it as one mesh, already lit |
+| `pool-gl.js` | the GPU renderer (WebGL2, no library): table, balls, cue and room as lit meshes on a canvas under the marks. Three lamps with area shadows, reflections of the lamps, cloth, balls and room, every cue unrolled onto a rod, resolution that follows late frames |
 | `pool-hud.js` | `phModel` (pure view model), `phBuild` (compact or Max DOM), `phRender`, and the canvas theme bridge `phThemeTokens` |
 | `pool-tour-ui.js` | the tournament's screens (setup, bracket compact and full, match intro, result, champion, cabinet) and dialogs (resume, abandon, pause) as HTML, and one overlay per HUD that re-renders only when the controller's key changes |
 | `pool-snooker-ai.js` | snooker's CPU (S4) on `pool-ai.js`'s helpers: candidates by the ghost ball with snooker's measured pocket tolerances, each played out and judged by `psJudge` (nominating and calling as it pots), scored in points expected (p·(points + γ·position) − the leave on a miss − fouls), noisy replays, safeties by the opponent's leave (a snooker a bonus), pool's sweep when snookered, a tuned break-off script per reds count, the choice after a foul, placement in the D, conceding by tier; each tier caps its trials (easy 14 … pro 120) and it thinks in 6 ms slices |
 | `pool-ai.js` | the CPU: four tiers on one planner (direct pots, banks, kicks, combos, safeties), every line checked on a cloned world with the real physics and rules, aim corrected for throw, position scored, noisy replays for risk, adaptive difficulty, time-sliced |
 | `pool-net.js` | online play's client (`../mp-server/`): the wss:// connection with backoff, the lobby, challenges and invites, a room's numbered moves (kept until acked, resent on reconnect, renumbered on a clash) and the live aim. Engine-free: `pool-game.js` hooks in through `poolNet.on` |
+| `pool-sound.js` | the games' sound, worked out as it happens, no recordings: each hit from its force (contact push, rings, scrape), a room's echo, the balls rolling, and the pub's loop, which fades when nobody has touched the table for 25 s. The shooting range adds its own to it |
 | `pool-game.js` | the controller: the match, input, the loop, the CPU's turn, online (`poolMode` 'net': both tabs rack from the room's seed and play the same inputs; the shooter's settled table is checked per turn step; a reload replays the log), XP and records, Max, theme, lifecycle. What the host calls |
 
 The rest:
@@ -95,6 +100,7 @@ The rest:
 | `hud-verify.js` | the HUD's view model against every design state, and the theme contract |
 | `pool-table.html` | the prototype: `pool-game.js` itself (and the CPU) on stand-ins for the host (the storage helpers copied from it, `toggleGameMaxModal`'s build path), in a host-like panel, with the themes, the 316 px column, and scenes that set design states straight onto `poolS` for `snapshot.js`. It cannot drift from the widget. *Game* switches through `poolSetVariant` as the header's 🎱 | 🔴 switch does; `?game=snooker&scene=…` sets the snk* states (red, nominate, foul, free, snookers, concede, colours, century, respot, win, loss) |
 | `snapshot.js` | drives `pool-table.html` in headless Chrome and saves each scene as a PNG; `--check` runs the page's HUD audit. `narrow:` scenes use the widget's 316 px column |
+| `sound-board.html` | every sound of pool, snooker and the range on a button, with force, side and distance to try |
 | `pool-harness.html` | a live table on the real physics: shoot with a drag, set spin, tune every constant. *Preset* picks pool's table or snooker's (`?preset=snooker`: its knobs, *Reds*, a break-off, and *Acceptance*, the pocket windows) |
 | `v1/` | the v1 engine (`pool-core.js`, `pool-ui.js`) and its loader, frozen when v2 replaced it. `baseline-check.js` still measures v1's CPU, and `preview.js` still draws it |
 
@@ -256,9 +262,23 @@ you. A pin (`userPreferences.poolDifficulty`, in ⚙️ and the Game mode sheet)
 is locked when a frame starts (`poolCpuTier`); a new pick applies at once only before
 the break. `balance-check.js` has the measured win rates.
 
-## pool-camera.js and pool-render.js
+## pool-camera.js, pool-render.js, pool-pub.js and pool-gl.js
 
-Frame cost (Phase 9, `perf-check.js`, software canvas so an upper bound): a full 3D repaint
+Two canvases, one frame. `pglDraw` draws the scene on `.ph-gl`; `pgRender` then draws the marks on `.ph-canvas` above it,
+which also takes the input. Both use `pool-camera.js`'s view, and render-verify checks that they agree to a hundredth of a
+pixel. `pglDraw` answers `true` (drawn), `false` (its programs are still linking: call again) or `null` (no WebGL2, or the
+context is lost: `pgRender` paints everything in 2D, without the room).
+
+- **Shaders** are plain strings in `PGL_SRC`; every frame's numbers go in one uniform block, in `PGL_HEAD`'s order.
+- **Balls** are drawn square to the eye, so they stay round at the edges of a wide view, as the marks expect.
+- **The pub** is hung a piece a frame before the first picture (`pglHang`): four walls side by side in one texture, the floor in
+  another, then the bulbs and the mesh. To change it, edit `pool-pub.js`: walls are drawn life-size in table units (2.6 mm), x
+  left to right as seen from the table, the floor at -300. `light` falls on what is painted, `glow` and `neon` lie over it.
+  Keep it still, or an idle table stops being free, and clear of the camera (render-verify checks).
+- **To look:** `snapshot.js --gpu`, or open `pool-table.html`. The tools run without a GPU by default, which shows the 2D painter.
+- **To measure:** the GPU lowers its clock when it has time to spare, so its time per frame says little. Count late frames.
+
+The rest of this section is the camera and the 2D painter. Frame cost (Phase 9, `perf-check.js`, software canvas so an upper bound): a full 3D repaint
 while aiming ~1.8 ms median, 3.5 p95; a rolling shot ~0.7 ms; an unchanged frame ~0. Two
 things made it: while the camera moves the table is drawn straight to the screen instead
 of into its cache and then copied (the cache is rebuilt once the pose holds), and ball
