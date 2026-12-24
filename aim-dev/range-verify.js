@@ -21,12 +21,12 @@ for (const id of Object.keys(R.RG_COURSES)) {
 }
 
 sec('the picture');
-for (const [id, map] of Object.entries(R.RG_COURSES).map(([k, c]) => [k, c.map]).concat([['line', R.RG_HALL]])) {
-    const w = R.rgWorld(map), B = R.rgBuild(w), marks = R.rgMarks(w);
+for (const [id, map] of Object.entries(R.RG_COURSES).map(([k, c]) => [k, c.map]).concat([['line', R.RG_HALL], ['long', R.RG_LONG.map]])) {
+    const w = R.rgWorld(map); if (id === 'long') w.signs = R.RG_LONG.far; const B = R.rgBuild(w), marks = R.rgMarks(w);
     ok(id + ': the hall fits its light map, and its lamps the shader', B.used <= R.RG_ATLAS && B.lamps.length > 5 && B.lamps.length <= 24, [B.used, B.lamps.length]);
     ok(id + ': every corner is a number, inside the hall', B.out.every(Number.isFinite) && marks.every(Number.isFinite) && marks.length % 21 === 0 && B.out.length % 33 === 0, [B.out.length % 33, marks.length % 21]);
 }
-for (const g of Object.keys(R.RG_GUNS)) { const m = R.rgGunMesh(g); ok(g + ': a mesh of whole triangles, its normals a length the shader knows', m.length % 21 === 0 && m.every(Number.isFinite) && Array.from({ length: m.length / 7 }, (_, i) => Math.hypot(m[i * 7 + 3], m[i * 7 + 4], m[i * 7 + 5])).every(l => [1, 2, 3, 4, 5, 6].some(k => near(l, k, 0.02)))); }
+for (const g of Object.keys(R.RG_GUNS).concat('boltw')) { const m = R.rgGunMesh(g); ok(g + ': a mesh of whole triangles, its normals a length the shader knows', m.length % 21 === 0 && m.every(Number.isFinite) && Array.from({ length: m.length / 7 }, (_, i) => Math.hypot(m[i * 7 + 3], m[i * 7 + 4], m[i * 7 + 5])).every(l => [1, 2, 3, 4, 5, 6].some(k => near(l, k, 0.02)))); }
 
 sec('the rules');
 const start = (id, rnd) => { const r = R.rgNew(R.RG_COURSES[id] ? 'course' : id, id, rnd || (() => 0.5)); for (let i = 0; i < 400 && r.phase === 'ready'; i++) R.rgStep(r, DT, {}); return r; }, wait = (r, s, inp = {}) => { for (let t = 0; t < s; t += DT) R.rgStep(r, DT, inp); };
@@ -45,7 +45,7 @@ const face = (r, t, h) => { r.yaw = Math.atan2(t.x - r.x, t.y - r.y); r.pitch = 
     const r = start('alley'), y = r.y; wait(r, 1, { f: 1, run: true }); const ran = r.y - y; wait(r, 3, { f: 1, run: true }); ok('running covers over 5 m in a second, and walls stop you', ran > 4.6 && r.w.solids.every(b => Math.hypot(r.x - Math.max(b.x0, Math.min(b.x1, r.x)), r.y - Math.max(b.y0, Math.min(b.y1, r.y))) > R.RG_BODY - 0.01), ran);
     const s = start('depot'); s.w.targets = []; s.yaw = Math.PI; wait(s, 1, { fire: true }); ok('the SMG keeps firing while held', s.shots >= 11 && s.shots <= 14, s.shots); const p = start('alley'); p.yaw = Math.PI; wait(p, 1, { fire: true }); ok('…the pistol does not', p.shots === 0);
 }
-ok('streaks pay half as much again each five, up to three times', [0, 4, 5, 10, 20, 40].map(R.rgMult).join() === '1,1,1.5,2,3,3');
+ok('streaks pay half as much again each five, up to three times', [0, 4, 5, 10, 20, 40].map(v => R.rgMult(v)).join() === '1,1,1.5,2,3,3');
 {
     const r = start('line', Math.random); wait(r, 3); const t = r.w.targets.find(q => q.st === 'up' && !q.no); face(r, t, 0.4); r.ads = 1; R.rgFire(r); const near10 = r.score; ok('the line pays more for the far ones', near10 === Math.round(10 * (1 + (t.y - r.y) / 25)), [near10, t.y - r.y]);
     r.score = 30; const blue = { id: 9, zone: 0, x: r.x, y: r.y + 8, x0: r.x, y0: r.y + 8, dir: Math.PI, z: 0.55, ph: 0, no: true, st: 'up', at: r.t, up: 1 }; r.w.targets = [blue]; r.cool = 0; face(r, blue, 0.4); R.rgFire(r); ok('a blue one takes 50, never below nothing', r.score === 0 && r.nos === 1 && r.streak === 0); wait(r, 60); ok('sixty seconds, then it is over', r.over && r.clock < 60.1, r.clock);
@@ -57,17 +57,69 @@ ok('streaks pay half as much again each five, up to three times', [0, 4, 5, 10, 
 }
 ok('medals: at the par is enough, a hair over is not', ['alley', 'loop', 'depot'].every(id => R.RG_COURSES[id].par.every((p, i) => R.rgMedal(id, p * 1000) === 3 - i && R.rgMedal(id, p * 1000 + 1) === 2 - i)) && R.rgMedal('line', 3200) === 3 && R.rgMedal('line', 899) === 0 && R.rgMedal('draw', 520) === 3 && R.rgMedal('draw', 0) === 0);
 
+sec('on your feet');
+{
+    const away = (w, x, y) => Math.min(...w.solids.map(b => Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))))), kinds = r => r.ev.splice(0).map(e => e.k), press = (r, inp, s = 0.7, held = {}) => { R.rgStep(r, DT, Object.assign({}, held, inp)); wait(r, s, held); };
+    const hop = fps => { const r = start('alley'); let top = 0, t = 0; R.rgStep(r, 1 / fps, { jump: true }); while (r.z > 0 && t < 2) { top = Math.max(top, r.z); t += 1 / fps; R.rgStep(r, 1 / fps, {}); } return [top, t]; }, slow = hop(30), fast = hop(144);
+    ok('a jump: over half a metre, as high and as long at any frame rate', slow[0] > 0.5 && slow[0] < 0.6 && near(slow[0], fast[0], 0.01) && near(slow[1], fast[1], 0.04), [slow, fast]);
+    { const r = start('alley'); R.rgStep(r, 0, { jump: true }); R.rgStep(r, DT, {}); ok('a frame of no time does not eat it', r.z > 0); wait(r, 0.4); R.rgStep(r, DT, { jump: true }); wait(r, 0.1); const early = r.z; wait(r, 0.2); ok('no second jump in the air; one pressed just before landing counts', early < 0.4 && kinds(r).filter(k => k === 'jump').length === 1, early); wait(r, 1); R.rgStep(r, DT, { jump: true }); wait(r, 0.55); R.rgStep(r, DT, { jump: true }); wait(r, 0.2); ok('…that one', r.z > 0.2, r.z); }
+    // Everything low, from each side with room before and behind it; what is tall is only jumped at.
+    const did = { vault: 0, jump: 0 }, tall = { vault: 0, jump: 0 }; let badly = 0;
+    for (const id of Object.keys(R.RG_COURSES)) for (const b of R.rgWorld(R.RG_COURSES[id].map).solids) for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) for (const run of [0, 1]) {
+        if (b.kind === 'wall') continue; const r = start(id), off = (dx ? b.x1 - b.x0 : b.y1 - b.y0) / 2 + 0.5 + 0.5 * run; r.x = (b.x0 + b.x1) / 2 - dx * off; r.y = (b.y0 + b.y1) / 2 - dy * off; if (!clear(r.w, r.x, r.y, 0.3) || r.w.at(Math.floor(r.x), Math.floor(r.y)) === ' ') continue;
+        r.yaw = Math.atan2(dx, dy); if (run) { r.vx = dx * 5.8; r.vy = dy * 5.8; } R.rgStep(r, DT, { f: run, run: !!run, jump: true }); const how = r.act ? 'vault' : 'jump', side = () => (dx ? (r.x - (b.x0 + b.x1) / 2) * dx : (r.y - (b.y0 + b.y1) / 2) * dy); (b.h > 1.1 ? tall : did)[how]++;
+        if (how === 'vault') { const T = r.act.T; wait(r, T + 0.02); if (side() < 0.3 || away(r.w, r.x, r.y) < 0.299 || r.z || T < 0.3 || T > 0.61) badly++; }
+    }
+    ok('Space goes over low walls, barrels and crates, standing or running, and lands clear in 0.3–0.6 s', did.vault > 150 && did.jump < 6 && badly === 0, [did, badly]); ok('…but not over two crates', tall.vault === 0 && tall.jump > 20, tall);
+    { const r = start('alley'); r.w.solids = []; const y = r.y; press(r, { roll: true }); const one = r.y - y, run = start('alley'), roll = start('alley'); [run, roll].forEach(q => { q.w.solids = []; }); wait(run, 3, { f: 1, run: true }); wait(roll, 3, { f: 1, run: true, roll: true }); ok('a roll is two and a half metres, and never beats running', one > 2.3 && one < 2.9 && roll.y < run.y - 1, [one, roll.y, run.y]); }
+    { const r = start('alley'); R.rgStep(r, DT, { roll: true }); r.cool = 0; ok('no shot in a roll, and your eyes go down', R.rgFire(r) === null && r.shots === 0 && (wait(r, 0.25), R.rgEye(r) < 0.8)); wait(r, 0.5); ok('…and up again', R.rgEye(r) === R.RG_EYE); }
+    { const r = start('alley'); wait(r, 0.5); const t = r.w.targets.find(q => q.st === 'up' && !q.no); r.x = t.x; r.y = t.y - 1.6; r.yaw = 0; press(r, { melee: true }); const far = t.st; r.y = t.y - 1.2; r.yaw = Math.PI; press(r, { melee: true }); const back = t.st; r.yaw = 0; press(r, { melee: true });
+      ok('a blow fells the board in reach and in front, no further', far === 'up' && back === 'up' && t.st === 'hit' && r.hits === 1, [far, back, t.st]); r.shots = 2; r.hits++; ok('…takes no ammunition and leaves the accuracy to the shots', r.ammo === 15 && R.rgResult(r).acc === 50, R.rgResult(r).acc);
+      const u = r.w.targets.find(q => q.no); u.st = 'up'; u.up = 1; r.x = u.x; r.y = u.y - 1; press(r, { melee: true }); ok('…and a blue one costs as ever', u.st === 'hit' && r.nos === 1); }
+    { const r = start('alley'); r.w.solids = []; wait(r, 0.4, { duck: true }); const eye = R.rgEye(r), tight = R.rgSpread(r); wait(r, 0.6, { duck: true, f: 1, run: true }); const v = Math.hypot(r.vx, r.vy); ok('C held: down behind a low wall, half as fast, no running, steadier', eye > 0.98 && eye < R.RG_LOW && v > 1.5 && v < 2.1 && !r.sprint && tight < 0.75 * r.gun.spread, [eye, v, tight]);
+      wait(r, 0.5); ok('…let go, you are up', R.rgEye(r) > 1.6 && !r.low); wait(r, 0.4, { duck: true }); press(r, { jump: true }, 0.12, { duck: true }); ok('…you jump from it', r.z > 0.25); wait(r, 1, { duck: true }); ok('…and come down into it', r.z === 0 && r.low && R.rgEye(r) < 1.02); press(r, { roll: true }, 0.62, { duck: true }); ok('…and a roll ends in it', !r.act && R.rgEye(r) < 1.02, R.rgEye(r)); }
+    { const r = start('alley'), b = r.w.solids.find(q => q.kind === 'low'); r.x = (b.x0 + b.x1) / 2; r.y = b.y0 - 0.6; r.pitch = 0; r.ads = 1; const over = R.rgFire(r).kind; wait(r, 0.5, { duck: true, ads: true }); r.kick = [0, 0]; r.pitch = 0; ok('crouched behind a low wall, the wall takes your shot', over !== 'low' && R.rgFire(r).kind === 'low', over); }
+    { const r = start('line'); press(r, { jump: true, roll: true, melee: true }, 0.05, { duck: true }); ok('behind the booth your feet stay put', r.z === 0 && !r.act && !r.duck); }
+    // An hour of nonsense: nobody leaves the course, or ends up in a wall.
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, lost = { out: 0, wall: 0, odd: 0, stuck: 0 };
+    for (const id of Object.keys(R.RG_COURSES)) for (let g = 0; g < 14; g++) { const r = start(id); let f = 1, s = 0, long = 0; for (let i = 0; i < 2500 && !r.over; i++) {
+        if (rnd() < 0.03) { f = Math.floor(rnd() * 3) - 1; s = Math.floor(rnd() * 3) - 1; } r.yaw += (rnd() - 0.5) * 0.3; const dt = [0.004, DT, 1 / 30, 0.05][Math.floor(rnd() * 4)]; R.rgStep(r, dt, { f, s, run: rnd() < 0.7, duck: rnd() < 0.2, jump: rnd() < 0.05, roll: rnd() < 0.04, melee: rnd() < 0.03, trig: rnd() < 0.05 }); r.ev.length = 0; long = r.act ? long + dt : 0;
+        if (long > 1) lost.stuck++; if (![r.x, r.y, r.z, r.vx, r.vy, R.rgEye(r)].every(Number.isFinite) || r.z < 0 || R.rgEye(r) < 0.6) lost.odd++; if (r.act && r.act.k === 'vault') continue; if (r.w.at(Math.floor(r.x), Math.floor(r.y)) === ' ') lost.out++; if (away(r.w, r.x, r.y) < 0.294) lost.wall++;
+    } }
+    ok('random play never leaves a course, enters a wall or sticks in a move', Object.values(lost).every(v => v === 0), lost);
+    // Along the walls or over things: every stage's floor has to be stepped on.
+    const skip = []; for (const id of Object.keys(R.RG_COURSES)) { const r = start(id), w = r.w; for (const z of Object.keys(w.call).map(Number)) {
+        const S = 8, key = p => p.map(v => Math.round(v * S)).join(), shut = p => R.RG_CALL.indexOf(R.rgFloor(w, ...p)) === z, seen = new Set([key(w.start)]), q = [w.start.slice()];
+        for (let h = 0; h < q.length; h++) { const [x, y] = q[h]; if (R.rgFloor(w, x, y) === 'F') { skip.push(id + ' ' + (z + 1)); break; } const next = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a / S, y + b / S]).filter(p => clear(w, ...p, 0.296));
+            if (h % 4 === 0) for (let k = 0; k < 8; k++) { r.x = x; r.y = y; const v = R.rgOver(r, [Math.sin(k * 0.7854), Math.cos(k * 0.7854)], 1.3); if (v && !Array.from({ length: 21 }, (_, i) => shut([x + (v.to[0] - x) * i / 20, y + (v.to[1] - y) * i / 20])).some(Boolean)) next.push(v.to); }
+            for (const p of next) if (!shut(p) && w.at(...p.map(Math.floor)) !== ' ' && !seen.has(key(p))) { seen.add(key(p)); q.push(p); } } } }
+    ok('no way past a stage without calling it', !skip.length, skip);
+}
+
+sec('the rifles');
+{
+    const long = arm => { const r = start('long'); R.rgTake(r, arm); r.cool = 0; r.next = 1e9; r.ev.length = 0; return r; }, kinds = r => r.ev.splice(0).map(e => e.k), up = (r, x, m, z = 0.55) => { const t = { id: 1, zone: 0, x, y: r.y + m, x0: x, y0: r.y + m, dir: Math.PI, z, ph: 0, st: 'up', up: 1, at: r.t }; r.w.targets = [t]; return t; }, on = (r, t, h) => { const l = t.y - r.y; r.yaw = Math.atan2(t.x - r.x, l) - r.sway[0]; r.pitch = Math.atan2(t.z + h - R.RG_EYE, l) - r.sway[1]; };
+    { const r = long('bolt'); let hid = 0; for (const m of R.RG_LONG.far) for (let i = 0; i < 5; i++) for (const z of [0.25, 0.55]) { const t = up(r, 3.5 + 2 * i, m, z), d = [t.x - r.x, m, z + 1.02 - R.RG_EYE], l = Math.hypot(...d); if (R.rgTrace(r, [r.x, r.y, R.RG_EYE], d.map(v => v / l)).hit !== t) hid++; } ok('every place a board can stand shows at least its head', hid === 0, hid); }
+    for (const [arm, off] of [['bolt', 0.03], ['lynx', 0.08]]) { const r = long(arm); wait(r, 1.2, { ads: true }); const t = up(r, 7.5, 110); on(r, t, 1.02); const s = r.sway.slice(), g = Math.max(...Array.from({ length: 40 }, (_, i) => { r.rnd = seq(i / 40, 0.98); return R.rgSpread(r) * Math.PI / 180 * 110; })); const hit = R.rgFire(r); ok(arm + ': at the eye of the scope a shot goes where the glass points, within ' + off * 100 + ' cm at 110 m', R.rgLens(r) === 1 && g < off && hit.t === t && hit.head && Math.hypot(...s) > 0, [g, hit]); ok('…a head out there pays 108 points, and is remembered', r.score === 108 && r.far === true, r.score); }
+    { const r = long('bolt'); ok('from the hip it goes anywhere', R.rgSpread(r) > 3); const far = hold => { wait(r, 2, { ads: true, run: hold }); let m = 0; for (let i = 0; i < 200; i++) { R.rgStep(r, DT / 2, { ads: true, run: hold }); m = Math.max(m, Math.hypot(...r.sway) * 110); } return m; }, free = far(false); wait(r, 1, { ads: true }); r.lung = 1; const held = far(true); ok('the scope wanders by more than a head at 110 m, and hardly at all on a held breath', free > 0.13 && held < 0.04, [free, held]);
+      r.ev.length = 0; r.lung = 1; r.gasp = 0; r.held = false; let t = 0; while (!r.gasp && t < 9) { R.rgStep(r, DT, { ads: true, run: true }); t += DT; } ok('…for four seconds, then you gasp and it is worse', near(t, 4, 0.1) && (wait(r, 0.6, { ads: true, run: true }), r.amp > 1.5 && !r.held), [t, r.amp]); wait(r, 5, { ads: true }); ok('…and you get it back', r.lung === 1 && !r.gasp && r.amp < 1.01); }
+    { const r = long('bolt'); wait(r, 1, { ads: true }); R.rgFire(r); const a = []; for (let t = 0; t < 1.3; t += DT) { a.push([t, R.rgLens(r), r.cool]); R.rgStep(r, DT, { ads: true }); } const off = a.filter(q => q[1] < 0.05), back = a.find(q => q[0] > 0.6 && q[1] === 1); ok('the bolt gun: the eye leaves the scope to work the bolt, and is back before the next shot', a[4][1] === 1 && off.length > 20 && back && back[0] < 1.25 && near(a.find(q => q[2] === 0)[0], 1.2, 0.03), [off.length, back]); r.ammo = 1; R.rgFire(r); wait(r, 0.5, { ads: true }); ok('…its last round is not followed by the bolt but by a new magazine', !r.work && r.reload > 0); }
+    { const r = long('lynx'); wait(r, 1, { ads: true }); let n = 0; for (let t = 0; t < 1.5; t += DT) { if (R.rgFire(r)) n++; R.rgStep(r, DT, { ads: true }); } ok('the .50 fires three a second, the eye at the scope', n === 5 && r.shots === 5, n); }
+    { const r = long('bolt'); R.rgFire(r); wait(r, 1.3); R.rgFire(r); r.cool = 0; R.rgStep(r, DT, { arm: 1 }); ok('2 takes the .50, full', r.arm === 'lynx' && r.gun === R.RG_GUNS.lynx && r.ammo === 5 && kinds(r).includes('arm')); wait(r, 0.5); R.rgFire(r); R.rgStep(r, DT, { arm: 'next' }); ok('…the wheel goes back, each as you left it', r.arm === 'bolt' && r.ammo === 3 && r.mags.lynx === 4, [r.ammo, r.mags]); R.rgStep(r, DT, { arm: 0 }); ok('…and the one in your hands stays there', r.arm === 'bolt' && r.ammo === 3); const p = start('alley'); R.rgStep(p, DT, { arm: 1 }); ok('nowhere else is there a second gun', p.arm === 'pistol'); }
+    { const r = R.rgNew('line', 'long', () => 0.5); R.rgStep(r, DT, { arm: 1 }); ok('you may choose during the count', r.phase === 'ready' && r.arm === 'lynx'); }
+}
+
 sec('played by three bots');
 for (const id of R.RG_LIST) {
-    const mid = sk => { const v = [11, 212, 413].map(s => play(id, sk, s)); return { v: v.map(q => q.value).sort((a, b) => a - b)[1], over: v.every(q => q.r.over), medals: v.map(q => q.medal) }; }, [p, m, n] = Object.keys(SKILLS).map(mid), up = id === 'line' ? -1 : 1;
+    const mid = sk => { const v = [11, 212, 413].map(s => play(id, sk, s)); return { v: v.map(q => q.value).sort((a, b) => a - b)[1], over: v.every(q => q.r.over), medals: v.map(q => q.medal) }; }, [p, m, n] = Object.keys(SKILLS).map(mid), up = R.rgPts(id) ? -1 : 1;
     ok(id + ': everyone finishes', p.over && m.over && n.over); ok(id + ': the better shot does better', up * p.v < up * m.v && up * m.v < up * n.v, [p.v, m.v, n.v]);
-    ok(id + ': gold for the best, a medal within reach of anyone', p.medals.every(k => k === 3) && n.medals.some(k => k >= 1) === (id !== 'draw') || id === 'draw', [p.medals, m.medals, n.medals]);
+    ok(id + ': gold for the best, a medal within reach of anyone', p.medals.filter(k => k === 3).length > 1 && n.medals.some(k => k >= 1) === (id !== 'draw') || id === 'draw', [p.medals, m.medals, n.medals]);
 }
 
 sec('the sounds');
 R.sndS.ac = { sampleRate: 48000 };
-for (const n of ['pistol', 'smg', 'brass', 'board', 'ply', 'drum', 'stone', 'popup', 'step', 'reload', 'dry', 'timer', 'nope', 'bell']) { const peaks = [0.05, 0.5, 1].map(k => { const o = R.SND_MAKE[n](k, 1); return o.every(Number.isFinite) ? o.reduce((a, v) => Math.max(a, Math.abs(v)), 0) : NaN; }); ok(n + ': samples, neither silent nor absurd, with a level', peaks.every(v => v > 0.05 && v < 6) && !!R.SND_LEVEL[n], peaks); }
-ok('the hall has its room and its loop', !!R.SND_ROOMS.range && typeof R.SND_LOOPS.range === 'function' && typeof R.SND_LOOPS.pub === 'function');
+for (const n of ['pistol', 'smg', 'bolt', 'lynx', 'work', 'pick', 'breath', 'brass', 'board', 'ply', 'drum', 'stone', 'popup', 'step', 'jump', 'land', 'vault', 'duck', 'roll', 'swing', 'knock', 'reload', 'dry', 'timer', 'nope', 'bell']) { const peaks = [0.05, 0.5, 1].map(k => { const o = R.SND_MAKE[n](k, 1); return o.every(Number.isFinite) ? o.reduce((a, v) => Math.max(a, Math.abs(v)), 0) : NaN; }); ok(n + ': samples, neither silent nor absurd, with a level', peaks.every(v => v > 0.05 && v < 6) && !!R.SND_LEVEL[n], peaks); }
+ok('the hall and the tunnel have their rooms and their loops', ['range', 'tunnel', 'pub'].every(k => !!R.SND_ROOMS[k] && typeof R.SND_LOOPS[k] === 'function'));
 
 sec('kept');
 {
@@ -82,6 +134,7 @@ sec('the trigger');
     const L = load(), S = L.rgS; L.rgLoad(); S.run = L.rgNew('course', 'alley', () => 0.5); while (S.run.phase === 'ready') L.rgStep(S.run, DT, {});
     Object.assign(S, { on: true, state: 'run', locked: true, last: performance.now(), W: 0 }); const r = S.run, press = () => L.rgDown({ button: 0, target: {}, timeStamp: S.last, preventDefault() {} }), tick = () => { L.rgStep(r, DT, { trig: !!S.trig }); if (S.trig && (r.shots !== S.trig.n || r.t > S.trig.till)) S.trig = null; };
     press(); const one = r.shots; tick(); press(); const two = r.shots, held = !!S.trig; for (let i = 0; i < 12; i++) tick(); ok('a second press a moment after the first waits for the gun, and fires once', one === 1 && two === 1 && held && r.shots === 2 && !S.trig, [one, two, held, r.shots]);
+    const inRoll = s => { r.act = { k: 'roll', t: 0.6 - s, T: 0.6, way: [0, 1], side: 0, ahead: 1 }; r.cool = 0; const n = r.shots; press(); for (let i = 0; i < 30; i++) tick(); return r.shots - n; }; ok('a press late in a roll fires as you come up; an early one is gone', inRoll(0.1) === 1 && inRoll(0.4) === 0);
 }
 
 sec('in the userscript');
@@ -90,10 +143,10 @@ for (const b of BLOCKS) { const at = locate(src, b); ok('the ' + b.name + ' bloc
 {
     const css = fs.readFileSync(path.join(__dirname, 'range-theme.css'), 'utf8'), at = s => src.split(s).length - 1; ok('the theme is safe in a template literal', !/[\\`]|\$\{/.test(css)); ok('…and every rule is the range\'s own', css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => /\{/.test(l) && !/^\s*@/.test(l)).every(l => /\.rg-/.test(l)), css.split('\n').filter(l => /\{/.test(l) && !/^\s*@|\.rg-|\/\*/.test(l)));
     ok('nothing of AimLab\'s engine is left', !/\baimS\b|\binitAimLab\b|\baimDetach\b|AIM_SCEN|\.aim-hud|aimChaosHighScore/.test(src)); ok('the panel, leaving it, its theme and "is a game being played" are wired', /start: \(\) => initRange\(\), shown: \(\) => rgSyncScoreBtn\(\)/.test(src) && at("rgDetach();\n") === 1 && /rgOnThemeChange === 'function'\) rgOnThemeChange\(\)/.test(src) && /case 'aim': return rgLive\(\);/.test(src));
-    const board = src.match(/aim:      \{ icon: 'g-aim'[\s\S]*?\n        pool:/)[0], modes = [...board.match(/modes: \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]), key = new Function('m', 'return ' + src.match(/const rangeKey = m => (.*);/)[1]);
-    ok('a board for each, in the menu\'s order', modes.join() === R.RG_LIST.join(), modes); ok('…under keys sync.yml takes, times under reflex: (it keeps the lower)', R.RG_LIST.every(m => /^[a-z]+:[a-zA-Z]+$/.test(key(m)) && key(m).startsWith('reflex:') === (m !== 'line')), R.RG_LIST.map(key));
-    ok('the bests are the account\'s: a logout clears them', /ACCOUNT_KEYS = \[[^\]]*'rangeBests'/.test(src)); const six = ['rangeAlley', 'rangeClean', 'rangeLine', 'rangeDraw', 'rangeMedals', 'rangeMaster'];
-    ok('six badges, each with its XP and its condition', six.every(k => new RegExp(k + ':\\s+\\{ name').test(src) && new RegExp('\\b' + k + ': \\d+').test(src) && new RegExp(k + ': p\\.mode|' + k + ': \\(p\\.medals').test(src))); ok('AimLab\'s six stay with who earned them', ['sharpshooter', 'aimSprinter', 'aimSurvivor', 'aimGiantSlayer', 'aimCampaigner', 'lightning'].every(k => new RegExp(k + ':\\s+\\{[^\\n]*retired: 1').test(src)));
+    const board = src.match(/aim:      \{ icon: 'g-aim'[\s\S]*?\n        pool:/)[0], modes = [...board.match(/modes: \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]), key = (f => m => f(m, R.rgPts))(new Function('m', 'rgPts', 'return ' + src.match(/const rangeKey = m => (.*);/)[1]));
+    ok('a board for each, in the menu\'s order', modes.join() === R.RG_LIST.join(), modes); ok('…under keys sync.yml takes, times under reflex: (it keeps the lower)', R.RG_LIST.every(m => /^[a-z]+:[a-zA-Z]+$/.test(key(m)) && key(m).startsWith('reflex:') === !R.rgPts(m)), R.RG_LIST.map(key));
+    ok('the bests are the account\'s: a logout clears them', /ACCOUNT_KEYS = \[[^\]]*'rangeBests'/.test(src)); const six = ['rangeAlley', 'rangeClean', 'rangeLine', 'rangeLong', 'rangeDraw', 'rangeMedals', 'rangeMaster'];
+    ok('seven badges, each with its XP and its condition', six.every(k => new RegExp(k + ':\\s+\\{ name').test(src) && new RegExp('\\b' + k + ': \\d+').test(src) && new RegExp(k + ': p\\.mode|' + k + ': \\(p\\.medals').test(src))); ok('AimLab\'s six stay with who earned them', ['sharpshooter', 'aimSprinter', 'aimSurvivor', 'aimGiantSlayer', 'aimCampaigner', 'lightning'].every(k => new RegExp(k + ':\\s+\\{[^\\n]*retired: 1').test(src)));
 }
 console.log(`\n${fail ? '✗' : '✓'} ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

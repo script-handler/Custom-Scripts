@@ -11,11 +11,11 @@ const SECS = 3.5;
     await ev("window.switchGame('aim')"); await sleep(1500);
     const beat = await ev("(async () => { let n = 0, t0 = 0, t1 = 0, on = true; const t = x => { if (n++ > 5) { t0 = t0 || x; t1 = x; } if (on) requestAnimationFrame(t); }; requestAnimationFrame(t); await new Promise(f => setTimeout(f, 1200)); on = false; return 1000 * (n - 7) / (t1 - t0); })()");
     console.log(`  the screen: ${beat.toFixed(1)} frames a second` + (beat < 50 ? ' (a remote or slow one: the game can only be as quick)' : ''));
-    for (const [name, id, max, dpr] of [['docked 1×', 'alley', false, 1], ['docked 2×', 'alley', false, 2], ['Max 1×', 'depot', true, 1], ['Max 2×', 'depot', true, 2]]) {
+    for (const [name, id, max, dpr] of [['docked 1×', 'alley', false, 1], ['docked 2×', 'alley', false, 2], ['Max 1×', 'depot', true, 1], ['Max 2×', 'depot', true, 2], ['scope 1×', 'long', true, 1], ['scope 2×', 'long', true, 2]]) {
         await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1000, deviceScaleFactor: dpr, mobile: false });
         if (await ev('window.__rg.S.max') !== max) { await ev("document.querySelector('.rg-ui [data-act=\"max\"]').click()"); await sleep(400); }
-        await ev(`(() => { const q = window.__rg, S = q.S; q.rgPlay('${id}'); clearTimeout(S.relock); S.locked = true; S.run.count = 0.05; S.fly = 1; q.rgWake(); return 1; })()`);
-        await sleep(900);
+        await ev(`(() => { const q = window.__rg, S = q.S; q.rgPlay('${id}'); clearTimeout(S.relock); S.locked = true; S.run.count = 0.05; S.fly = 1; S.ads = '${id}' === 'long'; if (S.ads) S.run.arm === 'lynx' || (S.taps.two = true); q.rgWake(); return 1; })()`);
+        await sleep(id === 'long' ? 2200 : 900);
         const r = await ev(`(async () => {
             const S = window.__rg.S, r = S.run, gaps = [], work = [], raf = window.requestAnimationFrame, gl = S.G.gl, end = gl.clearColor; let last = 0, on = true, drawn = 0;
             gl.clearColor = function (...a) { drawn++; return end.apply(gl, a); };

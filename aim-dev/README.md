@@ -5,7 +5,13 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
 
 - **Three courses** against the clock: The Alley (short), The Loop (medium), The Depot (long, SMG). Walk, shoot every target,
   reach the finish. A head is −0.5 s, a target left standing +3 s, a blue one hit +5 s.
+  On foot: `WASD`, `Shift` runs, `Space` jumps, or vaults a low wall, a barrel or a crate ahead of you, `C` held crouches
+  (eyes just below a low wall's top, half as fast, 30% less scatter), `G` rolls the way you move, `F` strikes a board within reach
+  (no ammunition, not counted as a shot). You cannot shoot while vaulting, rolling or striking.
 - **Firing Line**: 60 seconds for points. Heads count double, far ones pay more, a streak multiplies up to ×3, a blue one takes 50.
+- **Long Range**: 75 seconds for points in a 119 m tunnel, boards 30 to 110 m out. Two rifles lie on the bench (`1`, `2` or the wheel):
+  a bolt-action (8×, steady, worked by hand after each shot with the eye off the scope) and a semi-automatic .50 after the GM6 Lynx
+  (6×, fast, kicks hard, wanders more). Right button for the scope, `Space` or `Shift` holds your breath for four seconds.
 - **Quick Draw**: five draws, timed from the frame that shows the board. Three false starts end it.
 
 **Edit the files here, never the copy in the userscript.**
@@ -15,11 +21,11 @@ node aim-dev/reinsert.js            # splice both blocks into the userscript
 node aim-dev/reinsert.js --check    # exit 1 if either copy differs
 node aim-dev/range-verify.js        # courses, rules, bots, sounds, splice and host wiring; no browser
 node aim-dev/host-run.js [dir]      # the REAL userscript in hidden Chrome, played by mouse and keys, with PNGs
-node aim-dev/flow-run.js [part…]   # real mouse and key flows with an emulated mouse lock; parts: lock hands panel course
+node aim-dev/flow-run.js [part…]   # real mouse and key flows with an emulated mouse lock; parts: lock hands panel course moves rifles
 node aim-dev/perf-check.js          # speed on this PC's GPU, docked and Max, 1× and 2×; a gate (exits 1)
 node aim-dev/range-bot.js           # times of three bots on every mode: look here after changing a course
 start aim-dev/range.html            # the whole game without the portal (?max=1 &pick=loop &theme=cyber &w=316)
-start aim-dev/range-look.html       # one still from any spot (?hall=depot&x=22&y=14&yaw=-15&fx=1)
+start aim-dev/range-look.html       # one still from any spot (?hall=depot&x=22&y=14&yaw=-15&fx=1; hall=long)
 start pool-dev/sound-board.html     # every sound, to hear
 ```
 
@@ -32,7 +38,7 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 
 | file | what it is |
 |---|---|
-| `range-core.js` | the rules: guns, the courses as text maps, targets and zones, walking and walls, shots and scatter, the three modes, results and medals. No DOM, no drawing |
+| `range-core.js` | the rules: guns, the courses as text maps, targets and zones, walking and walls, jump, vault, roll and melee, shots and scatter, scopes and breath, the events, results and medals. No DOM, no drawing |
 | `range-world.js` | a map as things to draw: walls, barrels, crates, lamps, one light map; the painted surfaces, boards and signs; the gun and hands |
 | `range-gl.js` | the picture: bakes the hall's light once (lamps with soft shadows, neon, dark corners), then draws it with the targets, holes, smoke, muzzle flame and the gun |
 | `range-sound.js` | the sounds, added to `pool-sound.js`: shots, what a bullet meets, steps, reload, the shot timer, the bell, and the hall's loop |
@@ -45,11 +51,19 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 ## Things not to break
 
 - **Board keys.** Times are filed under `reflex:rangeAlley` and so on, because `sync.yml` keeps the lower of two under `reflex:`
-  and the higher under anything else. The line's points are `aim:rangeLine`.
+  and the higher under anything else. The points of the line and the long range are `aim:rangeLine` and `aim:rangeLong` (`rgPts`).
 - **Storage.** `rangeBests` is the account's (cleared at logout, restored from the cloud); `rangeSettings` is this browser's.
   Sensitivity, inversion and crosshair colour are taken from the old `aimLab` store once; that store is never written or deleted.
 - **AimLab's scores** stay in the cloud record (the bot never drops a key of `gameModeBests`; the client sends the rest back up as it came) and its six badges stay with who earned them, marked retired.
 - **No text changes in the page during a run.** One costs a full restyle here (the host has 43 `:has()` rules): the canvas prints them.
 - **Nothing is drawn behind a still menu**, and leaving the panel stops the loop, the sound and the mouse lock.
+- **Nobody leaves the course.** `rgSlide` moves in steps shorter than your body is wide and never squeezes you through a gap; `rgOver`
+  vaults only what is low, to a clear spot, with nothing tall between; `rgFloor` lets a stage's line reach the walls, so it cannot
+  be passed along them. `range-verify.js` plays nonsense on every course to hold that.
+- **The tunnel's light map is nearly full** (924 of 1,024 rows): every wall or crate added there costs some. Its lamps are the map's `l`.
+- **A gun's moving part** is marked in its mesh by the length of the normals (see `rgGunMesh`). The bolt gun has a second mesh,
+  `boltw`, with the hand on the bolt.
+- **Hold breath shows Space, not Shift**: five Shifts in a row wake Windows' Sticky Keys in the middle of a run.
+- **Space is also "Again"**: the result ignores it for 0.6 s, or a jump over the line would skip it.
 - **A course is a text map**; `range-verify.js` walks it, checks that each call's targets are in sight, and plays it with three bots.
 - **`G` is shared** with `pool-gpu.js`. A field of the same name there and here breaks one of them silently (`G.at` did).

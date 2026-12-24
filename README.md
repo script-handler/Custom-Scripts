@@ -35,7 +35,7 @@ Plus is a per-browser licence (or a login on the leaderboard). Everything below 
 |---|---|
 | Snake | Endless, Walled, Levels; skins |
 | 8-Ball, 9-Ball, Snooker, Quick Fire | vs CPU (adaptive), hot-seat, online over the office LAN, tournaments; 10 cues |
-| Shooting Range | three timed courses, a firing line and a quick draw, in first-person 3D |
+| Shooting Range | three timed courses, a firing line, a long range with two sniper rifles and a quick draw, in first-person 3D |
 | Keystorm (typing) | Text and Code × Easy, Normal, Hard; ghosts, weak-key drills |
 | Ludo | vs CPU (adaptive), 2–4 player hot-seat |
 | Tetris, Breakout | one mode each |

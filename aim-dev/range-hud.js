@@ -25,13 +25,16 @@
         const cap = (t, x, y, px) => { const w = Math.max(px * 1.5 * u, wide(t, px) + 9 * u), h = px * 1.5 * u; c.fillStyle = '#FFFFFF'; c.beginPath(); c.roundRect(x, y - h * 0.76, w, h, 4 * u); c.fill(); c.textAlign = 'center'; c.fillStyle = '#141119'; c.fillText(t, x + w / 2, y); return w; };
         const top = e + 34 * u, line = r.mode === 'line', course = r.mode === 'course';
 
+        const lens = rgLens(r); if (lens > 0) rgScope(c, u, lens, put);
         if (r.phase === 'ready') {
             const n = Math.ceil(r.count), q = n - r.count;
             put(r.C.name.toUpperCase(), X, Y - 92 * u, 24); if (S.locked) put(String(n), X, Y + 26 * u, 112 * (1.18 - 0.18 * Math.min(1, q * 5)), T.lite);
             // In the narrow column a sentence a line.
             const say = line ? 'Heads count double. Leave the blue ones.' : course ? 'Every target down, then the finish. Leave the blue ones.' : 'Shoot when the target shows, not before';
             (wide(say, 17) < W - 24 ? [say] : say.split(/(?<=\.) /)).forEach((t, i) => put(t, X, Y + (70 + 23 * i) * u, 17 * Math.min(1, (W - 24) / wide(t, 17))));
-            const keys = (course ? [['WASD', 'Move'], ['Shift', 'Run']] : []).concat([['Right click', 'Aim'], ['R', 'Reload']]), gap = 16 * u, len = l => l.reduce((s, [k, t]) => s + Math.max(21 * u, wide(k, 14) + 9 * u) + 6 * u + wide(t, 15) + gap, -gap), rows = len(keys) < W - 16 ? [keys] : [keys.slice(0, 2), keys.slice(2)].filter(l => l.length);
+            // Shift holds the breath too, but five of those in a row wake Windows' Sticky Keys.
+            const keys = (r.C.arms ? [['1', RG_GUNS.bolt.name], ['2', RG_GUNS.lynx.name]] : course ? [['WASD', 'Move'], ['Shift', 'Run'], ['Space', 'Jump, vault'], ['C', 'Crouch'], ['G', 'Roll'], ['F', 'Melee']] : []).concat([['R', 'Reload'], ['Right click', r.C.arms ? 'Scope' : 'Aim']], r.C.arms ? [['Space', 'Hold breath']] : []), gap = 16 * u, len = l => l.reduce((s, [k, t]) => s + Math.max(21 * u, wide(k, 14) + 9 * u) + 6 * u + wide(t, 15) + gap, -gap), rows = [[]];
+            keys.forEach(k => { const l = rows[rows.length - 1]; if (l.length && len(l.concat([k])) > W - 16) rows.push([k]); else l.push(k); });
             rows.forEach((l, i) => { let x = X - len(l) / 2; const y = H - e - (4 + 30 * (rows.length - 1 - i)) * u; l.forEach(([k, t]) => { x += cap(k, x, y, 14) + 6 * u; put(t, x, y, 15, null, 'left'); x += wide(t, 15) + gap; }); });
         } else {
             if (course) {
@@ -41,19 +44,20 @@
                 for (let i = 0; i < n; i++) { c.fillStyle = 'rgba(6,4,10,.5)'; c.fillRect(X - n * w / 2 + i * w, top + 12 * u, w - 2 * u, 6 * u); c.fillStyle = i < done ? T.lite : 'rgba(255,255,255,.38)'; c.fillRect(X - n * w / 2 + i * w, top + 11 * u, w - 2 * u, 5 * u); }
                 if (S.split) put((S.split.d > 0 ? '+' : '−') + Math.abs(S.split.d).toFixed(2), X, top + 42 * u, 24, S.split.d > 0 ? T.hot : T.good, null, Math.min(1, S.split.t * 8, (1.8 - S.split.t) * 4));
             } else if (line) {
-                const left = Math.max(0, r.C.secs - r.clock), s = Math.ceil(left), m = rgMult(r.streak); clock(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), top, 44, s <= 10 ? T.hot : null);
+                const left = Math.max(0, r.C.secs - r.clock), s = Math.ceil(left), m = rgMult(r.streak, r.C.step); clock(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), top, 44, s <= 10 ? T.hot : null);
                 const pts = r.score.toLocaleString('en-US'), w = wide(pts, 24); put(pts, X, top + 30 * u, 24); if (m > 1) put('×' + m, X + w / 2 + 10 * u, top + 30 * u, 18, T.lite, 'left');
-                for (let i = 0; i < 5; i++) { c.fillStyle = i < (m >= 3 ? 5 : r.streak % 5) ? T.lite : 'rgba(255,255,255,.3)'; c.fillRect(X + (i - 2.5) * 16 * u + u, top + 39 * u, 14 * u, 3 * u); }
+                const n = r.C.step; for (let i = 0; i < n; i++) { c.fillStyle = i < (m >= 3 ? n : r.streak % n) ? T.lite : 'rgba(255,255,255,.3)'; c.fillRect(X + (i - n / 2) * 16 * u + u, top + 39 * u, 14 * u, 3 * u); }
             } else {
                 const n = r.C.rounds, w = Math.min(74 * u, (W - 2 * e) / n);
                 for (let i = 0; i < n; i++) { const x = X + (i - (n - 1) / 2) * w, v = r.times[i]; put(v ? String(v) : i === r.round - 1 ? '···' : '–', x, top - 6 * u, 22, v ? '#FFFFFF' : i === r.round - 1 ? T.lite : null, null, v || i === r.round - 1 ? 1 : 0.5); c.fillStyle = i === r.round - 1 ? T.lite : 'rgba(255,255,255,.3)'; c.fillRect(x - w / 2 + 4 * u, top + 5 * u, w - 8 * u, 3 * u); }
             }
             // What is in the gun.
-            const bx = W - e, by = H - e; put(RG_GUNS[r.C.gun].name.toUpperCase(), bx, by - 44 * u, 14, null, 'right', 0.8);
+            const bx = W - e, by = H - e; put(r.gun.name.toUpperCase(), bx, by - 44 * u, 14, null, 'right', 0.8);
+            if (r.C.arms) { const o = 1 - r.C.arms.indexOf(r.arm), t = RG_GUNS[r.C.arms[o]].name; put(t, bx, by - 66 * u, 13, null, 'right', 0.6); c.globalAlpha = 0.75; cap(String(o + 1), bx - wide(t, 13) - 25 * u, by - 66 * u, 12); c.globalAlpha = 1; }
             if (r.reload) { const w = 92 * u; put('RELOADING', bx, by - 14 * u, 19, null, 'right'); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(bx - w, by - 5 * u, w, 4 * u); c.fillStyle = T.lite; c.fillRect(bx - w, by - 5 * u, w * (1 - r.reload / r.gun.reload), 4 * u); }
             else { const low = r.ammo <= Math.ceil(r.gun.mag / 5), m = '/' + r.gun.mag, w = wide(m, 20); put(m, bx, by - 3 * u, 20, null, 'right', 0.75); put(String(r.ammo), bx - w - 5 * u, by - 3 * u, 42, low ? T.hot : null, 'right'); if (low) { face(15); cap('R', bx - w - 5 * u - wide(String(r.ammo), 42) - 32 * u, by - 6 * u, 15); } }
             // The crosshair steps aside for the gun's own sights.
-            const a = Math.max(0, Math.min(1, (0.7 - r.ads) / 0.35)), G = r.gun, sc = (G.spread + 1.5 * Math.min(1, Math.hypot(r.vx, r.vy) / 5.8) + r.bloom) * (1 - 0.8 * r.ads) * Math.PI / 180;
+            const a = Math.max(0, Math.min(1, (0.7 - r.ads) / 0.35)) * (r.act ? 0.3 : 1) * (1 - Math.min(1, 3 * lens)), sc = rgSpread(r) * Math.PI / 180;    // faint while you cannot shoot
             if (a > 0) { c.globalAlpha = a; rgCross(c, X, Y, S.set, Math.max(1, u), Math.max(3 * u, S.focal * Math.tan(sc))); c.globalAlpha = 1; }
         }
         if (S.mark) { const q = 1 - S.mark.t / 0.22, a = 7 * u, b = (13 + 5 * (1 - q)) * u; c.globalAlpha = q; [['rgba(0,0,0,.6)', 4.5], [S.mark.bad ? T.hot : S.mark.head ? T.gold : '#FFFFFF', 2.4]].forEach(([k, w]) => { c.strokeStyle = k; c.lineWidth = w * u; c.beginPath(); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([i, j]) => { c.moveTo(X + a * i, Y + a * j); c.lineTo(X + b * i, Y + b * j); }); c.stroke(); }); c.globalAlpha = 1; }
@@ -62,23 +66,47 @@
         if (!S.locked && S.fly > 0.5) put('Click to take aim', X, Y + 26 * u, 26, T.lite);
     }
 
+    // Through a scope: the dark round the glass, the wires (the bolt gun's fine cross, the .50's lit chevron), how far off what you aim at is,
+    // and the breath you hold.
+    function rgScope(c, u, q, put) {
+        const S = rgS, r = S.run, T = S.tok, W = S.W, H = S.H, X = W / 2, Y = H / 2, [ox, oy, R] = rgGlass(r, q);
+        c.save(); c.globalAlpha = Math.min(1, q * 2.4); c.fillStyle = '#050407'; c.beginPath(); c.rect(0, 0, W, H); c.moveTo(ox + R, oy); c.arc(ox, oy, R, 0, 6.2832, true); c.fill('evenodd');
+        const g = c.createRadialGradient(ox, oy, R * 0.8, ox, oy, R + 1); g.addColorStop(0, 'rgba(5,4,7,0)'); g.addColorStop(0.75, 'rgba(5,4,7,.45)'); g.addColorStop(1, 'rgba(5,4,7,1)'); c.fillStyle = g; c.beginPath(); c.arc(ox, oy, R + 1, 0, 6.2832); c.fill();
+        c.strokeStyle = 'rgba(120,150,255,.2)'; c.lineWidth = 1.5 * u; c.beginPath(); c.arc(ox, oy, R * 0.985, 3.5, 5.2); c.stroke();
+        c.globalAlpha = Math.max(0, 2 * q - 1); c.beginPath(); c.arc(ox, oy, R * 0.97, 0, 6.2832); c.clip();
+        const line = (x0, y0, x1, y1, w, k) => [['rgba(255,255,255,.2)', w + 1.6], [k || '#08070A', w]].forEach(([ink, t]) => { c.strokeStyle = ink; c.lineWidth = t; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }), z = Math.max(1, u), m = 0.085 * R;
+        if (r.gun.bolt) {
+            [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { line(X + a * 0.03 * R, Y + b * 0.03 * R, X + a * R, Y + b * R, 1.1 * z); if (b >= 0) line(X + a * 0.56 * R, Y + b * 0.56 * R, X + a * R, Y + b * R, 4.4 * z); for (let i = 1; i < 6; i++) { const s = (i % 2 ? 0.014 : 0.026) * R; line(X + a * i * m - b * s, Y + b * i * m - a * s, X + a * i * m + b * s, Y + b * i * m + a * s, 1.1 * z); } });
+            c.fillStyle = S.set.ink; c.beginPath(); c.arc(X, Y, 1.5 * z, 0, 7); c.fill();
+        } else {
+            const red = '#FF4353'; [[-1, 0], [1, 0]].forEach(([a]) => { line(X + a * 0.2 * R, Y, X + a * 0.5 * R, Y, 1.4 * z); line(X + a * 0.5 * R, Y, X + a * R, Y, 5 * z); }); line(X, Y + 0.56 * R, X, Y + R, 5 * z);
+            c.lineJoin = 'miter'; [['rgba(0,0,0,.55)', 4 * z], [red, 2 * z]].forEach(([k, t]) => { c.strokeStyle = k; c.lineWidth = t; c.beginPath(); c.moveTo(X - 0.055 * R, Y + 0.06 * R); c.lineTo(X, Y); c.lineTo(X + 0.055 * R, Y + 0.06 * R); c.stroke(); });
+            [2, 3, 4, 5].forEach(i => line(X - (0.075 - 0.01 * i) * R, Y + i * m, X + (0.075 - 0.01 * i) * R, Y + i * m, 1.3 * z, red));
+        }
+        c.restore();
+        if (q < 1) return;
+        const far = rgTrace(r, [r.x, r.y, rgEye(r)], rgDir(r.yaw + r.kick[1] + r.sway[0], r.pitch + r.kick[0] + r.sway[1])); if (far.far < r.w.H) put(Math.round(far.far) + ' m', X + 0.34 * R, Y + 0.42 * R, 17, far.hit && !far.hit.no ? T.lite : null, 'left', 0.95); put(RG_HOLD[r.arm].zoom + '×', X - 0.34 * R, Y + 0.42 * R, 17, null, 'right', 0.7);
+        // The breath, along the glass's lower edge.
+        if (r.lung < 0.999 || r.gasp) { const b = R * 0.9, a = 0.42; c.lineCap = 'round'; [['rgba(255,255,255,.28)', 1], [r.gasp ? T.hot : T.lite, r.lung]].forEach(([k, v]) => { if (v < 0.01) return; c.strokeStyle = k; c.lineWidth = 5 * u; c.beginPath(); c.arc(X, Y, b, 1.5708 - a * v, 1.5708 + a * v); c.stroke(); }); c.lineCap = 'butt'; if (r.gasp) put('Out of breath', X, Y + 0.8 * R, 15, T.hot); }
+    }
+
     // ── The menus ─────────────────────────────────────────────────────
     const rgSetText = k => { const v = rgS.set[k]; return k === 'fov' ? v + '°' : k === 'size' ? Math.round(v * 100) + '%' : v.toFixed(2); };
     function rgUi() {
         const S = rgS, id = S.pick, C = rgCard(id), state = !S.G ? 'none' : S.sheet ? 'set' : S.state === 'run' && S.paused ? 'pause' : S.state;
         const btn = (act, k, t, go) => '<button type="button" class="rg-b' + (go ? ' is-go' : '') + '" data-act="' + act + '"><kbd>' + k + '</kbd>' + t + '</button>', ico = (act, k, t) => '<button type="button" class="rg-ico" data-act="' + act + '" aria-label="' + t + '" title="' + t + '">' + rgIcon(k) + '</button>';
-        const pars = () => '<div class="rg-pars">' + [3, 2, 1].map((m, i) => '<span>' + rgDisc(m) + (id === 'line' ? C.par[i].toLocaleString('en-US') : C.par[i]) + '</span>').join('') + '<span>' + rgUnit(id) + '</span></div>';
+        const pars = () => '<div class="rg-pars">' + [3, 2, 1].map((m, i) => '<span>' + rgDisc(m) + (rgPts(id) ? C.par[i].toLocaleString('en-US') : C.par[i]) + '</span>').join('') + '<span>' + rgUnit(id) + '</span></div>';
         const top = t => '<div class="rg-top"><b>' + t + '</b><span>' + ico('set', 'set', 'Aim and mouse settings') + (S.max ? ico('max', 'min', 'Leave the large view') : ico('max', 'max', 'Large view')) + '</span></div>';
         let h = '';
         if (state === 'none') h = '<div class="rg-mid"><div class="rg-h">No 3D graphics</div><p>The range needs graphics acceleration. In the browser’s Settings, under System, turn on “Use graphics acceleration when available”, then restart it.</p></div>';
         else if (state === 'menu') h = top(S.max ? 'Shooting Range' : '') + '<div class="rg-low"><div class="rg-menu" role="listbox" aria-label="What to shoot">' + RG_LIST.map(k => { const v = rgBest(k), m = rgMedal(k, v); return '<button type="button" role="option" class="rg-row" data-pick="' + k + '" aria-selected="' + (k === id) + '"><span class="rg-n">' + rgCard(k).name + '<small>' + rgTag(k) + '</small></span><span class="rg-v">' + (v ? rgNum(k, v) + ' <u>' + rgUnit(k) + '</u>' : '') + '</span>' + rgDisc(m) + '</button>'; }).join('') + '</div><div class="rg-foot">' + pars() + btn('play', 'Space', 'Shoot', 1) + '</div></div>';
         else if (state === 'pause') h = top('') + '<div class="rg-mid"><div class="rg-kick">' + C.name + '</div><div class="rg-h">Paused</div><div class="rg-col">' + btn('resume', 'Space', 'Resume', 1) + btn('play', 'R', 'Start again') + btn('menu', 'Esc', 'Leave') + '</div></div>';
         else if (state === 'done') {
-            const q = S.res, want = q.medal < 3 && !q.fail ? C.par[2 - q.medal] : 0, v = id === 'line' || id === 'draw' ? q.value : q.value / 1000, off = Math.abs(want - v);
+            const q = S.res, want = q.medal < 3 && !q.fail ? C.par[2 - q.medal] : 0, v = RG_COURSES[id] ? q.value / 1000 : q.value, off = Math.abs(want - v);
             h = top('') + '<div class="rg-mid" role="status"><div class="rg-kick">' + C.name + '</div>' + (q.fail ? '<div class="rg-h">Three false starts</div>' : '<div class="rg-big">' + rgDisc(q.medal, 1) + '<b>' + rgNum(id, q.value) + '</b><u>' + rgUnit(id) + '</u></div>') +
                 (q.best ? '<div class="rg-plate">New best</div>' : '<div class="rg-sub">' + (q.old ? 'Best ' + rgNum(id, q.old) + ' ' + rgUnit(id) : 'Not timed') + '</div>') +
-                '<dl class="rg-lines">' + q.lines.concat([['Accuracy', q.acc + '%']], q.xp ? [['XP', '+' + q.xp]] : []).map(l => '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>').join('') + '</dl>' +
-                (want ? '<div class="rg-sub">' + (id === 'line' ? Math.ceil(off).toLocaleString('en-US') + ' pts' : id === 'draw' ? Math.ceil(off) + ' ms' : off.toFixed(2) + ' s') + ' to ' + RG_RANK[q.medal + 1] + '</div>' : '') +
+                '<dl class="rg-lines">' + q.lines.concat(S.run.shots ? [['Accuracy', q.acc + '%']] : [], q.xp ? [['XP', '+' + q.xp]] : []).map(l => '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>').join('') + '</dl>' +
+                (want ? '<div class="rg-sub">' + (rgPts(id) ? Math.ceil(off).toLocaleString('en-US') + ' pts' : id === 'draw' ? Math.ceil(off) + ' ms' : off.toFixed(2) + ' s') + ' to ' + RG_RANK[q.medal + 1] + '</div>' : '') +
                 '<div class="rg-btns">' + btn('play', 'Space', 'Again', 1) + btn('next', 'N', rgCard(rgNextId()).name) + btn('menu', 'Esc', 'Menu') + '</div></div>';
         } else if (state === 'set') {
             const s = S.set, bar = (k, t, a, b, n) => '<label class="rg-set"><span>' + t + '<b data-out="' + k + '">' + rgSetText(k) + '</b></span><input type="range" data-set="' + k + '" min="' + a + '" max="' + b + '" step="' + n + '" value="' + s[k] + '"></label>';

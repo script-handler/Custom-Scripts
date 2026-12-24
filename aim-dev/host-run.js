@@ -97,7 +97,7 @@ async function main() {
     ok('the range opens', await waitFor("!!document.querySelector('#aim-root .rg-hud') && window.__rg.currentGame === 'aim'"));
     ok('…named Shooting Range, in the title and on its button', (await ev("document.getElementById('game-title').textContent + '|' + document.getElementById('game-switch-aim').title")).split('|').every(t => /Shooting Range/.test(t)));
     ok('the hall is built and lit in the background', await waitFor(S + '.lit >= 1', 8000), await ev('({ G: !!' + S + '.G, at: ' + S + '.G && ' + S + '.G.at, lit: ' + S + '.lit })'));
-    ok('five things to shoot, one picked', await ev("document.querySelectorAll('.rg-row').length === 5 && document.querySelectorAll('.rg-row[aria-selected=\"true\"]').length === 1"));
+    ok('six things to shoot, one picked', await ev("document.querySelectorAll('.rg-row').length === 6 && document.querySelectorAll('.rg-row[aria-selected=\"true\"]').length === 1"));
     await sleep(80); const idle0 = await ev(S + '.raf'); await sleep(300);
     ok('the menu asks for no frames once drawn', await ev(S + '.raf === 0'), idle0);
     await shot('1-menu');
@@ -116,6 +116,8 @@ async function main() {
     await press('ArrowUp', false); await sleep(120); ok('…and the page behind does not scroll or change game', await ev("window.scrollY === 0 && window.__rg.currentGame === 'aim'")); await press('ArrowUp', true, false);
     await waitFor(S + '.run.w.targets.some(t => t.st === "up" && t.up > 0.9)');
     ok('the wheel does not scroll the page mid-run', await ev("!document.querySelector('.rg-view').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }))"));
+    // The mouse is brought over the view first: locked, its way there would turn the aim.
+    const over = await ev("(() => { const b = document.querySelector('.rg-view').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()"), was = await ev(S + '.run.pitch'); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: over[0], y: over[1] }); await sleep(40); console.log('    (the way there turns the view by ' + (57.3 * (await ev(S + '.run.pitch') - was)).toFixed(1) + '° up or down)');
     await aim(true); await sleep(60); await clickOn('.rg-view'); await sleep(40); await shot('3-shot');
     const a = await ev('({ h: ' + S + '.run.hits, n: ' + S + '.run.shots, a: ' + S + '.run.ammo, heads: ' + S + '.run.heads })'); ok('a click shoots what is in the sights, in the head', a.h === 1 && a.n === 1 && a.a === 14 && a.heads === 1, a);
     await ev(S + '.ads = false'); await press('KeyR'); await sleep(120); ok('R reloads', await ev(S + '.run.reload > 0')); await shot('4-reload');
@@ -134,7 +136,7 @@ async function main() {
     head('the board');
     await ev("window.__rg.setBoard([{ clientId: 'a', displayName: 'Slow', gameModeBests: { 'reflex:rangeAlley': 21340, 'aim:rangeLine': 900 } }, { clientId: 'b', displayName: 'Quick', gameModeBests: { 'reflex:rangeAlley': 11050, 'aim:rangeLine': 2400 } }, { clientId: 'c', displayName: 'AimLab only', gameBests: { aim: 500 }, gameModeBests: { 'aim:chaos': 500 } }]), window.openGameLeaderboard('aim')");
     await sleep(200); const lb = await ev("({ tabs: [...document.querySelectorAll('#game-lb-overlay .game-lb-tab')].map(t => t.textContent.replace('•', '').trim()), on: document.querySelector('#game-lb-overlay .game-lb-tab.is-active').textContent, rows: [...document.querySelectorAll('#game-lb-overlay .lb-board-table tr')].map(r => r.textContent.replace(/\\s+/g, ' ').trim()) })");
-    ok('five tabs, on the course being shot', lb.tabs.length === 5 && /Alley/.test(lb.on), lb); ok('the quickest first, in seconds; no AimLab score among them', lb.rows.length === 2 && /Quick 11\.05 s/.test(lb.rows[0]) && /Slow 21\.34 s/.test(lb.rows[1]), lb.rows); await shot('7-board');
+    ok('six tabs, on the course being shot', lb.tabs.length === 6 && /Alley/.test(lb.on), lb); ok('the quickest first, in seconds; no AimLab score among them', lb.rows.length === 2 && /Quick 11\.05 s/.test(lb.rows[0]) && /Slow 21\.34 s/.test(lb.rows[1]), lb.rows); await shot('7-board');
     await ev("window.setGameLeaderboardMode('line')"); ok('the firing line ranks the most points first', /Quick 2,400 pts/.test(await ev("document.querySelector('#game-lb-overlay .lb-board-table tr').textContent.replace(/\\s+/g, ' ')")));
     await ev('window.closeGameLeaderboard()');
 
@@ -144,6 +146,12 @@ async function main() {
     for (let i = 0; i < 4; i++) { await waitFor(S + '.run.w.targets.some(t => t.st === "up" && t.up > 0.6 && !t.no)', 3000); await aim(i % 2); await sleep(40); await clickOn('.rg-view'); await sleep(170); }
     const l = await ev('({ hits: ' + S + '.run.hits, score: ' + S + '.run.score, streak: ' + S + '.run.streak })'); ok('boards come up and pay', l.hits >= 3 && l.score > 30, l); await shot('8-line');
     await ev(S + '.run.clock = 59.8'); ok('a minute ends it', await waitFor(S + ".state === 'done'", 3000)); ok('…and is kept as points', await ev("JSON.parse(localStorage.getItem('rangeBests')).line === " + S + '.res.value && ' + S + '.res.value > 0'));
+    // The long range: the tunnel, a scope on the right button, two rifles.
+    await press('KeyN'); ok('N goes on to the long range', await ev(S + ".run.id === 'long'") && await waitFor(S + ".G.at === 'long' && " + S + '.lit >= 1', 9000)); await lock(); await ev(S + '.run.count = 0.05'); await waitFor(S + ".run.phase === 'run' && " + S + '.raise === 1'); await sleep(200); await shot('8b-long'); ok('…in the tunnel\'s sound', await ev("window.__rg.sndS.scene === 'tunnel'"));
+    await ev(S + '.ads = true'); ok('the scope comes up', await waitFor(S + '.run.ads > 0.95', 2000)); await waitFor(S + '.run.w.targets.some(t => t.st === "up" && t.up > 0.9 && !t.no)', 4000);
+    const far = await ev('(() => { const r = ' + S + '.run, t = r.w.targets.filter(t => t.st === "up" && !t.no).sort((a, b) => b.y - a.y)[0], l = t.y - r.y; r.yaw = Math.atan2(t.x - r.x, l) - r.sway[0]; r.pitch = Math.atan2(t.z + 1.02 - 1.62, l) - r.sway[1]; r.kick = [0, 0]; return Math.round(l); })()'); await sleep(30); await shot('8c-scope'); await clickOn('.rg-view'); ok('a shot through it hits', await waitFor(S + '.run.hits === 1', 500), [far, await ev(S + '.run.shots')]);
+    await press('Digit2'); ok('2 takes the other rifle', await waitFor(S + ".run.arm === 'lynx' && " + S + '.run.ammo === 5', 500)); await waitFor(S + '.raise === 1'); await ev(S + '.ads = false'); await sleep(500); await shot('8d-lynx');
+    await ev(S + '.run.clock = 74.8'); ok('75 seconds end it, kept as points', await waitFor(S + ".state === 'done'", 3000) && await ev("JSON.parse(localStorage.getItem('rangeBests')).long === " + S + '.res.value && ' + S + '.res.value > 0')); ok('…and the rifle is remembered', await ev("JSON.parse(localStorage.getItem('rangeSettings')).arm === 'lynx'"));
     await press('KeyN'); ok('N goes on to the quick draw', await ev(S + ".run.mode === 'draw'")); await lock(); await ev(S + '.run.count = 0.05'); await waitFor(S + ".run.phase === 'run'"); await sleep(120);
     await clickOn('.rg-view'); ok('a shot before the board is a false start', await ev(S + '.run.fs === 1'));
     for (let i = 0; i < 5; i++) { await waitFor(S + ".run.draw === 'wait'", 4000); await ev(S + '.run.until = ' + S + '.run.t'); await waitFor(S + ".run.draw === 'go'", 2000); await aim(false); await sleep(130); await clickOn('.rg-view'); await waitFor(S + '.run.times.length > ' + i + ' || ' + S + ".state === 'done'", 2000); }
@@ -165,7 +173,7 @@ async function main() {
     await ev("window.__rg.rgPlay('depot')"); await lock(); await sleep(150); ok('a run has the hall\'s sound', await ev("window.__rg.sndS.scene === 'range'"));
     await ev("window.switchGame('snake')"); await sleep(200); ok('leaving mid-run drops it, its sound and its frames', await ev('!' + S + '.on && ' + S + ".run === null && window.__rg.sndS.scene === '' && " + S + '.raf === 0'));
     await ev("window.switchGame('aim')"); ok('coming back opens the menu', await waitFor(S + ".on && " + S + ".state === 'menu' && " + S + '.lit >= 1'));
-    ok('AimLab\'s badges are retired, the range has six', await ev("(() => { const A = window.__rg.ACHIEVEMENTS; return ['sharpshooter', 'lightning', 'aimSprinter', 'aimSurvivor', 'aimGiantSlayer', 'aimCampaigner'].every(k => A[k].retired) && Object.keys(A).filter(k => /^range/.test(k) && !A[k].retired).length === 6; })()"));
+    ok('AimLab\'s badges are retired, the range has seven', await ev("(() => { const A = window.__rg.ACHIEVEMENTS; return ['sharpshooter', 'lightning', 'aimSprinter', 'aimSurvivor', 'aimGiantSlayer', 'aimCampaigner'].every(k => A[k].retired) && Object.keys(A).filter(k => /^range/.test(k) && !A[k].retired).length === 7; })()"));
     ok('no page errors', errors.length === 0, errors.slice(0, 5));
 
     console.log(`\n${fail ? '✗' : '✓'} ${pass} passed, ${fail} failed · PNGs in ${OUT}`);

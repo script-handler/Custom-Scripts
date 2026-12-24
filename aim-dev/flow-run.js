@@ -2,7 +2,7 @@
 // Chrome never grants, emulated as Chrome 159 behaves. Covers starting, Esc and Resume, alt-tab, held buttons, the magazine, the end,
 // Max, settings, other games and panels, kept data, reduced motion, and a whole course on foot. host-run.js checks the look.
 //
-//   "C:/Program Files/nodejs/node.exe" aim-dev/flow-run.js [part…]      # parts: lock hands panel course (all at once by default)
+//   "C:/Program Files/nodejs/node.exe" aim-dev/flow-run.js [part…]      # parts: lock hands panel course moves rifles (all at once by default)
 const { boot, sleep } = require('./host-run'), { route, R } = require('./range-bot');
 const S = 'window.__rg.S', only = process.argv.slice(2);
 
@@ -96,7 +96,7 @@ const PARTS = {
         await menu(); await click('.rg-row[data-pick="alley"]'); ok('one click on the picked row does nothing', (await st()).state === 'menu'); await tap('left', 2); ok('…a double click plays it', await until(S + '.locked', 1000) && await ran());
         await menu(); await click('.rg-row[data-pick="depot"]'); a = await st(); await tap('left', 2); ok('a double click on another row picks it, then plays it', a.pick === 'depot' && a.state === 'menu' && await until(S + '.locked', 1000) && (await st()).pick === 'depot', a);
         await menu(); await ev('window.__lock.noRaw = true'); await key('Space'); ok('no raw input here: the plain lock', await until(S + '.locked', 1000) && await ran()); a = await st(); await turn(50, 0); await sleep(80); ok('…and it turns', (await st()).yaw > a.yaw + 0.05);
-        await menu(); await ev('window.__lock.none = true'); await key('Space'); await sleep(200); a = await st(); ok('both refused: the clock stands, the screen says to click', a.state === 'run' && !a.locked && a.count === 3 && (await ink()).includes('Click to take aim'), a); await ev('window.__lock.none = false'); await tap(); ok('…and a click takes it', await until(S + '.locked', 1000) && await ran());
+        await menu(); await ev('window.__lock.none = true'); await key('Space'); await until("window.__ink.now.includes('Click to take aim')", 2000); a = await st(); ok('both refused: the clock stands, the screen says to click', a.state === 'run' && !a.locked && a.count === 3 && (await ink()).includes('Click to take aim'), a); await ev('window.__lock.none = false'); await tap(); ok('…and a click takes it', await until(S + '.locked', 1000) && await ran());
 
         head('Esc');
         await begin(); await sleep(150); await esc(); a = await st(); ok('Esc pauses', a.paused && !a.locked, a); await key('Space'); await sleep(700); b = await st(); ok('Space at once: refused, and the clock stands', !b.paused && !b.locked && b.clock === a.clock, b); ok('…it takes the mouse by itself and goes on', await until(S + '.locked', 1500) && await until(S + '.run.clock > ' + a.clock, 500) && await ran());
@@ -139,8 +139,8 @@ const PARTS = {
         head('the end');
         await begin('depot'); await down(); await sleep(100); await finish(); await sleep(60); a = await st(); ok('the end while firing: it stops, the mouse is free', !a.fire && !a.el, a); await up(); await click('[data-act="play"]'); ok('a click still in the air starts nothing', (await st()).state === 'done'); await sleep(650); await click('[data-act="play"]'); ok('…later it does', await until(S + '.locked', 800) && await ran());
         await begin('line'); await down('right'); await ev(S + '.run.clock = 59.9'); await until(S + ".state === 'done'"); await sleep(60); await ev('window.__menus = []; 1'); await up('right'); await sleep(60); a = await ev('window.__menus'); ok('sights held into the end: letting go opens no browser menu', a.length > 0 && a.every(m => m.stopped), a);
-        await key('Space'); ok('Space plays it again', await until(S + '.locked', 800) && (await st()).mode === 'line' && await ran()); await menu('alley'); await key('Space'); await until(S + '.locked');
-        const went = []; for (let i = 0; i < 5; i++) { await finish(); await sleep(60); await key('KeyN'); await until(S + ".state === 'run' && " + S + '.locked', 1500); went.push((await st()).pick + (await ran() ? '' : '!')); } ok('N goes through all five and round', went.join() === 'loop,depot,line,draw,alley', went); await finish(); await sleep(40); await esc(); ok('Esc from the result is the menu', (await st()).state === 'menu');
+        await sleep(600); await key('Space'); ok('Space plays it again', await until(S + '.locked', 800) && (await st()).mode === 'line' && await ran()); await menu('alley'); await key('Space'); await until(S + '.locked');
+        const went = []; for (let i = 0; i < 6; i++) { await finish(); await sleep(60); await key('KeyN'); await until(S + ".state === 'run' && " + S + '.locked', 1500); went.push((await st()).pick + (await ran() ? '' : '!')); } ok('N goes through all six and round', went.join() === 'loop,depot,line,long,draw,alley', went); await finish(); await sleep(40); await esc(); ok('Esc from the result is the menu', (await st()).state === 'menu');
 
         head('the page behind');
         await begin(); await ev("history.pushState({}, '', '#/time-absence/elsewhere'); 1"); await tap('back'); await sleep(300); a = await ev('location.hash'); ok("the mouse's back button does not leave the page mid-run", a === '#/time-absence/elsewhere', a);
@@ -205,7 +205,44 @@ const PARTS = {
         // A second run against it: over the first call's floor, quicker, then slower.
         for (const [clock, sign] of [[0.5, '−'], [99, '+']]) { await begin(); await ev('(() => { const r = ' + S + '.run, c = r.w.call[1][0]; r.x = c[0] + 4; r.y = c[1] - 0.4; r.clock = ' + clock + '; return 1; })()'); await key('KeyW', 'down'); const t = await until('window.__ink.now.some(t => /^\\' + sign + '\\d+\\.\\d\\d$/.test(t))', 1500); await key('KeyW', 'up'); ok('a stage ' + (sign === '+' ? 'slower' : 'quicker') + ' than the best shows ' + sign, t, [await D.ink(), await st(), await ev(S + '.bests')]); }
         await finish(); ok('…a slower run leaves the best and its stages', JSON.stringify(await ev('JSON.parse(localStorage.getItem("rangeBests")).splits')) === JSON.stringify(e.saved.splits));
+    },
+
+    async moves(D) {
+        const { ev, ok, head, until, st, key, tap, begin, finish, ran, send } = D, Q = S + '.run', w = R.rgWorld(R.RG_COURSES.alley.map), low = w.solids.find(b => b.kind === 'low'); let a, b;
+        const spot = (x, y, yaw = 0) => ev('(() => { Object.assign(' + Q + ', { x: ' + x + ', y: ' + y + ', yaw: ' + yaw + ', pitch: 0, vx: 0, vy: 0 }); return 1; })()'), act = k => until(Q + '.act && ' + Q + ".act.k === '" + k + "'", 600), still = () => until('!' + Q + '.act && ' + Q + '.z === 0', 1500);
+        head('jump and vault');
+        await begin(); await key('Space'); ok('Space jumps', await until(Q + '.z > 0.45', 700)); ok('…and you come down again', await still());
+        await key('Space', 'down'); await until(Q + '.z > 0.3', 600); await still(); for (let i = 0; i < 8; i++) { await send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'Space', key: ' ', text: ' ', windowsVirtualKeyCode: 32, autoRepeat: true }); await sleep(30); } ok('held down, it jumps once', (await ev(Q + '.z')) === 0); await key('Space', 'up');
+        await spot((low.x0 + low.x1) / 2, low.y0 - 0.9); await key('KeyW', 'down'); await sleep(40); await key('Space'); ok('at a low wall it goes over', await act('vault')); await still(); await key('KeyW', 'up'); ok('…to the other side', (await st()).y > low.y1 + 0.25, [(await st()).y, low.y1]);
+        head('crouch');
+        const eye = () => ev(Q + '.duck'); await key('KeyC', 'down'); ok('C held: down', await until(Q + '.duck > 0.95', 700)); await sleep(150); ok('…for as long as you hold it', await eye() > 0.95); await key('KeyC', 'up'); ok('…let go: up', await until(Q + '.duck < 0.05', 700));
+        await key('KeyC', 'down'); await until(Q + '.duck > 0.9', 700); await key('KeyG'); ok('G rolls out of it', await act('roll')); await still(); ok('…and it ends in it', await eye() > 0.9); await key('KeyC', 'up'); await sleep(200);
+        head('roll');
+        await begin(); await spot(5.5, 1.5); a = (await st()).y; await key('KeyG'); ok('G rolls', await act('roll')); await still(); b = (await st()).y; ok('…forward, over two metres', b - a > 2.3 && b - a < 2.9, b - a);
+        await sleep(400); a = (await st()).shots; await key('KeyG'); await until(Q + '.act && ' + Q + '.act.t > 0.1', 500); await tap(); await still(); await sleep(60); b = (await st()).shots; ok('a click early in it does not fire', b === a, [a, b]);
+        head('melee');
+        await begin(); await until(Q + ".w.targets.some(t => t.st === 'up' && t.up === 1 && !t.no)", 1500); await ev('(() => { const r = ' + Q + ", t = window.__t = r.w.targets.find(t => t.st === 'up' && !t.no); Object.assign(r, { x: t.x, y: t.y - 1.1, yaw: 0, vx: 0, vy: 0 }); return 1; })()");
+        await key('KeyF'); ok('F knocks the board in front of you down', await until("window.__t.st === 'hit'", 700)); a = await st(); ok('…without a round', a.ammo === 15 && a.shots === 0, a);
+        head('where they do nothing');
+        await finish(); await key('Space'); await sleep(80); ok('Space as you cross the line does not skip the result', (await st()).state === 'done'); await sleep(620); await key('Space'); ok('…a moment later it plays again', await until(S + '.locked', 900) && await ran());
+        await begin('line'); await key('Space'); await key('KeyG'); await key('KeyF'); await key('KeyC', 'down'); await sleep(80); ok('behind the booth your feet stay put', await ev(Q + '.z === 0 && !' + Q + '.act && !' + Q + '.duck') && await ran()); await key('KeyC', 'up');
     }
+};
+
+PARTS.rifles = async D => {
+    const { ev, ok, head, until, st, key, down, up, tap, turn, begin, finish, wheel, send } = D, Q = S + '.run'; let a, b;
+    const lens = v => until(Q + '.ads ' + v, 1800);
+    head('the scope');
+    await begin('long'); await until(S + '.raise === 1', 1500); ok('it starts with the bolt gun', await ev(Q + '.arm') === 'bolt'); a = (await st()).yaw; await turn(120, 0); await sleep(60); const hip = (await st()).yaw - a;
+    await down('right'); ok('right held: the eye at the scope', await lens('> 0.98')); a = (await st()).yaw; await turn(120, 0); await sleep(60); const eye = (await st()).yaw - a; ok('…and the mouse slows with what it enlarges', hip / eye > 6 && hip / eye < 16, [hip, eye, hip / eye]);
+    await key('ShiftLeft', 'down'); await sleep(900); a = await ev('[' + Q + '.held, ' + Q + '.lung, ' + Q + '.amp]'); ok('Shift holds your breath, and the glass goes still', a[0] && a[1] < 0.9 && a[2] < 0.15, a); await key('ShiftLeft', 'up'); await sleep(1200); await key('Space', 'down'); await sleep(300); ok('…and so does Space', await ev(Q + '.held && ' + Q + '.z === 0')); await key('Space', 'up'); await sleep(500); b = await ev('[' + Q + '.held, ' + Q + '.amp]'); ok('…let go, it wanders again', !b[0] && b[1] > 0.7, b);
+    head('the bolt');
+    await tap(); ok('a shot: the hand goes to the bolt, the eye off the scope', await until(Q + '.work && ' + S + '.hand > 0.9 && ' + Q + '.ads < 0.4', 900)); a = (await st()).shots; await tap(); await sleep(60); ok('…no second shot meanwhile', (await st()).shots === a); ok('…then back at the scope, ready', await until('!' + Q + '.work && ' + Q + '.cool === 0 && ' + Q + '.ads > 0.9', 1500)); await up('right'); ok('let go: the scope goes down', await lens('< 0.1'));
+    head('two rifles');
+    await key('Digit2'); ok('2 takes the .50', await until(Q + ".arm === 'lynx' && " + Q + '.ammo === 5', 500)); await until(Q + '.cool === 0 && ' + S + '.raise === 1', 1500); await tap(); await sleep(420); await tap(); await sleep(60); a = await st(); ok('…two quick ones', a.ammo === 3 && !(await ev(Q + '.work')), a);
+    await wheel(120); ok('the wheel goes back to the bolt gun, one round down', await until(Q + ".arm === 'bolt' && " + Q + '.ammo === 4', 500), await st()); await wheel(-120); ok('…and to the .50 again, two down', await until(Q + ".arm === 'lynx' && " + Q + '.ammo === 3', 500), await st());
+    await key('KeyR'); ok('R fills it', await until(Q + '.reload > 0', 400) && await until(Q + '.ammo === 5', 4500));
+    await finish(); await begin('long'); ok('the next run starts with the rifle you held', await ev(Q + '.arm') === 'lynx'); await begin('line'); await key('Digit1'); await wheel(120); await sleep(80); ok('on the firing line there is only the pistol', await ev(Q + '.arm') === 'pistol');
 };
 
 // Another page in the same browser, its storage its own.
@@ -224,7 +261,7 @@ async function more(first, html) {
 }
 
 async function main() {
-    const t0 = Date.now(), B = await boot({ gpu: true, probe: SHIM + 'Object.assign(window.__rg, { rgToggleMax });' }), names = ['hands', 'lock', 'panel', 'course'].filter(n => !only.length || only.includes(n)); quit.pid = B.proc.pid;
+    const t0 = Date.now(), B = await boot({ gpu: true, probe: SHIM + 'Object.assign(window.__rg, { rgToggleMax });' }), names = ['hands', 'lock', 'panel', 'course', 'moves', 'rifles'].filter(n => !only.length || only.includes(n)); quit.pid = B.proc.pid;
     const D0 = hand(B); D0.ok('the range opens', await D0.open()); await anotherTab(D0).catch(e => D0.ok('another tab ran to its end', false, e.message));
     const html = names.length > 1 ? await B.ev("fetch('https://globalportal.mtbc.com/').then(r => r.text())") : '', pages = [B]; for (let i = 1; i < names.length; i++) pages.push(await more(B, html));
     let pass = 0, fail = 0;

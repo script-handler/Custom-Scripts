@@ -6,7 +6,7 @@
     //   world    the hall under that light; the lamps' shine on floor and steel; the muzzle's flash
     //   board, mark, puff, cone, gun    targets, painted marks, smoke and holes, light in the air, your hands
     // The frame block: eye.w time · rt.w, up.w canvas px · fw.w focal px · flash xyz, strength · hall x0 y0 w h · floorUV world to light map
-    // · gunO, gunR the gun's place (camera space) and turn, gunO.w how far its slide is back, gunR.w its focal px · misc lamps, frame's light, the gun's light, dim · La lamps · Mt materials
+    // · gunO, gunR the gun's place (camera space) and turn, gunO.w how far its slide is back, gunR.w its focal px · misc lamps, frame's light, the gun's light, dim · La lamps, the first's w how thick the air is · Mt materials
     const RGL_HEAD = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2DArray;
 layout(std140) uniform Fr{mat4 M;vec4 eye,rt,up,fw,flash,hall,floorUV,gunO,gunR,misc;vec4 La[24];vec4 Mt[16];};
@@ -16,7 +16,7 @@ uniform sampler2D tLight,tGrid,tSign;uniform sampler2DArray tMat,tBoard;out vec4
 vec3 fin(vec3 c){vec2 v=gl_FragCoord.xy/vec2(rt.w,up.w)-.5;c*=misc.y*(1.-.5*smoothstep(.12,.55,dot(v,v)));vec3 x=max(c-.62,0.);c=min(c,.62)+.38*(1.-exp(-x/.38));
  return pow(c,vec3(.4545))+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}
 vec3 lightAt(vec2 p){vec3 l=textureLod(tLight,floorUV.xy+(p-hall.xy)*floorUV.zw,0.).rgb;return l*l*4.;}
-vec3 haze(vec3 c,float d){return mix(c,vec3(.020,.016,.026),1.-exp(-d*.013));}
+vec3 haze(vec3 c,float d){return mix(c,vec3(.020,.016,.026),1.-exp(-d*La[0].w));}
 `;
     const RGL_WORLD = RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;layout(location=3) in vec2 l;layout(location=4) in vec2 t;invariant gl_Position;out vec3 P,N;out vec2 U,T;flat out float K;';
     const RGL_SRC = {
@@ -55,7 +55,7 @@ void main(){int m=int(K+.5);vec4 t=Mt[m];vec3 a=texture(tMat,vec3(T,mod(t.w,16.)
  vec3 c=C.rgb;if(S>1.5&&S<2.5)c=mix(vec3(.012),c,smoothstep(.22,.42,d));o=vec4(pow(c,vec3(.4545))*k*(C.a>0.?C.a:1.),C.a*k);if(k<.004)discard;}`],
         // The light under each lamp, as the dust shows it: a cone, brightest on edge-on passes, fading down.
         cone: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,N;out float H;void main(){vec3 c=La[gl_InstanceID].xyz;P=c+p;N=n;H=-p.z/3.9;gl_Position=gl_InstanceID<int(misc.x)?M*vec4(P,1):vec4(2,2,2,1);}',
-            'in vec3 P,N;in float H;void main(){float f=pow(abs(dot(normalize(N),normalize(eye.xyz-P))),1.8)*pow(1.-H,1.7)*smoothstep(.6,2.2,distance(eye.xyz,P));o=vec4(vec3(1.,.82,.58)*f*.13*misc.w,0);}'],
+            'in vec3 P,N;in float H;void main(){float f=pow(abs(dot(normalize(N),normalize(eye.xyz-P))),1.8)*pow(1.-H,1.7)*smoothstep(.6,2.2,distance(eye.xyz,P));o=vec4(vec3(1.,.82,.58)*f*min(.13,La[0].w*10.)*misc.w,0);}'],
         // The gun, in the camera's own space and in front of everything: a warm lamp over it, the neon either side.
         gun: [RGL_HEAD + `layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;out vec3 P,N;flat out vec4 C;vec3 turn(vec3 v){float a=gunR.x,b=gunR.y,c=gunR.z;v.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*v.yz;v.xy=mat2(cos(b),sin(b),-sin(b),cos(b))*v.xy;v.xz=mat2(cos(c),sin(c),-sin(c),cos(c))*v.xz;return v;}
 void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}P=turn(q)+gunO.xyz;C=vec4(pow(vec3(floor(m/65536.),mod(floor(m/256.),256.),mod(m,256.))/255.,vec3(2.2)),g);gl_Position=vec4(P.x*2.*gunR.w/rt.w,P.z*2.*gunR.w/up.w,P.y*1.0202-.0404,P.y);}`,
@@ -76,7 +76,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         // Made once, a piece a frame: what things are made of, the boards, the signs, the guns.
         const layers = (unit, n, w, h) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, w, h, n); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6); }, fill = (unit, list) => { gl.activeTexture(gl.TEXTURE0 + unit); list.forEach((cv, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); };
         layers(3, 5, RG_TILE, RG_TILE); layers(4, 4, 512, 1024); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE));
-        G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true), () => { pglMesh(G, 'pistol', rgGunMesh('pistol')); pglMesh(G, 'smg', rgGunMesh('smg')); });
+        G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true), () => { pglMesh(G, 'pistol', rgGunMesh('pistol')); pglMesh(G, 'smg', rgGunMesh('smg')); }, ...['bolt', 'boltw', 'lynx'].map(g => () => pglMesh(G, g, rgGunMesh(g))));
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RG_ATLAS, RG_ATLAS); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         G.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
@@ -109,20 +109,21 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
     function rglBlock(G, cam, B, cw, ch, k = 1) {
         const D = G.data, gl = G.gl, put = (i, v) => D.set(v, 16 + i * 4);
         if (cam) {
-            const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cr = Math.cos(cam.roll || 0), sr = Math.sin(cam.roll || 0), f = [sy * cp, cy * cp, sp], r0 = [cy, -sy, 0], u0 = [-sy * sp, -cy * sp, cp], r = r0.map((v, i) => v * cr + u0[i] * sr), u = u0.map((v, i) => v * cr - r0[i] * sr), F = cam.focal * k, a = 2 * F / cw, b = 2 * F / ch, n = 0.05, z = 90, c = (z + n) / (z - n), d = -2 * z * n / (z - n), dot = v => v[0] * cam.eye[0] + v[1] * cam.eye[1] + v[2] * cam.eye[2];
+            const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cr = Math.cos(cam.roll || 0), sr = Math.sin(cam.roll || 0), f = [sy * cp, cy * cp, sp], r0 = [cy, -sy, 0], u0 = [-sy * sp, -cy * sp, cp], r = r0.map((v, i) => v * cr + u0[i] * sr), u = u0.map((v, i) => v * cr - r0[i] * sr), F = cam.focal * k, a = 2 * F / cw, b = 2 * F / ch, n = B.near, z = B.reach, c = (z + n) / (z - n), d = -2 * z * n / (z - n), dot = v => v[0] * cam.eye[0] + v[1] * cam.eye[1] + v[2] * cam.eye[2];
             for (let i = 0; i < 3; i++) D.set([r[i] * a, u[i] * b, f[i] * c, f[i]], i * 4);
             D.set([-dot(r) * a, -dot(u) * b, -dot(f) * c + d, -dot(f)], 12);
             put(0, [...cam.eye, cam.time || 0]); put(1, [...r, cw]); put(2, [...u, ch]); put(3, [...f, F]); put(4, cam.flash || [0, 0, -9, 0]);
             const g = cam.gun; if (g) { put(7, [...g.o, g.slide || 0]); put(8, [...g.r, g.focal * k]); }
         }
         put(5, B.box); put(6, B.floor); put(9, [B.lamps.length, 1.08, cam && cam.gun ? cam.gun.light : 1, cam && cam.dim !== undefined ? cam.dim : 1]);
-        B.lamps.forEach((l, i) => put(10 + i, [...l, 0]));
+        B.lamps.forEach((l, i) => put(10 + i, [...l, i ? 0 : B.haze]));
         RG_MAT.forEach(([hex, t], i) => put(34 + i, [...pglRgb(hex).map(v => v * (t > 15 ? (i === 8 ? 2.4 : 1.7) : 1)), t]));
         gl.bindBuffer(gl.UNIFORM_BUFFER, G.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, D); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, G.ubo);
     }
 
     // Draws a frame. true: drawn; false: still being made, call again; null: cannot (no picture without WebGL2).
-    // view: { W, H, dpr, late, makeCanvas }; boards, puffs: rows of 12 numbers, as their programs read them.
+    // view: { W, H, dpr, late, makeCanvas }; boards, puffs: rows of 12 numbers, as their programs read them. cam.port: only this
+    // square of it (x, y, side) is looked at, through a scope.
     function rglDraw(G, view, cam, boards, puffs, gun) {
         if (!G || G.lost || G.bad) return null;
         const gl = G.gl;
@@ -134,16 +135,17 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         gl.bindBuffer(gl.ARRAY_BUFFER, G.boards); boards.slice(0, RGL_BOARDS).forEach((b, i) => G.bd.set(b, i * 12)); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.bd);
         gl.bindBuffer(gl.ARRAY_BUFFER, G.puffs); puffs.slice(-RGL_PUFFS).forEach((b, i) => G.pf.set(b, i * 12)); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.pf);
         gl.viewport(0, 0, cw, ch); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        const port = cam.port && cam.port.map(v => Math.round(v * k)); if (port) { gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.max(0, port[0]), Math.max(0, ch - port[1] - port[2]), port[2], port[2]); }
         gl.colorMask(true, true, true, false); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
         gl.colorMask(false, false, false, false); use('depth', 'world'); tris('world'); gl.colorMask(true, true, true, false); gl.depthMask(false); use('world', 'world'); tris('world'); gl.depthMask(true);
         gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('board', 'board'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(boards.length, RGL_BOARDS)); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
         use('mark', 'mark'); tris('mark');
-        use('cone', 'cone'); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh.cone.n, G.hall.lamps.length);
+        if (!port) { use('cone', 'cone'); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh.cone.n, G.hall.lamps.length); }
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); use('puff', 'puff'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(puffs.length, RGL_PUFFS)); gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.disable(gl.BLEND); gl.depthMask(true);
         if (gun) { gl.clear(gl.DEPTH_BUFFER_BIT); use('gun', gun); tris(gun); }
-        gl.bindVertexArray(null);
+        gl.disable(gl.SCISSOR_TEST); gl.bindVertexArray(null);
         if (timed) gl.endQuery(G.timer.TIME_ELAPSED_EXT);
         return true;
     }

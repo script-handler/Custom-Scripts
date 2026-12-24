@@ -231,7 +231,7 @@ ok('each has an XP value',
 // snooker (S6) Century and Maximum; AimLab's ranked modes Sprinter, Survivor, Giant Slayer, Campaigner (all six of AimLab's now retired); Keystorm its two; the
 // shooting range six.
 const total = Object.keys(H.ACHIEVEMENTS).length;
-ok('achievement grid total is 51, 7 of them retired', total === 51 && Object.values(H.ACHIEVEMENTS).filter(a => a.retired).length === 7, 'got ' + total);
+ok('achievement grid total is 52, 7 of them retired', total === 52 && Object.values(H.ACHIEVEMENTS).filter(a => a.retired).length === 7, 'got ' + total);
 
 head('Achievement icons (POOL_V2_PLAN.md, Achievement icons)');
 {
@@ -242,8 +242,8 @@ head('Achievement icons (POOL_V2_PLAN.md, Achievement icons)');
     ok('no two share a glyph', new Set(keys.map(k => A[k].d)).size === keys.length);
     const by = {};
     keys.forEach(k => { const t = H.achTier(k); by[t] = (by[t] || 0) + 1; });
-    ok('tiers follow ACHIEVEMENT_XP: 12 common, 27 rare, 10 epic, 2 legendary',
-       by.common === 12 && by.rare === 27 && by.epic === 10 && by.legendary === 2, JSON.stringify(by));
+    ok('tiers follow ACHIEVEMENT_XP: 12 common, 28 rare, 10 epic, 2 legendary',
+       by.common === 12 && by.rare === 28 && by.epic === 10 && by.legendary === 2, JSON.stringify(by));
     ok('Centurion and Legend are the legendary pair, Maximum is epic',
        H.achTier('centurion') === 'legendary' && H.achTier('level100') === 'legendary' && H.achTier('snookerMaximum') === 'epic');
     const leg = H.achMedal('level100', 40), lock = H.achMedal('level100', 40, true), small = H.achMedal('firstDay', 20);
@@ -483,12 +483,12 @@ head('The shooting range\'s data');
     x.achievements = ['aimSprinter']; const xp0 = x.totalXP;
     H.revalidateAchievements();
     ok('AimLab\'s badges: the one held stays, none is granted, no XP moves', AIMLAB.filter(has).join() === 'aimSprinter' && x.totalXP === xp0, x.achievements.join());
-    ok('the total counts a retired badge only for who holds it', Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, [])).length === 44 && Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, x.achievements)).length === 45);
+    ok('the total counts a retired badge only for who holds it', Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, [])).length === 45 && Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, x.achievements)).length === 46);
     const sent = H.collectGameModeBests();
     ok('the upload has the range\'s bests, and neither its golds, clean and splits nor AimLab\'s scores',
        Object.keys(sent).filter(k => /^(aim|reflex):/.test(k)).sort().join() === 'aim:rangeLine,reflex:rangeAlley' && !/splits/.test(JSON.stringify(H.buildPlayerSnapshot())), JSON.stringify(sent));
-    H.applySnakeModeBests({ 'reflex:rangeAlley': 15000, 'reflex:rangeLoop': 22000, 'reflex:rangeDepot': null, 'aim:rangeLine': 2600, 'reflex:rangeDraw': -5, 'aim:sprint': 9 });
-    ok('a restore lowers times, raises points and skips odd values', mine() === '14320,22000,,2600,' && JSON.parse(store.rangeBests).splits.alley[1] === 3000, store.rangeBests);
+    H.applySnakeModeBests({ 'reflex:rangeAlley': 15000, 'reflex:rangeLoop': 22000, 'reflex:rangeDepot': null, 'aim:rangeLine': 2600, 'aim:rangeLong': 3100, 'reflex:rangeDraw': -5, 'aim:sprint': 9 });
+    ok('a restore lowers times, raises points and skips odd values', mine() === '14320,22000,,2600,3100,' && JSON.parse(store.rangeBests).splits.alley[1] === 3000, store.rangeBests);
     ok('AimLab\'s own keys are as they were', Object.keys(old).every(k => store[k] === old[k]));
     ok('a logout clears the bests, not the mouse feel or AimLab\'s keys', H.ACCOUNT_KEYS.includes('rangeBests') && !['rangeSettings', ...Object.keys(old)].some(k => H.ACCOUNT_KEYS.includes(k)));
 
@@ -504,19 +504,19 @@ head('The shooting range\'s data');
     let bad = 0, max = 0;
     H.RG_LIST.forEach(mode => [0, 1, 2, 3].forEach(medal => [false, true].forEach(isHighScore => [0, 9, 60].forEach(hits => {
         const t = x.totalXP, s = x.gameSessions; H.awardGameXP('aim', { mode, medal, isHighScore, hits, name: mode, text: '1' });
-        const got = x.totalXP - t, want = (medal ? [0, 35, 60, 90][medal] + ({ loop: 8, depot: 15 }[mode] || 0) : Math.min(15, hits)) + (isHighScore && hits ? 20 : 0);
+        const got = x.totalXP - t, want = (medal ? [0, 35, 60, 90][medal] + ({ loop: 8, long: 10, depot: 15 }[mode] || 0) : Math.min(15, hits)) + (isHighScore && hits ? 20 : 0);
         max = Math.max(max, got); if (got !== want || x.gameSessions - s !== (got > 0 ? 1 : 0)) bad++;
     }))));
-    ok('120 results pay by the rule, 125 at most, and count a session only when they pay', bad === 0 && max === 125, bad + ' wrong, most ' + max);
+    ok('144 results pay by the rule, 125 at most, and count a session only when they pay', bad === 0 && max === 125, bad + ' wrong, most ' + max);
 
     // Badges, each at its own limit.
     const RANGE = Object.keys(H.ACHIEVEMENTS).filter(k => /^range/.test(k)), got = p => { x.achievements = []; H.checkGameAchievements('aim', p); return x.achievements.join(); };
     ok('each badge at its own limit, and not a step short', got({ mode: 'alley', medal: 3 }) === 'rangeAlley' && got({ mode: 'loop', medal: 3, clean: true }) === '' && got({ mode: 'depot', clean: true }) === 'rangeClean' &&
-       got({ mode: 'line', value: 1900, accuracy: 90 }) === 'rangeLine' && got({ mode: 'line', value: 1899, accuracy: 99 }) === '' && got({ mode: 'draw', medal: 3 }) === 'rangeDraw' && got({ mode: 'draw', medal: 2 }) === '' &&
-       got({ mode: 'loop', medals: [1, 1, 1, 1, 0] }) === '' && got({ mode: 'loop', medals: [1, 1, 1, 1, 1] }) === 'rangeMedals' && got({ mode: 'loop', medals: [3, 3, 3, 3, 3] }) === 'rangeMedals,rangeMaster');
+       got({ mode: 'line', value: 1900, accuracy: 90 }) === 'rangeLine' && got({ mode: 'line', value: 1899, accuracy: 99 }) === '' && got({ mode: 'long', far: true }) === 'rangeLong' && got({ mode: 'long', medal: 3 }) === '' && got({ mode: 'draw', medal: 3 }) === 'rangeDraw' && got({ mode: 'draw', medal: 2 }) === '' &&
+       got({ mode: 'loop', medals: [1, 1, 1, 1, 1, 0] }) === '' && got({ mode: 'loop', medals: [1, 1, 1, 1, 1, 1] }) === 'rangeMedals' && got({ mode: 'loop', medals: [3, 3, 3, 3, 3, 3] }) === 'rangeMedals,rangeMaster');
     const t1 = x.totalXP; H.checkGameAchievements('aim', { mode: 'loop', medals: [3, 3, 3, 3, 3] }); ok('…and paid once', x.totalXP === t1);
-    x.achievements = []; store.rangeBests = '{"alley":11000,"loop":16000,"depot":26000,"line":3200,"draw":520}'; H.revalidateAchievements();
-    ok('five golds in storage bring back four, silently (Dead Eye and Clean Sweep they cannot prove)', RANGE.filter(has).join() === 'rangeAlley,rangeDraw,rangeMedals,rangeMaster' && x.totalXP === t1, x.achievements.join());
+    x.achievements = []; store.rangeBests = '{"alley":11000,"loop":16000,"depot":26000,"line":3200,"long":4200,"draw":520}'; H.revalidateAchievements();
+    ok('six golds in storage bring back four, silently (Dead Eye, Clean Sweep and Far Sight they cannot prove)', RANGE.filter(has).join() === 'rangeAlley,rangeDraw,rangeMedals,rangeMaster' && x.totalXP === t1, x.achievements.join());
 
     // A game in play: the countdown and the run, not the menu, a pause, the results or another game.
     makeEl('total-time-summary'); const R = H.rgS, was = { on: R.on, state: R.state, paused: R.paused }, live = (game, on, state, paused) => { H.game = game; Object.assign(R, { on, state, paused }); return H.atcGamePlaying(); };

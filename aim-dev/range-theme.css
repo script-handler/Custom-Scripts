@@ -131,7 +131,7 @@
             }
             @container rg (max-width: 345px) {
                 .rg-ui .rg-row { height: 47px; gap: 8px; } .rg-n { font-size: 18px; } .rg-n small { font-size: 11.5px; } .rg-v { font-size: 16px; }
-                .rg-foot { gap: 6px; padding-left: 6px; flex-wrap: wrap; justify-content: flex-end; } .rg-pars { margin-right: auto; gap: 6px; font-size: 13px; } .rg-pars span { gap: 3px; } .rg-m { width: 14px; height: 14px; }
+                .rg-foot { gap: 6px; padding-left: 6px; flex-wrap: wrap; justify-content: flex-end; } .rg-pars { margin-right: auto; gap: 6px; font-size: 13px; } .rg-pars span { gap: 3px; } .rg-pars span:last-child { margin-left: -3px; } .rg-m { width: 14px; height: 14px; }
                 .rg-ui .rg-b { gap: 7px; padding: 0 11px 0 9px; font-size: 15px; } .rg-ui .rg-b kbd { font-size: 12px; } .rg-ui .rg-foot .rg-b { gap: 6px; padding: 0 9px 0 7px; }
                 .rg-set { gap: 4px; padding: 5px 0; } .rg-sheet { padding-bottom: 8px; } .rg-ui .rg-opt { min-height: 32px; } .rg-xh { width: 30px; height: 30px; }
                 .retro-theme .rg-n { font-size: 16px; } .retro-theme .rg-pars { font-size: 12px; gap: 6px; } .retro-theme .rg-pars span:last-child { display: none; } .retro-theme .rg-ui .rg-b { font-size: 13px; }
