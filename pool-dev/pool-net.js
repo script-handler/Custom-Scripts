@@ -14,6 +14,7 @@
     //   poolNetMove(m)            a move in this room: numbered, kept until acked, resent on reconnect
     //   poolNetAim(a)             the live cue, throttled; the other tab draws it
     //   poolNetLeave()            out of the room
+    //   poolNetFind(again)        the servers the gist lists, each asked if it is up (again: Refresh)
     //   poolNetSay(text)          a reaction or message (30 characters), shown on both tables for 4 s
     // The engine hooks in through poolNet.on (start, closed, invite); pool-game.js sets them.
     // poolNet.transport is a test seam: (url, handlers) → { send, close }.
@@ -40,6 +41,8 @@
         aim: null, peerCue: '', aimSent: '', aimAt: 0,
         said: {}, sayAt: 0,     // each seat's last reaction { text, at }, and when we last sent one
         rev: 0,
+        servers: null, finding: false, foundAt: 0, findErr: false,     // null: not looked yet; else [{ addr, name, at, state: checking | up | down, players }]
+        registry: null, health: null,     // test seams: async () => the gist's view; async addr => its /health
         transport: null,
         plusProof: null,          // test seam: async () => this browser's Plus secret (else the host's plusProof)
         on: {},
@@ -75,6 +78,32 @@
     }
     // The page that accepts the server's certificate, for the "can't reach" note.
     const poolNetCertPage = () => poolNet.url.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:');
+
+    // Finding a server: the gist lists those that announced themselves (mp-server/announce.js), and
+    // each is asked for /health. Looked up again every minute while the screen is open; one that did
+    // not answer is asked again on Refresh or a new announcement (at), as each miss logs an error.
+    // Joining is always a click.
+    const POOL_NET_FIND_MS = 60000;
+    const poolNetFind = async again => {
+        const N = poolNet, now = Date.now(), read = N.registry || (typeof fetchRegistry === 'function' ? fetchRegistry : null);
+        if (!read || N.finding || now - N.foundAt < (again ? 2000 : POOL_NET_FIND_MS)) return;
+        N.finding = true; N.foundAt = now; poolNetBump();
+        const reg = await Promise.resolve(read()).catch(() => null), had = N.servers || [];
+        N.finding = false; N.findErr = !reg;
+        if (reg) N.servers = (reg.servers || []).map(s => had.find(h => h.addr === s.addr && h.at === s.at) || { addr: s.addr, name: s.name, at: s.at, state: 'checking', players: 0 });
+        poolNetBump();
+        await Promise.all((N.servers || []).filter(s => again || s.state !== 'down').map(poolNetProbe));
+    };
+    const poolNetHealth = addr => fetch('https://' + addr + '/health', { cache: 'no-store', signal: AbortSignal.timeout(4000) }).then(r => r.json());
+    const poolNetProbe = async s => {
+        const h = await Promise.resolve().then(() => (poolNet.health || poolNetHealth)(s.addr)).catch(() => null);
+        s.state = h && h.ok ? 'up' : 'down'; s.players = (h && +h.players) || 0;
+        poolNetBump();
+    };
+    // Off to accept a certificate: ask again on the way back.
+    const poolNetTrust = () => window.addEventListener('focus', () => poolNetFind(true), { once: true });
+    const poolNetServerText = s => (s.state === 'up' ? (s.players ? s.players + ' online' : 'Nobody online yet') : s.state === 'down' ? 'No answer. If it is running, open it once to trust it' : 'Checking…');
+    const poolNetFindText = n => (n.finding ? 'Looking for servers…' : n.findErr ? "Can't load the server list" : n.servers && n.servers.length ? 'Not listed? Enter its address' : 'No servers listed. Enter an address');
 
     function poolNetConnect(raw) {
         const N = poolNet;

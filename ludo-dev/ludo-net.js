@@ -182,6 +182,7 @@
         box.style.display = M.open ? '' : 'none';
         if (ludoCanvasEl && ludoCanvasEl.style) ludoCanvasEl.style.visibility = M.open ? 'hidden' : '';     // see-through themes
         if (!M.open) return;
+        if (M.tab === 'net' && !ludoNet.table && typeof poolNetFind === 'function' && (poolNet.state === 'off' || poolNet.state === 'down')) poolNetFind();
         const rev = [ludoNet.rev, typeof poolNet === 'object' ? poolNet.rev : 0, M.tab, M.n, M.host, ludoPhase === 'over', ludoPlacements.length].join();
         if (rev === M.rev) return;
         const at = document.activeElement, had = at && box.contains && box.contains(at) ? at : null;
@@ -225,9 +226,11 @@
         }
         if (P.state !== 'open') {
             const busy = P.state === 'connecting' || (P.state === 'down' && P.wanted);
-            return '<label class="ludo-row"><span class="ludo-label">Server</span><input type="text" id="ludo-server" autocomplete="off" spellcheck="false" placeholder="172.16.3.132" value="' + ludoEsc(userPreferences.poolNetServer || '') + '"></label>' +
-                (P.err ? '<p class="ludo-sub is-hot" role="status">' + ludoEsc(P.err).replace(/https:\/\/[^\s&<]+/, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>') + '</p>' : sub('Play colleagues on the office network. It is the same server as online Pool.')) +
-                (busy ? btn('off', 'Connecting… Cancel') : btn('connect', 'Connect', 'is-primary'));
+            const found = busy || typeof poolNetFind !== 'function' ? '' : '<ul class="ludo-tables">' + (P.servers || []).map(s => '<li><span><b>' + ludoEsc(s.name) + '</b><small>' + poolNetServerText(s) + '</small></span>' +
+                (s.state === 'down' ? '<a class="snake-btn" data-l="trust" href="https://' + ludoEsc(s.addr) + '/" target="_blank" rel="noopener">Open</a>' : s.state === 'up' ? btn('srv:' + s.addr, 'Join', 'is-primary') : '') + '</li>').join('') +
+                '<li><span><small role="status">' + poolNetFindText(P) + '</small></span>' + btn('find', 'Refresh') + '</li></ul>';
+            return '<div class="ludo-row is-line"><input type="text" id="ludo-server" aria-label="Server address" autocomplete="off" spellcheck="false" placeholder="Server address" value="' + ludoEsc(userPreferences.poolNetServer || '') + '">' + (busy ? btn('off', 'Cancel') : btn('connect', 'Connect', 'is-primary')) + '</div>' +
+                (P.err ? '<p class="ludo-sub is-hot" role="status">' + ludoEsc(P.err).replace(/https:\/\/[^\s&<]+/, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>') + '</p>' : busy ? sub('Connecting…') : (P.servers || []).length ? '' : sub('Play colleagues on the office network. It is the same server as online Pool.')) + found;
         }
         if (!N.tables) return sub('Looking for tables. If nothing appears, the server needs the latest version.') + btn('off', 'Disconnect');
         return note + (N.tables.length ? '<ul class="ludo-tables">' + N.tables.map(t => '<li><span><b>' + ludoEsc(t.host) + '</b><small>' + t.names.length + ' of ' + t.size + ' seated, ' + ludoRulesText(t.rules) + '</small></span>' + btn('join:' + t.id, 'Join', 'is-primary') + '</li>').join('') + '</ul>'
@@ -258,6 +261,9 @@
             poolNetConnect(userPreferences.poolNetServer);
             break;
         }
+        case 'srv': userPreferences.poolNetServer = v; userPreferences.poolNetAuto = true; save(); poolNetConnect(v); break;
+        case 'find': poolNetFind(true); break;
+        case 'trust': poolNetTrust(); return;
         case 'off': userPreferences.poolNetAuto = false; save(); ludoNet.tables = null; poolNetDisconnect(); break;
         case 'open': ludoNetRaw('host', { size: M.host, rules: ludoRules() }); break;
         case 'join': ludoNetRaw('join', { id: v }); break;

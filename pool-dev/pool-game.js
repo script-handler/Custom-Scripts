@@ -1661,6 +1661,9 @@
         // Online (the sheet's tab and the invite over the table).
         netServer: v => { userPreferences.poolNetServer = String(v || '').trim().slice(0, 120); clearTimeout(poolS.nameSave); poolS.nameSave = setTimeout(savePreferences, 400); },
         netConnect: () => { userPreferences.poolNetAuto = true; savePreferences(); poolNetConnect(userPreferences.poolNetServer); },
+        netJoin: addr => { userPreferences.poolNetServer = addr; poolOn.netConnect(); },
+        netFind: () => poolNetFind(true),
+        netTrust: () => poolNetTrust(),
         netDisconnect: () => { if (poolMode === 'net') poolNetQuit(); userPreferences.poolNetAuto = false; savePreferences(); poolNetDisconnect(); },
         netBestOf: n => { poolS.netBestOf = [1, 3, 5].indexOf(+n) >= 0 ? +n : 1; poolNetBump(); },
         netChallenge: id => poolNetChallenge(id, Object.assign({ game: poolS.game, bestOf: poolS.netBestOf, reds: poolRules().framesReds ? poolRules().framesReds() : 15 }, poolPrefRules())),
@@ -2480,7 +2483,9 @@
     // The HUD's online parts: the sheet's tab and an invite over the table.
     function poolNetModel() {
         const N = poolNet, S = poolS;
+        if (S.sheet.open && S.sheet.mode === 'net' && (N.state === 'off' || N.state === 'down')) poolNetFind();
         return {
+            find: { text: poolNetFindText(N), busy: N.finding, servers: (N.servers || []).map(s => ({ addr: s.addr, name: s.name, state: s.state, text: poolNetServerText(s) })) },
             state: N.state, err: N.err, note: N.note, server: String(userPreferences.poolNetServer || ''),
             players: N.lobby.map(p => ({ id: p.id, name: p.name, busy: p.status === 'playing' })),
             invites: N.invites.map(i => ({ id: i.id, name: i.name, game: i.game, bestOf: i.bestOf, rules: i.rules })),

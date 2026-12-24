@@ -35,6 +35,7 @@ const os = require('os');
 const crypto = require('crypto');
 const { upgrade } = require('./ws');
 const createLudo = require('./ludo');
+const { createAnnouncer, lanAddress, hostKey, dispatchToken } = require('./announce');
 
 const DEFAULTS = {
     port: 7777,
@@ -332,8 +333,20 @@ if (require.main === module) {
         .catch(e => console.log('Plus check: CAN\'T reach the gist (' + e.message + '). Online play will be refused until it can. Start with start.cmd (it trusts the office proxy).'));
     else console.log('Plus check: OFF (PLUS_CHECK=off).');
     s.listen().then(port => {
-        const addrs = Object.values(os.networkInterfaces()).flat().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a.address);
-        console.log('Pool server on ' + os.hostname() + ':  wss://' + addrs[0] + ':' + port);
-        console.log('Players: open https://' + addrs[0] + ':' + port + ' once and accept the certificate.  Ctrl+C to stop.\n');
+        const addr = (process.env.ATC_HOST_ADDR || lanAddress()) + ':' + port, key = hostKey();
+        console.log('Pool server on ' + os.hostname() + ':  wss://' + addr);
+        console.log('Players: open https://' + addr + ' once and accept the certificate.  Ctrl+C to stop.\n');
+        if (!key) { console.log('Server list: not listed (no certs/host-key.txt). Players type the address.'); return; }
+        let list;
+        try { list = createAnnouncer({ key, addr, name: process.env.ATC_HOST_NAME || os.hostname(), token: dispatchToken() }); }
+        catch (e) { console.log('Server list: not listed (no dispatcher token in AttendanceTimeCheckerPlus.js).'); return; }
+        list.up().then(sent => { if (sent) console.log('Server list: sent to the bot; it shows on the Online screens in about 30 seconds.'); });
+        // Ctrl+C, Ctrl+Break or the window closed: off the list first, 3 s at most.
+        let stopping = false;
+        ['SIGINT', 'SIGBREAK', 'SIGHUP', 'SIGTERM'].forEach(sig => process.on(sig, () => {
+            if (stopping) return;
+            stopping = true;
+            Promise.race([list.stop(), new Promise(r => setTimeout(r, 3000))]).then(() => process.exit(0));
+        }));
     });
 }

@@ -117,7 +117,7 @@ const PROBE = `
         const rules = { blocks: false, blockPassing: false, threeSixes: false, exactHome: false, freeRelease: true };
         function reset() {
             ludoMenuOpen(false); ludoRoom = null; ludoNet.table = null; ludoNet.tables = null; ludoNet.note = ''; ludoNet.said = {}; ludoNet.log = []; ludoNet.at = 0;
-            poolNet.state = 'off'; poolNet.err = ''; poolNet.lobby = []; poolNet.wanted = false; poolNet.hold = false;
+            poolNet.state = 'off'; poolNet.err = ''; poolNet.lobby = []; poolNet.wanted = false; poolNet.hold = false; poolNet.servers = null; poolNet.registry = async () => null;
             userPreferences.ludoRotation = 0; ludoSetMode('cpu2'); resetLudoGame();
         }
         function net(size, you, st) {
@@ -136,6 +136,7 @@ const PROBE = `
             overCpu: () => { ludoSetMode('cpu4'); resetLudoGame(); ludoStarted = true; ludoPlacements = [2, 1, 3]; ludoPhase = 'over'; updateLudoScoreboard(); },
             menuCpu: () => menu('cpu'), menuOneScreen: () => menu('pvp'), menuOffline: () => menu('net'),
             menuError: () => { userPreferences.poolNetServer = 'a-very-long-computer-name.office.example.internal:7777'; poolNet.err = "Can't reach the server. Open https://a-very-long-computer-name.office.example.internal:7777/ once and accept its certificate, then Connect"; menu('net'); },
+            menuServers: () => { poolNet.foundAt = Date.now(); poolNet.servers = [['up', 12], ['down', 0], ['checking', 0]].map(([state, players], i) => ({ addr: '172.16.3.13' + i + ':7777', name: 'W'.repeat(24), state, players })); menu('net'); },
             menuNoTables: () => { up(); ludoNet.tables = []; menu('net'); },
             menuTables: () => { up(); document.getElementById('ludo-mode-btn').classList.add('has-table'); ludoNet.tables = LONG.map((h, i) => ({ id: 't' + i, host: h, size: 4, names: [h, 'x'], rules })); ludoNet.note = 'That table has just filled up'; menu('net'); },
             menuWaiting: () => { up(); ludoNet.table = { id: 'w', n: 0, live: false, size: 4, host: 0, you: 0, seats: seats(LONG.slice(0, 3)), rules, log: [] }; ludoMenuOpen(true); },
@@ -222,7 +223,7 @@ async function main() {
                     n += r.canvas.n + r.dom.n; w = r.dom.w;
                     r.canvas.bad.concat(r.dom.bad).forEach(b => bad.push(s + ': ' + b));
                     if (r.dom.scrolls) scrolls[s] = Math.max(scrolls[s] || 0, r.dom.scrolls);
-                    if (scheme === 'dark' ? /onlineAway|menuTables|overOnline|menuCpu/.test(s) : /cpus|menuError/.test(s)) await shot([theme, scheme, max ? 'max' : 'docked', s].join('-'), max ? '.ludo-max' : '#ludo-root');
+                    if (scheme === 'dark' ? /onlineAway|menuTables|menuServers|overOnline|menuCpu/.test(s) : /cpus|menuError/.test(s)) await shot([theme, scheme, max ? 'max' : 'docked', s].join('-'), max ? '.ludo-max' : '#ludo-root');
                 }
                 ok(`${theme}, ${scheme}, ${max ? 'Max' : 'docked'}: ${n} texts at ${w} px`, !bad.length && n > 100, '\n      ' + [...new Set(bad)].slice(0, 40).join('\n      '));
                 if (max) { await ev('__ludo.reset(); __ludo.max()'); await sleep(350); }

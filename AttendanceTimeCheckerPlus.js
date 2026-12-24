@@ -791,7 +791,7 @@
     // The gist holds the board (REGISTRY_GIST_FILE) and, beside it, small files the sync bot writes
     // for accounts: plus-<tag>.json (a Plus browser, with its login grant), acct-<clientId>.json
     // (login, loginAt, name), keys.json (the key counter) and status-<tag>.json (the answer to a
-    // browser's last request). This folds them into the shape the widget always read:
+    // browser's last request), and server-<addr>.json (a LAN game server). This folds them into the shape the widget always read:
     // registry.gamesUnlock { n, tags, grants }, players with login / loginAt / displayName, and
     // registry.status { tag: answer }. Older data on the board itself still counts.
     function registryView(files) {
@@ -799,7 +799,7 @@
         const reg = parse(files[REGISTRY_GIST_FILE] && files[REGISTRY_GIST_FILE].content) || { lastUpdated: null, players: [] };
         if (!Array.isArray(reg.players)) reg.players = [];
         const legacy = reg.gamesUnlock && typeof reg.gamesUnlock === 'object' ? reg.gamesUnlock : {};
-        const tags = Object.assign({}, legacy.tags || {}), grants = Object.assign({}, legacy.grants || {}), accts = {}, status = {}, banned = {};
+        const tags = Object.assign({}, legacy.tags || {}), grants = Object.assign({}, legacy.grants || {}), accts = {}, status = {}, banned = {}, servers = [];
         let n = Number.isInteger(legacy.n) && legacy.n >= 0 ? legacy.n : 0;
         Object.keys(files).forEach(name => {
             let m;
@@ -808,10 +808,11 @@
             else if (name === 'keys.json') { const v = d(); if (v && Number.isInteger(v.n) && v.n > n) n = v.n; }
             else if (/^acct-.+\.json$/.test(name)) { const v = d(); if (v && typeof v.clientId === 'string') accts[v.clientId] = v; }
             else if ((m = /^status-([0-9a-f]{32})\.json$/.exec(name))) { const v = d(); if (v) status[m[1]] = v; }
+            else if (/^server-[\d-]+\.json$/.test(name)) { const v = d(); if (v && /^[\d.]+:\d+$/.test(v.addr) && Date.now() - Date.parse(v.at) < 2 * 864e5) servers.push({ addr: v.addr, name: String(v.name || v.addr), at: v.at }); }
         });
         reg.players = reg.players.map(p => { const a = p && accts[p.clientId]; return a ? Object.assign({}, p, { login: !!a.login }, a.loginAt ? { loginAt: a.loginAt } : {}, a.name ? { displayName: a.name } : {}) : p; });
         reg.gamesUnlock = { n, tags, grants, banned };
-        reg.status = status;
+        reg.status = status; reg.servers = servers;
         return reg;
     }
 
@@ -7641,7 +7642,16 @@
         if (mode === 'tour') return { html: '<p>Knockout bracket for 3 to 16 people taking turns on this computer. Humans only, no CPU players.</p>', hot: false };
         if (mode !== 'net') return null;
         const err = n && n.state !== 'open' && n.err;
-        return { html: (err ? '<p class="is-hot">' + link(err) + '</p>' : '') + '<p>Enter the server address, then Connect. Others join from Game mode › Online with the same address.</p>', hot: !!err };
+        return { html: (err ? '<p class="is-hot">' + link(err) + '</p>' : '') + '<p>Join a listed server, or enter its address and Connect. Others join from Game mode › Online the same way.</p>', hot: !!err };
+    }
+    // The servers to join, over the address field, while not connected.
+    function phNetFindHTML(n) {
+        const f = n && n.find;
+        if (!f || n.inRoom || (n.state !== 'off' && n.state !== 'down')) return '';
+        return '<div class="ph-net-list">' + f.servers.map(s => '<div class="ph-net-row"><span class="ph-net-name">' + phEsc(s.name) + '<span class="ph-net-sub">' + phEsc(s.text) + '</span></span>' +
+            (s.state === 'down' ? '<a class="ph-btn" data-ph-net="trust" href="https://' + phEsc(s.addr) + '/" target="_blank" rel="noopener">Open</a>'
+                : '<button type="button" class="ph-btn is-go" data-ph-net="join" data-id="' + phEsc(s.addr) + '"' + (s.state === 'up' ? '' : ' disabled') + '>Join</button>') + '</div>').join('') +
+            '<div class="ph-net-row"><span class="ph-net-name"><span class="ph-net-sub" role="status">' + phEsc(f.text) + '</span></span><button type="button" class="ph-btn" data-ph-net="find"' + (f.busy ? ' disabled' : '') + '>Refresh</button></div></div>';
     }
     // The Online tab's body: in a match, a way out; else invites, your challenge, the players and
     // (only once there is someone to challenge) the match length.
@@ -8036,8 +8046,8 @@
             '<div class="ph-sheet-names">' + [1, 2].map(seat => '<label class="ph-sheet-name"><span class="ph-sheet-l ph-label">PLAYER ' + seat + '</span>' +
                 '<input type="text" class="ph-sheet-input" maxlength="16" autocomplete="off" spellcheck="false" data-ph="sheetp' + seat + '" aria-label="Player ' + seat + ' name"></label>').join('') + '</div>' +
             '<div data-ph="sheetrules"></div><button type="button" class="ph-primary ph-label" data-ph="sheetstart">START 2-PLAYER FRAME</button></div>' +
-            // Online: the server, its status, then what phNetBodyHTML lists.
-            '<div class="ph-sheet-pvp ph-sheet-net" data-ph="sheetnet" hidden><div class="ph-net-srv"><label class="ph-sheet-name"><span class="ph-sheet-l ph-label">SERVER</span>' +
+            // Online: the servers found, the server, its status, then what phNetBodyHTML lists.
+            '<div class="ph-sheet-pvp ph-sheet-net" data-ph="sheetnet" hidden><div data-ph="sheetnetfind"></div><div class="ph-net-srv"><label class="ph-sheet-name"><span class="ph-sheet-l ph-label">SERVER</span>' +
             '<input type="text" class="ph-sheet-input" maxlength="120" autocomplete="off" spellcheck="false" placeholder="e.g. 172.16.3.132" data-ph="sheetnetsrv" aria-label="Pool server address"></label>' +
             '<button type="button" class="ph-btn ph-net-go" data-ph="sheetnetgo">Connect</button></div>' +
             '<div class="ph-net-st" role="status" data-ph="sheetnetst"></div><div class="ph-net-body" data-ph="sheetnetbody"></div></div>' +
@@ -8103,7 +8113,7 @@
             'sheettour', 'sheettourgo', 'sheettourcta', 'sheettoursub', 'sheetcab', 'sheetabandon', 'bracket', 'pause', 'tourhead', 'tourk', 'tourn', 'tourf', 'title', 'trophy',
             'toastacts', 'track', 'trred', 'trreds', 'trdots', 'trsnk', 'trconcede', 'trrem', 'trlive', 'chips', 'chipgrid', 'chipQ', 'chipcap', 'chippad', 'dlgstats', 'cscrim', 'cdlg', 'cdlgt', 'cdlgy', 'cdlgn',
             'cue', 'cues', 'cuenew', 'cuenewn', 'cuenewgo', 'cuenewx', 'helpq', 'ctrls',
-            'sheetnet', 'sheetnetsrv', 'sheetnetgo', 'sheetnetst', 'sheetnetbody', 'invite', 'invitek', 'invitet', 'invitego', 'invitex',
+            'sheetnet', 'sheetnetfind', 'sheetnetsrv', 'sheetnetgo', 'sheetnetst', 'sheetnetbody', 'invite', 'invitek', 'invitet', 'invitego', 'invitex',
             'bubble1', 'bubble2', 'react', 'reactform', 'reacti', 'reactbtn', 'start', 'startgo', 'startl', 'startsub'].forEach(n => { hud[n] = ref(n); });
         if (o.canvas) { hud.canvas.replaceWith(o.canvas); o.canvas.classList.add('ph-canvas'); hud.canvas = o.canvas; }
         hud.cards = [1, 2].map(seat => {
@@ -8245,11 +8255,11 @@
         hud.sheetnetsrv.addEventListener('input', () => fire('netServer', hud.sheetnetsrv.value));
         hud.sheetnetsrv.addEventListener('keydown', e => { if (e.key === 'Enter') { fire('netServer', hud.sheetnetsrv.value); fire('netConnect'); e.preventDefault(); } });
         hud.sheetnetgo.addEventListener('click', () => fire(hud.netOn ? 'netDisconnect' : 'netConnect'));
-        hud.sheetnetbody.addEventListener('click', e => {
+        hud.sheetnet.addEventListener('click', e => {
             const b = e.target.closest && e.target.closest('[data-ph-net]');
             if (!b || b.disabled) return;
             const act = b.getAttribute('data-ph-net'), id = b.getAttribute('data-id');
-            const map = { challenge: 'netChallenge', accept: 'netAccept', decline: 'netDecline', cancel: 'netCancel', leave: 'netLeave', bo: 'netBestOf' };
+            const map = { challenge: 'netChallenge', accept: 'netAccept', decline: 'netDecline', cancel: 'netCancel', leave: 'netLeave', bo: 'netBestOf', join: 'netJoin', find: 'netFind', trust: 'netTrust' };
             if (map[act]) fire(map[act], act === 'bo' ? +id : id);
         });
         // Online reactions: the button, a quick one, or a message (Enter sends, Esc closes).
@@ -8618,6 +8628,7 @@
                 // The field is never written back under the caret.
                 s('sheet.netsrv', nt.server, v => { if (hud.sheetnetsrv.ownerDocument.activeElement !== hud.sheetnetsrv) hud.sheetnetsrv.value = v; });
                 s('sheet.netgo', nt.state === 'off' ? 'Connect' : 'Disconnect', v => { hud.sheetnetgo.textContent = v; hud.netOn = v === 'Disconnect'; });
+                s('sheet.netfind', phNetFindHTML(nt), v => { hud.sheetnetfind.innerHTML = v; phShow(hud.sheetnetfind, !!v); });
                 const st = phNetStatus(nt);
                 s('sheet.netst', st.text + '|' + st.tone, () => { hud.sheetnetst.textContent = st.text; hud.sheetnetst.className = 'ph-net-st' + (st.tone ? ' is-' + st.tone : ''); });
                 s('sheet.netbody', JSON.stringify([nt.state, nt.inRoom, nt.invites, nt.outgoing, nt.players, nt.bestOf, nt.game, nt.rules]), () => { hud.sheetnetbody.innerHTML = phNetBodyHTML(nt); });
@@ -10106,6 +10117,7 @@
     //   poolNetMove(m)            a move in this room: numbered, kept until acked, resent on reconnect
     //   poolNetAim(a)             the live cue, throttled; the other tab draws it
     //   poolNetLeave()            out of the room
+    //   poolNetFind(again)        the servers the gist lists, each asked if it is up (again: Refresh)
     //   poolNetSay(text)          a reaction or message (30 characters), shown on both tables for 4 s
     // The engine hooks in through poolNet.on (start, closed, invite); pool-game.js sets them.
     // poolNet.transport is a test seam: (url, handlers) → { send, close }.
@@ -10132,6 +10144,8 @@
         aim: null, peerCue: '', aimSent: '', aimAt: 0,
         said: {}, sayAt: 0,     // each seat's last reaction { text, at }, and when we last sent one
         rev: 0,
+        servers: null, finding: false, foundAt: 0, findErr: false,     // null: not looked yet; else [{ addr, name, at, state: checking | up | down, players }]
+        registry: null, health: null,     // test seams: async () => the gist's view; async addr => its /health
         transport: null,
         plusProof: null,          // test seam: async () => this browser's Plus secret (else the host's plusProof)
         on: {},
@@ -10167,6 +10181,32 @@
     }
     // The page that accepts the server's certificate, for the "can't reach" note.
     const poolNetCertPage = () => poolNet.url.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:');
+
+    // Finding a server: the gist lists those that announced themselves (mp-server/announce.js), and
+    // each is asked for /health. Looked up again every minute while the screen is open; one that did
+    // not answer is asked again on Refresh or a new announcement (at), as each miss logs an error.
+    // Joining is always a click.
+    const POOL_NET_FIND_MS = 60000;
+    const poolNetFind = async again => {
+        const N = poolNet, now = Date.now(), read = N.registry || (typeof fetchRegistry === 'function' ? fetchRegistry : null);
+        if (!read || N.finding || now - N.foundAt < (again ? 2000 : POOL_NET_FIND_MS)) return;
+        N.finding = true; N.foundAt = now; poolNetBump();
+        const reg = await Promise.resolve(read()).catch(() => null), had = N.servers || [];
+        N.finding = false; N.findErr = !reg;
+        if (reg) N.servers = (reg.servers || []).map(s => had.find(h => h.addr === s.addr && h.at === s.at) || { addr: s.addr, name: s.name, at: s.at, state: 'checking', players: 0 });
+        poolNetBump();
+        await Promise.all((N.servers || []).filter(s => again || s.state !== 'down').map(poolNetProbe));
+    };
+    const poolNetHealth = addr => fetch('https://' + addr + '/health', { cache: 'no-store', signal: AbortSignal.timeout(4000) }).then(r => r.json());
+    const poolNetProbe = async s => {
+        const h = await Promise.resolve().then(() => (poolNet.health || poolNetHealth)(s.addr)).catch(() => null);
+        s.state = h && h.ok ? 'up' : 'down'; s.players = (h && +h.players) || 0;
+        poolNetBump();
+    };
+    // Off to accept a certificate: ask again on the way back.
+    const poolNetTrust = () => window.addEventListener('focus', () => poolNetFind(true), { once: true });
+    const poolNetServerText = s => (s.state === 'up' ? (s.players ? s.players + ' online' : 'Nobody online yet') : s.state === 'down' ? 'No answer. If it is running, open it once to trust it' : 'Checking…');
+    const poolNetFindText = n => (n.finding ? 'Looking for servers…' : n.findErr ? "Can't load the server list" : n.servers && n.servers.length ? 'Not listed? Enter its address' : 'No servers listed. Enter an address');
 
     function poolNetConnect(raw) {
         const N = poolNet;
@@ -12044,6 +12084,9 @@
         // Online (the sheet's tab and the invite over the table).
         netServer: v => { userPreferences.poolNetServer = String(v || '').trim().slice(0, 120); clearTimeout(poolS.nameSave); poolS.nameSave = setTimeout(savePreferences, 400); },
         netConnect: () => { userPreferences.poolNetAuto = true; savePreferences(); poolNetConnect(userPreferences.poolNetServer); },
+        netJoin: addr => { userPreferences.poolNetServer = addr; poolOn.netConnect(); },
+        netFind: () => poolNetFind(true),
+        netTrust: () => poolNetTrust(),
         netDisconnect: () => { if (poolMode === 'net') poolNetQuit(); userPreferences.poolNetAuto = false; savePreferences(); poolNetDisconnect(); },
         netBestOf: n => { poolS.netBestOf = [1, 3, 5].indexOf(+n) >= 0 ? +n : 1; poolNetBump(); },
         netChallenge: id => poolNetChallenge(id, Object.assign({ game: poolS.game, bestOf: poolS.netBestOf, reds: poolRules().framesReds ? poolRules().framesReds() : 15 }, poolPrefRules())),
@@ -12863,7 +12906,9 @@
     // The HUD's online parts: the sheet's tab and an invite over the table.
     function poolNetModel() {
         const N = poolNet, S = poolS;
+        if (S.sheet.open && S.sheet.mode === 'net' && (N.state === 'off' || N.state === 'down')) poolNetFind();
         return {
+            find: { text: poolNetFindText(N), busy: N.finding, servers: (N.servers || []).map(s => ({ addr: s.addr, name: s.name, state: s.state, text: poolNetServerText(s) })) },
             state: N.state, err: N.err, note: N.note, server: String(userPreferences.poolNetServer || ''),
             players: N.lobby.map(p => ({ id: p.id, name: p.name, busy: p.status === 'playing' })),
             invites: N.invites.map(i => ({ id: i.id, name: i.name, game: i.game, bestOf: i.bestOf, rules: i.rules })),
@@ -19231,6 +19276,7 @@
         box.style.display = M.open ? '' : 'none';
         if (ludoCanvasEl && ludoCanvasEl.style) ludoCanvasEl.style.visibility = M.open ? 'hidden' : '';     // see-through themes
         if (!M.open) return;
+        if (M.tab === 'net' && !ludoNet.table && typeof poolNetFind === 'function' && (poolNet.state === 'off' || poolNet.state === 'down')) poolNetFind();
         const rev = [ludoNet.rev, typeof poolNet === 'object' ? poolNet.rev : 0, M.tab, M.n, M.host, ludoPhase === 'over', ludoPlacements.length].join();
         if (rev === M.rev) return;
         const at = document.activeElement, had = at && box.contains && box.contains(at) ? at : null;
@@ -19274,9 +19320,11 @@
         }
         if (P.state !== 'open') {
             const busy = P.state === 'connecting' || (P.state === 'down' && P.wanted);
-            return '<label class="ludo-row"><span class="ludo-label">Server</span><input type="text" id="ludo-server" autocomplete="off" spellcheck="false" placeholder="172.16.3.132" value="' + ludoEsc(userPreferences.poolNetServer || '') + '"></label>' +
-                (P.err ? '<p class="ludo-sub is-hot" role="status">' + ludoEsc(P.err).replace(/https:\/\/[^\s&<]+/, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>') + '</p>' : sub('Play colleagues on the office network. It is the same server as online Pool.')) +
-                (busy ? btn('off', 'Connecting… Cancel') : btn('connect', 'Connect', 'is-primary'));
+            const found = busy || typeof poolNetFind !== 'function' ? '' : '<ul class="ludo-tables">' + (P.servers || []).map(s => '<li><span><b>' + ludoEsc(s.name) + '</b><small>' + poolNetServerText(s) + '</small></span>' +
+                (s.state === 'down' ? '<a class="snake-btn" data-l="trust" href="https://' + ludoEsc(s.addr) + '/" target="_blank" rel="noopener">Open</a>' : s.state === 'up' ? btn('srv:' + s.addr, 'Join', 'is-primary') : '') + '</li>').join('') +
+                '<li><span><small role="status">' + poolNetFindText(P) + '</small></span>' + btn('find', 'Refresh') + '</li></ul>';
+            return '<div class="ludo-row is-line"><input type="text" id="ludo-server" aria-label="Server address" autocomplete="off" spellcheck="false" placeholder="Server address" value="' + ludoEsc(userPreferences.poolNetServer || '') + '">' + (busy ? btn('off', 'Cancel') : btn('connect', 'Connect', 'is-primary')) + '</div>' +
+                (P.err ? '<p class="ludo-sub is-hot" role="status">' + ludoEsc(P.err).replace(/https:\/\/[^\s&<]+/, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>') + '</p>' : busy ? sub('Connecting…') : (P.servers || []).length ? '' : sub('Play colleagues on the office network. It is the same server as online Pool.')) + found;
         }
         if (!N.tables) return sub('Looking for tables. If nothing appears, the server needs the latest version.') + btn('off', 'Disconnect');
         return note + (N.tables.length ? '<ul class="ludo-tables">' + N.tables.map(t => '<li><span><b>' + ludoEsc(t.host) + '</b><small>' + t.names.length + ' of ' + t.size + ' seated, ' + ludoRulesText(t.rules) + '</small></span>' + btn('join:' + t.id, 'Join', 'is-primary') + '</li>').join('') + '</ul>'
@@ -19307,6 +19355,9 @@
             poolNetConnect(userPreferences.poolNetServer);
             break;
         }
+        case 'srv': userPreferences.poolNetServer = v; userPreferences.poolNetAuto = true; save(); poolNetConnect(v); break;
+        case 'find': poolNetFind(true); break;
+        case 'trust': poolNetTrust(); return;
         case 'off': userPreferences.poolNetAuto = false; save(); ludoNet.tables = null; poolNetDisconnect(); break;
         case 'open': ludoNetRaw('host', { size: M.host, rules: ludoRules() }); break;
         case 'join': ludoNetRaw('join', { id: v }); break;
@@ -23651,6 +23702,7 @@
                 color: var(--pool-overlay-text); background: rgba(255, 255, 255, 0.06); border-color: var(--pool-overlay-line);
             }
             .pool-hud .ph-net-row .ph-btn.is-go { color: var(--pool-accent-lite); border-color: rgba(var(--pool-accent-rgb), 0.6); background: rgba(var(--pool-accent-rgb), 0.12); }
+            .pool-hud .ph-net-row a.ph-btn { display: inline-flex; align-items: center; text-decoration: none; }
             .pool-hud .ph-net-row .ph-btn:disabled { opacity: 0.45; cursor: default; }
             .pool-hud .ph-net-st { font-size: 12px; color: var(--pool-overlay-muted); min-height: 16px; }
             .pool-hud .ph-net-st.is-ok { color: var(--pool-accent-lite); }
@@ -26549,7 +26601,7 @@
             .ludo-sheet { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px; box-sizing: border-box; overflow-y: auto; border-radius: 16px; background: var(--att-panel, #221E2E); backdrop-filter: blur(20px); border: 1px solid var(--att-border, rgba(255, 255, 255, 0.12)); color: var(--att-text, #EEEAF6); font-size: 13px; text-align: left; }
             .ludo-sheet-head { display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
             .ludo-x { width: 32px; height: 32px; border: 0; border-radius: 10px; background: var(--att-inner); color: inherit; font-size: 14px; cursor: pointer; }
-            .ludo-row { display: flex; flex-direction: column; gap: 6px; } .ludo-row.is-line { flex-direction: row; align-items: center; } .is-line .ludo-label { flex: 0 0 48px; } .is-line .ludo-seg { flex: 1; min-width: 0; }
+            .ludo-row { display: flex; flex-direction: column; gap: 6px; } .ludo-row.is-line { flex-direction: row; align-items: center; } .is-line .ludo-label { flex: 0 0 48px; } .is-line :is(.ludo-seg, input) { flex: 1; min-width: 0; }
             .ludo-label { font-size: 12px; color: var(--att-muted); }
             .ludo-seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--att-inner); border: 1px solid var(--att-inner-b); }
             .ludo-seg button { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 1px; white-space: nowrap; border: 0; border-radius: 9px; background: transparent; color: inherit; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -26562,8 +26614,8 @@
             .ludo-seats li, .ludo-tables li { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 6px 4px 12px; border-radius: 10px; background: var(--att-inner); overflow-wrap: anywhere; }
             .ludo-seats i { flex: none; width: 12px; height: 12px; border-radius: 50%; }
             .ludo-sheet small, .ludo-seats .is-free { color: var(--att-muted); font-size: 11px; }
-            .ludo-tables span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-            .ludo-sheet > .snake-btn, .ludo-tables .snake-btn, .ludo-max .snake-btn { flex: none !important; min-height: 40px; height: 40px !important; padding: 0 14px; border-radius: 12px; background: var(--att-inner); border: 1px solid var(--att-inner-b); color: var(--att-text); font-family: inherit; font-size: 12px; font-weight: 600; }
+            .ludo-tables span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ludo-tables a { display: inline-flex; align-items: center; text-decoration: none; }
+            .ludo-sheet > .snake-btn, .ludo-row .snake-btn, .ludo-tables .snake-btn, .ludo-max .snake-btn { flex: none !important; min-height: 40px; height: 40px !important; padding: 0 14px; border-radius: 12px; background: var(--att-inner); border: 1px solid var(--att-inner-b); color: var(--att-text); font-family: inherit; font-size: 12px; font-weight: 600; }
             :is(.ludo-sheet, .ludo-max) .snake-btn.is-primary { background: var(--att-accent); color: var(--att-on-accent); }
             .ludo-root button:focus-visible, .ludo-sheet input:focus-visible { outline: 2px solid var(--att-ink); outline-offset: 2px; }
             .ludo-react { display: flex; gap: 6px; }

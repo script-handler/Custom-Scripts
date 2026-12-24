@@ -5,6 +5,7 @@
 // Short timers stand in for the real ones (3 min hold, 30 s challenge), so it runs in ~2 s.
 const http = require('http');
 const { createServer } = require('./server');
+const { createAnnouncer, lanAddress } = require('./announce');
 
 let fails = 0, passes = 0;
 const ok = (cond, what) => { if (cond) passes++; else { fails++; console.log('  FAIL', what); } };
@@ -294,6 +295,21 @@ function client(port, id, key, name, plus, build = 2) {
         ok(e2 && e2.code === 'plus-check', 'if the Plus list cannot be read, it refuses (fails closed) and says why');
         await good.close();
         await ps.close();
+    }
+    console.log('server list');
+    {
+        const v4 = (address, internal = false) => ({ family: 'IPv4', address, internal });
+        ok(lanAddress({ 'vEthernet (Default Switch)': [v4('172.31.128.1')], Loopback: [v4('127.0.0.1', true)], Ethernet: [v4('172.16.3.132')] }) === '172.16.3.132', 'the office adapter wins over a virtual switch');
+        ok(lanAddress({ Loopback: [v4('127.0.0.1', true)] }) === '', 'no network, no address');
+        const sent = [], lines = [];
+        let up = true;
+        const list = createAnnouncer({ key: 'k', token: 'tok', addr: '172.16.3.132:7777', name: 'PC', say: m => lines.push(m),
+            fetch: async (url, init) => { if (!up) throw new Error('offline'); sent.push(JSON.parse(init.body)); return { ok: true, status: 204 }; } });
+        ok(await list.up() && sent[0].event_type === 'server-announce' && sent[0].client_payload.addr === '172.16.3.132:7777' && sent[0].client_payload.host_key === 'k' && !sent[0].client_payload.down, 'announced on start');
+        ok(await list.stop() && sent[1].client_payload.down === true, 'taken off on stop');
+        up = false;
+        ok(await list.up() === false && /offline/.test(lines[0]), "an unreachable bot is said, never thrown");
+        await list.stop();
     }
     console.log('\n' + passes + ' passed, ' + fails + ' failed');
     process.exit(fails ? 1 : 0);

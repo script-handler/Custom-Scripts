@@ -270,6 +270,38 @@ ok('…and no tab needed a resync, the quick player included', A.poolS.netResync
         ok('…then stops, and the match ends as the hold\'s timeout would', P.poolNet.state === 'off' && !P.poolNet.room && closed.join() === 'lost');
         P.poolNetDisconnect();
     }
+    head('Finding a server');
+    {
+        const P = L.game({ name: 'Find', store: {}, seed: 9, realDate: true }), N = P.poolNet, asked = [];
+        let list = [{ addr: '10.0.0.1:7777', name: 'Up' }, { addr: '10.0.0.2:7777', name: '<b>Off' }], reads = 0;
+        N.registry = async () => { reads++; return list && { servers: list }; };
+        N.health = async addr => { asked.push(addr); if (addr === '10.0.0.2:7777') throw new Error('refused'); return { ok: true, players: 3 }; };
+        await P.poolNetFind();
+        ok('listed servers are asked, and shown up or not', N.servers.map(s => s.state).join() === 'up,down' && N.servers[0].players === 3, N.servers);
+        const html = P.phNetFindHTML(P.poolNetModel());
+        ok('…one that answers offers Join, one that does not its certificate page', /data-ph-net="join" data-id="10\.0\.0\.1:7777"/.test(html) && /href="https:\/\/10\.0\.0\.2:7777\/"/.test(html) && !/data-id="10\.0\.0\.2:7777"/.test(html), html);
+        ok('…names escaped', html.includes('&lt;b&gt;Off') && !html.includes('<b>Off'));
+        ok('…and nothing is joined by itself', N.state === 'off' && !N.wanted);
+        await P.poolNetFind();
+        ok('not read again within the minute', reads === 1);
+        N.foundAt = 0; asked.length = 0;
+        await P.poolNetFind();
+        ok('the minute\'s look skips one that did not answer', reads === 2 && asked.join() === '10.0.0.1:7777', asked);
+        N.foundAt = 0; asked.length = 0;
+        await P.poolNetFind(true);
+        ok('…Refresh asks them all', asked.length === 2, asked);
+        N.foundAt = 0; asked.length = 0; list[1].at = 'restarted';
+        await P.poolNetFind();
+        ok('…and so does its host starting it again', asked.includes('10.0.0.2:7777'), asked);
+        N.foundAt = 0; list = null;
+        await P.poolNetFind(true);
+        ok('a list that cannot be read keeps the last one, and says so', N.servers.length === 2 && /Can't load/.test(P.poolNetFindText(N)));
+        N.foundAt = 0; list = [];
+        await P.poolNetFind(true);
+        ok('none listed: enter an address', N.servers.length === 0 && /Enter an address/.test(P.poolNetFindText(N)));
+        N.state = 'open';
+        ok('connected: the list is gone', P.phNetFindHTML(P.poolNetModel()) === '');
+    }
     await srv.close();
     console.log('\n' + pass + ' passed, ' + fail + ' failed');
     process.exit(fail ? 1 : 0);

@@ -361,7 +361,16 @@
         if (mode === 'tour') return { html: '<p>Knockout bracket for 3 to 16 people taking turns on this computer. Humans only, no CPU players.</p>', hot: false };
         if (mode !== 'net') return null;
         const err = n && n.state !== 'open' && n.err;
-        return { html: (err ? '<p class="is-hot">' + link(err) + '</p>' : '') + '<p>Enter the server address, then Connect. Others join from Game mode › Online with the same address.</p>', hot: !!err };
+        return { html: (err ? '<p class="is-hot">' + link(err) + '</p>' : '') + '<p>Join a listed server, or enter its address and Connect. Others join from Game mode › Online the same way.</p>', hot: !!err };
+    }
+    // The servers to join, over the address field, while not connected.
+    function phNetFindHTML(n) {
+        const f = n && n.find;
+        if (!f || n.inRoom || (n.state !== 'off' && n.state !== 'down')) return '';
+        return '<div class="ph-net-list">' + f.servers.map(s => '<div class="ph-net-row"><span class="ph-net-name">' + phEsc(s.name) + '<span class="ph-net-sub">' + phEsc(s.text) + '</span></span>' +
+            (s.state === 'down' ? '<a class="ph-btn" data-ph-net="trust" href="https://' + phEsc(s.addr) + '/" target="_blank" rel="noopener">Open</a>'
+                : '<button type="button" class="ph-btn is-go" data-ph-net="join" data-id="' + phEsc(s.addr) + '"' + (s.state === 'up' ? '' : ' disabled') + '>Join</button>') + '</div>').join('') +
+            '<div class="ph-net-row"><span class="ph-net-name"><span class="ph-net-sub" role="status">' + phEsc(f.text) + '</span></span><button type="button" class="ph-btn" data-ph-net="find"' + (f.busy ? ' disabled' : '') + '>Refresh</button></div></div>';
     }
     // The Online tab's body: in a match, a way out; else invites, your challenge, the players and
     // (only once there is someone to challenge) the match length.
@@ -756,8 +765,8 @@
             '<div class="ph-sheet-names">' + [1, 2].map(seat => '<label class="ph-sheet-name"><span class="ph-sheet-l ph-label">PLAYER ' + seat + '</span>' +
                 '<input type="text" class="ph-sheet-input" maxlength="16" autocomplete="off" spellcheck="false" data-ph="sheetp' + seat + '" aria-label="Player ' + seat + ' name"></label>').join('') + '</div>' +
             '<div data-ph="sheetrules"></div><button type="button" class="ph-primary ph-label" data-ph="sheetstart">START 2-PLAYER FRAME</button></div>' +
-            // Online: the server, its status, then what phNetBodyHTML lists.
-            '<div class="ph-sheet-pvp ph-sheet-net" data-ph="sheetnet" hidden><div class="ph-net-srv"><label class="ph-sheet-name"><span class="ph-sheet-l ph-label">SERVER</span>' +
+            // Online: the servers found, the server, its status, then what phNetBodyHTML lists.
+            '<div class="ph-sheet-pvp ph-sheet-net" data-ph="sheetnet" hidden><div data-ph="sheetnetfind"></div><div class="ph-net-srv"><label class="ph-sheet-name"><span class="ph-sheet-l ph-label">SERVER</span>' +
             '<input type="text" class="ph-sheet-input" maxlength="120" autocomplete="off" spellcheck="false" placeholder="e.g. 172.16.3.132" data-ph="sheetnetsrv" aria-label="Pool server address"></label>' +
             '<button type="button" class="ph-btn ph-net-go" data-ph="sheetnetgo">Connect</button></div>' +
             '<div class="ph-net-st" role="status" data-ph="sheetnetst"></div><div class="ph-net-body" data-ph="sheetnetbody"></div></div>' +
@@ -823,7 +832,7 @@
             'sheettour', 'sheettourgo', 'sheettourcta', 'sheettoursub', 'sheetcab', 'sheetabandon', 'bracket', 'pause', 'tourhead', 'tourk', 'tourn', 'tourf', 'title', 'trophy',
             'toastacts', 'track', 'trred', 'trreds', 'trdots', 'trsnk', 'trconcede', 'trrem', 'trlive', 'chips', 'chipgrid', 'chipQ', 'chipcap', 'chippad', 'dlgstats', 'cscrim', 'cdlg', 'cdlgt', 'cdlgy', 'cdlgn',
             'cue', 'cues', 'cuenew', 'cuenewn', 'cuenewgo', 'cuenewx', 'helpq', 'ctrls',
-            'sheetnet', 'sheetnetsrv', 'sheetnetgo', 'sheetnetst', 'sheetnetbody', 'invite', 'invitek', 'invitet', 'invitego', 'invitex',
+            'sheetnet', 'sheetnetfind', 'sheetnetsrv', 'sheetnetgo', 'sheetnetst', 'sheetnetbody', 'invite', 'invitek', 'invitet', 'invitego', 'invitex',
             'bubble1', 'bubble2', 'react', 'reactform', 'reacti', 'reactbtn', 'start', 'startgo', 'startl', 'startsub'].forEach(n => { hud[n] = ref(n); });
         if (o.canvas) { hud.canvas.replaceWith(o.canvas); o.canvas.classList.add('ph-canvas'); hud.canvas = o.canvas; }
         hud.cards = [1, 2].map(seat => {
@@ -965,11 +974,11 @@
         hud.sheetnetsrv.addEventListener('input', () => fire('netServer', hud.sheetnetsrv.value));
         hud.sheetnetsrv.addEventListener('keydown', e => { if (e.key === 'Enter') { fire('netServer', hud.sheetnetsrv.value); fire('netConnect'); e.preventDefault(); } });
         hud.sheetnetgo.addEventListener('click', () => fire(hud.netOn ? 'netDisconnect' : 'netConnect'));
-        hud.sheetnetbody.addEventListener('click', e => {
+        hud.sheetnet.addEventListener('click', e => {
             const b = e.target.closest && e.target.closest('[data-ph-net]');
             if (!b || b.disabled) return;
             const act = b.getAttribute('data-ph-net'), id = b.getAttribute('data-id');
-            const map = { challenge: 'netChallenge', accept: 'netAccept', decline: 'netDecline', cancel: 'netCancel', leave: 'netLeave', bo: 'netBestOf' };
+            const map = { challenge: 'netChallenge', accept: 'netAccept', decline: 'netDecline', cancel: 'netCancel', leave: 'netLeave', bo: 'netBestOf', join: 'netJoin', find: 'netFind', trust: 'netTrust' };
             if (map[act]) fire(map[act], act === 'bo' ? +id : id);
         });
         // Online reactions: the button, a quick one, or a message (Enter sends, Esc closes).
@@ -1338,6 +1347,7 @@
                 // The field is never written back under the caret.
                 s('sheet.netsrv', nt.server, v => { if (hud.sheetnetsrv.ownerDocument.activeElement !== hud.sheetnetsrv) hud.sheetnetsrv.value = v; });
                 s('sheet.netgo', nt.state === 'off' ? 'Connect' : 'Disconnect', v => { hud.sheetnetgo.textContent = v; hud.netOn = v === 'Disconnect'; });
+                s('sheet.netfind', phNetFindHTML(nt), v => { hud.sheetnetfind.innerHTML = v; phShow(hud.sheetnetfind, !!v); });
                 const st = phNetStatus(nt);
                 s('sheet.netst', st.text + '|' + st.tone, () => { hud.sheetnetst.textContent = st.text; hud.sheetnetst.className = 'ph-net-st' + (st.tone ? ' is-' + st.tone : ''); });
                 s('sheet.netbody', JSON.stringify([nt.state, nt.inRoom, nt.invites, nt.outgoing, nt.players, nt.bestOf, nt.game, nt.rules]), () => { hud.sheetnetbody.innerHTML = phNetBodyHTML(nt); });

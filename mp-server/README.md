@@ -18,9 +18,21 @@ bash mp-server/make-cert.sh                                  # once: a certifica
 - **State is in memory.** Restarting the server ends any match in progress.
 - **Pages allowed to connect:** `https://globalportal.mtbc.com`, and localhost or `file://` pages for development.
 
+## The server list (optional)
+A server can list itself, so players don't need its address. Without a host key it stays unlisted and everything else works as before.
+
+1. Make a long random key. Add it to the bot repo as the secret `SERVER_HOST_KEY`.
+2. Put the same key in `mp-server/certs/host-key.txt` (git-ignored) on the host PC, or in the `ATC_HOST_KEY` environment variable.
+3. Restart the server. It says "Server list: sent to the bot", and shows on the Online screens about 30 seconds later.
+
+- **What is published:** the PC's name, its LAN address and port, and the time, as `server-<addr>.json` in the leaderboard gist. Anyone who has the gist's id can read it. `ATC_HOST_NAME` sets another name, `ATC_HOST_ADDR` another address.
+- **Coming off the list:** Ctrl+C or closing the window removes the entry. After a crash it stays, shown as not answering, for up to 2 days; a running server announces itself again every day.
+- **Who can be listed:** only holders of the key. A tab sends its Plus secret to the server it joins, so give the key only to people you trust to host.
+- **In the widget:** the list is read when the Online screen opens, every minute while it stays open, and on **Refresh**. Nothing is joined without a click.
+
 ## Joining (each player, once)
 1. Open `https://<server-ip>:7777` in Chrome and click **Advanced → Proceed**. The page says "✓ Certificate accepted". The certificate is self-signed, so Chrome has to be told to trust it once.
-2. In the pool panel, open **Game mode › Online**, type the server address (e.g. `172.16.3.132`), and press **Connect**. It reconnects by itself next time.
+2. In the pool panel, open **Game mode › Online**. Press **Join** beside a listed server, or type its address (e.g. `172.16.3.132`) and press **Connect**. It reconnects by itself next time. A listed server that shows **Open** hasn't had its certificate accepted in this browser yet (step 1), or is off.
 3. Pick **Best of** (1, 3 or 5). The game is whichever one the header switch shows: 8-Ball or Snooker, with ⚙️'s reds.
 4. Press **Challenge** beside a colleague. They get an invite over their table with **Accept** and **Decline**.
 
@@ -52,6 +64,7 @@ Ludo uses the same server, address and connection. In the Ludo panel, open the m
 |---|---|
 | `server.js` | Lobby, challenges, rooms with an ordered move log, reconnect hold, origin check, rate limit. The protocol is in its header. |
 | `ludo.js` | Ludo tables: seats, dice, the move log, absent seats. The protocol is in its header. |
+| `announce.js` | Puts the server on the widget's server list, through the sync bot. |
 | `ws.js` | A minimal RFC 6455 WebSocket with no npm dependencies; npm is unreliable behind the office's TLS proxy. |
 | `make-cert.sh` | The self-signed certificate, written to `certs/` (git-ignored, since the key is private). |
 | `start.cmd` | Starts the server with the right Node. |

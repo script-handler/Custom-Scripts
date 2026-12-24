@@ -15,7 +15,8 @@
 // and Plus in the cloud: no licensed browser's secret, no leaderboard, password or recovery;
 // and tamper bans: a browser that opened Game Mode with an edited script bans only itself;
 // and the admin page's events: replies by rid, browser bans and restores, revokes that hold,
-// and account bans through blocked.json.
+// and account bans through blocked.json;
+// and the server list (server-announce): the host key, private addresses only, off on a stop.
 //
 // The bot lives in its own repository, checked out beside this one; without it
 // the suite says so and passes, as there is nothing to test.
@@ -700,6 +701,33 @@ head('9-Ball and Quick Fire: tier bounds, the 500,000 cap, the session rule');
         ok('an account ban bans the key-redeemed browsers it owns, and no one else\'s', r.written.gamesUnlock.banned[T5] && r.written.gamesUnlock.banned[T5].banned === 'account' && !!r.written.gamesUnlock.tags[T6]);
         r = await adm('admin-account-unban', { client_id: 'c1' }, [], { files: r.files });
         ok('…and the unban lifts them', !r.files['plus-' + T5 + '.json']);
+    }
+
+    head('Server list: a LAN game server announces itself');
+    {
+        const FILE_A = 'server-172-16-3-132-7777.json';
+        const announce = (extra, files) => dispatch(Object.assign({ host_key: 'host-key', addr: '172.16.3.132:7777', name: 'FCU-R8-09' }, extra), [stored({})], { event: 'server-announce', noPlus: true, files, env: { SERVER_HOST_KEY: 'host-key' } });
+        r = await announce({});
+        const a = JSON.parse(r.files[FILE_A] || 'null');
+        ok('a host with the key is listed, build token or not', a && a.addr === '172.16.3.132:7777' && a.name === 'FCU-R8-09' && Date.now() - Date.parse(a.at) < 60000, a);
+        ok('…and nothing else is written', r.patches.length === 1 && r.patches[0].join() === FILE_A, r.patches);
+        ok('…the key is masked in the log', (r.secrets || []).includes('host-key'));
+        r = await announce({ down: true }, { [FILE_A]: r.files[FILE_A] });
+        ok('a clean stop takes it off', !(FILE_A in r.files));
+        r = await announce({ down: true });
+        ok('…and one never listed writes nothing', r.patches.length === 0);
+        r = await announce({ host_key: 'nope' });
+        ok('a wrong key is refused', !!r.failed && r.patches.length === 0);
+        r = await dispatch({ host_key: '', addr: '172.16.3.132:7777' }, [stored({})], { event: 'server-announce', noPlus: true });
+        ok('…and with no secret set, so is everyone', !!r.failed && r.patches.length === 0);
+        for (const addr of ['8.8.8.8:7777', '172.32.0.1:7777', '10.0.0.999:7777', '172.16.3.132', '172.16.3.132:80', '172.16.3.132:7777/x', 'evil.example:7777', 5, undefined]) {
+            r = await announce({ addr });
+            ok('only a private address and port: ' + addr + ' refused', !!r.failed && r.patches.length === 0);
+        }
+        r = await announce({ name: '<img src=x>' + 'W'.repeat(60) });
+        ok('the name is cleaned and cut', /^[\w .-]{1,24}$/.test(JSON.parse(r.files[FILE_A]).name));
+        r = await announce({}, { 'server-10-0-0-5-7777.json': JSON.stringify({ addr: '10.0.0.5:7777', name: 'Old', at: new Date(Date.now() - 3 * 864e5).toISOString() }), 'server-10-0-0-6-7777.json': JSON.stringify({ addr: '10.0.0.6:7777', name: 'New', at: new Date().toISOString() }) });
+        ok('entries over 2 days old go; fresh ones stay', !('server-10-0-0-5-7777.json' in r.files) && 'server-10-0-0-6-7777.json' in r.files && FILE_A in r.files);
     }
 
     head('The legacy whole-registry payload');
