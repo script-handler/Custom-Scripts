@@ -14,7 +14,8 @@ const { browserPath } = require('./browser');
 const { keyFor } = require('../tools/games-key');
 
 const ROOT = path.join(__dirname, '..');
-const PAGE = path.join(ROOT, 'atc-admin', 'index.html');
+// atc-admin lies inside this repo, or beside it.
+const PAGE = [ROOT, path.join(ROOT, '..')].map(d => path.join(d, 'atc-admin', 'index.html')).find(f => fs.existsSync(f)) || path.join(ROOT, 'atc-admin', 'index.html');
 const OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'admin-verify'));
 let pass = 0, fail = 0;
 const ok = (name, cond, detail) => {
@@ -213,11 +214,11 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
 
     head('What it shows');
     const keys = await ev("[...document.querySelectorAll('#attention-list [data-key]')].map(e => e.getAttribute('data-key'))");
-    ok('attention: the recent tamper ban first, then ban evasion', keys[0] === 'ban:' + T('9') && keys[1] === 'evade:c4', keys);
+    ok('attention: ban evasion first; the tamper ban is under what the bot handled', keys[0] === 'evade:c4' && await ev(`!!document.querySelector('#attention-list .group:last-child [data-key="ban:${T('9')}"]')`), keys);
     ok('…a shared licence (Zara on 4 browsers), the flag and the restriction', keys.includes('shared:c3') && keys.includes('flag:c1') && keys.includes('restrict:c2'), keys);
     ok('…and the refused claim, as something to link', keys.includes('claim:' + T('2')), keys);
     ok('…and nothing for the old revoke or the blocked account without Plus', !keys.some(k => k.includes(T('7')) || k.includes('c5')), keys);
-    ok('the counts: 5 on the board, 7 Plus browsers, 1 revoked, 1 banned, 1 blocked, key #7', await ev("[...document.querySelectorAll('#stats .stat b')].map(b => b.textContent).join()") === '5,7,1,1,1,1,1,#7',
+    ok('the counts: 5 on the board, 1 flagged, 1 hidden, 1 banned; 7 with Plus, 1 revoked, 1 banned; key #7', await ev("[...document.querySelectorAll('#stats .stat b')].map(b => b.textContent).join()") === '5,1,1,1,7,1,1,#7',
         await ev("[...document.querySelectorAll('#stats .stat b')].map(b => b.textContent).join()"));
     await click('[data-tab="players"]');
     ok('players: the board and the blocked account off it', await ev("document.querySelectorAll('#players-list tbody tr').length") === 6);
@@ -230,7 +231,7 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     await ev("(() => { const i = document.getElementById('players-q'); i.value = ''; i.dispatchEvent(new Event('input')); })()");
     await click('[data-tab="browsers"]');
     ok('browsers: all 9, newest first', await ev("document.querySelectorAll('#browsers-list tbody tr').length") === 9);
-    ok('…a refused claim shows on its browser: wants Bilal, with Link', await ev(`(() => { const r = document.querySelector('#browsers-list tr[data-tag="${T('2')}"]'); return r.textContent.includes('wants Bilal') && !!r.querySelector('[data-act="link"]'); })()`));
+    ok('…a refused claim shows on its browser: wants Bilal, with Link', await ev(`(() => { const r = document.querySelector('#browsers-list tr[data-tag="${T('2')}"]'); return r.textContent.replace(/[\\u2068\\u2069]/g, '').includes('wants Bilal') && !!r.querySelector('[data-act="link"]'); })()`));
     ok('…the tamper ban says its account is claimed, not proven', await ev(`document.querySelector('#browsers-list tr[data-tag="${T('9')}"]').textContent.includes('claimed, not proven')`));
     await shot('admin-browsers');
 
@@ -251,7 +252,7 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     d = await last();
     ok('Clear restriction is a rollback of restricted and restrictedAt to null', d.event === 'admin-rollback' && d.p.client_id === 'c2' && d.p.overrides.restricted === null && d.p.overrides.restrictedAt === null && (await dispatches()).length === before + 1);
     // Cancelling a dialog sends nothing.
-    const n0 = (await dispatches()).length;
+    let n0 = (await dispatches()).length;
     await click(`[data-key="ban:${T('9')}"] [data-act="restore"]`);
     await until("document.getElementById('dlg').open", 2000);
     await click('#dlg-cancel');
@@ -284,18 +285,47 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     await settle();
     d = await last();
     ok('Restore on a revoked browser sends admin-games-restore', d.event === 'admin-games-restore' && d.p.tag === T('7'));
-    await click(`#browsers-list tr[data-tag="${T('8')}"] [data-act="ban"]`);
+    await click(`#browsers-list tr[data-tag="${T('8')}"]`);
+    await click('#drawer [data-act="ban"]');
     await confirm('sold keys');
     await settle();
     d = await last();
     ok('Ban on an active browser sends admin-games-ban with the reason', d.event === 'admin-games-ban' && d.p.tag === T('8') && d.p.reason === 'sold keys');
     await click(`#browsers-list tr[data-tag="${T('2')}"] [data-act="link"]`);
-    ok('Link asks which account, with the claimed one picked', await until("document.getElementById('dlg').open") && await ev("!document.getElementById('dlg-pick-wrap').hidden && document.getElementById('dlg-pick').value === 'c2'"));
+    ok('Link asks which account, with the claimed one picked', await until("document.getElementById('dlg').open") && await ev("!document.getElementById('dlg-pick-wrap').hidden && document.querySelector('#dlg-picks :checked').value === 'c2'"));
     await shot('admin-link');
     await confirm();
     await settle();
     d = await last();
     ok('…and sends admin-link with the browser and that account', d.event === 'admin-link' && d.p.tag === T('2') && d.p.client_id === 'c2', d);
+
+    head('Reset login, linking from the player, the address');
+    await click('[data-tab="players"]');
+    await click('#players-list [data-act="open"][data-arg="c1"]');
+    ok('the section and the open record are in the address', /^#\/players\?.*open=p%3Ac1/.test(await ev('location.hash')), await ev('location.hash'));
+    await click('#drawer [data-act="login-reset"]');
+    await confirm();
+    await until("!!window.__admin.S.secrets.c1");
+    await settle();
+    d = await last();
+    const tmp = await ev("document.querySelector('#rec-body .copy code').textContent");
+    ok('Reset login: the password shows once the bot has set it; the bot gets only its hash', d.event === 'admin-login-reset' && d.p.client_id === 'c1' &&
+        d.p.pw === require('crypto').pbkdf2Sync(tmp, 'atc-login:ayesha', 100000, 32, 'sha256').toString('hex') && !JSON.stringify(await dispatches()).includes(tmp));
+    await click('#players-list [data-act="open"][data-arg="c2"]');
+    await click('#drawer [data-act="link-to"]');
+    ok('Link a browser, from the player: the one that asked for them is picked', await ev("document.querySelector('#dlg-picks :checked').value") === T('2'));
+    await click('#dlg-cancel');
+    await click('#players-list [data-act="open"][data-arg="c4"]');
+    await click('#drawer [data-act="link-to"]');
+    ok('…and nothing is picked for anyone else', await ev("!document.querySelector('#dlg-picks :checked')"));
+    await click('#dlg-cancel');
+    await click('#drawer [data-act="xp"]');
+    n0 = (await dispatches()).length;
+    await confirm(undefined, '');
+    await sleep(100);
+    ok('Set XP refuses an empty field', (await dispatches()).length === n0 && await ev("document.getElementById('dlg').open"));
+    await click('#dlg-cancel');
+    await click('#drawer [data-close]');
 
     head('Waiting for the bot');
     await ev("window.__T.mode = 'silent-once'");
@@ -382,13 +412,14 @@ window.__ADMIN_TIMING = { poll: 40, resend: 500, giveUp: 1800, refresh: 600000, 
     await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
     await ev("document.documentElement.setAttribute('data-theme', 'light')");
     await click('[data-tab="attention"]');
-    ok('the light theme has its own background', await ev("getComputedStyle(document.body).backgroundColor") === 'rgb(246, 247, 249)');
+    ok('the light theme has its own background', await ev("getComputedStyle(document.body).backgroundColor") === 'rgb(246, 246, 247)');
     await shot('admin-light');
     ok('no page errors', errors.length === 0, errors);
     await ev("localStorage.removeItem('atcAdminLogin')");
 
     clearTimeout(bail);
-    ws.close(); proc.kill(); await sleep(400);
+    // Edge outlives a kill of the process it was started as; asked to close, it goes.
+    await Promise.race([cdp('Browser.close', {}), sleep(1500)]); ws.close(); proc.kill(); await sleep(400);
     try { fs.rmSync(prof, { recursive: true, force: true }); } catch (_) {}
     console.log('\n' + pass + ' passed, ' + fail + ' failed   (PNGs in ' + OUT + ')');
     process.exit(fail ? 1 : 0);
