@@ -49,25 +49,31 @@
         lamps.length = Math.min(lamps.length, 24);
         lamps.forEach(([x, y, z]) => { round(x, y, [[0.33, z], [0.3, z + 0.1], [0.17, z + 0.2], [0.05, z + 0.24], [0.04, z + 0.34]], 12, 11, 3); round(x, y, [[0.3, z + 0.015], [0.001, z - 0.03]], 12, 8, 1); box(x - 0.01, x + 0.01, y - 0.01, y + 0.01, z + 0.34, RG_ROOF, 11, 11, false, 1); });
 
-        // Patches of light map, tallest first on shelves; the drawn corners sit on texel middles, the baked quad covers them all.
-        const N = RG_ATLAS, out = [], bake = []; let sx = 0, sy = 0, sh = 0, floor = null;
-        faces.slice().sort((a, b) => b.h - a.h).forEach(f => { if (sx + f.w > N) { sx = 0; sy += sh; sh = 0; } f.x = sx; f.y = sy; sx += f.w; sh = Math.max(sh, f.h); });
-        if (sy + sh > N) console.warn('Range: the light map is full', sy + sh);
-        faces.forEach((f, i) => {
-            const at = (a, b) => add(add(f.o, f.u, a), f.v, b), ea = 0.5 / (f.w - 1), eb = 0.5 / (f.h - 1);
-            [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]].forEach(([a, b]) => {
-                out.push(...at(a, b), ...f.n, f.m, (f.x + 0.5 + a * (f.w - 1)) / N, (f.y + 0.5 + b * (f.h - 1)) / N, a * f.t[0], b * f.t[1]);
-                bake.push(...at(a ? 1 + ea : -ea, b ? 1 + eb : -eb), ...f.n, f.m, (f.x + a * f.w) / N, (f.y + b * f.h) / N);
-            });
-            if (!i) floor = [(f.x + 0.5) / N, (f.y + 0.5) / N, (f.w - 1) / N / (x1 - x0), (f.h - 1) / N / (y1 - y0)];
-        });
+        const { out, bake, floor, used } = rgPatches(faces.map(f => Object.assign(f, { at: (a, b) => add(add(f.o, f.u, a), f.v, b), uv: (a, b) => [a * f.t[0], b * f.t[1]] })), x1 - x0, y1 - y0);
         // Two maps from above in one, 8 a metre: how high things stand, for the bake's shadows (0–255 for 0–4 m), and the lamps as
         // a dull floor mirrors them.
         const gw = Math.ceil((x1 - x0) * 8), gh = Math.ceil((y1 - y0) * 8), grid = new Uint8Array(gw * gh * 2);
         w.solids.forEach(s => { for (let j = Math.floor((s.y0 - y0) * 8 + 0.3); j < (s.y1 - y0) * 8 - 0.3; j++) for (let i = Math.floor((s.x0 - x0) * 8 + 0.3); i < (s.x1 - x0) * 8 - 0.3; i++) grid[(j * gw + i) * 2] = Math.max(grid[(j * gw + i) * 2], Math.min(255, s.h / 4 * 255)); });
         lamps.forEach(l => { const X = (l[0] - x0) * 8, Y = (l[1] - y0) * 8; for (let j = Math.max(0, Math.floor(Y - 14)); j < Math.min(gh, Y + 14); j++) for (let i = Math.max(0, Math.floor(X - 14)); i < Math.min(gw, X + 14); i++) { const k = (j * gw + i) * 2 + 1; grid[k] = Math.min(255, grid[k] + 255 * Math.exp(-((i + 0.5 - X) ** 2 + (j + 0.5 - Y) ** 2) / 64 * 1.6)); } });
         // near, reach: what the picture's depth spans; haze: how thick the air is.
-        return { out, bake, lamps, floor, grid, gw, gh, box: [x0, y0, x1 - x0, y1 - y0], used: sy + sh, near: long ? 0.25 : 0.05, reach: long ? w.H + 20 : 90, haze: long ? 0.0045 : 0.013 };
+        return { out, bake, lamps, floor, grid, gw, gh, box: [x0, y0, x1 - x0, y1 - y0], used, near: long ? 0.25 : 0.05, reach: long ? w.H + 20 : 90, haze: long ? 0.0045 : 0.013 };
+    }
+
+    // Patches of light map for flat pieces, tallest first on shelves; the drawn corners sit on texel middles, the baked quad covers them all. A piece: at(a, b)
+    // its place, uv(a, b) its picture's, n where it faces, m what of, w × h its texels. The first is the floor, sizeX × sizeY metres.
+    function rgPatches(faces, sizeX, sizeY) {
+        const N = RG_ATLAS, out = [], bake = []; let sx = 0, sy = 0, sh = 0, floor = null;
+        faces.slice().sort((a, b) => b.h - a.h).forEach(f => { if (sx + f.w > N) { sx = 0; sy += sh; sh = 0; } f.x = sx; f.y = sy; sx += f.w; sh = Math.max(sh, f.h); });
+        if (sy + sh > N) console.warn('Range: the light map is full', sy + sh);
+        faces.forEach((f, i) => {
+            const ea = 0.5 / (f.w - 1), eb = 0.5 / (f.h - 1);
+            [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]].forEach(([a, b]) => {
+                out.push(...f.at(a, b), ...f.n, f.m, (f.x + 0.5 + a * (f.w - 1)) / N, (f.y + 0.5 + b * (f.h - 1)) / N, ...f.uv(a, b));
+                bake.push(...f.at(a ? 1 + ea : -ea, b ? 1 + eb : -eb), ...f.n, f.m, (f.x + a * f.w) / N, (f.y + b * f.h) / N);
+            });
+            if (!i) floor = [(f.x + 0.5) / N, (f.y + 0.5) / N, (f.w - 1) / N / sizeX, (f.h - 1) / N / sizeY];
+        });
+        return { out, bake, floor, used: sy + sh };
     }
 
     // ── What things are made of ───────────────────────────────────────
@@ -161,100 +167,321 @@
         return out;
     }
 
-    // ── The gun in your hands ─────────────────────────────────────────
-    // 'pistol1', 'smg1': the right hand alone on it. 'knife': the left fist round a knife, from the elbow on.
-    // Forward along y, metres. For pglMesh: position, normal, colour (24 bits). A normal is 1 long on plain parts, 2 on bare metal, 3 on what glows; 3 more on what a shot moves: the pistol's slide, the bolt (and the hand on it: 'boltw'), the .50's barrel.
-    function rgGunMesh(kind) {
-        const out = [], num = hex => parseInt(hex.slice(1), 16), tri = (a, b, c, n, k, g) => { const m = n.map(v => v * (g || 1)); [a, b, c].forEach(p => out.push(...p, ...m, k)); };
-        const flat = (pts, n, k, g) => { for (let i = 2; i < pts.length; i++) tri(pts[0], pts[i - 1], pts[i], n, k, g); };
-        // A bar: a convex outline (x, z) run from y0 to y1. A plate: an outline (y, z), w thick across.
-        const run = (pts, lift, k, g, ends) => { const [A, B] = lift, n = pts.length, area = pts.reduce((s, p, i) => { const q = pts[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1; pts.forEach((p, i) => { const q = pts[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, m = ends[2]((q[1] - p[1]) / l * area, -(q[0] - p[0]) / l * area); flat([A(p), A(q), B(q), B(p)], m, k, g); }); flat(pts.map(A), ends[0], k, g); flat(pts.map(B), ends[1], k, g); };
-        const bar = (pts, y0, y1, ink, g) => run(pts, [p => [p[0], y0, p[1]], p => [p[0], y1, p[1]]], num(ink), g, [[0, -1, 0], [0, 1, 0], (a, b) => [a, 0, b]]);
-        const plate = (pts, w, ink, g, x = 0) => run(pts, [p => [x - w / 2, p[0], p[1]], p => [x + w / 2, p[0], p[1]]], num(ink), g, [[-1, 0, 0], [1, 0, 0], (a, b) => [0, a, b]]);
-        const slab = (w, z0, z1, c) => [[-w, z0], [w, z0], [w, z1 - c], [w - c, z1], [c - w, z1], [-w, z1 - c]];
-        // A round length between two points, its ends domed; a chain of them makes a finger.
-        const rod = (a, b, r0, r1, ink, g, n = 10) => {
-            const d = [0, 1, 2].map(i => b[i] - a[i]), l = Math.hypot(...d) || 1, f = d.map(v => v / l), s = Math.abs(f[2]) < 0.9 ? [f[1], -f[0], 0] : [1 - f[0] * f[0], -f[0] * f[1], -f[0] * f[2]], sl = Math.hypot(...s), e1 = s.map(v => v / sl), e2 = [f[1] * e1[2] - f[2] * e1[1], f[2] * e1[0] - f[0] * e1[2], f[0] * e1[1] - f[1] * e1[0]], k = num(ink);
-            // q: how far round the dome (0 its rim, ±1 its tip).
-            const ringAt = (o, r, q) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * 6.2832, c = Math.sqrt(1 - q * q), m = [0, 1, 2].map(j => (e1[j] * Math.cos(t) + e2[j] * Math.sin(t)) * c + f[j] * q); return [[0, 1, 2].map(j => o[j] + m[j] * r), m]; }), rows = [-0.97, -0.75, -0.4, 0].map(q => ringAt(a, r0, q)).concat([0, 0.4, 0.75, 0.97].map(q => ringAt(b, r1, q)));
-            for (let i = 1; i < rows.length; i++) for (let j = 1; j <= n; j++) { const [p, q, u, v] = [rows[i - 1][j - 1], rows[i - 1][j], rows[i][j], rows[i][j - 1]]; [[p, q, u], [p, u, v]].forEach(t => t.forEach(([x, m]) => out.push(...x, ...m.map(c => c * (g || 1)), k))); }
-            flat(rows[7].slice(0, n).map(q => q[0]), f, k, g); flat(rows[0].slice(0, n).map(q => q[0]), f.map(v => -v), k, g);
+    // ── Your arms, and what is in them ────────────────────────────────
+    // A mesh is 7 numbers a corner: place, normal (× 1, metal 2, glowing 3), colour; beside it (.more) 4: where on its cloth (cm), stuff + 32 × part + 256 × how far it goes with the forearm (of 32), how open to
+    // the light (+ 2 on a worn edge). .all, .at: the same for the graphics chip. .load, .clear: corners before the arm that loads, before the glass. .mid: what each part turns about; .limbs: the arms, their wrists.
+    // Parts: 0 the gun, 1 slide or bolt, 2 magazine, 3 the left arm as it holds, 4 the arm that loads, 5 the right arm, 6 pump or bolt handle, 7 a round in the fingers.
+    const RG_STUFF = { poly: 0, steel: 1, knit: 2, hide: 3, guard: 4, camo: 5, web: 6, glow: 7, glass: 8, dark: 9, dial: 10, paint: 11 };
+    const rgAdd = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], rgDot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], rgTurn = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], rgOne = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+    // A rounded oblong.
+    rgClay.round = (y0, y1, z0, z1, r, k = 3) => [[y1 - r, z1 - r], [y0 + r, z1 - r], [y0 + r, z0 + r], [y1 - r, z0 + r]].flatMap(([a, b], q) => Array.from({ length: k + 1 }, (_, i) => { const t = (q + i / k) * 1.5708; return [a + r * Math.cos(t), b + r * Math.sin(t)]; }));
+    function rgClay() {
+        let v = new Float32Array(7 * 24000), m = new Float32Array(4 * 24000), w = new Float32Array(3 * 24000), n = 0; const late = [];
+        const S = RG_STUFF, num = h => (typeof h === 'number' ? h : parseInt(h.slice(1), 16)), C = { part: 0, mid: [], limbs: [], ink: 0, stuff: 0 };
+        const put = (p, q, x, y, e = 0) => {
+            if (n * 7 === v.length) [v, m, w] = [v, m, w].map(a => { const b = new Float32Array(a.length * 2); b.set(a); return b; });
+            const g = C.stuff === S.steel ? 2 : C.stuff === S.glow || C.stuff === S.dial ? 3 : 1, i = n * 7, j = n++ * 4;
+            v[i] = p[0]; v[i + 1] = p[1]; v[i + 2] = p[2]; v[i + 3] = q[0] * g; v[i + 4] = q[1] * g; v[i + 5] = q[2] * g; v[i + 6] = C.ink; m[j] = x; m[j + 1] = y; m[j + 2] = C.stuff + 32 * C.part; m[j + 3] = 1 + e; w.set(p, i / 7 * 3);
         };
-        const chain = (pts, r, ink, g = 1) => { for (let i = 1; i < pts.length; i++) rod(pts[i - 1], pts[i], r, r * 0.94, ink, g, 8); };
-        const one = kind.slice(-1) === '1'; if (one) kind = kind.slice(0, -1);
-        const steel = '#4A4D55', black = '#1D1E22', glove = '#4A4640', seam = '#7A4A30', cuff = '#3C5A86', smg = kind === 'smg', work = kind === 'boltw', bolt = work || kind === 'bolt', lynx = kind === 'lynx';
-        // Gloves and a sleeve: the wrist, where the cuff starts, the elbow.
-        const arm = (a, b, c, g = 1) => { rod(a, b, 0.0255, 0.0275, glove, g, 16); rod(b, b.map((v, i) => v + (c[i] - v) * 0.07), 0.0345, 0.035, seam, g, 16); rod(b.map((v, i) => v + (c[i] - v) * 0.012), c, 0.037, 0.058, cuff, g, 16); };
+        // On a flat face the cloth lies as the face does.
+        const flat = (p, q, e) => { const x = Math.abs(q[0]) > 0.7, z = Math.abs(q[2]) > 0.7; put(p, q, p[x ? 1 : 0] * 100, p[x || !z ? 2 : 1] * 100, e); };
+        const quad = (a, b, c, d, na, nb, nc, nd, e, U) => { if (!U) { flat(a, na, e); flat(b, nb, e); flat(c, nc, e); flat(a, na, e); flat(c, nc, e); flat(d, nd, e); return; } const [[x0, x1], [y0, y1]] = U; put(a, na, x0, y0, e); put(b, nb, x1, y0, e); put(c, nc, x1, y1, e); put(a, na, x0, y0, e); put(c, nc, x1, y1, e); put(d, nd, x0, y1, e); };
+        const fan = (pts, q) => { const c = pts.reduce((s, p) => rgAdd(s, p, 1 / pts.length), [0, 0, 0]); pts.forEach((p, i) => { flat(c, q); flat(p, q); flat(pts[(i + 1) % pts.length], q); }); };
+        // g: a stuff by name, or 1 plain, 2 metal, 3 glowing, + 3 if it goes with the slide.
+        const use = (ink, g) => { C.ink = num(ink); C.stuff = S[typeof g === 'string' ? g : ['', 'poly', 'steel', 'glow', 'poly', 'steel', 'glow'][g || 1]]; return typeof g === 'number' && g > 3; };
+        // A block: an outline run from h0 to h1, every edge taken off by b; the bevels' normals lean from face to face, so they shine as a rounded edge does.
+        const block = (pts, to, h0, h1, ink, g, b, up) => {
+            pts = pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) > 1e-6; });
+            const own = C.part; if (use(ink, g)) C.part = 1;
+            const N = pts.length, turn = pts.reduce((s, p, i) => { const q = pts[(i + 1) % N]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1, O = [], len = i => Math.hypot(pts[(i + 1) % N][0] - pts[i][0], pts[(i + 1) % N][1] - pts[i][1]) || 1e-6;
+            const nor = pts.map((p, i) => { const q = pts[(i + 1) % N], l = len(i); return [(q[1] - p[1]) / l * turn, -(q[0] - p[0]) / l * turn]; }); b = Math.min(b, Math.abs(h1 - h0) * 0.4);
+            pts.forEach((p, i) => { const a = (i + N - 1) % N, la = len(a), lb = len(i), ca = Math.min(b, la * 0.36), cb = Math.min(b, lb * 0.36), pa = pts[a], pb = pts[(i + 1) % N]; O.push([[p[0] + (pa[0] - p[0]) / la * ca, p[1] + (pa[1] - p[1]) / la * ca], nor[a]], [[p[0] + (pb[0] - p[0]) / lb * cb, p[1] + (pb[1] - p[1]) / lb * cb], nor[i]]); });
+            const K = O.length, L = h => O.map(o => to(o[0], h)), I = h => O.map(o => to([o[0][0] - o[1][0] * b, o[0][1] - o[1][1] * b], h)), d = h1 > h0 ? b : -b, R = [I(h0), L(h0 + d), L(h1 - d), I(h1)], side = O.map(o => up(o[1])), e0 = up(null, -1), e1 = up(null, 1);
+            for (let i = 0; i < K; i++) { const j = (i + 1) % K; quad(R[1][i], R[1][j], R[2][j], R[2][i], side[i], side[j], side[j], side[i], i % 2 ? 0 : 2); if (b > 0) { quad(R[0][i], R[0][j], R[1][j], R[1][i], e0, e0, side[j], side[i], 2); quad(R[2][i], R[2][j], R[3][j], R[3][i], side[i], side[j], e1, e1, 2); } }
+            fan(R[0], e0); fan(R[3], e1); C.part = own;
+        };
+        // A bar: an outline (x, z) from y0 to y1. A plate: an outline (y, z), w thick across.
+        C.bar = (pts, y0, y1, ink, g, b = 0.0012) => block(pts, (p, h) => [p[0], h, p[1]], y0, y1, ink, g, b, (q, e) => (q ? [q[0], 0, q[1]] : [0, y1 > y0 ? e : -e, 0]));
+        C.plate = (pts, w, ink, g, x = 0, b) => block(pts, (p, h) => [h, p[0], p[1]], x - w / 2, x + w / 2, ink, g, b === undefined ? Math.min(0.0012, w * 0.3) : b, (q, e) => (q ? [0, q[0], q[1]] : [e, 0, 0]));
+        C.slab = (w, z0, z1, c, c0 = 0) => (c0 ? [[c0 - w, z0], [w - c0, z0], [w, z0 + c0]] : [[-w, z0], [w, z0]]).concat([[w, z1 - c], [w - c, z1], [c - w, z1], [-w, z1 - c]], c0 ? [[-w, z0 + c0]] : []);
+        C.round = rgClay.round;
+        // A window's frame: an outline with a hole in it, both of as many points, from y0 to y1.
+        C.frame = (out, inn, y0, y1, ink, g, b = 0.0008) => {
+            use(ink, g); const N = out.length, at = (p, y) => [p[0], y, p[1]], F = [0, -1, 0], B = [0, 1, 0], mv = (p, q) => [p[0] - q[0] * b, p[1] - q[2] * b], dir = (l, k) => l.map((_, i) => { const a = l[(i + N - 1) % N], c = l[(i + 1) % N]; return rgOne([(c[1] - a[1]) * k, 0, -(c[0] - a[0]) * k]); }), A = dir(out, 1), D = dir(inn, -1);
+            for (let i = 0; i < N; i++) { const j = (i + 1) % N, [p, q, u, w] = [out[i], out[j], inn[i], inn[j]]; quad(at(p, y0 + b), at(q, y0 + b), at(q, y1 - b), at(p, y1 - b), A[i], A[j], A[j], A[i], 0); quad(at(u, y0 + b), at(w, y0 + b), at(w, y1 - b), at(u, y1 - b), D[i], D[j], D[j], D[i], 0);
+                [[y0, y0 + b, F], [y1, y1 - b, B]].forEach(([y, z, f]) => { const P = mv(p, A[i]), Q = mv(q, A[j]), U = mv(u, D[i]), W = mv(w, D[j]); quad(at(p, z), at(q, z), at(Q, y), at(P, y), A[i], A[j], f, f, 2); quad(at(P, y), at(Q, y), at(W, y), at(U, y), f, f, f, f, 0); quad(at(u, z), at(w, z), at(W, y), at(U, y), D[i], D[j], f, f, 2); }); }
+        };
+        // A round length, its ends' edges taken off.
+        C.rod = (a, b, r0, r1, ink, g, N = 12, c) => {
+            const own = C.part; if (use(ink, g)) C.part = 1; const ab = rgAdd(b, a, -1), f = rgOne(ab), l = Math.hypot(...ab), e1 = rgOne(rgTurn(f, Math.abs(f[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), e2 = rgTurn(f, e1), k = c === undefined ? Math.min(0.0012, l * 0.3, r0 * 0.3, r1 * 0.3) : c, q = Array.from({ length: N }, (_, i) => { const t = i / N * 6.2832; return rgAdd(e1.map(x => x * Math.cos(t)), e2, Math.sin(t)); }), ring = (h, r) => q.map(d => rgAdd(rgAdd(a, f, h), d, r)), R = [ring(0, r0 - k), ring(k, r0), ring(l - k, r1), ring(l, r1 - k)], F = f.map(x => -x), P = Math.max(1, Math.round(314 * (r0 + r1)));
+            for (let i = 0; i < N; i++) { const j = (i + 1) % N, U = [[i / N * P, (i + 1) / N * P], [0, l * 100]]; quad(R[1][i], R[1][j], R[2][j], R[2][i], q[i], q[j], q[j], q[i], 0, U); if (k > 0) { quad(R[0][i], R[0][j], R[1][j], R[1][i], F, F, q[j], q[i], 2, U); quad(R[2][i], R[2][j], R[3][j], R[3][i], q[i], q[j], f, f, 2, U); } }
+            fan(R[0], F); fan(R[3], f); C.part = own;
+        };
+        // A skin over rows of points, smooth. o: ink and g, or g(row, column) → both; open: the rows do not close, inn: a point behind it.
+        C.skin = (rows, o) => {
+            const R = rows.length, N = rows[0].length, W = o.open ? N - 1 : N, at = (i, j) => rows[Math.max(0, Math.min(R - 1, i))][o.open ? Math.max(0, Math.min(N - 1, j)) : (j + N) % N], mid = rows.map(r => r.reduce((s, p) => rgAdd(s, p, 1 / N), [0, 0, 0])), Q = []; let sign = 0;
+            for (let i = 0; i < R; i++) for (let j = 0; j < N; j++) { const q = rgTurn(rgAdd(at(i, j + 1), at(i, j - 1), -1), rgAdd(at(i + 1, j), at(i - 1, j), -1)), l = Math.hypot(...q); if (l < 1e-11) { Q.push(null); continue; } const u = q.map(x => x / l); sign += rgDot3(u, rgAdd(at(i, j), o.inn || mid[i], -1)); Q.push(u); }
+            Q.forEach((q, k) => { if (q) { if (sign < 0) Q[k] = q.map(x => -x); } else { const i = Math.floor(k / N); Q[k] = rgOne(rgAdd(rgAdd(mid[i], mid[i ? i - 1 : 1], -1), [0, 0, 1e-9])); } });
+            const r = rows[R >> 1], per = r.reduce((s, p, i) => s + (o.open && !i ? 0 : Math.hypot(...rgAdd(p, r[(i + N - 1) % N], -1))), 0) * 100, P = o.open ? per : Math.max(1, Math.round(per)); let y = 0; if (typeof o.g !== 'function') use(o.ink, o.g);
+            for (let i = 1; i < R; i++) { const a = o.open ? rows[i][N >> 1] : mid[i], b = o.open ? rows[i - 1][N >> 1] : mid[i - 1], y1 = y + 100 * Math.hypot(...rgAdd(a, b, -1)); for (let j = 0; j < W; j++) { if (typeof o.g === 'function') use(...o.g(i, j)); const k = (j + 1) % N; quad(rows[i - 1][j], rows[i - 1][k], rows[i][k], rows[i][j], Q[(i - 1) * N + j], Q[(i - 1) * N + k], Q[i * N + k], Q[i * N + j], 0, [[j / W * P, (j + 1) / W * P], [y, y1]]); } y = y1; }
+        };
+        // A tube along points. r(k, i): how wide and high it is there (k 0–1); side: which way its width lies; bulge(k, angle): added to that; ends: rounded, unless 0.
+        C.tube = (path, r, o) => {
+            const L = path.length, N = o.n || 10, rows = [], ring = (c, f, a, b, k) => { const e1 = rgOne(rgAdd(o.side, f, -rgDot3(o.side, f))), e2 = rgTurn(e1, f); return Array.from({ length: N }, (_, j) => { const t = j / N * 6.2832, w = o.bulge ? o.bulge(k, t) : 0; return rgAdd(rgAdd(c, e1, Math.cos(t) * (a + w)), e2, Math.sin(t) * (b + w)); }); };
+            path.forEach((p, i) => { const f = rgOne(rgAdd(path[Math.min(L - 1, i + 1)], path[Math.max(0, i - 1)], -1)), k = i / (L - 1), q = r(k, i), [a, b] = Array.isArray(q) ? q : [q, q], cap = s => [[0.96, 0.28], [0.76, 0.65], [0.42, 0.9], [0.02, 1]].map(([w, h]) => ring(rgAdd(p, f, s * h * Math.min(a, b)), f, a * w, b * w, k)); if (!i && o.ends !== 0) rows.push(...cap(-1).reverse()); rows.push(ring(p, f, a, b, k)); if (i === L - 1 && o.ends !== 0) rows.push(...cap(1)); }); C.skin(rows, o);
+        };
+        C.chain = (pts, r, ink, g = 1, n = 8) => C.tube(rgBend(pts, 0.4, 4), () => r, { ink, g, n, side: [1, 0, 0] });
+        // A lit face (or, late, a pane) with its own corner-to-corner measure. A pane is drawn after all else.
+        C.face = (a, b, c, d, q, ink, g) => { use(ink, g); quad(a, b, c, d, q, q, q, q, 0, [[0, 1], [0, 1]]); };
+        C.tri = (a, b, c, q, ink) => { use(ink, 2); flat(a, q); flat(b, q); flat(c, q); };
+        C.late = f => late.push([C.part, f]);
+        C.count = () => n; C.raw = () => v.subarray(0, n * 7);
+        // The corners from a on have a second shape, those of clay D: .both, and .all then carries 6 more numbers.
+        const alt = []; C.also = (a, D) => alt.push([a, D.raw()]);
+        // From corner a on an arm: how far each goes with the forearm (0 the hand, 1 all of it), across the cuff; and its cloth is measured on the arm itself, so that
+        // it is the same arm wherever it is made. line: from the wrist to the middle knuckle.
+        C.joint = (a, s, W, Y, Z, line) => { const X = rgTurn(Y, Z).map(q => q * s); for (let c = a; c < n; c++) { const d = [v[c * 7] - W[0], v[c * 7 + 1] - W[1], v[c * 7 + 2] - W[2]], y = rgDot3(d, Y), q = Math.max(0, Math.min(1, (0.004 - y) / 0.036)); m[c * 4 + 2] += 256 * Math.round(32 * q * q * (3 - 2 * q)); w[c * 3] = rgDot3(d, X) + s; w[c * 3 + 1] = y; w[c * 3 + 2] = rgDot3(d, Z); } C.limbs.push({ part: C.part, w: W, y: Y, z: Z, line, hub: rgAdd(W, Y, -0.014) }); };
+        // How open each corner from a on is to the light: a coarse grid of what is solid (the parts `by`), then up to ten ways out from the corner.
+        C.shade = (a, by) => {
+            const s = 0.005, X = 70, Y = 250, Z = 80, B = new Uint8Array(X * Y * Z), cell = (x, y, z) => { const i = Math.floor((x + 0.17) / s), j = Math.floor((y + 0.36) / s), k = Math.floor((z + 0.23) / s); return i < 0 || j < 0 || k < 0 || i >= X || j >= Y || k >= Z ? -1 : i + X * (j + Y * k); };
+            for (let t = 0; t < n; t += 3) { if (!by.includes(Math.floor(m[t * 4 + 2] % 256 / 32))) continue; const i = t * 7, e = k => Math.hypot(v[i + 7 * k] - v[i], v[i + 7 * k + 1] - v[i + 1], v[i + 7 * k + 2] - v[i + 2]), q = Math.min(24, Math.ceil(Math.max(e(1), e(2)) / 0.0048)) || 1; for (let u = 0; u <= q; u++) for (let w = 0; w <= q - u; w++) { const b = u / q, c = w / q, d = 1 - b - c, k = cell(v[i] * d + v[i + 7] * b + v[i + 14] * c, v[i + 1] * d + v[i + 8] * b + v[i + 15] * c, v[i + 2] * d + v[i + 9] * b + v[i + 16] * c); if (k >= 0) B[k] = 1; } }
+            const ways = Array.from({ length: 14 }, (_, i) => { const z = 1 - (i + 0.5) / 7, r = Math.sqrt(1 - z * z); return [r * Math.cos(2.4 * i), r * Math.sin(2.4 * i), z]; });
+            for (let c = a; c < n; c++) { const i = c * 7, g = Math.hypot(v[i + 3], v[i + 4], v[i + 5]) || 1, x = v[i + 3] / g, y = v[i + 4] / g, z = v[i + 5] / g; let all = 0, hit = 0, twin = 0; for (const o of [3, 2, 5, 9]) { const j = i - o * 7; if (c - o >= a && v[j] === v[i] && v[j + 1] === v[i + 1] && v[j + 2] === v[i + 2] && v[j + 3] === v[i + 3] && v[j + 4] === v[i + 4]) { twin = o; break; } } if (twin) { m[c * 4 + 3] += m[(c - twin) * 4 + 3] % 2 - 1; continue; } for (const d of ways) { const k = d[0] * x + d[1] * y + d[2] * z; if (k < 0.2) continue; all += k; for (let h = 0.007; h < 0.03; h += 0.0085) { const e = cell(v[i] + x * 0.006 + d[0] * h, v[i + 1] + y * 0.006 + d[1] * h, v[i + 2] + z * 0.006 + d[2] * h); if (e >= 0 && B[e]) { hit += k * (1.12 - h * 22); break; } } } m[c * 4 + 3] += Math.max(0.12, 1 - 0.95 * hit / all) - 1; }
+        };
+        C.done = () => { const clear = n; late.forEach(([p, f]) => { C.part = p; f(); }); const o = v.slice(0, n * 7); o.more = m.slice(0, n * 4);
+            // For the graphics chip: every corner once (.all: .wide numbers, 11 to 13 where its pattern is measured, after them its second shape) and which make each triangle (.at).
+            const at = o.at = new Uint32Array(n), own = new Uint32Array(n); let u = 0; for (let c = 0; c < n; c++) { at[c] = c; for (const k of [3, 2, 5, 9]) { const d = c - k; if (d < 0) continue; let same = true; for (let i = 0; i < 7 && same; i++) same = v[c * 7 + i] === v[d * 7 + i]; for (let i = 0; i < 4 && same; i++) same = m[c * 4 + i] === m[d * 4 + i]; if (same) { at[c] = at[d]; break; } } if (at[c] === c) own[c] = u++; }
+            const wide = o.wide = alt.length ? 20 : 14, all = o.all = new Float32Array(u * wide); for (let c = 0; c < n; c++) { if (at[c] === c) { const j = own[c] * wide; for (let i = 0; i < 7; i++) all[j + i] = v[c * 7 + i]; for (let i = 0; i < 4; i++) all[j + 7 + i] = m[c * 4 + i]; for (let i = 0; i < 3; i++) all[j + 11 + i] = w[c * 3 + i]; if (wide > 14) { const [a, z] = alt.find(q => c >= q[0] && c < q[0] + q[1].length / 7) || [0, v]; for (let i = 0; i < 6; i++) all[j + 14 + i] = z[(c - a) * 7 + i]; } } at[c] = own[at[c]]; }
+            // Every triangle wound the way it faces, so that the far sides of things can be left out.
+            for (let t = 0; t < n; t += 3) { const a = t * 7, b = a + 7, c = a + 14, x1 = v[b] - v[a], y1 = v[b + 1] - v[a + 1], z1 = v[b + 2] - v[a + 2], x2 = v[c] - v[a], y2 = v[c + 1] - v[a + 1], z2 = v[c + 2] - v[a + 2]; if ((y1 * z2 - z1 * y2) * (v[a + 3] + v[b + 3] + v[c + 3]) + (z1 * x2 - x1 * z2) * (v[a + 4] + v[b + 4] + v[c + 4]) + (x1 * y2 - y1 * x2) * (v[a + 5] + v[b + 5] + v[c + 5]) < 0) { const q = at[t]; at[t] = at[t + 1]; at[t + 1] = q; } }
+            o.clear = clear; o.load = C.load || clear; o.mid = C.mid; o.limbs = C.limbs; return o; };
+        return C;
+    }
+    // A line of points with its corners rounded: q of the shorter side is given to each bend, in k steps.
+    function rgBend(pts, q = 0.4, k = 4) {
+        const out = [pts[0]]; for (let i = 1; i < pts.length - 1; i++) { const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], ba = rgAdd(a, b, -1), bc = rgAdd(c, b, -1), la = Math.hypot(...ba), lc = Math.hypot(...bc), d = q * Math.min(la, lc), p = rgAdd(b, ba, d / la), r = rgAdd(b, bc, d / lc); for (let j = 0; j <= k; j++) { const t = j / k; out.push([0, 1, 2].map(x => p[x] * (1 - t) * (1 - t) + 2 * b[x] * t * (1 - t) + r[x] * t * t)); } }
+        out.push(pts[pts.length - 1]); return out;
+    }
+    // An arm in its kit, straight from elbow to knuckles: it bends at the wrist when it is drawn (rglReach). s: 1 right, -1 left; W its wrist, Y from there to the knuckles, Z out
+    // of the back of the hand. near(p): how far p is from what it holds: the fingers close round it, joint after joint, as far as they go. o: seat: the palm goes to it first;
+    // bend { finger: its three bends }, thumb (its two joints and tip, or told on the hand: at => them), nail: which way its back looks, watch: where round the wrist it sits, from the back of the arm; long: how much of the arm there is.
+    function rgArm(C, s, W, Y, Z, near, o) {
+        Y = rgOne(Y); Z = rgOne(rgAdd(Z, Y, -rgDot3(Z, Y))); const X = rgTurn(Y, Z).map(v => v * s), from = C.count(), knit = '#565040', hide = '#2B2824', guard = '#202225', tape = '#4A412F', at = (x, y, z) => rgAdd(rgAdd(rgAdd(W, X, x), Y, y), Z, z);
+        const wide = y => 0.0285 + 0.0135 * Math.sin(Math.min(1, Math.max(0, y) / 0.075) * 1.5708), deep = y => 0.0205 - 0.0045 * Math.min(1, Math.max(0, y) / 0.08);
+        if (o.seat) { const gap = () => { let g = 1; for (let y = 0.02; y < 0.09; y += 0.012) for (let x = -0.028; x < 0.03; x += 0.011) g = Math.min(g, near(at(x, y, -deep(y)))); return g; }; for (let i = 0; i < 60; i++) { const g = gap(); if (Math.abs(g - 0.0005) < 0.0004) break; W = rgAdd(W, Z, g > 0 ? -0.8 * g : 0.0012 - g); } }
+        // The hand: narrow at the wrist, broad and flat at the knuckles, thick at the ball of the thumb.
+        const N = 18, bow = v => Math.sign(v) * Math.pow(Math.abs(v), 0.8);
+        const ring = (y, k, dz) => Array.from({ length: N }, (_, j) => { const t = j / N * 6.2832, c = Math.cos(t), e = Math.sin(t), x = wide(y) * k * bow(c), z = deep(y) * k * bow(e) + dz, ball = e < 0.3 && c < 0.2 ? 0.0065 * Math.exp(-(((y - 0.034) / 0.022) ** 2)) * Math.min(1, (0.3 - e) * 1.4) * (0.4 - c) : 0; return at(x - 0.4 * ball, y - 0.16 * Math.max(0, x) * Math.min(1, y / 0.06), z - ball); });
+        C.skin([-0.012, 0.004, 0.018, 0.032, 0.046, 0.06, 0.073, 0.084].map(y => ring(y, 1, 0)).concat([[0.092, 0.93], [0.098, 0.72], [0.1, 0.05]].map(([y, k]) => ring(y, k, -0.001))), { g: (i, j) => (j >= N / 2 ? [hide, 'hide'] : [knit, 'knit']) });
+        // Fingers: where each starts, its three lengths, how thick, how far it leans out. The little one keeps with the one beside it.
+        const kept = [];
+        [[-0.0305, 0.089, [0.043, 0.026, 0.02], 0.0098, -0.05], [-0.0102, 0.094, [0.047, 0.03, 0.021], 0.0102, -0.01], [0.0102, 0.09, [0.044, 0.028, 0.02], 0.0098, 0.03], [0.0292, 0.081, [0.035, 0.021, 0.018], 0.0089, 0.09]].forEach(([x, y, long, r, lean], f) => {
+            const set = (o.bend || {})[f], D = rgOne(rgAdd(Y, X, lean + ((o.lean || {})[f] || 0))), J = [at(x, y - 0.024, -0.001), at(x, y, 0.0005)], most = f === 3 ? kept.map(b => b + 0.3) : [1.6, 1.75, 1.1], way = a => rgAdd(D.map(v => v * Math.cos(a)), Z, -Math.sin(a)), dirs = []; let a = 0;
+            long.forEach((l, j) => { const p = J[J.length - 1]; let b = set ? set[j] : Math.min(most[j], [1.6, 1.75, 1.1][j]); if (!set) for (; b > [-0.1, 0.05, 0.05][j]; b -= 0.04) if ([0.25, 0.5, 0.75, 1].every(q => near(rgAdd(p, way(a + b), l * q)) > r * 0.86)) break; a += b; kept[j] = b; dirs.push(way(a)); J.push(rgAdd(p, dirs[j], l)); });
+            const path = rgBend(J, 0.36, 4), L = path.length, n = 12;
+            C.tube(path, (k, i) => { const kn = [3, 8, 13].reduce((t, q) => t + 0.0007 * Math.exp(-(((i - q) / 1.1) ** 2)), 0); return [r * (1.02 - 0.14 * k) + kn * 0.6, r * (0.98 - 0.16 * k) + kn]; }, { side: X.map(v => v * s), n, g: (i, j) => (j >= 1 && j < n / 2 - 1 && i <= L + 1 ? [knit, 'knit'] : [hide, 'hide']) });
+            // Pads over the first two bones; the joints between them stay free to bend.
+            [[1, 0.24, 0.86, 1], [2, 0.26, 0.8, 0.86]].forEach(([i, q0, q1, k]) => { const d = dirs[i - 1], up = rgOne(rgTurn(X, d).map(v => v * s)); C.tube([q0, (q0 + q1) / 2, q1].map(q => rgAdd(rgAdd(J[i], d, long[i - 1] * q), up, r * 0.5 * k)), () => [r * 0.74 * k, r * 0.68 * k], { side: X, n: 10, ink: guard, g: 'guard' }); });
+        });
+        // The thumb, from its ball; nail: which way its back looks.
+        { const J = [at(-0.02, 0.012, -0.006), ...(typeof o.thumb === 'function' ? o.thumb(at) : o.thumb)], path = rgBend(J, 0.36, 4), L = path.length, d = rgOne(rgAdd(J[2], J[1], -1)), nail = o.nail || Z, up = rgOne(rgAdd(nail, d, -rgDot3(nail, d))), side = rgTurn(up, d); C.tube(path, k => [0.0165 - 0.0062 * Math.min(1, k * 1.35), 0.0158 - 0.0066 * Math.min(1, k * 1.35)], { side: side.map(v => -v), n: 12, g: (i, j) => (j >= 1 && j < 5 && i < L + 1 ? [knit, 'knit'] : [hide, 'hide']) }); C.tube([0.2, 0.5, 0.82].map(q => rgAdd(rgAdd(J[1], rgAdd(J[2], J[1], -1), q), up, 0.0066)), () => [0.0082, 0.0066], { side, n: 10, ink: guard, g: 'guard' }); }
+        // The guard over the knuckles: one moulded shell, a hump a knuckle, its rim let into the glove.
+        C.skin(Array.from({ length: 11 }, (_, i) => Array.from({ length: 26 }, (_, j) => { const k = j / 12.5 - 1, q = i / 10, x = k * 0.0405 * Math.cbrt(Math.max(0.02, 1 - Math.pow(Math.abs(2 * q - 1), 7))) + 0.0004, y = 0.054 + 0.05 * q - 0.16 * Math.max(0, x), edge = Math.max(0, Math.min(1, 6 * q, 5 * (1 - q), 7 * (1 - Math.abs(k)))), hump = [-0.0305, -0.0102, 0.0102, 0.0292].reduce((t, c) => Math.max(t, Math.exp(-(((x - c) / 0.0068) ** 2))), 0) * Math.exp(-(((q - 0.66) / 0.3) ** 2)); return at(x, y, deep(y) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / (wide(y) + 0.001), 2.5)), 0.4) - 0.0035 + 0.0065 * Math.pow(edge, 0.6) + 0.0052 * hump - 0.013 * (Math.max(0, q - 0.66) / 0.34) ** 2); })), { open: true, inn: at(0, 0.07, -0.05), ink: guard, g: 'guard' });
+        C.skin(Array.from({ length: 15 }, (_, i) => Array.from({ length: 11 }, (_, j) => { const q = i / 14, k = j / 5 - 1, x = k * (0.017 + 0.008 * q) + 0.002, y = 0.004 + 0.044 * q, e = Math.max(0, Math.min(1, 9 * q, 9 * (1 - q), 5 * (1 - Math.abs(k)))); return at(x, y, deep(y) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / wide(y), 2.5)), 0.4) - 0.002 + e * (0.0036 + 0.0013 * Math.sin(q * 25))); })), { open: true, inn: at(0, 0.03, -0.05), ink: '#34322C', g: 'guard' });
+        [0, N / 2].forEach(j => C.tube([0.004, 0.018, 0.032, 0.046, 0.06, 0.073].map(y => { const p = ring(y, 1, 0)[j]; return rgAdd(p, X, (j ? -1 : 1) * 0.0002); }), () => 0.001, { side: Z, n: 5, ink: '#8A7A58', g: 'web', ends: 0 }));
+        // The sleeve, d metres behind the wrist: slim there, thick below the elbow. on(d, t, h): on it, t round from the back of the arm, h off it.
+        const long = o.long || 0.42, up = Z, out = rgTurn(Y, Z).map(v => -v), T = d => at(0, -d, 0), swell = d => { const q = Math.min(1, Math.max(0, d - 0.03) / 0.19); return q * q * (3 - 2 * q); }, ra = d => 0.0305 + 0.0175 * swell(d), rb = d => 0.0245 + 0.0205 * swell(d), on = (d, t, h = 0) => rgAdd(rgAdd(T(d), up, Math.cos(t) * (rb(d) + h)), out, Math.sin(t) * (ra(d) + h));
+        const fold = (d, t) => { const c = Math.exp(-(d - 0.028) / 0.035); return 0.0019 * c * Math.sin(d * 430 + 1.6 * Math.sin(t + 1) + 0.8 * Math.sin(2 * t)) + 0.0017 * (1 - c) * Math.sin(d * 95 + 2 * t + 1.4 * Math.sin(t * 2 + d * 30)) + 0.0011 * (1 - c) * Math.sin(d * 60 - 3 * t); }, hoop = (rows, n, look, fine) => C.skin(rows.map(([d, h]) => Array.from({ length: n }, (_, j) => { const t = j / n * 6.2832; return on(d, t, h + (fine ? fine(d, t) : 0)); })), look);
+        const M = 36; hoop(Array.from({ length: M }, (_, i) => [0.027 + (long - 0.027) * Math.pow(i / (M - 1), 1.5), 0]), 24, { ink: '#8A7B5C', g: 'camo' }, fold);
+        // The cuff: a stretch band, a strap round it with its tab.
+        C.tube([0.008, 0.001, -0.012, -0.026, -0.0335, -0.0345].map(y => at(0, y, 0)), (k, i) => [[0.0288, 0.0212], [0.0302, 0.0226], [0.0308, 0.0236], [0.0324, 0.0262], [0.0326, 0.0266], [0.0306, 0.0246]][i], { side: X.map(v => v * s), n: 20, ink: hide, g: 'knit', ends: 0 });
+        C.tube([-0.0045, -0.0068, -0.0182, -0.0205].map(y => at(0, y, 0)), (k, i) => (i % 3 ? [0.0328, 0.0252] : [0.0308, 0.0232]), { side: X.map(v => v * s), n: 20, ink: tape, g: 'web', ends: 0 });
+        C.skin(Array.from({ length: 5 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const q = i / 4, k = j / 8, e = Math.min(1, 5 * k, 5 * (1 - k), 4 * q, 4 * (1 - q)), t = 0.95 + 1.15 * k; return at(Math.cos(t) * (0.0332 + 0.0018 * e), -0.0036 - 0.0178 * q, Math.sin(t) * (0.0255 + 0.0024 * e)); })), { open: true, inn: at(0, -0.012, 0), ink: guard, g: 'guard' });
+        // Guards on the forearm and the elbow, and what straps them on.
+        const strap = d => hoop([[d - 0.0105, 0.001], [d - 0.009, 0.0038], [d + 0.009, 0.0038], [d + 0.0105, 0.001]], 24, { ink: tape, g: 'web' }), shell = (d0, d1, a, lift, n, form) => C.skin(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: 17 }, (_, j) => { const k = i / n, w = j / 8 - 1, e = Math.max(0, Math.min(1, 7 * k, 7 * (1 - k), 6 * (1 - Math.abs(w)))); return on(d0 + (d1 - d0) * k, w * a * (1 - 0.22 * k), lift * Math.pow(e, 0.6) + form(k, w) * e - 0.002); })), { open: true, inn: T((d0 + d1) / 2), ink: guard, g: 'guard' });
+        strap(0.142); strap(0.222); shell(0.115, 0.25, 1.12, 0.008, 20, (k, w) => 0.0034 * Math.exp(-((w / 0.2) ** 2)) + 0.0016 * Math.sin(k * 31) * (Math.abs(w) > 0.3 ? 1 : 0.2)); shell(0.285, 0.36, 1.5, 0.011, 7, (k, w) => 0.007 * Math.sin(Math.PI * k) * (1 - w * w));
+        // The wrist unit: a case on the sleeve close behind the cuff, set askew so that you can read it with the arm out, its face lit.
+        if (o.watch) {
+            const d = 0.064, t = o.watch, F = Y.map(v => -v), u = rgOne(rgAdd(up.map(v => v * Math.cos(t) / rb(d)), out, Math.sin(t) / ra(d))), w = rgTurn(F, u), c = on(d, t), P = (a, b, h) => rgAdd(rgAdd(rgAdd(c, F, a * 0.866 + b * 0.5), w, b * 0.866 - a * 0.5), u, h), lid = (a, b, r1, h0, h1, ink, g) => C.skin([[1, h0], [1, h1 - 0.0012], [0.965, h1 - 0.0003], [0.93, h1], [0.02, h1]].map(([k, h]) => C.round(-a, a, -b, b, r1, 3).map(([x, y]) => P(x * k, y * k, h))), { ink, g });
+            strap(d); lid(0.0186, 0.017, 0.0055, -0.009, 0.007, guard, 'guard'); lid(0.0152, 0.0138, 0.003, 0.0045, 0.008, '#0B0D10', 'poly'); C.face(P(0.0126, -0.0114, 0.0084), P(0.0126, 0.0114, 0.0084), P(-0.0126, 0.0114, 0.0084), P(-0.0126, -0.0114, 0.0084), u, '#8FF0C0', 'dial'); [0.0052, -0.006].forEach(a => C.tube([P(a, -0.0165, 0.002), P(a, -0.0198, 0.002)], () => 0.0024, { side: F, n: 8, ink: '#5A5C62', g: 'steel' }));
+        }
+        C.joint(from, s, W, Y, Z, rgOne(rgAdd(at(-0.0102, 0.094, 0.0005), W, -1)));
+    }
+    // How far a point is from a box leaning by a in the plane of y and z.
+    const rgBox = (c, h, a = 0) => { const k = Math.cos(a), s = Math.sin(a); return p => { const x = Math.abs(p[0] - c[0]) - h[0], b = p[1] - c[1], d = p[2] - c[2], y = Math.abs(b * k + d * s) - h[1], z = Math.abs(d * k - b * s) - h[2]; return Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(0, Math.max(x, y, z)); }; };
+    // The guns, in their own space (metres): x right, y along the barrel, z up. RG_SIGHT: how high the red dot's window sits; RG_WATCH: where round the left wrist its unit is.
+    const RG_SIGHT = 0.0885, RG_WATCH = 2.72;
+    // Made in steps, a step a frame: the gun, then each arm. done(mesh) at the end.
+    function rgGunMesh(kind) { let m; rgGunSteps(kind, x => { m = x; }).forEach(f => f()); return m; }
+    function rgGunSteps(kind, done) {
+        if (kind === 'nade') return rgNadeSteps(done);
+        kind = { boltw: 'bolt' }[kind] || kind; const B = {}, H = RG_GRASP[kind], K = RG_GRASP[kind + '+'], all = [0, 1, 2, 3, 5, 6]; if (kind === 'knife') return [() => done(rgGunBody(kind))];
+        const arm = (part, by, f) => () => { const C = B.C, n = C.count(); if (part === 4) C.load = n; C.part = part; f(C); C.part = 0; C.shade(n, by); };
+        // Whose hands: on the grip, on the fore-end, and the one that loads.
+        return [() => { Object.assign(B, rgGunBody(kind)); B.C.shade(0, [0, 1, 2, 6]); },
+            arm(5, all, C => rgArm(C, 1, [0.004, -0.139, kind === 'pistol' ? -0.03 : -0.036], [0.33, 0.93, 0.1], [0.9, -0.36, 0.2], B.near, { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] })),
+            arm(3, all, C => rgArm(C, -1, H.w, H.y, H.z, B.fore, { seat: H.seat, thumb: H.thumb, nail: H.nail || [-0.75, -0.2, 0.6], watch: RG_WATCH })),
+            arm(4, [2, 4, 7], C => rgArm(C, K.s || -1, K.w, K.y, K.z, K.on, { thumb: K.thumb, bend: K.bend, nail: K.nail || [-0.6, -0.4, 0.6], watch: K.s ? null : RG_WATCH })), () => done(B.C.done())];
+    }
+    function rgGunBody(kind) {
+        const C = rgClay(), { bar, plate, slab, round, frame, rod, chain, tube } = C, both = f => [-1, 1].forEach(f), row = (n, f) => { for (let i = 0; i < n; i++) f(i); };
+        const steel = '#4A4D55', black = '#1D1E22', grey = '#2C2D33', hole = '#060608', brass = '#B98A3C', smg = kind === 'smg', bolt = kind === 'bolt', lynx = kind === 'lynx', rifle = kind === 'rifle', shot = kind === 'shotgun', in_ = (p, f) => { const o = C.part; C.part = p; f(); C.part = o; };
+        C.mid = [[0, 0, 0], [0, 0, 0], [0, 0.05, -0.02], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
         if (kind === 'knife') {
-            // s runs up the blade, t to its edge, m out of its flat.
-            const c = [0, 0.3, 0.012], b = [0, 0.8, 0.6], m = [0, 0.6, -0.8], K = (s, t = 0, q = 0) => [c[0] + t, c[1] + b[1] * s + m[1] * q, c[2] + b[2] * s + m[2] * q], cut = [[0.066, -0.0135, 0, 0.0135], [0.085, -0.0135, 0, 0.0148], [0.17, -0.0135, -0.001, 0.0142], [0.207, -0.0125, -0.003, 0.0098], [0.234, -0.0086, -0.0045, 0.0028], [0.25, -0.004, -0.004, -0.004]];
-            for (let i = 1; i < cut.length; i++) { const [p, q] = [cut[i - 1], cut[i]], w = 0.0021; [1, -1].forEach(o => { flat([K(p[0], p[1], o * w), K(q[0], q[1], o * w), K(q[0], q[2], o * w), K(p[0], p[2], o * w)], m.map(v => v * o), num('#7C808A'), 2); flat([K(p[0], p[2], o * w), K(q[0], q[2], o * w), K(q[0], q[3]), K(p[0], p[3])], [0.42, m[1] * o * 0.9, m[2] * o * 0.9], num('#DDE1E8'), 2); }); flat([K(p[0], p[1], w), K(q[0], q[1], w), K(q[0], q[1], -w), K(p[0], p[1], -w)], [-1, 0, 0], num('#5A5D66'), 2); }
-            rod(K(0.06, -0.02), K(0.06, 0.022), 0.0062, 0.0062, black, 2, 8); rod(K(-0.056), K(0.055), 0.0125, 0.0125, '#2A2320', 1, 12); rod(K(-0.063), K(-0.057), 0.0136, 0.0136, steel, 2, 12);
-            rod(K(-0.034, -0.022, 0.004), K(0.036, -0.022, 0.004), 0.0185, 0.0195, glove, 1, 14); rod(K(-0.028, -0.018), [0, 0.236, -0.012], 0.0215, 0.0245, glove, 1, 14);
-            for (let i = 0; i < 4; i++) { const s = -0.033 + i * 0.0205; chain([K(s, -0.026, 0.014), K(s, -0.002, 0.0265), K(s, 0.0235, 0.014), K(s, 0.024, -0.008)], 0.0098, glove); }
-            chain([K(0.03, -0.024, -0.012), K(0.043, -0.002, -0.0245), K(0.036, 0.02, -0.02)], 0.0102, glove); arm([0, 0.25, -0.008], [0, 0.21, -0.016], [0, -0.13, -0.05]);
-            return out;
+            // s runs up the blade, t to its edge, q out of its flat.
+            const c = [0, 0.3, 0.012], b = [0, 0.8, 0.6], m = [0, 0.6, -0.8], K = (s, t = 0, q = 0) => [c[0] + t, c[1] + b[1] * s + m[1] * q, c[2] + b[2] * s + m[2] * q], cut = [[0.066, -0.0135, 0, 0.0135], [0.085, -0.0135, 0, 0.0148], [0.17, -0.0135, -0.001, 0.0142], [0.207, -0.0125, -0.003, 0.0098], [0.234, -0.0086, -0.0045, 0.0028], [0.25, -0.004, -0.004, -0.004]], face = (p, n, k) => { for (let i = 2; i < p.length; i++) C.tri(p[0], p[i - 1], p[i], n, k); };
+            for (let i = 1; i < cut.length; i++) { const [p, q] = [cut[i - 1], cut[i]], w = 0.0021; [1, -1].forEach(o => { face([K(p[0], p[1], o * w), K(q[0], q[1], o * w), K(q[0], q[2], o * w), K(p[0], p[2], o * w)], m.map(v => v * o), '#3E4048'); face([K(p[0], p[2], o * w), K(q[0], q[2], o * w), K(q[0], q[3]), K(p[0], p[3])], rgOne([0.42, m[1] * o * 0.9, m[2] * o * 0.9]), '#DDE1E8'); }); face([K(p[0], p[1], w), K(q[0], q[1], w), K(q[0], q[1], -w), K(p[0], p[1], -w)], [-1, 0, 0], '#5A5D66'); }
+            rod(K(0.06, -0.022), K(0.06, 0.024), 0.0066, 0.0066, black, 2, 12); tube([K(-0.056), K(-0.03), K(0), K(0.03), K(0.055)], (k, i) => [[0.0135, 0.011], [0.0122, 0.0102], [0.0135, 0.0112], [0.0122, 0.0102], [0.013, 0.011]][i], { side: [1, 0, 0], n: 14, ink: '#26231F', g: 'guard' }); rod(K(-0.066), K(-0.057), 0.0125, 0.0136, steel, 2, 14);
+            // The fist round it, the thumb along its back.
+            const g = p => { const d = rgAdd(p, c, -1), s = Math.max(-0.06, Math.min(0.06, rgDot3(d, b))); return Math.hypot(...rgAdd(d, b, -s)) - 0.0115; };
+            C.shade(0, [0]); const n = C.count(); C.part = 3; rgArm(C, -1, [-0.051, 0.246, 0.04], [0.35, 0.8, -0.48], [-0.864, 0.21, -0.28], g, { long: 0.36, thumb: [-0.012, 0.024, 0.05].map((s, i) => K(s, -0.013 + 0.004 * i, -0.0205)), nail: [-0.4, -0.55, 0.75], watch: RG_WATCH }); C.shade(n, [0, 3]); C.limbs[0].elbow = [-0.07, -0.08, -0.01];
+            return C.done();
         }
         // A telescopic sight: its eyepiece at y0, its middle at height z, k times the size.
         const scope = (y0, z, k) => {
-            const at = y => y0 + y * k, tube = (a, b, r0, r1, g = 1) => rod([0, at(a), z], [0, at(b), z], r0 * k, r1 * k, black, g, 18);
-            tube(0, 0.03, 0.0205, 0.0205); tube(0.03, 0.085, 0.0195, 0.0135); tube(0.085, 0.3, 0.0135, 0.0135); tube(0.3, 0.355, 0.0135, 0.0245); tube(0.355, 0.405, 0.0255, 0.0255); rod([0, at(0.408), z], [0, at(0.411), z], 0.0215 * k, 0.0215 * k, '#43589E', 3, 18); rod([0, at(-0.012), z], [0, at(-0.01), z], 0.016 * k, 0.016 * k, '#0B0D14', 1, 18);
-            rod([0, at(0.185), z + 0.013 * k], [0, at(0.185), z + 0.03 * k], 0.0105 * k, 0.0105 * k, '#2C2D33', 2, 14); rod([0.013 * k, at(0.185), z], [0.029 * k, at(0.185), z], 0.0105 * k, 0.0105 * k, '#2C2D33', 2, 14);
-            [0.115, 0.265].forEach(y => bar([[-0.0075, 0.045], [0.0075, 0.045], [0.017 * k, z], [0.012 * k, z + 0.0155 * k], [-0.012 * k, z + 0.0155 * k], [-0.017 * k, z]], at(y) - 0.011, at(y) + 0.011, '#2C2D33', 2));
+            const at = y => y0 + y * k, pipe = (a, b, r0, r1, g = 1, c) => rod([0, at(a), z], [0, at(b), z], r0 * k, r1 * k, black, g, 22, c);
+            pipe(0, 0.03, 0.0205, 0.0205, 'guard'); pipe(0.03, 0.085, 0.0195, 0.0135, 2, 0); pipe(0.085, 0.3, 0.0135, 0.0135, 2, 0); pipe(0.3, 0.355, 0.0135, 0.0245, 2, 0); pipe(0.355, 0.405, 0.0255, 0.0255, 2); rod([0, at(0.4045), z], [0, at(0.4058), z], 0.0218 * k, 0.0218 * k, '#43589E', 3, 22); rod([0, at(-0.0008), z], [0, at(0.001), z], 0.0172 * k, 0.0172 * k, '#0B0D14', 1, 22); row(9, i => rod([0, at(0.036 + i * 0.0034), z], [0, at(0.0376 + i * 0.0034), z], (0.0199 - i * 0.0004) * k, (0.0199 - i * 0.0004) * k, grey, 1, 22));
+            rod([0, at(0.185), z + 0.013 * k], [0, at(0.185), z + 0.03 * k], 0.0105 * k, 0.0105 * k, grey, 2, 18); rod([0.013 * k, at(0.185), z], [0.029 * k, at(0.185), z], 0.0105 * k, 0.0105 * k, grey, 2, 18); rod([-0.013 * k, at(0.185), z], [-0.027 * k, at(0.185), z], 0.0115 * k, 0.0115 * k, grey, 2, 18);
+            [0.115, 0.265].forEach(y => { bar([[-0.0075, 0.045], [0.0075, 0.045], [0.017 * k, z], [0.012 * k, z + 0.0155 * k], [-0.012 * k, z + 0.0155 * k], [-0.017 * k, z]], at(y) - 0.011, at(y) + 0.011, grey, 2); both(s => [-0.006, 0.006].forEach(d => rod([s * 0.0125 * k, at(y) + d, z + 0.013 * k], [s * 0.0125 * k, at(y) + d, z + 0.0185 * k], 0.0024, 0.0024, steel, 2, 8))); });
         };
-        if (bolt) {
-            const olive = '#6A7050', dark = '#4B5139';
-            rod([0, 0.15, 0.036], [0, 0.72, 0.036], 0.0125, 0.0098, '#3A3C42', 2, 14); rod([0, 0.72, 0.036], [0, 0.8, 0.036], 0.0165, 0.0165, '#2C2D33', 2, 14); [0.735, 0.757, 0.779].forEach(y => [-1, 1].forEach(s => plate([[y - 0.005, 0.028], [y + 0.005, 0.028], [y + 0.005, 0.044], [y - 0.005, 0.044]], 0.002, '#08080A', 1, s * 0.0162))); rod([0, 0.799, 0.036], [0, 0.8035, 0.036], 0.0062, 0.0062, '#050506');
-            bar(slab(0.0185, 0.012, 0.054, 0.008), -0.125, 0.16, steel, 2); plate([[-0.035, 0.03], [0.062, 0.03], [0.062, 0.05], [-0.035, 0.05]], 0.001, '#0A0A0C', 1, 0.0185); bar(slab(0.0125, 0.052, 0.0585, 0.002), -0.11, 0.15, black);
-            bar(slab(0.0245, -0.02, 0.026, 0.009), 0.09, 0.43, olive); bar(slab(0.023, -0.022, 0.02, 0.005), -0.13, 0.09, olive); for (let i = 0; i < 5; i++) [-1, 1].forEach(s => plate([[0.29 + i * 0.026, -0.008], [0.304 + i * 0.026, -0.008], [0.304 + i * 0.026, 0.01], [0.29 + i * 0.026, 0.01]], 0.001, dark, 1, s * 0.0246));
-            plate([[-0.12, 0.03], [-0.42, 0.036], [-0.42, -0.012], [-0.3, -0.012], [-0.12, -0.012]], 0.036, olive); plate([[-0.3, -0.01], [-0.42, -0.01], [-0.42, -0.1], [-0.37, -0.1]], 0.036, olive); plate([[-0.1, -0.084], [-0.38, -0.098], [-0.38, -0.076], [-0.09, -0.066]], 0.03, olive); plate([[-0.42, 0.036], [-0.438, 0.034], [-0.438, -0.1], [-0.42, -0.1]], 0.038, black); bar(slab(0.02, 0.034, 0.05, 0.007), -0.36, -0.19, dark);
-            plate([[-0.085, 0.006], [-0.032, 0.006], [-0.05, -0.09], [-0.106, -0.09]], 0.031, dark); plate([[0.022, -0.018], [0.098, -0.018], [0.098, -0.072], [0.026, -0.066]], 0.026, '#26272C');
-            [-1, 1].forEach(s => rod([s * 0.013, 0.41, -0.024], [s * 0.017, 0.2, -0.034], 0.0052, 0.0052, '#2C2D33', 2, 8)); scope(-0.2, 0.098, 1);
-            // The bolt: its handle down at rest, up and in the hand when worked.
-            const h = work ? [[0.019, -0.062, 0.04], [0.047, -0.07, 0.053], [0.053, -0.072, 0.056]] : [[0.019, -0.062, 0.036], [0.043, -0.074, 0.016], [0.048, -0.077, 0.011]]; rod(h[0], h[1], 0.0048, 0.0048, '#8A8D96', 5, 10); rod(h[1], h[2], 0.0098, 0.0098, '#1D1E22', 4, 12); rod([0, -0.13, 0.038], [0, -0.155, 0.038], 0.0125, 0.011, '#8A8D96', 5, 14);
+        // A rail on top: a rib with teeth across it. Slots down both sides of a handguard, x out.
+        const rail = (y0, y1, z, ink = black) => { bar([[-0.0085, z - 0.004], [0.0085, z - 0.004], [0.0105, z], [-0.0105, z]], y0, y1, ink, 2, 0.0006); for (let y = y0 + 0.003; y < y1 - 0.004; y += 0.01) bar([[-0.0105, z - 0.0005], [0.0105, z - 0.0005], [0.0093, z + 0.0032], [-0.0093, z + 0.0032]], y, y + 0.0053, ink, 2, 0.0005); };
+        const slots = (y0, n, x, z, long = 0.028, step = 0.036) => both(s => row(n, i => { const y = y0 + i * step; plate(round(y - 0.0018, y + long + 0.0018, z - 0.0055, z + 0.0055, 0.0055), 0.0006, black, 1, s * x, 0.0002); plate(round(y, y + long, z - 0.0038, z + 0.0038, 0.0038), 0.0008, hole, 'dark', s * (x + 0.0001), 0); }));
+        // The red dot: a housing on a mount, two panes, its wheel and battery. The dot itself is drawn on the screen, where the bullet goes.
+        const dot = (y, z0) => {
+            const z = RG_SIGHT, box = (w, a, b, r, k) => round(-w, w, a, b, r, k).map(p => p);
+            bar([[-0.0125, z0], [0.0125, z0], [0.0125, z0 + 0.006], [0.0105, z0 + 0.0085], [-0.0105, z0 + 0.0085], [-0.0125, z0 + 0.006]], y - 0.024, y + 0.026, black, 2); bar([[-0.0155, z0 - 0.002], [-0.0115, z0 - 0.002], [-0.0115, z0 + 0.006], [-0.0155, z0 + 0.006]], y - 0.012, y + 0.014, steel, 2); rod([-0.0155, y + 0.001, z0 + 0.002], [-0.0195, y + 0.001, z0 + 0.002], 0.0052, 0.0052, grey, 2, 12);
+            frame(box(0.0262, z - 0.0215, z + 0.0208, 0.0075, 4), box(0.0218, z - 0.0165, z + 0.0168, 0.0052, 4), y - 0.017, y + 0.02, '#25262B', 'guard', 0.0013); frame(box(0.0276, z - 0.0222, z + 0.0222, 0.0082, 4), box(0.0232, z - 0.0178, z + 0.018, 0.006, 4), y + 0.012, y + 0.029, black, 'guard', 0.0013);
+            rod([0.0262, y + 0.002, z + 0.002], [0.0335, y + 0.002, z + 0.002], 0.0078, 0.0078, grey, 2, 18); rod([0.0333, y + 0.002, z + 0.002], [0.0342, y + 0.002, z + 0.002], 0.0044, 0.0044, black, 1, 12); bar(slab(0.0045, z + 0.0198, z + 0.0238, 0.001), y - 0.006, y + 0.006, grey, 2); both(s => rod([-0.0262, y + s * 0.0055, z - 0.004], [-0.0276, y + s * 0.0055, z - 0.004], 0.0036, 0.0036, '#3A3B40', 'guard', 10));
+            const pane = (q, w, h, k) => () => C.face([-w, q, z - h], [w, q, z - h], [w, q, z + h], [-w, q, z + h], [0, -1, 0], k, 'glass'); C.late(pane(y + 0.018, 0.0226, 0.0174, '#8CB8E8')); C.late(pane(y - 0.012, 0.0219, 0.0167, '#E89A5A'));
+        };
+        // A magazine, curved along its way down: rows of [y middle, z, half its depth].
+        const mag = (rows, w, ink, rib = 5) => in_(2, () => {
+            const top = rows[0], n = rows.length - 1, out = (i, k = 1) => { const [y, z, h] = rows[i], a = rows[Math.min(n, i + 1)], b = rows[Math.max(0, i - 1)], t = Math.atan2(a[0] - b[0], b[1] - a[1]); return round(-h * k, h * k, -w * k, w * k, 0.004, 3).map(([p, x]) => [x, y + p * Math.cos(t), z + p * Math.sin(t)]); };
+            C.skin(rows.map((_, i) => out(i)), { ink, g: 'guard' }); for (let i = 1; i < rib; i++) { const t = 0.3 + 0.62 * i / rib, q = t * n, j = Math.min(n - 1, Math.floor(q)), f = q - j, [a, b] = [rows[j], rows[j + 1]], [y, z, h] = a.map((v, m) => v + (b[m] - v) * f), k = Math.atan2(b[0] - a[0], a[1] - b[1]); both(s => rod([s * w, y - h * 0.62 * Math.cos(k), z - h * 0.62 * Math.sin(k)], [s * w, y + h * 0.62 * Math.cos(k), z + h * 0.62 * Math.sin(k)], 0.0014, 0.0014, ink, 'guard', 6)); }
+            const b = rows[n], a = rows[n - 1], k = Math.atan2(b[0] - a[0], a[1] - b[1]), foot = (h, z) => round(-b[2] - h, b[2] + h, -w - 0.0022, w + 0.0022, 0.0045, 3).map(([p, x]) => [x, b[0] + p * Math.cos(k) + z * Math.sin(k), b[1] + p * Math.sin(k) - z * Math.cos(k)]); C.skin([foot(-0.004, -0.001), foot(0.002, 0), foot(0.0035, 0.004), foot(0.003, 0.011), foot(-0.002, 0.0128), foot(-b[2] + 0.0002, 0.013)], { ink: black, g: 'guard' });
+            C.skin([out(0, 1), out(0, 0.94), out(0, 0.02)].map((r, i) => r.map(p => [p[0], p[1], p[2] + (i ? 0.0006 : 0)])), { ink: hole, g: 'dark' }); row(2, i => { const z = top[1] + 0.001 - i * 0.004, x = i ? -0.003 : 0.003; rod([x, top[0] - top[2] * 0.82, z], [x, top[0] + top[2] * 0.3, z], 0.0046, 0.0046, brass, 2, 10); rod([x, top[0] + top[2] * 0.3, z], [x, top[0] + top[2] * 0.82, z], 0.0042, 0.0016, '#A5603A', 2, 10); });
+        });
+        const grip = (y, ink = black, w = 0.029) => { const P = (a, z) => [y + a, z]; plate([P(0.026, 0.008), P(0.021, -0.012), P(0.021, -0.03), P(0.0115, -0.062), P(0.008, -0.088), P(-0.0395, -0.09), P(-0.042, -0.083), P(-0.03, -0.045), P(-0.0235, -0.012), P(-0.031, 0.008)], w, ink, 'guard', 0, 0.0052); };
+        const guard = (y, z, ink = black) => { tube(rgBend([[0, y, z], [0, y - 0.002, z - 0.03], [0, y + 0.046, z - 0.033], [0, y + 0.058, z - 0.012], [0, y + 0.058, z]], 0.4, 4), () => [0.0052, 0.0022], { side: [1, 0, 0], n: 10, ink, g: 2 }); chain([[0, y + 0.027, z + 0.002], [0, y + 0.021, z - 0.012], [0, y + 0.026, z - 0.022]], 0.0028, '#3A3B42', 2); };
+        let held = [rgBox([0, -0.068, -0.04], [0.0135, 0.0245, 0.05], -0.17)], fore = null;
+        // The short one and the long one are built alike: L.
+        const carbine = L => {
+            const { tan, g0, g1, muz, y0 } = L, z = 0.029;
+            bar(slab(0.0178, 0.012, 0.0515, 0.008, 0.002), y0, g0, L.top, 2, 0.0016); bar(slab(0.0165, -0.013, 0.014, 0.002, 0.004), -0.118, 0.012, L.low, L.stuff, 0.0018); bar([[-0.0182, -0.052], [0.0182, -0.052], [0.0172, 0.013], [-0.0172, 0.013]], 0.012, 0.012 + L.well, L.low, L.stuff, 0.002); bar([[-0.0196, -0.058], [0.0196, -0.058], [0.0186, -0.046], [-0.0186, -0.046]], 0.009, 0.015 + L.well, L.low, L.stuff, 0.002);
+            // Handguard, rail, barrel, muzzle.
+            bar(slab(L.wide, 0.002, 0.0515, 0.0085, 0.0085), g0, g1, tan, L.stuff, 0.002); bar(slab(L.wide + 0.001, 0.004, 0.0505, 0.0085, 0.0085), g0 - 0.002, g0 + 0.007, black, 2); slots(g0 + 0.017, L.slots, L.wide, 0.0265); both(s => row(L.slots, i => rod([s * (L.wide - 0.004), g0 + 0.027 + i * 0.036, 0.0475], [s * (L.wide - 0.0015), g0 + 0.027 + i * 0.036, 0.0497], 0.0045, 0.0045, hole, 'dark', 10, 0))); rail(y0 + 0.004, g1 - 0.002, 0.0555);
+            rod([0, g1 - 0.01, z], [0, muz - 0.034, z], 0.0078, 0.0078, '#34363C', 2, 16); rod([0, muz - 0.036, z], [0, muz, z], 0.0112, 0.0112, black, 2, 18, 0.0016); row(3, i => rod([0, muz - 0.028 + i * 0.0085, z], [0, muz - 0.0245 + i * 0.0085, z], 0.01135, 0.01135, hole, 'dark', 18, 0)); rod([0, muz - 0.0005, z], [0, muz + 0.0003, z], 0.0056, 0.0056, hole, 'dark', 14, 0);
+            // What the hand works on the left: the charging handle in its slot, the bolt catch, the selector; on the right the port and the magazine's button.
+            plate(round(0.004, g0 - 0.006, 0.0335, 0.0405, 0.0034), 0.0006, hole, 'dark', -0.0179, 0); in_(6, () => { rod([-0.014, g0 - 0.015, 0.037], [-0.029, g0 - 0.015, 0.037], 0.0036, 0.0036, steel, 2, 12); tube([[-0.0255, g0 - 0.015, 0.037], [-0.0385, g0 - 0.013, 0.037]], k => 0.0062 + 0.0008 * k, { side: [0, 1, 0], n: 12, ink: black, g: 'guard' }); });
+            plate([[-0.016, -0.004], [0.004, -0.002], [0.004, 0.012], [-0.004, 0.018], [-0.016, 0.012]], 0.0036, grey, 2, -0.0182); both(s => { rod([s * 0.0165, -0.082, 0.001], [s * 0.0192, -0.082, 0.001], 0.0058, 0.0058, grey, 2, 14); plate([[-0.085, -0.002], [-0.062, 0.002], [-0.062, 0.0055], [-0.085, 0.0045]], 0.0036, grey, 2, s * 0.0198); [[-0.104, -0.004], [0.004, -0.0085]].forEach(([y, h]) => rod([s * 0.016, y, h], [s * 0.0176, y, h], 0.0034, 0.0034, steel, 2, 12)); }); rod([0.0165, 0.006, -0.006], [0.0205, 0.006, -0.006], 0.0052, 0.0052, grey, 2, 12); plate(round(-0.05, 0.022, 0.017, 0.037, 0.003), 0.0008, hole, 'dark', 0.0178, 0); plate(round(-0.047, 0.02, 0.02, 0.0345, 0.0025), 0.0008, steel, 2, 0.0179, 0.0002); plate([[-0.054, 0.015], [-0.045, 0.015], [-0.05, 0.04], [-0.062, 0.04]], 0.006, L.top, 2, 0.02);
+            row(L.lines, i => both(s => plate([[y0 + 0.012 + i * 0.0125, 0.017], [y0 + 0.0155 + i * 0.0125, 0.017], [y0 + 0.0225 + i * 0.0125, 0.0325], [y0 + 0.019 + i * 0.0125, 0.0325]], 0.0008, hole, 'dark', s * 0.0178, 0)));
+            grip(-0.06); guard(-0.034, -0.011); mag(L.mag, 0.0128, L.clip); dot(L.dot, 0.0585);
+        };
+        if (smg) {
+            carbine({ y0: -0.15, g0: 0.092, g1: 0.226, muz: 0.268, wide: 0.0205, well: 0.052, slots: 3, lines: 5, tan: '#3A3C42', top: '#33353B', low: '#26272C', clip: '#2B2C31', stuff: 'poly', dot: -0.012, mag: [[0.0385, 0.004, 0.0185], [0.0385, -0.03, 0.0185], [0.0395, -0.06, 0.0185], [0.043, -0.09, 0.0182], [0.049, -0.118, 0.018], [0.0565, -0.142, 0.0178]] });
+            // A folding stock: two arms, a pad.
+            bar(slab(0.0168, 0.008, 0.046, 0.007, 0.004), -0.163, -0.15, black, 2, 0.002); both(s => rod([s * 0.0105, -0.16, 0.034], [s * 0.0105, -0.292, 0.034], 0.0056, 0.0056, grey, 2, 12)); plate([[-0.28, 0.048], [-0.302, 0.048], [-0.309, 0.03], [-0.306, -0.07], [-0.296, -0.078], [-0.29, -0.07], [-0.288, 0.012]], 0.031, black, 'guard', 0, 0.004); bar(slab(0.0165, 0.041, 0.0475, 0.004), -0.285, -0.2, black, 'guard', 0.002);
+            fore = rgBox([0, 0.16, 0.026], [0.0205, 0.07, 0.024]);
+        } else if (rifle) {
+            carbine({ y0: -0.165, g0: 0.1, g1: 0.352, muz: 0.45, wide: 0.0215, well: 0.066, slots: 6, lines: 5, tan: '#8D7B58', top: '#84734F', low: '#7C6C4B', clip: '#2B2C31', stuff: 'poly', dot: -0.012, mag: [[0.0455, 0.004, 0.0255], [0.046, -0.035, 0.0255], [0.05, -0.07, 0.0253], [0.0585, -0.105, 0.025], [0.071, -0.138, 0.0247], [0.086, -0.166, 0.0243]] });
+            rod([0, -0.165, 0.03], [0, -0.31, 0.03], 0.0145, 0.0145, '#34363C', 2, 18); plate([[-0.215, 0.05], [-0.372, 0.052], [-0.384, 0.044], [-0.388, -0.072], [-0.366, -0.08], [-0.33, -0.03], [-0.25, -0.004], [-0.215, 0.008]], 0.033, '#8D7B58', 'poly', 0, 0.006); plate([[-0.383, 0.05], [-0.398, 0.046], [-0.402, -0.074], [-0.386, -0.082]], 0.036, black, 'guard', 0, 0.004); bar(slab(0.018, 0.047, 0.0555, 0.006), -0.34, -0.225, '#8D7B58', 'poly', 0.003);
+            // A light on its left, a vertical stop under it.
+            rod([-0.029, 0.27, 0.035], [-0.029, 0.335, 0.035], 0.0088, 0.0088, black, 2, 16); rod([-0.029, 0.33, 0.035], [-0.029, 0.352, 0.035], 0.0092, 0.0118, black, 2, 16); rod([-0.029, 0.3515, 0.035], [-0.029, 0.3525, 0.035], 0.0096, 0.0096, '#5E6A7C', 'poly', 16, 0); plate([[0.29, 0.028], [0.318, 0.028], [0.318, 0.042], [0.29, 0.042]], 0.012, black, 'guard', -0.0235);
+            fore = rgBox([0, 0.23, 0.026], [0.0215, 0.13, 0.025]);
+        } else if (shot) {
+            const olive = '#4A4C40', z = 0.036;
+            bar(slab(0.0182, -0.008, 0.052, 0.012, 0.007), -0.135, 0.122, '#2E3036', 2, 0.002); rod([0, 0.12, z], [0, 0.56, z], 0.0115, 0.0112, '#34363C', 2, 18); rod([0, 0.558, z], [0, 0.5604, z], 0.0092, 0.0092, hole, 'dark', 16, 0); rod([0, 0.12, 0.006], [0, 0.515, 0.006], 0.0122, 0.0122, '#2A2B31', 2, 18); rod([0, 0.512, 0.006], [0, 0.532, 0.006], 0.0136, 0.0128, black, 2, 18); bar(slab(0.0125, -0.004, 0.046, 0.005, 0.005), 0.485, 0.499, black, 2, 0.0014);
+            // The shield over the barrel, its holes; the sights: a ring behind, a lit bead in front.
+            tube([[0, 0.13, z], [0, 0.44, z]], () => 0.0148, { side: [1, 0, 0], n: 20, ink: '#24262B', g: 'steel', ends: 0 }); row(9, i => [-0.9, 0, 0.9].forEach(t => { const u = [Math.sin(t), 0, Math.cos(t)], p = rgAdd([0, 0.156 + i * 0.031, z], u, 0.0142); rod(p, rgAdd(p, u, 0.0009), 0.0058, 0.0058, hole, 'dark', 10, 0); }));
+            rail(-0.12, 0.075, 0.0555); bar(slab(0.012, 0.058, 0.066, 0.003), -0.098, -0.072, black, 2); frame(round(-0.0095, 0.0095, 0.064, 0.0845, 0.009, 5), round(-0.0062, 0.0062, 0.0678, 0.0802, 0.0061, 5), -0.089, -0.083, black, 2); both(s => plate([[-0.096, 0.062], [-0.076, 0.062], [-0.081, 0.084], [-0.089, 0.084]], 0.0024, black, 2, s * 0.0118));
+            bar([[-0.0035, 0.046], [0.0035, 0.046], [0.0016, 0.071], [-0.0016, 0.071]], 0.532, 0.548, black, 2); rod([0, 0.5312, 0.0725], [0, 0.55, 0.0725], 0.0021, 0.0021, '#FF6A3C', 3, 8); bar(slab(0.004, 0.044, 0.05, 0.002), 0.525, 0.553, black, 2);
+            // The pump, grooved, on its two bars.
+            in_(6, () => { rod([0, 0.238, 0.006], [0, 0.372, 0.006], 0.0212, 0.0212, olive, 'guard', 20, 0.003); row(9, i => rod([0, 0.252 + i * 0.0125, 0.006], [0, 0.2585 + i * 0.0125, 0.006], 0.0228, 0.0228, olive, 'guard', 20, 0.0012)); both(s => bar([[s * 0.0135, 0.012], [s * 0.0165, 0.012], [s * 0.0165, 0.02], [s * 0.0135, 0.02]], 0.1, 0.24, steel, 2)); }); plate(round(-0.046, 0.034, 0.014, 0.038, 0.004), 0.0008, hole, 'dark', 0.0182, 0); in_(1, () => plate(round(-0.043, 0.031, 0.0165, 0.0355, 0.003), 0.0008, '#8A8D96', 2, 0.0184, 0.0002)); plate(round(-0.02, 0.06, -0.0102, 0.0102, 0.004).map(([y, x]) => [y, x - 0.008]), 0.016, hole, 'dark');
+            // Six more on its flank.
+            plate(round(-0.092, 0.062, -0.004, 0.044, 0.004), 0.004, black, 'guard', -0.0202, 0.0012); row(6, i => { const y = -0.079 + i * 0.0255; rod([-0.0315, y, -0.012], [-0.0315, y, 0.003], 0.0104, 0.0104, brass, 2, 14); rod([-0.0315, y, 0.002], [-0.0315, y, 0.052], 0.0099, 0.0099, '#8E2A22', 'poly', 14, 0.0016); }); plate(round(-0.092, 0.062, 0.012, 0.03, 0.003), 0.0032, '#2A2620', 'web', -0.0425, 0.0008);
+            grip(-0.06, olive); guard(-0.034, -0.007); plate([[-0.13, 0.044], [-0.36, 0.036], [-0.366, -0.084], [-0.34, -0.092], [-0.25, -0.03], [-0.13, -0.006]], 0.034, olive, 'poly', 0, 0.007); plate([[-0.36, 0.038], [-0.382, 0.034], [-0.388, -0.086], [-0.364, -0.094]], 0.037, black, 'guard', 0, 0.005);
+            in_(7, () => { rod([0.0, 0.004, -0.0185], [0.0, 0.02, -0.0185], 0.0104, 0.0104, brass, 2, 14); rod([0.0, 0.019, -0.0185], [0.0, 0.066, -0.0185], 0.0099, 0.0099, '#8E2A22', 'poly', 14, 0.0016); });
+            fore = p => Math.hypot(p[0], p[2] - 0.006) - 0.0222;
+        } else if (bolt) {
+            const olive = '#5C6246', dark = '#444A34';
+            rod([0, 0.15, 0.036], [0, 0.72, 0.036], 0.0125, 0.0098, '#3A3C42', 2, 18, 0); rod([0, 0.72, 0.036], [0, 0.8, 0.036], 0.0165, 0.0165, grey, 2, 18); [0.735, 0.757, 0.779].forEach(y => both(s => plate([[y - 0.005, 0.028], [y + 0.005, 0.028], [y + 0.005, 0.044], [y - 0.005, 0.044]], 0.002, hole, 'dark', s * 0.0162, 0))); rod([0, 0.799, 0.036], [0, 0.8005, 0.036], 0.0062, 0.0062, hole, 'dark', 12, 0);
+            bar(slab(0.0185, 0.012, 0.054, 0.008), -0.125, 0.16, steel, 2, 0.0016); plate([[-0.035, 0.03], [0.062, 0.03], [0.062, 0.05], [-0.035, 0.05]], 0.001, hole, 'dark', 0.0185, 0); rail(-0.112, 0.152, 0.057);
+            bar(slab(0.0245, -0.02, 0.026, 0.009, 0.007), 0.09, 0.43, olive, 'poly', 0.003); bar(slab(0.023, -0.022, 0.02, 0.005, 0.004), -0.13, 0.09, olive, 'poly', 0.002); slots(0.27, 4, 0.0246, 0.004, 0.024, 0.034);
+            plate([[-0.12, 0.03], [-0.42, 0.036], [-0.42, -0.012], [-0.3, -0.012], [-0.12, -0.012]], 0.036, olive, 'poly', 0, 0.005); plate([[-0.3, -0.01], [-0.42, -0.01], [-0.42, -0.1], [-0.37, -0.1]], 0.036, olive, 'poly', 0, 0.004); plate([[-0.1, -0.084], [-0.38, -0.098], [-0.38, -0.076], [-0.09, -0.066]], 0.03, olive, 'poly', 0, 0.004); plate([[-0.42, 0.036], [-0.438, 0.034], [-0.438, -0.1], [-0.42, -0.1]], 0.038, black, 'guard', 0, 0.004); bar(slab(0.02, 0.034, 0.05, 0.007), -0.36, -0.19, dark, 'guard', 0.003);
+            grip(-0.06, dark, 0.031); guard(-0.034, -0.016); plate([[0.022, -0.018], [0.098, -0.018], [0.098, -0.072], [0.026, -0.066]], 0.026, '#26272C', 'guard', 0, 0.002);
+            both(s => rod([s * 0.013, 0.41, -0.024], [s * 0.017, 0.2, -0.034], 0.0052, 0.0052, grey, 2, 10)); scope(-0.2, 0.098, 1);
+            // The bolt, and its handle down at rest.
+            in_(1, () => { rod([0, -0.128, 0.038], [0, -0.155, 0.038], 0.0125, 0.011, '#8A8D96', 2, 18); plate([[-0.03, 0.032], [0.058, 0.032], [0.058, 0.0485], [-0.03, 0.0485]], 0.001, '#8A8D96', 2, 0.0187, 0); }); in_(6, () => { rod([0.017, -0.062, 0.038], [0.044, -0.074, 0.018], 0.0048, 0.0052, '#8A8D96', 2, 12); tube([[0.044, -0.074, 0.018], [0.05, -0.0775, 0.0125]], () => 0.0096, { side: [0, 1, 0], n: 14, ink: black, g: 'steel' }); }); C.mid[6] = [0, -0.062, 0.038];
+            in_(7, () => { rod([0.034, -0.022, 0.05], [0.034, 0.02, 0.05], 0.0058, 0.0058, brass, 2, 12); rod([0.034, 0.02, 0.05], [0.034, 0.028, 0.05], 0.0058, 0.0042, brass, 2, 12, 0); rod([0.034, 0.028, 0.05], [0.034, 0.05, 0.05], 0.0041, 0.0008, '#A5603A', 2, 12, 0); });
+            fore = rgBox([0, 0.27, 0.003], [0.0245, 0.17, 0.023]);
         } else if (lynx) {
-            const tan = '#A2906A', dark = '#7F7050';
+            const tan = '#8F7D58', dark = '#75674A';
             // The whole barrel slides home into the shroud with each shot.
-            rod([0, 0.18, 0.022], [0, 0.74, 0.022], 0.0155, 0.0142, '#3A3C42', 5, 16); bar([[-0.03, 0.006], [-0.02, -0.004], [0.02, -0.004], [0.03, 0.006], [0.03, 0.038], [0.02, 0.048], [-0.02, 0.048], [-0.03, 0.038]], 0.735, 0.855, '#2C2D33', 5); [0.757, 0.789, 0.821].forEach(y => [-1, 1].forEach(s => plate([[y - 0.009, 0.01], [y + 0.007, 0.01], [y + 0.012, 0.034], [y - 0.004, 0.034]], 0.002, '#060608', 4, s * 0.0302))); rod([0, 0.854, 0.022], [0, 0.8585, 0.022], 0.0085, 0.0085, '#050506', 4);
-            bar(slab(0.027, -0.022, 0.06, 0.011), -0.43, 0.1, tan); bar(slab(0.0285, -0.014, 0.054, 0.011), 0.1, 0.38, dark); for (let i = 0; i < 4; i++) [-1, 1].forEach(s => plate([[0.135 + i * 0.056, 0.008], [0.168 + i * 0.056, 0.008], [0.176 + i * 0.056, 0.032], [0.143 + i * 0.056, 0.032]], 0.001, '#14130F', 1, s * 0.0286));
-            bar(slab(0.0125, 0.058, 0.07, 0.002), -0.2, 0.34, black); plate([[-0.42, 0.058], [-0.23, 0.058], [-0.245, 0.074], [-0.41, 0.074]], 0.038, black); plate([[-0.43, 0.06], [-0.455, 0.056], [-0.455, -0.07], [-0.43, -0.074]], 0.046, black); plate([[-0.43, -0.018], [-0.43, -0.074], [-0.37, -0.066], [-0.33, -0.018]], 0.042, tan);
-            plate([[-0.245, -0.02], [-0.14, -0.02], [-0.13, -0.122], [-0.238, -0.13]], 0.038, '#26272C'); plate([[-0.24, 0.022], [-0.15, 0.022], [-0.15, 0.046], [-0.24, 0.046]], 0.001, '#0A0A0C', 1, 0.0272); plate([[-0.085, 0.004], [-0.03, 0.004], [-0.048, -0.09], [-0.104, -0.09]], 0.031, black);
-            chain([[0, 0.24, 0.058], [0, 0.25, 0.1], [0, 0.35, 0.1], [0, 0.365, 0.05]], 0.0062, black); [-1, 1].forEach(s => rod([s * 0.021, 0.36, -0.016], [s * 0.025, 0.14, -0.03], 0.0062, 0.0062, '#2C2D33', 2, 8)); scope(-0.2, 0.112, 1.12);
-        } else if (!smg) {
-            bar(slab(0.0128, 0.023, 0.053, 0.0045), -0.088, 0.102, steel, 5); bar(slab(0.0118, 0.004, 0.0235, 0.002), -0.074, 0.088, black);
-            for (let i = 0; i < 6; i++) [-1, 1].forEach(s => plate([[-0.082 + i * 0.0052, 0.026], [-0.0795 + i * 0.0052, 0.026], [-0.0795 + i * 0.0052, 0.048], [-0.082 + i * 0.0052, 0.048]], 0.0008, black, 4, s * 0.0131));
-            plate([[0.002, 0.039], [0.034, 0.039], [0.034, 0.0505], [0.002, 0.0505]], 0.001, '#0C0C0E', 4, 0.0128); rod([0, 0.04, 0.038], [0, 0.104, 0.038], 0.0068, 0.0068, '#6A6D76', 2); rod([0, 0.1035, 0.038], [0, 0.1095, 0.038], 0.0046, 0.0046, '#050506');
-            plate([[-0.079, 0.012], [-0.03, 0.012], [-0.045, -0.086], [-0.1, -0.086]], 0.0265, black); plate([[-0.103, -0.085], [-0.042, -0.085], [-0.044, -0.094], [-0.104, -0.094]], 0.029, '#2C2D33');
-            bar([[-0.0022, 0.0525], [0.0022, 0.0525], [0.0022, 0.0595], [-0.0022, 0.0595]], 0.088, 0.094, black, 4); rod([0, 0.0872, 0.0572], [0, 0.0876, 0.0572], 0.0013, 0.0013, '#7CFFB0', 6, 6);
-            [-1, 1].forEach(s => { bar([[s * 0.0036, 0.0525], [s * 0.0092, 0.0525], [s * 0.0092, 0.0598], [s * 0.0036, 0.0598]], -0.082, -0.074, black, 4); rod([s * 0.0062, -0.0828, 0.0566], [s * 0.0062, -0.0824, 0.0566], 0.0011, 0.0011, '#7CFFB0', 6, 6); });
+            in_(1, () => { rod([0, 0.18, 0.022], [0, 0.74, 0.022], 0.0155, 0.0142, '#3A3C42', 2, 18, 0); bar([[-0.03, 0.006], [-0.02, -0.004], [0.02, -0.004], [0.03, 0.006], [0.03, 0.038], [0.02, 0.048], [-0.02, 0.048], [-0.03, 0.038]], 0.735, 0.855, grey, 2, 0.002); [0.757, 0.789, 0.821].forEach(y => both(s => plate([[y - 0.009, 0.01], [y + 0.007, 0.01], [y + 0.012, 0.034], [y - 0.004, 0.034]], 0.002, hole, 'dark', s * 0.0302, 0))); rod([0, 0.854, 0.022], [0, 0.8555, 0.022], 0.0085, 0.0085, hole, 'dark', 14, 0); });
+            bar(slab(0.027, -0.022, 0.06, 0.011, 0.004), -0.43, 0.1, tan, 2, 0.0024); bar(slab(0.0285, -0.014, 0.054, 0.011, 0.008), 0.1, 0.38, dark, 'poly', 0.003); slots(0.135, 4, 0.0286, 0.02, 0.034, 0.056);
+            rail(-0.2, 0.34, 0.063); plate([[-0.42, 0.058], [-0.23, 0.058], [-0.245, 0.074], [-0.41, 0.074]], 0.038, black, 'guard', 0, 0.005); plate([[-0.43, 0.06], [-0.455, 0.056], [-0.455, -0.07], [-0.43, -0.074]], 0.046, black, 'guard', 0, 0.006); plate([[-0.43, -0.018], [-0.43, -0.074], [-0.37, -0.066], [-0.33, -0.018]], 0.042, tan, 2, 0, 0.003);
+            in_(2, () => { plate([[-0.243, 0.0], [-0.142, 0.0], [-0.13, -0.122], [-0.238, -0.13]], 0.036, '#3A3C42', 2, 0, 0.004); plate([[-0.24, -0.126], [-0.128, -0.118], [-0.127, -0.13], [-0.24, -0.139]], 0.041, black, 'guard', 0, 0.003); both(s => row(3, i => plate([[-0.226 + i * 0.03, -0.03], [-0.22 + i * 0.03, -0.03], [-0.216 + i * 0.03, -0.112], [-0.222 + i * 0.03, -0.112]], 0.002, '#3A3C42', 2, s * 0.018, 0.0008))); rod([0, -0.232, 0.004], [0, -0.18, 0.004], 0.0098, 0.0098, brass, 2, 14); rod([0, -0.18, 0.004], [0, -0.148, 0.004], 0.0066, 0.0016, '#A5603A', 2, 12); }); C.mid[2] = [0, -0.19, -0.03];
+            both(s => plate([[-0.262, -0.02], [-0.246, -0.02], [-0.246, -0.044], [-0.258, -0.04]], 0.006, tan, 2, s * 0.022)); plate(round(-0.17, 0.05, 0.03, 0.042, 0.005), 0.0008, hole, 'dark', -0.0271, 0); in_(6, () => { rod([-0.02, 0.03, 0.036], [-0.045, 0.03, 0.036], 0.0052, 0.0052, '#8A8D96', 2, 14); tube([[-0.038, 0.03, 0.036], [-0.058, 0.032, 0.036]], () => 0.0088, { side: [0, 1, 0], n: 14, ink: black, g: 'guard' }); });
+            grip(-0.058, black, 0.031); guard(-0.034, -0.018); chain([[0, 0.24, 0.058], [0, 0.25, 0.1], [0, 0.35, 0.1], [0, 0.365, 0.05]], 0.0062, black, 'guard', 12); both(s => rod([s * 0.021, 0.36, -0.016], [s * 0.025, 0.14, -0.03], 0.0062, 0.0062, grey, 2, 10)); scope(-0.2, 0.112, 1.12);
+            fore = rgBox([0, 0.24, 0.02], [0.0285, 0.14, 0.034]);
         } else {
-            bar(slab(0.019, 0.004, 0.05, 0.007), -0.15, 0.12, steel, 2); bar(slab(0.016, 0.012, 0.044, 0.006), 0.12, 0.2, black); rod([0, 0.2, 0.029], [0, 0.262, 0.029], 0.0085, 0.0085, '#34363C', 2); rod([0, 0.261, 0.029], [0, 0.268, 0.029], 0.0058, 0.0058, '#050506');
-            for (let i = 0; i < 4; i++) [-1, 1].forEach(s => plate([[0.128 + i * 0.017, 0.02], [0.138 + i * 0.017, 0.02], [0.138 + i * 0.017, 0.036], [0.128 + i * 0.017, 0.036]], 0.001, '#0C0C0E', 1, s * 0.0163));
-            plate([[-0.085, 0.006], [-0.035, 0.006], [-0.05, -0.088], [-0.102, -0.088]], 0.028, black); plate([[0.03, 0.006], [0.064, 0.006], [0.074, -0.13], [0.042, -0.134]], 0.02, '#26272C'); plate([[-0.15, 0.044], [-0.15, 0.006], [-0.26, -0.03], [-0.27, 0.044]], 0.018, black);
-            bar([[-0.011, 0.05], [0.011, 0.05], [0.011, 0.055], [-0.011, 0.055]], -0.06, 0.01, black);
-            [-1, 1].forEach(s => bar([[s * 0.0125, 0.054], [s * 0.0155, 0.054], [s * 0.0155, 0.086], [s * 0.0125, 0.086]], -0.03, 0, black)); bar([[-0.0155, 0.086], [0.0155, 0.086], [0.0155, 0.089], [-0.0155, 0.089]], -0.03, 0, black); rod([0, -0.0152, 0.07], [0, -0.0148, 0.07], 0.0012, 0.0012, '#FF3B4E', 3, 6);
+            bar(slab(0.0128, 0.023, 0.053, 0.0045, 0.001), -0.088, 0.102, '#3C3F47', 5, 0.0012); bar(slab(0.0118, 0.0, 0.0235, 0.002, 0.003), -0.074, 0.09, black, 'guard'); bar([[-0.0105, -0.005], [0.0105, -0.005], [0.0118, 0.002], [-0.0118, 0.002]], 0.036, 0.09, black, 'guard'); row(3, i => bar([[-0.011, -0.0058], [0.011, -0.0058], [0.011, -0.003], [-0.011, -0.003]], 0.05 + i * 0.012, 0.054 + i * 0.012, hole, 'dark', 0));
+            both(s => { row(7, i => plate([[-0.0835 + i * 0.0052, 0.026], [-0.0812 + i * 0.0052, 0.026], [-0.0792 + i * 0.0052, 0.048], [-0.0815 + i * 0.0052, 0.048]], 0.0008, hole, 4, s * 0.0129, 0)); row(4, i => plate([[0.07 + i * 0.0052, 0.028], [0.0723 + i * 0.0052, 0.028], [0.0743 + i * 0.0052, 0.044], [0.072 + i * 0.0052, 0.044]], 0.0008, hole, 4, s * 0.0129, 0)); });
+            in_(1, () => plate(round(0.0, 0.036, 0.037, 0.0505, 0.002), 0.001, hole, 'dark', 0.0128, 0)); plate(round(0.002, 0.034, 0.039, 0.049, 0.002), 0.0006, '#8A8D96', 2, 0.0127, 0); rod([0, 0.04, 0.038], [0, 0.104, 0.038], 0.0068, 0.0068, '#6A6D76', 2, 16); rod([0, 0.1035, 0.038], [0, 0.1045, 0.038], 0.0046, 0.0046, hole, 'dark', 12, 0); rod([0, 0.09, 0.0265], [0, 0.1015, 0.0265], 0.0036, 0.0036, '#6A6D76', 5, 10);
+            grip(-0.0555, black, 0.0275); guard(-0.034, 0.001); both(s => { plate([[-0.04, 0.012], [-0.012, 0.012], [-0.012, 0.0165], [-0.04, 0.0175]], 0.003, grey, 2, s * 0.0128); rod([s * 0.0118, -0.03, -0.006], [s * 0.0152, -0.03, -0.006], 0.0042, 0.0042, grey, 2, 10); });
+            in_(2, () => { plate([[-0.074, 0.004], [-0.04, 0.004], [-0.055, -0.086], [-0.09, -0.086]], 0.0205, '#3A3C42', 2, 0, 0.002); plate(round(-0.102, -0.045, -0.0985, -0.0885, 0.003), 0.0285, black, 'guard', 0, 0.002); rod([0.0, -0.068, 0.006], [0, -0.05, 0.007], 0.0046, 0.0046, brass, 2, 10); rod([0, -0.05, 0.007], [0, -0.041, 0.0074], 0.0044, 0.002, '#A5603A', 2, 10); }); C.mid[2] = [0, -0.06, -0.02];
+            // Night sights.
+            bar([[-0.0022, 0.0525], [0.0022, 0.0525], [0.0022, 0.0595], [-0.0022, 0.0595]], 0.088, 0.094, black, 4, 0.0004); rod([0, 0.0872, 0.0572], [0, 0.0882, 0.0572], 0.0013, 0.0013, '#7CFFB0', 6, 8, 0);
+            both(s => { bar([[s * 0.0036, 0.0525], [s * 0.0092, 0.0525], [s * 0.0092, 0.0598], [s * 0.0036, 0.0598]], -0.082, -0.074, black, 4, 0.0004); rod([s * 0.0062, -0.0828, 0.0566], [s * 0.0062, -0.0818, 0.0566], 0.0011, 0.0011, '#7CFFB0', 6, 8, 0); });
+            held = [rgBox([0, -0.064, -0.04], [0.0128, 0.0245, 0.05], -0.17)]; fore = rgBox([0.003, -0.066, -0.045], [0.026, 0.044, 0.05], -0.17);
         }
-        chain([[0, -0.028, 0.006], [0, -0.03, -0.022], [0, 0.012, -0.026], [0, 0.024, -0.006], [0, 0.024, 0.006]], 0.0032, black); chain([[0, -0.006, 0.006], [0, -0.01, -0.016]], 0.0026, '#3A3B42');
-        // Gloves: the right hand round the grip, a finger on the trigger; the left cupped under it, or on the fore-end.
-        if (work) {
-            rod([0.066, -0.104, 0.05], [0.074, -0.096, 0.0], 0.0205, 0.0215, glove, 4, 14); for (let i = 0; i < 4; i++) { const z = 0.062 - i * 0.0175; chain([[0.071, -0.084, z], [0.06, -0.054, z + 0.002], [0.042, -0.058, z + 0.002]], 0.0094, glove, 4); }
-            chain([[0.058, -0.106, 0.066], [0.046, -0.092, 0.07], [0.04, -0.078, 0.066]], 0.0096, glove, 4); arm([0.072, -0.108, 0.01], [0.082, -0.128, -0.018], [0.17, -0.22, -0.4], 4);
-        } else {
-        rod([0.011, -0.09, -0.004], [0.017, -0.083, -0.062], 0.0205, 0.0215, glove, 1, 14); rod([0.024, -0.07, -0.006], [0.026, -0.066, -0.066], 0.0125, 0.012, glove, 1, 12);
-        for (let i = 0; i < 3; i++) { const z = -0.026 - i * 0.0185, y = -0.004 * i; chain([[0.027, -0.064 + y, z], [0.0225, -0.034 + y, z + 0.001], [0.004, -0.02 + y, z + 0.001]], 0.0094, glove); }
-        chain([[0.024, -0.068, 0.0], [0.0185, -0.034, 0.005], [0.0165, -0.008, 0.002], [0.006, 0.0, -0.008]], 0.0086, glove); chain([[-0.006, -0.094, 0.004], [-0.0195, -0.068, 0.012], [-0.0195, -0.03, 0.0135]], 0.0096, glove);
-        arm([0.018, -0.094, -0.042], [0.027, -0.109, -0.062], [0.12, -0.17, -0.42]);
-        }
-        if (one) return out;
-        if (smg || bolt || lynx) {
-            // How far out, how much wider, how much lower than on the SMG.
-            const [f, k, d] = smg ? [0, 1, 0] : bolt ? [0.13, 1.28, 0.026] : [0.08, 1.45, 0.02], P = (x, y, z) => [x * k, y + f, z - d];
-            for (let i = 0; i < 4; i++) { const y = 0.112 + i * 0.0195; chain([P(-0.027, y - 0.004, 0.004), P(-0.014, y, -0.0095), P(0.01, y + 0.002, -0.009), P(0.0225, y + 0.003, 0.01)], 0.0094, glove); }
-            chain([P(-0.026, 0.094, 0.01), P(-0.0245, 0.125, 0.028), P(-0.021, 0.155, 0.036)], 0.0094, glove); rod(P(-0.022, 0.1, -0.006), P(-0.02, 0.165, -0.012), 0.0165, 0.015, glove, 1, 14); arm(P(-0.026, 0.09, -0.016), P(-0.04, 0.068, -0.05), P(-0.16, -0.03, -0.42));
-        } else {
-            rod([-0.029, -0.06, -0.012], [-0.031, -0.054, -0.07], 0.0185, 0.0195, glove, 1, 14);
-            for (let i = 0; i < 4; i++) { const z = -0.018 - i * 0.0185, y = -0.004 * i; chain([[-0.032, -0.04 + y, z], [-0.021, -0.012 + y, z], [0.004, -0.004 + y, z], [0.0235, -0.018 + y, z]], 0.0094, glove); }
-            chain([[-0.03, -0.056, 0.0], [-0.0245, -0.022, 0.0035], [-0.0185, 0.01, 0.0055]], 0.0094, glove); arm([-0.034, -0.068, -0.05], [-0.046, -0.086, -0.07], [-0.15, -0.15, -0.42]);
-        }
-        return out;
+        return { C, near: held[0], fore };
     }
+    // The grenade, its middle at the origin. Parts: 2 its body (what flies: up to .body), 1 the spoon, 6 the ring and its pin. u: towards the spoon, which lies under the thumb
+    // of the right hand; the ring is across from the palm, where the left one finds it.
+    const RG_FUSE = -1.02, RG_RING = (() => { const c = Math.cos(RG_FUSE), s = Math.sin(RG_FUSE); return (u, w, z) => [u * c - w * s, u * s + w * c, z]; })();
+    function rgNadeBody(C) {
+        const { rod, tube } = C, at = RG_RING, R = 0.0318, olive = '#4E5230', gold = '#C99A1E', side = at(0, 1, 0), ball = (t, f, h = 0) => { const r = R + h; return [r * Math.cos(f) * Math.cos(t), r * Math.cos(f) * Math.sin(t), r * Math.sin(f) * 0.97]; };
+        C.part = 2; const lat = [-88, -76, -64, -52, -40, -29, -19, -10, -2.4, -1, 1, 2.4, 9, 17, 25, 32, 32.4, 41.6, 42, 50, 59, 68].map(d => d * Math.PI / 180);
+        // Two halves welded, a yellow band above the seam.
+        C.skin(lat.map((f, i) => Array.from({ length: 30 }, (_, j) => ball(j / 30 * 6.2832, f, i === 9 || i === 10 ? 0.0007 : 0))), { g: i => [i >= 16 && i <= 17 ? gold : olive, 'paint'] });
+        // Stencilled on it, towards you.
+        const mark = (text, t0, f0, h) => { const F = { F: [[0, 0, 0, 2], [0, 2, 1, 2], [0, 1.1, 0.8, 1.1]], R: [[0, 0, 0, 2], [0, 2, 1, 2], [1, 2, 1, 1], [0, 1, 1, 1], [0.4, 1, 1, 0]], A: [[0, 0, 0.5, 2], [0.5, 2, 1, 0], [0.2, 0.7, 0.8, 0.7]], G: [[1, 2, 0, 2], [0, 2, 0, 0], [0, 0, 1, 0], [1, 0, 1, 1], [0.5, 1, 1, 1]], M: [[0, 0, 0, 2], [0, 2, 0.5, 1], [0.5, 1, 1, 2], [1, 2, 1, 0]], 6: [[1, 2, 0, 2], [0, 2, 0, 0], [0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1]], 7: [[0, 2, 1, 2], [1, 2, 0.4, 0]] };
+            [...text].forEach((c, i) => (F[c] || []).forEach(([x0, y0, x1, y1]) => { const k = h / 2, x = i * 1.55 - text.length * 0.775 + 0.27, a = [(x + x0) * k, y0 * k], b = [(x + x1) * k, y1 * k], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l * 0.00042, (b[0] - a[0]) / l * 0.00042], e = [(b[0] - a[0]) / l * 0.0003, (b[1] - a[1]) / l * 0.0003], P = (p, s, m) => ball(t0 + (p[0] + n[0] * s + e[0] * m) / R / Math.cos(f0), f0 + (p[1] + n[1] * s + e[1] * m) / R, 0.00016), q = rgOne(P(a, 0, 0)); C.face(P(a, -1, -1), P(b, -1, 1), P(b, 1, 1), P(a, 1, -1), q, gold, 'paint'); })); };
+        mark('FRAG', -1.95, 0.2, 0.0062); mark('M67', -1.95, -0.06, 0.0056);
+        // The fuse: a threaded neck, a collar with flats, its head with two ears for the spoon.
+        rod([0, 0, 0.0268], [0, 0, 0.0325], 0.0128, 0.0122, '#5B5D52', 2, 18, 0); [0.0288, 0.0304].forEach(z => rod([0, 0, z], [0, 0, z + 0.0008], 0.0134, 0.0134, '#4A4C44', 2, 18, 0)); rod([0, 0, 0.032], [0, 0, 0.0362], 0.0142, 0.0142, '#6C6E66', 2, 6, 0.0009); rod([0, 0, 0.036], [0, 0, 0.0462], 0.0112, 0.0106, '#6C6E66', 2, 18, 0.0008);
+        [-1, 1].forEach(s => { const P = (u, z) => at(u, s * 0.0078, z), pts = [[-0.0066, 0.045], [0.0074, 0.045], [0.0074, 0.0515], [0.0052, 0.0546], [-0.0046, 0.0546], [-0.0066, 0.0525]], f = side.map(v => v * s), hub = [0, 1, 2].map(i => pts.reduce((t, p) => t + P(...p)[i] / 6, 0)); pts.forEach((p, i) => { const q = pts[(i + 1) % 6], a = P(...p), b = P(...q), e = f.map(v => v * -0.0022); C.tri(hub, a, b, f, '#6C6E66'); C.tri(a, b, rgAdd(b, e), rgOne(rgAdd(rgAdd(a, b), hub, -2)), '#6C6E66'); C.tri(a, rgAdd(b, e), rgAdd(a, e), rgOne(rgAdd(rgAdd(a, b), hub, -2)), '#6C6E66'); }); }); rod(at(-0.0035, -0.0084, 0.0522), at(-0.0035, 0.0084, 0.0522), 0.0011, 0.0011, '#8A8C84', 2, 8);
+        C.body = C.count();
+        // The spoon: over the head and down the side, a rib pressed into it.
+        C.part = 1; const lever = rgBend([[-0.0072, 0.0532], [-0.0042, 0.0563], [0.0098, 0.0566], [0.0226, 0.0478], [0.0345, 0.0265], [0.0378, 0.006], [0.0368, -0.0125], [0.0372, -0.0205]].map(([u, z]) => at(u, 0, z)), 0.42, 3);
+        tube(lever, k => [0.0064 - 0.0009 * k, 0.00095], { side, n: 10, ink: '#6A6E50', g: 'steel' }); tube(lever.slice(9, -3).map(p => rgAdd(p, rgOne([p[0], p[1], 0.3 * p[2]]), 0.0007)), () => [0.0017, 0.0009], { side, n: 6, ink: '#6A6E50', g: 'steel' });
+        // The ring, and the pin through both ears, its ends bent apart.
+        C.part = 6; const eye = [0.0036, -0.0142, 0.0508], hang = 0.32, c = [eye[0], eye[1] - 0.0128 * Math.cos(hang), eye[2] - 0.0128 * Math.sin(hang)]; tube(Array.from({ length: 27 }, (_, i) => { const t = (i - 1) / 24 * 6.2832; return at(c[0], c[1] + 0.0128 * Math.cos(t), c[2] + 0.0128 * Math.sin(t)); }), () => 0.00125, { side: at(1, 0, 0), n: 7, ink: '#A9ABA2', g: 'steel', ends: 0 });
+        rod(at(...eye), at(eye[0], 0.0112, eye[2]), 0.00115, 0.00105, '#A9ABA2', 2, 8); [[1, 0.0012], [-1, 0.0009]].forEach(([s, r]) => rod(at(eye[0], 0.0108, eye[2]), at(eye[0] + s * 0.0022, 0.0162, eye[2] + s * 0.0008), r, 0.0007, '#A9ABA2', 2, 6)); tube([[0, -0.0142], [0.0014, -0.0156], [0, -0.017], [-0.0014, -0.0156], [0, -0.0142]].map(([u, w]) => at(eye[0] + u, w, eye[2])), () => 0.0009, { side: [0, 0, 1], n: 6, ink: '#A9ABA2', g: 'steel', ends: 0 });
+        C.part = 0; C.mid = [[0, 0, 0], at(-0.0035, 0, 0.0522), [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], at(c[0], c[1], c[2]), [0, 0, 0]];
+    }
+    // Both arms round it, each in two shapes: closed (as they rest on it) and open (thrown, or held out to aim).
+    function rgNadeSteps(done) {
+        const C = rgClay(), ball = p => Math.hypot(...p) - 0.0322, both = p => Math.hypot(p[0] + 0.004, p[1] - 0.008, p[2] + 0.008) - 0.046, arm = (part, by, f) => () => { const n = C.count(), D = rgClay(); C.part = D.part = part; f(C, 0); f(D, 1); C.also(n, D); C.part = 0; C.shade(n, by); };
+        const R = [[0.052, -0.058, -0.014], [-0.12, 0.86, 0.5], [0.93, -0.1, 0.36]], L = [[-0.06, -0.017, -0.052], [0.42, 0.86, 0.28], [-0.61, 0.498, -0.615]];
+        return [() => { rgNadeBody(C); C.shade(0, [1, 2, 6]); },
+            arm(5, [1, 2, 5], (c, open) => rgArm(c, 1, ...R, ball, open ? { bend: { 0: [0.16, 0.3, 0.2], 1: [0.12, 0.26, 0.2], 2: [0.18, 0.3, 0.22], 3: [0.26, 0.36, 0.26] }, thumb: at => [at(-0.046, 0.044, -0.012), at(-0.061, 0.074, -0.016), at(-0.069, 0.099, -0.015)], nail: [-0.5, -0.4, 0.7] } : { thumb: [[0.024, -0.043, 0.02], [-0.001, -0.0455, 0.0215], [-0.0235, -0.037, 0.019]], nail: [-0.1, -0.8, 0.5] })),
+            arm(3, [1, 2, 3, 5], (c, open) => rgArm(c, -1, ...L, both, Object.assign({ watch: RG_WATCH, nail: [-0.7, -0.4, 0.5] }, open ? { bend: { 0: [0.06, 0.16, 0.1], 1: [0.16, 0.3, 0.2], 2: [0.26, 0.4, 0.26], 3: [0.36, 0.48, 0.32] }, thumb: at => [at(-0.047, 0.042, -0.01), at(-0.062, 0.072, -0.014), at(-0.071, 0.097, -0.014)] } : { bend: { 0: [1.02, 1.4, 0.55] }, thumb: at => [at(-0.043, 0.046, -0.02), at(-0.047, 0.075, -0.034), at(-0.041, 0.096, -0.05)] }))),
+            () => { const m = C.done(); m.body = C.body; done(m); }];
+    }
+    // Where the left hand holds each gun, and (+) the hand that loads it, as it is when the magazine is home: wrist, to the knuckles, back of the hand, thumb.
+    // Under the fore-end and against its left side, the fingers up its right one, the thumb along it. y: how far along the gun; x: half its width; z: its underside.
+    const RG_GRASP = (() => {
+        const hold = (y, x, z) => ({ seat: true, w: [-0.55 * x - 0.042, y - 0.029, z - 0.032], y: [0.64, 0.75, 0.14], z: [-0.239, 0.371, -0.893], thumb: [[-x - 0.0185, y + 0.012, z + 0.01], [-x - 0.0125, y + 0.042, z + 0.024], [-x - 0.009, y + 0.068, z + 0.032]] });
+        const clip = (y, z, x, on) => ({ w: [-x - 0.034, y - 0.078, z - 0.01], y: [0.25, 0.95, 0.12], z: [-0.95, 0.26, -0.1], on, thumb: [[-x - 0.017, y - 0.02, z + 0.014], [-x - 0.0125, y + 0.004, z + 0.035], [-x - 0.0105, y + 0.012, z + 0.056]] });
+        return {
+            smg: hold(0.128, 0.0205, 0.002), 'smg+': clip(0.045, -0.1, 0.0128, rgBox([0, 0.046, -0.09], [0.0128, 0.0185, 0.06], 0.12)),
+            rifle: hold(0.23, 0.0215, 0.002), 'rifle+': clip(0.062, -0.115, 0.0128, rgBox([0, 0.062, -0.1], [0.0128, 0.025, 0.075], 0.25)),
+            shotgun: hold(0.3, 0.0225, -0.0168), 'shotgun+': { w: [-0.03, -0.075, -0.062], y: [0.22, 0.95, 0.22], z: [-0.35, 0.3, -0.9], on: p => Math.hypot(p[0], p[2] + 0.0185) - 0.0104, bend: { 2: [0.75, 1.2, 0.8], 3: [0.95, 1.3, 0.9] }, thumb: [[-0.027, -0.034, -0.036], [-0.014, -0.012, -0.027], [-0.004, 0.0, -0.022]] },
+            bolt: hold(0.24, 0.0245, -0.02), 'bolt+': { s: 1, w: [0.092, -0.135, 0.0], y: [-0.36, 0.85, 0.36], z: [0.5, -0.1, 0.86], on: p => Math.hypot(p[0] - 0.047, p[1] + 0.076, p[2] - 0.015) - 0.0096, thumb: [[0.056, -0.108, 0.0], [0.045, -0.092, -0.006], [0.04, -0.08, 0.0]], nail: [-0.4, -0.5, -0.6] },
+            lynx: hold(0.22, 0.0285, -0.014), 'lynx+': clip(-0.185, -0.105, 0.018, rgBox([0, -0.187, -0.07], [0.018, 0.052, 0.065], 0.08)),
+            pistol: { w: [-0.057, -0.133, -0.046], y: [0.17, 0.97, 0.13], z: [-0.97, 0.17, 0.04], thumb: [[-0.0315, -0.07, -0.006], [-0.029, -0.036, 0.0015], [-0.0225, -0.005, 0.0045]] }, 'pistol+': clip(-0.072, -0.105, 0.0135, rgBox([0, -0.07, -0.08], [0.012, 0.019, 0.05], -0.17))
+        };
+    })();

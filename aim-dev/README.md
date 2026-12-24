@@ -26,7 +26,9 @@ node aim-dev/flow-run.js [part…]   # real mouse and key flows with an emulated
 node aim-dev/perf-check.js          # speed on this PC's GPU, docked and Max, 1× and 2×; a gate (exits 1)
 node aim-dev/range-bot.js           # times of three bots on every mode: look here after changing a course
 start aim-dev/range.html            # the whole game without the portal (?max=1 &pick=loop &theme=cyber &w=316)
-start aim-dev/body-look.html        # the zombies' look test: one, walking (its options are at the top of the file)
+start aim-dev/zombies.html          # the zombies to play: waves in the street, cards, the brute, the lift (?office=1 as an office PC, ?officer=1 his first wave, 6 if not said; F2 the speed; the squad: ?name=Ali&server=ws://127.0.0.1:7777)
+node aim-dev/squad-local.js 2       # the squad alone: opens the game, two bots join the squad you open
+start aim-dev/body-look.html        # the zombies' look test: one to turn round, or 24 in the street or The Depot, with its speed (options: top of the file; ?office=1: as an office PC shows it)
 start aim-dev/range-look.html       # one still from any spot (?hall=depot&x=22&y=14&yaw=-15&fx=1; hall=long)
 start pool-dev/sound-board.html     # every sound, to hear
 ```
@@ -47,7 +49,17 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 | `range-ui.js` | the panel, the loop, mouse and keys, camera and gun movement, effects, storage, Max. What the host calls |
 | `range-hud.js` | the print: the run's numbers and crosshair on a canvas, the menus, pause, results and settings as elements |
 | `range-theme.css` | the theme block. White print on the picture in every scheme; a theme gives only accent, face and corners |
-| `range-body.js` | the zombies' bodies: sculpted from lumps, meshed, painted once by the GPU, posed. **A look test: not in `load.js` `FILES`, so not in the userscript,** until its look is approved |
+| `range-town.js` | the zombies' first arena: a ruined block at night, its shops, cars, baked light, fires and sky. It hooks into `range-gl.js` (`w.build` and what that answers). `rtTop`: how high things really are |
+| `range-match.js` | the zombies' rules for one to four players, 30 steps a second, nothing drawn: who is there, where a shot hits, heads by hits, bites, climbing, blood thirst, the brute, cards (`RM_CARDS`), the lift, waves, the way to you, going down and being picked up |
+| `range-blast.js` | what blows up: grenades in hand and in the air, red barrels, cars that burn like a fuse, what an explosion does and how it looks |
+| `range-horde.js` | how that looks and reads: the events `RG_MORE.horde` (alone) and `RG_MORE.squad` (online), the print, Tab |
+| `range-noise.js` | how it sounds: the street, the zombies, blasts. No held tones in the street: they were heard as machine beeps |
+| `range-lobby.js` | the squad's part of the menu: servers, squads, who sits where. The connection is Pool's (`pool-net.js`) |
+| `range-net.js` | the squad online, over Pool's connection: tables, your own steps at once and set right by the server, everybody else a tenth of a second ago. Its first part is what server and tab do alike |
+| `range-squad.js` | a teammate: his body, kit and mask, his poses, his gun, his name over him |
+| `rules.js` | gives Node the rules out of these files, without the drawing: `mp-server/range.js` plays a squad's match with them |
+| `squad-local.js` | try the squad alone: a server for this PC only, bots as mates, and the game |
+| `range-body.js` | the zombies' bodies: sculpted from lumps, meshed in three sizes and a coarse one for shadows, painted once by the GPU in five outfits, posed, lit. The riot officer's gear is meshes of its own, his helmet the first part of them, so that it can come off. |
 | `load.js`, `range-bot.js`, `range-verify.js`, `host-run.js`, `perf-check.js`, `reinsert.js` | the tools above. Keystorm's run and `tools/page-perf.js` borrow `boot` from `host-run.js` |
 | `ref/` | AimLab's frozen design canvas; nothing here uses it |
 
@@ -75,4 +87,14 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 - **A course is a text map**; `range-verify.js` walks it, checks that each call's targets are in sight, and plays it with three bots.
 - **A long shader can take the driver minutes** the first time (one big painter in `range-body.js`: 115 s; four small ones: 1.2 s). One copy of
   anything heavy, inside loops whose length it cannot foresee.
+- **What paints on the GPU waits for the programs** (`f.paint` on a step of `G.todo`). Before they are linked their textures are not hooked up,
+  and on a first visit parts of the zombies came out with the wrong paint.
+- **A body is limited by its triangles, not its pixels.** `RB_TALL` says how tall it must stand for each mesh; keep a triangle at several pixels.
+- **One name, one thing, in every file.** The userscript is one scope: a second `function` of the same name silently replaces the first. A helper called `rgSheet` like the
+  settings' own broke the whole range there, while the pages that load fewer files looked fine. Check with the real page (`range.html`), not only the still ones.
+- **Another event** is a card in `RG_MORE` (`range-core.js` says what it may bring); the range itself then needs no change.
+- **Office PCs come first.** `B.ease` is how much detail the bodies get: 0 all, 1 an office PC's, 2 the least. A chip named in `RB_OFFICE` starts at 1 and with
+  half-size sheets; late frames lower it a step at a time, before `pglPace` touches the sharpness. Measure a change at 1, and against the hall alone.
+- **The halls must not change** when the town needs something of `range-gl.js` or `range-world.js`: compare `range-look.html` before and after, pixel by pixel.
+- **What is thinner than a mesh's cell disappears**, unless its net is laid round fattened lumps (`fat` in `rbNet`): the tie, the fingers.
 - **`G` is shared** with `pool-gpu.js`. A field of the same name there and here breaks one of them silently (`G.at` did).

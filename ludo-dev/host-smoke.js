@@ -231,7 +231,7 @@ ok('each has an XP value',
 // snooker (S6) Century and Maximum; AimLab's ranked modes Sprinter, Survivor, Giant Slayer, Campaigner (all six of AimLab's now retired); Keystorm its two; the
 // shooting range six.
 const total = Object.keys(H.ACHIEVEMENTS).length;
-ok('achievement grid total is 52, 7 of them retired', total === 52 && Object.values(H.ACHIEVEMENTS).filter(a => a.retired).length === 7, 'got ' + total);
+ok('achievement grid total is 56, 7 of them retired', total === 56 && Object.values(H.ACHIEVEMENTS).filter(a => a.retired).length === 7, 'got ' + total);
 
 head('Achievement icons (POOL_V2_PLAN.md, Achievement icons)');
 {
@@ -483,7 +483,7 @@ head('The shooting range\'s data');
     x.achievements = ['aimSprinter']; const xp0 = x.totalXP;
     H.revalidateAchievements();
     ok('AimLab\'s badges: the one held stays, none is granted, no XP moves', AIMLAB.filter(has).join() === 'aimSprinter' && x.totalXP === xp0, x.achievements.join());
-    ok('the total counts a retired badge only for who holds it', Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, [])).length === 45 && Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, x.achievements)).length === 46);
+    ok('the total counts a retired badge only for who holds it', Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, [])).length === 49 && Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, x.achievements)).length === 50);
     const sent = H.collectGameModeBests();
     ok('the upload has the range\'s bests, and neither its golds, clean and splits nor AimLab\'s scores',
        Object.keys(sent).filter(k => /^(aim|reflex):/.test(k)).sort().join() === 'aim:rangeLine,reflex:rangeAlley' && !/splits/.test(JSON.stringify(H.buildPlayerSnapshot())), JSON.stringify(sent));
@@ -514,7 +514,11 @@ head('The shooting range\'s data');
     ok('each badge at its own limit, and not a step short', got({ mode: 'alley', medal: 3 }) === 'rangeAlley' && got({ mode: 'loop', medal: 3, clean: true }) === '' && got({ mode: 'depot', clean: true }) === 'rangeClean' &&
        got({ mode: 'line', value: 1900, accuracy: 90 }) === 'rangeLine' && got({ mode: 'line', value: 1899, accuracy: 99 }) === '' && got({ mode: 'long', far: true }) === 'rangeLong' && got({ mode: 'long', medal: 3 }) === '' && got({ mode: 'draw', medal: 3 }) === 'rangeDraw' && got({ mode: 'draw', medal: 2 }) === '' &&
        got({ mode: 'loop', medals: [1, 1, 1, 1, 1, 0] }) === '' && got({ mode: 'loop', medals: [1, 1, 1, 1, 1, 1] }) === 'rangeMedals' && got({ mode: 'loop', medals: [3, 3, 3, 3, 3, 3] }) === 'rangeMedals,rangeMaster');
-    const t1 = x.totalXP; H.checkGameAchievements('aim', { mode: 'loop', medals: [3, 3, 3, 3, 3] }); ok('…and paid once', x.totalXP === t1);
+    ok('Last Shift: out by the lift, wave 15, six with one blast, five mates picked up', got({ mode: 'horde', won: true, wave: 11 }) === 'hordeOut' && got({ mode: 'horde', wave: 15 }) === 'hordeLate' && got({ mode: 'horde', wave: 14, blast: 5 }) === '' && got({ mode: 'horde', wave: 3, blast: 6 }) === 'hordeChain' &&
+       got({ mode: 'squad', wave: 3, helped: 5 }) === 'hordeMedic' && got({ mode: 'squad', wave: 3, helped: 4 }) === '');
+    const shift = p => { x.achievements = Object.keys(H.ACHIEVEMENTS); const t = x.totalXP; H.awardGameXP('aim', Object.assign({ name: 'Last Shift', text: '1' }, p)); return x.totalXP - t; };
+    ok('its XP: 10 a wave cleared, hits, the lift, a best score; a squad 8 more a mate picked up, 40 at most', shift({ mode: 'horde', wave: 11, hits: 300, won: true, isHighScore: true }) === 180 && shift({ mode: 'horde', wave: 1, hits: 4 }) === 4 && shift({ mode: 'squad', wave: 5, hits: 50, helped: 2 }) === 66 && shift({ mode: 'squad', wave: 1, hits: 0, helped: 9 }) === 40);
+    x.achievements = ['rangeMedals', 'rangeMaster']; const t1 = x.totalXP; H.checkGameAchievements('aim', { mode: 'loop', medals: [3, 3, 3, 3, 3] }); ok('…and paid once', x.totalXP === t1);
     x.achievements = []; store.rangeBests = '{"alley":11000,"loop":16000,"depot":26000,"line":3200,"long":4200,"draw":520}'; H.revalidateAchievements();
     ok('six golds in storage bring back four, silently (Dead Eye, Clean Sweep and Far Sight they cannot prove)', RANGE.filter(has).join() === 'rangeAlley,rangeDraw,rangeMedals,rangeMaster' && x.totalXP === t1, x.achievements.join());
 

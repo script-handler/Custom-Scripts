@@ -1,4 +1,4 @@
-# mp-server: LAN server for online Pool, Snooker and Ludo
+# mp-server: LAN server for online Pool, Snooker, Ludo and the Shooting Range's squads
 
 Two coworkers on different office PCs can play 8-Ball or Snooker against each other from the attendance widget. One PC runs this small server. Everyone else connects to it from **Game mode › Online** in the pool panel.
 
@@ -58,17 +58,33 @@ Ludo uses the same server, address and connection. In the Ludo panel, open the m
 - **Records:** `ludoNetRecord`; wins sync as `ludo:online`.
 - **Updating:** the server must be restarted once with this version. An older one ignores Ludo, and the menu says so.
 
+## Squads (Shooting Range, Last Shift)
+The same server, address and connection. In the Shooting Range's menu pick **Zombies**, then **Squad**.
+
+- **Squads:** open one for 2, 3 or 4, or join one from the list. The host starts. A free seat can also be taken while they play: you watch until the wave is over.
+- **The server plays the match.** Unlike Pool it does not only relay: it runs the range's own rules (`aim-dev/rules.js`) 30 times a second and decides hits, health, waves and points. A tab sends only what its player does.
+- **Going down:** without health you lie there for 30 seconds. A mate beside you holds **E** for three seconds and you are up again with 50. Otherwise you are out until the wave is over. Everybody down ends the shift.
+- **No pause:** Esc opens the menu over the game. After 5 seconds without a sign of you your player stands still and cannot be hurt; the seat is held for 3 minutes.
+- **Same version:** server and tabs must have the same rules, or joining says so. After an update of the widget restart the server from the same version of this repo.
+- **On the PC that runs it:** the whole repo, not only this folder: the server reads the rules from `aim-dev/` and two files of `pool-dev/`. The Node above (22 here; older than 18 will not do), nothing to install. When it starts it says `Squads (Shooting Range): ready`.
+- **Load:** a squad of four with 33 of them about costs some 4% of one core on the development PC (not measured on an office one), and 25 to 40 KB a second to each player, more with more players.
+- **Records:** your best points as `aim:hordeSquad`; XP by the wave, 8 more for each mate picked up (40 at most).
+- **Try it alone:** `node aim-dev/squad-local.js 2` starts a server for this PC only, two bots as mates, and the game.
+- **Checks:** `node mp-server/test-range.js` (whole tabs without a screen, Node 22, about a minute).
+
 ## Files
 
 | File | What it is |
 |---|---|
 | `server.js` | Lobby, challenges, rooms with an ordered move log, reconnect hold, origin check, rate limit. The protocol is in its header. |
 | `ludo.js` | Ludo tables: seats, dice, the move log, absent seats. The protocol is in its header. |
+| `range.js` | Squads: tables, the match and its loop, what every tab is told, looking back for shots. The protocol is in its header; what both sides do alike is the first part of `aim-dev/range-net.js`. |
 | `announce.js` | Puts the server on the widget's server list, through the sync bot. |
 | `ws.js` | A minimal RFC 6455 WebSocket with no npm dependencies; npm is unreliable behind the office's TLS proxy. |
 | `make-cert.sh` | The self-signed certificate, written to `certs/` (git-ignored, since the key is private). |
 | `start.cmd` | Starts the server with the right Node. |
 | `test.js` | Server tests: two fake clients through lobby, challenge, moves, reconnect, expiry, origin, Ludo tables, flood. |
+| `test-range.js` | Squads: whole tabs played by bots, with delays, cut lines, rubbish. `squad 3 50` plays one whole shift. |
 | `probe.js`, `probe-client.js`, `bridge.html` | The Phase 0 connectivity probe (see below). |
 
 The client side is `pool-dev/pool-net.js`, with the engine's online mode in `pool-dev/pool-game.js`. Its tests:

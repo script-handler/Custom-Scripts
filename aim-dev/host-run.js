@@ -136,7 +136,7 @@ async function main() {
     head('the board');
     await ev("window.__rg.setBoard([{ clientId: 'a', displayName: 'Slow', gameModeBests: { 'reflex:rangeAlley': 21340, 'aim:rangeLine': 900 } }, { clientId: 'b', displayName: 'Quick', gameModeBests: { 'reflex:rangeAlley': 11050, 'aim:rangeLine': 2400 } }, { clientId: 'c', displayName: 'AimLab only', gameBests: { aim: 500 }, gameModeBests: { 'aim:chaos': 500 } }]), window.openGameLeaderboard('aim')");
     await sleep(200); const lb = await ev("({ tabs: [...document.querySelectorAll('#game-lb-overlay .game-lb-tab')].map(t => t.textContent.replace('•', '').trim()), on: document.querySelector('#game-lb-overlay .game-lb-tab.is-active').textContent, rows: [...document.querySelectorAll('#game-lb-overlay .lb-board-table tr')].map(r => r.textContent.replace(/\\s+/g, ' ').trim()) })");
-    ok('six tabs, on the course being shot', lb.tabs.length === 6 && /Alley/.test(lb.on), lb); ok('the quickest first, in seconds; no AimLab score among them', lb.rows.length === 2 && /Quick 11\.05 s/.test(lb.rows[0]) && /Slow 21\.34 s/.test(lb.rows[1]), lb.rows); await shot('7-board');
+    ok('eight tabs, on the course being shot', lb.tabs.length === 8 && /Alley/.test(lb.on), lb); ok('the quickest first, in seconds; no AimLab score among them', lb.rows.length === 2 && /Quick 11\.05 s/.test(lb.rows[0]) && /Slow 21\.34 s/.test(lb.rows[1]), lb.rows); await shot('7-board');
     await ev("window.setGameLeaderboardMode('line')"); ok('the firing line ranks the most points first', /Quick 2,400 pts/.test(await ev("document.querySelector('#game-lb-overlay .lb-board-table tr').textContent.replace(/\\s+/g, ' ')")));
     await ev('window.closeGameLeaderboard()');
 

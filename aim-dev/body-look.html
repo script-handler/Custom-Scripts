@@ -1,38 +1,94 @@
 <!doctype html>
 <meta charset="utf-8"><title>Zombies: the look test</title>
-<!-- One zombie, walking on the spot. ?yaw= &pitch= &dist= &z= &fov= (round him, degrees and metres) &style= (whose walk, a number) &t= &way= (a still: seconds, metres walked) &rest=1 (as sculpted) &clay=1 (unpainted) &far=1 (the light mesh) &hall= &x= &y= -->
-<style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } canvas { display: block; width: 100vw; height: 100vh; }</style>
-<canvas id="c"></canvas>
+<!-- One zombie, or 24 in the street or The Depot. By hand: the keys and buttons on the page. For pictures: ?crowd=24 &skin= (0–4) &hat=0 (his helmet knocked off) &ease= (0 all the detail, 1 an office PC's, 2 the least) &style= (whose walk, a number) &gait= (shamble, limp, stiff, hunch, lurch) &rage=1 &crawl=1 &lost= (bones gone, a bit each) &climb=0.5
+     &yaw= &pitch= &dist= &z= &fov= (round him, degrees and metres) &t= &way= (a still: seconds, metres walked) &rest=1 (as sculpted) &clay=1 (unpainted)
+     &far=0, 1, 2 (which mesh) &office=1 (as on an office PC: its detail, its smaller sheets) &gun=1 &hall= (town, or one of the range's) &x= &y= &bare=1 (no print) -->
+<style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    canvas { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; } canvas:active { cursor: grabbing; }
+    .print { position: fixed; color: #fff; font: 600 15px/1.35 Bahnschrift, 'Segoe UI', sans-serif; font-stretch: 75%; text-shadow: 0 1px 3px #000, 0 0 12px #0009; } .print[hidden] { display: none !important; }
+    #bar { left: 0; right: 0; bottom: 22px; display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; padding: 0 16px; } #bar i { width: 14px; }
+    button { font: inherit; font-size: 16px; color: #fff; background: #000a; border: 1px solid #fff5; border-radius: 3px; padding: 7px 13px; cursor: pointer; } button:hover { border-color: #fff; } button[aria-pressed="true"] { background: #fff; color: #111; } button:focus-visible { outline: 2px solid #ff4f9a; outline-offset: 2px; }
+    #how { left: 0; right: 0; bottom: 70px; text-align: center; opacity: .85; } #speed { top: 16px; right: 18px; text-align: right; white-space: pre; }
+</style>
+<canvas id="c"></canvas><div id="speed" class="print"></div><div id="how" class="print"></div><div id="bar" class="print"></div>
 <script src="../pool-dev/pool-physics.js"></script><script src="../pool-dev/pool-camera.js"></script><script src="../pool-dev/pool-render.js"></script><script src="../pool-dev/pool-gpu.js"></script>
-<script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-body.js"></script>
+<script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-body.js"></script><script src="range-place.js"></script><script src="range-town.js"></script><script src="range-match.js"></script>
 <script>
-    const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d), c = document.getElementById('c'), hall = Q.get('hall') || 'line', w = rgWorld(rgCard(hall).map || RG_HALL);
-    if (Q.has('clay')) RBL_SRC.body[1] = RBL_SRC.body[1].replace('vec3 c=a.rgb*a.rgb', 'vec3 c=vec3(.42)'); Object.assign(RGL_SRC, RBL_SRC);
+    let Q = new URLSearchParams(location.search), still = Q.has('t'); const num = (k, d) => (Q.has(k) ? +Q.get(k) : d), $ = id => document.getElementById(id), c = $('c'), RAD = Math.PI / 180, mk = (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b });
+    if (Q.has('clay')) RBL_SRC.body[1] = RBL_SRC.body[1].replace('vec3 c=a.rgb*a.rgb', 'vec3 c=vec3(.42)');
     const errs = window.__errs = []; ['warn', 'error'].forEach(k => { const f = console[k]; console[k] = (...a) => { errs.push(a.map(String).join(' ').slice(0, 1500)); f.apply(console, a); }; }); window.onerror = (m, s, l) => errs.push(m + ' ' + l);
-    const T0 = performance.now(), G = pglOpen(c, g => { rglInit(g); rblInit(g, Q.has('skins') ? RB_SKINS.slice(0, num('skins', 1)) : RB_SKINS); }), mk = (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b });
-    rglLoad(G, w, hall);
-    // Where it stands, and where you look from: round it.
-    const at = [num('x', 7.5), num('y', 12)], cam = { yaw: num('yaw', 0) * Math.PI / 180, pitch: num('pitch', 0) * Math.PI / 180, dist: num('dist', 3.6), z: num('z', 0.95) }, S = rbStyle(num('style', 1)), still = Q.has('t');
-    if (Q.has('rest')) window.rbPoseRest = true;
-    function light(row, x, y) {
-        const lamps = G.hall.lamps.map(l => { const d = (l[0] - x) ** 2 + (l[1] - y) ** 2 + (l[2] - 1.2) ** 2, u = (l[2] - 1.2) / Math.sqrt(d); return [l, u < 0.16 ? 0 : 1 / (1 + d * 0.13), d]; }).sort((a, b) => b[1] - a[1]);
-        const o = G.body.rows, k = row * RBL_WIDE * 4; [0, 1].forEach(i => { const q = lamps[i] || [[0, 0, 9], 0]; o.set([...q[0], q[1] > 0 ? 1 : 0], k + 220 + 4 * i); });
-        const f = G.hall.lamps.reduce((s, l) => { const d = (l[0] - x) ** 2 + (l[1] - y) ** 2 + l[2] ** 2, u = l[2] / Math.sqrt(d), e = Math.max(0, Math.min(1, (u - 0.22) / 0.44)); return s + u * e * e * (3 - 2 * e) / (1 + d * 0.13) * 4.1; }, 0); o.set([f, 0.77 * f, 0.52 * f, 0], k + 228);
+    // What the steps that make him cost the page: how long each took.
+    const spent = window.__steps = [], step = rglStep; rglStep = (G, v) => { const t = performance.now(); step(G, v); spent.push(performance.now() - t); };
+    if (Q.has('office')) RB_OFFICE.test = () => true;
+    const T0 = performance.now(), G = pglOpen(c, g => { rglInit(g); rblInit(g, Q.has('skins') ? RB_SKINS.slice(0, num('skins', 1)) : RB_SKINS); });
+    let crowd, hall, w, list, way, cam, last = 0, clock = 0, go = num('go', 1), skin = num('skin', 0), hat = num('hat', 1), held = {}, seen = [], gaps = [], beat = 16.7;
+    if (G && Q.has('ease')) G.body.keep = num('ease', 0);
+    // One in eight is a riot officer.
+    const who = i => (i % 8 === 1 ? 4 : i % 4), gait = (seed, k) => rbStyle(seed, RB_SKINS[k].gear ? 'heavy' : Q.get('gait') || (crowd ? Object.keys(RB_GAITS)[seed % 5] : undefined));
+
+    // One: he walks on the spot, you go round him. Many: they come to where you stand.
+    function stage(n, place) {
+        crowd = n; hall = Q.get('hall') || place || (n ? 'town' : 'line'); w = hall === 'town' ? rtWorld() : rgWorld(rgCard(hall).map || RG_HALL); if (G) { if (hall === 'town' && !G.town) rtInit(G); rglLoad(G, w, hall); } clock = 0; gaps = [];
+        const town = hall === 'town', depot = hall === 'depot'; cam = n ? { x: num('x', depot ? 24 : w.start[0]), y: num('y', depot ? w.H - 4.5 : w.start[1]), yaw: num('yaw', -90) * RAD, pitch: num('pitch', -2) * RAD } : { yaw: num('yaw', 0) * RAD, pitch: num('pitch', 0) * RAD, dist: num('dist', 3.6), z: num('z', 0.95) };
+        const r = ppRandom(num('seed', 5)), free = []; way = n && rmWays(w);
+        if (n) for (let y = 0.5; y < w.H; y++) for (let x = 0.5; x < w.W; x++) if (!way.shut[way.at(x, y)] && (town ? Math.hypot(x - cam.x, y - cam.y) > 7 && x > 1.5 : y > w.H - 9 && x < cam.x - 4)) free.push([x + 0.3 * (r() - 0.5), y + 0.3 * (r() - 0.5)]);
+        list = Array.from({ length: n || 1 }, (_, i) => { const p = n ? free.splice(Math.floor(r() * free.length), 1)[0] : [num('x', 7.5), num('y', 12)], k = n ? who(i) : skin, S = gait(n ? i + 1 : num('style', 1), k); return { x: p[0], y: p[1], yaw: n ? 1.57 : num('face', 180) * RAD, S, way: n ? r() * 3 : num('way', 0), t: r() * 20 * (n ? 1 : 0), go: 1, skin: k, worn: RB_SKINS[k].gear ? 2 : 0, dye: Math.floor(i / 4) % 4, legs: n ? 0.7 * r() - 0.45 : 0, stop: 1.35 + 0.9 * r(), sees: false, n: i }; });
+        if (!n) list[0].t = num('t', 0); bar();
     }
-    let t0 = 0;
-    function frame(ts) {
-        const W = innerWidth, H = innerHeight, t = still ? num('t', 0) : (ts - t0) / 1000, B = G.body, dir = rgDir(cam.yaw, cam.pitch), eye = [at[0], at[1], cam.z].map((v, i) => v - dir[i] * cam.dist);
-        let ok = rglDraw(G, { W, H, dpr: devicePixelRatio, late: false, makeCanvas: mk }, { eye, yaw: cam.yaw, pitch: cam.pitch, focal: H / 2 / Math.tan(num('fov', 32) * Math.PI / 360), time: t }, [], [], '');
-        // The mesh and its skins are made a step a frame, after the hall.
-        if (ok && !B.ready) ok = false;
-        if (ok) {
-            if (window.rbPoseRest) { for (let b = 0; b < 18; b++) B.rows.set([1, 0, 0, at[0], 0, 1, 0, at[1], 0, 0, 1, 0], b * 12); } else rbPose(B.rows, 0, { x: at[0], y: at[1], yaw: num('face', 180) * Math.PI / 180, way: num('way', 0.6 * t), t, S, go: num('go', 1) });
-            B.rows.set([1, 1, 1, num('skin', 0)], 216); light(0, ...at); B.split = num('far', 0) ? 0 : 1;
-            rblDraw(G, 1, c.width, c.height);
+    function walk(dt) {
+        const f = (held.KeyW ? 1 : 0) - (held.KeyS ? 1 : 0), s = (held.KeyD ? 1 : 0) - (held.KeyA ? 1 : 0), v = (held.ShiftLeft ? 4.6 : 2.6) * dt / Math.max(1, Math.hypot(f, s));
+        if (f || s) rgSlide(Object.assign(cam, { w }), (Math.sin(cam.yaw) * f + Math.cos(cam.yaw) * s) * v, (Math.cos(cam.yaw) * f - Math.sin(cam.yaw) * s) * v);
+        if ((clock += dt) > 0.2 || !way.done) { clock = 0; way.done = true; way.flood(cam.x, cam.y); }
+        for (const b of list) {
+            const dx = cam.x - b.x, dy = cam.y - b.y, d = Math.hypot(dx, dy), near = d < b.stop, to = (b.sees = ++b.n % 12 ? b.sees : [-0.3, 0.3].every(s => rgCast(w, [b.x + dy / d * s, b.y - dx / d * s, 0.6], [dx / d, dy / d, 0]).d > d)) || d < 2.5 ? [dx, dy] : way.down(b.x, b.y) || [dx, dy], turn = Math.atan2(to[0], to[1]) - b.yaw, a = Math.atan2(Math.sin(turn), Math.cos(turn)), v = go && !near ? 0.85 * b.S.step * b.S.size * b.S.beat * Math.max(0.2, Math.cos(a)) : 0;
+            b.t += dt; b.yaw += Math.max(-1.9 * dt, Math.min(1.9 * dt, a)); b.go += ((v ? 1 : 0) - b.go) * Math.min(1, 5 * dt); const x = b.x, y = b.y; b.x += Math.sin(b.yaw) * v * dt; b.y += Math.cos(b.yaw) * v * dt;
+            for (const o of list) { const ex = b.x - o.x, ey = b.y - o.y, e = Math.hypot(ex, ey); if (o !== b && e < 0.78 && e > 1e-4) { b.x += ex / e * (0.78 - e) * 0.2; b.y += ey / e * (0.78 - e) * 0.2; } }
+            const e = Math.hypot(b.x - cam.x, b.y - cam.y); if (e < 1.15 && e > 1e-4) { b.x += (b.x - cam.x) / e * (1.15 - e); b.y += (b.y - cam.y) / e * (1.15 - e); }
+            for (const q of w.solids) { const px = Math.max(q.x0, Math.min(q.x1, b.x)), py = Math.max(q.y0, Math.min(q.y1, b.y)), e = Math.hypot(b.x - px, b.y - py); if (e < 0.28 && e > 1e-6) { b.x = px + (b.x - px) / e * 0.28; b.y = py + (b.y - py) / e * 0.28; } }
+            b.way += Math.max(0, (b.x - x) * Math.sin(b.yaw) + (b.y - y) * Math.cos(b.yaw));
         }
-        if (ok && still) { window.__took = Math.round(performance.now() - T0); requestAnimationFrame(() => { window.__ready = true; }); return; }
+    }
+    function view(W, H) {
+        const dir = rgDir(cam.yaw, cam.pitch); if (crowd) return { eye: [cam.x, cam.y, RG_EYE], yaw: cam.yaw, pitch: cam.pitch, focal: 0.579 * Math.sqrt(W * H), gun: { o: [0.115, 0.33, -0.135], r: [0.02, -0.03, 0], focal: 0.8 * H, light: 1 } };
+        return { eye: [list[0].x, list[0].y, cam.z].map((v, i) => v - dir[i] * cam.dist), yaw: cam.yaw, pitch: cam.pitch, focal: H / 2 / Math.tan(num('fov', 32) * RAD / 2) };
+    }
+    // Everyone's bones and light; those in the picture first, near before far.
+    function pose(v, W, H, dt) {
+        if (!crowd) list[0].worn = RB_SKINS[list[0].skin].gear ? 1 + (hat ? 1 : 0) : 0; list.forEach(b => { b.rest = Q.has('rest'); if (!crowd) Object.assign(b, { rage: num('rage', 0), crawl: num('crawl', 0), lost: num('lost', 0), climb: Q.has('climb') ? (b.over = b.over || (() => { const h = num('over', 0.9), O = rbOver(num('wide', 1.6) + 1.1, 0.5, 0.5 + num('wide', 1.6), P => (P > 0.5 && P < 0.5 + num('wide', 1.6) ? h : 0), b.S.side > 0 ? 0 : 1, !!Q.has('crawl'), b.S.size); return { O, t: num('climb', 0) * O.T }; })()) : null }); });
+        seen = rblCrowd(G, w, list, v.eye, v.yaw, v.focal, W, H, still ? undefined : dt); if (Q.has('far')) G.body.split = [0, 1].map(i => (num('far', 0) <= i ? list.length : 0));
+    }
+    function frame(ts) {
+        const W = innerWidth, H = innerHeight, dt = Math.min(0.05, (ts - (last || ts)) / 1000), gap = ts - last; last = ts;
+        if (!G) { errs.push('no picture'); window.__ready = true; return; }
+        const up = G.body.ready && G.at === G.want;
+        if (up && still && crowd && !way.done) for (let t = 0; t < num('t', 0); t += 1 / 30) walk(1 / 30); else if (up && !still) { if (crowd) walk(dt); else { const b = list[0]; b.t += dt; b.go += (go - b.go) * Math.min(1, 5 * dt); b.way += 0.85 * b.S.step * b.S.size * b.S.beat * b.go * dt; } }
+        if (!still && gap > 2 && gap < 200) beat = Math.min(beat * 1.004, Math.max(gap, beat * 0.9)); const v = view(W, H), t = performance.now(); if (up) pose(v, W, H, dt); const mine = performance.now() - t;
+        const ok = rglDraw(G, { W, H, dpr: devicePixelRatio, late: !still && gap > Math.max(20, 1.5 * beat), makeCanvas: mk, bodies: up ? (cw, ch, port) => rblDraw(G, list.length, cw, ch, port) : null }, Object.assign(v, { time: ts / 1000 }), [], [], crowd && Q.has('gun') ? 'smg' : '');
         if (ok === null) { errs.push('no picture'); window.__ready = true; return; }
+        if (ok && up) { rblEase(G);
+            if (!window.__took) { bar(); window.__took = Math.round(performance.now() - T0); window.__info = { steps: spent.length, page: Math.round(spent.reduce((a, b) => a + b, 0)), longest: Math.round(Math.max(...spent)) }; }
+            if (still) { requestAnimationFrame(() => { window.__ready = true; }); return; } window.__ready = true;
+            gaps.push([gap, mine]); if (gaps.length > 90) gaps.shift(); if (gaps.length % 30 === 0 && (frame.n = (frame.n || 0) + 1) % 30 === 0 || gaps.length === 30) { const m = i => gaps.reduce((s, g) => s + g[i], 0) / gaps.length; $('speed').textContent = Math.round(1000 / m(0)) + ' frames a second\n' + (G.timer && G.ms ? 'graphics ' + G.ms.toFixed(1) + ' ms a frame\n' : '') + 'bones and light ' + m(1).toFixed(1) + ' ms\n' + c.width + ' × ' + c.height + '\n' + ['full detail', 'office PC detail', 'least detail'][G.body.ease]; }
+        }
         requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    // The print: what you can do, and doing it.
+    const NAMES = ['Office', 'Flannel', 'Workshop', 'T-shirt', 'Riot officer'], EASE = ['automatic', 'full', 'office PC', 'least'], dress = i => { skin = i; list[0].skin = i; list[0].S = gait(num('style', 1), i); };
+    function bar() {
+        const items = [['Up close', !crowd, () => crowd && stage(0)], ['24 in the street', crowd && hall === 'town', () => stage(24, 'town')], ['24 in The Depot', crowd && hall === 'depot', () => stage(24, 'depot')], null, ...(crowd ? [] : [...NAMES.map((n, i) => [(i + 1) + '  ' + n, skin === i, () => dress(i)]), ...(RB_SKINS[skin].gear ? [[hat ? 'Knock his helmet off' : 'Helmet on', false, () => { hat = hat ? 0 : 1; }]] : []), null]), ['Detail: ' + EASE[G.body.keep === undefined ? 0 : G.body.keep + 1], false, () => { const k = G.body.keep === undefined ? 0 : G.body.keep + 1; G.body.keep = k > 2 ? undefined : k; if (k > 2) G.body.ease = G.body.least; }], [go ? 'Stop them' : 'Walk', false, () => { go = go ? 0 : 1; }]]; if (!crowd) items[items.length - 1][0] = go ? 'Stand still' : 'Walk';
+        $('bar').replaceChildren(...items.map(q => { if (!q) return document.createElement('i'); const e = document.createElement('button'); e.textContent = q[0]; if (q[1] !== false || NAMES.some(n => q[0].endsWith(n)) || q[0] === 'Up close' || /^24/.test(q[0])) e.setAttribute('aria-pressed', !!q[1]); e.onclick = () => { q[2](); bar(); c.focus(); }; return e; }));
+        $('how').textContent = crowd ? 'Drag to look round · W A S D to walk, Shift to run · they come to you' : 'Drag to turn him · wheel to come closer · right-drag to move up and down'; ['speed', 'how', 'bar'].forEach(i => { $(i).hidden = still || Q.has('bare'); });
+    }
+    c.addEventListener('contextmenu', e => e.preventDefault()); c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', e => {
+        if (!e.buttons) return; const k = crowd ? 0.0032 : 0.008;
+        if (e.buttons & 2 && !crowd) cam.z = Math.max(0.1, Math.min(1.85, cam.z + e.movementY * 0.0012 * cam.dist)); else { cam.yaw += (crowd ? -1 : 1) * e.movementX * k; cam.pitch = Math.max(-1.2, Math.min(crowd ? 1.2 : 0.25, cam.pitch + (crowd ? 1 : -1) * e.movementY * k * 0.7)); }
+    });
+    // Closer means to his face, further back means all of him.
+    c.addEventListener('wheel', e => { e.preventDefault(); if (crowd) return; const d = cam.dist; cam.dist = Math.max(0.62, Math.min(6, d * Math.exp(e.deltaY * 0.001))); if (cam.dist < d) cam.z += (1.55 - cam.z) * Math.min(1, (d - cam.dist) * 0.45); else cam.z += (0.95 - cam.z) * Math.min(1, (cam.dist - d) * 0.45); }, { passive: false });
+    addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; held[e.code] = true; if (!crowd && /^Digit[1-5]$/.test(e.code)) { dress(+e.code[5] - 1); bar(); } if (e.code === 'Space' && e.target === document.body) { go = go ? 0 : 1; bar(); e.preventDefault(); } }); addEventListener('keyup', e => { held[e.code] = false; }); addEventListener('blur', () => { held = {}; });
+    // Another still without starting over.
+    window.shot = q => { Q = new URLSearchParams(q); still = true; skin = num('skin', 0); hat = num('hat', 1); go = num('go', 1); if (Q.has('ease')) G.body.keep = G.body.ease = num('ease', 0); else G.body.keep = undefined; if (G.body.keep === undefined) G.body.ease = G.body.least; window.__ready = false; stage(num('crowd', 0)); bar(); requestAnimationFrame(frame); };
+    stage(num('crowd', 0)); $('how').textContent = 'Getting them ready …'; requestAnimationFrame(frame);
 </script>

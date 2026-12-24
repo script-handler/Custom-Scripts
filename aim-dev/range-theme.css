@@ -37,6 +37,11 @@
             /* The menu: the five of them over the picture's foot, the one picked on a plate. */
             .rg-hud[data-state="menu"] .rg-ui { background: linear-gradient(180deg, rgba(9, 6, 13, 0.7), rgba(9, 6, 13, 0) 90px), linear-gradient(0deg, rgba(9, 6, 13, 0.92) 22%, rgba(9, 6, 13, 0.62) 56%, rgba(9, 6, 13, 0) 78%); }
             .rg-low { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 10px 10px; }
+            .rg-tabs { display: flex; gap: 18px; padding: 0 0 8px 10px; }
+            .rg-ui .rg-tab { padding: 4px 0 5px; font: inherit; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; color: #fff; opacity: .72; text-shadow: var(--rg-ink); border-bottom: 2px solid transparent; }
+            .rg-ui .rg-tab:hover { opacity: 1; }
+            .rg-ui .rg-tab[aria-selected="true"] { opacity: 1; color: var(--rg-lite); border-bottom-color: var(--rg-lite); }
+            .rg-about { margin: 8px 10px 0; font-size: 13.5px; line-height: 1.35; text-shadow: var(--rg-ink); }
             .rg-menu { display: grid; gap: 1px; }
             .rg-ui .rg-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; height: 52px; padding: 0 12px 0 10px; border-radius: 4px; text-align: left; text-shadow: var(--rg-ink); }
             .rg-ui .rg-row:hover { background: rgba(255, 255, 255, 0.12); }
@@ -52,6 +57,19 @@
             .rg-m[data-m="3"] { --c: #ffce57; --d: #b67a10; }
             .rg-m.is-big { width: 44px; height: 44px; border-width: 5px; }
             .rg-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-left: 10px; }
+            /* The squad's lobby. */
+            .rg-note { margin: 9px 10px 0; font: 500 13.5px/1.4 var(--rg-text); font-stretch: 100%; text-shadow: var(--rg-ink); } .rg-note.is-hot { color: #ffb0ba; } .rg-note a { color: inherit; }
+            .rg-line { display: flex; gap: 6px; margin: 10px 0 0 10px; }
+            .rg-in { flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 6px; background: rgba(15, 12, 20, 0.85); color: #fff; font: 500 14px/1 var(--rg-text); font-stretch: 100%; user-select: text; }
+            .rg-in:focus-visible { outline: 2px solid var(--rg-lite); outline-offset: 1px; }
+            .rg-list { list-style: none; margin: 8px 0 0; padding: 0 0 0 10px; max-height: 176px; overflow-y: auto; }
+            .rg-list li { display: flex; align-items: center; gap: 10px; min-height: 40px; border-top: 1px solid rgba(255, 255, 255, 0.16); text-shadow: var(--rg-ink); }
+            .rg-list li > span { flex: 1; min-width: 0; } .rg-list b { display: block; font-size: 16px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rg-list small { font: 500 12px/1.3 var(--rg-text); font-stretch: 100%; opacity: 0.85; }
+            .rg-list i { width: 5px; height: 22px; border-radius: 1px; background: rgba(255, 255, 255, 0.3); } .rg-list .is-free { opacity: 0.7; font: 500 13.5px/1 var(--rg-text); font-stretch: 100%; }
+            .rg-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 9px 0 0 10px; } .rg-sides section { min-width: 0; padding: 7px 9px 5px; border-top: 3px solid var(--rg-side); background: rgba(10, 8, 15, 0.5); } .rg-sides .is-red { --rg-side: #ff5a4f; } .rg-sides .is-blue { --rg-side: #4c9dff; }
+            .rg-sides b { font-size: 16px; color: var(--rg-side); text-shadow: var(--rg-ink); } .rg-sides ul { list-style: none; margin: 3px 0 0; padding: 0; min-height: 104px; } .rg-sides li { height: 26px; font-size: 15px; line-height: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: var(--rg-ink); } .rg-sides li.is-you { font-weight: 800; } .rg-sides small { font: 500 11.5px/1 var(--rg-text); opacity: 0.75; }
+            .rg-ui .rg-seat { width: 100%; height: 24px; border: 1px dashed rgba(255, 255, 255, 0.45); border-radius: 4px; background: none; color: inherit; font: 600 13px/1 var(--rg-font); cursor: pointer; } .rg-ui .rg-seat:hover { border-style: solid; background: rgba(255, 255, 255, 0.12); }
+            .rg-ui .rg-b.is-small { height: 34px; padding: 0 12px; font-size: 14px; text-decoration: none; } .rg-ui a.rg-b { color: inherit; } .rg-foot .rg-opts { width: 126px; } .rg-foot .rg-opt { min-height: 34px; font-weight: 700; }
             .rg-pars { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 700; text-shadow: var(--rg-ink); }
             .rg-pars span { display: flex; align-items: center; gap: 5px; }
             .rg-pars span:last-child { margin-left: -6px; font-weight: 400; opacity: 0.8; }
@@ -72,6 +90,9 @@
             .rg-h { font-size: 38px; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
             .rg-col { display: grid; gap: 6px; width: 220px; margin-top: 18px; }
             .rg-col .rg-b { justify-content: flex-start; }
+            .rg-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; max-width: 460px; margin-top: 22px; font-size: 14px; font-weight: 600; opacity: 0.9; }
+            .rg-keys span { display: inline-flex; align-items: center; gap: 6px; }
+            .rg-keys kbd { padding: 0.25em 0.45em; border-radius: 4px; background: #ffffff; color: #141119; font: 700 12px/1 var(--rg-font); font-stretch: condensed; text-shadow: none; }
             .rg-big { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
             .rg-big b { font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
             .rg-big u { align-self: flex-end; padding-bottom: 7px; font-size: 24px; text-decoration: none; opacity: 0.85; }

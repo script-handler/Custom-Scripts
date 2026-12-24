@@ -1,4 +1,4 @@
-// The LAN game server for online Pool, Snooker and Ludo (tables: ludo.js): a lobby, challenges, and rooms that
+// The LAN game server for online Pool, Snooker, Ludo (tables: ludo.js) and the range's squads (range.js): a lobby, challenges, and rooms that
 // relay shot inputs between two portal tabs. The engine is deterministic, so a move is a
 // few hundred bytes (the strike, a placement, a choice); nothing streams ball positions.
 //
@@ -35,6 +35,7 @@ const os = require('os');
 const crypto = require('crypto');
 const { upgrade } = require('./ws');
 const createLudo = require('./ludo');
+const createRange = require('./range');
 const { createAnnouncer, lanAddress, hostKey, dispatchToken } = require('./announce');
 
 const DEFAULTS = {
@@ -67,7 +68,7 @@ function createServer(opts = {}) {
     const shortId = () => crypto.randomBytes(4).toString('hex');
     // One line, 30 characters (an emoji is one).
     const sayText = t => Array.from(String(t || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 30).join('');
-    const busy = c => !!(c.room || c.ludo);
+    const busy = c => !!(c.room || c.ludo || c.range);
 
     function lobby() {
         const players = [...clients.values()].filter(c => c.ws).map(c => ({ id: c.id, name: c.name, status: busy(c) ? 'playing' : 'idle' }));
@@ -75,6 +76,7 @@ function createServer(opts = {}) {
     }
 
     const ludo = createLudo({ o, clients, send, lobby, say, shortId, sayText });
+    const range = createRange({ o, clients, send, lobby, say, shortId, sayText });
 
     function startRoom(ch) {
         const a = clients.get(ch.from), b = clients.get(ch.to);
@@ -100,7 +102,7 @@ function createServer(opts = {}) {
             const c = clients.get(id);
             if (!c || c.room !== room.id) return;
             c.room = null;
-            if (c.ws) send(c, { t: 'closed', reason, by }); else if (!c.ludo) clients.delete(id);
+            if (c.ws) send(c, { t: 'closed', reason, by }); else if (!c.ludo && !c.range) clients.delete(id);
         });
         say('room', room.id, 'closed:', reason);
         lobby();
@@ -149,6 +151,7 @@ function createServer(opts = {}) {
             say(c.name, 'rejoined', room.id);
         }
         ludo.onHello(c);
+        range.onHello(c);
         say('hello', c.name, ws.ip);
         lobby();
     }
@@ -165,7 +168,8 @@ function createServer(opts = {}) {
         const inRoom = room && m.room === room.id;
 
         switch (m.t) {
-        case 'ludo': return ludo.onMessage(c, m);
+        case 'ludo': return c.range && (m.a === 'host' || m.a === 'join') ? send(c, { t: 'ludo', a: 'note', msg: 'Finish your match first' }) : ludo.onMessage(c, m);
+        case 'range': return range.onMessage(c, m);
         case 'challenge': {
             const to = clients.get(m.to);
             if (!to || !to.ws || to.id === c.id) return send(c, { t: 'error', code: 'challenge', msg: 'player is not online' });
@@ -235,7 +239,7 @@ function createServer(opts = {}) {
         if (!c || c.ws !== ws) return;
         c.ws = null;
         dropChallenges(c.id);
-        const room = c.room && rooms.get(c.room), held = ludo.onClose(c);
+        const room = c.room && rooms.get(c.room), held = [ludo.onClose(c), range.onClose(c)].includes(true);
         if (room) {
             send(other(room, c.id), { t: 'peer', state: 'away', holdMs: o.holdMs });
             room.away.set(c.id, setTimeout(() => closeRoom(room, 'timeout', room.ids.indexOf(c.id) + 1), o.holdMs));
@@ -249,11 +253,15 @@ function createServer(opts = {}) {
         if (!allowed(origin)) { say('refused origin', origin); socket.end('HTTP/1.1 403 Forbidden\r\n\r\n'); return; }
         const ws = upgrade(req, socket);
         if (!ws) return;
-        let seen = Date.now(), win = Date.now(), n = 0;
+        let seen = Date.now(), win = Date.now(), n = 0, saved = 4 * o.ratePerSec;
         ws.on('message', text => {
+            const was = seen;
             seen = Date.now();
             if (seen - win > 1000) { win = seen; n = 0; }
-            if (++n > o.ratePerSec || text.length > o.maxMsg) { say('flood from', ws.ip); ws.close(1008); return; }
+            // Playing in a squad a tab sends 30 a second, and after a stall on the line all that waited at once: it may save some up.
+            saved = Math.min(4 * o.ratePerSec, saved + (seen - was) * o.ratePerSec / 1000);
+            const flood = range.playing(clients.get(ws.clientId)) ? --saved < 0 : ++n > o.ratePerSec;
+            if (flood || text.length > o.maxMsg) { say('flood from', ws.ip); ws.close(1008); return; }
             // One at a time, in order: a hello (its Plus check is async) finishes before what follows it.
             ws.chain = (ws.chain || Promise.resolve()).then(() => onMessage(ws, text)).catch(e => say('message error:', e.message));
         });
@@ -267,7 +275,7 @@ function createServer(opts = {}) {
     const onRequest = (req, res) => {
         if (req.url.startsWith('/health')) {
             res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-            res.end(JSON.stringify({ ok: true, players: [...clients.values()].filter(c => c.ws).length, rooms: rooms.size, ludo: ludo.tables.size }));
+            res.end(JSON.stringify({ ok: true, players: [...clients.values()].filter(c => c.ws).length, rooms: rooms.size, ludo: ludo.tables.size, range: range.tables.size }));
             return;
         }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -279,8 +287,8 @@ function createServer(opts = {}) {
     return {
         server: srv,
         listen: (port = o.port, host = '0.0.0.0') => new Promise(r => srv.listen(port, host, () => r(srv.address().port))),
-        close: () => new Promise(r => { rooms.forEach(rm => closeRoom(rm, 'shutdown')); ludo.closeAll(); challenges.forEach(ch => clearTimeout(ch.timer)); clients.forEach(c => c.ws && c.ws.close()); srv.close(() => r()); }),
-        state: { clients, rooms, challenges, ludo: ludo.tables },
+        close: () => new Promise(r => { rooms.forEach(rm => closeRoom(rm, 'shutdown')); ludo.closeAll(); range.closeAll(); challenges.forEach(ch => clearTimeout(ch.timer)); clients.forEach(c => c.ws && c.ws.close()); srv.close(() => r()); }),
+        state: { clients, rooms, challenges, ludo: ludo.tables, range: range.tables, squads: range },
     };
 }
 
@@ -335,7 +343,8 @@ if (require.main === module) {
     s.listen().then(port => {
         const addr = (process.env.ATC_HOST_ADDR || lanAddress()) + ':' + port, key = hostKey();
         console.log('Pool server on ' + os.hostname() + ':  wss://' + addr);
-        console.log('Players: open https://' + addr + ' once and accept the certificate.  Ctrl+C to stop.\n');
+        console.log('Players: open https://' + addr + ' once and accept the certificate.  Ctrl+C to stop.');
+        console.log('Squads (Shooting Range): ' + s.state.squads.ready() + '\n');
         if (!key) { console.log('Server list: not listed (no certs/host-key.txt). Players type the address.'); return; }
         let list;
         try { list = createAnnouncer({ key, addr, name: process.env.ATC_HOST_NAME || os.hostname(), token: dispatchToken() }); }

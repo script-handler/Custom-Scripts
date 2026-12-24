@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8"><title>Last Shift</title>
+<!-- The zombies, as far as they go: the real game with this one event, large. ?office=1 as an office PC shows it, &officer=6 the wave his first riot officer comes in, &w=368 in the panel. F2: how fast it runs.
+     The squad: &name=Ali&server=ws://127.0.0.1:7790 (a server without a certificate) or an address as in ⚙️; another name is another player, so two windows will do. squad-local.js starts all of it, with bots for mates. -->
+<style>
+    :root { --aurora-3: #f093fb; } body { margin: 0; background: #2b2740; color: #fff; font: 14px system-ui; } #aim-root { width: 368px; margin: 12px; }
+    .retro-theme { --rt-accent: #fcee0a; --rt-text: #f6ece8; --rt-bg-1: #0a0608; --rt-radius: 0px; }
+    .pool-modal-overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .7); }
+</style>
+<link rel="stylesheet" href="range-theme.css">
+<div id="total-time-summary"><div id="aim-root"></div></div>
+<script>
+    const Q = new URLSearchParams(location.search);
+    // What the userscript lends it.
+    var userPreferences = { gameAmbience: 'on' }, userXP = { totalXP: 0 }, xpLog = [], sfxS = { ac: null, out: null }, lsJSON = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
+    function sfxCtx() { if (Q.has('mute')) return null; if (!sfxS.ac) { sfxS.ac = new AudioContext(); sfxS.out = sfxS.ac.createGain(); sfxS.out.connect(sfxS.ac.destination); } if (sfxS.ac.state === 'suspended') sfxS.ac.resume(); return sfxS.ac; }
+    function awardGameXP(type, p) { xpLog.push([type, p]); userXP.totalXP += [15, 35, 60, 90][p.medal]; } function updateGameScoreBtn(...a) { window.__score = a; } const getFrameInterval = () => 16.7;
+    let modal = null; function toggleGameMaxModal(c) { if (modal) { c.unbuild(); modal.remove(); modal = null; return false; } modal = document.createElement('div'); modal.className = 'pool-modal-overlay'; const p = document.createElement('div'); p.className = 'pool-modal-panel ' + c.panelClass; modal.append(p); document.body.append(modal); c.build(p); return true; }
+    if (Q.get('theme') === 'cyber') document.getElementById('total-time-summary').classList.add('retro-theme');
+    if (Q.has('w')) document.getElementById('aim-root').style.width = Q.get('w') + 'px';
+    if (Q.has('server')) Object.assign(userPreferences, { poolNetServer: Q.get('server'), poolNetAuto: true }); const poolMe = () => Q.get('name') || '';
+</script>
+<script src="../pool-dev/pool-physics.js"></script><script src="../pool-dev/pool-camera.js"></script><script src="../pool-dev/pool-render.js"></script><script src="../pool-dev/pool-gpu.js"></script><script src="../pool-dev/pool-sound.js"></script><script src="../pool-dev/pool-net.js"></script>
+<script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-sound.js"></script><script src="range-ui.js"></script><script src="range-hud.js"></script>
+<script src="range-body.js"></script><script src="range-squad.js"></script><script src="range-place.js"></script><script src="range-town.js"></script><script src="range-match.js"></script><script src="range-blast.js"></script><script src="range-noise.js"></script><script src="range-horde.js"></script><script src="range-lobby.js"></script><script src="range-net.js"></script>
+<script>
+    RG_LIST.length = 0; if (Q.has('officer')) RG_MORE.horde.officer = +Q.get('officer'); if (Q.has('arms')) RG_MORE.horde.arms = Q.get('arms').split(','); if (Q.has('office')) RB_OFFICE.test = () => true;
+    localStorage.setItem('rangeSettings', JSON.stringify(Object.assign(lsJSON('rangeSettings', {}), { pick: 'horde' })));
+    const errs = window.__errs = []; window.onerror = (m, s, l) => errs.push(m + ' ' + l); ['warn', 'error'].forEach(k => { const f = console[k]; console[k] = (...a) => { errs.push(a.map(String).join(' ').slice(0, 900)); f.apply(console, a); }; });
+    if (Q.has('name')) { const n = [...Q.get('name')].map(c => c.charCodeAt(0).toString(36)).join('-'); Object.assign(poolNet, { id: ('dev-player-' + n).slice(0, 64), key: 'dev-key-of-player-' + n }); }
+    initRange(); if (!Q.has('w')) rgToggleMax(); if (Q.has('server')) rgPick('squad');
+    // F2: frames a second, the graphics chip's time, the detail it gets.
+    const pace = Object.assign(document.createElement('div'), { hidden: true }); pace.style.cssText = 'position:fixed;left:16px;top:14px;z-index:99;font:600 14px/1.4 Bahnschrift,sans-serif;white-space:pre;text-shadow:0 1px 3px #000'; document.body.append(pace); let n = 0, t0 = 0; const tick = t => { n++; if (t - t0 > 500) { const G = rgS.G; pace.textContent = Math.round(1000 * n / (t - t0)) + ' frames a second' + (G && G.ms ? '\ngraphics ' + G.ms.toFixed(1) + ' ms a frame' : '') + '\n' + rgS.gl.width + ' × ' + rgS.gl.height + (G && G.body ? '\n' + ['full detail', 'office PC detail', 'least detail'][G.body.ease] : ''); n = 0; t0 = t; } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    addEventListener('keydown', e => { if (e.key === 'F2') { pace.hidden = !pace.hidden; e.preventDefault(); } }, true);
+    const wait = () => (rgS.lit >= 1 ? (window.__ready = true) : setTimeout(wait, 50)); wait();
+</script>

@@ -156,7 +156,7 @@
         catch (e) { N.state = 'down'; N.err = 'Bad server address'; N.wanted = false; poolNetBump(); return; }
         N.ws = sock;
     }
-    const poolNetLudoLost = () => { if (poolNet.on.ludo) poolNet.on.ludo({ a: 'closed', reason: 'lost' }); };
+    const poolNetLudoLost = () => { ['ludo', 'range'].forEach(k => { if (poolNet.on[k]) poolNet.on[k]({ a: 'closed', reason: 'lost' }); }); };
     function poolNetSocket(url, h) {
         const ws = new WebSocket(url);
         ws.onopen = h.open;
@@ -247,6 +247,7 @@
             break;
         }
         case 'ludo': if (on.ludo) on.ludo(m); break;     // ludo-net.js
+        case 'range': if (on.range) on.range(m); return;    // range-net.js, 30 times a second
         case 'error':
             if (m.code === 'identity') { try { localStorage.removeItem(POOL_NET_ID_KEY); localStorage.removeItem(POOL_NET_SECRET_KEY); } catch (_) {} N.id = N.key = ''; poolNetConnect(); return; }
             if (m.code === 'replaced') { N.wanted = false; N.err = 'Online in another tab'; }
