@@ -2,7 +2,7 @@
 // stand on (the seeded random, the camera, the GPU layer, the sounds) and stubs for what the host lends. Hands back the internals.
 const fs = require('fs'), path = require('path');
 const FILES = ['range-core.js', 'range-world.js', 'range-gl.js', 'range-sound.js', 'range-ui.js', 'range-hud.js',
-    'range-body.js', 'range-squad.js', 'range-place.js', 'range-town.js', 'range-match.js', 'range-blast.js', 'range-noise.js', 'range-horde.js', 'range-lobby.js', 'range-net.js'];    // the zombies
+    'range-body.js', 'range-squad.js', 'range-place.js', 'range-town.js', 'range-match.js', 'range-blast.js', 'range-noise.js', 'range-horde.js', 'range-teams.js', 'range-sides.js', 'range-lobby.js', 'range-net.js'];    // the zombies
 const POOL = ['pool-physics.js', 'pool-camera.js', 'pool-render.js', 'pool-gpu.js', 'pool-sound.js'];
 const read = (dir, f) => fs.readFileSync(path.join(__dirname, dir, f), 'utf8');
 const source = () => FILES.map(f => read('.', f)).join('\n\n');

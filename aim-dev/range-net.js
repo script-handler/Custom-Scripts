@@ -1,13 +1,13 @@
     // ═══════════════════════════════════════════════════════════════════
-    // SHOOTING RANGE — ONLINE (a squad of two to four, through mp-server/range.js)
+    // SHOOTING RANGE — ONLINE (a squad of two to four, or red against blue, through mp-server/range.js)
     // ═══════════════════════════════════════════════════════════════════
     // Over Pool's connection. The server plays the match; a tab sends what its player does, moves him at once by the same rules, and sets him right when the server says
     // otherwise. Everybody else is shown a tenth of a second ago, between two of the server's pictures. Times of the match are in its ticks, 30 a second.
     //   rnInit, rnState                          hooks in; what a menu shows
-    //   rnHost, rnJoin, rnBegin, rnLeave, rnSay  what a menu does
+    //   rnHost, rnJoin, rnSit, rnBegin, rnLeave, rnSay  what a menu does
     //   rnRun, rnFrame                           your player in the running game; on by dt
     // First what both sides do alike: the server reads this file too, through rules.js.
-    const RN_STEP = 1 / 60, RN_TICK = 1000 / 30, RN_GUNS = Object.keys(RG_GUNS), RN_STATES = ['up', 'down', 'out', 'gone'], rnFine = v => Math.round(v * 1e4) / 1e4, rnCent = v => Math.round(v * 100);
+    const RN_STEP = 1 / 60, RN_TICK = 1000 / 30, RN_GUNS = Object.keys(RG_GUNS), RN_STATES = ['up', 'down', 'out', 'gone', 'dead'], rnFine = v => Math.round(v * 1e4) / 1e4, rnCent = v => Math.round(v * 100);
     // A step as it is sent: [what is held and pressed, a bit each: forward, back, left, right, then RN_KEYS; yaw and pitch, ten-thousandths of a radian; the gun's key: 0 none, 1–4, 5 the next one].
     const RN_KEYS = ['run', 'duck', 'ads', 'fire', 'trig', 'reload', 'jump', 'roll', 'melee', 'nade', 'help'];
     const rnPress = (inp, yaw, pitch) => [RN_KEYS.reduce((b, k, i) => (inp[k] ? b | 16 << i : b), (inp.f > 0 ? 1 : inp.f < 0 ? 2 : 0) | (inp.s < 0 ? 4 : inp.s > 0 ? 8 : 0)), Math.round((yaw - 2 * Math.PI * Math.round(yaw / (2 * Math.PI))) * 1e4), Math.round(pitch * 1e4), inp.arm === 'next' ? 5 : inp.arm >= 0 ? inp.arm + 1 : 0];
@@ -17,7 +17,7 @@
         p.yaw = q[1] / 1e4; p.pitch = q[2] / 1e4; p.t = (n - 1) / 60; p.rnd = ppRandom(seed + Math.imul(n, 0x9E3779B1) + Math.imul(p.seat + 1, 0x85EBCA6B)); rgStep(p, RN_STEP, inp); rnRound(p);
     }
     // All that a step goes by: these, his kick, his magazines, what he is doing.
-    const RN_OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'bloom', 'cool', 'ads', 'leap', 'wish', 'rest', 'spent', 'duck', 'walked', 'reload', 'lung', 'gasp', 'amp'], RN_BUSY = ['act', 'load', 'toss'], RN_MES = RN_OWN.length + 14;
+    const RN_OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'bloom', 'cool', 'ads', 'leap', 'wish', 'rest', 'spent', 'duck', 'walked', 'reload', 'lung', 'gasp', 'amp', 'wait'], RN_BUSY = ['act', 'load', 'toss'], RN_MES = RN_OWN.length + 14;
     function rnRound(p) {
         for (const k of RN_OWN) p[k] = rnFine(p[k] || 0); p.kick = p.kick.map(rnFine);
         for (const k of RN_BUSY) { const o = p[k]; if (o) for (const i in o) o[i] = typeof o[i] === 'number' ? rnFine(o[i]) : Array.isArray(o[i]) ? o[i].map(rnFine) : o[i]; }
@@ -44,18 +44,28 @@
         return { x: v(0), y: v(1), z: v(5), yaw: v(2), way: 0, t: v(4) * 2, go: v(6), bite: v(7), jolt: [v(8), v(9), v(10)], fall: F & 1 ? { u: v(13), way: F & 2 ? 1 : -1, s: F & 4 ? 1 : -1 } : null, ph: v(3) / 2, rage: v(11), lost: B[16], climb: B[19] ? { O: way(B[19]), t: on(A[19]) } : null, low: !!(F & 64), trip, crawl: trip || (F & 64 ? 1 : 0), worn: B[15], cuts: B[18] || [] };
     }
     // A player, a tick: x, y, yaw, pitch, metres walked, his steps, always; then how he stands, his gun, what he is doing; then how he is doing (RN_FATE and his tally).
-    const RN_MAN = 6, RN_ACTS = ['', 'vault', 'roll', 'blow', 'down', 'dead'], RN_HANDS = ['', 'pull', 'hold', 'throw', 'next'], RN_FATE = [['hp', 1], ['most', 1], ['bleed', 10], ['help', 100], ['score', 1], ['streak', 1], ['board', 100], ['dying', 100], ['hits', 1], ['heads', 1], ['blown', 1], ['multi', 1]], RN_TALLY = ['down', 'heads', 'officers', 'bossed', 'helped'], RN_POSE = 22, RN_MEN = RN_POSE + 2 + RN_FATE.length + RN_TALLY.length;
+    const RN_MAN = 6, RN_ACTS = ['', 'vault', 'roll', 'blow', 'down', 'dead'], RN_HANDS = ['', 'pull', 'hold', 'throw', 'next'], RN_FATE = [['hp', 1], ['most', 1], ['bleed', 10], ['help', 100], ['score', 1], ['streak', 1], ['board', 100], ['dying', 100], ['hits', 1], ['heads', 1], ['blown', 1], ['multi', 1], ['back', 10], ['safe', 10]], RN_TALLY = ['down', 'heads', 'officers', 'bossed', 'helped', 'kills', 'deaths'], RN_POSE = 22, RN_MEN = RN_POSE + 3 + RN_FATE.length + RN_TALLY.length;
     function rnMan(p, n) {
         const A = p.act, T = p.toss, to = A && (A.k === 'vault' ? [A.to[0] - A.from[0], A.to[1] - A.from[1]] : A.way), load = p.reload ? Math.max(1, rnCent(1 - p.reload / (p.load ? p.load.T : p.gun.reload))) : 0;
         return [rnCent(p.x), rnCent(p.y), rnCent(p.yaw), rnCent(p.pitch), rnCent(p.walked), n, rnCent(p.z), rnCent(p.vx), rnCent(p.vy), rnCent(p.vz), rnCent(p.duck), rnCent(p.ads), (p.sprint ? 1 : 0) | (p.low ? 2 : 0) | (p.helps ? 4 : 0) | (p.work ? 8 : 0) | (p.load ? 16 : 0) | (p.away ? 32 : 0) | (p.won ? 64 : 0) | (p.over ? 128 : 0), RN_GUNS.indexOf(p.arm), load,
             A ? Math.max(0, RN_ACTS.indexOf(A.k)) : 0, A ? rnCent(Math.min(99, A.t)) : 0, A ? rnCent(Math.min(99, A.T)) : 0, to ? rnCent(Math.atan2(to[0], to[1])) : 0, A && A.lift ? rnCent(A.lift) : 0, T ? RN_HANDS.indexOf(T.k) + (T.low ? 8 : 0) : 0, T ? rnCent(Math.min(99, T.t)) : 0,
-            RN_STATES.indexOf(p.state), (p.by === undefined ? -1 : p.by) + 1, ...RN_FATE.map(([k, u]) => Math.ceil((p[k] || 0) * u)), ...RN_TALLY.map(k => p.tally[k])];
+            RN_STATES.indexOf(p.state), (p.by === undefined ? -1 : p.by) + 1, ...RN_FATE.map(([k, u]) => Math.ceil((p[k] || 0) * u)), ...RN_TALLY.map(k => p.tally[k] || 0), p.pick ? RN_GUNS.indexOf(p.pick) : 0];
+    }
+    // Among somebody's last places L the two that his step n lies between, and how far on; and how he is there: for the picture, and for the server to look back.
+    const rnFind = (L, n) => { let j = 1; while (j < L.length - 1 && L[j][5] < n) j++; const a = L[j - 1], b = L[j] || a; return [a, b, b[5] > a[5] ? Math.max(0, Math.min(1, (n - a[5]) / (b[5] - a[5]))) : 1]; };
+    function rnPlace([a, b, u]) {
+        const far = Math.hypot(b[0] - a[0], b[1] - a[1]) > 300, v = k => (a[k] + (b[k] - a[k]) * (far ? 1 : u)) / 100, turn = Math.atan2(Math.sin((b[2] - a[2]) / 100), Math.cos((b[2] - a[2]) / 100)), F = b[12], act = RN_ACTS[b[15]], hand = RN_HANDS[b[20] & 7], arm = RN_GUNS[b[13]] || 'smg', G = RG_GUNS[arm], on = b[18] / 100;
+        return { x: v(0), y: v(1), z: v(6), yaw: a[2] / 100 + turn * u, pitch: v(3), walked: v(4), vx: v(7), vy: v(8), vz: v(9), duck: v(10), ads: v(11), sprint: !!(F & 1), low: !!(F & 2), helps: !!(F & 4), work: !!(F & 8), arm, gun: G, reload: b[14] ? (1 - b[14] / 100) * (F & 16 ? G.shell || 0.5 : G.reload) || 0.01 : 0, load: F & 16 ? { i: 0, n: 1, T: G.shell || 0.5 } : null,
+            act: act ? { k: act, t: a[15] === b[15] && b[16] >= a[16] ? v(16) : b[16] / 100, T: b[17] / 100, way: [Math.sin(on), Math.cos(on)], lift: b[19] / 100 } : null, toss: hand ? { k: hand, low: !!(b[20] & 8), t: a[20] === b[20] && b[21] >= a[21] ? v(21) : b[21] / 100, T: { pull: RX_NADE.pull, throw: RX_NADE.throw, next: RX_NADE.next }[hand] || 0 } : null };
     }
     // Told by a player's own steps: his tab said them already. All but the last few his mates see or hear.
-    const RN_SEEN = ['shot', 'pellet', 'reload', 'loaded', 'shell', 'arm', 'vault', 'jump', 'land', 'roll', 'swing', 'blow', 'cut', 'pin', 'toss', 'step'], RN_FELT = RN_SEEN.concat('clink', 'thump', 'duck', 'inhale', 'exhale');
+    const RN_SEEN = ['shot', 'pellet', 'reload', 'loaded', 'shell', 'arm', 'vault', 'jump', 'land', 'roll', 'swing', 'blow', 'cut', 'pin', 'toss', 'step'], RN_FELT = RN_SEEN.concat('clink', 'thump', 'duck', 'inhale', 'exhale', 'none');
     // What a tab runs on its own must read the same on both sides, or it would be set right all the time: this number is made of the words of those rules, so any change to them shows by itself.
-    const RG_RULES = [rgStep, rgReload, rgLoaded, rgArms, rgGun, rgHas, rgTake, rgBreathe, rgMove, rgSlide, rgEye, rgAcross, rgOver, rgSpread, rgFire, rgDir, rxToss, rxAim, rxFly, RG_MORE.squad.input, RG_MORE.squad.arms, rtWorld, rtTop, rnPress, rnStep, rnRound, rnMe, rnPut, rnDiff, rnFoe, rnMix, rnMan, rnPlan, RN_KEYS, RN_OWN, RN_ACTS, RN_FATE, RN_TALLY, RG_GUNS, RX_NADE, RG_ROLL, RG_BLOW, [RG_EYE, RG_BODY, RG_LOW, RG_CLIMB, RG_LEAP, RG_FALL, RG_DUCK], RT_CARS, RT_WALLS, RT_BINS, RT_BARRELS, RT_BOMBS, RT_HEAPS]
-        .reduce((h, f) => { const s = typeof f === 'function' ? String(f).replace(/\/\/.*$/gm, '').replace(/\s+/g, '') : JSON.stringify(f); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h; }, 0x811C9DC5);
+    const rnWords = (l, h) => l.reduce((h, f) => { const s = typeof f === 'function' ? String(f).replace(/\/\/.*$/gm, '').replace(/\s+/g, '') : JSON.stringify(f); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h; }, h);
+    const RG_RULES = rnWords([rgStep, rgReload, rgLoaded, rgArms, rgGun, rgHas, rgTake, rgBreathe, rgMove, rgSlide, rgEye, rgAcross, rgOver, rgSpread, rgFire, rgDir, rxToss, rxAim, rxFly, RG_MORE.squad.input, RG_MORE.squad.arms, rtWorld, rtTop, rkStand, rkTop, rnPress, rnStep, rnRound, rnMe, rnPut, rnDiff, rnFoe, rnMix, rnMan, rnFind, rnPlace, rnPlan, RN_KEYS, RN_OWN, RN_ACTS, RN_FATE, RN_TALLY, RG_GUNS, RX_NADE, RG_ROLL, RG_BLOW, [RG_EYE, RG_BODY, RG_LOW, RG_CLIMB, RG_LEAP, RG_FALL, RG_DUCK], RT_CARS, RT_WALLS, RT_BINS, RT_BARRELS, RT_BOMBS, RT_HEAPS], 0x811C9DC5);
+    // The same for the teams, with their own rules and the yard as it is built; made when it is first asked for. 0: they are not there.
+    const rnYard = { n: 0 }, rnRules = kind => (kind !== 'teams' ? RG_RULES : !RG_MORE.teams ? 0 : rnYard.n || (rnYard.n = rnWords([RG_MORE.teams.input, rvArm, rvBody, rvShot, rvMeet, rvReach, RV_LEGS, RV_PICK, rnBuilt(RG_MORE.teams.world())], RG_RULES)));
+    function rnBuilt(w) { const h = []; for (let x = 0.25; x < w.W; x += 0.5) for (let y = 0.25; y < w.H; y += 0.5) h.push(w.top(x, y)); return JSON.stringify([w.W, w.H, w.solids, w.starts, w.spots, w.things, h], (k, v) => (typeof v === 'number' ? Math.round(v * 1e3) : v)); }
     // How one gets over something, worked out again from those numbers, as rmMount did it.
     function rnPlan(w, b, [x, y, u, v, end, e0, e1]) { const h = []; for (let i = 0; i * 0.04 < end + 1.2; i++) { const z = w.top(x + u * i * 0.04, y + v * i * 0.04); h.push(z > 2 ? 0 : z); } return rbOver(end, e0, e1, P => h[Math.max(0, Math.round(P / 0.04))] || 0, b.S.side > 0 ? 0 : 1, b.low, b.S.size); }
 
@@ -66,14 +76,15 @@
         if (typeof poolNet !== 'object') return; poolNet.on.range = rnOn; if (rnUp()) { if (!rnNet.tables) rnTell('sync'); return; }
         if (userPreferences.poolNetAuto && userPreferences.poolNetServer && poolNet.state === 'off' && !poolNet.wanted) poolNetConnect(userPreferences.poolNetServer);
     }
-    // { line: off, connecting, open, down; servers: as poolNet knows them; tables: null until told, else [{ id, host, size, names, live, wave }]; table: yours { id, size, host, you, live, seats: [{ name, state }] } or null;
+    // { line: off, connecting, open, down; servers: as poolNet knows them; tables: null until told, else [{ id, kind, host, size, names, live, wave }], of teams red and blue too, the names on each side; table: yours { id, kind, size, host, you, live, seats: [{ name, state, side }] } or null: of teams always
+    // eight seats, 0 to 3 red, 4 to 7 blue, a free one without a name;
     // note; on: a game runs; said: what each seat last said, for 4 s; ping: ms until the server's answer to a step; rev: another number whenever something here changed }.
     function rnState() {
         const N = rnNet, P = typeof poolNet === 'object' ? poolNet : { state: 'off', rev: 0 }, T = N.table, now = Date.now(), said = {}; Object.keys(N.said).forEach(i => { if (now - N.said[i].at < 4000) said[i] = N.said[i].text; });
-        return { rev: N.rev + P.rev, line: P.state, servers: P.servers || [], tables: N.tables, table: T && { id: T.id, size: T.size, host: T.host, you: T.you, live: T.live, seats: T.seats, last: T.last }, note: N.note, on: !!rnRun(), said, ping: N.run ? Math.round(N.run.ping) : 0 };
+        return { rev: N.rev + P.rev, line: P.state, servers: P.servers || [], tables: N.tables, table: T && { id: T.id, kind: T.kind || 'squad', size: T.size, host: T.host, you: T.you, live: T.live, seats: T.seats, last: T.last }, note: N.note, on: !!rnRun(), said, ping: N.run ? Math.round(N.run.ping) : 0 };
     }
     // quit: the table you have left. What the server had already sent of it, or still thinks after a lost line, does not bring you back.
-    const rnHost = size => { rnNet.note = rnNet.quit = ''; rnTell('host', { size, rules: RG_RULES }); }, rnJoin = id => { rnNet.note = rnNet.quit = ''; rnTell('join', { id, rules: RG_RULES }); }, rnBegin = () => rnTell('begin');
+    const rnHost = (size, kind = 'squad') => { rnNet.note = rnNet.quit = ''; rnTell('host', { size, kind, rules: rnRules(kind) }); }, rnJoin = id => { rnNet.note = rnNet.quit = ''; const t = (rnNet.tables || []).find(t => t.id === id); rnTell('join', { id, rules: rnRules(t && t.kind) }); }, rnBegin = () => rnTell('begin'), rnSit = (side, i) => rnTell('sit', { side, seat: i });
     function rnLeave() { if (rnNet.table) rnNet.quit = rnNet.table.id; rnTell('leave'); rnDrop(); rnBump(); }
     function rnSay(text) { const N = rnNet, now = Date.now(); if (!N.table || now - N.sayAt < 1200 || !String(text || '').trim()) return false; N.sayAt = now; rnTell('say', { text }); return true; }
     function rnDrop() { const N = rnNet; N.table = null; N.said = {}; N.run = null; if (typeof poolNet === 'object') poolNet.hold = false; }
@@ -102,21 +113,21 @@
     // p: your player as the game shows him; sim: as he is after your last step; m: the match as it is shown. n: that step's number; steps: those the server has not answered; out: not sent yet; snaps: the server's pictures
     // from the one shown on, got: the newest; V: the time shown, in ticks; acc: s since the last step; err: what is left to see of a correction.
     function rnStart(T) {
-        const p = rgNew('more', 'squad', Math.random), w = p.w, m = { w, net: true, o: {}, rnd: Math.random, players: [], t: 0, acc: 0, pic: 0, wave: 0, all: 0, due: 0, calm: 3, foes: [], hats: [], lift: false, over: false, ways: { redo() {}, flood() {}, down: () => null } }; rxNew(m);
-        p.C = Object.assign({}, RG_MORE.squad, RN_CARD); p.phase = 'run'; rmJoin(m, p, T.you); m.players.length = 0; [p.x, p.y] = rmSpot(w, T.you); const sim = Object.assign({}, p, { ev: [], air: [], kick: [0, 0], mags: {}, nades: Object.assign({}, p.nades) });
-        const R = rnNet.run = { id: T.id, game: T.game, seed: T.seed, m, p, sim, n: T.n || 0, steps: [], out: [], first: 0, at: -1, snaps: [], got: null, me: null, fresh: true, quiet: false, foes: new Map(), air: [], V: 0, seen: 0, late: [], lead: [], acc: 0, tap: {}, was: [p.x, p.y, p.z], err: [0, 0, 0], ping: 0, last: 0, done: false, fix: { n: 0, far: 0, most: 0, any: 0 } }; rnSeats(R, T); return R;
+        const kind = T.kind || 'squad', teams = kind === 'teams', p = rgNew('more', kind, Math.random), w = p.w, m = { kind, w, net: true, o: {}, rnd: Math.random, players: [], t: 0, acc: 0, pic: 0, wave: 0, all: 0, due: 0, calm: 3, foes: [], hats: [], lift: false, over: false, ways: { redo() {}, flood() {}, down: () => null } }; if (teams) Object.assign(m, { score: { red: 0, blue: 0 }, to: 0, left: RV_TIME, sudden: false, feed: [], win: null }); rxNew(m);
+        p.C = Object.assign({}, RG_MORE[kind], teams ? RN_SIDES : RN_CARD); p.phase = 'run'; rmJoin(m, p, T.you); m.players.length = 0; p.side = T.seats[T.you].side; if (teams) { p.pick = 'smg'; [p.x, p.y, p.yaw] = w.starts[p.side][T.you % 4]; } else [p.x, p.y] = rmSpot(w, T.you); const sim = Object.assign({}, p, { ev: [], air: [], kick: [0, 0], mags: {}, nades: Object.assign({}, p.nades) });
+        const R = rnNet.run = { id: T.id, teams, see: null, game: T.game, seed: T.seed, m, p, sim, n: T.n || 0, steps: [], out: [], first: 0, at: -1, snaps: [], got: null, me: null, fresh: true, quiet: false, foes: new Map(), air: [], V: 0, seen: 0, late: [], lead: [], acc: 0, tap: {}, was: [p.x, p.y, p.z], err: [0, 0, 0], ping: 0, last: 0, done: false, fix: { n: 0, far: 0, most: 0, any: 0 } }; rnSeats(R, T); return R;
     }
     // Everyone by seat, you among them.
     function rnSeats(R, T) {
         const { m, p } = R; T.seats.forEach((s, i) => {
             if (i !== p.seat && !m.players[i]) { const q = { C: { arms: [] }, w: m.w, ev: { push() {} }, x: p.x, y: p.y, z: 0, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, duck: 0, ads: 0, walked: 0, kick: [0, 0], sway: [0, 0], act: null, arm: 'smg', gun: RG_GUNS.smg, ammo: 1, cool: 0, bloom: 0, reload: 0, load: null, work: false, t: 0, score: 0, streak: 0, phase: 'run', low: false, sprint: false }; rmJoin({ players: [] }, q, i); q.match = m; q.state = 'gone'; m.players[i] = q; }
-            const q = i === p.seat ? (m.players[i] = p) : m.players[i]; q.name = s.name;
+            const q = i === p.seat ? (m.players[i] = p) : m.players[i]; q.name = s.name; q.side = s.side;
         });
     }
     const rnRun = () => { const R = rnNet.run; return R && !R.done ? R.p : null; };
     // How your steps differ here from the server's: a shot is told at once, what it does waits; a card is taken there.
     const RN_CARD = {
-        input(r, inp) { if (r.hand && typeof inp.arm === 'number') inp.arm = undefined; RG_MORE.squad.input(r, inp); },
+        input(r, inp) { if (r.hand && typeof inp.arm === 'number' && !(r.match.players.length < 2 && (r.hand !== r.saw || r.t - r.sawAt < 0.8))) inp.arm = undefined; RG_MORE.squad.input(r, inp); },
         step(r, dt, inp) { rxToss(r, dt, inp); },
         shot(r, o, d, wall, more) {
             if (rnNet.run.quiet) return { p: o }; const G = r.gun, been = []; let first = null, head = false, left = 1;
@@ -130,6 +141,16 @@
             const f = [Math.sin(r.yaw), Math.cos(r.yaw)]; let near = null, best = 1.75 + (r.blade ? 0.35 : 0); if (rnNet.run.quiet) return true; for (const b of r.match.foes) { const x = b.x - r.x, y = b.y - r.y, d = Math.hypot(x, y); if (!b.fall && d < best && x * f[0] + y * f[1] > 0.5 * d) { near = b; best = d; } } if (!near) return false;
             const p = [near.x - f[0] * 0.16, near.y - f[1] * 0.16, near.low ? 0.3 : 1.32]; rgSay(r, 'foe', { by: r.seat, b: near, what: near.worn ? 'vest' : 'flesh', head: false, dead: false, p, d: [f[0], f[1], 0], big: false }); rgSay(r, 'cut', { p }); return true;
         }
+    };
+
+    // With two sides: whom a bullet or the knife meets is a player, and that is told at once; what it does to him is the server's to say.
+    const RN_SIDES = {
+        step(r, dt, inp) { if (r.wait > 0) r.wait = Math.max(0, r.wait - dt); rxToss(r, dt, inp); },
+        shot(r, o, d, wall, more) {
+            if (rnNet.run.quiet) return { p: o }; const h = rvShot(r.match, r, o, d, wall.d); if (!h) return null; const head = h.part === 2, first = r.landed !== r.shots; if (first) { r.landed = r.shots; r.hits++; r.wet = 0; }
+            rgSay(r, more ? 'pellet' : 'shot', { p: h.p, n: d.map(v => -v), kind: h.q.safe > 0 ? 'armour' : 'flesh', d: h.t }); if (!(h.q.safe > 0) && ++r.wet < 6) rgSay(r, 'hit', { by: r.seat, who: h.q.seat, head, p: h.p, d }); return { p: h.p, t: h.q, head };
+        },
+        blow(r) { if (rnNet.run.quiet) return true; const h = rvReach(r.match, r); if (!h) return false; rgSay(r, 'cut', { p: h.p }); if (!(h.q.safe > 0)) rgSay(r, 'hit', { by: r.seat, who: h.q.seat, head: false, p: h.p, d: [Math.sin(r.yaw), Math.cos(r.yaw), 0] }); return true; }
     };
 
     // ── What the server says ──────────────────────────────────────────
@@ -151,15 +172,17 @@
             l.l.push(d); if (l.l.length > 20) l.l.shift();
         });
         if (s.kit) { const { arms, guns, fleet, blade, cards, draws, hand } = s.kit; [p, sim].forEach(r => { Object.assign(r, { arms, guns, fleet, blade, cards, draws, hand }); r.gun = rgGun(r, r.arm); }); }
-        S.e = S.e.filter(e => { if (e.k !== 'card' && e.k !== 'deal' && e.k !== 'nocard') return true; p.ev.push(e); return false; });
+        // What concerns only you, or a print tells, does not wait for the picture. Set down somewhere, you look the way that place does.
+        S.e = S.e.filter(e => { if (e.k === 'back' ? !R.teams || e.seat !== p.seat : !RN_NOW.includes(e.k) || (e.k === 'hit' && e.p)) return true; if (e.k === 'back') { p.yaw = e.yaw; p.pitch = 0; } if (e.k === 'kill') { m.feed.push(Object.assign({ t: m.t }, e)); if (m.feed.length > 6) m.feed.shift(); } p.ev.push(e); return false; });
         if (s.me) { R.me = rnAdd(s.full ? null : R.me, s.me, 0, RN_MES); rnMend(R, s.me[0], R.me, !!s.kit); }
     }
+    const RN_NOW = ['card', 'deal', 'nocard', 'hit', 'struck', 'died', 'kill', 'point', 'last', 'sudden', 'begun'];
     const rnGoal = (R, now) => { const a = Math.min(...R.late), b = Math.max(...R.late); return (now - a - Math.max(RN_LAG[0], Math.min(RN_LAG[1], b - a + 45))) / RN_TICK; };
     // Your steps up to n are done there, and that is how you stood after it. If it is not how you stood here, the later ones are made again from there, silently.
     function rnMend(R, n, v, force) {
         const L = R.steps, s = R.sim; while (L.length && L[0].n < n) L.shift(); const had = L.length && L[0].n === n ? L.shift() : null; if (had) R.ping += (rnNet.now() - had.t - R.ping) * 0.1; if (R.n < n) R.n = n; if (had && !force && had.v.every((q, i) => q === v[i])) return;
-        const x = s.x, y = s.y, z = s.z, arm = s.arm; rnPut(s, v); R.quiet = true; for (const q of L) { rnStep(s, q.q, R.seed, q.n); q.v = rnMe(s); s.ev.length = 0; rnThrown(R, q.n); } R.quiet = false;
-        const far = Math.hypot(s.x - x, s.y - y, s.z - z), F = R.fix; if (had && !force) { F.any++; if (far > 0.02 || s.arm !== arm) { F.n++; F.far += far; F.most = Math.max(F.most, far); } }
+        const x = s.x, y = s.y, z = s.z, arm = s.arm, state = s.state; rnPut(s, v); R.quiet = true; for (const q of L) { rnStep(s, q.q, R.seed, q.n); q.v = rnMe(s); s.ev.length = 0; rnThrown(R, q.n); } R.quiet = false;
+        const far = Math.hypot(s.x - x, s.y - y, s.z - z), F = R.fix; if (had && !force && s.state === state) { F.any++; if (far > 0.02 || s.arm !== arm) { F.n++; F.far += far; F.most = Math.max(F.most, far); } }
         if (R.fresh || far > 2.5) R.err = [0, 0, 0]; else R.err = [R.err[0] + x - s.x, R.err[1] + y - s.y, R.err[2] + z - s.z]; R.fresh = false; if (s.arm !== arm) R.p.ev.push({ k: 'arm' });
     }
     // A grenade that has just left your hand, once only.
@@ -180,7 +203,10 @@
         const s = R.sim, q = rnPress(inp, R.p.yaw, R.p.pitch), n = ++R.n, shots = s.shots, cut = s.act && s.act.fell; R.was = [s.x, s.y, s.z]; rnStep(s, q, R.seed, n); R.p.ev.push(...s.ev.splice(0)); rnThrown(R, n);
         R.air = R.air.filter(g => { rxFly(R.p, g, RN_STEP); return (g.fuse -= RN_STEP) > -1; });
         // at: the time of the picture you shot at, else of the last one.
-        R.steps.push({ n, q, v: rnMe(s), t: rnNet.now() }); if (!R.out.length) { R.first = n; R.at = -1; } R.out.push(q); if (s.shots !== shots || (s.act && s.act.fell && !cut)) R.at = R.seen; if (R.out.length < 2) return; rnTell('in', { n: R.first, s: R.out, at: Math.round((R.at < 0 ? R.seen : R.at) * RN_TICK) }); R.out = [];
+        R.steps.push({ n, q, v: rnMe(s), t: rnNet.now() }); if (!R.out.length) { R.first = n; R.at = -1; } R.out.push(q); if (s.shots !== shots || (s.act && s.act.fell && !cut)) R.at = R.seen; 
+        // see: the others as they stood on your screen then, by their own steps.
+        if (R.at >= 0 && R.teams && !R.see) R.see = R.m.players.flatMap((o, i) => (o.side !== R.p.side && o.state === 'up' && R.lead[i] ? [[i, rnCent(R.lead[i].at)]] : [])); if (R.out.length < 2) return;
+        rnTell('in', { n: R.first, s: R.out, at: Math.round((R.at < 0 ? R.seen : R.at) * RN_TICK), see: R.at >= 0 && R.see || undefined }); R.out = []; R.see = null;
     }
     function rnShow(R, dt) {
         const { p, m, snaps: L } = R, now = rnNet.now(), w = m.w; R.V += dt * 1000 / RN_TICK; const d = rnGoal(R, now) - R.V; R.V += Math.abs(d) > 9 ? d : d * Math.min(1, 2 * dt); m.t += dt;
@@ -191,35 +217,32 @@
             const b = R.foes.get(id), z = B.f.get(id) || a; if (!b) return; b.low = !!(z[14] & 64); const o = rnMix(a, z, u, way => (b.plan && b.plan.way === way ? b.plan : (b.plan = { way, O: rnPlan(w, b, way) })).O), F = z[14], bar = z[17], c = o.climb; Object.assign(b, o, { climb: F & 8 ? null : c, hung: F & 8 ? c : null, on: F & 16 ? 1 : undefined, sink: !!(F & 32), gone: F & 1 ? b.gone + dt : 0, u: o.fall ? o.fall.u : 0, c: c ? c.t : 0, hp: b.brute ? bar : F & 1 ? 0 : 100, head: bar, was: b }); m.foes.push(b);
         });
         if (R.foes.size > R.got.f.size + 24) R.foes.forEach((b, id) => { if (!A.f.has(id) && !R.got.f.has(id)) R.foes.delete(id); });
-        m.players.forEach((q, i) => { if (!A.p[i]) return; rnFate(q, A.p[i]); if (q !== p) { rnMate(R, q, i, dt); q.air = rnAir(R, q, A, B, u, dt); } });
+        m.players.forEach((q, i) => { if (!A.p[i]) return; rnFate(q, (q === p && R.teams ? R.got : A).p[i]); if (q !== p) { rnMate(R, q, i, dt); q.air = rnAir(R, q, A, B, u, dt); } });
         m.hats = m.hats.filter(h => { const on = rmRoll(m, h, dt); h.was = [h.x, h.y, h.z]; return on; }); m.booms = m.booms.filter(b => (b.t += dt) < 3); m.burns.forEach(b => { b.t += dt; }); m.things.forEach(t => { if (t.fuse > 0) t.fuse = Math.max(0.01, t.fuse - dt); }); if (m.calm > 0) m.calm = Math.max(0.01, m.calm - dt); rmShow(m);
     }
     // One of the server's pictures is reached: the wave, the barrels, and what has happened since the last one.
     function rnPlay(R, S) {
-        const { p, m } = R; if (S.full) { m.burns = []; m.hats = []; } if (S.m) { const [wave, due, calm, lift, all] = S.m; Object.assign(m, { wave, due, calm: calm / 10, lift: !!lift, all }); } S.q.forEach(([i, hp, fuse, gone]) => { const t = m.things[i]; if (t) Object.assign(t, { hp, fuse: fuse / 10, gone: !!gone }); });
+        const { p, m } = R; if (S.full) { m.burns = []; m.hats = []; } if (S.m && R.teams) { const [red, blue, to, left, sudden, calm] = S.m; Object.assign(m, { score: { red, blue }, to, left, sudden: !!sudden, calm: calm / 10 }); } else if (S.m) { const [wave, due, calm, lift, all] = S.m; Object.assign(m, { wave, due, calm: calm / 10, lift: !!lift, all }); } S.q.forEach(([i, hp, fuse, gone]) => { const t = m.things[i]; if (t) Object.assign(t, { hp, fuse: fuse / 10, gone: !!gone }); });
         for (const e of S.e) {
             if (e.k === 'hat') { const v = e.v; m.hats.push({ w: m.w, x: v[0], y: v[1], z: v[2], was: v.slice(0, 3), v: v.slice(3, 6), spin: v.slice(6, 9), m: v.slice(9, 18), t: v[18], still: !!v[19], size: v[20], look: {} }); if (m.hats.length > 4) m.hats.shift(); continue; }
             if (e.k === 'burn') { m.burns.push({ p: e.p, s: e.s, t: 9, turn: Math.random() * 0.99 }); continue; }
             if (e.k === 'boom') { m.booms.push({ p: e.p, kind: e.kind, t: 0, seed: Math.random() }); m.burns.push({ p: e.p, s: RX_BLAST[e.kind].r * 0.42, t: 0, turn: Math.random() * 0.99 }); if (m.burns.length > 14) m.burns.shift(); if (e.by === p.seat && e.kind === 'nade') R.air.shift(); }
-            if (e.b !== undefined && !(e.b = R.foes.get(e.b))) continue; if (e.k === 'end') { R.done = true; p.over = true; p.phase = 'done'; } p.ev.push(e);
+            if (e.b !== undefined && !(e.b = R.foes.get(e.b))) continue; if (e.k === 'end') { R.done = true; p.over = true; p.phase = 'done'; if (R.teams) { m.win = e.side || null; p.won = m.win === p.side; } } p.ev.push(e);
         }
         S.e = [];
     }
     // How a player is doing.
-    function rnFate(q, v) { q.state = RN_STATES[v[RN_POSE]]; q.by = v[RN_POSE + 1] - 1; q.away = !!(v[12] & 32); q.won = !!(v[12] & 64); RN_FATE.forEach(([k, u], i) => { q[k] = v[RN_POSE + 2 + i] / u; }); RN_TALLY.forEach((k, i) => { q.tally[k] = v[RN_POSE + 2 + RN_FATE.length + i]; }); }
+    function rnFate(q, v) { q.state = RN_STATES[v[RN_POSE]]; q.by = v[RN_POSE + 1] - 1; q.away = !!(v[12] & 32); q.won = !!(v[12] & 64); RN_FATE.forEach(([k, u], i) => { q[k] = v[RN_POSE + 2 + i] / u; }); RN_TALLY.forEach((k, i) => { q.tally[k] = v[RN_POSE + 2 + RN_FATE.length + i]; }); if (q.side) q.pick = RN_GUNS[v[RN_MEN - 1]]; }
     // A mate's place and pose. His steps reach the server in fits and starts, so he is shown by his own count of them (at), no further on than the latest of the last ones allows, never back, and after a stall no faster than three times his pace.
     function rnMate(R, q, i, dt) {
-        const l = R.lead[i], L = l.v; l.c += Math.max(-9 * dt, Math.min(9 * dt, Math.min(Math.max(...l.l), Math.min(...l.l) + 2.5) - l.c)); const n = l.at = Math.min(L[L.length - 1][5], Math.max(l.at, Math.min(l.at + 180 * dt, 2 * R.V + l.c))); let j = 1; while (j < L.length - 1 && L[j][5] < n) j++;
-        const a = L[j - 1], b = L[j] || a, u = b[5] > a[5] ? Math.max(0, Math.min(1, (n - a[5]) / (b[5] - a[5]))) : 1, far = Math.hypot(b[0] - a[0], b[1] - a[1]) > 300, v = k => (a[k] + (b[k] - a[k]) * (far ? 1 : u)) / 100, turn = Math.atan2(Math.sin((b[2] - a[2]) / 100), Math.cos((b[2] - a[2]) / 100)), F = b[12], act = RN_ACTS[b[15]], hand = RN_HANDS[b[20] & 7], arm = RN_GUNS[b[13]] || 'smg', G = RG_GUNS[arm], on = b[18] / 100;
-        Object.assign(q, { x: v(0), y: v(1), z: v(6), yaw: a[2] / 100 + turn * u, pitch: v(3), walked: v(4), vx: v(7), vy: v(8), vz: v(9), duck: v(10), ads: v(11), sprint: !!(F & 1), low: !!(F & 2), helps: !!(F & 4), work: !!(F & 8), arm, gun: G, reload: b[14] ? (1 - b[14] / 100) * (F & 16 ? G.shell || 0.5 : G.reload) || 0.01 : 0, load: F & 16 ? { i: 0, n: 1, T: G.shell || 0.5 } : null, t: q.t + dt,
-            act: act ? { k: act, t: a[15] === b[15] && b[16] >= a[16] ? v(16) : b[16] / 100, T: b[17] / 100, way: [Math.sin(on), Math.cos(on)], lift: b[19] / 100 } : null, toss: hand ? { k: hand, low: !!(b[20] & 8), t: a[20] === b[20] && b[21] >= a[21] ? v(21) : b[21] / 100, T: { pull: RX_NADE.pull, throw: RX_NADE.throw, next: RX_NADE.next }[hand] || 0 } : null });
+        const l = R.lead[i], L = l.v; l.c += Math.max(-9 * dt, Math.min(9 * dt, Math.min(Math.max(...l.l), Math.min(...l.l) + 2.5) - l.c)); const n = l.at = Math.min(L[L.length - 1][5], Math.max(l.at, Math.min(l.at + 180 * dt, 2 * R.V + l.c))); Object.assign(q, rnPlace(rnFind(L, n)), { t: q.t + dt });
     }
     // The grenades he has in the air.
     function rnAir(R, q, A, B, u, dt) {
         const had = q.air || []; return A.g.filter(g => g[1] === q.seat).map(g => { const to = B.g.find(h => h[0] === g[0]) || g, o = had.find(h => h.id === g[0]) || { id: g[0], m: [1, 0, 0, 0, 1, 0, 0, 0, 1], spin: [11, 1, -1] }, was = o.p; o.p = [2, 3, 4].map(i => (g[i] + (to[i] - g[i]) * u) / 100); const v = was ? Math.hypot(...pcSub(o.p, was)) / Math.max(0.004, dt) : 9; if (v > 0.3) o.m = rbMul(rbTurn(...o.spin.map(s => s * dt * Math.min(1, v / 6))), o.m); return o; });
     }
     // You, as you are right now: after your last step, and on by what has passed since; of a correction what is left, less with every picture.
-    const RN_KEEP = new Set(['yaw', 'pitch', 'ev', 'rnd', 'C', 'match', 'air', 'name', 'seat', 'tally', 'by', 'away', 'won', 'phase', 'over', ...RN_FATE.map(q => q[0])]);
+    const RN_KEEP = new Set(['yaw', 'pitch', 'ev', 'rnd', 'C', 'match', 'air', 'name', 'seat', 'tally', 'by', 'away', 'won', 'phase', 'over', 'side', 'pick', ...RN_FATE.map(q => q[0])]);
     function rnSee(R, inp, dt) {
         const { p, sim: s } = R, ev = p.ev, copy = o => (o ? Object.assign({}, o) : null); for (const k in s) if (!RN_KEEP.has(k)) p[k] = s[k]; p.kick = s.kick.slice(); p.nades = copy(s.nades); p.mags = copy(s.mags); RN_BUSY.forEach(k => { p[k] = copy(s[k]); });
         if (R.acc > 1e-4 && !p.over) { p.ev = []; p.air = []; R.quiet = true; try { rgStep(p, R.acc, { f: inp.f, s: inp.s, run: inp.run, duck: inp.duck, ads: inp.ads, fire: inp.fire && p.gun.nade, help: inp.help }); } finally { R.quiet = false; p.ev = ev; } }

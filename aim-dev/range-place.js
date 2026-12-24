@@ -16,8 +16,9 @@
         const turned = (x, y, yaw, hx, hy, h, kind, high = h, thing) => { const c = Math.cos(yaw), q = Math.sin(yaw), nx = Math.max(1, Math.round(hx / 0.4)), ny = Math.max(1, Math.round(hy / 0.4)), k = Math.max(hx / nx, hy / ny) * 0.92; w.casts.push([x, y, yaw, hx, hy, high]); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const u = (2 * i + 1 - nx) * hx / nx, v = (2 * j + 1 - ny) * hy / ny; at(x + u * c + v * q, y - u * q + v * c, k, k, h, kind, true, { part: true, thing }); } };
         return { solid, at, turned };
     };
-    // How high things stand at a point, as they look, not as they are walked into: for hands and knees on them, and what bounces off. 99: a house, or out of the place. cars, walls, bins, heaps: [x, y, yaw …] as rkProps builds them.
-    function rkTop(w, { cars = [], walls = [], bins = [], heaps = [] }) {
+    // How high things stand at a point, as they look, not as they are walked into: for hands and knees on them, and what bounces off. 99: a house, or out of the place. cars, walls, bins, heaps: [x, y, yaw …] as rkProps builds them;
+    // slabs: boxes at an angle [x, y, yaw, half across, half along, how high].
+    function rkTop(w, { cars = [], walls = [], bins = [], heaps = [], slabs = [] }) {
         const boxes = w.solids.filter(s => !s.part && s.kind !== 'heap' && s.kind !== 'barrel'), mid = (a, b, k) => a + (b - a) * k, CAR = [[-2.33, 0.6], [-2.2, 0.96], [-1.44, 1.01], [-0.74, 1.42], [0.4, 1.38], [1.12, 0.94], [2.27, 0.76], [2.33, 0.5]];
         return (x, y) => {
             if (w.at(Math.floor(x), Math.floor(y)) === ' ') return 99; let h = 0; for (const b of boxes) if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) h = Math.max(h, b.h > 4 ? 99 : b.h);
@@ -25,6 +26,7 @@
             for (const [X, Y, a] of cars) { const q = at(X, Y, a, 2.5); if (!q || q[0] > 0.88 || Math.abs(q[1]) >= 2.33) continue; let i = 1; while (q[1] > CAR[i][0]) i++; let z = mid(CAR[i - 1][1], CAR[i][1], (q[1] - CAR[i - 1][0]) / (CAR[i][0] - CAR[i - 1][0])); if (q[0] > 0.66 && q[1] > -1.44 && q[1] < 1.12) { const belt = mid(1.01, 0.94, (q[1] + 1.44) / 2.56); z = Math.min(z, belt + (0.88 - q[0]) / 0.22 * (1.4 - belt)); } h = Math.max(h, z); }
             for (const [X, Y, a] of walls) { const q = at(X, Y, a, 1.05); if (q && q[0] < 0.3 && Math.abs(q[1]) < 1) h = Math.max(h, q[0] < 0.1 ? 0.84 : q[0] < 0.17 ? mid(0.84, 0.34, (q[0] - 0.1) / 0.07) : mid(0.34, 0.1, (q[0] - 0.17) / 0.13)); }
             for (const [X, Y, a] of bins) { const q = at(X, Y, a, 1.1); if (q && q[0] < 0.95 && Math.abs(q[1]) < 0.5) h = Math.max(h, 1.22 + q[1] * 0.2); }
+            for (const [X, Y, a, hx, hy, z] of slabs) { const q = at(X, Y, a, Math.hypot(hx, hy)); if (q && q[0] < hx && Math.abs(q[1]) < hy) h = Math.max(h, z > 4 ? 99 : z); }
             for (const s of w.solids) if (s.kind === 'barrel' && Math.hypot(x - (s.x0 + s.x1) / 2, y - (s.y0 + s.y1) / 2) < 0.3) h = Math.max(h, 0.88);
             for (const [X, Y, a, b, z] of heaps) { const d = 1 - ((x - X) / a) ** 2 - ((y - Y) / b) ** 2; if (d > 0) h = Math.max(h, 0.9 * z * Math.pow(d, 0.8)); }
             return h;

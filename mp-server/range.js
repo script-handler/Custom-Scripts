@@ -1,5 +1,5 @@
-// Online squads for the shooting range's Last Shift: tables for 2–4, joined from an open list, on the
-// same server as Pool and Ludo.
+// The shooting range online: squads for Last Shift (2–4 against the dead) and teams (red against blue, 1–4 a
+// side), at tables joined from an open list, on the same server as Pool and Ludo.
 //
 // The match is played here, by the range's own rules (aim-dev/rules.js): a tab sends only what its
 // player does. Thirty times a second each gets what is new. A tab moves its own player at once, by the
@@ -8,24 +8,29 @@
 //
 //   client → server   { t: 'range', a, ... }
 //     sync                          the open tables, and your own table if you have one
-//     host  { size, rules }         open a table (2–4 seats); rules: RG_RULES, the same on both sides
-//     join  { id, rules }           a free seat; in a running game you come in at the next break
-//     begin                         host: start, or start again
+//     host  { size, kind, rules }   open a table: a squad's (2–4 seats), or kind 'teams' (always 8: 0–3 red, 4–7
+//                                   blue); rules: rnRules(kind), the same on both sides
+//     join  { id, rules }           a free seat; in a running game you come in at the next break, or come back once
+//     sit   { side, seat }          teams, before it begins: another seat, 0–3 of that side
+//     begin                         host: start, or start again; teams: once each side has somebody
 //     leave
 //     say   { text }                30 characters, 1 a second
-//     in    { n, s, at }            steps of 1/60 s as rnPress makes them, n the first one's number; at: the
-//                                   match's clock, ms, in the picture the player shot at
+//     in    { n, s, at, see }       steps of 1/60 s as rnPress makes them, n the first one's number; at: the
+//                                   match's clock, ms, in the picture the player shot at; see (teams): [seat, step × 100]
+//                                   of each enemy as he stood there
 //   server → client   { t: 'range', a, ... }
-//     tables { list, you }          list: { id, host, size, names, live, wave }, those with a free seat
-//     table  { id, game, live, size, host, you, seats, rules, seed, n, last }     n: your last step known here
+//     tables { list, you }          list: { id, kind, host, size, names, live, wave }, those with a free seat; teams: red, blue, score
+//     table  { id, kind, game, live, size, host, you, seats, rules, seed, n, last }     n: your last step known here
 //     say { s, text }   closed { reason }   note { msg }
 //     s { k, me, p, f, w, x, g, q, m, kit, e, full }     a tick: k its number; the lists are what rnDiff finds new
 //         me: [your last step in it, …] you, as after that step; p: the players; f: the dead; w, x: those new and
-//         those gone; g: grenades in the air; q: barrels and cars; m: [wave, still to come, break, lift, all];
+//         those gone; g: grenades in the air; q: barrels and cars; m: [wave, still to come, break, lift, all],
+//         of teams [red, blue, kills to win, s left, next kill wins, s till it begins];
 //         kit: your guns and cards; e: what has happened; full: all of it, not only what is new
 const crypto = require('crypto');
 
 const BEAT = 15, AT_ONCE = 5;           // the loop's timer, ms (a plain 33 ms one fires every 46 on Windows); ticks it makes up for in one go
+const LOOK = 27;                        // teams: how many of an enemy's steps back a shot may look (0.45 s)
 const KEPT = 18, BACK_MS = 550;         // ticks of the past that are kept; how far back a shot may look: enough for 300 ms there and back
 const STALL_MS = 400, IDLE_MS = 5000;   // no step this long: he comes to rest by himself; he cannot be hurt
 const QUEUE = 64 * 1024;                // a socket that holds more gets no picture, only what has happened, later
@@ -44,15 +49,17 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
     const cast = (T, a, m) => humans(T).forEach(s => tell(clients.get(s.id), a, m));
     const seatOf = (T, id) => T.seats.findIndex(s => s.id === id);
     const free = T => T.seats.length < T.size || T.seats.some(s => !s.id);
+    // Of teams all eight seats are there from the start; a free one has no name.
+    const teams = T => T.kind === 'teams', blank = i => ({ id: null, name: '', state: 'free', side: i < 4 ? 'red' : 'blue', n: 0 }), on = (T, side) => T.seats.filter(s => s.id && s.side === side);
     const nameOf = (T, id) => (T.seats.find(s => s.id === id) || {}).name || '';
     const view = (T, id) => {
         const you = seatOf(T, id);
-        return { id: T.id, game: T.game, live: T.live, size: T.size, host: seatOf(T, T.host), you, seats: T.seats.map(s => ({ name: s.name, state: s.state })), rules: rules().RG_RULES,
+        return { id: T.id, kind: T.kind, game: T.game, live: T.live, size: T.size, host: seatOf(T, T.host), you, seats: T.seats.map(s => ({ name: s.name, state: s.state, side: s.side })), rules: rules().rnRules(T.kind),
             seed: T.seed, n: T.live ? T.seats[you].n : undefined, last: T.last };
     };
     // again: this tab starts from what is here, not from its own steps.
     const show = (T, again) => humans(T).forEach(s => { const v = view(T, s.id); if (T.live && s !== again && again !== true) delete v.n; tell(clients.get(s.id), 'table', v); });
-    const list = () => [...tables.values()].filter(free).map(T => ({ id: T.id, host: nameOf(T, T.host), size: T.size, names: humans(T).map(s => s.name), live: T.live, wave: T.live ? T.m.wave : 0 }));
+    const list = () => [...tables.values()].filter(free).map(T => Object.assign({ id: T.id, kind: T.kind, host: nameOf(T, T.host), size: T.size, names: humans(T).map(s => s.name), live: T.live, wave: T.live && T.m.wave || 0 }, teams(T) ? { red: on(T, 'red').map(s => s.name), blue: on(T, 'blue').map(s => s.name), score: T.live ? T.m.score : undefined } : null));
     const announce = () => { const l = list(); clients.forEach(c => tell(c, 'tables', { list: l, you: c.range || null })); };
 
     function close(T, reason) {
@@ -79,23 +86,27 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
     // ── A match ──
     const rand = () => (o.rangeSeed ? (o.rangeSeed = (o.rangeSeed * 48271) % 2147483647) : crypto.randomInt(1, 2 ** 31));
     function begin(T) {
-        const first = rules().rgNew('more', 'squad');
-        Object.assign(T, { live: true, game: T.game + 1, last: null, seed: rand(), k: 0, due: now(), past: [], back: -1, wave: 0, got: { f: new Map(), p: [], q: [], m: '' }, hats: new WeakSet(), nades: 0,
-            m: X.rmNew(first.w, X.ppRandom(rand()), { officer: X.RG_MORE.squad.officer }) });
-        T.m.calm = START_S;
-        T.card = card(T);
-        T.seats.forEach((s, i) => enter(T, i, i ? null : first));
-        say('range', T.id, 'game', T.game, T.seats.map(s => s.name).join(', '));
+        let first = rules().rgNew('more', T.kind);
+        const rnd = X.ppRandom(rand());
+        Object.assign(T, { live: true, game: T.game + 1, last: null, seed: rand(), k: 0, due: now(), past: [], back: -1, wave: 0, told: 0, got: { f: new Map(), p: [], q: [], m: '' }, hats: new WeakSet(), nades: 0,
+            m: teams(T) ? X.rvNew(first.w, rnd) : Object.assign(X.rmNew(first.w, rnd, { officer: X.RG_MORE.squad.officer }), { calm: START_S }) });
+        T.card = teams(T) ? sides(T) : card(T);
+        T.seats.forEach((s, i) => { if (s.id) { enter(T, i, first); first = null; } });
+        say('range', T.id, T.kind, 'game', T.game, humans(T).map(s => s.name).join(', '));
         show(T, true); announce(); lobby();
         if (!timer && !o.rangeByHand) timer = setInterval(pump, BEAT);
     }
     function enter(T, i, run) {
-        const s = T.seats[i], m = T.m, t = now(), p = run || X.rgNew('more', 'squad');
-        Object.assign(p, { w: m.w, C: T.card, phase: 'run', name: s.name }); [p.x, p.y] = X.rmSpot(m.w, i);
-        m.players = m.players.filter(q => q.seat !== i);
-        X.rmJoin(m, p, i);
-        m.players.sort((a, b) => a.seat - b.seat);
-        Object.assign(s, { p, n: 0, seen: t, paid: t, spare: SPARE, full: true, me: null, kit: '', out: [] });
+        const s = T.seats[i], m = T.m, t = now(), p = run || X.rgNew('more', T.kind);
+        Object.assign(p, { w: m.w, C: T.card, phase: 'run', name: s.name });
+        if (teams(T)) X.rvJoin(m, p, i, s.side);
+        else {
+            [p.x, p.y] = X.rmSpot(m.w, i);
+            m.players = m.players.filter(q => q.seat !== i);
+            X.rmJoin(m, p, i);
+            m.players.sort((a, b) => a.seat - b.seat);
+        }
+        Object.assign(s, { p, trace: [], n: 0, seen: t, paid: t, spare: SPARE, full: true, me: null, kit: '', out: [] });
     }
     // The rules' card for the squad, but a shot and the knife meet everyone where the shooter saw them.
     function card(T) {
@@ -108,6 +119,24 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
                 F.forEach(b => { if (b.look.x !== undefined) { b.x = b.look.x; b.y = b.look.y; } });
                 try { return C.blow(r); } finally { F.forEach((b, i) => { [b.x, b.y] = at[i]; }); }
             },
+        });
+    }
+    // The same for the teams: the others stand where the shooter saw them, which he tells by their own steps.
+    function sides(T) {
+        const C = X.RG_MORE.teams;
+        return Object.assign({}, C, {
+            shot(r, d1, d2, wall, more) { face(T, r); return C.shot(r, d1, d2, wall, more); },
+            blow(r) { face(T, r); return C.blow(r); },
+        });
+    }
+    function face(T, r) {
+        if (T.back >= 0) return;
+        T.back = T.k;
+        T.seats.forEach((s, i) => {
+            const L = s.trace;
+            if (!s.p || s.p === r || !L.length) return;
+            const end = L[L.length - 1][5], n = r.see && r.see[i], f = X.rnFind(L, Math.max(end - LOOK, Math.min(end, n === undefined ? end : n)));
+            s.p.seen = X.RN_STATES[f[1][X.RN_POSE]] === 'up' ? X.rnPlace(f) : null;
         });
     }
     // at: ticks. From the same lists the tabs were sent, mixed as they mix them.
@@ -139,13 +168,14 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         const m = T.m, t0 = performance.now();
         T.k++;
         for (const s of T.seats) if (s.p) alone(T, s, t - s.seen);
-        X.rmStep(m, X.RM_TICK);
+        if (teams(T)) X.rvStep(m, X.RM_TICK); else X.rmStep(m, X.RM_TICK);
         if (!m.over) X.rxWorld(m, X.RM_TICK);
         X.rmShow(m); T.back = -1;
         heard(T, -1);
         picture(T);
-        // The open list says which wave a squad is on.
-        if (m.wave !== T.wave) { T.wave = m.wave; if (free(T)) announce(); }
+        // The open list says which wave a squad is on, and how the teams stand: every 5 s at most.
+        const news = teams(T) ? m.score.red + m.score.blue : m.wave || 0;
+        if (news !== T.wave && (!teams(T) || T.k - T.told > 150)) { T.wave = news; T.told = T.k; if (free(T)) announce(); }
         const ms = performance.now() - t0, c = cost;
         c.ticks++; c.sum += ms; c.most = Math.max(c.most, ms); c.last[c.ticks % 1000] = ms;
     }
@@ -170,6 +200,8 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         if (!Array.isArray(m.s) || !m.s.length || m.s.length > STEPS || m.n !== s.n + 1 || !m.s.every(step)) return;
         s.spare = Math.min(SPARE, s.spare + (t - s.paid) * PACE); s.paid = s.seen = t; p.away = false;
         const top = T.k, at = Number.isFinite(m.at) ? m.at / X.RN_TICK : top;
+        p.see = {};
+        if (teams(T) && Array.isArray(m.see) && m.see.length <= 8) for (const q of m.see) if (Array.isArray(q) && whole(q[0], 0, 7) && Number.isFinite(q[1])) p.see[q[0]] = q[1] / 100;
         p.at = Math.max(top - BACK_MS / X.RN_TICK, Math.min(top, at));
         const t0 = performance.now();
         for (const q of m.s) {
@@ -178,7 +210,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
             if (s.spare < 1 || p.over) continue;
             s.spare--; X.rnStep(p, q, T.seed, s.n);
         }
-        if (T.back >= 0) { X.rmShow(T.m); T.back = -1; }
+        if (T.back >= 0) { if (teams(T)) T.m.players.forEach(q => { q.seen = undefined; }); else X.rmShow(T.m); T.back = -1; }
         heard(T, i);
         const ms = performance.now() - t0;
         cost.steps += m.s.length; cost.stepSum += ms; cost.stepMost = Math.max(cost.stepMost, ms / m.s.length);
@@ -214,6 +246,8 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
                 }
                 // His hits he has seen; the helmet flying off he has not. Of a mate's blast of pellets a few are enough.
                 if (k === 'foe' && e.what !== 'off' && (e.by === p.seat || (seen.foe = (seen.foe || 0) + 1) > 7)) continue;
+                // Whom your bullet met you have seen; of a blast of pellets a few are enough.
+                if (k === 'hit' && e.p && (e.by === p.seat || (seen.hit = (seen.hit || 0) + 1) > 5)) continue;
                 if (k === 'boom' && by >= 0) e.by = by;
                 const id = k === 'foe' || k === 'down' ? k + e.by + e.b.id + e.p : '';
                 let text = id && texts.get(id);
@@ -235,8 +269,8 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         const m = T.m, old = T.got, f = new Map(), k = T.k;
         for (const b of m.foes) { const v = X.rnFoe(b), was = old.f.get(b.id), c = b.climb || b.hung; f.set(b.id, was && v.every((q, i) => q === was[i]) ? was : v); if (c) T.ways.set(c.wire, c.O); }
         const p = [], q = m.things.map((t, i) => { const v = [i, Math.max(0, Math.round(t.hp)), t.fuse > 0 ? Math.ceil(t.fuse * 10) : 0, t.gone ? 1 : 0], was = old.q[i]; return was && v.every((x, j) => x === was[j]) ? was : v; });
-        T.seats.forEach((s, i) => { if (s.p) p[i] = X.rnMan(s.p, s.n); });
-        const g = m.players.flatMap(r => r.air.map(n => [n.id || (n.id = ++T.nades), r.seat, ...n.p.map(v => Math.round(v * 100))])), mm = [m.wave, m.due, Math.ceil(Math.max(0, m.calm) * 10), m.lift ? 1 : 0, m.all];
+        T.seats.forEach((s, i) => { if (!s.p) return; const v = p[i] = X.rnMan(s.p, s.n), L = s.trace; if (L.length && v[5] <= L[L.length - 1][5]) L[L.length - 1] = v; else { L.push(v); if (L.length > 30) L.shift(); } });
+        const g = m.players.flatMap(r => r.air.map(n => [n.id || (n.id = ++T.nades), r.seat, ...n.p.map(v => Math.round(v * 100))])), calm = Math.ceil(Math.max(0, m.calm) * 10), mm = teams(T) ? [m.score.red, m.score.blue, m.to, Math.ceil(m.left), m.sudden ? 1 : 0, calm] : [m.wave, m.due, calm, m.lift ? 1 : 0, m.all];
         const now_ = T.got = { f, p, q, m: mm.join() };
         T.past.push({ k, f }); if (T.past.length > KEPT) T.past.shift();
         const news = (was, all) => body({
@@ -252,7 +286,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
             if (!c || !c.ws) { s.out.length = 0; s.full = true; return; }
             // A tab that cannot keep up: nothing is queued up for it, and then it gets all at once.
             if (c.ws.socket.writableLength > QUEUE) { s.full = true; return; }
-            const v = X.rnMe(P), kit = P.draws + '|' + (P.hand || '') + '|' + JSON.stringify(P.cards), own = {};
+            const v = X.rnMe(P), kit = P.draws + '|' + (P.hand || '') + '|' + JSON.stringify(P.cards) + P.arms, own = {};
             own.me = X.rnDiff(s.n, s.full ? null : s.me, v, 0) || [s.n];
             if (s.full || kit !== s.kit) own.kit = { arms: P.arms, guns: P.guns, fleet: P.fleet, blade: P.blade, cards: P.cards, draws: P.draws, hand: P.hand };
             if (s.full) { s.out = s.out.filter(t => !t.startsWith('{"k":"hat"')); m.hats.forEach(h => s.out.push(hat(h))); m.burns.forEach(b => s.out.push(JSON.stringify({ k: 'burn', p: b.p.map(short), s: fine(b.s) }))); }
@@ -266,13 +300,13 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
     // The shift is over for everybody: the table waits for its host again.
     function end(T) {
         const m = T.m;
-        T.last = { wave: m.wave, seats: T.seats.map(s => ({ name: s.name, score: s.p.score, down: s.p.tally.down, heads: s.p.tally.heads, helped: s.p.tally.helped, won: s.p.won })) };
+        T.last = { wave: m.wave, win: m.win, score: m.score, seats: T.seats.filter(s => s.p).map(s => Object.assign({ name: s.name, side: s.side, won: s.p.won }, teams(T) ? null : { score: s.p.score }, s.p.tally)) };
         T.live = false;
-        T.seats.slice().forEach(s => { if (!s.id || s.state === 'away') { clearTimeout(T.timers.get(s.id)); T.timers.delete(s.id); const c = clients.get(s.id); if (c) { c.range = null; if (!c.room && !c.ludo) clients.delete(s.id); } T.seats.splice(T.seats.indexOf(s), 1); } else ['p', 'out', 'me', 'kit'].forEach(k => { delete s[k]; }); });
+        T.seats.slice().forEach(s => { if (!s.id || s.state === 'away') { clearTimeout(T.timers.get(s.id)); T.timers.delete(s.id); const c = clients.get(s.id); if (c) { c.range = null; if (!c.room && !c.ludo) clients.delete(s.id); } const i = T.seats.indexOf(s); if (teams(T)) T.seats[i] = blank(i); else T.seats.splice(i, 1); } else ['p', 'out', 'me', 'kit', 'trace'].forEach(k => { delete s[k]; }); });
         Object.assign(T, { m: null, past: null, got: null, card: null });
-        say('range', T.id, 'over: wave', T.last.wave, T.last.seats.map(s => s.name + ' ' + s.score).join(', '));
-        if (!T.seats.length) close(T, 'empty');
-        else { if (seatOf(T, T.host) < 0) T.host = T.seats[0].id; show(T); }
+        say('range', T.id, 'over:', teams(T) ? (m.win || 'nobody') + ' won, ' + m.score.red + ' to ' + m.score.blue : 'wave ' + T.last.wave, T.last.seats.map(s => s.name + ' ' + (teams(T) ? s.kills : s.score)).join(', '));
+        if (!humans(T).length) close(T, 'empty');
+        else { if (seatOf(T, T.host) < 0) T.host = humans(T)[0].id; show(T); }
         rest(); announce(); lobby();
     }
 
@@ -283,7 +317,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         clearTimeout(T.timers.get(id)); T.timers.delete(id);
         if (c) { c.range = null; if (!c.ws && !c.room && !c.ludo) clients.delete(id); }
         const s = T.seats[i];
-        if (T.live) { const won = s.p.won; s.id = null; s.state = 'left'; if (s.p.state !== 'gone') { s.p.state = 'gone'; X.rmSay(T.m, 'left', { seat: i, won }); } } else T.seats.splice(i, 1);
+        if (T.live) { const won = s.p.won; s.id = null; s.state = 'left'; if (s.p.state !== 'gone') { s.p.state = 'gone'; X.rmSay(T.m, 'left', { seat: i, won }); } } else if (teams(T)) T.seats[i] = blank(i); else T.seats.splice(i, 1);
         const left = humans(T);
         if (!left.length) close(T, 'empty');
         else { if (T.host === id) T.host = left[0].id; show(T); }
@@ -299,28 +333,45 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         case 'host': case 'join': {
             if (c.range || c.ludo || c.room) return note('Finish your match first');
             try { rules(); } catch (e) { say('range: no rules,', e.message); return note('This server cannot play it. Tell whoever runs it'); }
-            if (m.rules !== X.RG_RULES) return note('Your version and the server’s are not the same. Update yours, or have the server updated');
+            const to = m.a === 'join' ? tables.get(m.id) : null, kind = to ? to.kind : m.kind === 'teams' ? 'teams' : 'squad';
+            if (kind === 'teams' && !X.rnRules(kind)) return note('This server has no teams yet. Have it updated');
+            if (m.rules !== X.rnRules(kind)) return note('Your version and the server’s are not the same. Update yours, or have the server updated');
             if (m.a === 'host') {
                 const id = shortId();
-                tables.set(id, { id, game: 0, live: false, size: [2, 3, 4].includes(m.size) ? m.size : 4, host: c.id, seats: [{ id: c.id, name: c.name, state: 'here', n: 0 }], timers: new Map(), last: null, ways: new WeakMap() });
+                const T = { id, kind, game: 0, live: false, size: [2, 3, 4].includes(m.size) ? m.size : 4, host: c.id, seats: [{ id: c.id, name: c.name, state: 'here', n: 0 }], timers: new Map(), last: null, ways: new WeakMap() };
+                if (kind === 'teams') { T.size = 8; T.seats = Array.from({ length: 8 }, (_, i) => blank(i)); Object.assign(T.seats[0], { id: c.id, name: c.name, state: 'here' }); }
+                tables.set(id, T);
                 c.range = id; show(tables.get(id));
             } else {
-                const to = tables.get(m.id);
                 if (!to || !free(to)) return note('That squad has just filled up');
                 safe(to, () => {
-                    let at = to.seats.findIndex(s => !s.id);
+                    // On the side that has fewer.
+                    const few = on(to, 'red').length <= on(to, 'blue').length ? 'red' : 'blue';
+                    let at = teams(to) ? to.seats.findIndex(s => !s.id && s.side === few) : to.seats.findIndex(s => !s.id);
                     if (at < 0) at = to.seats.push({}) - 1;
-                    const s = to.seats[at] = { id: c.id, name: c.name, state: 'here', n: 0 };
+                    const s = to.seats[at] = { id: c.id, name: c.name, state: 'here', side: to.seats[at].side, n: 0 };
                     c.range = to.id;
                     // While it runs: he watches until the wave is over, unless this is a break.
-                    if (to.live) { enter(to, at); if (!(to.m.calm > 0)) s.p.state = 'out'; }
+                    if (to.live) { enter(to, at); if (!teams(to) && !(to.m.calm > 0)) s.p.state = 'out'; }
                     show(to, s);
                 });
             }
             announce(); lobby();
             return;
         }
-        case 'begin': if (T && !T.live && T.host === c.id) safe(T, () => begin(T)); return;
+        case 'sit': {
+            const at = whole(m.seat, 0, 3) && (m.side === 'red' || m.side === 'blue') ? m.seat + (m.side === 'blue' ? 4 : 0) : -1;
+            if (!T || !teams(T) || T.live || at < 0 || at === i) return;
+            if (T.seats[at].id) return note('That seat is taken');
+            T.seats[at] = Object.assign(T.seats[i], { side: m.side }); T.seats[i] = blank(i);
+            show(T); announce();
+            return;
+        }
+        case 'begin':
+            if (!T || T.live || T.host !== c.id) return;
+            if (teams(T) && !(on(T, 'red').length && on(T, 'blue').length)) return note('Each side needs somebody');
+            safe(T, () => begin(T));
+            return;
         case 'leave': if (T) safe(T, () => vacate(T, c.id)); return;
         case 'say': {
             const text = sayText(m.text);
@@ -355,7 +406,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
     }
 
     // For the console, when the server starts.
-    const ready = () => { try { return 'ready (rules ' + rules().RG_RULES + ')'; } catch (e) { return 'NOT available: ' + e.message; } };
+    const ready = () => { try { const n = rules().rnRules('teams'); return 'ready (rules ' + X.RG_RULES + ')' + (n ? ', teams ready (rules ' + n + ')' : ', no teams without aim-dev/range-yard.js'); } catch (e) { return 'NOT available: ' + e.message; } };
     // Is he in a running game?
     const playing = c => { const T = c && c.range && tables.get(c.range); return !!T && T.live; };
 

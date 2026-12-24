@@ -22,7 +22,7 @@ const gen = s => () => (s = (s * 48271) % 2147483647) / 2147483647;
 
 // ── A tab ──
 const GIVE = ['poolNet', 'poolNetConnect', 'poolNetDisconnect', 'poolNetRaw', 'poolNetChallenge', 'poolNetAnswer', 'poolNetMove', 'rnNet', 'rnInit', 'rnState', 'rnHost', 'rnJoin', 'rnBegin', 'rnLeave', 'rnSay', 'rnRun', 'rnFrame', 'rnPress', 'rnMe', 'RG_RULES',
-    'rbPose', 'RM_ROW', 'rmPut', 'RB', 'rgEye', 'rmClear', 'rmWays', 'rmLiving'];
+    'rbPose', 'RM_ROW', 'rmPut', 'RB', 'rgEye', 'rmClear', 'rmWays', 'rmLiving', 'rnSit', 'rvBody', 'rnRules'];
 const LENT = ['localStorage', 'userPreferences', 'poolMe', 'ryOn', 'setInterval', 'clearInterval'];
 const compiled = new Function(...LENT, '"use strict";\n' + fs.readFileSync(path.join(__dirname, '../pool-dev/pool-net.js'), 'utf8') + '\n' + source() + '\nreturn { ' + GIVE.join(', ') + ' };');
 
@@ -287,7 +287,7 @@ const PARTS = {
     },
     // Whatever a stranger sends: nothing happens to the server or to the others.
     async rubbish() {
-        const W = await world(), tabs = await open(W, ['Ali', 'Bea'], {});
+        const W = await world(), tabs = await open(W, ['Ali', 'Bea'], {}); W.safe = true;
         await start(W, tabs); tabs.forEach((t, i) => bot(t, i + 5, 'best', { wild: true })); await W.run(3);
         const good = W.table(), rules = tabs[0].RG_RULES, x = raw(W, 'client-xxxx', 'Rub'), R = m => x.send(Object.assign({ t: 'range' }, m));
         const bad = [null, undefined, 0, -1, 1.5, 1e308, 'x', '', [], {}, [[]], [null], { a: 1 }, true, '__proto__', 'constructor'];
@@ -418,7 +418,7 @@ const PARTS = {
 };
 
 // For others: tab and bot in real time (aim-dev/squad-local.js), the rest for a look into something.
-module.exports = { tab, bot, world, open, start, same, bill };
+module.exports = { tab, bot, world, open, start, same, agree, bill, raw, ok, count: () => [passes, fails] };
 if (require.main === module) (async () => {
     const [part, ...args] = process.argv.slice(2), names = part && PARTS[part] ? (part === 'squad' ? [part] : process.argv.slice(2).filter(a => PARTS[a])) : part ? [] : Object.keys(PARTS).filter(k => k !== 'squad');
     for (const k of names) { console.log(k); try { await PARTS[k](...args); } catch (e) { ok(false, k + ' ran', e.stack); } }

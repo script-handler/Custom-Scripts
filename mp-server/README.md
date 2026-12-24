@@ -1,4 +1,4 @@
-# mp-server: LAN server for online Pool, Snooker, Ludo and the Shooting Range's squads
+# mp-server: LAN server for online Pool, Snooker, Ludo and the Shooting Range's squads and teams
 
 Two coworkers on different office PCs can play 8-Ball or Snooker against each other from the attendance widget. One PC runs this small server. Everyone else connects to it from **Game mode › Online** in the pool panel.
 
@@ -72,19 +72,31 @@ The same server, address and connection. In the Shooting Range's menu pick **Zom
 - **Try it alone:** `node aim-dev/squad-local.js 2` starts a server for this PC only, two bots as mates, and the game.
 - **Checks:** `node mp-server/test-range.js` (whole tabs without a screen, Node 22, about a minute).
 
+## Teams (Shooting Range, Team Deathmatch)
+Red against blue, at tables on the same server. In the Shooting Range's menu pick **Zombies**, then **Teams**.
+
+- **Sides:** 1 to 4 on each, any split; the smaller side gets no help. Take a seat on either side; the host starts once each side has somebody. A free seat can also be taken while they play: you come in after one return, 4 seconds.
+- **Winning:** first to 15, 20, 25 or 30 kills, by the size of the bigger side. After 8 minutes the side that leads; at a tie the next kill. When a side is empty the other has won if at least 2 minutes were played; before that it does not count.
+- **Hits:** the server decides them, with everybody put back to where the shooter saw him, by up to 0.45 seconds: what you hit on your screen counts.
+- **The map:** `aim-dev/range-yard.js`. Without it the server plays squads only, and says so when it starts.
+- **Load:** less than a squad: 4 against 4 costs about 1% of one core on the development PC and 16 KB a second to each player.
+- **Try it alone:** `node aim-dev/teams-local.js 2v2` starts a server for this PC only and the game, with bots on both sides; `1v3 good` for another split and better ones.
+- **Checks:** `node mp-server/test-teams.js`. For its numbers: `node mp-server/tune-teams.js 2 3 8` (eight games on the rules alone) or `guns`.
+
 ## Files
 
 | File | What it is |
 |---|---|
 | `server.js` | Lobby, challenges, rooms with an ordered move log, reconnect hold, origin check, rate limit. The protocol is in its header. |
 | `ludo.js` | Ludo tables: seats, dice, the move log, absent seats. The protocol is in its header. |
-| `range.js` | Squads: tables, the match and its loop, what every tab is told, looking back for shots. The protocol is in its header; what both sides do alike is the first part of `aim-dev/range-net.js`. |
+| `range.js` | Squads and teams: tables, the match and its loop, what every tab is told, looking back for shots. The protocol is in its header; what both sides do alike is the first part of `aim-dev/range-net.js`. |
 | `announce.js` | Puts the server on the widget's server list, through the sync bot. |
 | `ws.js` | A minimal RFC 6455 WebSocket with no npm dependencies; npm is unreliable behind the office's TLS proxy. |
 | `make-cert.sh` | The self-signed certificate, written to `certs/` (git-ignored, since the key is private). |
 | `start.cmd` | Starts the server with the right Node. |
 | `test.js` | Server tests: two fake clients through lobby, challenge, moves, reconnect, expiry, origin, Ludo tables, flood. |
 | `test-range.js` | Squads: whole tabs played by bots, with delays, cut lines, rubbish. `squad 3 50` plays one whole shift. |
+| `test-teams.js`, `bots-teams.js`, `tune-teams.js` | Teams: the rules alone, tables, cut lines, whole games of bots (`game 2 3 50`), and whether a hit on the screen counts (`hits 150`); the bots' heads; lengths, returns and guns for tuning. |
 | `probe.js`, `probe-client.js`, `bridge.html` | The Phase 0 connectivity probe (see below). |
 
 The client side is `pool-dev/pool-net.js`, with the engine's online mode in `pool-dev/pool-game.js`. Its tests:

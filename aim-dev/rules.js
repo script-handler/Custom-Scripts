@@ -13,8 +13,8 @@ const upTo = (f, mark) => { const s = text(f); return s.slice(0, need(f, '"' + m
 const part = (f, from, to) => { const s = text(f), a = need(f, '"' + from + '"', s.indexOf(from)); return s.slice(a, need(f, 'end of "' + from + '"', s.indexOf(to, a)) + to.length); };
 const lines = (f, names) => names.map(n => part(f, '    const ' + n + ' = ', '\n')).join('');
 
-// The places' files.
-const PLACES = ['range-town.js'];
+// The places' files; without the yard's there are no teams.
+const PLACES = ['range-town.js'].concat(fs.existsSync(path.join(__dirname, 'range-yard.js')) ? ['range-yard.js'] : []);
 const source = () => [
     // What the picture would lend: only named while loading, never called here.
     'const RG_HIT = { floor: {}, barrel: {} };\n',
@@ -27,10 +27,11 @@ const source = () => [
     text('range-match.js'),
     upTo('range-blast.js', 'To the eye'),
     text('range-horde.js'),
+    upTo('range-teams.js', 'To the eye'),
     text('range-net.js'),
 ].join('\n');
 
-const NAMES = ['ppRandom', 'RK_PLACES', 'RG_MORE', 'RG_RULES', 'rgNew', 'RM_TICK', 'rmNew', 'rmJoin', 'rmStep', 'rmShow', 'rmSay', 'rxWorld', 'RN_TICK', 'RN_FOE', 'RN_MAN', 'RN_SEEN', 'RN_FELT', 'rnFine', 'rnStep', 'rnMe', 'rnDiff', 'rnFoe', 'rnMix', 'rnMan', 'rmSpot'];
+const NAMES = ['ppRandom', 'RK_PLACES', 'RG_MORE', 'RG_RULES', 'rgNew', 'RM_TICK', 'rmNew', 'rmJoin', 'rmStep', 'rmShow', 'rmSay', 'rxWorld', 'RN_TICK', 'RN_FOE', 'RN_MAN', 'RN_SEEN', 'RN_FELT', 'rnFine', 'rnStep', 'rnMe', 'rnDiff', 'rnFoe', 'rnMix', 'rnMan', 'rmSpot', 'rnRules', 'rnFind', 'rnPlace', 'RN_STATES', 'RN_POSE', 'rvNew', 'rvJoin', 'rvStep'];
 let kept = null;
 // more: other names wanted, for a test.
 module.exports = more => {
