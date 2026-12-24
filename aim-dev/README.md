@@ -6,8 +6,9 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
 - **Three courses** against the clock: The Alley (short), The Loop (medium), The Depot (long, SMG). Walk, shoot every target,
   reach the finish. A head is −0.5 s, a target left standing +3 s, a blue one hit +5 s.
   On foot: `WASD`, `Shift` runs, `Space` jumps, or vaults a low wall, a barrel or a crate ahead of you, `C` held crouches
-  (eyes just below a low wall's top, half as fast, 30% less scatter), `G` rolls the way you move, `F` strikes a board within reach
-  (no ammunition, not counted as a shot). You cannot shoot while vaulting, rolling or striking.
+  (eyes just below a low wall's top, half as fast, 30% less scatter), `G` rolls the way you move, the view
+  turning right over with you (⚙️ has a gentle one), `F` slashes with a knife at what is within reach (no ammunition, not counted as a
+  shot; about one a second, because the gun has to be gripped again). You cannot shoot while vaulting, rolling or slashing.
 - **Firing Line**: 60 seconds for points. Heads count double, far ones pay more, a streak multiplies up to ×3, a blue one takes 50.
 - **Long Range**: 75 seconds for points in a 119 m tunnel, boards 30 to 110 m out. Two rifles lie on the bench (`1`, `2` or the wheel):
   a bolt-action (8×, steady, worked by hand after each shot with the eye off the scope) and a semi-automatic .50 after the GM6 Lynx
@@ -25,6 +26,7 @@ node aim-dev/flow-run.js [part…]   # real mouse and key flows with an emulated
 node aim-dev/perf-check.js          # speed on this PC's GPU, docked and Max, 1× and 2×; a gate (exits 1)
 node aim-dev/range-bot.js           # times of three bots on every mode: look here after changing a course
 start aim-dev/range.html            # the whole game without the portal (?max=1 &pick=loop &theme=cyber &w=316)
+start aim-dev/body-look.html        # the zombies' look test: one, walking (its options are at the top of the file)
 start aim-dev/range-look.html       # one still from any spot (?hall=depot&x=22&y=14&yaw=-15&fx=1; hall=long)
 start pool-dev/sound-board.html     # every sound, to hear
 ```
@@ -45,6 +47,7 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 | `range-ui.js` | the panel, the loop, mouse and keys, camera and gun movement, effects, storage, Max. What the host calls |
 | `range-hud.js` | the print: the run's numbers and crosshair on a canvas, the menus, pause, results and settings as elements |
 | `range-theme.css` | the theme block. White print on the picture in every scheme; a theme gives only accent, face and corners |
+| `range-body.js` | the zombies' bodies: sculpted from lumps, meshed, painted once by the GPU, posed. **A look test: not in `load.js` `FILES`, so not in the userscript,** until its look is approved |
 | `load.js`, `range-bot.js`, `range-verify.js`, `host-run.js`, `perf-check.js`, `reinsert.js` | the tools above. Keystorm's run and `tools/page-perf.js` borrow `boot` from `host-run.js` |
 | `ref/` | AimLab's frozen design canvas; nothing here uses it |
 
@@ -63,7 +66,13 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 - **The tunnel's light map is nearly full** (924 of 1,024 rows): every wall or crate added there costs some. Its lamps are the map's `l`.
 - **A gun's moving part** is marked in its mesh by the length of the normals (see `rgGunMesh`). The bolt gun has a second mesh,
   `boltw`, with the hand on the bolt.
+- **The roll's full turn is a setting** (`rangeSettings.spin`), and only an unset one follows `prefers-reduced-motion`: Remote Desktop reports
+  that too, and the turn would be missing there for no reason anyone could see.
+- **The knife is its own mesh**, from the elbow on, drawn after a one-handed gun (`pistol1`, `smg1`). `RG_SLASH` and `RG_ASIDE` are its
+  timetable; both end with the gun back in two hands when the rules allow a shot again (`RG_BLOW`).
 - **Hold breath shows Space, not Shift**: five Shifts in a row wake Windows' Sticky Keys in the middle of a run.
 - **Space is also "Again"**: the result ignores it for 0.6 s, or a jump over the line would skip it.
 - **A course is a text map**; `range-verify.js` walks it, checks that each call's targets are in sight, and plays it with three bots.
+- **A long shader can take the driver minutes** the first time (one big painter in `range-body.js`: 115 s; four small ones: 1.2 s). One copy of
+  anything heavy, inside loops whose length it cannot foresee.
 - **`G` is shared** with `pool-gpu.js`. A field of the same name there and here breaks one of them silently (`G.at` did).

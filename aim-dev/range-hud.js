@@ -33,7 +33,7 @@
             const say = line ? 'Heads count double. Leave the blue ones.' : course ? 'Every target down, then the finish. Leave the blue ones.' : 'Shoot when the target shows, not before';
             (wide(say, 17) < W - 24 ? [say] : say.split(/(?<=\.) /)).forEach((t, i) => put(t, X, Y + (70 + 23 * i) * u, 17 * Math.min(1, (W - 24) / wide(t, 17))));
             // Shift holds the breath too, but five of those in a row wake Windows' Sticky Keys.
-            const keys = (r.C.arms ? [['1', RG_GUNS.bolt.name], ['2', RG_GUNS.lynx.name]] : course ? [['WASD', 'Move'], ['Shift', 'Run'], ['Space', 'Jump, vault'], ['C', 'Crouch'], ['G', 'Roll'], ['F', 'Melee']] : []).concat([['R', 'Reload'], ['Right click', r.C.arms ? 'Scope' : 'Aim']], r.C.arms ? [['Space', 'Hold breath']] : []), gap = 16 * u, len = l => l.reduce((s, [k, t]) => s + Math.max(21 * u, wide(k, 14) + 9 * u) + 6 * u + wide(t, 15) + gap, -gap), rows = [[]];
+            const keys = (r.C.arms ? [['1', RG_GUNS.bolt.name], ['2', RG_GUNS.lynx.name]] : course ? [['WASD', 'Move'], ['Shift', 'Run'], ['Space', 'Jump, vault'], ['C', 'Crouch'], ['G', 'Roll'], ['F', 'Knife']] : []).concat([['R', 'Reload'], ['Right click', r.C.arms ? 'Scope' : 'Aim']], r.C.arms ? [['Space', 'Hold breath']] : []), gap = 16 * u, len = l => l.reduce((s, [k, t]) => s + Math.max(21 * u, wide(k, 14) + 9 * u) + 6 * u + wide(t, 15) + gap, -gap), rows = [[]];
             keys.forEach(k => { const l = rows[rows.length - 1]; if (l.length && len(l.concat([k])) > W - 16) rows.push([k]); else l.push(k); });
             rows.forEach((l, i) => { let x = X - len(l) / 2; const y = H - e - (4 + 30 * (rows.length - 1 - i)) * u; l.forEach(([k, t]) => { x += cap(k, x, y, 14) + 6 * u; put(t, x, y, 15, null, 'left'); x += wide(t, 15) + gap; }); });
         } else {
@@ -59,6 +59,11 @@
             // The crosshair steps aside for the gun's own sights.
             const a = Math.max(0, Math.min(1, (0.7 - r.ads) / 0.35)) * (r.act ? 0.3 : 1) * (1 - Math.min(1, 3 * lens)), sc = rgSpread(r) * Math.PI / 180;    // faint while you cannot shoot
             if (a > 0) { c.globalAlpha = a; rgCross(c, X, Y, S.set, Math.max(1, u), Math.max(3 * u, S.focal * Math.tan(sc))); c.globalAlpha = 1; }
+        }
+        // The knife's trail: the strip its blade has just swept, thinning out behind it.
+        if (r.act && r.act.k === 'blow' && r.act.t > 0.1 && r.act.t < 0.33 && !S.calm) {
+            const F = 0.632 * Math.sqrt(W * H), at = (t, s) => { const q = rgPath(RG_SLASH, t), turn = (a, b, v) => [b * Math.cos(a) - v * Math.sin(a), b * Math.sin(a) + v * Math.cos(a)]; let [x, y, z] = [0, 0.3 + 0.8 * s, 0.012 + 0.6 * s]; [y, z] = turn(q[3], y, z); [x, y] = turn(q[4], x, y); [x, z] = turn(q[5], x, z); return [X + (x + q[0]) / (y + q[1]) * F, Y - (z + q[2]) / (y + q[1]) * F]; };
+            for (let i = 0; i < 10; i++) { const t = r.act.t - 0.007 * i, a = 0.3 * (1 - i / 10) * Math.min(1, (0.33 - r.act.t) * 12); if (t < 0.107) break; const s = 0.12 + 0.0125 * i, p = [at(t, s), at(t, 0.25), at(t - 0.007, 0.25), at(t - 0.007, s + 0.0125)]; c.fillStyle = 'rgba(236,242,255,' + a + ')'; c.beginPath(); p.forEach((q, j) => (j ? c.lineTo(...q) : c.moveTo(...q))); c.fill(); }
         }
         if (S.mark) { const q = 1 - S.mark.t / 0.22, a = 7 * u, b = (13 + 5 * (1 - q)) * u; c.globalAlpha = q; [['rgba(0,0,0,.6)', 4.5], [S.mark.bad ? T.hot : S.mark.head ? T.gold : '#FFFFFF', 2.4]].forEach(([k, w]) => { c.strokeStyle = k; c.lineWidth = w * u; c.beginPath(); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([i, j]) => { c.moveTo(X + a * i, Y + a * j); c.lineTo(X + b * i, Y + b * j); }); c.stroke(); }); c.globalAlpha = 1; }
         S.pops.forEach(p => put(p.text, X + 26 * u, Y - (14 + 34 * p.t) * u, 23, ink[p.ink], 'left', Math.min(1, (0.9 - p.t) * 4)));
@@ -114,6 +119,7 @@
             h = '<div class="rg-sheet" role="dialog" aria-label="Aim and mouse settings"><div class="rg-top"><b>Aim and mouse</b><span>' + ico('shut', 'close', 'Close') + '</span></div>' +
                 bar('sens', 'Sensitivity', 0.1, 5, 0.05) + bar('fov', 'Field of view', 75, 115, 1) +
                 '<div class="rg-set"><span>Sights (right click)</span><div class="rg-opts">' + pick('hold', 1, 'Hold', s.hold) + pick('hold', 0, 'Toggle', !s.hold) + '</div></div>' +
+                '<div class="rg-set"><span>Camera in a roll (G)</span><div class="rg-opts">' + pick('spin', 1, 'Full turn', rgSpin()) + pick('spin', 0, 'Gentle', !rgSpin()) + '</div></div>' +
                 '<label class="rg-set is-row"><span>Invert up and down</span><input type="checkbox" data-set="invY"' + (s.invY ? ' checked' : '') + '></label>' +
                 '<div class="rg-set"><span>Crosshair</span><div class="rg-opts">' + Object.keys(RG_XH).map(k => pick('xh', k, '<canvas class="rg-xh" data-xh="' + k + '" width="68" height="68" role="img" aria-label="' + RG_XH[k] + '"></canvas>', s.xh === k)).join('') + '</div><div class="rg-inks">' + RG_INKS.map(k => '<button type="button" class="rg-inkb" data-act="ink:' + k + '" aria-pressed="' + (s.ink.toUpperCase() === k) + '" aria-label="Colour ' + k + '" style="--k:' + k + '"></button>').join('') + '</div></div>' + bar('size', 'Crosshair size', 0.6, 2, 0.1) + '</div>';
         }

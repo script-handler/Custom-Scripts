@@ -219,10 +219,14 @@ const PARTS = {
         await key('KeyC', 'down'); await until(Q + '.duck > 0.9', 700); await key('KeyG'); ok('G rolls out of it', await act('roll')); await still(); ok('…and it ends in it', await eye() > 0.9); await key('KeyC', 'up'); await sleep(200);
         head('roll');
         await begin(); await spot(5.5, 1.5); a = (await st()).y; await key('KeyG'); ok('G rolls', await act('roll')); await still(); b = (await st()).y; ok('…forward, over two metres', b - a > 2.3 && b - a < 2.9, b - a);
+        // The view goes right over: upside down half way, unless you ask for the gentle one.
+        const over = async () => { await sleep(420); await ev('(() => { window.__up = 1; const f = window.__rg.S, t = setInterval(() => { const u = f.G.data[26]; window.__up = Math.min(window.__up, u); if (!f.run.act) clearInterval(t); }, 4); return 1; })()'); await key('KeyG'); await act('roll'); await still(); await sleep(30); return ev('window.__up'); }; await spot(5.5, 1.5);
+        await ev(S + '.set.spin = true'); a = await over(); ok('…and the view goes right over with you', a < -0.9, a); await spot(5.5, 1.5); await ev(S + '.set.spin = false'); a = await over(); ok('…or only dips, if you set it so', a > 0.5, a); await ev('delete ' + S + '.set.spin');
         await sleep(400); a = (await st()).shots; await key('KeyG'); await until(Q + '.act && ' + Q + '.act.t > 0.1', 500); await tap(); await still(); await sleep(60); b = (await st()).shots; ok('a click early in it does not fire', b === a, [a, b]);
         head('melee');
         await begin(); await until(Q + ".w.targets.some(t => t.st === 'up' && t.up === 1 && !t.no)", 1500); await ev('(() => { const r = ' + Q + ", t = window.__t = r.w.targets.find(t => t.st === 'up' && !t.no); Object.assign(r, { x: t.x, y: t.y - 1.1, yaw: 0, vx: 0, vy: 0 }); return 1; })()");
-        await key('KeyF'); ok('F knocks the board in front of you down', await until("window.__t.st === 'hit'", 700)); a = await st(); ok('…without a round', a.ammo === 15 && a.shots === 0, a);
+        await key('KeyF'); ok('F cuts the board in front of you down', await until("window.__t.st === 'hit'", 700)); a = await st(); ok('…without a round', a.ammo === 15 && a.shots === 0, a);
+        await still(); a = await ev(Q + '.t'); for (let i = 0; i < 4; i++) { await key('KeyF'); await sleep(20); } ok('…and hammering F does nothing till the gun is settled', await ev('!' + Q + '.act || ' + Q + '.t - ' + a + ' > 0.2')); await sleep(300); await key('KeyF'); ok('…then it cuts again', await act('blow')); await still();
         head('where they do nothing');
         await finish(); await key('Space'); await sleep(80); ok('Space as you cross the line does not skip the result', (await st()).state === 'done'); await sleep(620); await key('Space'); ok('…a moment later it plays again', await until(S + '.locked', 900) && await ran());
         await begin('line'); await key('Space'); await key('KeyG'); await key('KeyF'); await key('KeyC', 'down'); await sleep(80); ok('behind the booth your feet stay put', await ev(Q + '.z === 0 && !' + Q + '.act && !' + Q + '.duck') && await ran()); await key('KeyC', 'up');

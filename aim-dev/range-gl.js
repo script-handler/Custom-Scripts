@@ -38,20 +38,21 @@ void main(){int m=int(K+.5);vec4 t=Mt[m];vec3 a=texture(tMat,vec3(T,mod(t.w,16.)
   c+=g*(.05+.75*pow(1.-nv,4.))*(vec3(1.,.8,.56)*h*1.5+nn*.8)*(.25+.75*min(dot(l,vec3(.5)),1.))*(.75+.5*texture(tMat,vec3(P.xy*.13,0.)).r);}
  vec3 f=flash.xyz-P;float d2=dot(f,f);c+=(a+.015)*vec3(1.,.66,.32)*flash.w*(max(dot(N,f*inversesqrt(d2)),0.)*.8+.2)/(1.+d2*.55);
  o=vec4(fin(haze(c,d)),1);}`],
-        // A target: a board on a stake, hinged at the floor. a: x, y, facing, how far up; b: its foot, which board, how far down since hit, -; c: the hole (u, v), whether there is one.
+        // A target: a board on a stake, hinged at the floor. a: x, y, facing, how far up; b: its foot, which board, how far down since hit, -; c: the hole (u, v), 1: a bullet's, 2: a knife's cut.
         board: [RGL_HEAD + `uniform sampler2D tLight;layout(location=0) in vec3 p;layout(location=3) in vec4 a;layout(location=4) in vec4 b;layout(location=5) in vec4 c;out vec2 T,Q;out vec3 P,L;flat out vec4 H;flat out float B;void main(){
  float u=p.x*.45,v=p.y*.9+.3,h=b.x+v,t=(1.-a.w)*1.5+b.z*1.35;vec3 f=vec3(sin(a.z),cos(a.z),0),r=vec3(f.y,-f.x,0);P=vec3(a.xy,0)-r*u+vec3(0,0,1)*h*cos(t)-f*h*sin(t);T=vec2(p.x*.5+.5,.5-p.y*.5);Q=vec2(u,v);B=b.y;H=c;
  vec3 l=textureLod(tLight,floorUV.xy+(a.xy+f.xy*.35-hall.xy)*floorUV.zw,0.).rgb;L=l*l*4.;gl_Position=M*vec4(P,1);}`,
             `in vec2 T,Q;in vec3 P,L;flat in vec4 H;flat in float B;void main(){vec4 s=texture(tBoard,vec3(T,B));float a=clamp((s.a-.5)/max(fwidth(s.a),.02)+.5,0.,1.);if(a<.1)discard;vec3 c=s.rgb*s.rgb;if(!gl_FrontFacing)c=vec3(.30,.21,.12)*(.7+.3*s.g);
- if(H.z>.5){float d=length(Q-H.xy);c=mix(c,vec3(.62,.46,.28),smoothstep(.034,.024,d+.007*sin(atan(Q.y-H.y,Q.x-H.x)*9.)));c*=smoothstep(.007,.013,d);}
+ if(H.z>1.5){vec2 q=Q-H.xy;float d=abs(dot(q,vec2(.42,.91))+.004*sin(q.x*70.)),e=smoothstep(.2,.14,length(q));c=mix(c,vec3(.62,.46,.28),e*smoothstep(.017,.007,d));c*=1.-e*smoothstep(.006,.002,d);}
+ else if(H.z>.5){float d=length(Q-H.xy);c=mix(c,vec3(.62,.46,.28),smoothstep(.034,.024,d+.007*sin(atan(Q.y-H.y,Q.x-H.x)*9.)));c*=smoothstep(.007,.013,d);}
  vec3 f=flash.xyz-P;c=c*(L*.9*misc.w+.13)+c*vec3(1.,.66,.32)*flash.w*.8/(1.+dot(f,f)*.45);o=vec4(fin(haze(c,distance(eye.xyz,P))),a);}`],
         // Painted marks and the neon: p, (u, v, glow).
         mark: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,T;void main(){P=p;T=n;gl_Position=M*vec4(p,1);}',
             'in vec3 P,T;void main(){vec4 s=texture(tSign,T.xy);float a=s.a*(T.z>.5?1.:.82);if(a<.01)discard;vec3 c=T.z>.5?s.rgb*s.rgb*1.7*misc.w:s.rgb*s.rgb*(lightAt(P.xy)*misc.w+.05)*.9;o=vec4(fin(haze(c,distance(eye.xyz,P)))*a,T.z>.5?a*.4:a);}'],
-        // Smoke, sparks, splinters, holes. a: place, size; b: colour, how solid (0: light only); c: normal (0: faces you), shape 0 soft 1 flame 2 hole 3 chip, + its turn.
+        // Smoke, sparks, splinters, holes. a: place, size; b: colour, how solid (0: light only); c: normal (0: faces you), shape 0 soft 1 flame 2 hole 3 chip 4 cut, + its turn.
         puff: [RGL_HEAD + `layout(location=0) in vec3 p;layout(location=3) in vec4 a;layout(location=4) in vec4 b;layout(location=5) in vec4 c;out vec2 Q;flat out vec4 C;flat out float S;void main(){Q=p.xy;C=b;S=floor(c.w);float t=fract(c.w)*6.2832;vec2 q=mat2(cos(t),sin(t),-sin(t),cos(t))*p.xy*a.w;
  vec3 x=rt.xyz,y=up.xyz;if(dot(c.xyz,c.xyz)>.1){x=abs(c.z)>.9?vec3(1,0,0):normalize(cross(vec3(0,0,1),c.xyz));y=cross(c.xyz,x);}gl_Position=M*vec4(a.xyz+x*q.x+y*q.y,1);}`,
-            `in vec2 Q;flat in vec4 C;flat in float S;void main(){float d=length(Q),k=S<.5?pow(max(1.-d*d,0.),2.):S<1.5?pow(max(1.-d/(.34+.66*pow(abs(cos(atan(Q.y,Q.x)*2.5)),5.)),0.),.9):S<2.5?smoothstep(1.,.5,d+.16*sin(atan(Q.y,Q.x)*7.)):smoothstep(1.,.8,max(abs(Q.x)*2.4,abs(Q.y)));
+            `in vec2 Q;flat in vec4 C;flat in float S;void main(){float d=length(Q),k=S<.5?pow(max(1.-d*d,0.),2.):S<1.5?pow(max(1.-d/(.34+.66*pow(abs(cos(atan(Q.y,Q.x)*2.5)),5.)),0.),.9):S<2.5?smoothstep(1.,.5,d+.16*sin(atan(Q.y,Q.x)*7.)):S<3.5?smoothstep(1.,.8,max(abs(Q.x)*2.4,abs(Q.y))):smoothstep(1.,.4,abs(Q.y)+abs(Q.x)*22.);
  vec3 c=C.rgb;if(S>1.5&&S<2.5)c=mix(vec3(.012),c,smoothstep(.22,.42,d));o=vec4(pow(c,vec3(.4545))*k*(C.a>0.?C.a:1.),C.a*k);if(k<.004)discard;}`],
         // The light under each lamp, as the dust shows it: a cone, brightest on edge-on passes, fading down.
         cone: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,N;out float H;void main(){vec3 c=La[gl_InstanceID].xyz;P=c+p;N=n;H=-p.z/3.9;gl_Position=gl_InstanceID<int(misc.x)?M*vec4(P,1):vec4(2,2,2,1);}',
@@ -76,7 +77,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         // Made once, a piece a frame: what things are made of, the boards, the signs, the guns.
         const layers = (unit, n, w, h) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, w, h, n); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6); }, fill = (unit, list) => { gl.activeTexture(gl.TEXTURE0 + unit); list.forEach((cv, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); };
         layers(3, 5, RG_TILE, RG_TILE); layers(4, 4, 512, 1024); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE));
-        G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true), () => { pglMesh(G, 'pistol', rgGunMesh('pistol')); pglMesh(G, 'smg', rgGunMesh('smg')); }, ...['bolt', 'boltw', 'lynx'].map(g => () => pglMesh(G, g, rgGunMesh(g))));
+        G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true), () => { pglMesh(G, 'pistol', rgGunMesh('pistol')); pglMesh(G, 'smg', rgGunMesh('smg')); }, ...['pistol1', 'smg1', 'knife', 'bolt', 'boltw', 'lynx'].map(g => () => pglMesh(G, g, rgGunMesh(g))));
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RG_ATLAS, RG_ATLAS); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         G.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
@@ -105,11 +106,11 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         let at = 0; attrs.forEach(([l, n]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, size * 4, at * 4); at += n; });
         gl.bindVertexArray(null); m.n = verts.length / size;
     }
-    // The frame block. cam: { eye, yaw, pitch, roll, focal (px), flash, gun: { o, r, focal, light }, dim }.
+    // The frame block. cam: { eye, yaw, pitch, roll, spin, focal (px), flash, gun: { o, r, focal, light }, dim }; spin: [x, y, a], all of it turned by a about a level axis: head over heels.
     function rglBlock(G, cam, B, cw, ch, k = 1) {
         const D = G.data, gl = G.gl, put = (i, v) => D.set(v, 16 + i * 4);
         if (cam) {
-            const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cr = Math.cos(cam.roll || 0), sr = Math.sin(cam.roll || 0), f = [sy * cp, cy * cp, sp], r0 = [cy, -sy, 0], u0 = [-sy * sp, -cy * sp, cp], r = r0.map((v, i) => v * cr + u0[i] * sr), u = u0.map((v, i) => v * cr - r0[i] * sr), F = cam.focal * k, a = 2 * F / cw, b = 2 * F / ch, n = B.near, z = B.reach, c = (z + n) / (z - n), d = -2 * z * n / (z - n), dot = v => v[0] * cam.eye[0] + v[1] * cam.eye[1] + v[2] * cam.eye[2];
+            const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cr = Math.cos(cam.roll || 0), sr = Math.sin(cam.roll || 0), r0 = [cy, -sy, 0], u0 = [-sy * sp, -cy * sp, cp], [ax, ay, turn] = cam.spin || [0, 0, 0], ct = Math.cos(turn), st = Math.sin(turn), over = v => { const q = (v[0] * ax + v[1] * ay) * (1 - ct); return turn ? [v[0] * ct + ay * v[2] * st + ax * q, v[1] * ct - ax * v[2] * st + ay * q, v[2] * ct + (ax * v[1] - ay * v[0]) * st] : v; }, f = over([sy * cp, cy * cp, sp]), r = over(r0.map((v, i) => v * cr + u0[i] * sr)), u = over(u0.map((v, i) => v * cr - r0[i] * sr)), F = cam.focal * k, a = 2 * F / cw, b = 2 * F / ch, n = B.near, z = B.reach, c = (z + n) / (z - n), d = -2 * z * n / (z - n), dot = v => v[0] * cam.eye[0] + v[1] * cam.eye[1] + v[2] * cam.eye[2];
             for (let i = 0; i < 3; i++) D.set([r[i] * a, u[i] * b, f[i] * c, f[i]], i * 4);
             D.set([-dot(r) * a, -dot(u) * b, -dot(f) * c + d, -dot(f)], 12);
             put(0, [...cam.eye, cam.time || 0]); put(1, [...r, cw]); put(2, [...u, ch]); put(3, [...f, F]); put(4, cam.flash || [0, 0, -9, 0]);
@@ -145,6 +146,8 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); use('puff', 'puff'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(puffs.length, RGL_PUFFS)); gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.disable(gl.BLEND); gl.depthMask(true);
         if (gun) { gl.clear(gl.DEPTH_BUFFER_BIT); use('gun', gun); tris(gun); }
+        // The knife hand: the gun's program again, at its own place.
+        if (cam.blade) { G.data.set([...cam.blade.o, 0, ...cam.blade.r], 44); gl.bufferSubData(gl.UNIFORM_BUFFER, 176, G.data, 44, 7); use('gun', 'knife'); tris('knife'); }
         gl.disable(gl.SCISSOR_TEST); gl.bindVertexArray(null);
         if (timed) gl.endQuery(G.timer.TIME_ELAPSED_EXT);
         return true;

@@ -64,15 +64,15 @@
         popup() { const o = sndNew(300); sndHiss(o, 500, 3600, 90, 0.4, 0, true); sndRings(o, RG_WOOD, 0.8, 92, 0.9); sndClank(o, 0.22, 92, 0.6, 30); return o; },
         // Boots on concrete, walking to running.
         step(k) { const o = sndNew(150); sndThump(o, 120, 58, 60, 0.9, 0); sndHiss(o, 200, 1500, 44, 0.6 + 0.5 * k, 1); sndHiss(o, 700, 3200, 46, 0.2 * k, 26); return o; },
-        // Off your feet: the push off, boots coming down, a hand on the wall and over it (k: 1 a drum), a roll on the shoulder; the gun
-        // swung, and what it meets.
+        // Off your feet: the push off, boots coming down, a hand on the wall and over it (k: 1 a drum), a roll right over. The knife: out
+        // and across, then what it meets (1 a board, 0 steel, between them a wall).
         jump() { const o = sndNew(240); sndHiss(o, 260, 1700, 60, 0.7, 0); sndThump(o, 110, 62, 50, 0.6, 0); sndHiss(o, 900, 4200, 150, 0.3, 40, true); return o; },
         land(k) { const o = sndNew(300); [0, 24 * sndVary(0.3)].forEach((t, i) => { sndThump(o, 134, 46, 90 + 40 * k, (0.7 + 0.6 * k) * (i ? 0.7 : 1), t); sndHiss(o, 200, 1900, 60, 0.3 + 0.7 * k, t + 1); }); sndHiss(o, 700, 3400, 100, 0.24, 40, true); return o; },
         vault(k) { const o = sndNew(k > 0.9 ? 700 : 420); sndPush(o, 0.9, 0.8, 0); sndHiss(o, 600, 4000, 16, 0.8, 0); if (k > 0.9) sndRings(o, [[148, 300, 0.3], [392, 220, 0.2], [731, 200, 0.14], [1318, 120, 0.08]], 0.8, 0); else sndRings(o, RG_WOOD, 0.8, 0, 1.1); sndHiss(o, 700, 3800, 260, 0.4, 50, true); return o; },
         duck() { const o = sndNew(220); sndHiss(o, 450, 3000, 190, 0.8, 0, true); sndHiss(o, 160, 900, 90, 0.4, 70, true); return o; },
-        roll() { const o = sndNew(640); sndHiss(o, 420, 3000, 460, 0.55, 0, true); [[50, 0.8], [200, 1], [370, 0.75]].forEach(([t, a]) => { sndThump(o, 112, 48, 95, a, t * sndVary(0.08)); sndHiss(o, 160, 1300, 70, 0.6 * a, t); }); return o; },
-        swing() { const o = sndNew(240); sndHiss(o, 300, 1900, 180, 1.3, 0, true); sndHiss(o, 1200, 5200, 120, 0.4, 30, true); return o; },
-        knock(k) { const o = sndNew(320); sndPush(o, 1.4, 0.9, 0); sndThump(o, 176, 68, 110, 0.9, 0); sndRings(o, RG_WOOD, 0.7 + 0.5 * k, 0, 0.86); sndHiss(o, 300, 2600, 30, 0.7, 0); return o; },
+        roll() { const o = sndNew(780); sndHiss(o, 420, 3000, 600, 0.55, 0, true); [[90, 0.7], [270, 1], [430, 0.8], [600, 0.7]].forEach(([t, a]) => { sndThump(o, 112, 48, 95, a, t * sndVary(0.08)); sndHiss(o, 160, 1300, 70, 0.6 * a, t); }); return o; },
+        swing() { const o = sndNew(420); sndRings(o, [[5150, 130, 0.09], [7720, 90, 0.07], [10300, 50, 0.04]], 1, 26); sndHiss(o, 2600, 9000, 60, 0.35, 10, true); sndHiss(o, 420, 2300, 150, 1.5, 84, true); sndHiss(o, 1900, 8000, 104, 0.9, 112, true); return o; },
+        slash(k) { const o = sndNew(420), wood = k > 0.1; sndPush(o, 0.7, 1, 0); sndHiss(o, 1500, 9000, 34, 1.7, 0); sndHiss(o, 700, 5200, 120, 0.7, 6, true); if (wood) { sndThump(o, 210, 82, 70, 0.8, 0); sndRings(o, RG_WOOD, 0.5 + 0.5 * k, 0, 1.12); } else sndRings(o, [[3350, 190, 0.2], [5240, 130, 0.2], [8100, 80, 0.14]], 1.1, 0); return o; },
         // The magazine out, the new one home, the slide let go. k: 1 the pistol, less the longer and heavier the gun.
         reload(k) {
             const s = k > 0.9 ? 1 : k > 0.4 ? 1.36 : k > 0.2 ? 2 : 2.4, o = sndNew(1300 * s);
@@ -87,7 +87,7 @@
         // The bell on the wall: struck once for each medal's step.
         bell(k) { const o = sndNew(2600), n = Math.max(1, Math.round(k * 3)); for (let i = 0; i < n; i++) { sndPush(o, 0.5, 0.4, i * 260); sndRings(o, [[587, 2200, 0.3], [1180, 1500, 0.26], [1764, 1000, 0.18], [2950, 600, 0.12], [4400, 260, 0.08]], 0.9, i * 260, 1 + i * 0.122); } return o; }
     });
-    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], smg: [0.8, 0.55], bolt: [1.1, 0.95], lynx: [1.25, 1], work: [0.3, 0.4], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.42, 0.7], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.16, 0.3], knock: [0.26, 0.6], reload: [0.26, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
+    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], smg: [0.8, 0.55], bolt: [1.1, 0.95], lynx: [1.25, 1], work: [0.3, 0.4], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.42, 0.7], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.2, 0.3], slash: [0.34, 0.6], reload: [0.26, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
     Object.assign(SND_KEEP, { smg: 6, brass: 5, step: 5 });
     SND_LOOPS.range = rgHall; SND_LOOPS.tunnel = () => rgHall(true);
     SND_ROOMS.tunnel = { size: [15, 118, 6], low: 2.9, high: 1.1, wet: 0.85 };

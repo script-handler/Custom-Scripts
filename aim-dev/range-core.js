@@ -5,8 +5,9 @@
     // Metres and seconds; x right, y forward, z up. rgNew starts a run, rgStep moves it on, rgFire shoots; what happens is
     // told in run.ev, for the picture, the sound and the HUD.
     const RG_EYE = 1.62, RG_BODY = 0.3, RG_WALL = 2.8, RG_LOW = 1.05, RG_ROOF = 6;
-    // A jump's first speed, and the pull down; a roll: how long, its first speed; a blow: how long, when it lands, its reach.
-    const RG_LEAP = 3.5, RG_FALL = 11, RG_ROLL = [0.6, 6.4], RG_BLOW = [0.38, 0.13, 1.45], RG_DUCK = 0.62;    // how far a crouch takes your eyes down
+    // A jump's first speed, and the pull down; a roll: how long, its first speed; a slash of the knife: how long till the gun is back in
+    // both hands, when it lands, its reach, the rest before the next.
+    const RG_LEAP = 3.5, RG_FALL = 11, RG_ROLL = [0.72, 5.2], RG_BLOW = [0.8, 0.17, 1.55, 0.25], RG_DUCK = 0.62;    // how far a crouch takes your eyes down
     // gap: s between shots; kick: degrees a shot lifts the aim; spread, bloom: degrees of scatter, at rest and added by a shot.
     // tight: what the sights leave of the scatter (0.2); sight, settle: how fast they come up (14), how fast the kick dies (9).
     // A scoped rifle: sway: the degrees its scope wanders as you breathe; bolt: worked by hand after a shot, the eye off the scope.
@@ -114,7 +115,7 @@
     // mode: 'course' (id says which), or an event by its own name: 'line', 'long', 'draw'.
     function rgNew(mode, id, rnd) {
         id = id || mode; mode = rgMode(id); const C = rgCard(id), w = rgWorld(C.map || RG_HALL), gun = RG_GUNS[C.gun]; w.signs = C.map && C.far;
-        return { mode, id, C, w, gun, arm: C.gun, mags: {}, work: false, sway: [0, 0], lung: 1, gasp: 0, held: false, amp: 1, rnd: rnd || Math.random, phase: 'ready', count: 3, t: 0, clock: 0, x: w.start[0], y: w.start[1], z: 0, vx: 0, vy: 0, vz: 0, act: null, leap: 0, rest: 0, low: false, duck: 0, yaw: 0, pitch: 0, walked: 0, ads: 0,
+        return { mode, id, C, w, gun, arm: C.gun, mags: {}, work: false, sway: [0, 0], lung: 1, gasp: 0, held: false, amp: 1, rnd: rnd || Math.random, phase: 'ready', count: 3, t: 0, clock: 0, x: w.start[0], y: w.start[1], z: 0, vx: 0, vy: 0, vz: 0, act: null, leap: 0, rest: 0, spent: 0, low: false, duck: 0, yaw: 0, pitch: 0, walked: 0, ads: 0,
             ammo: gun.mag, reload: 0, cool: 0, kick: [0, 0], bloom: 0, shots: 0, hits: 0, heads: 0, nos: 0, struck: 0, streak: 0, best: 0, score: 0, called: {}, over: false, ev: [], next: 0,
             splits: {}, round: 0, times: [], fs: 0, draw: 'idle', until: 0, goAt: 0, last: -1 };
     }
@@ -176,7 +177,7 @@
             if (over) { r.act = over; r.leap = 0; rgSay(r, 'vault', { on: over.on }); }
             else if (go && !up) { r.vz = RG_LEAP; r.leap = 0; rgSay(r, 'jump'); }
             else if (inp.roll && !up && r.t >= r.rest) { r.act = { k: 'roll', t: 0, T: RG_ROLL[0], way, side: on ? s : 0, ahead: on ? f : 1 }; rgSay(r, 'roll'); }
-            else if (inp.melee && !r.act) { r.act = { k: 'blow', t: 0, T: RG_BLOW[0] }; rgSay(r, 'swing'); }
+            else if (inp.melee && !r.act && r.t >= r.spent) { r.act = { k: 'blow', t: 0, T: RG_BLOW[0] }; r.spent = r.t + RG_BLOW[0] + RG_BLOW[3]; rgSay(r, 'swing'); }
         }
         // Crouched for as long as you hold it: slower, steadier, no running. A jump or a vault gets you up.
         const A = r.act, q = A ? Math.min(1, (A.t += dt) / A.T) : 0, low = !!inp.duck && !up && !r.vz && !(A && A.k === 'vault'), sprint = inp.run && f > 0.5 && !inp.ads && !low && !(A && A.k === 'roll');
@@ -216,7 +217,7 @@
         }
     }
     // How high your eyes are: down behind a low wall in a crouch, to the floor and back in a roll.
-    const rgEye = r => RG_EYE + r.z - Math.max(RG_DUCK * r.duck, r.act && r.act.k === 'roll' ? 0.95 * Math.pow(Math.max(0, Math.sin(Math.PI * r.act.t / r.act.T)), 0.8) : 0);
+    const rgEye = r => RG_EYE + r.z - Math.max(RG_DUCK * r.duck, r.act && r.act.k === 'roll' ? 1.15 * Math.pow(Math.max(0, Math.sin(Math.PI * r.act.t / r.act.T)), 0.8) : 0);
     // Over a low wall, a barrel, a crate: where you come down, if it is near and in the way and there is room behind it.
     function rgOver(r, way, reach) {
         const free = (x, y) => r.w.at(Math.floor(x), Math.floor(y)) !== ' ' && !r.w.solids.some(b => Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) < RG_BODY);
@@ -234,14 +235,16 @@
         }
         return null;
     }
-    // The blow lands: on the nearest board in front of you, else on what you stand at. It takes no ammunition and is no shot.
+    // The knife lands: on the nearest board in front of you, else on what you stand at. It takes no ammunition and is no shot.
     function rgBlow(r) {
         const n = [Math.sin(r.yaw), Math.cos(r.yaw)]; let hit = null, near = RG_BLOW[2];
         for (const t of r.w.targets) { const x = t.x - r.x, y = t.y - r.y, d = Math.hypot(x, y) || 1e-6; if (t.st === 'up' && t.up >= 0.5 && d < near && x * n[0] + y * n[1] > 0.6 * d && rgCast(r.w, [r.x, r.y, 1.25], [x / d, y / d, 0]).d > d - 0.05) { hit = t; near = d; } }
-        if (hit) { const p = [hit.x, hit.y, hit.z + 0.55]; r.struck++; rgSay(r, 'blow', { p, on: 'target' }); rgKnock(r, hit, p, 1); return; }
-        const w = rgCast(r.w, [r.x, r.y, 0.8], [n[0], n[1], 0]); if (w.d < 1) rgSay(r, 'blow', { p: [r.x + n[0] * w.d, r.y + n[1] * w.d, 0.95], n: w.n, on: w.kind });
+        if (hit) { const p = [hit.x, hit.y, hit.z + 0.55]; r.struck++; rgSay(r, 'blow', { p, on: 'target' }); rgKnock(r, hit, p, 1, [p, 1, true]); return; }
+        // Where you look, if that is near enough; else what stands low before you.
+        const o = [r.x, r.y, rgEye(r)], at = (o, d) => { const w = rgCast(r.w, o, d); return Object.assign(w, { p: o.map((v, i) => v + d[i] * w.d) }); }; let w = at(o, rgDir(r.yaw, r.pitch)); if (w.d > 1.3) w = at([r.x, r.y, 0.8], [n[0], n[1], 0]);
+        if (w.d < 1.3) rgSay(r, 'blow', { p: w.p, n: w.n, on: w.kind });
     }
-    // A target goes down: what that counts for. mark: the hole it carries.
+    // A target goes down: what that counts for. mark: the hole it carries, or (true, last) the cut.
     function rgKnock(r, t, p, zone, mark) {
         t.st = 'hit'; t.at = r.t; t.mark = mark;
         if (t.no) { r.nos++; r.streak = 0; if (r.mode === 'line') r.score = Math.max(0, r.score - 50); rgSay(r, 'no', { t, p }); return; }

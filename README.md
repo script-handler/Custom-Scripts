@@ -61,4 +61,8 @@ Glassmorphic Aurora, Liquid Glass, Cyberpunk HUD, Just Business and Material You
 | `mp-server/` | The LAN server for online cue games |
 | `tools/` | `attendance-verify.js` (the attendance day, XP, streaks), `page-perf.js`, `games-key.js` |
 
+### Kept elsewhere
+
+Test pictures, temp data, saved portal pages, design references, the plans and Claude's notes are not in this repo, because it is public. They are in the private `atc-admin` repo, on its branch `dev-dump`, folder `dev-dump/`: its README says where each part goes back, and `restore.sh` puts it there. The folders this repo ignores (`.gitignore`) come from there. The LAN server's certificate is in no repo; `mp-server/make-cert.sh` makes one for each PC.
+
 Run the verify scripts with a modern Node (`"C:/Program Files/nodejs/node.exe"` here; the `node` on PATH is v10). Each folder's README lists its checks. `docs/archive/` holds older guides kept for history.

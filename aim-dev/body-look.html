@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8"><title>Zombies: the look test</title>
+<!-- One zombie, walking on the spot. ?yaw= &pitch= &dist= &z= &fov= (round him, degrees and metres) &style= (whose walk, a number) &t= &way= (a still: seconds, metres walked) &rest=1 (as sculpted) &clay=1 (unpainted) &far=1 (the light mesh) &hall= &x= &y= -->
+<style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } canvas { display: block; width: 100vw; height: 100vh; }</style>
+<canvas id="c"></canvas>
+<script src="../pool-dev/pool-physics.js"></script><script src="../pool-dev/pool-camera.js"></script><script src="../pool-dev/pool-render.js"></script><script src="../pool-dev/pool-gpu.js"></script>
+<script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-body.js"></script>
+<script>
+    const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d), c = document.getElementById('c'), hall = Q.get('hall') || 'line', w = rgWorld(rgCard(hall).map || RG_HALL);
+    if (Q.has('clay')) RBL_SRC.body[1] = RBL_SRC.body[1].replace('vec3 c=a.rgb*a.rgb', 'vec3 c=vec3(.42)'); Object.assign(RGL_SRC, RBL_SRC);
+    const errs = window.__errs = []; ['warn', 'error'].forEach(k => { const f = console[k]; console[k] = (...a) => { errs.push(a.map(String).join(' ').slice(0, 1500)); f.apply(console, a); }; }); window.onerror = (m, s, l) => errs.push(m + ' ' + l);
+    const T0 = performance.now(), G = pglOpen(c, g => { rglInit(g); rblInit(g, Q.has('skins') ? RB_SKINS.slice(0, num('skins', 1)) : RB_SKINS); }), mk = (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b });
+    rglLoad(G, w, hall);
+    // Where it stands, and where you look from: round it.
+    const at = [num('x', 7.5), num('y', 12)], cam = { yaw: num('yaw', 0) * Math.PI / 180, pitch: num('pitch', 0) * Math.PI / 180, dist: num('dist', 3.6), z: num('z', 0.95) }, S = rbStyle(num('style', 1)), still = Q.has('t');
+    if (Q.has('rest')) window.rbPoseRest = true;
+    function light(row, x, y) {
+        const lamps = G.hall.lamps.map(l => { const d = (l[0] - x) ** 2 + (l[1] - y) ** 2 + (l[2] - 1.2) ** 2, u = (l[2] - 1.2) / Math.sqrt(d); return [l, u < 0.16 ? 0 : 1 / (1 + d * 0.13), d]; }).sort((a, b) => b[1] - a[1]);
+        const o = G.body.rows, k = row * RBL_WIDE * 4; [0, 1].forEach(i => { const q = lamps[i] || [[0, 0, 9], 0]; o.set([...q[0], q[1] > 0 ? 1 : 0], k + 220 + 4 * i); });
+        const f = G.hall.lamps.reduce((s, l) => { const d = (l[0] - x) ** 2 + (l[1] - y) ** 2 + l[2] ** 2, u = l[2] / Math.sqrt(d), e = Math.max(0, Math.min(1, (u - 0.22) / 0.44)); return s + u * e * e * (3 - 2 * e) / (1 + d * 0.13) * 4.1; }, 0); o.set([f, 0.77 * f, 0.52 * f, 0], k + 228);
+    }
+    let t0 = 0;
+    function frame(ts) {
+        const W = innerWidth, H = innerHeight, t = still ? num('t', 0) : (ts - t0) / 1000, B = G.body, dir = rgDir(cam.yaw, cam.pitch), eye = [at[0], at[1], cam.z].map((v, i) => v - dir[i] * cam.dist);
+        let ok = rglDraw(G, { W, H, dpr: devicePixelRatio, late: false, makeCanvas: mk }, { eye, yaw: cam.yaw, pitch: cam.pitch, focal: H / 2 / Math.tan(num('fov', 32) * Math.PI / 360), time: t }, [], [], '');
+        // The mesh and its skins are made a step a frame, after the hall.
+        if (ok && !B.ready) ok = false;
+        if (ok) {
+            if (window.rbPoseRest) { for (let b = 0; b < 18; b++) B.rows.set([1, 0, 0, at[0], 0, 1, 0, at[1], 0, 0, 1, 0], b * 12); } else rbPose(B.rows, 0, { x: at[0], y: at[1], yaw: num('face', 180) * Math.PI / 180, way: num('way', 0.6 * t), t, S, go: num('go', 1) });
+            B.rows.set([1, 1, 1, num('skin', 0)], 216); light(0, ...at); B.split = num('far', 0) ? 0 : 1;
+            rblDraw(G, 1, c.width, c.height);
+        }
+        if (ok && still) { window.__took = Math.round(performance.now() - T0); requestAnimationFrame(() => { window.__ready = true; }); return; }
+        if (ok === null) { errs.push('no picture'); window.__ready = true; return; }
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+</script>

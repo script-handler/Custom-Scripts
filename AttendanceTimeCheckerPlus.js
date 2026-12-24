@@ -15442,8 +15442,9 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // Metres and seconds; x right, y forward, z up. rgNew starts a run, rgStep moves it on, rgFire shoots; what happens is
     // told in run.ev, for the picture, the sound and the HUD.
     const RG_EYE = 1.62, RG_BODY = 0.3, RG_WALL = 2.8, RG_LOW = 1.05, RG_ROOF = 6;
-    // A jump's first speed, and the pull down; a roll: how long, its first speed; a blow: how long, when it lands, its reach.
-    const RG_LEAP = 3.5, RG_FALL = 11, RG_ROLL = [0.6, 6.4], RG_BLOW = [0.38, 0.13, 1.45], RG_DUCK = 0.62;    // how far a crouch takes your eyes down
+    // A jump's first speed, and the pull down; a roll: how long, its first speed; a slash of the knife: how long till the gun is back in
+    // both hands, when it lands, its reach, the rest before the next.
+    const RG_LEAP = 3.5, RG_FALL = 11, RG_ROLL = [0.72, 5.2], RG_BLOW = [0.8, 0.17, 1.55, 0.25], RG_DUCK = 0.62;    // how far a crouch takes your eyes down
     // gap: s between shots; kick: degrees a shot lifts the aim; spread, bloom: degrees of scatter, at rest and added by a shot.
     // tight: what the sights leave of the scatter (0.2); sight, settle: how fast they come up (14), how fast the kick dies (9).
     // A scoped rifle: sway: the degrees its scope wanders as you breathe; bolt: worked by hand after a shot, the eye off the scope.
@@ -15551,7 +15552,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // mode: 'course' (id says which), or an event by its own name: 'line', 'long', 'draw'.
     function rgNew(mode, id, rnd) {
         id = id || mode; mode = rgMode(id); const C = rgCard(id), w = rgWorld(C.map || RG_HALL), gun = RG_GUNS[C.gun]; w.signs = C.map && C.far;
-        return { mode, id, C, w, gun, arm: C.gun, mags: {}, work: false, sway: [0, 0], lung: 1, gasp: 0, held: false, amp: 1, rnd: rnd || Math.random, phase: 'ready', count: 3, t: 0, clock: 0, x: w.start[0], y: w.start[1], z: 0, vx: 0, vy: 0, vz: 0, act: null, leap: 0, rest: 0, low: false, duck: 0, yaw: 0, pitch: 0, walked: 0, ads: 0,
+        return { mode, id, C, w, gun, arm: C.gun, mags: {}, work: false, sway: [0, 0], lung: 1, gasp: 0, held: false, amp: 1, rnd: rnd || Math.random, phase: 'ready', count: 3, t: 0, clock: 0, x: w.start[0], y: w.start[1], z: 0, vx: 0, vy: 0, vz: 0, act: null, leap: 0, rest: 0, spent: 0, low: false, duck: 0, yaw: 0, pitch: 0, walked: 0, ads: 0,
             ammo: gun.mag, reload: 0, cool: 0, kick: [0, 0], bloom: 0, shots: 0, hits: 0, heads: 0, nos: 0, struck: 0, streak: 0, best: 0, score: 0, called: {}, over: false, ev: [], next: 0,
             splits: {}, round: 0, times: [], fs: 0, draw: 'idle', until: 0, goAt: 0, last: -1 };
     }
@@ -15613,7 +15614,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
             if (over) { r.act = over; r.leap = 0; rgSay(r, 'vault', { on: over.on }); }
             else if (go && !up) { r.vz = RG_LEAP; r.leap = 0; rgSay(r, 'jump'); }
             else if (inp.roll && !up && r.t >= r.rest) { r.act = { k: 'roll', t: 0, T: RG_ROLL[0], way, side: on ? s : 0, ahead: on ? f : 1 }; rgSay(r, 'roll'); }
-            else if (inp.melee && !r.act) { r.act = { k: 'blow', t: 0, T: RG_BLOW[0] }; rgSay(r, 'swing'); }
+            else if (inp.melee && !r.act && r.t >= r.spent) { r.act = { k: 'blow', t: 0, T: RG_BLOW[0] }; r.spent = r.t + RG_BLOW[0] + RG_BLOW[3]; rgSay(r, 'swing'); }
         }
         // Crouched for as long as you hold it: slower, steadier, no running. A jump or a vault gets you up.
         const A = r.act, q = A ? Math.min(1, (A.t += dt) / A.T) : 0, low = !!inp.duck && !up && !r.vz && !(A && A.k === 'vault'), sprint = inp.run && f > 0.5 && !inp.ads && !low && !(A && A.k === 'roll');
@@ -15653,7 +15654,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         }
     }
     // How high your eyes are: down behind a low wall in a crouch, to the floor and back in a roll.
-    const rgEye = r => RG_EYE + r.z - Math.max(RG_DUCK * r.duck, r.act && r.act.k === 'roll' ? 0.95 * Math.pow(Math.max(0, Math.sin(Math.PI * r.act.t / r.act.T)), 0.8) : 0);
+    const rgEye = r => RG_EYE + r.z - Math.max(RG_DUCK * r.duck, r.act && r.act.k === 'roll' ? 1.15 * Math.pow(Math.max(0, Math.sin(Math.PI * r.act.t / r.act.T)), 0.8) : 0);
     // Over a low wall, a barrel, a crate: where you come down, if it is near and in the way and there is room behind it.
     function rgOver(r, way, reach) {
         const free = (x, y) => r.w.at(Math.floor(x), Math.floor(y)) !== ' ' && !r.w.solids.some(b => Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) < RG_BODY);
@@ -15671,14 +15672,16 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         }
         return null;
     }
-    // The blow lands: on the nearest board in front of you, else on what you stand at. It takes no ammunition and is no shot.
+    // The knife lands: on the nearest board in front of you, else on what you stand at. It takes no ammunition and is no shot.
     function rgBlow(r) {
         const n = [Math.sin(r.yaw), Math.cos(r.yaw)]; let hit = null, near = RG_BLOW[2];
         for (const t of r.w.targets) { const x = t.x - r.x, y = t.y - r.y, d = Math.hypot(x, y) || 1e-6; if (t.st === 'up' && t.up >= 0.5 && d < near && x * n[0] + y * n[1] > 0.6 * d && rgCast(r.w, [r.x, r.y, 1.25], [x / d, y / d, 0]).d > d - 0.05) { hit = t; near = d; } }
-        if (hit) { const p = [hit.x, hit.y, hit.z + 0.55]; r.struck++; rgSay(r, 'blow', { p, on: 'target' }); rgKnock(r, hit, p, 1); return; }
-        const w = rgCast(r.w, [r.x, r.y, 0.8], [n[0], n[1], 0]); if (w.d < 1) rgSay(r, 'blow', { p: [r.x + n[0] * w.d, r.y + n[1] * w.d, 0.95], n: w.n, on: w.kind });
+        if (hit) { const p = [hit.x, hit.y, hit.z + 0.55]; r.struck++; rgSay(r, 'blow', { p, on: 'target' }); rgKnock(r, hit, p, 1, [p, 1, true]); return; }
+        // Where you look, if that is near enough; else what stands low before you.
+        const o = [r.x, r.y, rgEye(r)], at = (o, d) => { const w = rgCast(r.w, o, d); return Object.assign(w, { p: o.map((v, i) => v + d[i] * w.d) }); }; let w = at(o, rgDir(r.yaw, r.pitch)); if (w.d > 1.3) w = at([r.x, r.y, 0.8], [n[0], n[1], 0]);
+        if (w.d < 1.3) rgSay(r, 'blow', { p: w.p, n: w.n, on: w.kind });
     }
-    // A target goes down: what that counts for. mark: the hole it carries.
+    // A target goes down: what that counts for. mark: the hole it carries, or (true, last) the cut.
     function rgKnock(r, t, p, zone, mark) {
         t.st = 'hit'; t.at = r.t; t.mark = mark;
         if (t.no) { r.nos++; r.streak = 0; if (r.mode === 'line') r.score = Math.max(0, r.score - 50); rgSay(r, 'no', { t, p }); return; }
@@ -15937,6 +15940,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     }
 
     // ── The gun in your hands ─────────────────────────────────────────
+    // 'pistol1', 'smg1': the right hand alone on it. 'knife': the left fist round a knife, from the elbow on.
     // Forward along y, metres. For pglMesh: position, normal, colour (24 bits). A normal is 1 long on plain parts, 2 on bare metal, 3 on what glows; 3 more on what a shot moves: the pistol's slide, the bolt (and the hand on it: 'boltw'), the .50's barrel.
     function rgGunMesh(kind) {
         const out = [], num = hex => parseInt(hex.slice(1), 16), tri = (a, b, c, n, k, g) => { const m = n.map(v => v * (g || 1)); [a, b, c].forEach(p => out.push(...p, ...m, k)); };
@@ -15955,7 +15959,20 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
             flat(rows[7].slice(0, n).map(q => q[0]), f, k, g); flat(rows[0].slice(0, n).map(q => q[0]), f.map(v => -v), k, g);
         };
         const chain = (pts, r, ink, g = 1) => { for (let i = 1; i < pts.length; i++) rod(pts[i - 1], pts[i], r, r * 0.94, ink, g, 8); };
+        const one = kind.slice(-1) === '1'; if (one) kind = kind.slice(0, -1);
         const steel = '#4A4D55', black = '#1D1E22', glove = '#4A4640', seam = '#7A4A30', cuff = '#3C5A86', smg = kind === 'smg', work = kind === 'boltw', bolt = work || kind === 'bolt', lynx = kind === 'lynx';
+        // Gloves and a sleeve: the wrist, where the cuff starts, the elbow.
+        const arm = (a, b, c, g = 1) => { rod(a, b, 0.0255, 0.0275, glove, g, 16); rod(b, b.map((v, i) => v + (c[i] - v) * 0.07), 0.0345, 0.035, seam, g, 16); rod(b.map((v, i) => v + (c[i] - v) * 0.012), c, 0.037, 0.058, cuff, g, 16); };
+        if (kind === 'knife') {
+            // s runs up the blade, t to its edge, m out of its flat.
+            const c = [0, 0.3, 0.012], b = [0, 0.8, 0.6], m = [0, 0.6, -0.8], K = (s, t = 0, q = 0) => [c[0] + t, c[1] + b[1] * s + m[1] * q, c[2] + b[2] * s + m[2] * q], cut = [[0.066, -0.0135, 0, 0.0135], [0.085, -0.0135, 0, 0.0148], [0.17, -0.0135, -0.001, 0.0142], [0.207, -0.0125, -0.003, 0.0098], [0.234, -0.0086, -0.0045, 0.0028], [0.25, -0.004, -0.004, -0.004]];
+            for (let i = 1; i < cut.length; i++) { const [p, q] = [cut[i - 1], cut[i]], w = 0.0021; [1, -1].forEach(o => { flat([K(p[0], p[1], o * w), K(q[0], q[1], o * w), K(q[0], q[2], o * w), K(p[0], p[2], o * w)], m.map(v => v * o), num('#7C808A'), 2); flat([K(p[0], p[2], o * w), K(q[0], q[2], o * w), K(q[0], q[3]), K(p[0], p[3])], [0.42, m[1] * o * 0.9, m[2] * o * 0.9], num('#DDE1E8'), 2); }); flat([K(p[0], p[1], w), K(q[0], q[1], w), K(q[0], q[1], -w), K(p[0], p[1], -w)], [-1, 0, 0], num('#5A5D66'), 2); }
+            rod(K(0.06, -0.02), K(0.06, 0.022), 0.0062, 0.0062, black, 2, 8); rod(K(-0.056), K(0.055), 0.0125, 0.0125, '#2A2320', 1, 12); rod(K(-0.063), K(-0.057), 0.0136, 0.0136, steel, 2, 12);
+            rod(K(-0.034, -0.022, 0.004), K(0.036, -0.022, 0.004), 0.0185, 0.0195, glove, 1, 14); rod(K(-0.028, -0.018), [0, 0.236, -0.012], 0.0215, 0.0245, glove, 1, 14);
+            for (let i = 0; i < 4; i++) { const s = -0.033 + i * 0.0205; chain([K(s, -0.026, 0.014), K(s, -0.002, 0.0265), K(s, 0.0235, 0.014), K(s, 0.024, -0.008)], 0.0098, glove); }
+            chain([K(0.03, -0.024, -0.012), K(0.043, -0.002, -0.0245), K(0.036, 0.02, -0.02)], 0.0102, glove); arm([0, 0.25, -0.008], [0, 0.21, -0.016], [0, -0.13, -0.05]);
+            return out;
+        }
         // A telescopic sight: its eyepiece at y0, its middle at height z, k times the size.
         const scope = (y0, z, k) => {
             const at = y => y0 + y * k, tube = (a, b, r0, r1, g = 1) => rod([0, at(a), z], [0, at(b), z], r0 * k, r1 * k, black, g, 18);
@@ -15997,7 +16014,6 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         }
         chain([[0, -0.028, 0.006], [0, -0.03, -0.022], [0, 0.012, -0.026], [0, 0.024, -0.006], [0, 0.024, 0.006]], 0.0032, black); chain([[0, -0.006, 0.006], [0, -0.01, -0.016]], 0.0026, '#3A3B42');
         // Gloves: the right hand round the grip, a finger on the trigger; the left cupped under it, or on the fore-end.
-        const arm = (a, b, c, g = 1) => { rod(a, b, 0.0255, 0.0275, glove, g, 16); rod(b, b.map((v, i) => v + (c[i] - v) * 0.07), 0.0345, 0.035, seam, g, 16); rod(b.map((v, i) => v + (c[i] - v) * 0.012), c, 0.037, 0.058, cuff, g, 16); };
         if (work) {
             rod([0.066, -0.104, 0.05], [0.074, -0.096, 0.0], 0.0205, 0.0215, glove, 4, 14); for (let i = 0; i < 4; i++) { const z = 0.062 - i * 0.0175; chain([[0.071, -0.084, z], [0.06, -0.054, z + 0.002], [0.042, -0.058, z + 0.002]], 0.0094, glove, 4); }
             chain([[0.058, -0.106, 0.066], [0.046, -0.092, 0.07], [0.04, -0.078, 0.066]], 0.0096, glove, 4); arm([0.072, -0.108, 0.01], [0.082, -0.128, -0.018], [0.17, -0.22, -0.4], 4);
@@ -16007,6 +16023,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         chain([[0.024, -0.068, 0.0], [0.0185, -0.034, 0.005], [0.0165, -0.008, 0.002], [0.006, 0.0, -0.008]], 0.0086, glove); chain([[-0.006, -0.094, 0.004], [-0.0195, -0.068, 0.012], [-0.0195, -0.03, 0.0135]], 0.0096, glove);
         arm([0.018, -0.094, -0.042], [0.027, -0.109, -0.062], [0.12, -0.17, -0.42]);
         }
+        if (one) return out;
         if (smg || bolt || lynx) {
             // How far out, how much wider, how much lower than on the SMG.
             const [f, k, d] = smg ? [0, 1, 0] : bolt ? [0.13, 1.28, 0.026] : [0.08, 1.45, 0.02], P = (x, y, z) => [x * k, y + f, z - d];
@@ -16060,20 +16077,21 @@ void main(){int m=int(K+.5);vec4 t=Mt[m];vec3 a=texture(tMat,vec3(T,mod(t.w,16.)
   c+=g*(.05+.75*pow(1.-nv,4.))*(vec3(1.,.8,.56)*h*1.5+nn*.8)*(.25+.75*min(dot(l,vec3(.5)),1.))*(.75+.5*texture(tMat,vec3(P.xy*.13,0.)).r);}
  vec3 f=flash.xyz-P;float d2=dot(f,f);c+=(a+.015)*vec3(1.,.66,.32)*flash.w*(max(dot(N,f*inversesqrt(d2)),0.)*.8+.2)/(1.+d2*.55);
  o=vec4(fin(haze(c,d)),1);}`],
-        // A target: a board on a stake, hinged at the floor. a: x, y, facing, how far up; b: its foot, which board, how far down since hit, -; c: the hole (u, v), whether there is one.
+        // A target: a board on a stake, hinged at the floor. a: x, y, facing, how far up; b: its foot, which board, how far down since hit, -; c: the hole (u, v), 1: a bullet's, 2: a knife's cut.
         board: [RGL_HEAD + `uniform sampler2D tLight;layout(location=0) in vec3 p;layout(location=3) in vec4 a;layout(location=4) in vec4 b;layout(location=5) in vec4 c;out vec2 T,Q;out vec3 P,L;flat out vec4 H;flat out float B;void main(){
  float u=p.x*.45,v=p.y*.9+.3,h=b.x+v,t=(1.-a.w)*1.5+b.z*1.35;vec3 f=vec3(sin(a.z),cos(a.z),0),r=vec3(f.y,-f.x,0);P=vec3(a.xy,0)-r*u+vec3(0,0,1)*h*cos(t)-f*h*sin(t);T=vec2(p.x*.5+.5,.5-p.y*.5);Q=vec2(u,v);B=b.y;H=c;
  vec3 l=textureLod(tLight,floorUV.xy+(a.xy+f.xy*.35-hall.xy)*floorUV.zw,0.).rgb;L=l*l*4.;gl_Position=M*vec4(P,1);}`,
             `in vec2 T,Q;in vec3 P,L;flat in vec4 H;flat in float B;void main(){vec4 s=texture(tBoard,vec3(T,B));float a=clamp((s.a-.5)/max(fwidth(s.a),.02)+.5,0.,1.);if(a<.1)discard;vec3 c=s.rgb*s.rgb;if(!gl_FrontFacing)c=vec3(.30,.21,.12)*(.7+.3*s.g);
- if(H.z>.5){float d=length(Q-H.xy);c=mix(c,vec3(.62,.46,.28),smoothstep(.034,.024,d+.007*sin(atan(Q.y-H.y,Q.x-H.x)*9.)));c*=smoothstep(.007,.013,d);}
+ if(H.z>1.5){vec2 q=Q-H.xy;float d=abs(dot(q,vec2(.42,.91))+.004*sin(q.x*70.)),e=smoothstep(.2,.14,length(q));c=mix(c,vec3(.62,.46,.28),e*smoothstep(.017,.007,d));c*=1.-e*smoothstep(.006,.002,d);}
+ else if(H.z>.5){float d=length(Q-H.xy);c=mix(c,vec3(.62,.46,.28),smoothstep(.034,.024,d+.007*sin(atan(Q.y-H.y,Q.x-H.x)*9.)));c*=smoothstep(.007,.013,d);}
  vec3 f=flash.xyz-P;c=c*(L*.9*misc.w+.13)+c*vec3(1.,.66,.32)*flash.w*.8/(1.+dot(f,f)*.45);o=vec4(fin(haze(c,distance(eye.xyz,P))),a);}`],
         // Painted marks and the neon: p, (u, v, glow).
         mark: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,T;void main(){P=p;T=n;gl_Position=M*vec4(p,1);}',
             'in vec3 P,T;void main(){vec4 s=texture(tSign,T.xy);float a=s.a*(T.z>.5?1.:.82);if(a<.01)discard;vec3 c=T.z>.5?s.rgb*s.rgb*1.7*misc.w:s.rgb*s.rgb*(lightAt(P.xy)*misc.w+.05)*.9;o=vec4(fin(haze(c,distance(eye.xyz,P)))*a,T.z>.5?a*.4:a);}'],
-        // Smoke, sparks, splinters, holes. a: place, size; b: colour, how solid (0: light only); c: normal (0: faces you), shape 0 soft 1 flame 2 hole 3 chip, + its turn.
+        // Smoke, sparks, splinters, holes. a: place, size; b: colour, how solid (0: light only); c: normal (0: faces you), shape 0 soft 1 flame 2 hole 3 chip 4 cut, + its turn.
         puff: [RGL_HEAD + `layout(location=0) in vec3 p;layout(location=3) in vec4 a;layout(location=4) in vec4 b;layout(location=5) in vec4 c;out vec2 Q;flat out vec4 C;flat out float S;void main(){Q=p.xy;C=b;S=floor(c.w);float t=fract(c.w)*6.2832;vec2 q=mat2(cos(t),sin(t),-sin(t),cos(t))*p.xy*a.w;
  vec3 x=rt.xyz,y=up.xyz;if(dot(c.xyz,c.xyz)>.1){x=abs(c.z)>.9?vec3(1,0,0):normalize(cross(vec3(0,0,1),c.xyz));y=cross(c.xyz,x);}gl_Position=M*vec4(a.xyz+x*q.x+y*q.y,1);}`,
-            `in vec2 Q;flat in vec4 C;flat in float S;void main(){float d=length(Q),k=S<.5?pow(max(1.-d*d,0.),2.):S<1.5?pow(max(1.-d/(.34+.66*pow(abs(cos(atan(Q.y,Q.x)*2.5)),5.)),0.),.9):S<2.5?smoothstep(1.,.5,d+.16*sin(atan(Q.y,Q.x)*7.)):smoothstep(1.,.8,max(abs(Q.x)*2.4,abs(Q.y)));
+            `in vec2 Q;flat in vec4 C;flat in float S;void main(){float d=length(Q),k=S<.5?pow(max(1.-d*d,0.),2.):S<1.5?pow(max(1.-d/(.34+.66*pow(abs(cos(atan(Q.y,Q.x)*2.5)),5.)),0.),.9):S<2.5?smoothstep(1.,.5,d+.16*sin(atan(Q.y,Q.x)*7.)):S<3.5?smoothstep(1.,.8,max(abs(Q.x)*2.4,abs(Q.y))):smoothstep(1.,.4,abs(Q.y)+abs(Q.x)*22.);
  vec3 c=C.rgb;if(S>1.5&&S<2.5)c=mix(vec3(.012),c,smoothstep(.22,.42,d));o=vec4(pow(c,vec3(.4545))*k*(C.a>0.?C.a:1.),C.a*k);if(k<.004)discard;}`],
         // The light under each lamp, as the dust shows it: a cone, brightest on edge-on passes, fading down.
         cone: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,N;out float H;void main(){vec3 c=La[gl_InstanceID].xyz;P=c+p;N=n;H=-p.z/3.9;gl_Position=gl_InstanceID<int(misc.x)?M*vec4(P,1):vec4(2,2,2,1);}',
@@ -16098,7 +16116,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         // Made once, a piece a frame: what things are made of, the boards, the signs, the guns.
         const layers = (unit, n, w, h) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, w, h, n); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6); }, fill = (unit, list) => { gl.activeTexture(gl.TEXTURE0 + unit); list.forEach((cv, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); };
         layers(3, 5, RG_TILE, RG_TILE); layers(4, 4, 512, 1024); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE));
-        G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true), () => { pglMesh(G, 'pistol', rgGunMesh('pistol')); pglMesh(G, 'smg', rgGunMesh('smg')); }, ...['bolt', 'boltw', 'lynx'].map(g => () => pglMesh(G, g, rgGunMesh(g))));
+        G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true), () => { pglMesh(G, 'pistol', rgGunMesh('pistol')); pglMesh(G, 'smg', rgGunMesh('smg')); }, ...['pistol1', 'smg1', 'knife', 'bolt', 'boltw', 'lynx'].map(g => () => pglMesh(G, g, rgGunMesh(g))));
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RG_ATLAS, RG_ATLAS); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         G.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
@@ -16127,11 +16145,11 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         let at = 0; attrs.forEach(([l, n]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, size * 4, at * 4); at += n; });
         gl.bindVertexArray(null); m.n = verts.length / size;
     }
-    // The frame block. cam: { eye, yaw, pitch, roll, focal (px), flash, gun: { o, r, focal, light }, dim }.
+    // The frame block. cam: { eye, yaw, pitch, roll, spin, focal (px), flash, gun: { o, r, focal, light }, dim }; spin: [x, y, a], all of it turned by a about a level axis: head over heels.
     function rglBlock(G, cam, B, cw, ch, k = 1) {
         const D = G.data, gl = G.gl, put = (i, v) => D.set(v, 16 + i * 4);
         if (cam) {
-            const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cr = Math.cos(cam.roll || 0), sr = Math.sin(cam.roll || 0), f = [sy * cp, cy * cp, sp], r0 = [cy, -sy, 0], u0 = [-sy * sp, -cy * sp, cp], r = r0.map((v, i) => v * cr + u0[i] * sr), u = u0.map((v, i) => v * cr - r0[i] * sr), F = cam.focal * k, a = 2 * F / cw, b = 2 * F / ch, n = B.near, z = B.reach, c = (z + n) / (z - n), d = -2 * z * n / (z - n), dot = v => v[0] * cam.eye[0] + v[1] * cam.eye[1] + v[2] * cam.eye[2];
+            const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cr = Math.cos(cam.roll || 0), sr = Math.sin(cam.roll || 0), r0 = [cy, -sy, 0], u0 = [-sy * sp, -cy * sp, cp], [ax, ay, turn] = cam.spin || [0, 0, 0], ct = Math.cos(turn), st = Math.sin(turn), over = v => { const q = (v[0] * ax + v[1] * ay) * (1 - ct); return turn ? [v[0] * ct + ay * v[2] * st + ax * q, v[1] * ct - ax * v[2] * st + ay * q, v[2] * ct + (ax * v[1] - ay * v[0]) * st] : v; }, f = over([sy * cp, cy * cp, sp]), r = over(r0.map((v, i) => v * cr + u0[i] * sr)), u = over(u0.map((v, i) => v * cr - r0[i] * sr)), F = cam.focal * k, a = 2 * F / cw, b = 2 * F / ch, n = B.near, z = B.reach, c = (z + n) / (z - n), d = -2 * z * n / (z - n), dot = v => v[0] * cam.eye[0] + v[1] * cam.eye[1] + v[2] * cam.eye[2];
             for (let i = 0; i < 3; i++) D.set([r[i] * a, u[i] * b, f[i] * c, f[i]], i * 4);
             D.set([-dot(r) * a, -dot(u) * b, -dot(f) * c + d, -dot(f)], 12);
             put(0, [...cam.eye, cam.time || 0]); put(1, [...r, cw]); put(2, [...u, ch]); put(3, [...f, F]); put(4, cam.flash || [0, 0, -9, 0]);
@@ -16167,6 +16185,8 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); use('puff', 'puff'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(puffs.length, RGL_PUFFS)); gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.disable(gl.BLEND); gl.depthMask(true);
         if (gun) { gl.clear(gl.DEPTH_BUFFER_BIT); use('gun', gun); tris(gun); }
+        // The knife hand: the gun's program again, at its own place.
+        if (cam.blade) { G.data.set([...cam.blade.o, 0, ...cam.blade.r], 44); gl.bufferSubData(gl.UNIFORM_BUFFER, 176, G.data, 44, 7); use('gun', 'knife'); tris('knife'); }
         gl.disable(gl.SCISSOR_TEST); gl.bindVertexArray(null);
         if (timed) gl.endQuery(G.timer.TIME_ELAPSED_EXT);
         return true;
@@ -16239,15 +16259,15 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         popup() { const o = sndNew(300); sndHiss(o, 500, 3600, 90, 0.4, 0, true); sndRings(o, RG_WOOD, 0.8, 92, 0.9); sndClank(o, 0.22, 92, 0.6, 30); return o; },
         // Boots on concrete, walking to running.
         step(k) { const o = sndNew(150); sndThump(o, 120, 58, 60, 0.9, 0); sndHiss(o, 200, 1500, 44, 0.6 + 0.5 * k, 1); sndHiss(o, 700, 3200, 46, 0.2 * k, 26); return o; },
-        // Off your feet: the push off, boots coming down, a hand on the wall and over it (k: 1 a drum), a roll on the shoulder; the gun
-        // swung, and what it meets.
+        // Off your feet: the push off, boots coming down, a hand on the wall and over it (k: 1 a drum), a roll right over. The knife: out
+        // and across, then what it meets (1 a board, 0 steel, between them a wall).
         jump() { const o = sndNew(240); sndHiss(o, 260, 1700, 60, 0.7, 0); sndThump(o, 110, 62, 50, 0.6, 0); sndHiss(o, 900, 4200, 150, 0.3, 40, true); return o; },
         land(k) { const o = sndNew(300); [0, 24 * sndVary(0.3)].forEach((t, i) => { sndThump(o, 134, 46, 90 + 40 * k, (0.7 + 0.6 * k) * (i ? 0.7 : 1), t); sndHiss(o, 200, 1900, 60, 0.3 + 0.7 * k, t + 1); }); sndHiss(o, 700, 3400, 100, 0.24, 40, true); return o; },
         vault(k) { const o = sndNew(k > 0.9 ? 700 : 420); sndPush(o, 0.9, 0.8, 0); sndHiss(o, 600, 4000, 16, 0.8, 0); if (k > 0.9) sndRings(o, [[148, 300, 0.3], [392, 220, 0.2], [731, 200, 0.14], [1318, 120, 0.08]], 0.8, 0); else sndRings(o, RG_WOOD, 0.8, 0, 1.1); sndHiss(o, 700, 3800, 260, 0.4, 50, true); return o; },
         duck() { const o = sndNew(220); sndHiss(o, 450, 3000, 190, 0.8, 0, true); sndHiss(o, 160, 900, 90, 0.4, 70, true); return o; },
-        roll() { const o = sndNew(640); sndHiss(o, 420, 3000, 460, 0.55, 0, true); [[50, 0.8], [200, 1], [370, 0.75]].forEach(([t, a]) => { sndThump(o, 112, 48, 95, a, t * sndVary(0.08)); sndHiss(o, 160, 1300, 70, 0.6 * a, t); }); return o; },
-        swing() { const o = sndNew(240); sndHiss(o, 300, 1900, 180, 1.3, 0, true); sndHiss(o, 1200, 5200, 120, 0.4, 30, true); return o; },
-        knock(k) { const o = sndNew(320); sndPush(o, 1.4, 0.9, 0); sndThump(o, 176, 68, 110, 0.9, 0); sndRings(o, RG_WOOD, 0.7 + 0.5 * k, 0, 0.86); sndHiss(o, 300, 2600, 30, 0.7, 0); return o; },
+        roll() { const o = sndNew(780); sndHiss(o, 420, 3000, 600, 0.55, 0, true); [[90, 0.7], [270, 1], [430, 0.8], [600, 0.7]].forEach(([t, a]) => { sndThump(o, 112, 48, 95, a, t * sndVary(0.08)); sndHiss(o, 160, 1300, 70, 0.6 * a, t); }); return o; },
+        swing() { const o = sndNew(420); sndRings(o, [[5150, 130, 0.09], [7720, 90, 0.07], [10300, 50, 0.04]], 1, 26); sndHiss(o, 2600, 9000, 60, 0.35, 10, true); sndHiss(o, 420, 2300, 150, 1.5, 84, true); sndHiss(o, 1900, 8000, 104, 0.9, 112, true); return o; },
+        slash(k) { const o = sndNew(420), wood = k > 0.1; sndPush(o, 0.7, 1, 0); sndHiss(o, 1500, 9000, 34, 1.7, 0); sndHiss(o, 700, 5200, 120, 0.7, 6, true); if (wood) { sndThump(o, 210, 82, 70, 0.8, 0); sndRings(o, RG_WOOD, 0.5 + 0.5 * k, 0, 1.12); } else sndRings(o, [[3350, 190, 0.2], [5240, 130, 0.2], [8100, 80, 0.14]], 1.1, 0); return o; },
         // The magazine out, the new one home, the slide let go. k: 1 the pistol, less the longer and heavier the gun.
         reload(k) {
             const s = k > 0.9 ? 1 : k > 0.4 ? 1.36 : k > 0.2 ? 2 : 2.4, o = sndNew(1300 * s);
@@ -16262,7 +16282,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         // The bell on the wall: struck once for each medal's step.
         bell(k) { const o = sndNew(2600), n = Math.max(1, Math.round(k * 3)); for (let i = 0; i < n; i++) { sndPush(o, 0.5, 0.4, i * 260); sndRings(o, [[587, 2200, 0.3], [1180, 1500, 0.26], [1764, 1000, 0.18], [2950, 600, 0.12], [4400, 260, 0.08]], 0.9, i * 260, 1 + i * 0.122); } return o; }
     });
-    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], smg: [0.8, 0.55], bolt: [1.1, 0.95], lynx: [1.25, 1], work: [0.3, 0.4], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.42, 0.7], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.16, 0.3], knock: [0.26, 0.6], reload: [0.26, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
+    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], smg: [0.8, 0.55], bolt: [1.1, 0.95], lynx: [1.25, 1], work: [0.3, 0.4], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.42, 0.7], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.2, 0.3], slash: [0.34, 0.6], reload: [0.26, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
     Object.assign(SND_KEEP, { smg: 6, brass: 5, step: 5 });
     SND_LOOPS.range = rgHall; SND_LOOPS.tunnel = () => rgHall(true);
     SND_ROOMS.tunnel = { size: [15, 118, 6], low: 2.9, high: 1.1, wet: 0.85 };
@@ -16303,6 +16323,14 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
     // and how long (s) a shot moves its slide; say: its reload's voice.
     const RG_HOLD = { pistol: { hip: [0.115, 0.33, -0.135], aim: [0, 0.3, -0.0595], tip: [0.11, 0.038], zoom: 1.22, slide: [0.027, 0.08], say: 1 }, smg: { hip: [0.12, 0.35, -0.15], aim: [0, 0.27, -0.0705], tip: [0.268, 0.029], zoom: 1.32, slide: [0, 0.08], say: 0.5 },
         bolt: { hip: [0.13, 0.37, -0.165], aim: [0, 0.31, -0.098], tip: [0.8, 0.036], zoom: 8, slide: [0.078, 1], say: 0.3 }, lynx: { hip: [0.145, 0.41, -0.185], aim: [0, 0.32, -0.112], tip: [0.855, 0.022], zoom: 6, slide: [0.105, 0.24], say: 0.1 } };
+    // A slash of the knife, by seconds. The left arm (where its elbow is, how it is turned): up on the left, across, gone. The gun: aside in one
+    // hand, down to be gripped again, up. Then your shoulders: a turn, a tip.
+    const RG_SLASH = [[0, -0.27, -0.04, -0.5, 0.2, 0.2, 0], [0.095, -0.2, 0.1, -0.11, 0.52, 0.3, 0.3], [0.24, 0, 0.17, -0.225, -0.24, -0.86, -0.45], [0.36, 0.015, 0.14, -0.26, -0.3, -0.95, -0.5], [0.5, -0.1, -0.04, -0.6, -0.5, -0.4, 0]];
+    const RG_ASIDE = [[0, 0, 0, 0, 0, 0, 0, 0, 0], [0.09, 0.07, -0.06, -0.06, -0.1, -0.3, -0.45, -0.035, 0.02], [0.24, 0.085, -0.06, -0.08, -0.12, -0.34, -0.52, 0.045, -0.035], [0.34, 0.085, -0.06, -0.09, -0.14, -0.34, -0.52, 0.03, -0.02], [0.48, 0.02, -0.05, -0.27, -0.55, -0.05, -0.1, 0, 0], [0.7, -0.012, -0.01, 0.012, 0.07, 0.05, 0.12, 0, 0], [0.8, 0, 0, 0, 0, 0, 0, 0, 0]];
+    // Along such a list, eased from one row to the next.
+    const rgPath = (rows, t) => { let i = 1; while (i < rows.length - 1 && t > rows[i][0]) i++; const a = rows[i - 1], b = rows[i], q = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))), e = q * q * (3 - 2 * q); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * e); };
+    // A roll turns the view right over, unless you, or a system that asks for less motion, would rather it only dipped.
+    const rgSpin = () => (rgS.set.spin === undefined ? !rgS.calm : rgS.set.spin);
     const RG_XH = { cross: 'Cross', dot: 'Dot', crossdot: 'Cross + dot', circle: 'Circle' }, RG_INKS = ['#FFFFFF', '#4CF0B0', '#FFE15A', '#4FACFE', '#FF4FD8', '#FF5D73'];
     const RG_ICON = {
         set: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0', max: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', min: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5', close: 'M6 6l12 12M18 6L6 18'
@@ -16322,7 +16350,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
 
     const rgS = { root: null, el: null, view: null, gl: null, cv: null, ctx: null, ui: null, G: null, on: false, raf: 0, last: 0, W: 0, H: 0, dpr: 1, max: false, locked: false, raw: false, hover: false,
         state: 'menu', paused: false, sheet: false, pick: 'alley', run: null, res: null, set: null, bests: null, tok: null, keys: {}, taps: {}, ads: false, fire: false, trig: null,
-        fly: 0, lit: 0, raise: 0, dash: 0, kick: 0, slide: 0, flash: 0, turn: 0, hang: 0, fall: null, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, foot: 1, hand: 0, say: null, split: null, due: 0, drew: '', boards: [], puffs: [] };
+        fly: 0, lit: 0, raise: 0, dash: 0, kick: 0, slide: 0, flash: 0, turn: 0, hang: 0, jolt: 0, fall: null, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, foot: 1, hand: 0, say: null, split: null, due: 0, drew: '', boards: [], puffs: [] };
     const rgLive = () => rgS.on && rgS.state === 'run' && !rgS.paused;
 
     // ── Kept in this browser: how you like to aim, and your bests (the account's; the host syncs them) ──
@@ -16412,7 +16440,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         if (!S.G) return;
         if (id) S.pick = id;
         S.set.pick = S.pick; rgSave();
-        Object.assign(S, { state: 'run', paused: false, res: null, sheet: false, run: rgFresh(), fly: S.state === 'menu' ? 0 : 1, raise: 0, dash: 0, kick: 0, flash: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, say: null, split: null, slide: 0, hand: 0, hang: 0, fall: null, fire: false, trig: null, ads: false, keys: {}, taps: {} });
+        Object.assign(S, { state: 'run', paused: false, res: null, sheet: false, run: rgFresh(), fly: S.state === 'menu' ? 0 : 1, raise: 0, dash: 0, kick: 0, flash: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, say: null, split: null, slide: 0, hand: 0, hang: 0, jolt: 0, fall: null, fire: false, trig: null, ads: false, keys: {}, taps: {} });
         if (typeof toggleGameLeaderboard === 'function') toggleGameLeaderboard('aim', false);
         rgSize(); rgSwitch(); sndScene(rgRoom()); rgLock(true); rgUi(); rgSyncScoreBtn(); rgWake();
     }
@@ -16518,7 +16546,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         if (b.dataset.pick) { if (S.pick === b.dataset.pick && e.detail > 1) rgPlay(); else rgPick(b.dataset.pick); return; }
         const [act, arg] = b.dataset.act.split(':');
         ({ play: () => rgPlay(), next: rgNext, resume: rgResume, menu: rgMenu, max: rgToggleMax, set: () => rgSheet(true), shut: () => rgSheet(false),
-            xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); } })[act]();
+            xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); } })[act]();
         // By keyboard, the focus stays on what was pressed.
         if (S.sheet && !e.detail) { const f = S.ui.querySelector('[data-act="' + (act === 'set' ? 'shut' : b.dataset.act) + '"]'); if (f) f.focus(); }
     }
@@ -16574,7 +16602,12 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
             else if (e.k === 'jump' || e.k === 'roll' || e.k === 'swing' || e.k === 'duck') sndPlay(e.k, 1);
             else if (e.k === 'vault') sndPlay('vault', e.on === 'barrel' ? 1 : 0.5);
             else if (e.k === 'land') { S.fall = { v: e.v, t: 0 }; sndPlay('land', e.v / RG_LEAP); }
-            else if (e.k === 'blow') { sndPlay(e.on === 'barrel' ? 'drum' : 'knock', e.on === 'target' ? 1 : 0.5); S.kick = 0.6; if (e.n) rgPuff({ p: rgOff(e.p, e.n, 0.06), v: e.n.map(v => v * 0.3), s: 0.08, grow: 0.4, c: [0.5, 0.42, 0.32], a: 0.22, life: 0.45 }); }
+            else if (e.k === 'blow') {
+                // The knife bites: splinters the way it went, sparks off steel, and the cut stays.
+                const steel = e.on === 'barrel', side = [Math.cos(r.yaw), -Math.sin(r.yaw), -0.35]; S.jolt = 1; sndPlay('slash', e.on === 'target' ? 1 : steel ? 0 : 0.5); if (steel) sndPlay('drum', 0.5);
+                for (let i = 0; i < 12; i++) { const q = i / 11 - 0.5; rgPuff({ p: e.p.map((v, j) => v + side[j] * 0.34 * q + (e.n ? e.n[j] * 0.03 : 0)), v: side.map((v, j) => v * (1 + 2.2 * Math.random()) + rgRnd(0.7) + (j === 2 ? 0.9 : 0)), s: steel ? 0.02 : 0.012 + 0.016 * Math.random(), c: steel ? [1, 0.6, 0.2] : [0.72, 0.55, 0.34], a: steel ? 0 : 1, k: steel ? 0 : 3, g: 8, life: steel ? 0.22 : 0.55 }); }
+                if (e.n) { S.holes.push([...rgOff(e.p, e.n, 0.012), 0.17, ...(steel ? [0.6, 0.6, 0.62] : [0.2, 0.13, 0.08]), 0.85, ...e.n, 4.688]); rgPuff({ p: rgOff(e.p, e.n, 0.06), v: e.n.map(v => v * 0.3), s: 0.08, grow: 0.4, c: [0.5, 0.42, 0.32], a: 0.22, life: 0.45 }); }
+            }
             else if (e.k === 'tick') sndPlay('timer', 0.3);
             else if (e.k === 'early') { sndPlay('nope', 1); S.say = { text: 'Too early', sub: e.n + ' of ' + RG_FALSE + ' false starts', hot: true, t: 0, life: 1.3 }; }
             else if (e.k === 'drawn') S.say = { text: e.ms + ' ms', sub: 'Draw ' + r.round + ' of ' + r.C.rounds, t: 0, life: 0.9 };
@@ -16598,7 +16631,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
         const low = r.mode === 'draw' && S.state === 'run' && r.draw !== 'go' && r.draw !== 'hit' && !S.ads ? 0.66 : 1;
         const fade = (v, to, s) => (to > v ? Math.min(to, v + dt / s) : Math.max(to, v - dt / s)), calm = S.calm;
         if (S.state !== 'menu') { S.fly = calm ? 1 : fade(S.fly, 1, 1.5); if (S.fly > 0.75) S.raise = fade(S.raise, low, S.raise < low && r.mode === 'draw' && r.phase === 'run' ? 0.12 : 0.35); }
-        S.dash = fade(S.dash, run && r.sprint ? 1 : 0, 0.18); S.kick *= Math.exp(-15 * dt);
+        S.dash = fade(S.dash, run && r.sprint ? 1 : 0, 0.18); S.kick *= Math.exp(-15 * dt); S.jolt *= Math.exp(-13 * dt);
         // The slide: back with each shot, and it stays back on an empty magazine till the new one is in.
         S.slide = r.gun.bolt ? 0 : r.phase !== 'ready' && r.ammo === 0 && (!r.reload || r.reload > 0.15 * r.gun.reload) ? 1 : Math.max(0, S.slide - dt / RG_HOLD[r.arm].slide[1]);
         // A bolt goes back and home by hand: S.hand, how far the hand is into it.
@@ -16621,18 +16654,19 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
     // Where you look from: over the course in the menu, down to your eyes as a run starts.
     function rgCam() {
         const S = rgS, r = S.run, w = r.w, H = RG_HOLD[r.arm], a = r.ads * r.ads * (3 - 2 * r.ads), step = r.walked / 0.85 * Math.PI, amp = S.calm ? 0 : Math.min(1.3, Math.hypot(r.vx, r.vy) / 3.7) * (1 - 0.8 * a), area = Math.sqrt(S.W * S.H), e = S.fly * S.fly * (3 - 2 * S.fly);
-        const mix = (p, q) => p + (q - p) * a, bob = Math.abs(Math.sin(step)), A = r.act, u = A ? Math.min(1, A.t / A.T) : 0, arc = k => (A && A.k === k ? Math.sin(Math.PI * u) : 0), hop = arc('vault'), tuck = arc('roll'), hit = RG_BLOW[1] / RG_BLOW[0], tilt = S.calm ? 0 : 1,
-            // A blow is out by the time it lands, and slower coming back.
-            jab = A && A.k === 'blow' ? Math.pow(Math.sin(Math.PI / 2 * (u < hit ? u / hit : (1 - u) / (1 - hit))), 1.4) : 0, knees = S.fall ? 0.5 * S.fall.v * S.fall.t * Math.exp(-14 * S.fall.t) : 0,
-            eye = [r.x, r.y, rgEye(r) - 0.03 * amp * bob - knees], hand = S.hand, look = [r.yaw + r.kick[1] + r.sway[0], r.pitch + r.kick[0] + r.sway[1] - tilt * (0.1 * hop + 0.6 * tuck * (A && A.ahead < 0 ? -0.4 : 1) + 0.02 * jab)], dip = r.reload ? Math.pow(Math.sin(Math.PI * (1 - r.reload / r.gun.reload)), 0.6) : 0, low = 1 - S.raise, k = S.kick;
+        const mix = (p, q) => p + (q - p) * a, bob = Math.abs(Math.sin(step)), A = r.act, u = A ? Math.min(1, A.t / A.T) : 0, arc = k => (A && A.k === k ? Math.sin(Math.PI * u) : 0), hop = arc('vault'), tuck = arc('roll'), tilt = S.calm ? 0 : 1, spun = tuck > 0 && rgSpin(), cut = A && A.k === 'blow' ? rgPath(RG_ASIDE, A.t) : null, [cx, cy, cz, ca, cb, cc, lash, tip] = cut || [0, 0, 0, 0, 0, 0, 0, 0], jolt = tilt * S.jolt, knees = S.fall ? 0.5 * S.fall.v * S.fall.t * Math.exp(-14 * S.fall.t) : 0,
+            eye = [r.x, r.y, rgEye(r) - 0.03 * amp * bob - knees], hand = S.hand, look = [r.yaw + r.kick[1] + r.sway[0] + tilt * lash, r.pitch + r.kick[0] + r.sway[1] - tilt * (0.1 * hop + (spun ? 0 : 0.6 * tuck * (A && A.ahead < 0 ? -0.4 : 1))) - 0.02 * jolt], dip = r.reload ? Math.pow(Math.sin(Math.PI * (1 - r.reload / r.gun.reload)), 0.6) : 0, low = 1 - S.raise, k = S.kick;
         const [sx, sy] = w.start, over = [sx, Math.max(0.4, sy - 1.3), 3.35], turn = 0.55 * Math.atan2(w.W / 2 - sx, w.H / 2 - sy), sway = S.sway.map(v => v * (1 - 0.85 * a));
-        const cam = { eye: eye.map((v, i) => over[i] + (v - over[i]) * e), yaw: turn + (look[0] - turn) * e, pitch: -0.23 + (look[1] + 0.23) * e, roll: 0.006 * amp * Math.sin(step) + tilt * (0.1 * hop + tuck * (A && A.side ? -0.38 * A.side : 0.16) - 0.03 * jab), focal: 0.6325 * area / Math.tan(S.set.fov * Math.PI / 360) * rgZoom(r, a), dim: S.lit * (S.state === 'done' ? 0.45 : S.paused ? 0.6 : 1), time: r.t };
-        const o = [mix(H.hip[0], H.aim[0]) - sway[0] * 0.35 + 0.006 * amp * Math.sin(step) - 0.1 * jab - 0.1 * hand, mix(H.hip[1], H.aim[1]) - 0.032 * k - 0.04 * tuck + 0.11 * jab, mix(H.hip[2], H.aim[2]) + sway[1] * 0.3 - 0.006 * amp * bob - 0.1 * dip - 0.3 * low - 0.025 * S.dash - 0.02 * S.hang - 0.3 * knees - 0.1 * hop - 0.13 * tuck + 0.05 * jab + 0.05 * hand];
-        const rot = [mix(0.02, 0) + 0.085 * k * (1 - 0.55 * a) - 0.5 * dip - 0.7 * low - 0.16 * S.dash - 0.05 * S.hang - 0.5 * hop - 0.6 * tuck + 0.3 * jab + 0.05 * hand, mix(-0.03, 0) + sway[0] * 1.1 + 0.55 * S.dash + 0.4 * hop + 0.5 * tuck + 1.05 * jab + 0.2 * hand, 0.32 * dip + sway[0] * 1.4 - 0.12 * S.dash - 0.3 * hop - 0.4 * tuck + 0.35 * jab - 0.5 * hand];
+        const cam = { eye: eye.map((v, i) => over[i] + (v - over[i]) * e), yaw: turn + (look[0] - turn) * e, pitch: -0.23 + (look[1] + 0.23) * e, roll: 0.006 * amp * Math.sin(step) + tilt * (0.1 * hop + (spun ? 0 : tuck * (A && A.side ? -0.38 * A.side : 0.16)) + tip) + 0.03 * jolt, focal: 0.6325 * area / Math.tan(S.set.fov * Math.PI / 360) * rgZoom(r, a), dim: S.lit * (S.state === 'done' ? 0.45 : S.paused ? 0.6 : 1), time: r.t };
+        // Head over heels the way you go: a full turn, slow to start and to end.
+        if (spun) cam.spin = [-A.way[1], A.way[0], 6.2832 * (0.3 * u + 0.7 * u * u * (3 - 2 * u))];
+        const o = [mix(H.hip[0], H.aim[0]) - sway[0] * 0.35 + 0.006 * amp * Math.sin(step) + cx - 0.1 * hand, mix(H.hip[1], H.aim[1]) - 0.032 * k - 0.07 * tuck + cy, mix(H.hip[2], H.aim[2]) + sway[1] * 0.3 - 0.006 * amp * bob - 0.1 * dip - 0.3 * low - 0.025 * S.dash - 0.02 * S.hang - 0.3 * knees - 0.1 * hop - 0.15 * tuck + cz + 0.05 * hand];
+        const rot = [mix(0.02, 0) + 0.085 * k * (1 - 0.55 * a) - 0.5 * dip - 0.7 * low - 0.16 * S.dash - 0.05 * S.hang - 0.5 * hop - 0.6 * tuck + ca + 0.05 * hand, mix(-0.03, 0) + sway[0] * 1.1 + 0.55 * S.dash + 0.4 * hop + 0.5 * tuck + cb + 0.2 * hand, 0.32 * dip + sway[0] * 1.4 - 0.12 * S.dash - 0.3 * hop - 0.4 * tuck + cc - 0.5 * hand];
         const lit = Math.min(1, S.G.hall ? 0.75 + 0.35 * Math.min(1, S.G.hall.lamps.reduce((s, l) => s + Math.exp(-((l[0] - r.x) ** 2 + (l[1] - r.y) ** 2) / 9), 0)) : 1);
         // At the eye of a scope there is no gun to see, only what it shows: and only that square is drawn.
         if (rgLens(r) === 1) { const [x, y, R] = rgGlass(r, 1); cam.port = [x - R - 2, y - R - 2, 2 * R + 4]; }
         S.focal = cam.focal; if (S.raise > 0 && rgLens(r) < 0.45) cam.gun = { o, r: rot, focal: 0.632 * area, light: lit * cam.dim, slide: H.slide[0] * Math.min(1, S.slide * 1.5) };
+        if (cam.gun && cut && A.t < 0.5) { const q = rgPath(RG_SLASH, A.t); cam.blade = { o: q.slice(0, 3), r: q.slice(3) }; }
         return cam;
     }
     function rgPaint(late) {
@@ -16646,7 +16680,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
             if (!(t.up > 0)) return;
             // It overshoots a little and shivers; knocked, it carries the hole down with it.
             const q = r.t - t.at - 0.14, shake = t.st === 'up' && t.up >= 1 && q < 1 && S.state !== 'menu' ? -0.05 * Math.exp(-7 * q) * Math.sin(30 * q) : 0, m = t.mark && t.mark[0], nx = Math.sin(t.dir), ny = Math.cos(t.dir);
-            boards.push([t.x, t.y, t.dir, 1 - (1 - t.up) * (1 - t.up), t.z, t.no ? 3 : Math.floor(Math.abs(t.id) * 7) % 3, shake, 0, m ? (m[0] - t.x) * ny - (m[1] - t.y) * nx : 0, m ? m[2] - t.z : 0, m ? 1 : 0, 0]);
+            boards.push([t.x, t.y, t.dir, 1 - (1 - t.up) * (1 - t.up), t.z, t.no ? 3 : Math.floor(Math.abs(t.id) * 7) % 3, shake, 0, m ? (m[0] - t.x) * ny - (m[1] - t.y) * nx : 0, m ? m[2] - t.z : 0, m ? (t.mark[2] ? 2 : 1) : 0, 0]);
         });
         S.holes.forEach(h => puffs.push(h));
         S.fx.forEach(f => { const q = 1 - f.t / f.life, c = f.a ? f.c : f.c.map(v => v * q); puffs.push([...f.p, f.s + f.grow * f.t, ...c, f.a * q, ...f.n, f.k + f.turn]); });
@@ -16659,7 +16693,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
             if (f === 1 || (r.gun.sway && f > 0.6)) rgPuff({ p: at, v: [sy * 0.4, cy * 0.4, 0.28], s: 0.09, grow: 0.5, c: [0.42, 0.41, 0.42], a: 0.16, life: 0.6 });
         }
         else if (S.flash > 0) cam.flash = [r.x, r.y + 2.2, 1.7, 4 * S.flash];
-        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr, late, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F ? (S.hand > 0.3 ? 'boltw' : r.arm) : '');
+        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr, late, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F ? (S.hand > 0.3 ? 'boltw' : cam.blade && r.act.t > 0.05 ? r.arm + '1' : r.arm) : '');
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -16697,7 +16731,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
             const say = line ? 'Heads count double. Leave the blue ones.' : course ? 'Every target down, then the finish. Leave the blue ones.' : 'Shoot when the target shows, not before';
             (wide(say, 17) < W - 24 ? [say] : say.split(/(?<=\.) /)).forEach((t, i) => put(t, X, Y + (70 + 23 * i) * u, 17 * Math.min(1, (W - 24) / wide(t, 17))));
             // Shift holds the breath too, but five of those in a row wake Windows' Sticky Keys.
-            const keys = (r.C.arms ? [['1', RG_GUNS.bolt.name], ['2', RG_GUNS.lynx.name]] : course ? [['WASD', 'Move'], ['Shift', 'Run'], ['Space', 'Jump, vault'], ['C', 'Crouch'], ['G', 'Roll'], ['F', 'Melee']] : []).concat([['R', 'Reload'], ['Right click', r.C.arms ? 'Scope' : 'Aim']], r.C.arms ? [['Space', 'Hold breath']] : []), gap = 16 * u, len = l => l.reduce((s, [k, t]) => s + Math.max(21 * u, wide(k, 14) + 9 * u) + 6 * u + wide(t, 15) + gap, -gap), rows = [[]];
+            const keys = (r.C.arms ? [['1', RG_GUNS.bolt.name], ['2', RG_GUNS.lynx.name]] : course ? [['WASD', 'Move'], ['Shift', 'Run'], ['Space', 'Jump, vault'], ['C', 'Crouch'], ['G', 'Roll'], ['F', 'Knife']] : []).concat([['R', 'Reload'], ['Right click', r.C.arms ? 'Scope' : 'Aim']], r.C.arms ? [['Space', 'Hold breath']] : []), gap = 16 * u, len = l => l.reduce((s, [k, t]) => s + Math.max(21 * u, wide(k, 14) + 9 * u) + 6 * u + wide(t, 15) + gap, -gap), rows = [[]];
             keys.forEach(k => { const l = rows[rows.length - 1]; if (l.length && len(l.concat([k])) > W - 16) rows.push([k]); else l.push(k); });
             rows.forEach((l, i) => { let x = X - len(l) / 2; const y = H - e - (4 + 30 * (rows.length - 1 - i)) * u; l.forEach(([k, t]) => { x += cap(k, x, y, 14) + 6 * u; put(t, x, y, 15, null, 'left'); x += wide(t, 15) + gap; }); });
         } else {
@@ -16723,6 +16757,11 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
             // The crosshair steps aside for the gun's own sights.
             const a = Math.max(0, Math.min(1, (0.7 - r.ads) / 0.35)) * (r.act ? 0.3 : 1) * (1 - Math.min(1, 3 * lens)), sc = rgSpread(r) * Math.PI / 180;    // faint while you cannot shoot
             if (a > 0) { c.globalAlpha = a; rgCross(c, X, Y, S.set, Math.max(1, u), Math.max(3 * u, S.focal * Math.tan(sc))); c.globalAlpha = 1; }
+        }
+        // The knife's trail: the strip its blade has just swept, thinning out behind it.
+        if (r.act && r.act.k === 'blow' && r.act.t > 0.1 && r.act.t < 0.33 && !S.calm) {
+            const F = 0.632 * Math.sqrt(W * H), at = (t, s) => { const q = rgPath(RG_SLASH, t), turn = (a, b, v) => [b * Math.cos(a) - v * Math.sin(a), b * Math.sin(a) + v * Math.cos(a)]; let [x, y, z] = [0, 0.3 + 0.8 * s, 0.012 + 0.6 * s]; [y, z] = turn(q[3], y, z); [x, y] = turn(q[4], x, y); [x, z] = turn(q[5], x, z); return [X + (x + q[0]) / (y + q[1]) * F, Y - (z + q[2]) / (y + q[1]) * F]; };
+            for (let i = 0; i < 10; i++) { const t = r.act.t - 0.007 * i, a = 0.3 * (1 - i / 10) * Math.min(1, (0.33 - r.act.t) * 12); if (t < 0.107) break; const s = 0.12 + 0.0125 * i, p = [at(t, s), at(t, 0.25), at(t - 0.007, 0.25), at(t - 0.007, s + 0.0125)]; c.fillStyle = 'rgba(236,242,255,' + a + ')'; c.beginPath(); p.forEach((q, j) => (j ? c.lineTo(...q) : c.moveTo(...q))); c.fill(); }
         }
         if (S.mark) { const q = 1 - S.mark.t / 0.22, a = 7 * u, b = (13 + 5 * (1 - q)) * u; c.globalAlpha = q; [['rgba(0,0,0,.6)', 4.5], [S.mark.bad ? T.hot : S.mark.head ? T.gold : '#FFFFFF', 2.4]].forEach(([k, w]) => { c.strokeStyle = k; c.lineWidth = w * u; c.beginPath(); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([i, j]) => { c.moveTo(X + a * i, Y + a * j); c.lineTo(X + b * i, Y + b * j); }); c.stroke(); }); c.globalAlpha = 1; }
         S.pops.forEach(p => put(p.text, X + 26 * u, Y - (14 + 34 * p.t) * u, 23, ink[p.ink], 'left', Math.min(1, (0.9 - p.t) * 4)));
@@ -16778,6 +16817,7 @@ void main(){float g=length(n);vec3 q=p;N=turn(n/g);if(g>3.5){g-=3.;q.y-=gunO.w;}
             h = '<div class="rg-sheet" role="dialog" aria-label="Aim and mouse settings"><div class="rg-top"><b>Aim and mouse</b><span>' + ico('shut', 'close', 'Close') + '</span></div>' +
                 bar('sens', 'Sensitivity', 0.1, 5, 0.05) + bar('fov', 'Field of view', 75, 115, 1) +
                 '<div class="rg-set"><span>Sights (right click)</span><div class="rg-opts">' + pick('hold', 1, 'Hold', s.hold) + pick('hold', 0, 'Toggle', !s.hold) + '</div></div>' +
+                '<div class="rg-set"><span>Camera in a roll (G)</span><div class="rg-opts">' + pick('spin', 1, 'Full turn', rgSpin()) + pick('spin', 0, 'Gentle', !rgSpin()) + '</div></div>' +
                 '<label class="rg-set is-row"><span>Invert up and down</span><input type="checkbox" data-set="invY"' + (s.invY ? ' checked' : '') + '></label>' +
                 '<div class="rg-set"><span>Crosshair</span><div class="rg-opts">' + Object.keys(RG_XH).map(k => pick('xh', k, '<canvas class="rg-xh" data-xh="' + k + '" width="68" height="68" role="img" aria-label="' + RG_XH[k] + '"></canvas>', s.xh === k)).join('') + '</div><div class="rg-inks">' + RG_INKS.map(k => '<button type="button" class="rg-inkb" data-act="ink:' + k + '" aria-pressed="' + (s.ink.toUpperCase() === k) + '" aria-label="Colour ' + k + '" style="--k:' + k + '"></button>').join('') + '</div></div>' + bar('size', 'Crosshair size', 0.6, 2, 0.1) + '</div>';
         }

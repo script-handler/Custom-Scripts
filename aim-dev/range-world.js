@@ -162,6 +162,7 @@
     }
 
     // ── The gun in your hands ─────────────────────────────────────────
+    // 'pistol1', 'smg1': the right hand alone on it. 'knife': the left fist round a knife, from the elbow on.
     // Forward along y, metres. For pglMesh: position, normal, colour (24 bits). A normal is 1 long on plain parts, 2 on bare metal, 3 on what glows; 3 more on what a shot moves: the pistol's slide, the bolt (and the hand on it: 'boltw'), the .50's barrel.
     function rgGunMesh(kind) {
         const out = [], num = hex => parseInt(hex.slice(1), 16), tri = (a, b, c, n, k, g) => { const m = n.map(v => v * (g || 1)); [a, b, c].forEach(p => out.push(...p, ...m, k)); };
@@ -180,7 +181,20 @@
             flat(rows[7].slice(0, n).map(q => q[0]), f, k, g); flat(rows[0].slice(0, n).map(q => q[0]), f.map(v => -v), k, g);
         };
         const chain = (pts, r, ink, g = 1) => { for (let i = 1; i < pts.length; i++) rod(pts[i - 1], pts[i], r, r * 0.94, ink, g, 8); };
+        const one = kind.slice(-1) === '1'; if (one) kind = kind.slice(0, -1);
         const steel = '#4A4D55', black = '#1D1E22', glove = '#4A4640', seam = '#7A4A30', cuff = '#3C5A86', smg = kind === 'smg', work = kind === 'boltw', bolt = work || kind === 'bolt', lynx = kind === 'lynx';
+        // Gloves and a sleeve: the wrist, where the cuff starts, the elbow.
+        const arm = (a, b, c, g = 1) => { rod(a, b, 0.0255, 0.0275, glove, g, 16); rod(b, b.map((v, i) => v + (c[i] - v) * 0.07), 0.0345, 0.035, seam, g, 16); rod(b.map((v, i) => v + (c[i] - v) * 0.012), c, 0.037, 0.058, cuff, g, 16); };
+        if (kind === 'knife') {
+            // s runs up the blade, t to its edge, m out of its flat.
+            const c = [0, 0.3, 0.012], b = [0, 0.8, 0.6], m = [0, 0.6, -0.8], K = (s, t = 0, q = 0) => [c[0] + t, c[1] + b[1] * s + m[1] * q, c[2] + b[2] * s + m[2] * q], cut = [[0.066, -0.0135, 0, 0.0135], [0.085, -0.0135, 0, 0.0148], [0.17, -0.0135, -0.001, 0.0142], [0.207, -0.0125, -0.003, 0.0098], [0.234, -0.0086, -0.0045, 0.0028], [0.25, -0.004, -0.004, -0.004]];
+            for (let i = 1; i < cut.length; i++) { const [p, q] = [cut[i - 1], cut[i]], w = 0.0021; [1, -1].forEach(o => { flat([K(p[0], p[1], o * w), K(q[0], q[1], o * w), K(q[0], q[2], o * w), K(p[0], p[2], o * w)], m.map(v => v * o), num('#7C808A'), 2); flat([K(p[0], p[2], o * w), K(q[0], q[2], o * w), K(q[0], q[3]), K(p[0], p[3])], [0.42, m[1] * o * 0.9, m[2] * o * 0.9], num('#DDE1E8'), 2); }); flat([K(p[0], p[1], w), K(q[0], q[1], w), K(q[0], q[1], -w), K(p[0], p[1], -w)], [-1, 0, 0], num('#5A5D66'), 2); }
+            rod(K(0.06, -0.02), K(0.06, 0.022), 0.0062, 0.0062, black, 2, 8); rod(K(-0.056), K(0.055), 0.0125, 0.0125, '#2A2320', 1, 12); rod(K(-0.063), K(-0.057), 0.0136, 0.0136, steel, 2, 12);
+            rod(K(-0.034, -0.022, 0.004), K(0.036, -0.022, 0.004), 0.0185, 0.0195, glove, 1, 14); rod(K(-0.028, -0.018), [0, 0.236, -0.012], 0.0215, 0.0245, glove, 1, 14);
+            for (let i = 0; i < 4; i++) { const s = -0.033 + i * 0.0205; chain([K(s, -0.026, 0.014), K(s, -0.002, 0.0265), K(s, 0.0235, 0.014), K(s, 0.024, -0.008)], 0.0098, glove); }
+            chain([K(0.03, -0.024, -0.012), K(0.043, -0.002, -0.0245), K(0.036, 0.02, -0.02)], 0.0102, glove); arm([0, 0.25, -0.008], [0, 0.21, -0.016], [0, -0.13, -0.05]);
+            return out;
+        }
         // A telescopic sight: its eyepiece at y0, its middle at height z, k times the size.
         const scope = (y0, z, k) => {
             const at = y => y0 + y * k, tube = (a, b, r0, r1, g = 1) => rod([0, at(a), z], [0, at(b), z], r0 * k, r1 * k, black, g, 18);
@@ -222,7 +236,6 @@
         }
         chain([[0, -0.028, 0.006], [0, -0.03, -0.022], [0, 0.012, -0.026], [0, 0.024, -0.006], [0, 0.024, 0.006]], 0.0032, black); chain([[0, -0.006, 0.006], [0, -0.01, -0.016]], 0.0026, '#3A3B42');
         // Gloves: the right hand round the grip, a finger on the trigger; the left cupped under it, or on the fore-end.
-        const arm = (a, b, c, g = 1) => { rod(a, b, 0.0255, 0.0275, glove, g, 16); rod(b, b.map((v, i) => v + (c[i] - v) * 0.07), 0.0345, 0.035, seam, g, 16); rod(b.map((v, i) => v + (c[i] - v) * 0.012), c, 0.037, 0.058, cuff, g, 16); };
         if (work) {
             rod([0.066, -0.104, 0.05], [0.074, -0.096, 0.0], 0.0205, 0.0215, glove, 4, 14); for (let i = 0; i < 4; i++) { const z = 0.062 - i * 0.0175; chain([[0.071, -0.084, z], [0.06, -0.054, z + 0.002], [0.042, -0.058, z + 0.002]], 0.0094, glove, 4); }
             chain([[0.058, -0.106, 0.066], [0.046, -0.092, 0.07], [0.04, -0.078, 0.066]], 0.0096, glove, 4); arm([0.072, -0.108, 0.01], [0.082, -0.128, -0.018], [0.17, -0.22, -0.4], 4);
@@ -232,6 +245,7 @@
         chain([[0.024, -0.068, 0.0], [0.0185, -0.034, 0.005], [0.0165, -0.008, 0.002], [0.006, 0.0, -0.008]], 0.0086, glove); chain([[-0.006, -0.094, 0.004], [-0.0195, -0.068, 0.012], [-0.0195, -0.03, 0.0135]], 0.0096, glove);
         arm([0.018, -0.094, -0.042], [0.027, -0.109, -0.062], [0.12, -0.17, -0.42]);
         }
+        if (one) return out;
         if (smg || bolt || lynx) {
             // How far out, how much wider, how much lower than on the SMG.
             const [f, k, d] = smg ? [0, 1, 0] : bolt ? [0.13, 1.28, 0.026] : [0.08, 1.45, 0.02], P = (x, y, z) => [x * k, y + f, z - d];
