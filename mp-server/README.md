@@ -79,7 +79,7 @@ Red against blue, at tables on the same server. In the Shooting Range's menu pic
 - **Winning:** first to 15, 20, 25 or 30 kills, by the size of the bigger side. After 8 minutes the side that leads; at a tie the next kill. When a side is empty the other has won if at least 2 minutes were played; before that it does not count.
 - **Hits:** the server decides them, with everybody put back to where the shooter saw him, by up to 0.45 seconds: what you hit on your screen counts.
 - **The map:** `aim-dev/range-yard.js`. Without it the server plays squads only, and says so when it starts.
-- **Load:** less than a squad: 4 against 4 costs about 1% of one core on the development PC and 16 KB a second to each player.
+- **Load:** less than a squad: 4 against 4 costs 2 to 3% of one core on the development PC and 16 KB a second to each player.
 - **Try it alone:** `node aim-dev/teams-local.js 2v2` starts a server for this PC only and the game, with bots on both sides; `1v3 good` for another split and better ones.
 - **Checks:** `node mp-server/test-teams.js`. For its numbers: `node mp-server/tune-teams.js 2 3 8` (eight games on the rules alone) or `guns`.
 

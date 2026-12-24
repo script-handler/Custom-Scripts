@@ -6,27 +6,30 @@ const { performance } = require('perf_hooks'), { mind } = require('./bots-teams'
 const X = require('../aim-dev/rules')(['rmWays', 'rmClear', 'rgEye', 'rvBody', 'rvArm', 'RV_GUNS', 'RG_GUNS', 'rgDir', 'rnPress']), mid = l => l.slice().sort((a, b) => a - b)[l.length >> 1], pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
 if (!X.rnRules('teams')) { console.log('No yard on this disk (aim-dev/range-yard.js), so nothing to tune.'); process.exit(0); }
 
+// Other numbers for a try: GUNS='{"rifle":{"k":0.47}}' node …
+Object.entries(JSON.parse(process.env.GUNS || '{}')).forEach(([g, v]) => Object.assign(X.RV_GUNS[g], v));
+
 // ── Games ──
 function games(R = 2, L = 2, n = 4, sr = 'fair', sb = sr, first = 1) {
-    const all = { len: [], win: { red: 0, blue: 0, none: 0 }, score: [], kills: 0, guns: {}, soon: 0, near: 0, sight: 0, backs: 0, ttk: {}, dist: [], heads: 0, own: 0, bad: 0, pace: [] }, t0 = performance.now();
+    const all = { len: [], win: { red: 0, blue: 0, none: 0 }, score: [], kills: 0, guns: {}, soon: 0, near: 0, sight: 0, backs: 0, ttk: {}, dist: [], heads: 0, own: 0, bad: 0, pace: [], stuck: [], worth: {} }, t0 = performance.now();
     for (let i = 0; i < +n; i++) one(+first + i);
     function one(seed) {
         let s = seed * 7919 % 2147483647 || 1; const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647, w = X.rgNew('more', 'teams').w, m = X.rvNew(w, rnd), P = [], seat = i => P.find(p => p.seat === i);
         const add = (side, seat, skill) => { const p = X.rgNew('more', 'teams'); p.w = w; p.phase = 'run'; X.rvJoin(m, p, seat, side); p.think = mind(X, () => ({ p, m }), seed * 31 + seat, skill); p.n = 0; p.sum = 0; p.first = new Map(); P.push(p); };
         for (let i = 0; i < +R; i++) add('red', i, sr); for (let i = 0; i < +L; i++) add('blue', 4 + i, sb);
         for (let T = 0; T < 700 && !m.over; T += 1 / 60) {
-            for (const p of P) { const inp = p.think(1 / 60); X.rnStep(p, X.rnPress(inp, p.yaw, p.pitch), seed, ++p.n); p.sum += Math.hypot(p.vx, p.vy); }
+            for (const p of P) { const inp = p.think(1 / 60); X.rnStep(p, X.rnPress(inp, p.yaw, p.pitch), seed, ++p.n); const v = Math.hypot(p.vx, p.vy); p.sum += v; p.held = (inp.f || inp.s) && p.state === 'up' && !p.wait && v < 0.3 ? (p.held || 0) + 1 / 60 : 0; if (p.held > 2) { all.stuck.push(p.x.toFixed(1) + ',' + p.y.toFixed(1)); p.held = -99; } }
             X.rvStep(m, 1 / 60); if (!m.over) X.rxWorld(m, 1 / 60);
             for (const p of P) {
                 for (const e of p.ev) {
-                    if (e.k === 'shot') P.forEach(o => { if (o !== p) o.think.hear(p.seat, 'shot'); });
+                    if (e.k === 'shot' || e.k === 'step') P.forEach(o => { if (o !== p) o.think.hear(p.seat, e.k); });
                     if (e.k === 'struck' && e.by >= 0) { const f = p.first.get(e.by); if (!f || T - f.last > 1.2) p.first.set(e.by, { t: T, last: T, n: 1 }); else { f.last = T; f.n++; } }
                     if (e.k === 'back' && e.seat === p.seat) { all.backs++; p.backAt = T; if (P.some(o => o.side !== p.side && o.state === 'up' && [0.7, 1.55].some(h => X.rmClear(w, [o.x, o.y, X.rgEye(o)], [p.x, p.y, h])))) all.sight++; }
                     if (e.k === 'died') {
                         const since = p.backAt === undefined ? 99 : T - p.backAt, f = p.first.get(e.by), k = seat(e.by); if (since < 2) all.soon++; if (since < 4) all.near++;
                         if (e.by < 0) all.own++; else if (f) { const d = Math.hypot(k.x - p.x, k.y - p.y); all.dist.push(d); (all.ttk[e.gun] = all.ttk[e.gun] || []).push([T - f.t, d, f.n]); } p.first.clear();
                     }
-                    if (e.k === 'kill' && e.who === p.seat) { all.kills++; all.guns[e.gun] = (all.guns[e.gun] || 0) + 1; if (e.head) all.heads++; }
+                    if (e.k === 'kill' && e.who === p.seat) { all.kills++; all.guns[e.gun] = (all.guns[e.gun] || 0) + 1; if (e.head) all.heads++; const k = seat(e.by), W = g => all.worth[g] = all.worth[g] || [0, 0]; if (k) W(k.arms[0])[0]++; W(p.arms[0])[1]++; }
                 }
                 p.ev.length = 0; if (![p.x, p.y, p.z, p.hp].every(Number.isFinite)) all.bad++;
             }
@@ -34,7 +37,7 @@ function games(R = 2, L = 2, n = 4, sr = 'fair', sb = sr, first = 1) {
         all.len.push(m.t); all.win[m.win || 'none']++; all.score.push(m.score.red + ':' + m.score.blue); all.pace.push(...P.map(p => p.sum / p.n));
     }
     console.log(R + 'v' + L + ' ' + sr + '/' + sb + ': ' + n + ' games, middle ' + (mid(all.len) / 60).toFixed(1) + ' min (' + all.len.map(v => (v / 60).toFixed(1)).join(' ') + '), won ' + JSON.stringify(all.win) + ', ' + all.score.join(' ') + ' · ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s');
-    console.log('  kills ' + all.kills + ' by ' + Object.entries(all.guns).map(([k, v]) => k + ' ' + v).join(', ') + ', heads ' + pc(all.heads, all.kills) + ', by own hand ' + all.own + '; back ' + all.backs + ' times, in sight of somebody ' + pc(all.sight, all.backs) + ', dead within 2 s ' + pc(all.soon, all.backs) + ', within 4 s ' + pc(all.near, all.backs) + '; from ' + mid(all.dist).toFixed(1) + ' m in the middle; pace ' + mid(all.pace).toFixed(1) + ' m/s' + (all.bad ? ' NOT NUMBERS ' + all.bad : ''));
+    console.log('  kills ' + all.kills + ' by ' + Object.entries(all.guns).map(([k, v]) => k + ' ' + v).join(', ') + ', heads ' + pc(all.heads, all.kills) + ', by own hand ' + all.own + '; back ' + all.backs + ' times, in sight of somebody ' + pc(all.sight, all.backs) + ', dead within 2 s ' + pc(all.soon, all.backs) + ', within 4 s ' + pc(all.near, all.backs) + '; from ' + mid(all.dist).toFixed(1) + ' m in the middle; pace ' + mid(all.pace).toFixed(1) + ' m/s; stuck for 2 s ' + all.stuck.length + ' times' + (all.stuck.length ? ' (' + all.stuck.slice(0, 5).join(' ') + ')' : '') + '; kills for each death with ' + Object.entries(all.worth).sort().map(([g, [k, d]]) => g + ' ' + (k / Math.max(1, d)).toFixed(2)).join(', ') + (all.bad ? ' NOT NUMBERS ' + all.bad : ''));
     console.log('  from the first hit to the end, s: ' + Object.entries(all.ttk).map(([k, l]) => k + ' ' + mid(l.map(q => q[0])).toFixed(2) + ' (' + mid(l.map(q => q[2])) + ' hits, ' + mid(l.map(q => q[1])).toFixed(0) + ' m)').join(' · '));
 }
 

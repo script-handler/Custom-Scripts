@@ -18819,8 +18819,9 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         const turned = (x, y, yaw, hx, hy, h, kind, high = h, thing) => { const c = Math.cos(yaw), q = Math.sin(yaw), nx = Math.max(1, Math.round(hx / 0.4)), ny = Math.max(1, Math.round(hy / 0.4)), k = Math.max(hx / nx, hy / ny) * 0.92; w.casts.push([x, y, yaw, hx, hy, high]); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const u = (2 * i + 1 - nx) * hx / nx, v = (2 * j + 1 - ny) * hy / ny; at(x + u * c + v * q, y - u * q + v * c, k, k, h, kind, true, { part: true, thing }); } };
         return { solid, at, turned };
     };
-    // How high things stand at a point, as they look, not as they are walked into: for hands and knees on them, and what bounces off. 99: a house, or out of the place. cars, walls, bins, heaps: [x, y, yaw …] as rkProps builds them.
-    function rkTop(w, { cars = [], walls = [], bins = [], heaps = [] }) {
+    // How high things stand at a point, as they look, not as they are walked into: for hands and knees on them, and what bounces off. 99: a house, or out of the place. cars, walls, bins, heaps: [x, y, yaw …] as rkProps builds them;
+    // slabs: boxes at an angle [x, y, yaw, half across, half along, how high].
+    function rkTop(w, { cars = [], walls = [], bins = [], heaps = [], slabs = [] }) {
         const boxes = w.solids.filter(s => !s.part && s.kind !== 'heap' && s.kind !== 'barrel'), mid = (a, b, k) => a + (b - a) * k, CAR = [[-2.33, 0.6], [-2.2, 0.96], [-1.44, 1.01], [-0.74, 1.42], [0.4, 1.38], [1.12, 0.94], [2.27, 0.76], [2.33, 0.5]];
         return (x, y) => {
             if (w.at(Math.floor(x), Math.floor(y)) === ' ') return 99; let h = 0; for (const b of boxes) if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) h = Math.max(h, b.h > 4 ? 99 : b.h);
@@ -18828,6 +18829,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
             for (const [X, Y, a] of cars) { const q = at(X, Y, a, 2.5); if (!q || q[0] > 0.88 || Math.abs(q[1]) >= 2.33) continue; let i = 1; while (q[1] > CAR[i][0]) i++; let z = mid(CAR[i - 1][1], CAR[i][1], (q[1] - CAR[i - 1][0]) / (CAR[i][0] - CAR[i - 1][0])); if (q[0] > 0.66 && q[1] > -1.44 && q[1] < 1.12) { const belt = mid(1.01, 0.94, (q[1] + 1.44) / 2.56); z = Math.min(z, belt + (0.88 - q[0]) / 0.22 * (1.4 - belt)); } h = Math.max(h, z); }
             for (const [X, Y, a] of walls) { const q = at(X, Y, a, 1.05); if (q && q[0] < 0.3 && Math.abs(q[1]) < 1) h = Math.max(h, q[0] < 0.1 ? 0.84 : q[0] < 0.17 ? mid(0.84, 0.34, (q[0] - 0.1) / 0.07) : mid(0.34, 0.1, (q[0] - 0.17) / 0.13)); }
             for (const [X, Y, a] of bins) { const q = at(X, Y, a, 1.1); if (q && q[0] < 0.95 && Math.abs(q[1]) < 0.5) h = Math.max(h, 1.22 + q[1] * 0.2); }
+            for (const [X, Y, a, hx, hy, z] of slabs) { const q = at(X, Y, a, Math.hypot(hx, hy)); if (q && q[0] < hx && Math.abs(q[1]) < hy) h = Math.max(h, z > 4 ? 99 : z); }
             for (const s of w.solids) if (s.kind === 'barrel' && Math.hypot(x - (s.x0 + s.x1) / 2, y - (s.y0 + s.y1) / 2) < 0.3) h = Math.max(h, 0.88);
             for (const [X, Y, a, b, z] of heaps) { const d = 1 - ((x - X) / a) ** 2 - ((y - Y) / b) ** 2; if (d > 0) h = Math.max(h, 0.9 * z * Math.pow(d, 0.8)); }
             return h;
@@ -20201,7 +20203,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // Kills to win, by the size of the bigger side; how long at most; s before it begins; how long one is out, how much longer while every place is watched, how long safe when he is back; s without a hit until health returns, and how fast; from when on a game counts; how long a side may be empty.
     const RV_TO = [15, 15, 20, 25, 30], RV_TIME = 480, RV_WAIT = 3, RV_BACK = 4, RV_MORE = 2, RV_SAFE = 2, RV_HP = 100, RV_REST = [5, 15], RV_COUNTS = 120, RV_EMPTY = 15, RV_PICK = ['smg', 'shotgun', 'rifle'], RV_OTHER = { red: 'blue', blue: 'red' };
     // What a gun does to a person: its RG_GUNS.hurt times the first number, a head times the second, a leg times the third; range: in place of its own. The knife: from the front, from behind. A grenade: of RX_BLAST's.
-    const RV_GUNS = { smg: { k: 0.8, head: 1.9, leg: 0.85 }, rifle: { k: 0.52, head: 4.4, leg: 0.85 }, shotgun: { k: 0.21, head: 1.3, leg: 0.9, range: [5, 10, 0.2] }, pistol: { k: 0.82, head: 2.2, leg: 0.85 } }, RV_KNIFE = [50, 100], RV_BLAST = 0.36;
+    const RV_GUNS = { smg: { k: 0.86, head: 2.3, leg: 0.85 }, rifle: { k: 0.44, head: 5.2, leg: 0.85 }, shotgun: { k: 0.24, head: 1.3, leg: 0.9, range: [5, 13, 0.25] }, pistol: { k: 0.82, head: 2.2, leg: 0.85 } }, RV_KNIFE = [50, 100], RV_BLAST = 0.36;
 
     // ── Who plays ─────────────────────────────────────────────────────
     // state: up; dead: he lies there, and is back in p.back s; gone: he has left. p.safe: s in which nothing hurts him; p.wait: s till he may move; p.pick: the gun he comes back with.

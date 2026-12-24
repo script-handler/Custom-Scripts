@@ -11,7 +11,7 @@ function bot(t, seed, skill = 'fair') {
     t.think = mind(t, () => { const p = t.rnRun(); return { p, m: p && p.match }; }, seed, skill); t.jump = { foe: 0, foes: 0, mate: 0, mates: 0, own: 0, owns: 0, seen: 0 }; const was = new Map();
     t.play = dt => {
         const p = t.rnRun(); if (!p) return; const m = p.match; t.rnFrame(dt, t.think(dt)); t.frames++;
-        p.ev.splice(0).forEach(e => { const k = e.k === 'mate' ? 'mate:' + e.e.k : e.k; t.ev[k] = (t.ev[k] || 0) + 1; if (k === 'mate:shot') t.think.hear(e.seat, 'shot'); if (t.on) t.on(e, p, m); });
+        p.ev.splice(0).forEach(e => { const k = e.k === 'mate' ? 'mate:' + e.e.k : e.k; t.ev[k] = (t.ev[k] || 0) + 1; if (k === 'mate:shot' || k === 'mate:step') t.think.hear(e.seat, e.e.k); if (t.on) t.on(e, p, m); });
         if (![p.x, p.y, p.z, p.hp, p.yaw].every(Number.isFinite) || m.players.some(q => !Number.isFinite(q.x + q.y + q.yaw))) t.bad = (t.bad || 0) + 1; if (!t.line) return;
         // How far anyone moved in this picture, more than a steady walk from the last two would have him.
         m.players.forEach((q, i) => { const w = was.get(i), now = { x: q.x, y: q.y, vx: 0, vy: 0, n: t.frames, up: q.state === 'up' && !q.act }; if (w && w.n === t.frames - 1 && now.up && w.up) { now.vx = q.x - w.x; now.vy = q.y - w.y; now.ok = Math.hypot(now.vx, now.vy) < 1.5; if (w.ok && now.ok) { const j = Math.hypot(now.vx - w.vx, now.vy - w.vy), k = q === p ? 'own' : 'mate'; t.jump[k] = Math.max(t.jump[k], j); if (j > 0.12) t.jump[k + 's']++; } } was.set(i, now); });
