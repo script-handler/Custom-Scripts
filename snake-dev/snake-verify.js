@@ -949,12 +949,12 @@ LB_GAMES.forEach(g => {
 // The overlay must follow the mode actually being played, not a remembered
 // preference that may have drifted from it.
 ok('the overlay reads the live mode for every multi-mode game',
-   /function gameLbMode\(game\)[\s\S]{0,500}?return snakeMode[\s\S]{0,200}?return rgLbMode\(\)[\s\S]{0,200}?poolMode/.test(src));
+   /function gameLbMode\(game\)[\s\S]{0,500}?return snakeMode[\s\S]{0,200}?return gameMods\.aim\.now\(\)\.mode[\s\S]{0,400}?gameMods\.pool\.now\(\)/.test(src));
 // Career-win games have no per-frame scoreboard function to hang off, and
 // Ludo's lives inside the byte-identical engine block and can't be edited.
 // Pool's button is filled by pool-game.js (poolRefreshScoreBtn): the tier being played.
 ok('win-count buttons are refreshed from outside the engine block',
-   /function refreshGameScoreBtn\(game\)[\s\S]{0,500}?ludoTierWins\([\s\S]{0,300}?poolRefreshScoreBtn\(\)/.test(src));
+   /function refreshGameScoreBtn\(game\)[\s\S]{0,500}?ludoTierWins\([\s\S]{0,300}?gameMods\.pool\.score\(\)/.test(src));
 // The button opens a board; it has to show that board's number. Showing the
 // all-time total beside a per-tier ranking is how the two disagree.
 ok('the Ludo button counts the tier it opens, not every win ever',
@@ -986,15 +986,13 @@ ok('the old "Best: …" label pairs are gone',
 // that panel opens — which no static grep for structure would notice. Assert
 // every identifier the new scoreboard code reads is actually declared.
 [
-    // The shooting range (aim-dev/) keeps its state in rgS, its courses in RG_COURSES.
-    ['rgS', 'const'], ['RG_COURSES', 'const'],
+    // The shooting range and pool are files of their own (tools/games.js): gameMods has the ones that are there.
+    ['gameMods', 'const'], ['RG_PAR', 'const'],
     // Keystorm (typist-dev/) keeps its state in ksS.
     ['ksS', 'const'],
     ['tetrisScore', 'let'], ['tetrisLines', 'let'], ['tetrisLevel', 'let'],
     ['tetrisHighScore', 'let'], ['breakoutScore', 'let'], ['breakoutHighScore', 'let'],
-    // Pool v2's header shows only the wins in the mode being played; the balls-potted
-    // counts moved onto the player cards (pool-game.js), so poolMode is all it reads.
-    ['breakoutLevel', 'let'], ['breakoutLives', 'let'], ['poolMode', 'let'], ['snakeMode', 'let'],
+    ['breakoutLevel', 'let'], ['breakoutLives', 'let'], ['snakeMode', 'let'],
 ].forEach(([name]) => {
     ok('scoreboard state "' + name + '" is declared',
        new RegExp('(?:let|const|var)\\s+' + name + '\\b').test(src));
@@ -1019,6 +1017,9 @@ ok('restore merges the per-mode blob', has('applySnakeModeBests') || has('gmb'))
 ok('pool wins are split by mode', has('poolWinsByMode'));
 
 head('Leaderboard board values (behavioural)');
+
+// What the widget keeps of the range: which boards there are, which rank by points.
+const RANGE_STAYS = fs.readFileSync(path.join(__dirname, '../aim-dev/range-stay.js'), 'utf8').replace(/\r\n/g, '\n') + '\n';
 
 // lbBoardValue decides what number each row shows and is the subtlest piece of
 // the restructure: it has to serve both v2 records and players who have never
@@ -1046,7 +1047,7 @@ head('Leaderboard board values (behavioural)');
         ok('lbBoardValue could be lifted out of the host', false, 'block not found');
         return;
     }
-    const lbBoardValue = new Function(boards + '\n' + primary + '\n' + rangeKey[0] + '\n' + fn +
+    const lbBoardValue = new Function(RANGE_STAYS + boards + '\n' + primary + '\n' + rangeKey[0] + '\n' + fn +
                                       '\nreturn lbBoardValue;')();
 
     // A v2 player who has only ever played Levels. Their legacy scalar is the
@@ -1097,7 +1098,7 @@ head('Leaderboard board values (behavioural)');
     if (!modeFn) { ok('gameLbMode could be lifted out', false); return; }
     const mk = (snakeMode, rangePick, poolMode, ludoCpuTier, poolCpuTier) => new Function(
         'snakeMode', 'rangePick', 'poolMode', 'ludoCpuTier', 'poolCpuTier',
-        'const ludoMode = "cpu2", rgLbMode = () => rangePick;\n' + boards + '\n' + modeFn + '\nreturn gameLbMode;')(snakeMode, rangePick, poolMode, ludoCpuTier, poolCpuTier || 'normal');
+        'const ludoMode = "cpu2", gameMods = { aim: { now: () => ({ mode: rangePick }) }, pool: { now: () => ({ mode: poolMode, tier: poolCpuTier }) } };\n' + boards + '\n' + modeFn + '\nreturn gameLbMode;')(snakeMode, rangePick, poolMode, ludoCpuTier, poolCpuTier || 'normal');
 
     const gm = mk('levels', 'depot', 'pvp', 'hard');
     ok('the snake board follows the mode being played', gm('snake') === 'levels');
@@ -1111,6 +1112,8 @@ head('Leaderboard board values (behavioural)');
        mk('walled', 'screen', 'cpu', 'hard', 'easy')('pool') === 'easy');
     ok('a tournament shows the all-time board, and an unknown tier falls back to it',
        mk('walled', 'screen', 'tour', 'hard', 'pro')('pool') === 'cpu' && mk('walled', 'screen', 'cpu', 'hard', 'adaptive')('pool') === 'cpu');
+    ok('9-Ball and Snooker, on pool\'s table, follow it too', mk('walled', 'screen', 'cpu', 'hard', 'pro')('snooker') === 'pro' && mk('walled', 'screen', 'net', 'hard')('nine') === 'online');
+    ok('with pool\'s file not there its board is the one it opens on', new Function('const gameMods = {};\n' + boards + '\n' + modeFn + '\nreturn gameLbMode;')()('pool') === 'normal');
     ok('the pool board carries the four tiers, All-time, Hot-seat and Online, pro first',
        Object.keys(new Function(boards + '\nreturn LB_BOARDS;')().pool.modes).join() === 'pro,hard,normal,easy,cpu,pvp,online');
 
@@ -1156,7 +1159,7 @@ head('gameModeBests collection (behavioural)');
         return;
     }
 
-    const QF = 'const QF_CAP = ' + (/QF_CAP = (\d+)/.exec(src) || [])[1] + ';\nconst RG_LIST = ["alley", "loop", "depot", "line", "draw"];\n' + src.match(/const rangeKey = m => .*;/)[0] + '\n';      // Quick Fire's cap and the range's keys, which both read
+    const QF = 'const QF_CAP = ' + (/QF_CAP = (\d+)/.exec(src) || [])[1] + ';\n' + RANGE_STAYS + src.match(/const rangeKey = m => .*;/)[0] + '\n';      // Quick Fire's cap and the range's keys, which both read
     const run = store => {
         const ls = {
             _s: Object.assign({}, store),
@@ -1223,12 +1226,13 @@ head('gameModeBests collection (behavioural)');
 
 head('Shooting range host wiring');
 
+const rangeUi = fs.readFileSync(path.join(__dirname, '../aim-dev/range-ui.js'), 'utf8').replace(/\r\n/g, '\n');
 ok('picking a course refreshes the button and the open board',
-   /function rgPick\(id\)[\s\S]{0,160}?rgMenu\(\)/.test(src) && /function rgMenu\(\)[\s\S]{0,700}?rgSyncScoreBtn\(\)/.test(src));
+   /function rgPick\(id\)[\s\S]{0,400}?rgMenu\(\)/.test(rangeUi) && /function rgMenu\(\)[\s\S]{0,900}?rgSyncScoreBtn\(\)/.test(rangeUi));
 ok('updateGameScoreBtn re-renders an open board',
    /function updateGameScoreBtn\([\s\S]{0,1400}?refreshGameLeaderboard\(game\)/.test(src));
 // A run that failed has no time, and the times rank ascending: a 0 kept would sit at the top for good.
-ok('a failed run cannot set a 0 ms record', /best = !q\.fail && r\.hits > 0 && rgBeats\(/.test(src) && /rgBeats = \(id, v, old\) => v > 0 &&/.test(src));
+ok('a failed run cannot set a 0 ms record', /best = !q\.fail && \(r\.hits > 0 \|\| q\.any\) && rgBeats\(/.test(rangeUi) && /rgBeats = \(id, v, old\) => v > 0 &&/.test(RANGE_STAYS));
 
 head('Streak invariant');
 
@@ -1255,7 +1259,7 @@ ok('a new record queues a sync', /performance\.isHighScore\) queueScoreSync\(\)/
 ok('the queue respects the anti-cheat cooldown rather than firing into it',
    /function queueScoreSync\(\)[\s\S]{0,700}?AC_SYNC_COOLDOWN_MS/.test(src));
 ok('a restore reads the range\'s bests back out of gameModeBests: times down, points up',
-   /gmb\[rangeKey\(m\)\][\s\S]{0,120}?m === 'line' \? v > range\[m\] : v < range\[m\]/.test(src));
+   (() => { const f = new Function(RANGE_STAYS + 'return rgBeats;')(); return /gmb\[rangeKey\(m\)\][\s\S]{0,120}?rgBeats\(m, v, range\[m\]\)/.test(src) && f('alley', 9000, 9500) && !f('alley', 9900, 9500) && f('line', 200, 100) && !f('line', 90, 100) && !f('line', 0, 0); })());
 
 console.log('\n' + '='.repeat(52));
 console.log('  ' + pass + ' passed, ' + fail + ' failed');

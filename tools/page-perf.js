@@ -11,9 +11,11 @@ const { boot, sleep } = require('../aim-dev/host-run');
 const SECS = 2.5, PROBES = process.argv.includes('--probes');
 const THEMES = { glassmorphic: 'Default', 'retro-futuristic': 'Cyberpunk', liquid: 'Liquid', material: 'Material', business: 'Business' };
 const EXPOSE = `
-    window.__pp = { get prefs() { return userPreferences; }, applyPreferences, applyGameMode, poolNewFrame, get pool() { return poolS; }, get range() { return rgS; }, rgPlay, rgWake,
+    window.__pp = { get prefs() { return userPreferences; }, applyPreferences, applyGameMode, gameMods,
         stopTick() { cancelAnimationFrame(animationFrameId); }, startTick() { cancelAnimationFrame(animationFrameId); startUpdateLoop(); } };
 `;
+// Inside the games' own files.
+const INSIDE = { pool: 'Object.assign(window.__pp, { pool: poolS, poolNewFrame });\n', aim: 'Object.assign(window.__pp, { range: rgS, rgPlay, rgWake });\n' };
 // Page-wide A/B probes; each is undone after its sample.
 const PROBE = {
     none: ['', ''],
@@ -32,13 +34,13 @@ const PROBE = {
 const SCENE = {
     idle: `(async () => { const p = window.__pp.prefs; p.gameModeHidden = false; window.__pp.applyGameMode(); return '#total-time-summary'; })()`,
     pool: `(async () => { const p = window.__pp.prefs; p.gameModeHidden = true; p.poolCamera = '3d'; window.__pp.applyPreferences(); window.__pp.applyGameMode();
-        window.switchGame('pool'); await new Promise(r => setTimeout(r, 400)); const S = window.__pp.pool;
+        window.switchGame('pool'); while (!window.__pp.gameMods.pool) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 400)); const S = window.__pp.pool;
         if (S.game !== 'pool') { const b = document.querySelector('#game-title .pool-cue-switch'); if (b) b.click(); await new Promise(r => setTimeout(r, 300)); }
         window.__pp.poolNewFrame(1); await new Promise(r => setTimeout(r, 300)); const go = document.querySelector('#pool-root [data-ph="startgo"]'); if (go && S.awaitStart) go.click(); return '#pool-root canvas'; })()`,
-    snooker: `(async () => { window.switchGame('pool'); await new Promise(r => setTimeout(r, 300)); const S = window.__pp.pool;
+    snooker: `(async () => { window.switchGame('pool'); while (!window.__pp.gameMods.pool) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 300)); const S = window.__pp.pool;
         if (S.game !== 'snooker') { const b = document.querySelector('#game-title .pool-cue-switch'); if (b) b.click(); await new Promise(r => setTimeout(r, 400)); }
         window.__pp.poolNewFrame(1); await new Promise(r => setTimeout(r, 300)); const go = document.querySelector('#pool-root [data-ph="startgo"]'); if (go && S.awaitStart) go.click(); return '#pool-root canvas'; })()`,
-    range: `(async () => { window.switchGame('aim'); await new Promise(r => setTimeout(r, 1200)); const S = window.__pp.range; window.__pp.rgPlay('depot'); clearTimeout(S.relock); S.locked = true; window.__pp.rgWake();
+    range: `(async () => { window.switchGame('aim'); while (!window.__pp.gameMods.aim) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 1200)); const S = window.__pp.range; window.__pp.rgPlay('depot'); clearTimeout(S.relock); S.locked = true; window.__pp.rgWake();
         for (let i = 0; i < 60 && S.run.phase !== 'run'; i++) await new Promise(r => setTimeout(r, 100)); return '#aim-root canvas'; })()`,
     breakout: `(async () => { window.switchGame('breakout'); await new Promise(r => setTimeout(r, 400)); window.startBreakoutGameBtn(); return '#breakout-canvas'; })()`,
 };
@@ -76,7 +78,7 @@ async function sample(ctx, theme, scene, probe = 'none') {
 }
 
 (async () => {
-    const ctx = await boot({ gpu: true, probe: EXPOSE });
+    const ctx = await boot({ gpu: true, probe: EXPOSE, inside: INSIDE });
     await ctx.send('Performance.enable');
     for (let i = 0; i < 100 && !(await ctx.ev("typeof window.switchGame === 'function' && !!window.__pp")); i++) await sleep(200);
     const rows = [];

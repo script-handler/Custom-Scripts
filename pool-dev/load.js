@@ -1,7 +1,7 @@
-// Loads the v2 pool modules the way the userscript holds them: one scope, in
-// splice order. Each file is an indented block of the userscript's IIFE body,
-// so wrapping the concatenation in a Function makes the same source both
-// drop-in-able and testable (the snake-dev trick).
+// Loads the v2 pool modules the way a player's page holds them: one scope, in
+// order. What stays in the widget (STAY) is spliced into it, the rest (GAME) is
+// ATCPool.js, which runs inside the widget's scope and sees the former there
+// (tools/games.js makes both). Here all of it goes into one Function.
 //
 //   require('./load').physics()   pp*                  the physics alone
 //   require('./load').rules()     + pr*                the rules
@@ -18,9 +18,10 @@
 const fs   = require('fs');
 const path = require('path');
 
-// Splice order: each file only uses names from the ones before it at call time,
-// but keeping the dependency order makes the block read top-down.
-const FILES = ['pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-modes.js', 'pool-tour.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-gpu.js', 'pool-pub.js', 'pool-gl.js', 'pool-sound.js', 'pool-hud.js', 'pool-tour-ui.js', 'pool-ai.js', 'pool-snooker-ai.js', 'pool-net.js', 'pool-game.js'];
+// Each file only uses names from the ones before it at load time; the dependency order also reads top-down.
+const STAY = ['pool-stay.js', 'pool-net.js'];
+const GAME = ['pool-kit.js', 'pool-physics.js', 'pool-rules.js', 'pool-snooker.js', 'pool-modes.js', 'pool-tour.js', 'pool-camera.js', 'pool-cues.js', 'pool-render.js', 'pool-gpu.js', 'pool-pub.js', 'pool-gl.js', 'pool-sound.js', 'pool-hud.js', 'pool-tour-ui.js', 'pool-ai.js', 'pool-snooker-ai.js', 'pool-game.js'];
+const FILES = [...STAY, ...GAME];
 const TARGET = path.join(__dirname, '..', 'AttendanceTimeCheckerPlus.js');
 // Module prefixes, plus the host-facing names pool-game.js keeps from v1. ps / PS_ is
 // snooker's (pool-snooker.js, from Phase S1): the userscript has no ps* names of its own.
@@ -29,7 +30,7 @@ const PREFIX = /^    (?:function\*?|const)\s+((?:pp|PP_|pr|PR_|ps(?=[A-Z])|PS_|p
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 
 function v2(files) {
-    const src = files.map(read).join('\n');
+    const src = ['pool-stay.js', 'pool-kit.js', ...files].map(read).join('\n');
     const names = [...src.matchAll(PREFIX)].map(m => m[1]);
     return new Function(src + '\nreturn { ' + names.join(', ') + ' };')();
 }
@@ -140,4 +141,4 @@ function game(opts) {
     return P;
 }
 
-module.exports = { physics, rules, snooker, render, hud, ai, snookerAi, tour, game, FILES, TARGET, seededRandom, hostStorageHelpers };
+module.exports = { physics, rules, snooker, render, hud, ai, snookerAi, tour, game, FILES, STAY, GAME, TARGET, seededRandom, hostStorageHelpers };

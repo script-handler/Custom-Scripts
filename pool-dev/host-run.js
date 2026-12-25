@@ -7,14 +7,15 @@
 // URL over the DevTools protocol and serves a stand-in page: one attendance row
 // for today (so the widget renders) and the userscript inline. Every other
 // request (fonts, sync, leaderboard) is failed at once, so nothing leaves the
-// machine. For the checks, a probe is appended inside the script's own closure
-// (test-only; the shipped file never has it) so the harness can read pool's state.
+// machine, but for ATCPool.js and ATCRange.js, which come from this folder. For the
+// checks, probes are put inside the script's own closure and inside ATCPool.js
+// (test-only; the shipped files never have them) so the harness can read their state.
 //
 // Needs Node 22 (global WebSocket and fetch) and Chrome.
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..'), { lend } = require('../tools/games');
 const OPEN = process.argv.includes('--open');
 // --worked=H:MM sets the page's clock to 09:00 + H:MM, so the 09:00 check-in has worked that long (8:30 = 30 min over an 8h shift).
 const WORKED = (a => a ? a.slice(9).split(':').reduce((s, v, i) => s + v * (i ? 60 : 3600), 0) : -1)(process.argv.find(a => a.startsWith('--worked=')));
@@ -36,25 +37,30 @@ const gamesRegistry = () => {
 };
 const GAMES_PRESET = '<script>localStorage.setItem("atc_games_secret", "' + GAMES.secret + '"); localStorage.setItem("atc_games_ok", String(Date.now() + 864e5));</script>';
 
+const POOL_PROBE = {};      // what goes inside ATCPool.js
+// Pool is there once its file has come: waits for the panel, in the page.
+const POOL_UP = "new Promise(r => { const t0 = Date.now(), f = () => (window.__probe.currentGame === 'pool' && window.__probe.gameMods.pool && window.__probe.S.running && window.__probe.S.hudC ? r(true) : Date.now() - t0 > 9000 ? r(false) : setTimeout(f, 20)); f(); })";
 function page() {
     let script = fs.readFileSync(path.join(ROOT, 'AttendanceTimeCheckerPlus.js'), 'utf8');
     const end = script.lastIndexOf('})();');
     // Test-only window onto the closure: pool's state and the host helpers the checks call.
     const probe = `
     window.__probe = {
-        checkGamesUnlock, get gamesUnlocked() { return gamesUnlocked; }, poolCanAct,
+        checkGamesUnlock, get gamesUnlocked() { return gamesUnlocked; }, gameMods, poolNews,
         get lbClientId() { return lbClientId; }, get lbRegistered() { return lbRegistered; },
         acctPoll, fetchLeaderboard, renderMiniBoard,
-        S: poolS, get mode() { return poolMode; }, get maximized() { return poolMaximized; }, get tier() { return poolCpuTier; },
         get currentGame() { return currentGame; }, get prefs() { return userPreferences; },
-        applyPreferences, poolEndFrame, poolNewFrame, resetPoolGame, prCanPlace, phThemeTokens, pcProject, pcView,
+        applyPreferences,
         toggleSettingsModal: typeof toggleSettingsModal === 'function' ? toggleSettingsModal : null,
         collectGameModeBests, toggleGameLeaderboard, get xp() { return userXP; },
-        unlockAchievement, poolOnPrefChange,
-        syncLedger, syncNote, saveUserXP, get lbSentId() { return lbSentId; },
+        unlockAchievement, syncLedger, syncNote, saveUserXP, get lbSentId() { return lbSentId; },
     };
 `;
     if (!OPEN) script = script.slice(0, end) + probe + script.slice(end);
+    POOL_PROBE.pool = OPEN ? '' : `
+    Object.defineProperties(window.__probe, Object.getOwnPropertyDescriptors({ S: poolS, get mode() { return poolMode; }, get maximized() { return poolMaximized; }, get tier() { return poolCpuTier; },
+        poolCanAct, poolEndFrame, poolNewFrame, resetPoolGame, prCanPlace, phThemeTokens, pcProject, pcView, poolOnPrefChange }));
+`;
     // The portal's markup, reduced to what the widget reads: the attendance table.
     return `<!doctype html><html><head><meta charset="utf-8"><title>Attendance</title></head>
 <style>body { margin: 0; background: #1b1d2a; } @media (prefers-color-scheme: light) { body { background: #eef1f6; } }</style>
@@ -127,7 +133,7 @@ async function main() {
                     { name: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' }];
                 if (m.params.request.method === 'POST') { try { const d = JSON.parse(m.params.request.postData || '{}'); GAMES.bot(d.event_type, d.client_payload || {}); } catch (e) { errors.push('stand-in bot: ' + e.message); } }
                 send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 204, responseHeaders: cors });
-            } else send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'BlockedByClient' });
+            } else if (!lend(send, m.params.requestId, u, POOL_PROBE)) send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'BlockedByClient' });
         }
         if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
         if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') consoleErrors.push(m.params.args.map(a => a.value || a.description).join(' '));
@@ -165,20 +171,24 @@ async function main() {
     const head = t => console.log('\n── ' + t + ' ' + '─'.repeat(Math.max(0, 50 - t.length)));
     let held = false;
     const mouse = (type, x, y, extra) => send('Input.dispatchMouseEvent', Object.assign({ type, x, y, button: held || type !== 'mouseMoved' ? 'left' : 'none', buttons: held ? 1 : 0, clickCount: 1 }, extra));
+    // Two pictures on: by then what a click or a key changed is drawn, however slowly this PC draws without its GPU.
+    const drawn = () => ev('new Promise(r => { const t = setTimeout(r, 1500, 0); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 30, 1); })); })').catch(() => 0);
     const click = async sel => {
         const r = await ev('(() => { const e = document.querySelector(' + JSON.stringify(sel) + '); if (!e || e.closest("[hidden]")) return null; const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()');
         if (!r) return false;
         await mouse('mouseMoved', r[0], r[1]); held = true; await mouse('mousePressed', r[0], r[1]); held = false; await mouse('mouseReleased', r[0], r[1]);
-        await sleep(150);
+        await sleep(100); await drawn();
         return true;
     };
-    const key = async k => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k }); await sleep(120); };
+    const key = async k => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k }); await sleep(80); await drawn(); };
     const shot = async (name, sel) => {
         const r = await ev('(() => { const e = document.querySelector(' + JSON.stringify(sel) + '); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; })()');
         if (!r) return;
         const png = await send('Page.captureScreenshot', { format: 'png', clip: { x: Math.max(0, r[0] - 4), y: Math.max(0, r[1] - 4), width: r[2] + 8, height: r[3] + 8, scale: 1 } });
         fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from(png.result.data, 'base64'));
     };
+    // The page anew: what the old one still answers does not count.
+    const reload = async () => { await ev('window.__old = 1'); await send('Page.reload'); for (let i = 0; i < 100; i++) { try { if (await ev('!window.__old')) return; } catch (_) {} await sleep(50); } };
     const waitFor = async (expr, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 8000)) { if (await ev(expr)) return true; await sleep(100); } return false; };
     // The in-page layout audit, the same checks as pool-table.html's __hudAudit, against the real host CSS.
     const audit = () => ev(`(() => {
@@ -284,7 +294,7 @@ async function main() {
 
     // ── The pool panel ────────────────────────────────────────────────
     head('The pool panel');
-    await ev("window.switchGame('pool')");
+    await ev("window.switchGame('pool')"); await ev(POOL_UP);
     await sleep(900);
     const st = await ev(`(() => { const S = window.__probe.S; const root = document.getElementById('pool-root');
         return { game: window.__probe.currentGame, shown: root && getComputedStyle(root).display !== 'none', hud: !!root.querySelector('.pool-hud[data-layout="compact"]'),
@@ -404,10 +414,10 @@ async function main() {
     // object balls as they lay; a cue ball in hand goes back in hand (placing it is not a shot).
     const rlBalls = 'JSON.stringify(S.world.balls.filter(b => b.id !== 0 || !S.frame.ballInHand).map(b => [b.id, Math.round(b.x * 100), Math.round(b.y * 100), b.state]))';
     const preRl = await ev('(() => { const S = window.__probe.S; return { shots: S.frame.shots, turn: S.frame.turn, bih: S.frame.ballInHand, balls: ' + rlBalls + ', saved: !!localStorage.getItem("poolFrame") }; })()');
-    await send('Page.reload');
+    await reload();
     await waitFor('!!document.getElementById("total-time-summary") && !!window.switchGame && !!window.__probe', 15000);
     await sleep(800);
-    await ev("window.switchGame('pool')");
+    await ev("window.switchGame('pool')"); await ev(POOL_UP);
     await sleep(700);
     const postRl = await ev('(() => { const S = window.__probe.S; return { shots: S.frame.shots, turn: S.frame.turn, bih: S.frame.ballInHand, phase: S.phase, balls: ' + rlBalls + ', gate: S.awaitStart }; })()');
     ok('after a reload the 8-ball frame is back as it was, behind RESUME', preRl.saved && postRl.shots === preRl.shots && postRl.turn === preRl.turn && postRl.balls === preRl.balls &&
@@ -496,7 +506,7 @@ async function main() {
         const b = await contrast('.snake-game-container');
         ok('light: ' + g + ' panel text is readable', !b.length, b.slice(0, 8).join(' | '));
     }
-    await ev("window.switchGame('pool')"); await sleep(400);
+    await ev("window.switchGame('pool')"); await ev(POOL_UP); await sleep(400);
     await click('#pool-root [data-ph=max]'); await sleep(500);
     const maxBad = await contrast('.pool-max-frame');
     ok('light: pool Max text is readable', !maxBad.length, maxBad.slice(0, 8).join(' | '));
@@ -518,7 +528,7 @@ async function main() {
         const ov = document.getElementById('settings-modal-overlay'), oc = ov && getComputedStyle(ov);
         return { phase: S.phase, sheet: S.sheet.open, handoff: S.handoff, footHidden: !!m.closest('[hidden]'), top: top && (top.className || top.tagName), maxed: window.__probe.maximized,
             overlay: ov ? ov.className + ' · ' + oc.visibility + ' · ' + oc.opacity : 'none' }; })()`);
-    const clicked = await click('#pool-root [data-ph=mode]');
+    const clicked = await click('#pool-root [data-ph=mode]'); await waitFor("!document.querySelector('#pool-root [data-ph=sheet]').closest('[hidden]')", 2000);
     const sh1 = await ev(`(() => { const S = window.__probe.S, h = document.querySelector('#pool-root [data-ph=sheet]');
         return { open: S.sheet.open, shown: !!h && !h.closest('[hidden]'), tab: S.sheet.mode, rows: [...document.querySelectorAll('#pool-root [data-ph-diff] .ph-sheet-dn > span:first-child')].map(b => b.textContent) }; })()`);
     ok('the footer Vs CPU button opens the Game mode sheet on Vs CPU', sh1.open && sh1.shown && sh1.tab === 'cpu' && sh1.rows.join() === 'Adaptive,Easy,Normal,Hard,Pro', { sh1, pre, clicked });
@@ -587,10 +597,10 @@ async function main() {
     const matchId = (await tq()).current;
 
     // The portal reloads: the tournament comes back.
-    await send('Page.reload');
+    await reload();
     const rebooted = await waitFor('!!document.getElementById("total-time-summary") && !!window.switchGame && !!window.__probe', 15000);
     await sleep(800);
-    await ev("window.switchGame('pool')");
+    await ev("window.switchGame('pool')"); await ev(POOL_UP);
     await sleep(700);
     tr = await tq();
     ok('after a reload, opening pool offers the tournament back', rebooted && tr.dialog === 'resume' && tr.dlg && tr.current === matchId, tr);
@@ -613,18 +623,19 @@ async function main() {
     ok('no page errors through the tournament', !errors.length, errors.slice(0, 3));
 
     head('Around the panel');
-    const keep = await ev('window.__probe.S.rackId');
+    // Its file goes with the panel, and the next copy of it goes on where this one was.
+    const TABLE = "JSON.stringify([window.__probe.S.game, window.__probe.mode, window.__probe.S.frames, window.__probe.S.frame.turn, window.__probe.S.world.balls.map(b => [b.id, Math.round(b.x * 100), Math.round(b.y * 100), b.state])])", keep = await ev(TABLE);
     await ev("window.switchGame('snake')");
     await sleep(300);
     const away = await ev('(() => ({ running: window.__probe.S.running, shown: getComputedStyle(document.getElementById("pool-root")).display }))()');
     ok('switching away stops pool\'s loop and hides the panel', !away.running && away.shown === 'none', away);
-    await ev("window.switchGame('pool')");
+    await ev("window.switchGame('pool')"); await ev(POOL_UP);
     await sleep(400);
-    ok('switching back picks up the same frame', (await ev('window.__probe.S.rackId')) === keep && await ev('window.__probe.S.running'));
+    ok('switching back picks up the same frame', (await ev(TABLE)) === keep && await ev('window.__probe.S.running'), [keep, await ev(TABLE)]);
     // The cue collection: the header's pill, a cue an achievement earns, equipping it.
     const cue = await ev(`(() => { const pill = document.getElementById('pool-cue-pill'), out = { pill: pill && pill.textContent };
         window.__probe.unlockAchievement('streak7');
-        out.notice = window.__probe.S.cueNew;
+        out.notice = window.__probe.poolNews.cue;
         if (pill) pill.click();
         return out; })()`);
     await sleep(400);
@@ -986,7 +997,7 @@ async function main() {
 
     head('Keys: C flips the camera');
     {
-        await ev("window.switchGame('pool')");
+        await ev("window.switchGame('pool')"); await ev(POOL_UP);
         const cam = () => ev('window.__probe.prefs.poolCamera');
         const press = async (k, code) => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, text: k }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code }); await sleep(120); };
         await ev('document.activeElement && document.activeElement.blur()');

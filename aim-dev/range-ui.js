@@ -1,10 +1,9 @@
     // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — THE GAME (panel, loop, input, HUD, menus, Max)
     // ═══════════════════════════════════════════════════════════════════
-    // Host API: initRange() · rgDetach() · rgToggleMax() · rgOnThemeChange() · rgLbMode() · rgSyncScoreBtn() · rgLive()
+    // The widget calls RG_FACE (at the end), and nothing else.
     // A run draws every frame: the hall by range-gl.js, the numbers on a 2D canvas over it (a text change in the page
     // restyles all of it). Menus are elements; behind one, nothing is drawn unless something moves.
-    const RG_LIST = ['alley', 'loop', 'depot', 'line', 'long', 'draw'], RG_RANK = ['No medal', 'Bronze', 'Silver', 'Gold'];
     // The menu's groups: the range's own six, and what other files bring (RG_MORE); everything there is to pick; the group one belongs to.
     const rgGroups = () => [['Range', RG_LIST], ...[...new Set(Object.values(RG_MORE).map(C => C.tag))].map(t => [t, Object.keys(RG_MORE).filter(k => RG_MORE[k].tag === t && !RG_MORE[k].soon)])].filter(g => g[1].length), rgAll = () => rgGroups().flatMap(g => g[1]), rgGroupOf = id => rgGroups().find(g => g[1].includes(id)) || rgGroups()[0];
     const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload', Space: 'jump', KeyC: 'duck', KeyG: 'roll', KeyF: 'melee', KeyQ: 'nade', KeyE: 'help', KeyH: 'heal', Tab: 'list', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Numpad1: 'g0', Numpad2: 'g1', Numpad3: 'g2', Numpad4: 'g3', Numpad5: 'g4' };
@@ -55,7 +54,7 @@
     const rgHallOf = id => (rgCard(id).place ? rgCard(id).place() : rgCard(id).hall) || (rgCard(id).map ? id : 'line');
     const rgTag = id => { const C = rgCard(id); return (C.secs ? C.secs + ' seconds' : id === 'draw' ? C.rounds + ' draws' : C.tag) + ' · ' + (C.with || (C.arms ? 'Two rifles' : RG_GUNS[C.gun].name)); };
     const rgNum = (id, v) => (rgPts(id) ? Math.round(v).toLocaleString('en-US') : id === 'draw' ? String(Math.round(v)) : (v / 1000).toFixed(2)), rgUnit = id => (RG_MORE[id] && RG_MORE[id].unit) || (rgPts(id) ? 'pts' : id === 'draw' ? 'ms' : 's');
-    const rgBest = id => rgS.bests[id] || 0, rgBeats = (id, v, old) => v > 0 && (!old || (rgPts(id) ? v > old : v < old));
+    const rgBest = id => rgS.bests[id] || 0;
     // A run to start, its rifle the one you held last.
     const rgFresh = () => { const S = rgS, C = rgCard(S.pick), r = rgNew(rgMode(S.pick), S.pick, undefined, C.place && C.place()); rgTake(r, r.C.arms && r.C.arms.includes(S.set.arm) ? S.set.arm : ''); r.cool = r.ev.length = 0; return r; };
     // A scope's glass on the screen: its middle, thrown about by the kick, and its radius. q: how far it is there.
@@ -182,7 +181,6 @@
         setTimeout(() => { if (S.state === 'done') sndScene(''); }, 3500);
     }
     // The header's button and its board: the course picked, your last and your best.
-    const rgLbMode = () => rgS.pick;
     function rgSyncScoreBtn() {
         const S = rgS, id = S.pick, of = v => (!v ? null : RG_COURSES[id] ? +(v / 1000).toFixed(2) : v);
         if (S.bests && typeof updateGameScoreBtn === 'function') updateGameScoreBtn('aim', S.res && !S.res.fail ? of(S.res.value) : null, of(rgBest(id)), rgPts(id) ? '' : ' ' + rgUnit(id));
@@ -515,3 +513,13 @@
         else if (S.flash > 0) cam.flash = [r.x, r.y + 2.2, 1.7, 4 * S.flash];
         return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr, late, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.ledge ? 'nade' : S.away ? S.away.arm : r.arm) : '');
     }
+
+    // ── What the widget may call ──────────────────────────────────────
+    // ATCRange.js answers with this; the widget knows nothing else of the game. A squad's or the teams' match goes on at the
+    // server while you look elsewhere: then this file stays. Nothing else outlives the panel, so there is nothing to hand over.
+    function rgDrop() { rgDetach(); if (typeof poolNet === 'object') delete poolNet.on.range; if (rgS.G) pglShut(rgS.G); sndShut(); return null; }
+    const RG_FACE = {
+        start: initRange, stop: rgDetach, busy: () => typeof rnNet === 'object' && !!rnNet.table && !!rnNet.table.live, drop: rgDrop,
+        live: rgLive, theme: () => { if (sndS.scene) sndTune(); rgOnThemeChange(); }, now: () => ({ mode: rgS.pick }),
+        score: rgSyncScoreBtn, sound: sndPlay
+    };

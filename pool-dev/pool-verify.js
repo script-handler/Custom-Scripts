@@ -1,9 +1,9 @@
 // pool-dev verification: the v2 splice and the match. `node pool-dev/pool-verify.js`
 //
-// Phase 5 of POOL_V2_PLAN.md put the v2 engine into the userscript. This suite
-// checks the contract between pool-dev/ and the host:
-//   1  both spliced blocks are byte-identical to pool-dev/, in splice order
-//   2  nothing of v1 is left, and the block cannot collide with the host's names
+// Pool is a file of its own, ATCPool.js, which the widget fetches when the panel opens
+// (tools/games.js makes it). This suite checks the contract between pool-dev/ and the host:
+//   1  the file, and what the widget keeps of pool, are what pool-dev/ says
+//   2  nothing of v1 is left, and the file declares nothing the host has too
 //   3  the host calls pool the way pool-game.js expects, and nothing else
 //   4  the match, headless: frames, turns, the shot clock, ball in hand, XP,
 //      records and the one-award-per-rack guard (pool-game.js on a stubbed host)
@@ -17,7 +17,7 @@
 const fs   = require('fs');
 const vm   = require('vm');
 const L    = require('./load');
-const { BLOCKS, hostBlock, devBlock, templateProblem, trim, eolOf, TARGET, FILES } = require('./reinsert');
+const games = require('../tools/games'), { trim, eolOf, TARGET } = games;
 
 let pass = 0, fail = 0;
 const ok = (name, cond, detail) => {
@@ -31,17 +31,21 @@ const src = host.replace(/\r\n/g, '\n');
 const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
 
 // ── 1. Splice contract ────────────────────────────────────────────────
-head('Splice contract');
-BLOCKS.forEach(b => {
-    ok(b.name + ': sentinels appear exactly once each', host.split(b.open).length === 2 && host.split(b.close).length === 2);
-    ok(b.name + ': the userscript copy is byte-identical to pool-dev/', trim(hostBlock(host, b)) === trim(devBlock(b, '\n')));
-});
-ok('the engine is spliced in dependency order', FILES.join() === 'pool-physics.js,pool-rules.js,pool-snooker.js,pool-modes.js,pool-tour.js,pool-camera.js,pool-cues.js,pool-render.js,pool-gpu.js,pool-pub.js,pool-gl.js,pool-sound.js,pool-hud.js,pool-tour-ui.js,pool-ai.js,pool-snooker-ai.js,pool-net.js,pool-game.js');
+head('Its file, and what the widget keeps');
+const made = games.build(host), poolFile = fs.readFileSync(require('path').join(__dirname, '..', 'ATCPool.js'), 'utf8');
+ok('ATCPool.js is what pool-dev/ says', trim(poolFile) === trim(made.files.pool), 'run node tools/games.js');
+ok('…and so is what the widget keeps of the games', trim(games.renewed(host, made.block)) === trim(host), 'run node tools/games.js');
+ok('the widget asks for this very version, and says what it must fit', new RegExp("pool: \\{ file: 'ATCPool\\.js', v: '\\w{12}', fit: '" + /· fit (\w+) ·/.exec(poolFile)[1] + "' \\}").test(src));
+ok('a change in what the two share changes that word; one inside the game does not', (() => {
+    const fit = w => /pool: \{[^}]*fit: '(\w+)'/.exec(games.build(w).block)[1];
+    return fit(src) !== fit(src.replace('function updateGameScoreBtn(', 'function updateGameScoreButton(')) && fit(src) === fit(src.replace('function prayerReset(', 'function prayerBegin('));
+})());
+ok('the cues the widget knows are the collection\'s: ids, names, what earns them', (() => { const P = L.game({ seed: 1 }); return P.POOL_CUES.length === P.PQ_SET.length && P.PQ_SET.every((q, i) => ['id', 'name', 'ach'].every(k => P.POOL_CUES[i][k] === q[k])); })());
+ok('its parts are in dependency order', L.GAME.join() === 'pool-kit.js,pool-physics.js,pool-rules.js,pool-snooker.js,pool-modes.js,pool-tour.js,pool-camera.js,pool-cues.js,pool-render.js,pool-gpu.js,pool-pub.js,pool-gl.js,pool-sound.js,pool-hud.js,pool-tour-ui.js,pool-ai.js,pool-snooker-ai.js,pool-game.js' && L.STAY.join() === 'pool-stay.js,pool-net.js');
 ok('userscript has one line ending throughout', eolOf(host) === '\n' ? host.indexOf('\r') === -1 : host.split('\r\n').length === host.split('\n').length);
-ok('the theme CSS is safe inside the template literal', templateProblem(devBlock(BLOCKS[1], '\n')) === null);
-ok('the pool theme follows the Cyberpunk theme, as pool-table.html loads them',
-   src.indexOf('/* ═══ END CYBERPUNK HUD THEME ═══ */') < src.indexOf(BLOCKS[1].open) && src.indexOf(BLOCKS[1].open) < src.indexOf('/* ═══ END POOL THEME ═══ */'));
-const block = trim(hostBlock(host, BLOCKS[0]));
+ok('its theme is safe inside the file\'s template', games.cssProblem(fs.readFileSync(require('path').join(__dirname, 'pool-theme.css'), 'utf8')) === null);
+ok('…and goes behind the widget\'s own rules (the Cyberpunk theme among them), as pool-table.html loads them', /getElementById\('attendance-modern-styles'\)\.after\(/.test(src) && src.includes('/* ═══ END CYBERPUNK HUD THEME ═══ */') && !src.includes('.pool-hud {'));
+const block = trim(poolFile);
 ok('shared Max modal helper stays in the host', !/function toggleGameMaxModal\(/.test(block) && /function toggleGameMaxModal\(/.test(src));
 ok('pool storage helpers stay in the host (leaderboard + restore read them)', !/function loadPoolWinsByMode\(/.test(block) && /function loadPoolWinsByMode\(/.test(src));
 ok('prayerCount stays in the host (Prayer Counter owns it)', !/let prayerCount\b/.test(block) && /let prayerCount = 0;/.test(src));
@@ -50,7 +54,7 @@ ok('prayerCount stays in the host (Prayer Counter owns it)', !/let prayerCount\b
 head('v1 removed, scope safe');
 const V1 = ['drawPoolFrame', 'handlePoolMouseDown', 'handlePoolTouchStart', 'poolAnimFrame', 'poolGameRunning', 'startPoolGame',
     'poolFireShot', 'poolAITakeShot', 'poolPhysicsUpdate', 'poolBalls', 'POOL_W', 'POOL_CANVAS_H', 'poolPlayer1Pocketed', 'togglePoolModeBtn', 'startPoolGameBtn'];
-const code = noComments(src);
+const code = noComments(src) + noComments(block);
 V1.forEach(n => ok('no v1 "' + n + '" left in the code', !new RegExp('\\b' + n + '\\b').test(code)));
 ok('the old square #pool-canvas and its CSS are gone', !/id="pool-canvas"/.test(src) && !/#pool-canvas\s*\{/.test(src));
 let parsed = null;
@@ -58,15 +62,19 @@ try { new vm.Script(src, { filename: 'AttendanceTimeCheckerPlus.js' }); } catch 
 ok('the whole userscript parses (a duplicated top-level name would be a SyntaxError)', parsed === null, parsed);
 {
     const decl = s => { const out = new Map(); for (const m of s.matchAll(/^    (?:async\s+)?(?:function\s+([\w$]+)|(?:let|const|var|class)\s+([\w$]+))/gm)) { const n = m[1] || m[2]; out.set(n, (out.get(n) || 0) + 1); } return out; };
-    const all = decl(src), mine = decl(block);
-    const dup = [...mine.keys()].filter(n => all.get(n) > 1);
-    ok('every top-level name in the engine block is declared once in the userscript', !dup.length, dup.join(', '));
+    const all = decl(src), mine = decl(block), dup = [...mine.keys()].filter(n => all.has(n) || mine.get(n) > 1);
+    ok('every top-level name of the game is declared once, and not in the widget too', mine.size > 500 && !dup.length, dup.join(', '));
 }
 
 // ── 3. Host wiring ────────────────────────────────────────────────────
 head('Host wiring');
-ok('switchGame enters through initPoolGame(), on #pool-root, with no controls row', /pool: \{ el: 'pool-root', noControls: true, icon: 'g-pool', title: '8-Ball Pool', start: \(\) => initPoolGame\(\) \}/.test(src));
-ok('switchGame leaves through poolDetach()', /case 'pool':[\s\S]{0,200}?poolDetach\(\);\n\s+break;/.test(src));
+ok('switchGame opens pool\'s file on #pool-root, with no controls row', /pool: \{ el: 'pool-root', noControls: true, icon: 'g-pool', title: \(\) => [^\n]*'8-Ball Pool'\), start: \(\) => gameOpen\('pool'\) \}/.test(src));
+ok('switchGame leaves through stop(), and drops the file unless it is busy', /case 'aim':\n\s+case 'pool':\n\s+gameLeave\(currentGame\);\n\s+break;/.test(src) && /g\.on = false; g\.stop\(\);\n\s+if \(!g\.busy\(\)\) gameDrop\(key\);/.test(src));
+{
+    // Everything the widget calls of a game, and nothing the game does not answer with.
+    const F = Object.keys(L.game({ seed: 1 }).POOL_FACE), said = new Set([...code.matchAll(/gameMods(?:\.pool|\[\w+\])\??\.(\w+)/g), ...src.matchAll(/\bg\??\.(start|stop|busy|drop|live|theme|now|score|sound|css)\b/g)].map(m => m[1]).filter(k => k !== 'css' && k !== 'on'));    // on: the widget's own note that it has started it
+    ok('what the widget calls of pool is what pool answers with', said.size >= 10 && [...said].every(k => F.includes(k)), [...said].filter(k => !F.includes(k)).join(', ') || said.size);
+}
 ok('the panel element is #pool-root, shown and hidden with the canvases', /<div id="pool-root" class="pool-root" style="display:none;"><\/div>/.test(src));
 ok('the header keeps the title and the wins button only', /<div id="pool-scoreboard" class="snake-scoreboard" style="display: none;">\n\s+\$\{gameScoreBtn\('pool', 'pool-wins'\)\}/.test(src) && !src.includes('pool-turn-label'));
 ok('there is no Play button, and no controls row is shown', /<div id="pool-controls" class="snake-controls" style="display: none;"><\/div>/.test(src) &&
@@ -91,11 +99,11 @@ ok('⚙️ offers the shot camera: Overhead or Stay 3D', /sel\('poolShotCam', [^
     ok('⚙️ Ball Ring: On or Off, on by default; Off leaves the nominated ball unringed, and redraws', opts('snookerRing') === 'on,off' && /snookerRing: 'on',/.test(src) &&
        /ringPref: 'snookerRing'/.test(gameJs) && /ring: aiming && S\.nom >= 0 && userPreferences\[R\.ringPref\] !== 'off'/.test(gameJs) && /userPreferences\[R\.ringPref\], cue\.id/.test(gameJs));
     ok('⚙️ Shot Clock: the tournament\'s choices for each game', opts('poolClock') === '30,45,0' && opts('snookerClock') === '30,45,60,0');
-    ok('…read back as numbers, and the panel follows them', /numericPrefs = \[[^\]]*'poolClock', 'snookerClock'\]/.test(fn) && /\n\s*if \(typeof poolOnPrefChange === 'function'\) poolOnPrefChange\(pref\);/.test(fn));
+    ok('…read back as numbers, and the panel follows them', /numericPrefs = \[[^\]]*'poolClock', 'snookerClock'\]/.test(fn) && /\n\s*gameMods\.pool\?\.pref\(pref\);/.test(fn));
     ok('userPreferences defaults the clocks and 2 Players\' names', /poolClock: 30,/.test(src) && /snookerClock: 45,/.test(src) && /poolP1Name: '',/.test(src) && /poolP2Name: '',/.test(src));
-    ok('the pool panel\'s title goes through poolRenderTitle', /if \(gameKey === 'pool' && typeof poolRenderTitle === 'function'\) poolRenderTitle\(el\);/.test(src));
+    ok('the pool panel\'s title is the game\'s own once it is there', /if \(gameKey === 'pool' && gameMods\.pool\) gameMods\.pool\.title\(el\);/.test(src));
 }
-ok('applyPreferences tells pool the theme changed', /applyGameMode\(\);\n[^\n]*\n\s+if \(typeof poolOnThemeChange === 'function'\) poolOnThemeChange\(\);\n(?:[^\n]*(?:rg|ks)OnThemeChange\(\);\n)*    \}/.test(src.replace(/\r\n/g, '\n')));
+ok('applyPreferences tells the games the theme changed', /applyGameMode\(\);\n[^\n]*\n\s+Object\.values\(gameMods\)\.forEach\(g => g\.theme\(\)\);\n[^\n]*ksOnThemeChange\(\);\n    \}/.test(src));
 {
     const m = /function toggleGameMaxModal\(cfg\) \{[\s\S]*?\n    \}\n/.exec(src);
     const fn = m ? m[0] : '';
@@ -105,9 +113,30 @@ ok('applyPreferences tells pool the theme changed', /applyGameMode\(\);\n[^\n]*\
     ok('toggleGameMaxModal: no canvas path left, every game brings a build', !/bufferW|placeholder/.test(fn));
 }
 ok('togglePoolMaximize uses the build hook on #pool-root', /canvasId: 'pool-root',[\s\S]{0,200}?build: poolBuildMax,[\s\S]{0,60}?unbuild: poolUnbuildMax/.test(block));
-ok('the leaderboard reads poolMode and poolCpuTier, declared by pool-game.js', /let poolMode = 'cpu';/.test(block) && /let poolCpuTier = /.test(block) &&
-   /if \(game === 'pool'\)\s+return poolMode === 'pvp' \? 'pvp' : poolMode === 'net' \? 'online'\s+: poolMode === 'cpu' && LB_BOARDS\.pool\.modes\[poolCpuTier\] \? poolCpuTier : 'cpu';/.test(src));
-ok('the achievement check still finds poolGamesWon', /let poolGamesWon = 0;/.test(block) && /typeof poolGamesWon === 'number' && poolGamesWon >= 100/.test(src));
+ok('the leaderboard asks pool for its mode and tier (snake-verify.js works them out)', (() => { const P = L.game({ seed: 1 }); P.poolMode = 'pvp'; P.poolCpuTier = 'hard'; const n = P.POOL_FACE.now(); return n.mode === 'pvp' && n.tier === 'hard'; })() && /gameMods\.pool \? gameMods\.pool\.now\(\) : \{ mode: 'cpu', tier: 'normal' \}/.test(src));
+ok('Pool Shark counts the wins as they are kept, which pool writes before the award', /poolShark: lsInt\('poolGamesWon'\) >= 100,/.test(src));
+
+// ── 3a. Put away, and taken up again ──────────────────────────────────
+// Another game takes the panel: the file goes, and its next copy goes on. In a browser, with the panel: tools/games-run.js.
+head('Put away and taken up again');
+{
+    const next = (P, prefs) => { const kept = P.poolDrop(), Q = L.game({ seed: 9, store: P.store, prefs }); Q.poolUseGame(P.poolS.game); Q.poolTakeUp(kept); return [Q, kept]; }, still = Q => Q.poolS.world.balls.map(b => [b.id, Math.round(b.x * 1e3), Math.round(b.y * 1e3), b.state]).join('|');
+    const play = (P, a) => { const S = P.poolS; S.handoff = 0; S.phase = 'aim'; S.aim = a; S.shot = P.poolHumanShot ? P.poolHumanShot(70) : null; P.poolStrikeNow(); };
+    let P = L.game({ seed: 4 }); P.poolUseGame('pool'); P.poolMode = 'pvp'; P.poolNewFrame(1); P.poolS.frames = [2, 1]; play(P, 0.01);
+    const moving = P.poolS.phase === 'moving', [Q, k] = next(P);
+    ok('left mid-shot: the shot is played out and judged, then every ball lies where it came to rest', moving && Q.poolS.phase !== 'moving' && still(Q) === still(P) && Q.poolS.frame.turn === P.poolS.frame.turn, P.poolS.phase);
+    ok('…in the same mode, with the same score, and what is handed over is plain data', Q.poolMode === 'pvp' && Q.poolS.frames.join() === '2,1' && JSON.stringify(JSON.parse(JSON.stringify(k))) === JSON.stringify(k));
+    P = L.game({ seed: 4 }); P.poolUseGame('pool'); P.poolMode = 'pvp'; P.poolNewFrame(2); P.poolS.frames = [1, 3]; P.poolS.frame.over = true; P.poolS.phase = 'over'; P.poolClearSaved();
+    { const [N] = next(P); ok('a decided frame: the next one is racked, the other breaks, the score stands', N.poolMode === 'pvp' && N.poolS.frame.isBreak && N.poolS.breaker === 1 && N.poolS.frames.join() === '1,3'); }
+    P = L.game({ seed: 6 }); P.poolUseGame('snooker'); P.poolNewFrame(1); P.poolS.frame.scores = { 1: 31, 2: 12 };
+    { const [N] = next(P); ok('a snooker frame keeps its points', N.poolS.game === 'snooker' && N.poolS.frame.scores[1] === 31 && N.poolS.frame.scores[2] === 12); }
+    P = L.game({ seed: 7 }); P.poolUseGame('pool'); P.poolS.tour.t = P.ptCreate({ names: ['You', 'Ali', 'Bea', 'Cem'], you: 0, seed: 3, name: 'Open' }); P.poolTourSeat(P.ptNext(P.poolS.tour.t)); play(P, 0.02);
+    { const id = P.poolS.tour.matchId, [N] = next(P); ok('a tournament\'s match goes on from its last shot, unasked', N.poolMode === 'tour' && N.poolS.tour.matchId === id && !N.poolS.tour.dialog && still(N) === still(P)); }
+    P = L.game({ seed: 8 }); P.poolUseGame('pool'); P.poolNewFrame(1); P.poolS.tour.t = null; P.poolS.tour.setup = { n: 5, names: ['You', 'Ali', 'Bea', 'Cem', 'Dua'] }; P.poolS.tour.screen = 'setup';
+    { const [N] = next(P); ok('names typed for a tournament are still there', N.poolS.tour.screen === 'setup' && N.poolS.tour.setup.names[4] === 'Dua'); }
+    P = L.game({ seed: 9 }); P.poolUseGame('pool'); P.poolNewFrame(1); P.poolMode = 'net'; P.poolS.netRoom = { id: 'r', seat: 1, names: ['A', 'B'], closed: false, seed: 1 }; const stay = P.poolBusy(); P.poolS.netRoom.closed = true;
+    { const free = !P.poolBusy(), [N] = next(P); ok('online: it stays while the match is on; after it you are back on your own table', stay && free && N.poolMode === 'cpu' && !P.poolNet.on.start); }
+}
 
 // ── 3b. The game seam (POOL_V2_PLAN.md, Snooker, Phase S0) ─────────────
 // Pool and snooker share the controller, HUD and renderer. What differs is one profile per
@@ -1354,7 +1383,7 @@ head('Cues (pool-cues.js, pool-game.js)');
     Q.poolNewFrame(1);
     ok('Collector stays locked with 4 mastered, and says how far', !Q.poolCueOpen(Q.pqById('collector')) && Q.poolCueModel().list.find(c => c.id === 'collector').cond === 'Master 5 cues · 4 of 5');
     Q.poolEndFrame({ winner: 1 });
-    ok('the fifth mastered cue unlocks it, with the "New cue" notice', Q.poolCueOpen(Q.pqById('collector')) && Q.poolS.cueNew === 'collector' && Q.poolS.cueLine === 'Rosewood Six mastered: +0.5 ball guideline · +10% shot clock');
+    ok('the fifth mastered cue unlocks it, with the "New cue" notice', Q.poolCueOpen(Q.pqById('collector')) && Q.poolNews.cue === 'collector' && Q.poolS.cueLine === 'Rosewood Six mastered: +0.5 ball guideline · +10% shot clock');
     ok('a cue\'s card says what its next level adds, a mastered one nothing', Q.poolCueModel().list.find(c => c.id === 'malachite').next === '+5% power · +7% spin · +10% shot clock' &&
        Q.poolCueModel().list.find(c => c.id === 'rosewood6').next === '');
     ok('unlockAchievement\'s id finds its cue, and others find none', Q.poolCueUnlocked('snookerMaximum').id === 'crown' && Q.poolCueUnlocked('flapMaster') === null);
@@ -1507,7 +1536,7 @@ head('Sound');
         createBufferSource: () => { const s = mk({ on: false, start() { this.on = true; }, stop() { this.on = false; } }); src.push(s); return s; } };
     let on = true; global.sfxCtx = () => (on ? ac : null); global.sfxS = { out: {} };
     const G = L.game({ seed: 21 }), S = G.poolS, room = G.sndS, going = () => src.filter(s => s.loop && s.on).length;
-    room.hooked = true; G.poolNewFrame(1); S.canvas = { clientWidth: 300, clientHeight: 0 };
+    room.onHide = () => {}; G.poolNewFrame(1); S.canvas = { clientWidth: 300, clientHeight: 0 };
     G.sndRoll(0.8); ok('the balls roll on one loop', going() === 1);
     on = false; G.sndRoll(0.8); ok('Game Sounds off mid-shot stops it', going() === 0, going());
     G.sndScene('range'); on = true; G.sndDesk(); ok('sound back on in another room: that room\'s echo', room.room === G.SND_ROOMS.range);

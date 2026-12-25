@@ -3,7 +3,7 @@
 // Max, settings, other games and panels, kept data, reduced motion, and a whole course on foot. host-run.js checks the look.
 //
 //   "C:/Program Files/nodejs/node.exe" aim-dev/flow-run.js [part…]      # parts: lock hands panel course moves rifles (all at once by default)
-const { boot, sleep } = require('./host-run'), { route, R } = require('./range-bot');
+const { boot, sleep, INSIDE } = require('./host-run'), { lend } = require('../tools/games'), { route, R } = require('./range-bot');
 const S = 'window.__rg.S', only = process.argv.slice(2);
 
 // Refusals, their order (the promise first, its event a task later) and a second request while one is pending were measured in Chrome;
@@ -69,8 +69,8 @@ function hand(P) {
     // Another window takes the focus (headless has none to take, so the page is told); another tab is a real one.
     D.away = async () => { await ev("document.hasFocus = () => false; window.dispatchEvent(new Event('blur')); 1"); await sleep(40); }; D.back = () => ev("delete document.hasFocus; window.dispatchEvent(new Event('focus')); 1");
     D.ink = () => ev('window.__ink.now');
-    D.open = async () => { await D.until("!!document.getElementById('aim-root') && typeof window.switchGame === 'function' && !!window.__lock", 20000); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); await ev("window.switchGame('aim')"); return D.until(S + '.lit >= 1', 15000); };
-    D.again = async () => { await ev("window.switchGame('snake'); window.switchGame('aim')"); await D.over('.rg-view'); };
+    D.open = async () => { await D.until("!!document.getElementById('aim-root') && typeof window.switchGame === 'function' && !!window.__lock", 20000); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); await ev("window.switchGame('aim')"); return D.until('!!' + S + ' && ' + S + '.lit >= 1', 15000); };
+    D.again = async () => { await ev("window.switchGame('snake'); window.switchGame('aim')"); await D.until("!!window.__rg.gameMods.aim && " + S + '.on'); await D.over('.rg-view'); };
     // A clean menu, whatever went before, the mouse over it.
     D.menu = async id => { D.held = 0; await ev('(() => { const L = window.__lock, S = ' + S + '; L.late.splice(0).forEach(clearTimeout); L.drop(true); Object.assign(L, { none: false, noRaw: false, lag: 8, esc: -1e9, asks: [], mute: 0 }); if (S.max) window.__rg.rgToggleMax(); S.sheet = false; S.pick = ' + JSON.stringify(id || 'alley') + '; window.__rg.rgMenu(); return 1; })()'); await sleep(25); await D.over('.rg-view'); for (let i = 0; i < 20 && !(await ev(S + '.hover')); i++) { await sleep(40); await D.go(D.at[0] + (i % 2 ? 1 : -1), D.at[1]); } };   // Max fades out over the panel
     // A run on its feet: Space, the count cut short (unless asked not to).
@@ -170,7 +170,7 @@ const PARTS = {
 
         head('other games, other panels');
         await begin('loop'); await esc(); await click('#game-switch-snake'); await sleep(80); ok('to another game from a pause', await ev('window.__rg.currentGame === "snake" && !' + S + '.on && !document.pointerLockElement')); await click('#game-switch-aim'); await until(S + '.on'); a = await st(); ok('…and back: the menu, the same course', a.state === 'menu' && a.pick === 'loop' && !a.locked, a);
-        await begin('alley'); await ev("window.switchGame('snake'); 1"); await sleep(60); await ev("window.switchGame('aim'); 1"); await sleep(60); await go(700, 850); await sleep(40); a = await st(); ok('taken away mid-run: the mouse is not thought held', !a.locked && !a.el, a);
+        await begin('alley'); await ev("window.switchGame('snake'); 1"); await sleep(60); await ev("window.switchGame('aim'); 1"); await until("!!window.__rg.gameMods.aim && " + S + '.on'); await sleep(60); await go(700, 850); await sleep(40); a = await st(); ok('taken away mid-run: the mouse is not thought held', !a.locked && !a.el, a);
         await menu(); await begin(); await away(); await back(); await click('.settings-button'); await sleep(350); a = await st(); for (const k of ['Space', 'KeyR', 'KeyW', 'ArrowDown']) await key(k); b = await st(); ok('the gear over a pause: keys there leave the range alone', b.paused && b.state === 'run' && b.pick === a.pick && b.phase === a.phase && !b.locked, b); await key('Escape'); await sleep(350); b = await st(); ok('…Esc closes the gear only', b.paused && b.state === 'run' && !(await ev("!!document.querySelector('#attendance-settings-modal.active')")), b);
         await menu(); await ev("(() => { const i = document.createElement('input'); i.id = 'flow-in'; document.body.appendChild(i); i.focus(); })()"); await key('KeyN'); await key('Space'); await key('KeyR'); a = await st(); ok('a text field with the mouse over the range: Space types', await ev("document.getElementById('flow-in').value === 'n r'") && a.state === 'menu', a); await ev("document.getElementById('flow-in').remove()");
         await click('#aim-lb-btn'); await sleep(80); const shown = () => ev("getComputedStyle(document.getElementById('game-lb-overlay')).display !== 'none'"); const wasUp = await shown(); await click('.game-lb-close'); ok('the board opens over the menu, and closes', wasUp && !(await shown()));
@@ -241,7 +241,8 @@ PARTS.rifles = async D => {
     await down('right'); ok('right held: the eye at the scope', await lens('> 0.98')); a = (await st()).yaw; await turn(120, 0); await sleep(60); const eye = (await st()).yaw - a; ok('…and the mouse slows with what it enlarges', hip / eye > 6 && hip / eye < 16, [hip, eye, hip / eye]);
     await key('ShiftLeft', 'down'); await sleep(900); a = await ev('[' + Q + '.held, ' + Q + '.lung, ' + Q + '.amp]'); ok('Shift holds your breath, and the glass goes still', a[0] && a[1] < 0.9 && a[2] < 0.15, a); await key('ShiftLeft', 'up'); await sleep(1200); await key('Space', 'down'); await sleep(300); ok('…and so does Space', await ev(Q + '.held && ' + Q + '.z === 0')); await key('Space', 'up'); await sleep(500); b = await ev('[' + Q + '.held, ' + Q + '.amp]'); ok('…let go, it wanders again', !b[0] && b[1] > 0.7, b);
     head('the bolt');
-    await tap(); ok('a shot: the hand goes to the bolt, the eye off the scope', await until(Q + '.work && ' + S + '.hand > 0.9 && ' + Q + '.ads < 0.4', 900)); a = (await st()).shots; await tap(); await sleep(60); ok('…no second shot meanwhile', (await st()).shots === a); ok('…then back at the scope, ready', await until('!' + Q + '.work && ' + Q + '.cool === 0 && ' + Q + '.ads > 0.9', 1500)); await up('right'); ok('let go: the scope goes down', await lens('< 0.1'));
+    // The bolt is the gun's second part (rgHands): drawn back by the hand, up to 7 cm.
+    await ev('window.__bolt = [...' + S + '.parts.slice(12, 24)]; 1'); await tap(); ok('a shot: the hand draws the bolt, the eye off the scope', await until(Q + '.work && ' + Q + '.ads < 0.4 && [...' + S + '.parts.slice(12, 24)].some((v, i) => Math.abs(v - window.__bolt[i]) > 0.04)', 1200)); a = (await st()).shots; await tap(); await sleep(60); ok('…no second shot meanwhile', (await st()).shots === a); ok('…then back at the scope, ready', await until('!' + Q + '.work && ' + Q + '.cool === 0 && ' + Q + '.ads > 0.9', 1500)); await up('right'); ok('let go: the scope goes down', await lens('< 0.1'));
     head('two rifles');
     await key('Digit2'); ok('2 takes the .50', await until(Q + ".arm === 'lynx' && " + Q + '.ammo === 5', 500)); await until(Q + '.cool === 0 && ' + S + '.raise === 1', 1500); await tap(); await sleep(420); await tap(); await sleep(60); a = await st(); ok('…two quick ones', a.ammo === 3 && !(await ev(Q + '.work')), a);
     await wheel(120); ok('the wheel goes back to the bolt gun, one round down', await until(Q + ".arm === 'bolt' && " + Q + '.ammo === 4', 500), await st()); await wheel(-120); ok('…and to the .50 again, two down', await until(Q + ".arm === 'lynx' && " + Q + '.ammo === 3', 500), await st());
@@ -249,6 +250,8 @@ PARTS.rifles = async D => {
     await finish(); await begin('long'); ok('the next run starts with the rifle you held', await ev(Q + '.arm') === 'lynx'); await begin('line'); await key('Digit1'); await wheel(120); await sleep(80); ok('on the firing line there is only the pistol', await ev(Q + '.arm') === 'pistol');
 };
 
+// What goes inside ATCRange.js.
+const FILES = { aim: INSIDE + 'Object.assign(window.__rg, { rgToggleMax });\n' };
 // Another page in the same browser, its storage its own.
 async function more(first, html) {
     const top = new WebSocket((await (await fetch('http://' + new URL(first.ws.url).host + '/json/version')).json()).webSocketDebuggerUrl); await new Promise(r => top.addEventListener('open', r));
@@ -257,7 +260,7 @@ async function more(first, html) {
     const ws = new WebSocket(first.ws.url.replace(/[^/]+$/, targetId)), wait = {}, errors = []; let id = 0; await new Promise(r => ws.addEventListener('open', r));
     const send = (method, params) => new Promise(r => { wait[++id] = r; ws.send(JSON.stringify({ id, method, params })); }), body = Buffer.from(html).toString('base64');
     ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id) { wait[m.id](m); delete wait[m.id]; } else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
-        else if (m.method === 'Fetch.requestPaused') { const { requestId, request } = m.params; if (request.url.startsWith('https://globalportal.mtbc.com/')) send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }], body }); else send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }); } });
+        else if (m.method === 'Fetch.requestPaused') { const { requestId, request } = m.params; if (request.url.startsWith('https://globalportal.mtbc.com/')) send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }], body }); else if (!lend(send, requestId, request.url, FILES)) send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }); } });
     await send('Runtime.enable'); await send('Page.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }); await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1000, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: 'https://globalportal.mtbc.com/#/time-absence/attendence-record' });
     const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.result && r.result.exceptionDetails) throw new Error(x.slice(0, 120) + ': ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text)); return r.result?.result?.value; };
@@ -265,7 +268,7 @@ async function more(first, html) {
 }
 
 async function main() {
-    const t0 = Date.now(), B = await boot({ gpu: true, probe: SHIM + 'Object.assign(window.__rg, { rgToggleMax });' }), names = ['hands', 'lock', 'panel', 'course', 'moves', 'rifles'].filter(n => !only.length || only.includes(n)); quit.pid = B.proc.pid;
+    const t0 = Date.now(), B = await boot({ gpu: true, probe: SHIM, inside: FILES }), names = ['hands', 'lock', 'panel', 'course', 'moves', 'rifles'].filter(n => !only.length || only.includes(n)); quit.pid = B.proc.pid;
     const D0 = hand(B); D0.ok('the range opens', await D0.open()); await anotherTab(D0).catch(e => D0.ok('another tab ran to its end', false, e.message));
     const html = names.length > 1 ? await B.ev("fetch('https://globalportal.mtbc.com/').then(r => r.text())") : '', pages = [B]; for (let i = 1; i < names.length; i++) pages.push(await more(B, html));
     let pass = 0, fail = 0;

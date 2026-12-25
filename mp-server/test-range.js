@@ -292,7 +292,7 @@ const PARTS = {
     async rubbish() {
         const W = await world(), tabs = await open(W, ['Ali', 'Bea'], {}); W.safe = true;
         await start(W, tabs); tabs.forEach((t, i) => bot(t, i + 5, 'best', { wild: true })); await W.run(3);
-        const good = W.table(), rules = tabs[0].RG_RULES, x = raw(W, 'client-xxxx', 'Rub'), R = m => x.send(Object.assign({ t: 'range' }, m));
+        const good = W.table(), rules = tabs[0].rnRules('squad'), x = raw(W, 'client-xxxx', 'Rub'), R = m => x.send(Object.assign({ t: 'range' }, m));
         const bad = [null, undefined, 0, -1, 1.5, 1e308, 'x', '', [], {}, [[]], [null], { a: 1 }, true, '__proto__', 'constructor'];
         await x.got(m => m.t === 'range' && m.a === 'tables');
         for (const v of bad) { R({ a: v }); R({ a: 'join', id: v, rules }); R({ a: 'host', size: v, rules: v }); R({ a: 'in', n: v, s: v, at: v }); R({ a: 'say', text: v }); }
@@ -304,7 +304,7 @@ const PARTS = {
         R({ a: 'begin' });
         ok(await x.got(m => m.a === 's'), 'and a game');
         const T = [...W.s.state.range.values()][1], S = T.seats[0], q = [1, 0, 0, 0];
-        for (const v of [...bad, [1, 2, 3], [1, 0, 0, 0, 0], ['1', 0, 0, 0], [40000, 0, 0, 0], [-1, 0, 0, 0], [1, 1e9, 0, 0], [1, 0, 1e9, 0], [1, 0, 0, 9], [1, NaN, 0, 0], [1.5, 0, 0, 0], [[1], 0, 0, 0]]) { R({ a: 'in', n: S.n + 1, s: [v] }); R({ a: 'in', n: S.n + 1, s: [q, v] }); }
+        for (const v of [...bad, [1, 2, 3], [1, 0, 0, 0, 0], ['1', 0, 0, 0], [1 << 20, 0, 0, 0], [-1, 0, 0, 0], [1, 1e9, 0, 0], [1, 0, 1e9, 0], [1, 0, 0, 9], [1, NaN, 0, 0], [1.5, 0, 0, 0], [[1], 0, 0, 0]]) { R({ a: 'in', n: S.n + 1, s: [v] }); R({ a: 'in', n: S.n + 1, s: [q, v] }); }
         R({ a: 'in', n: 1, s: Array(5000).fill(q) }); R({ a: 'in', n: 5, s: [q] }); R({ a: 'in', n: 0, s: [q] });
         await W.run(0.3);
         ok(S.n === 0 && T.live, 'steps that are none are not made', S.n);

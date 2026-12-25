@@ -3592,6 +3592,7 @@ room's; hud-verify, theme-verify, host-run and the page audit follow the new HUD
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-25 | **Pool and the shooting range are files of their own (`ATCPool.js`, `ATCRange.js`), fetched when opened and dropped when left** | The user: the userscript had reached 35,395 lines, and "the major games like pool and Range should go in their separate files … and unloads if switched to another game". Every portal page now loads 255 KB instead of 972. How: `tools/games.js`, `pool-dev/README.md` |
 | 2026-12-24 | **WebGL2 draws the scene; Canvas2D keeps the marks and is the fallback** | The user wanted real shading and more speed. On an office Intel GPU, Max at 2× went from 30 to 59 fps while aiming. No library, so nothing is added to the userscript but the module |
 | 2026-12-24 | **The pub is painted and lit once, not rendered live** | The user wanted GTA VI's pub feel, "performance friendly and lightweight". Baked, it adds nothing measurable to a frame; live lights and moving people would have cost the 60 fps just won |
 | 2026-12-24 | **The 30,000-line cap on the userscript is lifted** | The user, as AimLab is to get the same treatment next, and scrapping its outdated code should make room again. The file was at 29,872; with AimLab replaced by the shooting range the same day it is at 28,975 |

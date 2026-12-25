@@ -8,7 +8,7 @@
 // Needs Node 22, Chrome and mp-server/certs (bash mp-server/make-cert.sh).
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
-const { createServer } = require('../mp-server/server');
+const { createServer } = require('../mp-server/server'), { lend } = require('../tools/games');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'pool-net-browser'));
@@ -24,12 +24,14 @@ const gamesRegistry = () => JSON.stringify({ files: { 'attendance_widget_registr
     gamesUnlock: { n: 1, tags: GAMES.open ? { [GAMES.tag]: { at: new Date().toISOString(), n: 0 } } : {} } }) } } });
 const GAMES_PRESET = '<script>localStorage.setItem("atc_games_secret", "' + GAMES.secret + '"); localStorage.setItem("atc_games_ok", String(Date.now() + 864e5));</script>';
 
+// Inside ATCPool.js.
+const POOL_PROBE = { pool: 'Object.defineProperties(window.__probe, Object.getOwnPropertyDescriptors({ S: poolS, get mode() { return poolMode; }, poolNetHash, poolCanAct, poolRemoteTurn }));\n' };
 function page(name) {
     let script = fs.readFileSync(path.join(ROOT, 'AttendanceTimeCheckerPlus.js'), 'utf8');
     const end = script.lastIndexOf('})();');
     const probe = `
     lbDisplayName = ${JSON.stringify(name)};
-    window.__probe = { S: poolS, N: poolNet, get mode() { return poolMode; }, poolNetHash, poolCanAct, poolRemoteTurn };
+    window.__probe = { N: poolNet };
 `;
     script = script.slice(0, end) + probe + script.slice(end);
     return `<!doctype html><html><head><meta charset="utf-8"><title>Attendance</title></head>
@@ -82,7 +84,7 @@ async function browser(name) {
                 if (m.params.request.method === 'OPTIONS') send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 204, responseHeaders: cors });
                 else send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
                     responseHeaders: cors.concat([{ name: 'Content-Type', value: 'application/json' }]), body: Buffer.from(gamesRegistry()).toString('base64') });
-            } else send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'BlockedByClient' });
+            } else if (!lend(send, m.params.requestId, m.params.request.url, POOL_PROBE)) send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'BlockedByClient' });
         }
         if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     });
@@ -137,7 +139,7 @@ async function browser(name) {
     const [A, B] = await Promise.all([browser('Ali'), browser('Bea')]);
     for (const T of [A, B]) {
         await T.waitFor("!!window.switchGame && !!document.getElementById('pool-root')", 15000);
-        await T.ev("window.switchGame('pool')");
+        await T.ev("window.switchGame('pool')"); await T.waitFor("!!window.__probe.S && window.__probe.S.running", 9000);
         await T.waitFor("!!document.querySelector('#pool-root .pool-hud')", 8000);
         // Game mode › Online › the server › Connect.
         await T.click('#pool-root [data-ph="mode"]');

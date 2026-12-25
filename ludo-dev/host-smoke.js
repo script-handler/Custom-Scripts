@@ -177,7 +177,7 @@ const EXPORTS = `
         revalidateAchievements, collectGameBests, buildPlayerSnapshot,
         applyPlayerRecordToLocal, ACHIEVEMENTS, ACHIEVEMENT_XP, achTier, achMedal, achRarestFirst,
         collectGameModeBests, applySnakeModeBests, LB_BOARDS,
-        ACCOUNT_KEYS, RG_LIST, rgS, achOn, lbBoardRowsHtml, atcGamePlaying,
+        ACCOUNT_KEYS, RG_LIST, gameMods, achOn, lbBoardRowsHtml, atcGamePlaying,
         set board(v) { leaderboardData = v; }, set me(v) { lbClientId = v; }, set game(v) { currentGame = v; },
         AC_MAX_XP_PER_GAME, LUDO_CANVAS_W, LUDO_CANVAS_H, LUDO_SAFE_RING,
         get userXP() { return userXP; },
@@ -242,8 +242,8 @@ head('Achievement icons (POOL_V2_PLAN.md, Achievement icons)');
     ok('no two share a glyph', new Set(keys.map(k => A[k].d)).size === keys.length);
     const by = {};
     keys.forEach(k => { const t = H.achTier(k); by[t] = (by[t] || 0) + 1; });
-    ok('tiers follow ACHIEVEMENT_XP: 12 common, 28 rare, 10 epic, 2 legendary',
-       by.common === 12 && by.rare === 28 && by.epic === 10 && by.legendary === 2, JSON.stringify(by));
+    ok('tiers follow ACHIEVEMENT_XP: 12 common, 30 rare, 13 epic, 2 legendary',
+       by.common === 12 && by.rare === 30 && by.epic === 13 && by.legendary === 2, JSON.stringify(by));
     ok('Centurion and Legend are the legendary pair, Maximum is epic',
        H.achTier('centurion') === 'legendary' && H.achTier('level100') === 'legendary' && H.achTier('snookerMaximum') === 'epic');
     const leg = H.achMedal('level100', 40), lock = H.achMedal('level100', 40, true), small = H.achMedal('firstDay', 20);
@@ -524,9 +524,10 @@ head('The shooting range\'s data');
     ok('six golds in storage bring back four, silently (Dead Eye, Clean Sweep and Far Sight they cannot prove)', RANGE.filter(has).join() === 'rangeAlley,rangeDraw,rangeMedals,rangeMaster' && x.totalXP === t1, x.achievements.join());
 
     // A game in play: the countdown and the run, not the menu, a pause, the results or another game.
-    makeEl('total-time-summary'); const R = H.rgS, was = { on: R.on, state: R.state, paused: R.paused }, live = (game, on, state, paused) => { H.game = game; Object.assign(R, { on, state, paused }); return H.atcGamePlaying(); };
-    ok('a run counts as a game in play', live('aim', true, 'run', false) && !live('aim', true, 'menu', false) && !live('aim', true, 'run', true) && !live('aim', true, 'done', false) && !live('snake', true, 'run', false));
-    Object.assign(R, was); H.game = 'snake'; delete elements['total-time-summary'];
+    // The range's own word for it, if its file is there (which runs count: aim-dev/range-verify.js).
+    makeEl('total-time-summary'); const live = (game, is) => { H.game = game; if (is === null) delete H.gameMods.aim; else H.gameMods.aim = { live: () => is }; return H.atcGamePlaying(); };
+    ok('a run counts as a game in play', live('aim', true) && !live('aim', false) && !live('aim', null) && !live('snake', true));
+    delete H.gameMods.aim; H.game = 'snake'; delete elements['total-time-summary'];
     Object.keys(store).forEach(k => { if (!(k in kept)) delete store[k]; }); Object.assign(store, kept); Object.assign(x, JSON.parse(saved));
 }
 

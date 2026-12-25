@@ -18,8 +18,8 @@
     if (Q.get('theme') === 'cyber') document.getElementById('total-time-summary').classList.add('retro-theme');
     if (Q.has('w')) document.getElementById('aim-root').style.width = Q.get('w') + 'px';
 </script>
-<script src="../pool-dev/pool-physics.js"></script><script src="../pool-dev/pool-camera.js"></script><script src="../pool-dev/pool-render.js"></script><script src="../pool-dev/pool-gpu.js"></script><script src="../pool-dev/pool-sound.js"></script>
-<script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-sound.js"></script><script src="range-ui.js"></script><script src="range-hud.js"></script><script src="range-climb.js"></script><script src="range-map.js"></script>
+<script src="../pool-dev/pool-kit.js"></script><script src="../pool-dev/pool-gpu.js"></script><script src="../pool-dev/pool-sound.js"></script>
+<script src="range-stay.js"></script><script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-sound.js"></script><script src="range-ui.js"></script><script src="range-hud.js"></script><script src="range-climb.js"></script><script src="range-map.js"></script>
 <script>
     if (Q.has('pick')) localStorage.setItem('rangeSettings', JSON.stringify(Object.assign(lsJSON('rangeSettings', {}), { pick: Q.get('pick') })));
     if (Q.has('bests')) localStorage.setItem('rangeBests', Q.get('bests'));

@@ -212,18 +212,6 @@
         };
     }
 
-    // mulberry32. The physics never draws from it; racks and the CPU do, so a seed replays a frame.
-    function ppRandom(seed) {
-        let a = seed >>> 0;
-        return function () {
-            a = (a + 0x6D2B79F5) >>> 0;
-            let t = a;
-            t = Math.imul(t ^ (t >>> 15), t | 1);
-            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-    }
-
     // 8-ball rack: apex on the foot spot, the 8 mid third row, a solid and a stripe
     // in the back corners; `rng` shuffles the rest and jitters each ball by a hair.
     function ppRack(w, rng) {

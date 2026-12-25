@@ -1,7 +1,7 @@
     // ═══════════════════════════════════════════════════════════════════
     // GAME GPU — the WebGL2 layer pool, snooker and the shooting range draw with
     // ═══════════════════════════════════════════════════════════════════
-    //   pglOpen, pglPrograms, pglReady   a context, its programs (linked in the background) and its frame block
+    //   pglOpen, pglPrograms, pglReady   a context, its programs (linked in the background) and its frame block; pglShut: gone
     //   pglMesh, pglTex, pglGrid …       geometry and images on it
     //   pglFit, pglPace                  the canvas's size: a view's own, its resolution following late frames
     //   pglBrush, pglBuild               a room made once: surfaces painted with their light on, props already lit
@@ -17,6 +17,11 @@
         canvas.addEventListener('webglcontextrestored', () => { G.lost = false; init(G); });
         init(G);
         return G;
+    }
+    // The game goes: the driver gets its memory back now, not when the page's garbage is next collected.
+    function pglShut(G) {
+        const x = G.gl.getExtension('WEBGL_lose_context');
+        G.canvas.width = G.canvas.height = 1; if (x) x.loseContext();
     }
     // src: { name: [vertex, fragment] }, frag put before every fragment shader. floats: the frame block's size (Fr, std140).
     // units: sampler names, each its own texture unit; names: the programs' other uniforms.

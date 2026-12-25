@@ -77,7 +77,7 @@
     }
     // For XP and badges: fair: it counted (people on both sides, two minutes of it); under: won with fewer than they were.
     function raAward(r, B) { const m = r.match, won = m.win === r.side, a = { won, fair: !!m.win, kills: r.tally.kills, under: won && raOf(m, r.side).length < raOf(m, raOther(r.side)).length }; if (a.under) B.under = 1; return a; }
-    if (RG_MORE.teams) Object.assign(RG_MORE.teams, { name: 'Team Deathmatch', tag: 'Teams', kind: 'teams', unit: 'wins', with: 'online, 1 to 4 a side', about: 'Red against blue. The first side to its kills wins, or whoever leads after eight minutes. The fallen leave ammunition; planes drop more.', say: 'Stay in cover. You choose your gun each time you come back.', par: [50, 20, 5], lobby: true, leave: 'Leave the game', again: 'To the teams', event: raEvent, draw: raDraw, print: raPrint, result: raResult, award: raAward });
+    if (RG_MORE.teams) Object.assign(RG_MORE.teams, { name: 'Team Deathmatch', tag: 'Teams', kind: 'teams', unit: 'wins', with: 'online, 1 to 4 a side', about: 'Red against blue. The first side to its kills wins, or whoever leads after eight minutes. The fallen leave ammunition; planes drop more.', say: 'Stay in cover. You choose your gun each time you come back.', par: RG_PAR.teams, lobby: true, leave: 'Leave the game', again: 'To the teams', event: raEvent, draw: raDraw, print: raPrint, result: raResult, award: raAward });
 
     // ── The lobby's part ──────────────────────────────────────────────
     // T: your table, or none. h: the lobby's own pieces (range-lobby.js).

@@ -16,7 +16,7 @@
     //   poolNetLeave()            out of the room
     //   poolNetFind(again)        the servers the gist lists, each asked if it is up (again: Refresh)
     //   poolNetSay(text)          a reaction or message (30 characters), shown on both tables for 4 s
-    // The engine hooks in through poolNet.on (start, closed, invite); pool-game.js sets them.
+    // Stays in the widget, whichever game is there: the engines hook in through poolNet.on (pool-game.js start and closed, ludo, range).
     // poolNet.transport is a test seam: (url, handlers) → { send, close }.
 
     const POOL_NET_PORT = 7777;
@@ -311,6 +311,16 @@
     }
     // What each seat is saying now (a bubble lasts 4 s): { 1: text | '', 2: text | '' }.
     const poolNetSaying = () => { const out = {}, now = Date.now(); [1, 2].forEach(s => { const w = poolNet.said[s]; out[s] = w && now - w.at < POOL_NET_SAY_MS ? w.text : ''; }); return out; };
+    // Each frame of a room (pool's, or a game of Ludo) is filed once on this browser, a reload's replay included.
+    function poolNetMarkAwarded(roomId, n) {
+        let rec = null;
+        try { rec = JSON.parse(localStorage.getItem('poolNetAwarded') || 'null'); } catch (_) {}
+        if (!rec || rec.room !== roomId || !Array.isArray(rec.frames)) rec = { room: roomId, frames: [] };
+        if (rec.frames.indexOf(n) >= 0) return false;
+        rec.frames.push(n);
+        try { localStorage.setItem('poolNetAwarded', JSON.stringify(rec)); } catch (_) {}
+        return true;
+    }
     function poolNetResult(frame, winner) { const N = poolNet; if (N.room) poolNetRaw({ t: 'result', room: N.room.id, frame, winner }); }
     function poolNetLeave() {
         const N = poolNet;

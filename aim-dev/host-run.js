@@ -4,11 +4,11 @@
 //   "C:/Program Files/nodejs/node.exe" aim-dev/host-run.js [outDir]
 //
 // Same stand-in portal as pool-dev/host-run.js (the portal URL is intercepted, everything else
-// fails at once). A test-only probe is appended inside the script's closure to read the range's state.
+// fails at once, but for the games' own files). Test-only probes inside the widget and inside ATCRange.js read their state.
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..'), { serve } = require('../tools/games');
 const OUT = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(os.tmpdir(), 'range-host-run'));
 const PORTAL = 'https://globalportal.mtbc.com/#/time-absence/attendence-record';
 const CHROME = require('../pool-dev/browser').browserPath();
@@ -16,14 +16,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SECRET = '5eed'.repeat(16), TAG = crypto.createHash('sha256').update(SECRET).digest('hex').slice(0, 32);
 const registry = () => JSON.stringify({ files: { 'attendance_widget_registry.json': { content: JSON.stringify({ lastUpdated: new Date().toISOString(), players: [], gamesUnlock: { n: 1, tags: { [TAG]: { at: new Date().toISOString(), n: 0 } }, grants: {} } }) } } });
 
-function page(extra) {
+// The page, and the widget in it: written into it, or (from: an address) fetched by the loader that INSTALLATION.md gives.
+function page(extra, from) {
     let script = fs.readFileSync(path.join(ROOT, 'AttendanceTimeCheckerPlus.js'), 'utf8');
     const end = script.lastIndexOf('})();');
     const probe = `
-    window.__rg = { S: rgS, rgPlay, rgPause, rgMenu, rgEnd, rgShown, rgWake, rgMedal, sndS, collectGameModeBests, ACHIEVEMENTS, awardGameXP, setBoard(a) { leaderboardData = a; }, get xp() { return userXP; }, get currentGame() { return currentGame; }, get prefs() { return userPreferences; }, applyPreferences };
+    window.__rg = { gameMods, rgMedal, collectGameModeBests, ACHIEVEMENTS, awardGameXP, setBoard(a) { leaderboardData = a; }, get xp() { return userXP; }, get currentGame() { return currentGame; }, get prefs() { return userPreferences; }, applyPreferences };
 `;
     script = script.slice(0, end) + probe + (extra || '') + script.slice(end);
-    return `<!doctype html><html><head><meta charset="utf-8"><title>Attendance</title></head>
+    const run = from ? `(async () => { const url = "${from}?v=" + Date.now(); const res = await fetch(url); const code = await res.text(); eval(code); })();` : script.replace(/<\/script/gi, '<\\/script');
+    page.script = script; return `<!doctype html><html><head><meta charset="utf-8"><title>Attendance</title></head>
 <style>body { margin: 0; background: #1b1d2a; } @media (prefers-color-scheme: light) { body { background: #eef1f6; } }</style>
 <body><div class="main-attendance-table"><table><tbody id="rows"></tbody></table></div>
 <script>(function () { const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' }));
@@ -31,28 +33,35 @@ const d = String(now.getMonth() + 1).padStart(2, '0') + '/' + String(now.getDate
 document.getElementById('rows').innerHTML = '<tr><td>1</td><td>' + d + '</td><td>Mon</td><td>09:00:00</td><td>In</td></tr>'; })();
 window.$ = sel => ({ before: el => { const t = document.querySelector(sel); if (t) t.parentNode.insertBefore(el, t); } });</script>
 <script>localStorage.setItem("atc_games_secret", "${SECRET}"); localStorage.setItem("atc_games_ok", String(Date.now() + 864e5));</script>
-<script>${script.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+<script>${run}</script></body></html>`;
 }
 
+// Inside ATCRange.js: gone with it, and there again with the next copy.
+const INSIDE = 'if (window.__rg) Object.assign(window.__rg, { S: rgS, rgPlay, rgPause, rgMenu, rgEnd, rgShown, rgWake, sndS });\n';
 // Headless Chrome on the stand-in portal, the real userscript loaded: { send, ev, errors, proc, ws, bail }.
 // Keystorm's run and tools/page-perf.js boot through this too; gpu: true keeps the GPU (real compositing, canvas and WebGL).
+// from: the address the published loader fetches the widget from (else it is written into the page); probe: code inside the widget; inside: { pool, aim } inside the games' files; files: (url) => text, or a number to answer with, in place of the real ones.
 async function boot(opts) {
-    const port = 9700 + Math.floor(Math.random() * 200), gpu = opts && opts.gpu;
+    const gpu = opts && opts.gpu;
     const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'aim-host-'));
     // Chrome must be dead before its profile can go (Windows keeps the files locked): kill it synchronously.
     process.on('exit', () => { try { require('child_process').execSync('taskkill /pid ' + proc.pid + ' /T /F', { stdio: 'ignore' }); } catch (_) {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch (_) {} });
-    const proc = spawn(CHROME, ['--headless=new', ...(gpu ? ['--enable-gpu-rasterization', '--ignore-gpu-blocklist'] : ['--disable-gpu']), '--mute-audio', '--remote-debugging-port=' + port, '--user-data-dir=' + prof,
+    const proc = spawn(CHROME, ['--headless=new', ...(gpu ? ['--enable-gpu-rasterization', '--ignore-gpu-blocklist'] : ['--disable-gpu']), '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + prof,
         // The stand-in portal has no address, so Chrome takes it for a public page and keeps it from this PC's own server; the real one is on the office network.
         '--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets', '--no-first-run', '--no-default-browser-check', '--window-size=1400,1000', 'about:blank'], { stdio: 'ignore' });
     const bail = setTimeout(() => { console.log('✗ TIMEOUT'); try { proc.kill(); } catch (_) {} process.exit(2); }, 300000);
+    // Port 0: a free one of Chrome's own choice, written into its profile. Two suites that drew the same number shared one browser.
     let target;
-    for (let i = 0; i < 80 && !target; i++) { await sleep(200); try { target = (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find(t => t.type === 'page'); } catch (_) {} }
+    for (let i = 0; i < 80 && !target; i++) { await sleep(200); try { const port = fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0].trim(); target = (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find(t => t.type === 'page'); } catch (_) {} }
     if (!target) { console.log('✗ Chrome did not start'); process.exit(2); }
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise(r => ws.addEventListener('open', r));
     let id = 0;
-    const pending = {}, errors = [], html = page(opts && opts.probe);
-    const send = (method, params) => new Promise(r => { const n = ++id; pending[n] = r; ws.send(JSON.stringify({ id: n, method, params })); });
+    const pending = {}, errors = [], html = page(opts && opts.probe, opts && opts.from);
+    // A suite still waiting for an answer when the browser goes would wait for ever; one that is done may close it as it likes.
+    const gone = () => { console.log('✗ the browser went away'); process.exit(2); };
+    const send = (method, params) => new Promise(r => { if (ws.readyState !== 1) gone(); const n = ++id; pending[n] = r; r.for = method; ws.send(JSON.stringify({ id: n, method, params })); });
+    ws.addEventListener('close', () => { if (Object.values(pending).some(r => r.for.startsWith('Runtime.'))) gone(); });
     ws.addEventListener('message', e => {
         const m = JSON.parse(e.data);
         if (m.id && pending[m.id]) { pending[m.id](m); delete pending[m.id]; return; }
@@ -63,7 +72,11 @@ async function boot(opts) {
                 const cors = [{ name: 'Access-Control-Allow-Origin', value: 'https://globalportal.mtbc.com' }, { name: 'Access-Control-Allow-Headers', value: 'Authorization, Accept' }, { name: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' }];
                 if (m.params.request.method === 'OPTIONS') send('Fetch.fulfillRequest', { requestId: rid, responseCode: 204, responseHeaders: cors });
                 else send('Fetch.fulfillRequest', { requestId: rid, responseCode: 200, responseHeaders: cors.concat([{ name: 'Content-Type', value: 'application/json' }]), body: Buffer.from(registry()).toString('base64') });
-            } else send('Fetch.failRequest', { requestId: rid, errorReason: 'BlockedByClient' });
+            } else {
+                const own = opts && opts.from && u.startsWith(opts.from) ? page.script : opts && opts.files && opts.files(u), text = own === undefined || own === null || own === false ? serve(u, Object.assign({ aim: INSIDE }, opts && opts.inside)) : own;
+                if (text === null) send('Fetch.failRequest', { requestId: rid, errorReason: 'BlockedByClient' });
+                else send('Fetch.fulfillRequest', { requestId: rid, responseCode: typeof text === 'number' ? text : 200, responseHeaders: [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Content-Type', value: 'text/plain; charset=utf-8' }], body: Buffer.from(String(text)).toString('base64') });
+            }
         }
         if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     });
@@ -97,7 +110,7 @@ async function main() {
     await ev("window.switchGame('aim')");
     ok('the range opens', await waitFor("!!document.querySelector('#aim-root .rg-hud') && window.__rg.currentGame === 'aim'"));
     ok('…named Shooting Range, in the title and on its button', (await ev("document.getElementById('game-title').textContent + '|' + document.getElementById('game-switch-aim').title")).split('|').every(t => /Shooting Range/.test(t)));
-    ok('the hall is built and lit in the background', await waitFor(S + '.lit >= 1', 8000), await ev('({ G: !!' + S + '.G, at: ' + S + '.G && ' + S + '.G.at, lit: ' + S + '.lit })'));
+    ok('the hall is built and lit in the background', await waitFor('!!' + S + ' && ' + S + '.lit >= 1', 8000), await ev('({ G: !!' + S + '.G, at: ' + S + '.G && ' + S + '.G.at, lit: ' + S + '.lit })'));
     ok('six things to shoot, one picked', await ev("document.querySelectorAll('.rg-row').length === 6 && document.querySelectorAll('.rg-row[aria-selected=\"true\"]').length === 1"));
     await sleep(80); const idle0 = await ev(S + '.raf'); await sleep(300);
     ok('the menu asks for no frames once drawn', await ev(S + '.raf === 0'), idle0);
@@ -124,7 +137,7 @@ async function main() {
     await ev(S + '.ads = false'); await press('KeyR'); await sleep(120); ok('R reloads', await ev(S + '.run.reload > 0')); await shot('4-reload');
     await press('Escape'); ok('Esc pauses', await ev(S + ".paused && document.querySelector('.rg-hud').dataset.state === 'pause'")); await sleep(80);
     const c0 = await ev(S + '.run.clock'); await shot('5-paused'); await sleep(300); ok('…and the clock stands still', await ev(S + '.run.clock') === c0);
-    await press('Space'); await lock(); await sleep(200); ok('Space goes on', await ev('!' + S + '.paused && ' + S + '.run.clock > ' + c0));
+    await press('Space'); await lock(); ok('Space goes on', await waitFor('!' + S + '.paused && ' + S + '.run.clock > ' + c0, 2000), await ev('({ paused: ' + S + '.paused, locked: ' + S + '.locked, phase: ' + S + '.run.phase, on: ' + S + '.run.clock - ' + c0 + ' })'));
     const xp0 = await ev('window.__rg.xp.totalXP');
     await ev('(() => { const r = ' + S + ".run, t = r.w.targets.filter(t => !t.no); t.forEach((q, i) => { if (q.st !== 'hit' && i < t.length - 1) { q.st = 'hit'; r.hits++; r.shots++; } }); r.clock = 12; window.__rg.rgEnd(r); return 1; })()");
     ok('the end shows the result', await waitFor(S + ".state === 'done' && !!document.querySelector('.rg-big')", 2000)); await ev("document.querySelector('.rg-btns [data-act=\"play\"]').click()"); ok('…and a click still in the air does not start another', await ev(S + ".state === 'done'")); await sleep(650); await shot('6-result');
@@ -173,7 +186,7 @@ async function main() {
     head('leaving');
     await ev("window.__rg.rgPlay('depot')"); await lock(); await sleep(150); ok('a run has the hall\'s sound', await ev("window.__rg.sndS.scene === 'range'"));
     await ev("window.switchGame('snake')"); await sleep(200); ok('leaving mid-run drops it, its sound and its frames', await ev('!' + S + '.on && ' + S + ".run === null && window.__rg.sndS.scene === '' && " + S + '.raf === 0'));
-    await ev("window.switchGame('aim')"); ok('coming back opens the menu', await waitFor(S + ".on && " + S + ".state === 'menu' && " + S + '.lit >= 1'));
+    await ev("window.switchGame('aim')"); ok('coming back opens the menu', await waitFor("!!window.__rg.gameMods.aim && " + S + ".on && " + S + ".state === 'menu' && " + S + '.lit >= 1'));
     ok('AimLab\'s badges are retired, the range has seven', await ev("(() => { const A = window.__rg.ACHIEVEMENTS; return ['sharpshooter', 'lightning', 'aimSprinter', 'aimSurvivor', 'aimGiantSlayer', 'aimCampaigner'].every(k => A[k].retired) && Object.keys(A).filter(k => /^range/.test(k) && !A[k].retired).length === 7; })()"));
     ok('no page errors', errors.length === 0, errors.slice(0, 5));
 
@@ -182,4 +195,4 @@ async function main() {
     process.exit(fail ? 1 : 0);
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(2); });
-module.exports = { boot, sleep };
+module.exports = { boot, sleep, INSIDE };

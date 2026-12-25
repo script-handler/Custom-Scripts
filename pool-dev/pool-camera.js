@@ -13,10 +13,6 @@
     const PC_NEAR = 4;                 // near plane, table units in front of the eye
     const PC_MARGIN = 8;               // 2D fit margin, px
 
-    const pcSub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
-    const pcDot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
-    const pcCross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-    const pcNorm = p => { const l = Math.hypot(p[0], p[1], p[2]) || 1; return [p[0] / l, p[1] / l, p[2] / l]; };
     const pcLerp = (a, b, t) => a + (b - a) * t;
     const pcLerp3 = (a, b, t) => [pcLerp(a[0], b[0], t), pcLerp(a[1], b[1], t), pcLerp(a[2], b[2], t)];
 
@@ -193,8 +189,6 @@
             up: pcNorm(pcLerp3(a.up, b.up, t)), F: pcLerp(a.F, b.F, t), W: b.W, H: b.H,
         };
     }
-
-    const pcEase = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
     // A view is a pose made usable: toCam (world → camera, z = depth),
     // toScr (camera → [sx, sy, px-per-unit]), project, unproject.

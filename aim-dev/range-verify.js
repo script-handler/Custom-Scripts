@@ -1,7 +1,7 @@
-// The shooting range, checked without a browser: the courses, the rules, what a run is worth, the sounds, the splice and the
-// host's wiring.   "C:/Program Files/nodejs/node.exe" aim-dev/range-verify.js        (host-run.js plays it for real)
+// The shooting range, checked without a browser: the courses, the rules, what a run is worth, the sounds, its file (ATCRange.js) and
+// the host's wiring.   "C:/Program Files/nodejs/node.exe" aim-dev/range-verify.js        (host-run.js plays it for real)
 const fs = require('fs'), path = require('path'), load = require('./load');
-const { BLOCKS, devBlock, locate, TARGET, trim } = require('./reinsert'), { play, route, clear, SKILLS, R } = require('./range-bot');
+const games = require('../tools/games'), { TARGET, trim } = games, { play, route, clear, SKILLS, R } = require('./range-bot');
 let pass = 0, fail = 0;
 const ok = (name, c, d) => { if (c) pass++; else { fail++; console.log('  ✗ ' + name + (d === undefined ? '' : ' — ' + JSON.stringify(d))); } }, sec = t => console.log('── ' + t);
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e, DT = 1 / 60, seq = (...v) => () => (v.length > 1 ? v.shift() : v[0]);
@@ -85,8 +85,8 @@ sec('on your feet');
     { const r = start('line'); press(r, { jump: true, roll: true, melee: true }, 0.05, { duck: true }); ok('behind the booth your feet stay put', r.z === 0 && !r.act && !r.duck); }
     // An hour of nonsense: nobody leaves the course, or ends up in a wall.
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, lost = { out: 0, wall: 0, odd: 0, stuck: 0 };
-    for (const id of Object.keys(R.RG_COURSES)) for (let g = 0; g < 14; g++) { const r = start(id); let f = 1, s = 0, long = 0; for (let i = 0; i < 2500 && !r.over; i++) {
-        if (rnd() < 0.03) { f = Math.floor(rnd() * 3) - 1; s = Math.floor(rnd() * 3) - 1; } r.yaw += (rnd() - 0.5) * 0.3; const dt = [0.004, DT, 1 / 30, 0.05][Math.floor(rnd() * 4)]; R.rgStep(r, dt, { f, s, run: rnd() < 0.7, duck: rnd() < 0.2, jump: rnd() < 0.05, roll: rnd() < 0.04, melee: rnd() < 0.03, trig: rnd() < 0.05 }); r.ev.length = 0; long = r.act ? long + dt : 0;
+    for (const id of Object.keys(R.RG_COURSES)) for (let g = 0; g < 14; g++) { const r = start(id); let f = 1, s = 0, long = 0, was = null; for (let i = 0; i < 2500 && !r.over; i++) {
+        if (rnd() < 0.03) { f = Math.floor(rnd() * 3) - 1; s = Math.floor(rnd() * 3) - 1; } r.yaw += (rnd() - 0.5) * 0.3; const dt = [0.004, DT, 1 / 30, 0.05][Math.floor(rnd() * 4)]; R.rgStep(r, dt, { f, s, run: rnd() < 0.7, duck: rnd() < 0.2, jump: rnd() < 0.05, roll: rnd() < 0.04, melee: rnd() < 0.03, trig: rnd() < 0.05 }); r.ev.length = 0; long = r.act && r.act === was ? long + dt : 0; was = r.act;    // one move: a slash may run into a roll or a vault
         if (long > 1) lost.stuck++; if (![r.x, r.y, r.z, r.vx, r.vy, R.rgEye(r)].every(Number.isFinite) || r.z < 0 || R.rgEye(r) < 0.4) lost.odd++; if (r.act && r.act.k === 'vault') continue; if (r.w.at(Math.floor(r.x), Math.floor(r.y)) === ' ') lost.out++; if (away(r.w, r.x, r.y) < 0.294) lost.wall++;
     } }
     ok('random play never leaves a course, enters a wall or sticks in a move', Object.values(lost).every(v => v === 0), lost);
@@ -147,12 +147,20 @@ sec('the trigger');
     const inRoll = s => { r.act = { k: 'roll', t: 0.72 - s, T: 0.72, way: [0, 1], side: 0, ahead: 1 }; r.cool = 0; const n = r.shots; press(); for (let i = 0; i < 30; i++) tick(); return r.shots - n; }; ok('a press late in a roll fires as you come up; an early one is gone', inRoll(0.1) === 1 && inRoll(0.4) === 0);
 }
 
-sec('in the userscript');
-const src = fs.readFileSync(TARGET, 'utf8').replace(/\r\n/g, '\n');
-for (const b of BLOCKS) { const at = locate(src, b); ok('the ' + b.name + ' block is what aim-dev/ has', trim(src.slice(at.start, at.end)) === trim(devBlock(b, '\n'))); }
+sec('is it being played');
 {
-    const css = fs.readFileSync(path.join(__dirname, 'range-theme.css'), 'utf8'), at = s => src.split(s).length - 1; ok('the theme is safe in a template literal', !/[\\`]|\$\{/.test(css)); ok('…and every rule is the range\'s own', css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => /\{/.test(l) && !/^\s*@/.test(l)).every(l => /\.rg-/.test(l)), css.split('\n').filter(l => /\{/.test(l) && !/^\s*@|\.rg-|\/\*/.test(l)));
-    ok('nothing of AimLab\'s engine is left', !/\baimS\b|\binitAimLab\b|\baimDetach\b|AIM_SCEN|\.aim-hud|aimChaosHighScore/.test(src)); ok('the panel, leaving it, its theme and "is a game being played" are wired', /start: \(\) => initRange\(\), shown: \(\) => rgSyncScoreBtn\(\)/.test(src) && at("rgDetach();\n") === 1 && /rgOnThemeChange === 'function'\) rgOnThemeChange\(\)/.test(src) && /case 'aim': return rgLive\(\);/.test(src));
+    const L = load(), S = L.rgS, F = L.RG_FACE, live = (on, state, paused) => { Object.assign(S, { on, state, paused }); return F.live(); };
+    ok('the countdown and the run; not the menu, a pause, the result or another panel', live(true, 'run', false) && !live(true, 'menu', false) && !live(true, 'run', true) && !live(true, 'done', false) && !live(false, 'run', false));
+    ok('the widget\'s boards and medals are the events\' own', Object.keys(L.RG_PAR).join() === L.rgAll().join() && L.rgAll().every(id => L.rgCard(id).par.join() === L.RG_PAR[id].join()) && L.rgAll().every(id => L.rgPts(id) === !['alley', 'loop', 'depot', 'draw'].includes(id)));
+    L.rnNet.table = { live: true }; const stay = F.busy(); L.rnNet.table = { live: false }; ok('only a match that is on keeps the file here', stay && !F.busy() && (L.rnNet.table = null, !F.busy()));
+}
+
+sec('in its file, and in the widget');
+const host = fs.readFileSync(TARGET, 'utf8'), src = host.replace(/\r\n/g, '\n'), made = games.build(host);
+ok('ATCRange.js is what aim-dev/ and pool-dev/ say', trim(fs.readFileSync(path.join(__dirname, '..', 'ATCRange.js'), 'utf8')) === trim(made.files.aim)); ok('…and so is what the widget keeps', trim(games.renewed(host, made.block)) === trim(host));
+{
+    const css = fs.readFileSync(path.join(__dirname, 'range-theme.css'), 'utf8'), at = s => src.split(s).length - 1; ok('the theme is safe in its file', games.cssProblem(css) === null, games.cssProblem(css)); ok('…and every rule is the range\'s own', css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => /\{/.test(l) && !/^\s*@/.test(l)).every(l => /\.rg-/.test(l)), css.split('\n').filter(l => /\{/.test(l) && !/^\s*@|\.rg-|\/\*/.test(l)));
+    ok('nothing of AimLab\'s engine is left', !/\baimS\b|\binitAimLab\b|\baimDetach\b|AIM_SCEN|\.aim-hud|aimChaosHighScore/.test(src)); ok('the panel, leaving it, its theme and "is a game being played" are wired', /aim: \{ el: 'aim-root'[^\n]*start: \(\) => gameOpen\('aim'\), shown: \(\) => gameMods\.aim\?\.score\(\)/.test(src) && /case 'aim':\n\s+case 'pool':\n\s+gameLeave\(currentGame\);/.test(src) && at('Object.values(gameMods).forEach(g => g.theme());') === 1 && /case 'pool': case 'aim': return !!gameMods\[currentGame\] && gameMods\[currentGame\]\.live\(\);/.test(src));
     const board = src.match(/aim:      \{ icon: 'g-aim'[\s\S]*?\n        pool:/)[0], modes = [...board.match(/modes: \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]), key = (f => m => f(m, R.rgPts))(new Function('m', 'rgPts', 'return ' + src.match(/const rangeKey = m => (.*);/)[1]));
     ok('a board for each, in the menu\'s order, the zombies last', modes.join() === [...R.RG_LIST, 'horde', 'squad', 'teams'].join(), modes); ok('…under keys sync.yml takes, times under reflex: (it keeps the lower)', key('horde') === 'aim:hordeSolo' && key('squad') === 'aim:hordeSquad' && key('teams') === 'aim:teamWins' && R.RG_LIST.every(m => /^[a-z]+:[a-zA-Z]+$/.test(key(m)) && key(m).startsWith('reflex:') === !R.rgPts(m)), R.RG_LIST.map(key));
     ok('the bests are the account\'s: a logout clears them', /ACCOUNT_KEYS = \[[^\]]*'rangeBests'/.test(src)); const six = ['rangeAlley', 'rangeClean', 'rangeLine', 'rangeLong', 'rangeDraw', 'rangeMedals', 'rangeMaster'];

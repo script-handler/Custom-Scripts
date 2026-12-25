@@ -40,21 +40,20 @@
     // Course maps, a metre a letter, the far end first:
     //   # wall  - low wall  o barrel  x crate  X two crates  S start  F finish
     //   a–i a target of zone 1–9, A–I one that slides, 1–9 a no-shoot of that zone; ! @ $ % ^ & * + = the floor that calls zone 1–9 up
-    // par: gold, silver, bronze (s).
     const RG_CALL = '!@$%^&*+=';
     const RG_COURSES = {
-        alley: { name: 'The Alley', gun: 'pistol', tag: 'Short', par: [11, 16, 26], map: [
+        alley: { name: 'The Alley', gun: 'pistol', tag: 'Short', par: RG_PAR.alley, map: [
             '###########', '#FFFFFFFFF#', '#.........#', '#.e..e..5.#', '#....x....#', '#.........#', '#.........#', '#^^^^^^^^^#',
             '######...##', '#.........#', '#.d..o..D.#', '#.........#', '#....--...#', '#.........#', '#%%%%%%%%%#',
             '##...######', '#.........#', '#.c..3..c.#', '#..o...x..#', '#.........#', '#.........#', '#$$$$$$$$$#',
             '######...##', '#.........#', '#.b..b..b.#', '#.........#', '#..--.--..#', '#.........#', '#@@@@@@@@@#',
             '###...#####', '#.........#', '#.a.....a.#', '#.........#', '#...a.....#', '#.o....o..#', '#.........#', '#.........#', '#....S....#', '###########'] },
-        loop: { name: 'The Loop', gun: 'pistol', tag: 'Medium', par: [16, 24, 40], map: [
+        loop: { name: 'The Loop', gun: 'pistol', tag: 'Medium', par: RG_PAR.loop, map: [
             '#########################', '#..........%............#', '#.c....C...%...d..x..d..#', '#..........%............#', '#....3..o..%......D.....#', '#.c........%............#',
             '#$$$$$$#########^^^^^^^##', '#......#       #........#', '#.b..o.#       #.e..o.e.#', '#......#       #........#', '#...B..#       #....5...#', '#.--...#       #...--...#',
             '#......#       #........#', '#.b....#       #......e.#', '#......#       #........#', '#@@@@@@#########&&&&&&&&#', '#......#................#', '#.o....#FF..f..o........#',
             '#......#FF.......6...o..#', '#.a..a.#FF..f...........#', '#......#.......x........#', '#...a..##################', '#......#', '#.x..o.#', '#......#', '#..S...#', '########'] },
-        depot: { name: 'The Depot', gun: 'smg', tag: 'Long', par: [26, 38, 60], map: [
+        depot: { name: 'The Depot', gun: 'smg', tag: 'Long', par: RG_PAR.depot, map: [
             '###########################', '#.........#.......#.......#', '#.f..X..f.&...e...^..d..X.#', '#.........&.......^.......#', '#...6.....&.o...E.^.D...d.#',
             '#.........&.......^.......#', '#.f..X....#..x..5.#..X....#', '#.........#.......#.......#', '#****################%%%###', '#.......#.........#.......#',
             '#..X....#.h..X..h.#.c..X..#', '#.......#.........#.......#', '#g...o..+..H..8...#...C...#', '#.......+.........#.......#', '#...7...+.h.X...h.#.o..3c.#',
@@ -66,15 +65,15 @@
     // The firing line and the quick draw share a hall: booths, then lanes running out to the backstop.
     // far: how many metres out the boards stand; life: s each stays up, less that much by the end; up: how many at once, and more by the
     // end; next: s to the following one, and as much again by chance; slide: from when, how often; glide: m to a side, how fast; step: hits to the next multiplier.
-    const RG_LINE = { name: 'Firing Line', gun: 'pistol', secs: 60, par: [3200, 1900, 900], far: [7, 9, 12, 16, 21], life: [2.7, 1.1], up: [2, 2.99], next: [0.28, 0.3], slide: [0.35, 0.35], step: 5 }, RG_DRAW = { name: 'Quick Draw', gun: 'pistol', rounds: 5, par: [520, 650, 850] };
+    const RG_LINE = { name: 'Firing Line', gun: 'pistol', secs: 60, par: RG_PAR.line, far: [7, 9, 12, 16, 21], life: [2.7, 1.1], up: [2, 2.99], next: [0.28, 0.3], slide: [0.35, 0.35], step: 5 }, RG_DRAW = { name: 'Quick Draw', gun: 'pistol', rounds: 5, par: RG_PAR.draw };
     const RG_HALL = ['###############'].concat(Array(27).fill('#.............#'), ['#------.------#', '#.............#', '#......S......#', '#.............#', '###############']);
     // The long range: a tunnel, two rifles on the bench. A lamp (l) stands two metres before each row of boards, and cover a metre before.
-    const RG_LONG = { name: 'Long Range', gun: 'bolt', arms: ['bolt', 'lynx'], secs: 75, par: [4200, 2300, 1000], far: [30, 50, 70, 90, 110], life: [8, 2.5], up: [2, 1.99], next: [0.5, 0.7], slide: [0.3, 0.35], glide: [2, 0.6], step: 3, room: 'tunnel',
+    const RG_LONG = { name: 'Long Range', gun: 'bolt', arms: ['bolt', 'lynx'], secs: 75, par: RG_PAR.long, far: [30, 50, 70, 90, 110], life: [8, 2.5], up: [2, 1.99], next: [0.5, 0.7], slide: [0.3, 0.35], glide: [2, 0.6], step: 3, room: 'tunnel',
         map: Array.from({ length: 119 }, (_, i) => { const y = 118 - i; return { 0: '###############', 118: '###############', 3: '#...l..S..l...#', 4: '#-------------#', 32: '#.---......o..#', 52: '#....x.....x..#', 72: '#..o....---...#', 92: '#.X....x....X.#', 112: '#....--....o..#' }[y] || (y > 5 && y % 10 === 1 ? '#...l.....l...#' : y % 20 === 6 && y > 9 ? '##...........##' : '#.............#'); }) };
-    // Events another file brings, a card each. Besides a course's name, gun, tag and par (points): world() its place; hall what the picture calls that; begin, step(r, dt),
+    // Events another file brings, a card each. Besides a course's name, gun, tag and par (points; its marks are in range-stay.js, for the widget's boards): world() its place; hall what the picture calls that; begin, step(r, dt),
     // shot(r, o, d, wall), blow(r), result(r): its rules; ready(G), draw(S, cam, puffs, dt), event(e, S), print(…): how it shows (range-ui.js, range-hud.js).
     const RG_MORE = {};
-    const rgCard = id => RG_MORE[id] || (id === 'line' ? RG_LINE : id === 'long' ? RG_LONG : id === 'draw' ? RG_DRAW : RG_COURSES[id]), rgPts = id => id === 'line' || id === 'long' || !!RG_MORE[id];    // rgPts: ranked by points, more is better
+    const rgCard = id => RG_MORE[id] || (id === 'line' ? RG_LINE : id === 'long' ? RG_LONG : id === 'draw' ? RG_DRAW : RG_COURSES[id]);
     const RG_HEAD = 0.5, RG_MISS = 3, RG_NO = 5;                  // s off for a head; on for a target left up, for a no-shoot hit
     const RG_FALSE = 3, RG_WAIT = [1.6, 4.2], RG_BOUNCE = 0.08;   // quick draw: false starts that end it, the wait (s), a double click
 
@@ -392,8 +391,6 @@
     // A course's time so far, in seconds.
     const rgNow = r => Math.max(0, r.clock - RG_HEAD * r.heads + RG_NO * r.nos);
     function rgEnd(r) { if (r.over) return; r.over = true; r.phase = 'done'; rgSay(r, 'end'); }
-    // A result's medal: 3 gold, 2 silver, 1 bronze, 0. v: ms, or the line's points.
-    function rgMedal(id, v) { const i = v > 0 ? rgCard(id).par.findIndex(p => (rgPts(id) ? v >= p : (id === 'draw' ? v : v / 1000) <= p)) : -1; return i < 0 ? 0 : 3 - i; }
     // { value (what the board ranks), low (less is better), medal 0–3, lines [[label, text]] }. A course: the clock, less heads, plus what was left or hit wrongly.
     function rgResult(r) {
         const acc = r.shots ? Math.round(100 * (r.hits + r.nos - r.struck) / r.shots) : 0, s = v => v.toFixed(2) + ' s'; if (r.C.result) return Object.assign({ low: false, acc, medal: rgMedal(r.id, r.score), value: r.score }, r.C.result(r));

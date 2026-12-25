@@ -15,7 +15,7 @@
     var userPreferences = { gameAmbience: 'on' }, sfxS = { ac: null, out: null };
     function sfxCtx() { if (!sfxS.ac) { sfxS.ac = new AudioContext(); sfxS.out = sfxS.ac.createGain(); sfxS.out.connect(sfxS.ac.destination); } if (sfxS.ac.state === 'suspended') sfxS.ac.resume(); return sfxS.ac; }
 </script>
-<script src="pool-physics.js"></script>
+<script src="pool-kit.js"></script>
 <script src="pool-sound.js"></script>
 <script src="../aim-dev/range-sound.js"></script>
 <script>

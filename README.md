@@ -2,7 +2,7 @@
 
 A userscript for the Global Portal. On the attendance page it turns your punches into a live day: time left, when you can leave, a punch log and a mood that changes as the shift goes. Around that it adds an office game suite with a shared leaderboard and, with **Plus**, a themed portal with your own attendance data on every page.
 
-Install: see [INSTALLATION.md](INSTALLATION.md). The loader fetches `AttendanceTimeCheckerPlus.js` from this repo on every load, so everyone always runs the latest `main`. The widget then fetches its companion, `ATCShell.js`, which runs on every portal page.
+Install: see [INSTALLATION.md](INSTALLATION.md). The loader fetches `AttendanceTimeCheckerPlus.js` from this repo on every load, so everyone always runs the latest `main`. The widget then fetches its companion, `ATCShell.js`, which runs on every portal page. The two big games are files of their own, `ATCPool.js` and `ATCRange.js`: they are fetched when you open them, and leave the page again when you switch to another game.
 
 ## Your day (everyone)
 
@@ -54,12 +54,21 @@ Glassmorphic Aurora, Liquid Glass, Cyberpunk HUD, Just Business and Material You
 
 | Folder | What |
 |---|---|
-| `AttendanceTimeCheckerPlus.js` | The widget (one IIFE; a 30,000-line ceiling) |
+| `AttendanceTimeCheckerPlus.js` | The widget (one IIFE), with the small games in it |
 | `ATCShell.js` | The portal-wide companion: chip, Web Theme, portal data |
-| `pool-dev/`, `snake-dev/`, `aim-dev/`, `typist-dev/`, `ludo-dev/`, `cyber-dev/` | Game and theme sources, spliced into the widget by each folder's `reinsert.js` |
+| `ATCPool.js`, `ATCRange.js` | Pool (with Snooker, 9-Ball, Quick Fire) and the Shooting Range. **Generated, never edited by hand** |
+| `pool-dev/`, `aim-dev/` | Their sources. `node tools/games.js` makes both files, and the little of them that stays in the widget |
+| `snake-dev/`, `typist-dev/`, `ludo-dev/`, `cyber-dev/` | Game and theme sources, spliced into the widget by each folder's `reinsert.js` |
 | `shell-dev/` | ATCShell's tools: `host-run.js` (a stand-in portal with the real scripts), `compare.js`, the gap ledger |
 | `mp-server/` | The LAN server for online cue games |
-| `tools/` | `attendance-verify.js` (the attendance day, XP, streaks), `page-perf.js`, `games-key.js` |
+| `tools/` | `games.js` (above), `games-run.js` (loading, leaving and coming back to them in a real browser), `attendance-verify.js` (the attendance day, XP, streaks), `page-perf.js`, `games-key.js` |
+
+### The games in files of their own
+
+- **Fetched when opened.** The widget knows each file's version (`GAME_FILES`), asks for exactly that one, and runs it inside its own scope. It takes what else it needs from beside itself: a widget loaded from a branch takes the branch's files, one from `shell-dev/serve.js` that server's.
+- **Dropped when another game takes the panel**: code, styles, sound, graphics memory. Your frame is there when you come back. An online match keeps its game until it is over.
+- **Pushed together.** The widget and both files belong in one commit. A page that was open during a release runs the new file only if it still fits; if what the two share has changed, the panel says "ATC has been updated" and offers a reload.
+- **After any change** in `pool-dev/` or `aim-dev/`: `node tools/games.js`. It also checks that every name either side uses is there; `--check` only looks.
 
 ### Kept elsewhere
 

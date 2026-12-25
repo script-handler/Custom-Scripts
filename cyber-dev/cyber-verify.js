@@ -880,8 +880,8 @@ ok(centre.indexOf('${timeCardHTML}') !== -1 && timeCard.indexOf('${progressBarHT
 const leftPanel  = (host.match(/const leftPanelHTML = `[\s\S]*?\n        `;/) || [''])[0];
 const rightPanel = (host.match(/const rightPanelHTML = `[\s\S]*?\n        `;/) || [''])[0];
 ok(leftPanel.length > 0 && rightPanel.length > 0, 'both side-panel templates were found');
-// v8 shipped the Cyberpunk rework; Pool v2's tier boards took v9, snooker's progression v10, the cues v11.
-eq(host.indexOf("const BUILD_LABEL = 'v11'") !== -1, true, 'BUILD_LABEL bumped to v11');
+// v8 shipped the Cyberpunk rework; every release since has moved it on.
+eq(+(/const BUILD_LABEL = 'v(\d+)'/.exec(host) || [])[1] >= 11, true, 'BUILD_LABEL is past v8, a plain v<number>');
 ok(!/class="[^"]*\b(stat-card|quotes-container|image-box-container)\b/.test(host), 'the host renders none of the removed layout');
 
 // ══════════════════════════════════════════════════════════════════
@@ -1105,7 +1105,8 @@ if (m) {
     // Comments may still name an emoji; code may not. A data-driven icon (a mode chip,
     // a board tab, a toast) is an attIcon() id, so no regex over strings misses one.
     const hostCode = host.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '').replace(/\/\/ .*$/gm, '');
-    const left = hostCode.match(/\p{Extended_Pictographic}/gu) || [];
+    // Not icons: what players say to each other online (Ludo's reactions), and three signs every font has.
+    const left = (hostCode.match(/\p{Extended_Pictographic}/gu) || []).filter(c => !/[👍👏😂😮😅😤🔥⛶✎★]/u.test(c));
     ok(left.length === 0, 'the userscript\'s code holds no emoji', 'left: ' + [...new Set(left)].join(' '));
     ok(/const ATT_ICONS = \{/.test(host) && /const ATT_DUO = \{/.test(host) && /const attIcon = /.test(host),
        'the colour icons: the design\'s pack (ATT_ICONS) and the ones drawn in its recipe (ATT_DUO)');
@@ -1154,7 +1155,7 @@ if (m) {
     ok(/cyFx:\s*'calm'/.test(prefsLiteral), 'Effects defaults to Calm');
 
     // -- the one-time move to Night City --
-    const moveSrc = (host.match(/    function cyMove\(p\) \{[\s\S]*?return p; \}\n(?=    function)/) || [''])[0];
+    const moveSrc = (host.match(/    function cyMove\(p\) \{[\s\S]*?return p; \}\r?\n/) || [''])[0];
     ok(moveSrc.length > 0, 'cyMove was found');
     if (moveSrc) {
         const cyMove = new Function('CYBER_PALETTES', moveSrc + '; return cyMove;')(m.CYBER_PALETTES);

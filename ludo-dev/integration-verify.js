@@ -72,19 +72,20 @@ ok('all four window bridges defined',
 
 head('Shared Max modal (Pool migration)');
 ok('toggleGameMaxModal exists', has('function toggleGameMaxModal(cfg)'));
+const pool = fs.readFileSync(path.join(__dirname, '..', 'ATCPool.js'), 'utf8').replace(/\r\n/g, '\n');    // a file of its own (tools/games.js)
 ok('Pool now calls it',
-   /function togglePoolMaximize\(\)\s*\{[\s\S]{0,320}?toggleGameMaxModal\(\{/.test(src));
+   /function togglePoolMaximize\(\)\s*\{[\s\S]{0,320}?toggleGameMaxModal\(\{/.test(pool));
 // Pool v2 brings its own Max layout (the design's 1280x800 view) instead of a
 // scaled canvas; the helper's build branch hands it an empty panel.
 ok('Pool brings its own Max layout through cfg.build',
-   /canvasId: 'pool-root'[\s\S]{0,220}?build: poolBuildMax[\s\S]{0,90}?unbuild: poolUnbuildMax/.test(src) &&
+   /canvasId: 'pool-root'[\s\S]{0,220}?build: poolBuildMax[\s\S]{0,90}?unbuild: poolUnbuildMax/.test(pool) &&
    has('if (!openState && cfg.build) {'));
 ok('Ludo moves its whole panel the same way',
    /canvasId: 'ludo-root'[\s\S]{0,1200}?unbuild:/.test(src));
 ok('old per-Pool modal state fully removed',
    !has('poolOriginalStyles') && !has('poolModalOverlay') && !has('poolModalPlaceholder'));
 ok('.pool-modal-* classes reused, not renamed', has("className = 'pool-modal-overlay'"));
-ok('switching away closes the Pool modal', has('if (poolMaximized) togglePoolMaximize();'));
+ok('switching away closes the Pool modal', pool.includes('if (poolMaximized) togglePoolMaximize();') && /function gameLeave\(key\)[\s\S]{0,160}?g\.stop\(\)/.test(src));
 ok('switching away closes the Ludo modal', has('if (ludoMaximized) toggleLudoMaximize();'));
 
 head('Preferences and storage');
@@ -212,7 +213,7 @@ ok('legacy wins are not backfilled into a tier',
 ok('restore merges the tiers upward only',
    /raise\('ludoWinsByTier', 'ludo:', \['easy', 'normal', 'hard'\]\)/.test(src) && /function lsRaise[\s\S]{0,400}?Math\.max\(cur, v\)/.test(src));
 ok('snapshot carries the wins per cue, and restore raises each cue (lsRaise)',
-   /poolCueRecord: lsJSON\('poolCueRecord'/.test(src) && /\['poolCueRecord', PQ_SET\.map\(q => q\.id\)\]\][\s\S]{0,200}?lsRaise\(/.test(src));
+   /poolCueRecord: lsJSON\('poolCueRecord'/.test(src) && /\['poolCueRecord', POOL_CUES\.map\(q => q\.id\)\]\][\s\S]{0,200}?lsRaise\(/.test(src));
 ok('an achievement that earns a cue says so', /unlockAchievement[\s\S]{0,1200}?poolCueUnlocked\(achievementKey\)/.test(src));
 ok('snapshot carries ludoRecord',
    /ludoRecord: lsJSON\('ludoRecord'/.test(src));

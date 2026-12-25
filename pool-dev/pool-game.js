@@ -5,9 +5,11 @@
     // into the host's panel. Pool and snooker share it; what differs is one profile in
     // POOL_GAMES, and poolRules() is the one being played.
     //
-    // Host API:
-    //   initPoolGame()        switchGame opened the panel: build once, keep the frame, attach
+    // The widget calls POOL_FACE (at the end), and nothing else:
+    //   initPoolGame(kept)    switchGame opened the panel: build once, keep the frame, attach; kept: what poolDrop() answered
     //   poolDetach()          switchGame left: stop the loop, drop window listeners, close Max
+    //   poolBusy()            an online match is on: this file has to stay
+    //   poolDrop()            out of the page; answers what the next copy needs to go on, as plain data
     //   resetPoolGame()       a fresh rack
     //   togglePoolMode()      Vs CPU ⇄ 2 Players (from a tournament: the mode before it)
     //   togglePoolMaximize()  the Max view, through the shared toggleGameMaxModal
@@ -17,7 +19,6 @@
     //   poolToggleVariant()   the header's switch, remembered (poolVariant)
     //   poolOnPrefChange(p)   a ⚙️ setting changed (CPU difficulty, shot clock, cloth, snooker's reds)
     //   poolRenderTitle(el)   the panel header: the game's name behind the 🎱 | 🔴 switch
-    //   poolCueUnlocked(id)   unlockAchievement ran: the cue it earns (or null), noticed on the table
     //   poolMode, poolGamesWon, poolMaximized, poolRecord, poolCpuTier
     //
     // Input:
@@ -352,7 +353,7 @@
         cpu: null, wins: 0,
         // Cues: the picker open, the wins per cue (cached), a cue just unlocked or equipped, the frame card's line.
         // p2Cue: 2 Players' second seat's pick; pill: the header pill's last label.
-        cues: false, help: false, zoom: false, cueRec: null, cueNew: null, cueJust: null, cueView: null, cueLine: '', p2Cue: null, pill: '', cueShots: {},
+        cues: false, help: false, zoom: false, cueRec: null, cueJust: null, cueView: null, cueLine: '', p2Cue: null, pill: '', cueShots: {},
         // Your record against the CPU (adaptive difficulty reads it), and the Game mode sheet.
         cpuRec: null, sheet: { open: false, mode: 'cpu' },
         // Table settings (guide full | short | off, call rules, clock): tournaments and tiers set them.
@@ -378,7 +379,6 @@
     };
 
     // ── Seats, names, records ─────────────────────────────────────────
-    const poolMe = () => (typeof lbDisplayName === 'string' && lbDisplayName.trim() ? lbDisplayName.trim().slice(0, 16) : '');
     // 2 Players' names, as the Game mode sheet sets them (16 characters, as a tournament's).
     const POOL_PVP_NAME_PREFS = { 1: 'poolP1Name', 2: 'poolP2Name' };
     const poolPvpName = seat => String(userPreferences[POOL_PVP_NAME_PREFS[seat]] || '').trim().slice(0, 16);
@@ -508,21 +508,12 @@
         if (lv > was) return (lv >= 5 ? q.name + ' mastered' : q.name + ' reached level ' + lv) + ': ' + pqGains(pqStats(id, 0, was).bars, pqStats(id, 0, lv).bars);
         return q.name + ': ' + (rec[id] - steps[lv - 1]) + ' of ' + q.need[2][lv - 1] + ' ' + pqNeedText(q) + ' to level ' + (lv + 1);
     }
-    // From the host's unlockAchievement (an achievement id), or a fifth mastery: the table
-    // shows "New cue" until it is equipped or dismissed.
-    function poolCueUnlocked(key) {
-        const q = PQ_SET.find(c => c.id === key || c.ach === key);
-        if (!q) return null;
-        poolS.cueNew = q.id;
-        poolS.cueView = null;
-        return q;
-    }
     function poolCueEquip(id) {
         const S = poolS, q = pqById(id), seat = poolPickSeat();
         if (!poolCueOpen(q)) return;
         if (poolSeatMine(seat)) { userPreferences.poolCue = q.id; savePreferences(); }
         else { const sl = poolSeatSlot(seat); if (sl) { sl.cue = q.id; poolTourSave(); } else S.p2Cue = q.id; }
-        S.cueJust = q.id; S.cueNew = null; S.cueView = null;
+        S.cueJust = q.id; poolNews.cue = null; S.cueView = null;
         poolCueClock();
         poolSyncChrome();
     }
@@ -555,7 +546,7 @@
             const wins = rec[q.id] || 0, st = pqStats(q.id, wins), open = poolCueOpen(q), steps = pqSteps(q), top = pqStats(q.id, 0, Math.min(5, st.level + 1)).bars;
             const cond = q.id === 'collector' ? q.cond + ' · ' + Math.min(5, pqMastered(rec)) + ' of 5' : q.cond;
             // Progress within the level: "4 of 7 Hard+ wins to level 3".
-            return { id: q.id, name: q.name, blurb: q.blurb, rarity: q.rarity, rarityName: PQ_RARITY[q.rarity][0], cond, open, eq: q.id === eq, isNew: q.id === S.cueNew, level: st.level, wins,
+            return { id: q.id, name: q.name, blurb: q.blurb, rarity: q.rarity, rarityName: PQ_RARITY[q.rarity][0], cond, open, eq: q.id === eq, isNew: q.id === poolNews.cue, level: st.level, wins,
                 have: wins - steps[st.level - 1], need: q.need[2][st.level - 1], counts: pqNeedText(q), bars: st.bars, top, next: pqGains(st.bars, top) };
         });
         return { eq, who, just: S.cueJust, game: S.game, filter: S.cueFilter || 'all', open: list.filter(c => c.open).length, list };
@@ -1246,7 +1237,7 @@
             // The cue collection (open, else null), its pill's name, and a "New cue" notice.
             cueName: pqById(poolSeatCueId(poolPickSeat())).name,
             cues: S.cues ? poolCueView() : null, help: S.help,
-            cueNew: S.cueNew && !S.cues ? S.cueNew : null,
+            cueNew: poolNews.cue && !S.cues ? poolNews.cue : null,
             nom: S.nom, confirm: S.confirm, chipsOpen: S.chipsOpen,
             shot: aiming ? poolShotPath(v) : null,
             // ⚙️ Max View: the table between bars, or the full table (the default).
@@ -1584,7 +1575,7 @@
         help: () => { const S = poolS; S.help = !S.help; S.cues = false; S.sheet.open = false; S.spinOpen = false; S.chipsOpen = false; },
         helpClose: () => { poolS.help = false; },
         cueEquip: id => poolCueEquip(id),
-        cueNewX: () => { poolS.cueNew = null; poolS.cueView = null; },
+        cueNewX: () => { poolNews.cue = null; poolS.cueView = null; },
         cueFilter: f => { poolS.cueFilter = f === 'owned' || f === 'locked' ? f : 'all'; poolS.cueView = null; },
         // The footer's mode button and the frame-over dialog's second button open the Game mode sheet.
         mode: () => { const S = poolS; S.sheet = { open: !S.sheet.open, mode: poolMode }; S.spinOpen = false; S.help = false; },
@@ -1723,7 +1714,7 @@
     const poolSeatGl = () => { if (poolS.gl) poolS.canvas.before(poolS.gl.canvas); };
 
     // ── Lifecycle ─────────────────────────────────────────────────────
-    function initPoolGame() {
+    function initPoolGame(kept) {
         const root = document.getElementById('pool-root');
         if (!root) return;
         const S = poolS;
@@ -1733,10 +1724,11 @@
         if (!S.cfg) poolUseGame(userPreferences.poolVariant);
         poolS.cpuRec = poolLoadCpuRecord();
         // A reload keeps a Quick Fire run's clock as it stood.
-        if (!S.hideHooked) { S.hideHooked = true; window.addEventListener('pagehide', () => { if (S.attached) poolSaveFrame(); }); }
+        if (!S.onHide) window.addEventListener('pagehide', S.onHide = () => { if (S.attached) poolSaveFrame(); });
         if (!S.hudC || !root.contains(S.hudC.el)) poolBuild(root);
         // A frame in progress survives switching games, and a reload.
-        if (!S.world && !poolRestoreTable(poolLoadSaved())) poolNewFrame(1);
+        if (!S.world && kept) poolTakeUp(kept);
+        else if (!S.world && !poolRestoreTable(poolLoadSaved())) poolNewFrame(1);
         // Once per page: a tournament saved last time is offered back.
         if (!S.tour.checked) {
             S.tour.checked = true;
@@ -1747,6 +1739,8 @@
         poolSyncChrome();
         // Online: the engine's hooks, and the server you used last time.
         Object.assign(poolNet.on, { start: poolNetStart, closed: poolNetClosed });
+        // A match that began (or came back) while this file was not there: its moves so far wait in the inbox.
+        if (poolNet.room && !S.netRoom) poolNetStart(poolNet.room, false);
         if (userPreferences.poolNetAuto && userPreferences.poolNetServer && poolNet.state === 'off' && !poolNet.wanted) poolNetConnect(userPreferences.poolNetServer);
     }
 
@@ -1809,6 +1803,42 @@
         S.scheme = null;
         S.drag = null; S.power = S.phase === 'strike' ? S.power : 0;
         poolDisarm();
+    }
+
+    // ── Put away, and taken up again ──────────────────────────────────
+    // Another game took the panel, so the widget drops this file. The frame, or the tournament's match, is saved as for a
+    // reload; what a reload would forget goes to the next copy as plain data.
+    const poolBusy = () => poolMode === 'net' && !!poolS.netRoom && !poolS.netRoom.closed;
+    function poolDrop() {
+        const S = poolS, T = S.tour;
+        let kept = null;
+        if (S.world) {
+            if (poolMode === 'net') poolNetQuit();
+            poolPlayOut(); poolTourSnapshot(); poolSaveFrame();
+            // next: who breaks after a frame that is decided; play: nobody has pressed PLAY yet; ask: the saved tournament waits for an answer.
+            kept = { mode: poolMode, next: S.phase === 'over' && poolMode !== 'tour' ? 3 - S.breaker : 0, frames: S.frames, play: S.awaitStart === 'play', p2Cue: S.p2Cue, cueShots: S.cueShots,
+                family: S.family, ask: T.dialog === 'resume', setup: T.screen === 'setup' ? T.setup : null };
+        }
+        poolDetach();
+        if (S.onHide) window.removeEventListener('pagehide', S.onHide);
+        delete poolNet.on.start; delete poolNet.on.closed;
+        const pill = document.getElementById('pool-cue-pill');
+        if (pill) pill.remove();
+        if (S.gl) pglShut(S.gl);
+        sndShut();
+        return kept && JSON.parse(JSON.stringify(kept));
+    }
+    function poolTakeUp(k) {
+        const S = poolS, T = S.tour;
+        S.family = k.family;
+        if (k.next) { if (k.mode === 'pvp') poolMode = 'pvp'; poolNewFrame(k.next); S.frames = k.frames; }
+        else if (poolRestoreTable(poolLoadSaved())) { S.cueShots = k.cueShots; if (k.play) S.awaitStart = 'play'; } else poolNewFrame(1);
+        S.p2Cue = k.p2Cue;
+        // The saved tournament is offered once a page: here its match just goes on.
+        T.checked = true; T.t = poolTourLoad();
+        if (T.t && k.ask) T.dialog = 'resume'; else if (T.t && k.mode === 'tour') poolTourResume();
+        if (k.setup) { T.setup = k.setup; T.screen = 'setup'; }
+        poolTourBump();
     }
 
     // ── The two games ─────────────────────────────────────────────────
@@ -1942,8 +1972,18 @@
         savePreferences();
         poolSetVariant(userPreferences.poolVariant);
     }
-    // The cue game. Works with the panel closed too. A shot in flight is run to rest and
-    // judged first; a tournament match is saved as it stands (it resumes from the sheet).
+    // A shot in flight is run to rest and judged; one not struck yet is taken back.
+    function poolPlayOut() {
+        const S = poolS;
+        if (S.world && S.phase === 'strike') { S.phase = 'aim'; S.power = 0; S.shot = null; }
+        if (!S.world || S.phase !== 'moving') return;
+        ppSimulate(S.world, 60);
+        // Quick Fire: balls that drop in the fast-forward still score.
+        if (poolRules().solo) S.world.balls.forEach(b => { if (b.id && b.state === 'pocketed' && !S.down.has(b.id)) { S.down.add(b.id); poolRules().drop(S.frame, b.id); } });
+        poolSettle();
+    }
+    // The cue game. Works with the panel closed too. A shot in flight is played out first;
+    // a tournament match is saved as it stands (it resumes from the sheet).
     function poolSetVariant(game) {
         const S = poolS;
         if (!POOL_GAMES[game]) game = 'pool';
@@ -1951,13 +1991,7 @@
         // An online match keeps its game: the header's switch waits until you leave.
         if (poolMode === 'net' && S.netRoom && !S.netRoom.closed) { poolSyncChrome(); return; }
         if (poolMaximized) togglePoolMaximize();
-        if (S.world && S.phase === 'strike') { S.phase = 'aim'; S.power = 0; S.shot = null; }
-        if (S.world && S.phase === 'moving') {
-            ppSimulate(S.world, 60);
-            // Quick Fire: balls that drop in the fast-forward still score.
-            if (poolRules().solo) S.world.balls.forEach(b => { if (b.id && b.state === 'pocketed' && !S.down.has(b.id)) { S.down.add(b.id); poolRules().drop(S.frame, b.id); } });
-            poolSettle();
-        }
+        poolPlayOut();
         if (poolMode === 'tour') {
             const T = S.tour;
             poolTourSnapshot();
@@ -2460,16 +2494,6 @@
         if (S.frame.pending) S.phase = 'choice'; else poolStartTurn();
         S.netResyncs++; S.drawKey = '';
     }
-    // Each frame of a room is filed once on this browser, a reload's replay included.
-    function poolNetMarkAwarded(roomId, n) {
-        let rec = null;
-        try { rec = JSON.parse(localStorage.getItem('poolNetAwarded') || 'null'); } catch (_) {}
-        if (!rec || rec.room !== roomId || !Array.isArray(rec.frames)) rec = { room: roomId, frames: [] };
-        if (rec.frames.indexOf(n) >= 0) return false;
-        rec.frames.push(n);
-        try { localStorage.setItem('poolNetAwarded', JSON.stringify(rec)); } catch (_) {}
-        return true;
-    }
     // A frame is over: the count, our own record and XP (your break, from either seat).
     function poolNetFrameOver(w, v) {
         const S = poolS, R = poolRules(), room = S.netRoom;
@@ -2598,3 +2622,14 @@
             onToggle: togglePoolMaximize,
         });
     }
+
+    // ── What the widget may call ──────────────────────────────────────
+    // ATCPool.js answers with this; the widget knows nothing else of the game.
+    const POOL_FACE = {
+        start: initPoolGame, stop: poolDetach, busy: poolBusy, drop: poolDrop,
+        live: () => poolS.phase !== 'over' && !poolS.awaitStart,
+        theme: () => { if (sndS.scene) sndTune(); poolOnThemeChange(); },
+        now: () => ({ mode: poolMode, tier: poolCpuTier }),       // which board a win goes to
+        score: poolRefreshScoreBtn, sound: sndPlay, pref: poolOnPrefChange, title: poolRenderTitle,
+        cues: () => { poolS.cueRec = poolS.cueView = null; }      // the cues' record or an unlock changed outside
+    };

@@ -160,6 +160,7 @@ async function main() {
         if (u.includes('/api/Home/getDashboardPerformanceRecord')) return reply(rid, 'application/json', JSON.stringify({ _ActualActiveTime: [{ Actual_Time: '4.5', Active_Time: '4.05' }], _Total_Checkin_Hours: [{ checkin: '7:59 AM', checkout: '-' }] }));
         if (u.includes('/glass-theme-bg/')) { const g = path.join(ROOT, 'glass-theme-bg', path.basename(u.split('?')[0])); return reply(rid, g.endsWith('.png') ? 'image/png' : 'image/jpeg', fs.readFileSync(g)); }
         if (u.includes('/ATCShell.js')) return reply(rid, 'text/plain', fs.readFileSync(path.join(ROOT, 'ATCShell.js'), 'utf8'));
+        { const game = require('../tools/games').serve(u); if (game !== null) return reply(rid, 'text/plain', game); }
         if (u.startsWith(BASE) && /^https:\/\/globalportal\.mtbc\.com\/(\?[^#]*)?(#.*)?$/.test(u)) { const fx = /fx=(\w+)/.exec(u); return reply(rid, 'text/html; charset=utf-8', fx ? fixture(SCREENS[fx[1]].fx) : '<!doctype html><title>blank</title>'); }
         if (/\/api\/|^https:\/\/api\.github\.com\//.test(u)) return send('Fetch.failRequest', { requestId: rid, errorReason: 'BlockedByClient' });
         send('Fetch.continueRequest', { requestId: rid }); // fonts, EGP css and images

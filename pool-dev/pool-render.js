@@ -27,24 +27,7 @@
     const pgNoseZ = cfg => (cfg.noseZ !== undefined ? cfg.noseZ : PG_NOSE_Z);
     const pgK = cfg => cfg.ballR / 14;
 
-    const PG_FELTS = {
-        green:     { felt: ['#2E8F70', '#1D6E55', '#114534'], cushion: '#185F4B', jaw: '#0F4234', nose: '#0E3B2F',
-            light: { far: ['#2E8A69', '#1C6A51', '#155842', '#0E4130'], near: ['#4DB28C', '#2A8564', '#22765A', '#185E47'], shade: '#03110C' } },
-        red:       { felt: ['#9C3E3B', '#7A2C2B', '#491719'], cushion: '#6B2626', jaw: '#4E1A1B', nose: '#451617' },
-        blue:      { felt: ['#3272AB', '#245B8D', '#143659'], cushion: '#1F4F7D', jaw: '#163C5F', nose: '#133453' },
-        lightgrey: { felt: ['#A3AEB8', '#86929D', '#59636D'], cushion: '#707C87', jaw: '#56606A', nose: '#4C565F' },
-        purple:    pgFeltFrom('#7A55B5', '#2B1847'),
-        teal:      pgFeltFrom('#2A9A98', '#0D4644'),
-        charcoal:  pgFeltFrom('#50565F', '#1B1E23'),
-    };
-    // A cloth from two colours, the centre and the edge of its radial gradient: the cushions
-    // sit between the middle and the edge, the jaws and noses darker still (as the presets).
-    function pgFeltFrom(centre, edge) {
-        const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-        const hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
-        const a = rgb(centre), b = rgb(edge), mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), mid = mix(a, b, 0.5);
-        return { felt: [hex(a), hex(mid), hex(b)], cushion: hex(mix(mid, b, 0.4)), jaw: hex(b.map(v => v * 0.94)), nose: hex(b.map(v => v * 0.85)) };
-    }
+    // The cloths themselves, PG_FELTS and pgFeltFrom, are in pool-stay.js: ⚙️ shows them without the game.
     // The light on the cushions (the design, 2026-10-13): one lamp above the table's top-left, so
     // the cushions facing it (S, E) are lit and the far ones (N, W) shaded. Each top runs from a
     // bright nose to a dark rail, and a soft shadow lies on the cloth below its nose, wider and
@@ -144,16 +127,6 @@
         return out;
     }
 
-    function pgRgb(hex, k) {
-        const n = parseInt(hex.slice(1), 16);
-        const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => Math.min(255, Math.round(v * k)));
-        return 'rgb(' + c.join(', ') + ')';
-    }
-    function pgRgba(hex, a) {
-        const n = parseInt(hex.slice(1), 16);
-        return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
-    }
-
     // ── Layers 1–4: the table ─────────────────────────────────────────
     // The cushions, traced from the physics table so they are the colliders:
     // { top, nose: [a, b], ends: [[p, q], …] } (nose face drops to the felt; end faces are jaw-coloured; the top rises
@@ -235,7 +208,6 @@
         return out;
     }
     const PG_NOSE_ROUND = 12;             // pool's drawn nose radius: the cushion's depth, as snooker's design
-    const pgUnit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 
     // Which rail a cushion lies along, and the way into the table from it. The design's world is
     // ours mirrored in y: its N, the top of its 2D view and of ours, is our +y.

@@ -61,6 +61,7 @@ function answer(u) {
                     : { MissingCheckinout: String(api.miss.length), listMissingChecks: api.miss }), 'egp'];
     if (u.startsWith(BASE)) return ['text/html; charset=utf-8', page()];
     if (u.includes('/ATCShell.js')) return ['text/plain', fs.readFileSync(path.join(ROOT, 'ATCShell.js'), 'utf8'), 'shell'];
+    { const game = require('../tools/games').serve(u); if (game !== null) return ['text/plain', game]; }
     if (u.includes('/atc-white.svg')) return ['image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><path fill="#fff" d="M0 0h1600v1000H0z"/></svg>'];
     if (u.includes('/glass-theme-bg/')) { const f = u.split('/glass-theme-bg/')[1]; return [f.endsWith('.png') ? 'image/png' : 'image/jpeg', fs.readFileSync(path.join(ROOT, 'glass-theme-bg', f))]; }
     return null;

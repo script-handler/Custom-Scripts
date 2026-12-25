@@ -12,8 +12,8 @@
     #how { left: 0; right: 0; bottom: 70px; text-align: center; opacity: .85; } #speed { top: 16px; right: 18px; text-align: right; white-space: pre; }
 </style>
 <canvas id="c"></canvas><div id="speed" class="print"></div><div id="how" class="print"></div><div id="bar" class="print"></div>
-<script src="../pool-dev/pool-physics.js"></script><script src="../pool-dev/pool-camera.js"></script><script src="../pool-dev/pool-render.js"></script><script src="../pool-dev/pool-gpu.js"></script>
-<script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-body.js"></script><script src="range-place.js"></script><script src="range-town.js"></script><script src="range-match.js"></script>
+<script src="../pool-dev/pool-kit.js"></script><script src="../pool-dev/pool-gpu.js"></script>
+<script src="range-stay.js"></script><script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-body.js"></script><script src="range-place.js"></script><script src="range-town.js"></script><script src="range-match.js"></script>
 <script>
     let Q = new URLSearchParams(location.search), still = Q.has('t'); const num = (k, d) => (Q.has(k) ? +Q.get(k) : d), $ = id => document.getElementById(id), c = $('c'), RAD = Math.PI / 180, mk = (a, b) => Object.assign(document.createElement('canvas'), { width: a, height: b });
     if (Q.has('clay')) RBL_SRC.body[1] = RBL_SRC.body[1].replace('vec3 c=a.rgb*a.rgb', 'vec3 c=vec3(.42)');

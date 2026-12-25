@@ -58,7 +58,7 @@ after the first Timeline load and stop.
 
 ## Testing on the live portal before a push
 
-`serve.js` serves your local files on `http://localhost:8737`. It sends the widget **with the bridge applied in memory** (the file on disk is untouched), with its shell URL pointed at the local `ATCShell.js`. Both are read fresh on each request, so a reload picks up edits.
+`serve.js` serves your local files on `http://localhost:8737`. It sends the widget **with the bridge applied in memory** (the file on disk is untouched). The widget takes its other files from beside itself, so `ATCShell.js`, `ATCPool.js` and `ATCRange.js` come from here too. All are read fresh on each request, so a reload picks up edits (in `pool-dev/` or `aim-dev/` after `node tools/games.js`).
 
 1. Start it: `"C:/Program Files/nodejs/node.exe" shell-dev/serve.js`
 2. In the User JavaScript and CSS entry for `https://globalportal.mtbc.com/*`, replace the loader once with this one. It behaves exactly like the published loader unless `atcDev` is set:

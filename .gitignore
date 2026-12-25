@@ -11,3 +11,4 @@ glass theme mock
 .wrangler/
 
 .playwright-mcp/
+.vscode/settings.json

@@ -1,21 +1,21 @@
 # pool-dev
 
 The 8-Ball Pool engine, kept outside `AttendanceTimeCheckerPlus.js` so it can be read,
-diffed and tested on its own. Since Phase 5 the userscript runs **v2**: it carries a
-verbatim copy of the eighteen modules below (the *engine* block) and of `pool-theme.css`
-(the *theme* block), and `pool-verify.js` asserts both are byte-identical.
+diffed and tested on its own. Since 2026-12-25 pool is a file of its own, `ATCPool.js`: the modules
+below and `pool-theme.css`. The widget fetches it when the panel opens and drops it when another
+game takes over (the root README says how); `pool-verify.js` asserts it is what this folder says.
 
-**Edit the files here, never the copy in the userscript.** Editing the copy is how they
-drift, and the drift is silent until the next reinsert refuses to run.
+**Edit the files here, never `ATCPool.js`**, then run `node tools/games.js`.
 
 Work is tracked in [`POOL_V2_PLAN.md`](../POOL_V2_PLAN.md). **Snooker** (its *Snooker* section,
 Phases S0–S7) is being built on the same engine: one controller, HUD and renderer for both
 games, with what differs in one profile per game (`POOL_GAMES` in `pool-game.js`).
 
 ```
-node pool-dev/reinsert.js                 # splice both blocks into the userscript
-node pool-dev/reinsert.js --check         # exit 1 if either copy differs
-node pool-dev/pool-verify.js              # the splice, the host wiring, the match headless, the CPU and its tiers
+node pool-dev/reinsert.js                 # make ATCPool.js, and what the widget keeps of pool (the same as node tools/games.js)
+node pool-dev/reinsert.js --check         # exit 1 if either is not what is written here, or a name is missing on either side
+node tools/games-run.js                   # opening pool, leaving it, coming back, and that nothing of it stays, in Chrome
+node pool-dev/pool-verify.js              # its file, the host wiring, the match headless, the CPU and its tiers
 node pool-dev/host-run.js [dir]           # the REAL userscript in Chrome: boot, play, Max, themes, awards
 node pool-dev/host-run.js --open          # the same fake portal in a visible Chrome, to play by hand
 node pool-dev/host-run.js --open --worked=8:30   # checked in 8h30m ago (moods, overtime, the clown)
@@ -57,10 +57,13 @@ default `node` here is 10, so use a newer one:
 
 ## Files
 
-The engine block is these eighteen, in this order (`load.js` `FILES`):
+Two stay in the widget (`load.js` `STAY`), because it needs them without the game; the rest are `ATCPool.js`, in this order (`GAME`):
 
 | file | what it is |
 |---|---|
+| `pool-stay.js` | **in the widget**: ⚙️'s cloths (`PG_FELTS`), the cues that achievements earn (`POOL_CUES`), your name |
+| `pool-net.js` | **in the widget**: online play's connection, which Ludo and the shooting range use too (described below) |
+| `pool-kit.js` | the few small things pool and the shooting range both build on: the seeded random, vectors, colours |
 | `pool-physics.js` | the physics: table geometry, sliding/rolling ball model, cue strike, collisions, stepping. Pure and deterministic |
 | `pool-rules.js` | WPA 8-ball judged from the physics event log, seat-aware copy, cue-ball placement and the ball-in-hand clamp. Pure except the table helpers |
 | `pool-snooker.js` | snooker's table (POOL_V2_PLAN.md, *Snooker*): `PS_TABLE` at true scale on the design's pockets (`ppBuildRoundedTable`: straight noses, a rounded nose of radius 6 as an arc collider and a straight jaw at every end, the design's revision 1790749498-5862), the ball ids and values, the spots and markings, `psCreateWorld`, `psRack` for 15 / 10 / 6 reds. **The rules** (S2), pure as pool's are: `psNewFrame`, `psJudge` (a verdict and the next frame from the physics log), `psApplySpots`, `psChoose` (play / put back / free ball), `psTimeout`, `psConcede`, `psStatus` (the ball on, nominations, points remaining, snookers required), `psSnookered`, `psSpotPositions`, and the copy (`psText`, `psChoiceText`, `psChoiceNotice`) |
@@ -83,10 +86,10 @@ The rest:
 
 | file | what it is |
 |---|---|
-| `pool-theme.css` | the `--pool-*` tokens for Glassmorphic dark/light and Cyberpunk, the HUD's component CSS, and the Max frame; the theme block |
+| `pool-theme.css` | the `--pool-*` tokens for Glassmorphic dark/light and Cyberpunk, the HUD's component CSS, and the Max frame; it comes and goes with the game |
 | `load.js` | evaluates the modules as they sit in the userscript: `physics()` … `ai()` for the pure layers, `game(opts)` for everything against a stubbed host |
-| `reinsert.js` | mechanical splice of both blocks |
-| `pool-verify.js` | the splice contract, the host wiring, the match headless (frames, clock, ball in hand, XP, the one-award guard), the CPU and its tiers, the Game mode sheet, tournaments in the match (setup to champion, pause, leave, reload and resume, corrupt saves) |
+| `reinsert.js` | runs `tools/games.js` |
+| `pool-verify.js` | its file, the host wiring, putting a frame away and taking it up again, the match headless (frames, clock, ball in hand, XP, the one-award guard), the CPU and its tiers, the Game mode sheet, tournaments in the match (setup to champion, pause, leave, reload and resume, corrupt saves) |
 | `snooker-balance.js` / `snooker-break-tune.js` | snooker's tiers against scripted humans (win rate, mean break, centuries and 147s per 100 frames, fouls per visit, think time) marked against the plan's bands, `SNOOKER_TIER_TUNE` to try settings; and the offline search for the break-off scripts |
 | `balance-check.js` | the tiers against v1's four scripted human models (the same method as `v1/baseline-check.js`); `POOL_TIER_TUNE` tries tier settings without editing `pool-ai.js` |
 | `host-run.js` | serves a stand-in portal page over DevTools, runs the real userscript in it, and plays and audits pool inside the widget; in light mode it also audits text contrast (3:1) across the whole widget, every game, ⚙️ and Max |
@@ -106,16 +109,17 @@ The rest:
 
 ## pool-game.js
 
-The host calls six things, and reads four:
+The widget calls what is in `POOL_FACE` (the end of the file), and nothing else:
 
 | host call | what it does |
 |---|---|
-| `initPoolGame()` | `switchGame` opened the panel: builds the HUD into `#pool-root` once, keeps a frame in progress, binds input, starts the loop |
-| `poolDetach()` | `switchGame` left: stops the loop, drops pool's window listeners, closes Max. The frame stays |
+| `start(kept)` = `initPoolGame` | `switchGame` opened the panel: builds the HUD into `#pool-root` once, keeps a frame in progress, binds input, starts the loop |
+| `stop()` = `poolDetach` | `switchGame` left: stops the loop, drops pool's window listeners, closes Max. The frame stays |
+| `busy()` / `drop()` | an online match is on, so the file has to stay / out of the page: a shot under way is played out, the frame saved as for a reload, and what a reload would forget answered as plain data, which the next copy's `start` gets (`poolTakeUp`) |
 | `resetPoolGame()` / `togglePoolMode()` | a fresh rack (refused in a tournament frame) / Vs CPU ⇄ 2 Players (from a tournament match: back to the mode before it) |
 | `togglePoolMaximize()` | the Max view through `toggleGameMaxModal`'s `cfg.build` hook |
 | `poolOnThemeChange()` | from `applyPreferences` (theme, colour pickers, glass options) and pool's own `prefers-color-scheme` listener |
-| reads `poolMode`, `poolGamesWon`, `poolRecord`, `poolMaximized` | the leaderboard, the achievement check, tests |
+| `now()`, `live()`, `score()`, `title(el)`, `pref(p)`, `cues()`, `sound(…)` | the board a win goes to, whether a frame is being played, the header's button and title, a changed ⚙️ setting, cues changed outside, a sound by name |
 
 **Games.** Everything the controller asks of a game is in its profile in `POOL_GAMES`: the
 table and rack, the rules (`newFrame`, `status`, `judge`, `apply`, `timeout`, `text`, `legal`,
@@ -395,22 +399,18 @@ These are pool-related but live outside the sentinels, on purpose:
 - **`prayerCount`**. It used to be declared in the middle of the pool state, but the
   Prayer Counter owns it.
 
-## The reinsert contract
+## How the file is made
 
-`reinsert.js` finds each block between its two sentinel comments:
+`tools/games.js` joins the modules and `pool-theme.css` into `ATCPool.js` and writes what stays in the
+widget between two marks there (`GAMES IN THEIR OWN FILES: WHAT STAYS HERE`). It refuses if a mark is
+missing or appears twice, or if the theme has a backtick, `${` or an unbalanced brace.
 
-```js
-    // ═══ POOL ENGINE — generated from pool-dev/, do not edit here ═══
-    …
-    // ═══ END POOL ENGINE ═══
-
-            /* ═══ POOL THEME — generated from pool-dev/pool-theme.css, do not edit here ═══ */
-            …
-            /* ═══ END POOL THEME ═══ */
-```
-
-It refuses to write if a sentinel is missing, appears twice, or the pair is out of order.
-The theme block sits inside the `modernStyles` template literal, right after the
-Cyberpunk theme, so a backtick, `${` or an unbalanced brace in `pool-theme.css` is
-refused before anything is written. Each block is written in whatever line ending the
-userscript already uses, so a splice never leaves mixed endings.
+- **The file runs inside the widget's scope** (a direct `eval`), so a module uses `userPreferences` or
+  `awardGameXP` by name, as it always did. The other way round there is only `POOL_FACE`.
+- **Every name is checked** on both sides with the parser Node carries, because a missing one would show
+  only when that line runs, in the middle of a frame.
+- **`v`** in the widget's `GAME_FILES` is this very version: the address asks for it, so no browser takes an
+  older one from its cache. **`fit`** is made of the names both sides share: a file that does not fit the
+  widget on the page is not run, and the panel asks for a reload.
+- **Nothing may stay hooked to the page** after `poolDrop()`: one listener left on `window` keeps the whole
+  game in memory. `tools/games-run.js` looks for that.

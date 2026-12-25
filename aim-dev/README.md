@@ -29,12 +29,14 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
   higher than about 3.5 m a fall hurts. The dead climb any wall after you.
 - **The map**, bottom left over your health, wherever you walk about, the courses too. It turns with you: zombies, mates, bags, boxes, the way out; enemies only for a moment after they fire.
 
-**Edit the files here, never the copy in the userscript.**
+The game is a file of its own, `ATCRange.js`, made from this folder and pool's graphics and sound. The widget fetches it when the panel opens and drops it
+when another game takes over (the root README says how). **Edit the files here, never `ATCRange.js`.**
 
 ```
-node aim-dev/reinsert.js            # splice both blocks into the userscript
-node aim-dev/reinsert.js --check    # exit 1 if either copy differs
-node aim-dev/range-verify.js        # courses, rules, bots, sounds, splice and host wiring; no browser
+node aim-dev/reinsert.js            # make ATCRange.js, and what the widget keeps of the range (the same as node tools/games.js)
+node aim-dev/reinsert.js --check    # exit 1 if either is not what is written here, or a name is missing on either side
+node aim-dev/range-verify.js        # courses, rules, bots, sounds, its file and the host's wiring; no browser
+node tools/games-run.js             # opening it, leaving it, coming back, and that nothing of it stays, in a real browser
 node aim-dev/host-run.js [dir]      # the REAL userscript in hidden Chrome, played by mouse and keys, with PNGs
 node aim-dev/flow-run.js [part…]   # real mouse and key flows with an emulated mouse lock; parts: lock hands panel course moves rifles
 node aim-dev/perf-check.js          # speed on this PC's GPU, docked and Max, 1× and 2×; a gate (exits 1)
@@ -52,11 +54,12 @@ Use `"C:/Program Files/nodejs/node.exe"`; the default `node` here is v10. The br
 
 ## Files
 
-The engine block is these six, in this order (`load.js` `FILES`). They stand on pool's modules, which come earlier in the
-userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
+`ATCRange.js` is pool's `pool-kit.js`, `pool-gpu.js` (WebGL2) and `pool-sound.js` (`load.js` `POOL`), then these in the order of `load.js` `FILES`. What it asks
+of the widget it calls by its plain name (settings, XP, Max, the online connection); what the widget may call is `RG_FACE` in `range-ui.js`.
 
 | file | what it is |
 |---|---|
+| `range-stay.js` | the one part that is **in the widget**, always: the events with a board, their medals, which of two results is better |
 | `range-core.js` | the rules: guns, the courses as text maps, targets and zones, walking and walls, jump, vault, roll and melee, shots and scatter, scopes and breath, the events, results and medals. No DOM, no drawing |
 | `range-climb.js` | up and down out of doors: what there is to stand on (`w.solids`, `w.decks`), climbing onto it, falling, and the dead who come up any wall (`rmField`: the way to you over two floors) |
 | `range-world.js` | a map as things to draw: walls, barrels, crates, lamps, one light map; the painted surfaces, boards and signs; the gun and hands |
@@ -64,7 +67,7 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 | `range-sound.js` | the sounds, added to `pool-sound.js`: shots, what a bullet meets, steps, reload, the shot timer, the bell, and the hall's loop |
 | `range-ui.js` | the panel, the loop, mouse and keys, camera and gun movement, effects, storage, Max. What the host calls |
 | `range-hud.js` | the print: the run's numbers and crosshair on a canvas, the menus, pause, results and settings as elements |
-| `range-theme.css` | the theme block. White print on the picture in every scheme; a theme gives only accent, face and corners |
+| `range-theme.css` | the theme, a style sheet that comes and goes with the game. White print on the picture in every scheme; a theme gives only accent, face and corners |
 | `range-place.js` | what every place out of doors is built with: `rkKit` (pieces), `rkProps` (barrels, cars, tyres), its programs, `rkDone`; and daylight: `day` in `rkDone` gives a sun with crisp shadows on everything, people too |
 | `range-town.js` | the zombies' first arena: a ruined block at night, its shops, cars, baked light, fires and sky. It hooks into `range-gl.js` (`w.build` and what that answers). `rtTop`: how high things really are |
 | `range-isle.js` | the zombies' second arena: a small harbour island at dusk, its lighthouse, the ferry out |
@@ -116,7 +119,7 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 - **What paints on the GPU waits for the programs** (`f.paint` on a step of `G.todo`). Before they are linked their textures are not hooked up,
   and on a first visit parts of the zombies came out with the wrong paint.
 - **A body is limited by its triangles, not its pixels.** `RB_TALL` says how tall it must stand for each mesh; keep a triangle at several pixels.
-- **One name, one thing, in every file.** The userscript is one scope: a second `function` of the same name silently replaces the first. A helper called `rgSheet` like the
+- **One name, one thing, in every file.** The game is one scope: a second `function` of the same name silently replaces the first. A helper called `rgSheet` like the
   settings' own broke the whole range there, while the pages that load fewer files looked fine. Check with the real page (`range.html`), not only the still ones.
 - **A depth picture (`sampler2DShadow`) can only be asked in a fragment shader.** In a vertex shader Direct3D has no such instruction: it links, and at the first draw the whole
   context is lost, after which Chrome refuses WebGL to the page.
@@ -129,7 +132,8 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 - **Ammunition runs through both sides' steps.** `p.bag` is part of what a tab and the server compare (`rnMe`); who picks something up is the server's to say, and reaches the tab as a correction. `RL_KINDS` and `gets`/`keep` in `RG_GUNS` set how scarce it is: play shifts with bots before changing them.
 - **A new place needs `w.caches` and `w.drops`**: free ground you can reach, 2.4 m from any gate, for a drop with open sky over it.
 - **Over Remote Desktop every page runs at 32 pictures a second.** Judge the speed by the chip's time (F2 in `zombies.html`), not by the pictures.
-- **Another event** is a card in `RG_MORE` (`range-core.js` says what it may bring); the range itself then needs no change.
+- **Another event** is a card in `RG_MORE` (`range-core.js` says what it may bring), its medal marks in `RG_PAR` (`range-stay.js`); the range itself then needs no change.
+- **Whatever hooks into the page must let go of it.** `rgDetach` and `rgDrop` take every listener, sound and buffer back; one left behind keeps the whole game in memory. `tools/games-run.js` finds it.
 - **Office PCs come first.** `B.ease` is how much detail the bodies get: 0 all, 1 an office PC's, 2 the least. A chip named in `RB_OFFICE` starts at 1 and with
   half-size sheets; late frames lower it a step at a time, before `pglPace` touches the sharpness. Measure a change at 1, and against the hall alone.
 - **The halls must not change** when the town needs something of `range-gl.js` or `range-world.js`: compare `range-look.html` before and after, pixel by pixel.

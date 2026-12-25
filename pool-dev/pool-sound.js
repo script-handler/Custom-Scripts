@@ -22,7 +22,7 @@
             const lim = ac.createGain(), top = ac.createWaveShaper(), wet = ac.createConvolver();
             lim.gain.value = 0.5; top.curve = Float32Array.from({ length: 1025 }, (_, i) => { const x = i / 256 - 2, a = Math.abs(x); return Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); });
             lim.connect(top); top.connect(sfxS.out); wet.connect(lim);
-            Object.assign(sndS, { ac, lim, wet, live: [], kept: {}, loop: null, roll: null });
+            Object.assign(sndS, { ac, lim, top, wet, live: [], kept: {}, loop: null, roll: null });
             sndRoom(sndS.scene || 'pub');
         } else if (sndS.scene && sndS.room !== SND_ROOMS[sndS.scene]) sndRoom(sndS.scene);
         return ac;
@@ -172,7 +172,7 @@
     // name: the room the game is in, '' to leave it.
     function sndScene(name) {
         const S = sndS;
-        if (name && !S.hooked && typeof document === 'object') { S.hooked = true; document.addEventListener('visibilitychange', () => { if (!S.ac) return; if (document.hidden) S.ac.suspend(); else if (S.scene) S.ac.resume(); }); }
+        if (name && !S.onHide && typeof document === 'object') document.addEventListener('visibilitychange', S.onHide = () => { if (!S.ac) return; if (document.hidden) S.ac.suspend(); else if (S.scene) S.ac.resume(); });
         S.scene = name;
         if (!name) sndRoll(0);
         sndTune();
@@ -189,6 +189,13 @@
             const ac = S.ac, s = ac.createBufferSource(), g = ac.createGain();
             s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, 1.2); s.connect(g); g.connect(S.lim); s.start(); S.loop = { s, g, name };
         }).catch(() => { S.making = ''; });
+    }
+    // The game goes: its voices stop, and nothing here stays hooked to the page or to the widget's sound.
+    function sndShut() {
+        const S = sndS;
+        S.scene = ''; if (S.onHide) document.removeEventListener('visibilitychange', S.onHide);
+        [S.loop, S.roll].forEach(l => { if (l) try { l.s.stop(); } catch (_) {} }); [S.lim, S.top, S.wet].forEach(n => { if (n) n.disconnect(); });
+        Object.assign(S, { ac: null, lim: null, top: null, wet: null, live: [], kept: {}, loops: {}, loop: null, roll: null, onHide: null });
     }
     const SND_LOOPS = { pub: sndPub };
     // A bench to record a loop on, off the page's thread. node: a node wired on, its settings made; note: a tone that swells and
