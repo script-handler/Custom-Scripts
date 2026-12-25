@@ -3,7 +3,7 @@
 // widget itself keeps of the range (tools/games.js makes both).
 const fs = require('fs'), path = require('path');
 const FILES = ['range-core.js', 'range-world.js', 'range-gl.js', 'range-sound.js', 'range-ui.js', 'range-hud.js',
-    'range-climb.js', 'range-body.js', 'range-squad.js', 'range-saw.js', 'range-place.js', 'range-town.js', 'range-isle.js', 'range-yard.js', 'range-match.js', 'range-blast.js', 'range-supply.js', 'range-cargo.js', 'range-map.js', 'range-noise.js', 'range-horde.js', 'range-teams.js', 'range-sides.js', 'range-lobby.js', 'range-net.js'];    // the zombies
+    'range-climb.js', 'range-body.js', 'range-squad.js', 'range-saw.js', 'range-place.js', 'range-town.js', 'range-isle.js', 'range-yard.js', 'range-match.js', 'range-blast.js', 'range-supply.js', 'range-cargo.js', 'range-map.js', 'range-noise.js', 'range-bag.js', 'range-horde.js', 'range-teams.js', 'range-sides.js', 'range-lobby.js', 'range-net.js'];    // the zombies
 const POOL = ['pool-kit.js', 'pool-gpu.js', 'pool-sound.js'], STAY = ['range-stay.js'];
 const read = (dir, f) => fs.readFileSync(path.join(__dirname, dir, f), 'utf8');
 const source = () => [...STAY, ...FILES].map(f => read('.', f)).join('\n\n');

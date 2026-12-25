@@ -39,7 +39,7 @@
         rxPaint(S, G, cam, puffs); rlPaint(S, G, cam, puffs); rlHear(S); cam.things = (cam.things || []).concat(rsThings(all, cam.eye, G.body.ease)); S.mates = m.players.filter(p => p && p !== r && p.side === r.side && p.state === 'up').map(p => p.figure).filter(Boolean); S.shows = S.eyes = rsView(cam, S.W, S.H);
         // One who has just come back cannot be hurt: a shimmer round him.
         all.forEach((q, i) => { const p = m.players.find(o => o && o.figure === q); if (p && p.safe > 0) for (let k = 0; k < 5; k++) { const a = r.t * 3 + k * 1.257, c = p.side === 'red' ? [0.9, 0.2, 0.15] : [0.15, 0.4, 1]; puffs.push([p.x + 0.42 * Math.cos(a), p.y + 0.42 * Math.sin(a), p.z + 0.3 + 0.32 * k, 0.05, ...c.map(v => v * 0.7), 0, 0, 0, 0, 0]); } });
-        return (cw, ch, port) => rblDraw(G, seen.length, cw, ch, port);
+        return (cw, ch, port, twice) => rblDraw(G, seen.length, cw, ch, port, twice);
     }
     // Which soldier: his side's colours, his seat's mask (range-squad.js, RS_LOOK).
     const raLook = p => (typeof rsSide === 'function' ? rsSide(p.side, p.seat) : p.side === 'red' ? 1 : 0);
@@ -60,9 +60,9 @@
         else { rhHealth(r, P); if (r.safe > 0) put('Protected until you shoot', X, H * 0.7, 15, RA_INK[r.side]); }
         if (S.keys.list) raList(r, m, P, net);
     }
-    // What you come back with: three guns on 1 to 3.
+    // What you come back with: three guns on 1 to 3, the sidearm on 4.
     function raPicks(r, P) {
-        const { u, W, H, X, put, plate } = P, n = RA_GUNS.length, w = Math.min(176 * u, (W - 32 * u) / n - 8 * u), h = (w > 130 * u ? 92 : 40) * u, y = H - h - 58 * u, x0 = X - (n * (w + 8 * u) - 8 * u) / 2, now = r.pick || 'smg'; put(r.state === 'dead' ? 'Come back with' : 'Start with', X, y - 12 * u, 14, null, null, 0.85);
+        const { u, W, H, X, put, plate } = P, n = RA_GUNS.length, w = Math.min(176 * u, (W - 32 * u) / n - 8 * u), h = (w > 130 * u ? 92 : 40) * u, y = H - h - 58 * u, x0 = X - (n * (w + 8 * u) - 8 * u) / 2, now = r.pick || 'smg', side = 'Sidearm: ' + RG_GUNS[r.hip || 'pistol'].name; if (r.hip && r.hip !== rgS.set.hip) { rgS.set.hip = r.hip; rgSave(); } put(side, X + 12 * u, H - 30 * u, 16); P.cap('4', X - P.wide(side, 16) / 2 - 18 * u, H - 30 * u, 13); put(r.state === 'dead' ? 'Come back with' : 'Start with', X, y - 12 * u, 14, null, null, 0.85);
         RA_GUNS.forEach((g, i) => { const x = x0 + i * (w + 8 * u), on = g === now; plate(x, y, w, h, 'rgba(8,6,12,.82)'); if (on) { P.c.globalAlpha = 0.62; plate(x, y, w, h, RA_INK[r.side]); P.c.globalAlpha = 1; plate(x, y + h, w, 3 * u, '#FFFFFF'); } else plate(x, y, 3 * u, h, RA_INK[r.side]); put(String(i + 1), x + 13 * u, y + 23 * u, 14, null, 'left', 0.75); put(RG_GUNS[g].name, x + 27 * u, y + 23.5 * u, 17, null, 'left'); if (h > 60 * u) { const v = rgStats(RG_GUNS[g]); RG_STATS.forEach((t, k) => { const Y = y + (38 + 13 * k) * u, L = 58 * u; put(t, x + 13 * u, Y + 6 * u, 11, null, 'left', 0.8); plate(x + 13 * u + L, Y, w - L - 26 * u, 4 * u, 'rgba(255,255,255,.22)'); plate(x + 13 * u + L, Y, (w - L - 26 * u) * v[k] / 10, 4 * u, '#FFFFFF'); }); } });
     }
     // Everybody, while Tab is held.
@@ -89,5 +89,5 @@
             return note + '<div class="rg-sides">' + half('red') + half('blue') + '</div>' + (T.live ? (st.on ? '' : sub('You come in with the next return.')) : sub(!ready ? 'Each side needs a player.' : a + ' v ' + b + ', first to ' + RV_TO[big] + (host ? '.' : '. ' + ryEsc((T.seats[T.host] || {}).name || 'The host') + ' starts it.'))) +
                 '<div class="rg-foot">' + btn('ry:leave', 'Leave') + (T.live ? (st.on ? btn('ry:play', 'Back in', 1) : '') : host && ready ? btn('ry:begin', 'Start', 1) : '') + '</div>';
         }
-        const open = (st.tables || []).filter(t => t.kind === 'teams' && (t.red.length < 4 || t.blue.length < 4)); return note + (open.length ? list(open.map(t => row(ryEsc(t.host), t.red.length + ' v ' + t.blue.length + (t.live ? ', playing' + (t.score ? ' ' + t.score.red + ' : ' + t.score.blue : '') : ', waiting to start'), btn('ry:join:' + t.id, 'Join', 1))).join('')) : sub('No open games. Open one, and tell your colleagues.')) + '<div class="rg-foot"><span></span>' + btn('ry:host', 'Open a game', !open.length) + '</div>';
+        const open = (st.tables || []).filter(t => t.kind === 'teams' && (t.red.length < 4 || t.blue.length < 4)); return note + (open.length ? list(open.map(t => row(ryEsc(t.host), t.red.length + ' v ' + t.blue.length + (t.live ? ', playing' + (t.score ? ' ' + t.score.red + ' : ' + t.score.blue : '') : ', waiting to start'), btn('ry:join:' + t.id, 'Join', 1))).join('')) : sub('No open games. Open one, and tell your colleagues.')) + rgHips(RG_MORE.teams) + '<div class="rg-foot"><span></span>' + btn('ry:host', 'Open a game', !open.length) + '</div>';
     }

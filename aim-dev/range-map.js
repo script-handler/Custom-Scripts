@@ -21,7 +21,7 @@
     function rdCross(c, x, y, s) { [['rgba(6,4,10,.8)', 1.5], [RD_INK.heal, 0]].forEach(([k, e]) => { c.fillStyle = k; c.fillRect(x - s / 2 - e, y - s / 6 - e, s + 2 * e, s / 3 + 2 * e); c.fillRect(x - s / 6 - e, y - s / 2 - e, s / 3 + 2 * e, s + 2 * e); }); }
     // P: how to print (range-hud.js). r: you; m: the match, if there is one.
     function rdPrint(P, r, m) {
-        const { c, u, W, H, e } = P, S = rgS, w = r.w; if (!S.map || S.mapOf !== S.at || S.keys.list || (r.hand && W < 640 * u)) return; const I = RD_INK, bw = Math.min(165 * u, W * 0.36), bh = Math.round(bw * 0.7), x0 = e, y0 = H - e - (m ? 50 * u : 0) - bh, X = x0 + bw / 2, Y = y0 + bh * 0.62, s = bw / RD_WIDE, q = Math.cos(r.yaw), n = Math.sin(r.yaw), now = r.t;
+        const { c, u, W, H, e } = P, S = rgS, w = r.w; if (!S.map || S.mapOf !== S.at || S.keys.list) return; const I = RD_INK, bw = Math.min(165 * u, W * 0.36), bh = Math.round(bw * 0.7), x0 = e, y0 = H - e - (m ? 50 * u : 0) - bh, X = x0 + bw / 2, Y = y0 + bh * 0.62, s = bw / RD_WIDE, q = Math.cos(r.yaw), n = Math.sin(r.yaw), now = r.t;
         S.mapBox = [x0, x0 + bw, y0, H]; c.save(); c.beginPath(); c.roundRect(x0, y0, bw, bh, 4 * u); c.globalAlpha = 0.86; c.fillStyle = w.wet ? I.sea : I.out; c.fill(); c.clip(); c.translate(X, Y); c.rotate(-r.yaw); c.scale(s / RD_PX, s / RD_PX); c.drawImage(S.map, -r.x * RD_PX, -(w.H - r.y) * RD_PX); c.restore();
         c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = Math.max(1, 1.2 * u); c.beginPath(); c.roundRect(x0, y0, bw, bh, 4 * u); c.stroke();
         // A point of the world on it; keep: at its edge, if it lies beyond.

@@ -98,7 +98,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
     }
     function enter(T, i, run) {
         const s = T.seats[i], m = T.m, t = now(), p = run || X.rgNew('more', T.kind, undefined, T.place);
-        Object.assign(p, { w: m.w, C: T.card, phase: 'run', name: s.name });
+        Object.assign(p, { w: m.w, C: T.card, phase: 'run', name: s.name, hip: s.hip === 'eagle' ? 'eagle' : 'pistol' });
         if (teams(T)) X.rvJoin(m, p, i, s.side);
         else {
             [p.x, p.y] = X.rmSpot(m.w, i);
@@ -106,7 +106,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
             X.rmJoin(m, p, i);
             m.players.sort((a, b) => a.seat - b.seat);
         }
-        m.loot.forEach(l => { l.who &= ~(1 << i); });       // a new face at this seat: his share is still there
+        m.loot.forEach(l => { l.who &= ~(1 << i); if (l.own) delete l.own[i]; });       // a new face at this seat: his share is still there
         Object.assign(s, { p, trace: [], n: 0, seen: t, paid: t, spare: SPARE, full: true, me: null, kit: '', out: [] });
     }
     // The rules' card for the squad, but a shot and the knife meet everyone where the shooter saw them.
@@ -217,6 +217,16 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         cost.steps += m.s.length; cost.stepSum += ms; cost.stepMost = Math.max(cost.stepMost, ms / m.s.length);
     }
 
+    // Something with his inventory: what it may be is asked here, what comes of it in the rules. His own tab hears of a changed gun by his state.
+    const OPS = { open: [], shut: [], all: [], card: [[0, 3]], take: [[0, 1e9], 'k', 'a', [0, 999], [0, 9]], drop: ['k', 'a', [0, 999]] };
+    function inventory(T, i, op) {
+        if (!Array.isArray(op) || !Object.prototype.hasOwnProperty.call(OPS, op[0]) || op.length - 1 > OPS[op[0]].length) return;
+        if (!op.slice(1).every((v, j) => { const w = OPS[op[0]][j]; return w === 'k' ? ['gun', 'ammo', 'nade', 'kit'].includes(v) : w === 'a' ? v === '' || Object.prototype.hasOwnProperty.call(X.RG_GUNS, v) : v === null || whole(v, w[0], w[1]); })) return;
+        const s = T.seats[i], p = s.p, k = op[0] === 'take' ? 2 : 1; if ((op[k] === 'gun' || op[k] === 'ammo') && !op[k + 1]) return;
+        if (!p || p.over || p.state === 'gone') return;
+        s.seen = now(); X.rlDo(T.m, p, op.map(v => (v === null ? undefined : v))); p.ev = p.ev.filter(e => e.k !== 'arm');
+    }
+
     // ── What everyone is told ──
     const short = v => (typeof v === 'number' ? Math.round(v * 100) / 100 : v);
     function word(e) {
@@ -289,6 +299,8 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
             if (c.ws.socket.writableLength > QUEUE) { s.full = true; return; }
             const v = X.rnMe(P), kit = P.draws + '|' + (P.hand || '') + '|' + JSON.stringify(P.cards) + P.arms, own = {};
             own.me = X.rnDiff(s.n, s.full ? null : s.me, v, 0) || [s.n];
+            // While he looks into his bag: what lies within his reach.
+            const near = P.open ? X.rlNear(m, P) : 0, lies = JSON.stringify(near); if (s.full || lies !== s.lies) own.near = near; s.lies = lies;
             if (s.full || kit !== s.kit) own.kit = { arms: P.arms, guns: P.guns, fleet: P.fleet, blade: P.blade, cards: P.cards, draws: P.draws, hand: P.hand };
             if (s.full) { s.out = s.out.filter(t => !t.startsWith('{"k":"hat"')); m.hats.forEach(h => s.out.push(hat(h))); m.burns.forEach(b => s.out.push(JSON.stringify({ k: 'burn', p: b.p.map(short), s: fine(b.s) }))); }
             const text = '{"t":"range","a":"s","k":' + k + body(own) + (s.full ? full || (full = news(null, true)) : less || (less = news(old, false))) + (s.out.length ? ',"e":[' + s.out.join() + ']' : '') + '}';
@@ -303,7 +315,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         const m = T.m;
         T.last = { wave: m.wave, win: m.win, score: m.score, seats: T.seats.filter(s => s.p).map(s => Object.assign({ name: s.name, side: s.side, won: s.p.won }, teams(T) ? null : { score: s.p.score }, s.p.tally)) };
         T.live = false;
-        T.seats.slice().forEach(s => { if (!s.id || s.state === 'away') { clearTimeout(T.timers.get(s.id)); T.timers.delete(s.id); const c = clients.get(s.id); if (c) { c.range = null; if (!c.room && !c.ludo) clients.delete(s.id); } const i = T.seats.indexOf(s); if (teams(T)) T.seats[i] = blank(i); else T.seats.splice(i, 1); } else ['p', 'out', 'me', 'kit', 'trace'].forEach(k => { delete s[k]; }); });
+        T.seats.slice().forEach(s => { if (!s.id || s.state === 'away') { clearTimeout(T.timers.get(s.id)); T.timers.delete(s.id); const c = clients.get(s.id); if (c) { c.range = null; if (!c.room && !c.ludo) clients.delete(s.id); } const i = T.seats.indexOf(s); if (teams(T)) T.seats[i] = blank(i); else T.seats.splice(i, 1); } else ['p', 'out', 'me', 'kit', 'lies', 'trace'].forEach(k => { delete s[k]; }); });
         Object.assign(T, { m: null, past: null, got: null, card: null });
         say('range', T.id, 'over:', teams(T) ? (m.win || 'nobody') + ' won, ' + m.score.red + ' to ' + m.score.blue : 'wave ' + T.last.wave, T.last.seats.map(s => s.name + ' ' + (teams(T) ? s.kills : s.score)).join(', '));
         if (!humans(T).length) close(T, 'empty');
@@ -328,6 +340,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
     function onMessage(c, m) {
         const T = tables.get(c.range), i = T ? seatOf(T, c.id) : -1;
         if (m.a === 'in') { if (i >= 0 && T.live) safe(T, () => steps(T, i, m)); return; }
+        if (m.a === 'bag') { if (i >= 0 && T.live) safe(T, () => inventory(T, i, m.op)); return; }
         const note = msg => tell(c, 'note', { msg });
         switch (m.a) {
         case 'sync': return onHello(c);
@@ -339,8 +352,8 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
             if (m.rules !== X.rnRules(kind)) return note('Your version and the server’s are not the same. Update yours, or have the server updated');
             if (m.a === 'host') {
                 const id = shortId();
-                const T = { id, kind, place: kind === 'teams' ? undefined : rules().RH_PLACES.includes(m.place) ? m.place : rules().RH_PLACES[0], game: 0, live: false, size: [2, 3, 4].includes(m.size) ? m.size : 4, host: c.id, seats: [{ id: c.id, name: c.name, state: 'here', n: 0 }], timers: new Map(), last: null, ways: new WeakMap() };
-                if (kind === 'teams') { T.size = 8; T.seats = Array.from({ length: 8 }, (_, i) => blank(i)); Object.assign(T.seats[0], { id: c.id, name: c.name, state: 'here' }); }
+                const T = { id, kind, place: kind === 'teams' ? undefined : rules().RH_PLACES.includes(m.place) ? m.place : rules().RH_PLACES[0], game: 0, live: false, size: [2, 3, 4].includes(m.size) ? m.size : 4, host: c.id, seats: [{ id: c.id, name: c.name, state: 'here', hip: m.hip, n: 0 }], timers: new Map(), last: null, ways: new WeakMap() };
+                if (kind === 'teams') { T.size = 8; T.seats = Array.from({ length: 8 }, (_, i) => blank(i)); Object.assign(T.seats[0], { id: c.id, name: c.name, state: 'here', hip: m.hip }); }
                 tables.set(id, T);
                 c.range = id; show(tables.get(id));
             } else {
@@ -350,7 +363,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
                     const few = on(to, 'red').length <= on(to, 'blue').length ? 'red' : 'blue';
                     let at = teams(to) ? to.seats.findIndex(s => !s.id && s.side === few) : to.seats.findIndex(s => !s.id);
                     if (at < 0) at = to.seats.push({}) - 1;
-                    const s = to.seats[at] = { id: c.id, name: c.name, state: 'here', side: to.seats[at].side, n: 0 };
+                    const s = to.seats[at] = { id: c.id, name: c.name, state: 'here', hip: m.hip, side: to.seats[at].side, n: 0 };
                     c.range = to.id;
                     // While it runs: he watches until the wave is over, unless this is a break.
                     if (to.live) { enter(to, at); if (!teams(to) && !(to.m.calm > 0)) s.p.state = 'out'; }

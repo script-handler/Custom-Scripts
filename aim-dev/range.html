@@ -13,13 +13,14 @@
     // What the userscript lends it.
     var userPreferences = { gameAmbience: 'on' }, userXP = { totalXP: 0 }, xpLog = [], sfxS = { ac: null, out: null }, lsJSON = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
     function sfxCtx() { if (Q.has('mute')) return null; if (!sfxS.ac) { sfxS.ac = new AudioContext(); sfxS.out = sfxS.ac.createGain(); sfxS.out.connect(sfxS.ac.destination); } if (sfxS.ac.state === 'suspended') sfxS.ac.resume(); return sfxS.ac; }
-    function awardGameXP(type, p) { xpLog.push([type, p]); userXP.totalXP += [15, 35, 60, 90][p.medal]; } function updateGameScoreBtn(...a) { window.__score = a; } const getFrameInterval = () => 16.7;
+    function awardGameXP(type, p) { xpLog.push([type, p]); userXP.totalXP += [15, 35, 60, 90][p.medal]; } function updateGameScoreBtn(...a) { window.__score = a; } const getFrameInterval = () => 16.7, poolMe = () => '';
     let modal = null; function toggleGameMaxModal(c) { if (modal) { c.unbuild(); modal.remove(); modal = null; return false; } modal = document.createElement('div'); modal.className = 'pool-modal-overlay'; const p = document.createElement('div'); p.className = 'pool-modal-panel ' + c.panelClass; modal.append(p); document.body.append(modal); c.build(p); return true; }
     if (Q.get('theme') === 'cyber') document.getElementById('total-time-summary').classList.add('retro-theme');
     if (Q.has('w')) document.getElementById('aim-root').style.width = Q.get('w') + 'px';
 </script>
-<script src="../pool-dev/pool-kit.js"></script><script src="../pool-dev/pool-gpu.js"></script><script src="../pool-dev/pool-sound.js"></script>
-<script src="range-stay.js"></script><script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-sound.js"></script><script src="range-ui.js"></script><script src="range-hud.js"></script><script src="range-climb.js"></script><script src="range-map.js"></script>
+<script src="../pool-dev/pool-kit.js"></script><script src="../pool-dev/pool-gpu.js"></script><script src="../pool-dev/pool-sound.js"></script><script src="../pool-dev/pool-net.js"></script>
+<script src="range-stay.js"></script><script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-sound.js"></script><script src="range-ui.js"></script><script src="range-hud.js"></script>
+<script src="range-climb.js"></script><script src="range-body.js"></script><script src="range-squad.js"></script><script src="range-saw.js"></script><script src="range-place.js"></script><script src="range-town.js"></script><script src="range-isle.js"></script><script src="range-yard.js"></script><script src="range-match.js"></script><script src="range-blast.js"></script><script src="range-supply.js"></script><script src="range-cargo.js"></script><script src="range-map.js"></script><script src="range-noise.js"></script><script src="range-bag.js"></script><script src="range-horde.js"></script><script src="range-teams.js"></script><script src="range-sides.js"></script><script src="range-lobby.js"></script><script src="range-net.js"></script>
 <script>
     if (Q.has('pick')) localStorage.setItem('rangeSettings', JSON.stringify(Object.assign(lsJSON('rangeSettings', {}), { pick: Q.get('pick') })));
     if (Q.has('bests')) localStorage.setItem('rangeBests', Q.get('bests'));

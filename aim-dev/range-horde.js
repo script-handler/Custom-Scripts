@@ -8,17 +8,15 @@
     // Where the zombies can be met. Alone it is your choice, in a squad the one of the table; the street, if there is no such place here.
     const RH_PLACES = ['town', 'isle'].filter(k => RK_PLACES[k]), rhAt = k => (RH_PLACES.includes(k) ? k : RH_PLACES[0]), rhPlace = () => { const T = rgS.pick === 'squad' && typeof rnNet === 'object' && rnNet.table; return rhAt(T ? T.place : rgS.set && rgS.set.place); };
     RG_MORE.horde = {
-        name: 'Last Shift', gun: 'smg', arms: ['smg', 'pistol'], with: 'SMG, pistol, grenades', tag: 'Zombies', par: RG_PAR.horde, place: rhPlace, places: RH_PLACES, world: k => RK_PLACES[rhAt(k)].world(), officer: 6, guns: ['smg', 'pistol', 'shotgun', 'rifle'], proud: 0.034,    // proud: how far its house fronts stand before the walls the rules know
+        name: 'Last Shift', gun: 'smg', arms: ['smg', 'pistol'], with: 'SMG, sidearm, grenades', tag: 'Zombies', par: RG_PAR.horde, place: rhPlace, places: RH_PLACES, world: k => RK_PLACES[rhAt(k)].world(), officer: 6, guns: ['smg', 'pistol', 'eagle', 'shotgun', 'rifle'], proud: 0.034,    // proud: how far its house fronts stand before the walls the rules know
         say: 'Aim for the head. The riot officer’s helmet has to go first.', about: 'They come in waves, and ammunition is short. A box waits at a red flare after each wave, but the flare calls them too. From wave 10 there is a way out: leave with a quarter more points, or stay.',
         // What it needs is made on its first visit: a few seconds.
-        ready: G => rkReady(G, rhPlace()),
+        ready(G) { const ok = rkReady(G, rhPlace()); if (ok && G && G.arms) Object.keys(IV_ROUND).forEach(a => rlLies(G, a)); return ok; },
         input(r, inp) {
-            if (r.hand !== r.saw) { r.saw = r.hand; r.sawAt = r.t; } const fresh = r.hand && r.t - r.sawAt < 0.8;
-            if (r.match && r.hand && typeof inp.arm === 'number') { if (!fresh) rmPick(r, inp.arm); if (!fresh || r.match.players.length > 1) inp.arm = undefined; }
             // Down, or out of it: you can only look. Holding a mate up you stand still.
             r.helps = !!inp.help && r.state === 'up'; if (r.match && (r.state !== 'up' || r.dying)) Object.assign(inp, { f: 0, s: 0, run: false, duck: false, ads: false, fire: false, trig: false, reload: false, jump: false, roll: false, melee: false, nade: false, heal: false, arm: undefined }); else if (r.helps && r.match && r.match.players.some(p => p.by === r.seat && p.state === 'down')) Object.assign(inp, { f: 0, s: 0, fire: false, trig: false, jump: false });
         },
-        begin(r) { rmJoin(rmNew(r.w, r.rnd, { officer: r.C.officer }), r); },
+        begin(r) { r.hip = r.hip || rlHip0(); rmJoin(rmNew(r.w, r.rnd, { officer: r.C.officer }), r); },
         step(r, dt, inp) { rhVolley(r); rmStep(r.match, dt); if (!r.over) { rxHands(r, dt, inp); rxWorld(r.match, dt); } },
         // A bullet goes on through whom it hits, with what its gun leaves it; armour leaves it next to nothing. One pull of the trigger counts once, however many pellets.
         shot(r, o, d, wall, more) {
@@ -74,7 +72,7 @@
             if (e.k === 'tear') { rhTear(S, r.match, e); sndPlay(SND_MAKE.tear ? 'tear' : 'flesh', 0.55 + 0.45 * e.f, '', ear); if (mine && e.by === r.seat && e.n < 48 && !e.b.fall) rgTally('Head off', 'gold'); return true; }
             if (e.k === 'gore') { if (rhClean()) return true; for (let i = 0; i < 6; i++) { const l = 0.3 + 1.8 * Math.random(); rgSplash([e.p[0] + e.d[0] * l + rgRnd(0.7), e.p[1] + e.d[1] * l + rgRnd(0.7), Math.max(0, e.p[2] - 1) + 0.012], [0, 0, 1], 0.1 + 0.24 * Math.random()); } for (let i = 0; i < 12; i++) rgPuff({ p: e.p, v: e.d.map((v, j) => v * (1 + 4 * Math.random()) + rgRnd(2) + (j === 2 ? 1.6 : 0)), s: 0.012 + 0.03 * Math.random(), c: RG_BLOOD.map(v => v * 3), a: 1, k: 3, g: 9, life: 0.9 }); sndPlay('flesh', 1, '', ear); return true; }
             if (e.k === 'wave') { S.say = { text: 'Wave ' + e.n, sub: e.all + ' of them' + (e.bosses ? ', ' + (e.bosses > 1 ? e.bosses + ' riot officers' : 'a riot officer') + ' too' : ''), hot: !!e.brute, t: 0, life: 2.6 }; sndPlay('horn', 1); return true; }
-            if (e.k === 'clear') { S.say = e.lift ? { text: r.w.out.open, sub: 'Leave with 25% more points, or stay', t: 0, life: 4 } : { text: r.w.out.clear, sub: 'Take a card. Ammunition at the red flare', t: 0, life: 2.8 }; if (e.lift) sndPlay('lift', 1, '', rgEar([...r.w.out.at, 1])); return true; }
+            if (e.k === 'clear') { S.say = e.lift ? { text: r.w.out.open, sub: 'Leave with 25% more points, or stay', t: 0, life: 4 } : { text: r.w.out.clear, sub: 'Pick an upgrade (E). Ammunition at the red flare', t: 0, life: 2.8 }; if (e.lift) sndPlay('lift', 1, '', rgEar([...r.w.out.at, 1])); return true; }
             if (e.k === 'brute') { S.say = { text: 'The brute', sub: 'Step aside when he charges', hot: true, t: 0, life: 2.6 }; sndPlay('roar', 0.7, '', ear); return true; }
             if (e.k === 'roar') { sndPlay('roar', 1, '', ear); return true; }
             if (e.k === 'crash') { S.jolt = Math.max(S.jolt || 0, 1.2 * (1 - ear.far)); sndPlay('crash', 1, '', ear); for (let i = 0; i < 10; i++) rgPuff({ p: e.p, v: [rgRnd(1.6), rgRnd(1.6), 1.2 * Math.random()], s: 0.12, grow: 1.1, c: [0.2, 0.18, 0.16], a: 0.4, k: 2, life: 0.8 }); return true; }
@@ -107,7 +105,7 @@
             if (m.lift && m.calm > 0) r.w.out.lamps.forEach((l, i) => { const g = 0.7 + 0.3 * Math.sin(r.t * 4 + i); puffs.push([...l, 0.42, 0.03 * g, 0.34 * g, 0.12 * g, 0, 0, 0, 0, 0]); });
             if (S.state !== 'menu' && !r.over && !r.dying && r.hp > 0 && r.hp < 40 && r.t > (S.beat || 0)) { S.beat = r.t + 0.55 + r.hp / 90; sndPlay('heart', 1 - r.hp / 80); } if (r.t < 1) S.beat = 0;
             rxPaint(S, G, cam, puffs); rlPaint(S, G, cam, puffs); rlHear(S); S.eyes = rsView(cam, S.W, S.H); S.mates = mates; if (mates.length) { cam.things = (cam.things || []).concat(rsThings(mates, cam.eye, G.body.ease)); S.shows = S.eyes; } m.things.forEach(t => { const W = G.hall.wrecked || (G.hall.wrecked = {}); if (!!W[t.i] !== t.gone) { W[t.i] = t.gone; rtWreck(G, t, t.gone); } });
-            return (cw, ch, port) => rblDraw(G, seen.length, cw, ch, port);
+            return (cw, ch, port, twice) => rblDraw(G, seen.length, cw, ch, port, twice);
         },
         // Wave and how many are left above; your health below on the left; red at the edges when it hurts.
         print({ c, u, e, W, H, X, T, top, put, wide, cap }) {
@@ -118,7 +116,7 @@
             if (boss) { const w = Math.min(320 * u, W * 0.5), y = top + 42 * u, q = Math.max(0, Math.min(boss.hp / boss.full, boss.head / boss.heads)); put('THE BRUTE', X, y, 14, T.lite); plate(X - w / 2 - 1, y + 9 * u - 1, w + 2, 6 * u + 2, 'rgba(6,4,10,.6)'); plate(X - w / 2, y + 9 * u, w * q, 6 * u, T.hot); }
             // Which way the lift is, and how far.
             if (m.lift && m.calm > 0) { const L = r.w.lift, dx = (L[0] + L[1]) / 2 - r.x, dy = (L[3] - L[2] > 3.2 ? (L[2] + L[3]) / 2 : L[2] + 0.8) - r.y, a = Math.atan2(Math.sin(Math.atan2(dx, dy) - r.yaw), Math.cos(Math.atan2(dx, dy) - r.yaw)), x = X + Math.max(-1, Math.min(1, a / 0.9)) * Math.min(W * 0.36, 420 * u), y = H * 0.4, s = 8 * u; c.fillStyle = '#7CF0A0'; c.beginPath(); if (Math.abs(a) < 0.9) { c.moveTo(x - s, y - s); c.lineTo(x + s, y - s); c.lineTo(x, y + s * 0.6); } else { const f = Math.sign(a); c.moveTo(x - f * s, y - s); c.lineTo(x - f * s, y + s); c.lineTo(x + f * s, y); } c.fill(); put(r.board > 0 ? r.w.out.leave : r.w.out.name[0].toUpperCase() + r.w.out.name.slice(1) + ' ' + Math.round(Math.hypot(dx, dy)) + ' m', x, y + 24 * u, 15, '#7CF0A0'); }
-            const P = { c, u, W, H, X, e, T, put, wide, plate, cap }; S.mapBox = null; if (!gone) { rdPrint(P, r, m); rlPrint(S, r, m, P); } if (S.mates && S.mates.length && !S.keys.list) rsSigns(c, S.mates, S.shows, r.ads, r.t); if (r.hand) rhHand(r, P); else rhTaken(S, r, P);
+            const P = { c, u, W, H, X, e, T, put, wide, plate, cap }; S.mapBox = null; if (!gone) { rdPrint(P, r, m); rlPrint(S, r, m, P); } if (S.mates && S.mates.length && !S.keys.list) rsSigns(c, S.mates, S.shows, r.ads, r.t); if (r.hand) ivCall(r, Object.assign({ top }, P)); else rhTaken(S, r, P);
             if (m.players.length > 1) rhSquad(S, r, m, P); if (S.keys.list) rhKit(r, P, m.players.length > 1 ? H * 0.2 + 40 * u * m.players.length + 72 * u : H * 0.26);
             const s = r.score.toLocaleString('en-US'), k = rgMult(r.streak, 8); put(s, W - e, top - 14 * u, 24, null, 'right'); if (k > 1) put('×' + k, W - e - wide(s, 24) - 10 * u, top - 14 * u, 17, T.lite, 'right');
             if (!gone) rhHealth(r, P);
@@ -223,18 +221,6 @@
     function rhGains(G, C) {
         const N = Object.assign({}, G, C.tune(G)), a = rgStats(G), b = rgStats(N), out = []; if (N.mag !== G.mag) out.push(['Magazine', G.mag, N.mag]); if (N.reload !== G.reload) out.push(['Reload', (G.shell ? G.shell * G.mag : G.reload).toFixed(1), (N.shell ? N.shell * N.mag : N.reload).toFixed(1) + ' s']);
         RG_STATS.forEach((n, i) => { if (Math.abs(a[i] - b[i]) > 0.05) out.push([n, a[i].toFixed(1), b[i].toFixed(1)]); }); return out.slice(0, 2);
-    }
-    // The three cards: side by side, or one above the other where it is narrow. They leave the middle of the picture free.
-    function rhHand(r, P) {
-        const { u, W, H, X, T, put, wide, plate } = P, n = r.hand.length, row = W < 640 * u, w = row ? Math.min(W - 32 * u, 330 * u) : Math.min(226 * u, (W - 420 * u) / n > 150 * u ? 226 * u : (W - 40 * u) / n - 10 * u), gap = (row ? 6 : 12) * u, x0 = row ? X - w / 2 : X - (n * w + (n - 1) * gap) / 2;
-        const lines = (t, size, most) => { const out = ['']; for (const q of t.split(' ')) { const s = (out[out.length - 1] + ' ' + q).trim(); if (wide(s, size) > most && out[out.length - 1]) out.push(q); else out[out.length - 1] = s; } return out; }, two = row && r.hand.some(k => lines(RM_CARDS[k].say, 13, w - 52 * u).length > 1), h = (row ? (two ? 60 : 46) : 136) * u, y0 = H - (row ? n * (h + gap) + 80 * u : h + 74 * u);
-        r.hand.forEach((k, i) => {
-            const C = RM_CARDS[k], x = x0 + (row ? 0 : i * (w + gap)), y = y0 + (row ? i * (h + gap) : 0), had = r.cards[k] || 0, G = r.gun.nade ? rgGun(r, r.before) : r.gun; plate(x, y, w, h, 'rgba(8,6,12,.78)'); plate(x, y, 3 * u, h, C.gun ? '#FFD36A' : T.lite); plate(x + 12 * u, y + 11 * u, 20 * u, 20 * u, '#FFFFFF');
-            put(String(i + 1), x + 22 * u, y + 26.5 * u, 15, '#14101C'); put(C.name + (had ? ' ' + 'I'.repeat(had + 1) : ''), x + 41 * u, y + (row ? 19 : 27) * u, row ? 15 : 17, C.gun ? '#FFD36A' : null, 'left'); lines(C.say, 13, w - (row ? 52 : 24) * u).slice(0, row ? 2 : 3).forEach((t, j) => put(t, x + (row ? 41 : 12) * u, y + (row ? 36 + j * 15 : 50 + j * 16) * u, 13, null, 'left', 0.85)); if (row) return;
-            if (C.gun) rhBars(P, RG_GUNS[k], G, x + 12 * u, y + 78 * u, w - 24 * u);
-            else if (C.tune) { put('Your ' + (G.name === G.name.toUpperCase() ? G.name : G.name.toLowerCase()), x + 12 * u, y + 90 * u, 12, null, 'left', 0.6); rhGains(G, C).forEach(([n, a, b], j) => { const Y = y + (106 + j * 16) * u; put(n, x + 12 * u, Y, 13, null, 'left', 0.85); put(a + '  →  ' + b, x + w - 12 * u, Y, 13, RH_UP, 'right'); }); }
-        });
-        const calm = r.match.calm; put(calm > 0 && calm < 4 ? 'You get the first in ' + Math.ceil(calm) : r.draws ? '4  Deal again (' + r.draws + ' left)' : 'No more new deals', X, y0 - 12 * u, 14, null, null, r.draws ? 0.9 : 0.5);
     }
     // While Tab is held: every gun you have, as your cards made it, and the cards.
     function rhKit(r, P, y) {

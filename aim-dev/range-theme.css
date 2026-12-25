@@ -124,6 +124,33 @@
             .rg-ui .rg-inkb { width: 26px; height: 26px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
             .rg-ui .rg-inkb[aria-pressed="true"] { box-shadow: 0 0 0 2px #0f0c14, 0 0 0 4px #ffffff; }
 
+            /* The inventory: three columns over the picture, which goes on behind it; in the widget's column the guns lie across the top. */
+            .rg-hud[data-state="bag"] .rg-ui { background: rgba(9, 6, 13, 0.66); }
+            .rg-bag { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; box-sizing: border-box; font-family: var(--rg-font); }
+            .rg-bag h4 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; font-size: 14px; font-weight: 700; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.04em; color: var(--rg-lite); text-shadow: var(--rg-ink); }
+            .rg-bag ul { list-style: none; margin: 0; padding: 0; } .rg-bag li { margin: 0; }
+            .rg-bag kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 4px; background: #ffffff; color: #141119; font: 700 13px/1 var(--rg-font); font-stretch: 75%; }
+            .rg-ivc { flex: 1; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+            .rg-ivc section { min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 7px; border-radius: 6px; background: rgba(9, 6, 13, 0.5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+            .rg-ivc section[data-zone="guns"] { grid-column: 1 / -1; grid-row: 1; } .rg-ivc ul { overflow: hidden auto; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
+            .rg-ivc section.is-over, .rg-ivc [data-slot].is-over { box-shadow: inset 0 0 0 2px var(--rg-lite); background: color-mix(in srgb, var(--rg-lite) 18%, transparent); border-radius: 6px; }
+            .rg-ui .rg-it { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 38px; padding: 3px 8px 3px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.09); text-align: left; cursor: grab; touch-action: none; }
+            .rg-ui :is(.rg-it, .rg-gun, .rg-up):hover { background: rgba(255, 255, 255, 0.2); }
+            .rg-it svg { flex: none; } .rg-it canvas { flex: none; width: 62px; height: 22px; } .rg-it > span { flex: 1; min-width: 0; }
+            .rg-it b { display: block; font-size: 15px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rg-it small { display: block; font: 500 11.5px/1.25 var(--rg-text); font-stretch: 100%; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .rg-bag em { font-style: normal; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .rg-bag em i { font-size: 0.72em; font-style: normal; opacity: 0.65; }
+            .rg-it s { text-decoration: none; } .rg-it.is-odd { opacity: 0.6; } .rg-it.is-gun { background: color-mix(in srgb, #ffc95c 20%, transparent); } .rg-ui .rg-it.is-gun:hover { background: color-mix(in srgb, #ffc95c 34%, transparent); }
+            .rg-ivk { padding: 3px 2px 0; font-size: 12.5px; font-weight: 700; opacity: 0.8; } .rg-ivn { padding: 8px 4px; font: 500 12.5px/1.4 var(--rg-text); font-stretch: 100%; opacity: 0.75; }
+            .rg-bag [data-slot] { position: relative; } .rg-ui .rg-gun { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px; width: 100%; min-height: 32px; padding: 4px 58px 4px 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.09); text-align: left; cursor: grab; touch-action: none; }
+            .rg-gun b { font-size: 16px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rg-gun canvas { display: none; } .rg-gun.is-held { box-shadow: inset 3px 0 0 var(--rg-lite); }
+            .rg-ui .rg-off { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); color: #ffffff; font-size: 13px; font-weight: 600; line-height: 1.3; text-transform: none; letter-spacing: 0; } .rg-ui .rg-off:hover { background: rgba(255, 255, 255, 0.3); } [data-slot] > .rg-off { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+            .rg-hole { display: grid; place-items: center; min-height: 30px; border: 1px dashed rgba(255, 255, 255, 0.3); border-radius: 4px; font-size: 13px; opacity: 0.7; }
+            .rg-ups ul { display: grid; gap: 4px; } .rg-ui .rg-up { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 6px 8px; border-radius: 4px; background: rgba(9, 6, 13, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); text-align: left; }
+            .rg-up span { min-width: 0; } .rg-up b { display: block; font-size: 16px; line-height: 1.15; } .rg-up.is-gun b { color: #ffd36a; } .rg-up small { display: block; font: 500 12px/1.3 var(--rg-text); font-stretch: 100%; opacity: 0.85; } .rg-up u { display: none; font: 600 12px/1.3 var(--rg-text); font-stretch: 100%; text-decoration: none; color: #7cf0a0; }
+            .rg-ivh { display: flex; align-items: center; gap: 8px; } .rg-ivh b { font-size: 24px; line-height: 1; min-width: 1.6em; font-variant-numeric: tabular-nums; } .rg-ivh i { width: 90px; height: 7px; background: linear-gradient(90deg, #ffffff calc(100% * var(--q, 1)), rgba(255, 255, 255, 0.22) 0); } .rg-ivh.is-hot b { color: #ff7d8e; } .rg-ivh.is-hot i { background: linear-gradient(90deg, #ff7d8e calc(100% * var(--q, 1)), rgba(255, 255, 255, 0.22) 0); }
+            .rg-ivf { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .rg-ivf p { margin: 0; font: 500 12.5px/1.3 var(--rg-text); font-stretch: 100%; opacity: 0.8; text-align: center; }
+            .rg-ui .rg-ghost { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; opacity: 0.96; color: #ffffff; background: #2a2533; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--rg-lite); } .rg-bag .is-gone { opacity: 0.35; }
+
             /* Max: as large as the window allows; the menu goes to the side. */
             .pool-modal-panel.rg-max-panel { width: min(1680px, 100vw - 32px); height: min(1000px, 100vh - 32px); max-width: none; max-height: none; padding: 0; overflow: hidden; background: #0b090f; border: 0; border-radius: 16px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); backdrop-filter: none; -webkit-backdrop-filter: none; }
             .rg-max-panel .rg-hud { max-width: none; height: 100%; }
@@ -146,6 +173,10 @@
                 .rg-lines { width: 340px; font-size: 15px; }
                 .rg-sheet { left: auto; right: 0; top: 0; width: 380px; padding: 0 24px 24px; }
                 .rg-sheet .rg-top { padding: 14px 0 6px; } .rg-sheet .rg-top b { font-size: 24px; }
+                .rg-bag { gap: 14px; padding: 22px clamp(20px, 4cqw, 60px) 18px; } .rg-bag h4 { font-size: 17px; margin-bottom: 9px; } .rg-ivc { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr); gap: 16px; } .rg-ivc section { padding: 12px; } .rg-ivc section[data-zone="guns"] { grid-column: 3; }
+                .rg-ivc ul { gap: 6px; } .rg-ui .rg-it { min-height: 48px; gap: 11px; padding: 5px 12px 5px 9px; } .rg-it b { font-size: 18px; } .rg-it small { font-size: 12.5px; } .rg-it canvas { width: 92px; height: 33px; } .rg-bag em { font-size: 21px; }
+                .rg-ui .rg-gun { grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) auto; padding: 9px 13px 11px; row-gap: 2px; } .rg-gun b { font-size: 21px; } .rg-gun canvas { display: block; grid-column: 1 / -1; width: min(100%, 330px); height: auto; margin: 0 auto; max-height: 17cqh; object-fit: contain; } [data-slot] > .rg-off { top: auto; bottom: 9px; right: 10px; transform: none; } .rg-hole { min-height: 54px; font-size: 15px; }
+                .rg-ups ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .rg-ui .rg-up { padding: 10px 12px; } .rg-up b { font-size: 19px; } .rg-up small { font-size: 13px; } .rg-up u { display: block; margin-top: 3px; }
             }
             /* The widget's column, as narrow as 294 px: tighter, and Cyberpunk's wide face still fits. */
             /* Two columns, what is left below them, in line with both. */
@@ -170,4 +201,5 @@
                 .rg-set { gap: 4px; padding: 5px 0; } .rg-sheet { padding-bottom: 8px; } .rg-ui .rg-opt { min-height: 32px; } .rg-xh { width: 30px; height: 30px; }
                 .retro-theme .rg-n { font-size: 16px; } .retro-theme .rg-pars { font-size: 12px; gap: 6px; } .retro-theme .rg-pars span:last-child { display: none; } .retro-theme .rg-ui .rg-b { font-size: 13px; }
             }
+            @container rg (max-width: 420px) { .rg-ivf p, .rg-ivh i, .has-ups section[data-zone="guns"] { display: none; } .rg-bag { padding: 8px; gap: 6px; } .rg-ivf { gap: 4px; } .rg-ui .rg-ivf .rg-b.is-small { height: 30px; padding: 0 8px; gap: 6px; font-size: 13px; } .rg-ivh b { font-size: 20px; min-width: 0; } .rg-ivc { gap: 6px; } .rg-ivc section { padding: 6px; } .rg-ui .rg-it { min-height: 32px; gap: 5px; padding: 2px 6px 2px 4px; } .rg-it b { font-size: 13.5px; } .rg-it :is(small, s) { display: none; } .rg-it svg { width: 20px; height: 20px; } .rg-it canvas { display: none; } .rg-bag em { font-size: 14px; } .rg-bag .rg-it em i { display: none; } .rg-ui .rg-gun { min-height: 28px; } .rg-gun b { font-size: 14.5px; } .rg-up small { font-size: 11.5px; } }
             @container rg (max-width: 275px) { .rg-hud[data-state="done"] .rg-kick { display: none; } .rg-lines div { padding: 3px 2px; } }

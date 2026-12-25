@@ -8,8 +8,8 @@
     // A jump's first speed, and the pull down; a roll: how long, its first speed; a slash of the knife: how long till the gun is back in
     // both hands, when it lands, its reach, the rest before the next.
     const RG_LEAP = 3.5, RG_FALL = 11, RG_ROLL = [0.72, 5.2], RG_BLOW = [0.8, 0.17, 1.55, 0.25], RG_DUCK = 0.62;    // how far a crouch takes your eyes down
-    // gap: s between shots; kick: degrees a shot lifts the aim; spread, bloom: degrees of scatter, at rest and added by a shot.
-    // tight: what the sights leave of the scatter (0.2); sight, settle: how fast they come up (14), how fast the kick dies (9).
+    // gap: s between shots; kick: how hard it kicks, lean: which way that wanders in a long burst, [how much, shots there and back], back: how fast the aim comes down again (7): rgRecoil; spread, bloom: degrees of scatter, at rest and added by a shot.
+    // tight: what the sights leave of the scatter (0.2); sight: how fast they come up (14).
     // pellets: how many a shot throws, each with its own scatter. pump: worked by hand after a shot, the sights stay up.
     // A scoped rifle: sway: the degrees its scope wanders as you breathe; bolt: worked by hand after a shot, the eye off the scope.
     // Against the living: hurt: health a bullet, or each pellet, takes close by; range: [m to which it keeps that, m from which only a share is left, that share]; through: what is left of it
@@ -17,15 +17,17 @@
     // In a match the rounds come out of a bag (r.bag): keep: the most it holds for this gun, gets: how many you begin with. In the halls there is always more.
     const RG_GUNS = {
         pistol: { name: 'Pistol', mag: 15, gap: 0.13, reload: 1.25, auto: false, kick: 1.15, spread: 0.22, bloom: 0.55, hurt: 34, range: [14, 34, 0.55], draw: 0.28, pace: 1, keep: 150, gets: 45 },
-        smg:    { name: 'SMG', mag: 30, gap: 0.08, reload: 1.7, auto: true, kick: 0.5, spread: 0.4, bloom: 0.3, hurt: 22, range: [16, 36, 0.5], draw: 0.4, pace: 0.98, keep: 400, gets: 150 },
-        shotgun: { name: 'Shotgun', mag: 6, gap: 0.75, reload: 2.6, auto: false, kick: 4.4, spread: 2.6, bloom: 0, tight: 0.55, sight: 12, settle: 7, pellets: 44, pump: true, shell: 0.46, hurt: 28, range: [5, 13, 0.15], through: 0.75, draw: 0.5, pace: 0.95, keep: 100, gets: 18 },
-        rifle:  { name: 'Rifle', mag: 30, gap: 0.1, reload: 2.1, auto: true, kick: 0.82, spread: 0.28, bloom: 0.2, tight: 0.1, sight: 11, hurt: 45, range: [34, 60, 0.75], through: 0.6, pierce: 0.5, draw: 0.5, pace: 0.94, keep: 350, gets: 90 },
+        // The other sidearm: seven of .50. One to the head, two or three elsewhere, and it rears up with each.
+        eagle:  { name: 'Desert Eagle', mag: 7, gap: 0.26, reload: 1.75, auto: false, kick: 4, back: 6.5, spread: 0.26, bloom: 1.2, tight: 0.12, sight: 12, hurt: 80, range: [18, 42, 0.6], through: 0.5, pierce: 0.5, draw: 0.42, pace: 0.97, keep: 70, gets: 28 },
+        smg:    { name: 'SMG', mag: 30, gap: 0.08, reload: 1.7, auto: true, kick: 0.5, lean: [-0.75, 16], spread: 0.4, bloom: 0.3, hurt: 22, range: [16, 36, 0.5], draw: 0.4, pace: 0.98, keep: 400, gets: 150 },
+        shotgun: { name: 'Shotgun', mag: 6, gap: 0.75, reload: 2.6, auto: false, kick: 4.4, spread: 2.6, bloom: 0, tight: 0.55, sight: 12, back: 6, pellets: 44, pump: true, shell: 0.46, hurt: 28, range: [5, 13, 0.15], through: 0.75, draw: 0.5, pace: 0.95, keep: 100, gets: 18 },
+        rifle:  { name: 'Rifle', mag: 30, gap: 0.1, reload: 2.1, auto: true, kick: 0.82, lean: [0.85, 22], spread: 0.28, bloom: 0.2, tight: 0.1, sight: 11, hurt: 45, range: [34, 60, 0.75], through: 0.6, pierce: 0.5, draw: 0.5, pace: 0.94, keep: 350, gets: 90 },
         nade:   { name: 'Grenade', nade: true, mag: 1, gap: 0.3, reload: 0, auto: false, kick: 0, spread: 1.2, bloom: 0 },
-        bolt:   { name: 'Bolt-action', mag: 5, gap: 1.2, reload: 2.3, auto: false, kick: 2.6, spread: 3.2, bloom: 0, tight: 0.002, sight: 10, settle: 9, sway: 0.075, bolt: true, hurt: 170, range: [90, 140, 0.8], through: 0.8, pierce: 0.8, draw: 0.6, pace: 0.9, keep: 50, gets: 15 },
-        lynx:   { name: 'Semi-auto .50', mag: 5, gap: 0.36, reload: 3.4, auto: false, kick: 5.4, spread: 4, bloom: 1.5, tight: 0.005, sight: 8, settle: 5, sway: 0.105, hurt: 260, range: [110, 160, 0.85], through: 0.9, pierce: 1, draw: 0.8, pace: 0.86, keep: 50, gets: 10 },
-        // Out of an air drop only (special, as the two rifles above are in a match): one at a time, gone when it is empty. belt: fed from a box of 100, its lid opened to load.
-        saw:    { name: 'M249', mag: 100, gap: 0.072, reload: 5.2, auto: true, belt: true, kick: 0.6, spread: 0.6, bloom: 0.13, tight: 0.16, sight: 8, hurt: 38, range: [32, 64, 0.7], through: 0.6, pierce: 0.45, draw: 0.85, pace: 0.82, keep: 300, gets: 200 }
-    }, RG_SPECIAL = ['saw', 'bolt', 'lynx'];
+        bolt:   { name: 'Bolt-action', mag: 5, gap: 1.2, reload: 2.3, auto: false, kick: 2.6, spread: 3.2, bloom: 0, tight: 0.002, sight: 10, sway: 0.075, bolt: true, hurt: 170, range: [90, 140, 0.8], through: 0.8, pierce: 0.8, draw: 0.6, pace: 0.9, keep: 50, gets: 15 },
+        lynx:   { name: 'Semi-auto .50', mag: 5, gap: 0.36, reload: 3.4, auto: false, kick: 5.4, spread: 4, bloom: 1.5, tight: 0.005, sight: 8, back: 5, sway: 0.105, hurt: 260, range: [110, 160, 0.85], through: 0.9, pierce: 1, draw: 0.8, pace: 0.86, keep: 50, gets: 10 },
+        // Out of an air drop only (special, as the two rifles above are in a match). belt: fed from a box of 100, its lid opened to load.
+        saw:    { name: 'M249', mag: 100, gap: 0.072, reload: 5.2, auto: true, belt: true, kick: 0.6, lean: [0.65, 30], spread: 0.6, bloom: 0.13, tight: 0.16, sight: 8, hurt: 38, range: [32, 64, 0.7], through: 0.6, pierce: 0.45, draw: 0.85, pace: 0.82, keep: 500, gets: 200 }
+    }, RG_SPECIAL = ['saw', 'bolt', 'lynx'], RG_HIPS = ['pistol', 'eagle'];    // RG_HIPS: what goes into a holster, one of them
     // A healing pack: how many you can carry, s to put one on (slowly on foot, no shooting), what it gives back.
     const RG_KIT = { most: 3, T: 2.6, gives: 65 };
     // What is left of a bullet's force after d metres.
@@ -41,26 +43,48 @@
     //   # wall  - low wall  o barrel  x crate  X two crates  S start  F finish
     //   a–i a target of zone 1–9, A–I one that slides, 1–9 a no-shoot of that zone; ! @ $ % ^ & * + = the floor that calls zone 1–9 up
     const RG_CALL = '!@$%^&*+=';
+    // Room to move: no board comes up nearer than RG_ROOM metres to the floor that calls it; range-verify.js holds that.
+    const RG_ROOM = 7;
     const RG_COURSES = {
         alley: { name: 'The Alley', gun: 'pistol', tag: 'Short', par: RG_PAR.alley, map: [
-            '###########', '#FFFFFFFFF#', '#.........#', '#.e..e..5.#', '#....x....#', '#.........#', '#.........#', '#^^^^^^^^^#',
-            '######...##', '#.........#', '#.d..o..D.#', '#.........#', '#....--...#', '#.........#', '#%%%%%%%%%#',
-            '##...######', '#.........#', '#.c..3..c.#', '#..o...x..#', '#.........#', '#.........#', '#$$$$$$$$$#',
-            '######...##', '#.........#', '#.b..b..b.#', '#.........#', '#..--.--..#', '#.........#', '#@@@@@@@@@#',
-            '###...#####', '#.........#', '#.a.....a.#', '#.........#', '#...a.....#', '#.o....o..#', '#.........#', '#.........#', '#....S....#', '###########'] },
+            '#################', '#FFFFFFFFFFFFFFF#', '#...............#', '#..e.........e..#', '#.........5.....#', '#.....x.........#', '#.......e.......#', '#...............#',
+            '#..---.......o..#', '#...............#', '#...............#', '#...............#', '#...............#', '#^^^^^^^^^^^^^^^#', '##########....###', '#...............#',
+            '#.d.........D...#', '#...............#', '#.......o.......#', '#....d..........#', '#...............#', '#........---....#', '#...............#', '#..x............#',
+            '#...............#', '#...............#', '#%%%%%%%%%%%%%%%#', '###....##########', '#...............#', '#...c.........c.#', '#......3........#', '#...............#',
+            '#..o.......c....#', '#...............#', '#...............#', '#....---.....x..#', '#...............#', '#...............#', '#...............#', '#$$$$$$$$$$$$$$$#',
+            '##########....###', '#...............#', '#.b.............#', '#............b..#', '#...............#', '#.......b.......#', '#...............#', '#.........---...#',
+            '#..---..........#', '#...............#', '#...............#', '#...............#', '#@@@@@@@@@@@@@@@#', '###....##########', '#...............#', '#............a..#',
+            '#..a............#', '#...............#', '#.......a.......#', '#...............#', '#...............#', '#...........o...#', '#...o...........#', '#...............#',
+            '#...............#', '#...............#', '#...............#', '#.......S.......#', '#################'] },
         loop: { name: 'The Loop', gun: 'pistol', tag: 'Medium', par: RG_PAR.loop, map: [
-            '#########################', '#..........%............#', '#.c....C...%...d..x..d..#', '#..........%............#', '#....3..o..%......D.....#', '#.c........%............#',
-            '#$$$$$$#########^^^^^^^##', '#......#       #........#', '#.b..o.#       #.e..o.e.#', '#......#       #........#', '#...B..#       #....5...#', '#.--...#       #...--...#',
-            '#......#       #........#', '#.b....#       #......e.#', '#......#       #........#', '#@@@@@@#########&&&&&&&&#', '#......#................#', '#.o....#FF..f..o........#',
-            '#......#FF.......6...o..#', '#.a..a.#FF..f...........#', '#......#.......x........#', '#...a..##################', '#......#', '#.x..o.#', '#......#', '#..S...#', '########'] },
+            '##########################################', '#...................%....................#', '#......3..........c.%...............d....#', '#.........C.........%.......d.x..........#',
+            '#...c........o......%....o...............#', '#...................%...........D........#', '#...................%..............x.....#', '#...............c...%......-.............#',
+            '#..o...---..........%......-..........d..#', '#...................%...o..-.............#', '#...................%....................#', '#...................%....................#',
+            '#...................%....................#', '#$$$$$$$$$$$###############^^^^^^^^^^^^^##', '#...........#            #...............#', '#...........#            #...............#',
+            '#.b.........#            #...............#', '#.....B.....#            #...............#', '#...........#            #..........---..#', '#...........#            #..--.o.........#',
+            '#....x....b.#            #...............#', '#...........#            #............e..#', '#..b........#            #...e...........#', '#...........#            #...............#',
+            '#........o..#            #.......5.......#', '#...........#            #...............#', '#.---.......#            #.........o.....#', '#......--...#            #.e.............#',
+            '#...........#            #...........e...#', '#...........#            #...............#', '#@@@@@@@@@@@#            #...............#', '#...........##############&&&&&&&&&&&&&&&#',
+            '#.........a.#FFF.........................#', '#.a.........#FFF.........................#', '#...........#FFF...f.....................#', '#.....a.....#FFF.....-........o..........#',
+            '#...........#FFF.....-...x...............#', '#...........#FFF.....-...................#', '#...--...x..#FFF.......6.................#', '#.o.........#FFF.................x.......#',
+            '#...........#FFF...f.....................#', '#...........#FFF.....................f...#', '#...........#FFF.....o......f............#', '#...........#FFF.........................#',
+            '#.....S.....#FFF.........................#', '##########################################'] },
         depot: { name: 'The Depot', gun: 'smg', tag: 'Long', par: RG_PAR.depot, map: [
-            '###########################', '#.........#.......#.......#', '#.f..X..f.&...e...^..d..X.#', '#.........&.......^.......#', '#...6.....&.o...E.^.D...d.#',
-            '#.........&.......^.......#', '#.f..X....#..x..5.#..X....#', '#.........#.......#.......#', '#****################%%%###', '#.......#.........#.......#',
-            '#..X....#.h..X..h.#.c..X..#', '#.......#.........#.......#', '#g...o..+..H..8...#...C...#', '#.......+.........#.......#', '#...7...+.h.X...h.#.o..3c.#',
-            '#.......#.........#.......#', '#.G...x.####===####.......#', '#.......#.........#$$$$$$$#', '#########.i..o..i.###...###', '        #...9.....#.......#',
-            '        #..I...--.#.b.X.b.#', '        #.........#.......#', '        #FFF......#...B...#', '        #FFF......#.......#', '        ###########@@@@@@@#',
-            '                  ###...###', '                  #.a...a.#', '                  #...X...#', '                  #..A....#', '                  #.o...o.#',
-            '                  #.......#', '                  #...S...#', '                  #########'] }
+            '##############################################', '#.............#...............#..............#', '#.....f..o....#.......e.......#....d.........#', '#.............&...............#.x.....D......#',
+            '#.............&.....5.........#..............#', '#.f...........&.........x.....#...........d..#', '#.............&...E...........#..d...........#', '#.......X.....#...............^......X.......#',
+            '#..6..........#..........-....^..............#', '#.............#....x.....-....^............o.#', '#....f.....o..#..e............^.......---....#', '#.............#.......e...o...#..............#',
+            '#.............#...............#..............#', '##****##################################%%%%##', '#.............#...............#..............#', '#.............#.......h.......#.....c...3....#',
+            '#...........x.#.........X...h.#..............#', '#.............#...............#...........c..#', '#.o.---.......#.....X.........#.......C......#', '#.............#..........H....#..c...........#',
+            '#.......X.....#.............o.#.........X....#', '#..g.......g..+...-...........#..............#', '#.............+...-....8......#.o............#', '#....G........+............h..#....--......o.#',
+            '#......g......+...............#..............#', '#........7....#....o..........#..............#', '#.............#...............#..............#', '########################====####$$$$##########',
+            '              #...............#..............#', '              #...............#.....b........#', '              #...............#.o.......B....#', '              #.......---.....#..............#',
+            '              #.............o.#..............#', '              #.....X.........#..b........b..#', '              #..i............#......X.......#', '              #..........i....#..............#',
+            '              #...............#..............#', '              #.............9.#.......---....#', '              #..o.....I......#..............#', '              #.....i.........#..............#',
+            '              #...............#..............#', '              #FFFFFFFFFFFFFFF##########@@@@##', '              #FFFFFFFFFFFFFFF#..............#', '              #################.......A......#',
+            '                              #..............#', '                              #...........a..#', '                              #...a..........#', '                              #.......X......#',
+            '                              #..............#', '                              #............o.#', '                              #.o..---.......#', '                              #..............#',
+            '                              #..............#', '                              #..............#', '                              #..............#', '                              #......S.......#',
+            '                              ################'] }
     };
     // The firing line and the quick draw share a hall: booths, then lanes running out to the backstop.
     // far: how many metres out the boards stand; life: s each stays up, less that much by the end; up: how many at once, and more by the
@@ -101,18 +125,29 @@
             else if (z >= 0) w.targets.push({ zone: z, x: cx, y: cy, slide: ch !== ch.toLowerCase() });
             else if (ch >= '1' && ch <= '9') w.targets.push({ zone: +ch - 1, x: cx, y: cy, no: true });
         }
-        // Each faces the floor that calls it (the first zone: the start), so it is met head on; those behind something low stand lower.
+        // Each faces the floor that calls it (the first zone: the start), so it is met head on.
         w.targets.forEach((t, i) => {
             const c = w.call[t.zone] ? w.call[t.zone].reduce((s, q) => [s[0] + q[0] + 0.5, s[1] + q[1] + 0.5], [0, 0]).map(v => v / w.call[t.zone].length) : w.start;
-            Object.assign(t, { id: i, dir: Math.atan2(c[0] - t.x, c[1] - t.y), z: i % 3 === 1 ? 0.25 : 0.55, up: 0, st: 'down', at: 0, x0: t.x, y0: t.y, ph: i * 1.7 });
+            Object.assign(t, { id: i, dir: Math.atan2(c[0] - t.x, c[1] - t.y), z: 0.55, up: 0, st: 'down', at: 0, x0: t.x, y0: t.y, ph: i * 1.7 });
         });
         return w;
     }
-    // A target's board, from its foot: chest and shoulders, and the head over them. 2 head, 1 body, 0 past it.
-    function rgZone(u, v) {
-        if (Math.hypot(u, v - 1.02) < 0.13) return 2;
-        const a = Math.abs(u);
-        return (v >= 0 && v < 0.62 && a < 0.17 + 0.13 * v) || (v >= 0.62 && v < 0.84 && a < 0.25 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.62) / 0.24, 2)))) || (v >= 0.8 && v < 0.92 && a < 0.06) ? 1 : 0;
+    // The dummies: life-size cut-outs on the floor, after the light-gun arcades. head: [u, v, r], body: round lengths [u, v, u, v, r, r], metres from a board's own zero (0.55 m up), u to the right as you see him. The picture (rgBoards) is painted on
+    // these, so what you see is what you hit. look: whose clothes. The last one has his hands up: not him.
+    const RG_POSE = {
+        aim: { head: [0, 1.03, 0.115], body: [[0, 0.90, 0, 0.84, 0.06, 0.08], [-0.13, 0.76, 0.13, 0.76, 0.085, 0.085], [0, 0.72, 0, 0.36, 0.175, 0.13], [-0.07, 0.30, 0.07, 0.30, 0.10, 0.10], [-0.17, 0.77, -0.27, 0.58, 0.07, 0.058], [-0.27, 0.58, -0.05, 0.70, 0.056, 0.045], [0.17, 0.77, 0.27, 0.58, 0.07, 0.058], [0.27, 0.58, 0.05, 0.70, 0.056, 0.045],
+            [-0.08, 0.28, -0.17, -0.10, 0.098, 0.07], [-0.17, -0.10, -0.24, -0.46, 0.068, 0.05], [-0.24, -0.50, -0.28, -0.51, 0.045, 0.045], [0.08, 0.28, 0.17, -0.10, 0.098, 0.07], [0.17, -0.10, 0.22, -0.46, 0.068, 0.05], [0.22, -0.50, 0.27, -0.51, 0.045, 0.045]] },
+        high: { head: [-0.02, 1.03, 0.115], body: [[-0.02, 0.90, -0.01, 0.84, 0.06, 0.08], [-0.15, 0.76, 0.13, 0.77, 0.09, 0.09], [-0.01, 0.72, 0.01, 0.36, 0.185, 0.135], [-0.05, 0.30, 0.08, 0.30, 0.10, 0.10], [-0.19, 0.76, -0.25, 0.53, 0.075, 0.06], [-0.25, 0.53, 0.02, 0.56, 0.058, 0.046], [0.16, 0.77, 0.27, 0.57, 0.075, 0.06], [0.27, 0.57, 0.20, 0.76, 0.056, 0.046], [0.20, 0.78, 0.235, 1.02, 0.034, 0.022],
+            [-0.06, 0.28, -0.12, -0.10, 0.10, 0.072], [-0.12, -0.10, -0.18, -0.46, 0.07, 0.052], [-0.18, -0.50, -0.24, -0.51, 0.045, 0.045], [0.09, 0.28, 0.17, -0.10, 0.10, 0.072], [0.17, -0.10, 0.19, -0.46, 0.07, 0.052], [0.19, -0.50, 0.24, -0.51, 0.045, 0.045]] },
+        up: { head: [0, 0.86, 0.10], body: [[0, 0.75, 0, 0.70, 0.052, 0.07], [-0.12, 0.64, 0.12, 0.64, 0.085, 0.085], [0, 0.60, 0.01, 0.28, 0.17, 0.145], [-0.05, 0.20, 0.07, 0.20, 0.105, 0.105], [-0.17, 0.65, -0.28, 0.80, 0.066, 0.056], [-0.28, 0.80, -0.21, 1.00, 0.054, 0.042], [-0.21, 1.03, -0.20, 1.11, 0.04, 0.034], [0.17, 0.65, 0.29, 0.79, 0.066, 0.056], [0.29, 0.79, 0.24, 0.99, 0.054, 0.042], [0.24, 1.02, 0.24, 1.10, 0.04, 0.034],
+            [-0.05, 0.20, -0.07, -0.14, 0.10, 0.075], [-0.07, -0.14, 0.01, -0.46, 0.072, 0.052], [0.01, -0.50, -0.06, -0.515, 0.042, 0.04], [0.08, 0.20, 0.15, -0.14, 0.10, 0.075], [0.15, -0.14, 0.14, -0.46, 0.072, 0.052], [0.14, -0.50, 0.21, -0.515, 0.042, 0.04]] }
+    };
+    const RG_DUMMY = [['aim', 'ninja'], ['high', 'mask'], ['aim', 'navy'], ['high', 'red'], ['up', 'suit']].map(([pose, look]) => Object.assign({ look }, RG_POSE[pose])), RG_BACK = 0.02;    // RG_BACK: how much wood is left round him
+    const rgWho = t => (t.no ? RG_DUMMY.length - 1 : Math.floor(Math.abs(t.id) * 7) % (RG_DUMMY.length - 1));
+    // Where a shot on his board went: 2 head, 1 the rest of him, 0 past him.
+    function rgZone(u, v, who = 0) {
+        const D = RG_DUMMY[who], [a, b, r] = D.head; if (Math.hypot(u - a, v - b) < r + RG_BACK) return 2;
+        return D.body.some(([x, y, X, Y, p, q]) => { const dx = X - x, dy = Y - y, t = Math.max(0, Math.min(1, ((u - x) * dx + (v - y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(u - x - dx * t, v - y - dy * t) < p + (q - p) * t + RG_BACK; }) ? 1 : 0;
     }
     // Along a ray: the first solid, floor or roof. { d, n, kind }
     // all: what stands open, water and nets, stops it too.
@@ -142,7 +177,7 @@
     function rgNew(mode, id, rnd, place) {
         id = id || mode; mode = rgMode(id); const C = rgCard(id), w = C.world ? C.world(place) : rgWorld(C.map || RG_HALL), gun = RG_GUNS[C.gun]; w.signs = C.map && C.far;
         return { mode, id, C, w, gun, arm: C.gun, mags: {}, work: false, sway: [0, 0], lung: 1, gasp: 0, held: false, amp: 1, rnd: rnd || Math.random, phase: 'ready', count: 3, t: 0, clock: 0, x: w.start[0], y: w.start[1], z: 0, vx: 0, vy: 0, vz: 0, act: null, leap: 0, rest: 0, spent: 0, low: false, duck: 0, yaw: w.face || 0, pitch: 0, walked: 0, ads: 0,
-            ammo: gun.mag, reload: 0, cool: 0, kick: [0, 0], bloom: 0, shots: 0, hits: 0, heads: 0, nos: 0, struck: 0, streak: 0, best: 0, score: 0, called: {}, over: false, ev: [], next: 0,
+            ammo: gun.mag, reload: 0, cool: 0, bloom: 0, shots: 0, hits: 0, heads: 0, nos: 0, struck: 0, streak: 0, best: 0, score: 0, called: {}, over: false, ev: [], next: 0,
             splits: {}, round: 0, times: [], fs: 0, draw: 'idle', until: 0, goAt: 0, last: -1 };
     }
     const rgSay = (r, k, o) => r.ev.push(Object.assign({ k }, o));
@@ -160,7 +195,7 @@
     function rgStep(r, dt, inp) {
         r.t += dt;
         if (r.C.input) r.C.input(r, inp); if (inp.nade && r.nades) { if (!r.gun.nade && !r.nades.n) rgSay(r, 'none'); else rgTake(r, r.gun.nade ? r.before : 'nade'); }
-        const G = r.gun, die = Math.exp(-(G.settle || 9) * dt); r.kick[0] *= die; r.kick[1] *= die; r.bloom = Math.max(0, r.bloom - 4.5 * dt); r.cool = Math.max(0, r.cool - dt);
+        const G = r.gun; r.bloom = Math.max(0, r.bloom - 4.5 * dt); r.cool = Math.max(0, r.cool - dt);
         // The bolt is worked with the eye off the scope, once you have seen where the shot went.
         if (r.work && !r.cool) r.work = false;
         r.ads += ((inp.ads && !G.nade && !r.reload && !r.mend && !r.act && !(r.work && r.cool > 0.42 && r.cool < G.gap - 0.16) ? 1 : 0) - r.ads) * Math.min(1, dt * (G.sight || 14));
@@ -187,9 +222,8 @@
     }
     // How many rounds the bag still has for a gun; all there are for it, those in it too. Out of the bag into the gun.
     const rgLeft = (r, a = r.arm) => (r.bag ? r.bag[a] || 0 : 1e9), rgRounds = (r, a) => (a === r.arm ? r.ammo : a in r.mags ? r.mags[a] : rgGun(r, a).mag) + rgLeft(r, a), rgFill = (r, n) => { n = Math.min(n, rgLeft(r)); r.ammo += n; if (r.bag) r.bag[r.arm] = rgLeft(r) - n; };
-    // Nothing left for it: a click, then the next gun that has something, the pistol last. None has: there is still the knife.
-    // A special gun is thrown away then.
-    function rgDry(r) { const was = r.arm, l = (rgArms(r) || []).filter(a => a !== r.arm && !RG_GUNS[a].nade && rgRounds(r, a) > 0), next = l.find(a => a !== 'pistol') || l[0]; r.cool = 0.35; rgSay(r, 'dry', { all: !next }); if (!next) return; rgTake(r, next); if (r.bag && RG_SPECIAL.includes(was)) { r.arms = r.arms.filter(a => a !== was); delete r.bag[was]; delete r.mags[was]; } }
+    // Nothing left for it: a click, then the next gun that has something, the sidearm last. None has: there is still the knife.
+    function rgDry(r) { const l = (rgArms(r) || []).filter(a => a !== r.arm && !RG_GUNS[a].nade && rgRounds(r, a) > 0), next = l.find(a => !RG_HIPS.includes(a)) || l[0]; r.cool = 0.35; rgSay(r, 'dry', { all: !next }); if (next) rgTake(r, next); }
     // A pack put on: begun by its key; shooting, or whatever takes both hands, breaks it off. What it gives is the match's to say (C.healed).
     function rgMend(r, dt, inp) {
         const M = r.mend; if (!M) { if (inp.heal && r.kits.n > 0 && !r.act && !r.gun.nade && !r.aloft) { r.mend = { t: 0, T: RG_KIT.T }; r.reload = 0; r.load = null; rgSay(r, 'mend'); } return; }
@@ -321,7 +355,7 @@
             if (Math.abs(k) < 1e-6) continue;
             const s = ((t.x - o[0]) * nx + (t.y - o[1]) * ny) / k;
             if (s <= 0 || s >= far) continue;
-            const z = rgZone((o[0] + d[0] * s - t.x) * ny - (o[1] + d[1] * s - t.y) * nx, o[2] + d[2] * s - t.z);
+            const z = rgZone((o[1] + d[1] * s - t.y) * nx - (o[0] + d[0] * s - t.x) * ny, o[2] + d[2] * s - t.z, rgWho(t));
             if (z) { hit = t; zone = z; far = s; }
         }
         return { far, hit, zone, wall };
@@ -333,13 +367,25 @@
         if (r.mode === 'draw' && r.draw !== 'go') { rgFalse(r); return null; }
         if (r.ammo <= 0) return null;
         const G = r.gun; r.ammo--; r.cool = G.gap; r.shots++; if (G.bolt || G.pump) { r.work = r.ammo > 0; if (!r.work) r.cool = 0.35; }
-        const sc = rgSpread(r) * Math.PI / 180, o = [r.x, r.y, rgEye(r)], n = G.pellets || 1, aim = [r.yaw + r.kick[1] + r.sway[0], r.pitch + r.kick[0] + r.sway[1]], ways = [];
+        const sc = rgSpread(r) * Math.PI / 180, o = [r.x, r.y, rgEye(r)], n = G.pellets || 1, aim = [r.yaw + r.sway[0], r.pitch + r.sway[1]], ways = [];
         if (n > 1) { const t = r.rnd() * 6.2832; for (let i = 0; i < n; i++) { const a = t + i * 2.4, q = Math.sqrt((i + 0.2 + 0.6 * r.rnd()) / n) * sc; ways.push(rgDir(aim[0] + Math.cos(a) * q, aim[1] + Math.sin(a) * q)); } }
         else { const a = r.rnd() * 6.2832, q = Math.sqrt(r.rnd()) * sc; ways.push(rgDir(aim[0] + Math.cos(a) * q, aim[1] + Math.sin(a) * q)); }
         const hits = ways.map((d, i) => rgLand(r, o, d, i > 0));
-        r.kick[0] += G.kick * (1 - 0.35 * r.ads) * Math.PI / 180; r.kick[1] += G.kick * 0.35 * (r.rnd() * 2 - 1) * Math.PI / 180; r.bloom = Math.min(2.4, r.bloom + G.bloom);
+        r.bloom = Math.min(2.4, r.bloom + G.bloom);
         if (!hits.some(q => q.t)) r.streak = 0; if (hits[0].t && !hits[0].t.no && r.mode === 'draw') rgDrawn(r);
         return hits.find(q => q.head) || hits.find(q => q.t) || hits[0];
+    }
+    // The recoil, once a picture: it moves where you look, so what the mouse does against it counts. Each shot since the last picture pushes the aim up, the first ones of a burst the most, and to the sides along
+    // the gun's own way (lean); that comes over some 40 ms, not at once. When the gun rests the aim comes back down, but for what you have held down yourself. The player's own tab does this; a server only sees where he looks.
+    function rgRecoil(r, dt) {
+        const G = r.gun, R = r.rec || (r.rec = { n: r.shots, burst: 0, due: [0, 0], owed: [0, 0], was: [r.yaw, r.pitch], at: -9 }), hand = [r.yaw - R.was[0], r.pitch - R.was[1]];
+        if (Math.hypot(...hand) > 0.6) R.due = [0, 0], R.owed = [0, 0]; else hand.forEach((h, i) => { const o = R.owed[i]; if (o * h < 0) R.owed[i] = Math.abs(h) < Math.abs(o) ? o + h : 0; });
+        for (let n = Math.min(3, r.shots - R.n); n > 0; n--) {
+            const h = R.burst++, k = G.kick * (G.auto ? 0.42 : 0.8) * (1 - 0.3 * r.ads) * (1 - 0.15 * r.duck) * Math.PI / 180, by = () => Math.random() * 2 - 1; R.at = r.t;
+            R.due[1] += k * (G.auto ? 0.42 + 0.7 * Math.exp(-h / 9) : 1) * (1 + 0.12 * by()); R.due[0] += k * (G.lean ? G.lean[0] * Math.sin(6.2832 * Math.max(0, h - 2) / G.lean[1]) + 0.12 * by() : 0.2 * by());
+        }
+        R.n = r.shots; const q = 1 - Math.exp(-26 * dt), rest = r.t - R.at > (G.auto ? G.gap + 0.05 : 0.11) ? 1 - Math.exp(-(G.back || 7) * dt) : 0; if (rest) R.burst = Math.max(0, R.burst - 16 * dt);
+        const go = [0, 1].map(i => { const a = R.due[i] * q, b = (R.owed[i] + a) * rest; R.due[i] -= a; R.owed[i] += a - b; return a - b; }); r.yaw += go[0]; r.pitch = Math.max(-1.3, Math.min(1.3, r.pitch + go[1])); R.was = [r.yaw, r.pitch];
     }
     // Where one bullet lands and what that does. more: one of a shot's other pellets.
     function rgLand(r, o, d, more) {
@@ -362,7 +408,7 @@
         for (let i = 0; i < 20; i++) {
             const x = 3.5 + 2 * Math.floor(r.rnd() * 5), y = r.y + C.far[Math.floor(r.rnd() * 5)];
             if (r.w.targets.some(t => Math.abs(t.x0 - x) < 1.2)) continue;
-            const t = { id: r.next, zone: 0, x, y, x0: x, y0: y, dir: Math.PI, z: r.rnd() < 0.3 ? 0.25 : 0.55, ph: 6 * r.rnd(), slide: k > C.slide[0] && r.rnd() < C.slide[1], no: r.clock > 6 && r.rnd() < 0.15 };
+            const t = { id: r.next, zone: 0, x, y, x0: x, y0: y, dir: Math.PI, z: 0.55, ph: 6 * r.rnd(), slide: k > C.slide[0] && r.rnd() < C.slide[1], no: r.clock > 6 && r.rnd() < 0.15 };
             r.w.targets.push(t); rgPop(r, t); break;
         }
         r.next = r.t + C.next[0] + C.next[1] * r.rnd();
@@ -394,8 +440,8 @@
     // { value (what the board ranks), low (less is better), medal 0–3, lines [[label, text]] }. A course: the clock, less heads, plus what was left or hit wrongly.
     function rgResult(r) {
         const acc = r.shots ? Math.round(100 * (r.hits + r.nos - r.struck) / r.shots) : 0, s = v => v.toFixed(2) + ' s'; if (r.C.result) return Object.assign({ low: false, acc, medal: rgMedal(r.id, r.score), value: r.score }, r.C.result(r));
-        if (r.mode === 'line') return { value: r.score, low: false, medal: rgMedal(r.id, r.score), acc, lines: [['Hits', String(r.hits)], ['Heads', String(r.heads)], r.C.arms ? ['Longest hit', Math.round(r.long || 0) + ' m'] : ['Best streak', String(r.best)]].concat(r.nos ? [['Blue ones hit', String(r.nos)]] : []) };
+        if (r.mode === 'line') return { value: r.score, low: false, medal: rgMedal(r.id, r.score), acc, lines: [['Hits', String(r.hits)], ['Heads', String(r.heads)], r.C.arms ? ['Longest hit', Math.round(r.long || 0) + ' m'] : ['Best streak', String(r.best)]].concat(r.nos ? [['Hit, hands up', String(r.nos)]] : []) };
         if (r.mode === 'draw') { const avg = r.times.length ? Math.round(r.times.reduce((a, b) => a + b, 0) / r.times.length) : 0; return { value: r.fail ? 0 : avg, low: true, fail: !!r.fail, medal: r.fail ? 0 : rgMedal('draw', avg), acc, lines: (r.times.length ? [['Draws', r.times.join(' · ')]] : []).concat([['False starts', r.fs + ' of ' + RG_FALSE]]) }; }
         const left = r.w.targets.filter(t => !t.no && t.st !== 'hit').length, time = Math.max(1, r.clock - RG_HEAD * r.heads + RG_MISS * left + RG_NO * r.nos);
-        return { value: Math.round(time * 1000), low: true, medal: rgMedal(r.id, Math.round(time * 1000)), acc, left, lines: [['Clock', s(r.clock)]].concat([[r.heads, r.heads === 1 ? ' head' : ' heads', '−', RG_HEAD], [left, ' left standing', '+', RG_MISS], [r.nos, r.nos === 1 ? ' blue one hit' : ' blue ones hit', '+', RG_NO]].filter(l => l[0]).map(l => [l[0] + l[1], l[2] + s(l[0] * l[3])])) };
+        return { value: Math.round(time * 1000), low: true, medal: rgMedal(r.id, Math.round(time * 1000)), acc, left, lines: [['Clock', s(r.clock)]].concat([[r.heads, r.heads === 1 ? ' head' : ' heads', '−', RG_HEAD], [left, ' left standing', '+', RG_MISS], [r.nos, r.nos === 1 ? ' hit with his hands up' : ' hit with their hands up', '+', RG_NO]].filter(l => l[0]).map(l => [l[0] + l[1], l[2] + s(l[0] * l[3])])) };
     }

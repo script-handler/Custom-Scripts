@@ -1088,8 +1088,8 @@ const RANGE_STAYS = fs.readFileSync(path.join(__dirname, '../aim-dev/range-stay.
        lbBoardValue({}, 'tetris', null) === 0);
 
     // The range: times under 'reflex:' (sync.yml keeps the lower of two), the line's points under 'aim:'.
-    const shot = { gameModeBests: { 'reflex:rangeAlley': 14320, 'aim:rangeLine': 2140, 'reflex:rangeDraw': 612 } };
-    ok('the range reads each of its five boards from its own key',
+    const shot = { gameModeBests: { 'reflex:rangeAlleyWide': 14320, 'reflex:rangeDepot': 21000, 'aim:rangeLine': 2140, 'reflex:rangeDraw': 612 } };
+    ok('the range reads each of its boards from its own key, a course not from the small one\'s',
        lbBoardValue(shot, 'aim', 'alley') === 14320 && lbBoardValue(shot, 'aim', 'line') === 2140 && lbBoardValue(shot, 'aim', 'draw') === 612 && lbBoardValue(shot, 'aim', 'depot') === 0);
 
     // gameLbMode reads live game state, so the board a player opens always
@@ -1190,14 +1190,14 @@ head('gameModeBests collection (behavioural)');
         poolWinsByMode: '{"cpu":12,"pvp":3}',
         snakeHighScores: '{"endless":61,"walled":97,"levels":142}',
         snakeLevelsBest: '8',
-        rangeBests: '{"alley":14320,"line":2140,"golds":3,"clean":1}'
+        rangeBests: '{"wide":1,"alley":14320,"line":2140,"golds":3,"clean":1}'
     });
     ok('per-mode snake bests are collected',
        played['snake:endless'] === 61 && played['snake:walled'] === 97 &&
        played['snake:levels'] === 142);
     ok('the campaign stage is collected', played['snake:levelsStage'] === 8);
     ok('the range\'s bests are collected, times under reflex:, and nothing else of its store',
-       played['reflex:rangeAlley'] === 14320 && played['aim:rangeLine'] === 2140 && Object.keys(played).filter(k => /range/i.test(k)).length === 2, JSON.stringify(played));
+       played['reflex:rangeAlleyWide'] === 14320 && played['aim:rangeLine'] === 2140 && Object.keys(played).filter(k => /range/i.test(k)).length === 2, JSON.stringify(played));
     ok('the pool split is collected',
        played['pool:cpu'] === 12 && played['pool:pvp'] === 3);
     const tiered = run({ poolWinsByMode: '{"cpu":12,"pvp":3}', poolWinsByTier: '{"easy":2,"normal":0,"hard":5,"pro":1}' });

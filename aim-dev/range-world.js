@@ -5,14 +5,14 @@
     // Every face gets its own patch of one light map, which range-gl.js fills once: lamps, their shadows, dark corners.
     //   rgBuild      a world's mesh, the mesh that bakes it, its lamps and its height field
     //   rgSurfaces   what things are made of: tiles for one texture array
-    //   rgBoards     the targets' boards; rgSigns the floor's marks and the hall's neon
+    //   rgBoards     the dummies, painted; rgSigns the floor's marks and the hall's neon
     //   rgGunMesh    the gun in your hands
     // Materials: [r, g, b, tile (+16: it glows)], in RG_MAT's order.
     const RG_MAT = [['#A8A29A', 0], ['#E6C592', 1], ['#8E7F86', 2], ['#C2452F', 4], ['#2F6F9E', 4], ['#D9A566', 3], ['#B98F5C', 1], ['#3A3740', 4], ['#FFE9C4', 16], ['#FF4F9A', 16], ['#35D6FF', 16], ['#2C2A2E', 4], ['#E8B62C', 4], ['#4E8F5E', 4]];
     const RG_ATLAS = 1024, RG_EDGE = 2.5, RG_LAMP = 3.9;
 
     function rgBuild(w) {
-        const faces = [], T = RG_EDGE, x0 = -T, x1 = w.W + T, y0 = -T, y1 = w.H + T, long = w.H > 60, K = long ? 0.66 : 1, add = (a, b, k) => a.map((v, i) => v + b[i] * k), len = a => Math.hypot(a[0], a[1], a[2]);
+        const faces = [], T = RG_EDGE, x0 = -T, x1 = w.W + T, y0 = -T, y1 = w.H + T, long = w.H > 100, K = long ? 0.66 : 1, add = (a, b, k) => a.map((v, i) => v + b[i] * k), len = a => Math.hypot(a[0], a[1], a[2]);
         // A flat piece: a corner, its two sides, where it faces, what of, texture repeats, light-map texels a metre.
         const face = (o, u, v, n, m, tu, tv, d) => faces.push({ o, u, v, n, m, t: [tu === undefined ? len(u) / 2.44 : tu, tv === undefined ? len(v) / 2.44 : tv], w: Math.max(2, Math.ceil(len(u) * (d || 8) * K)), h: Math.max(2, Math.ceil(len(v) * (d || 8) * K)) });
         const box = (a0, a1, b0, b1, c0, c1, side, top, tile, d) => {
@@ -44,9 +44,9 @@
         rgPlates(w).forEach(([x, y]) => [0.2, 1.4].forEach(a => box(x + a - 0.008, x + a + 0.008, y - 0.008, y + 0.008, 2.75, 5, 11, 11, false, 1)));
         // Lamps over the floor you can stand on: a dome on a cable, bright underneath.
         const lamps = [], open = (x, y) => { const c = w.at(Math.floor(x), Math.floor(y)); return c !== ' ' && c !== '#'; };
-        const cols = Math.max(1, Math.round(w.W / 6.4));
-        if (w.lamps) w.lamps.forEach(([x, y]) => lamps.push([x, y, RG_LAMP])); else for (let y = 2.8; y < w.H; y += 5.4) for (let i = 0, x; (x = w.W / cols * (i + 0.5)) < w.W; i++) for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1.2], [0, -1.2]]) if (open(x + a, y + b)) { lamps.push([x + a, y + b, RG_LAMP]); break; }
-        lamps.length = Math.min(lamps.length, 24);
+        const wide = w.W > 15, cols = Math.max(1, Math.round(w.W / (wide ? 7.8 : 6.4)));
+        if (w.lamps) w.lamps.forEach(([x, y]) => lamps.push([x, y, RG_LAMP])); else for (let y = 2.8; y < w.H; y += wide ? 7 : 5.4) for (let i = 0, x; (x = w.W / cols * (i + 0.5)) < w.W; i++) for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1.2], [0, -1.2]]) if (open(x + a, y + b)) { lamps.push([x + a, y + b, RG_LAMP]); break; }
+        lamps.length = Math.min(lamps.length, RGL_LAMPS);
         lamps.forEach(([x, y, z]) => { round(x, y, [[0.33, z], [0.3, z + 0.1], [0.17, z + 0.2], [0.05, z + 0.24], [0.04, z + 0.34]], 12, 11, 3); round(x, y, [[0.3, z + 0.015], [0.001, z - 0.03]], 12, 8, 1); box(x - 0.01, x + 0.01, y - 0.01, y + 0.01, z + 0.34, RG_ROOF, 11, 11, false, 1); });
 
         const { out, bake, floor, used } = rgPatches(faces.map(f => Object.assign(f, { at: (a, b) => add(add(f.o, f.u, a), f.v, b), uv: (a, b) => [a * f.t[0], b * f.t[1]] })), x1 - x0, y1 - y0);
@@ -55,8 +55,8 @@
         const gw = Math.ceil((x1 - x0) * 8), gh = Math.ceil((y1 - y0) * 8), grid = new Uint8Array(gw * gh * 2);
         w.solids.forEach(s => { for (let j = Math.floor((s.y0 - y0) * 8 + 0.3); j < (s.y1 - y0) * 8 - 0.3; j++) for (let i = Math.floor((s.x0 - x0) * 8 + 0.3); i < (s.x1 - x0) * 8 - 0.3; i++) grid[(j * gw + i) * 2] = Math.max(grid[(j * gw + i) * 2], Math.min(255, s.h / 4 * 255)); });
         lamps.forEach(l => { const X = (l[0] - x0) * 8, Y = (l[1] - y0) * 8; for (let j = Math.max(0, Math.floor(Y - 14)); j < Math.min(gh, Y + 14); j++) for (let i = Math.max(0, Math.floor(X - 14)); i < Math.min(gw, X + 14); i++) { const k = (j * gw + i) * 2 + 1; grid[k] = Math.min(255, grid[k] + 255 * Math.exp(-((i + 0.5 - X) ** 2 + (j + 0.5 - Y) ** 2) / 64 * 1.6)); } });
-        // near, reach: what the picture's depth spans; haze: how thick the air is.
-        return { out, bake, lamps, floor, grid, gw, gh, box: [x0, y0, x1 - x0, y1 - y0], used, near: long ? 0.25 : 0.05, reach: long ? w.H + 20 : 90, haze: long ? 0.0045 : 0.013 };
+        // near, reach: what the picture's depth spans; haze: how thick the air is; strong: its lamps, further apart in a wide hall.
+        return { out, bake, lamps, floor, grid, gw, gh, box: [x0, y0, x1 - x0, y1 - y0], used, near: long ? 0.25 : 0.05, reach: long ? w.H + 20 : 90, haze: long ? 0.0045 : wide ? 0.0095 : 0.013, strong: wide ? 1.35 : 1 };
     }
 
     // Patches of light map for flat pieces, tallest first on shelves; the drawn corners sit on texel middles, the baked quad covers them all. A piece: at(a, b)
@@ -108,25 +108,63 @@
             return cv;
         });
     }
-    // The targets: three gunmen and a no-shoot, painted boards on a stake. 0.9 × 1.8 m, the board's foot 0.6 m up.
+    // The dummies, painted on their poses (RG_DUMMY): faceted and lit from the upper left like an arcade's figures, on wood cut to shape. 0.9 × 1.8 m each, its zero 0.6 m up.
+    // Clothes: [top, sleeves, trousers, shoes, gloves or skin].
+    const RG_CLOTHES = { ninja: ['#23242B', '#23242B', '#1D1E25', '#121317', '#C98A55'], navy: ['#3A4152', '#3A4152', '#2D3342', '#15161B', '#C98A55'], mask: ['#D9B63A', '#24221F', '#3F67A6', '#3A2A1E', '#D9A273'], red: ['#C9C2B0', '#8E2722', '#6B6A4A', '#221C18', '#D9A273'], suit: ['#2C86A8', '#2C86A8', '#2A7FA0', '#15161B', '#E2AE84'] };
     function rgBoards(mk) {
         const W = 512, H = 1024, k = W / 0.9;
-        return [['#C8402E', '#F2E6D2', 0], ['#D9742A', '#F2E6D2', 1], ['#A8323E', '#F2E6D2', 2], ['#3E8FC4', '#FFFFFF', 3]].map(([ink, paper, who]) => {
-            const cv = mk(W, H), c = cv.getContext('2d'); c.translate(W / 2, H - 0.6 * k); c.scale(k, -k);
-            const cut = g => { c.beginPath(); for (let i = 0; i <= 40; i++) { const v = i / 40 * 0.62; c.lineTo(0.17 + 0.13 * v + g, v - (i ? 0 : g)); } for (let i = 0; i <= 14; i++) { const v = 0.62 + i / 14 * 0.235; c.lineTo(Math.max(0.06, 0.25 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.62) / 0.24, 2)))) + g, v); } c.lineTo(0.06 + g, 0.92); c.arc(0, 1.02, 0.13 + g, -0.95, Math.PI + 0.95); c.lineTo(-0.06 - g, 0.86); for (let i = 14; i >= 0; i--) { const v = 0.62 + i / 14 * 0.235; c.lineTo(-Math.max(0.06, 0.25 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.62) / 0.24, 2)))) - g, v); } for (let i = 40; i >= 0; i--) { const v = i / 40 * 0.62; c.lineTo(-0.17 - 0.13 * v - g, v - (i ? 0 : g)); } c.closePath(); };
-            const blob = (col, x, y, rx, ry, r) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, r || 0, 0, 7); c.fill(); }, ring = (r, w, y) => { c.strokeStyle = paper; c.lineWidth = w; c.beginPath(); c.arc(0, y, r, 0, 7); c.stroke(); };
-            c.fillStyle = '#A88455'; c.fillRect(-0.035, -0.62, 0.07, 0.8);
-            c.fillStyle = paper; cut(0); c.fill(); c.save(); cut(-0.012); c.clip(); c.fillStyle = ink; c.fillRect(-0.5, -0.1, 1, 1.4);
-            const dark = 'rgba(20,14,18,.55)', pale = 'rgba(255,240,220,.5)';
-            blob(dark, 0, 0.3, 0.035, 0.62); [-1, 1].forEach(s => blob(dark, s * 0.24, 0.3, 0.05, 0.42, s * 0.1));
-            blob('#E3B48C', 0, 1, 0.1, 0.125);
-            if (who === 0) { c.fillStyle = '#241C22'; c.fillRect(-0.2, 1.04, 0.4, 0.12); c.fillRect(-0.12, 1.02, 0.24, 0.035); }
-            if (who === 1) { c.fillStyle = '#2B3A2E'; c.fillRect(-0.2, 0.88, 0.4, 0.09); blob('#2A1E18', 0, 1.13, 0.13, 0.07); }
-            if (who === 2) { blob('#3A2A24', 0, 1.12, 0.14, 0.08); c.fillStyle = '#15121A'; c.fillRect(-0.1, 1.005, 0.2, 0.04); }
-            if (who === 3) { blob('#6A452C', 0, 1.11, 0.14, 0.09); [-1, 1].forEach(s => { blob('#E3B48C', s * 0.17, 0.62, 0.045, 0.06); }); c.strokeStyle = '#FFFFFF'; c.lineWidth = 0.05; c.beginPath(); c.arc(0, 0.34, 0.12, 0, 7); c.moveTo(-0.085, 0.255); c.lineTo(0.085, 0.425); c.stroke(); }
-            else { blob('#17141A', 0.02, 0.42, 0.13, 0.035, 0.12); blob('#17141A', 0.12, 0.38, 0.03, 0.07, 0.2); ring(0.1, 0.012, 0.36); ring(0.045, 0.012, 0.36); ring(0.055, 0.009, 1.02); }
-            blob(pale, -0.1, 0.62, 0.05, 0.16, 0.3); c.restore();
-            c.lineWidth = 0.012; c.strokeStyle = 'rgba(30,20,20,.7)'; cut(0); c.stroke();
+        return RG_DUMMY.map(D => {
+            const cv = mk(W, H), c = cv.getContext('2d'), [hx, hy, hr] = D.head, B = D.body, [top, sleeve, legs, shoe, skin] = RG_CLOTHES[D.look], ninja = D.look === 'ninja' || D.look === 'navy', suit = D.look === 'suit'; c.translate(W / 2, H - 0.6 * k); c.scale(k, -k); c.lineJoin = c.lineCap = 'round';
+            const tone = (hex, f) => 'rgb(' + [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(f > 1 ? v + (255 - v) * (f - 1) : v * f); }) + ')';
+            // A round length, g wider than it is; shaded across.
+            const path = ([x, y, X, Y, p, q], g = 0) => { const d = Math.hypot(X - x, Y - y), t = Math.atan2(Y - y, X - x), f = Math.acos(Math.max(-1, Math.min(1, (p - q) / (d || 1)))); c.beginPath(); c.arc(x, y, p + g, t + f, t - f + 6.2832); c.arc(X, Y, q + g, t - f, t + f); c.closePath(); };
+            const limb = (l, ink, hi = 1.22, lo = 0.42) => { const [x, y, X, Y, p, q] = l, d = Math.hypot(X - x, Y - y) || 1; let n = [-(Y - y) / d, (X - x) / d]; if (n[0] * -0.8 + n[1] * 0.6 < 0) n = n.map(v => -v); const r = Math.max(p, q), g = c.createLinearGradient(x + n[0] * r, y + n[1] * r, x - n[0] * r, y - n[1] * r); [[0.05, 0.86], [0.17, 0.86], [0.19, hi], [0.40, hi * 0.96], [0.42, 0.92], [0.62, 0.84], [0.64, 0.64], [0.82, 0.58], [0.84, lo]].forEach(([s, f]) => g.addColorStop(s, tone(ink, f))); path(l); c.fillStyle = g; c.fill(); };
+            const shape = (ink, ...p) => { c.fillStyle = ink; c.beginPath(); p.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fill(); }, line = (ink, w, ...p) => { c.strokeStyle = ink; c.lineWidth = w; c.beginPath(); p.forEach(([x, y]) => c.lineTo(x, y)); c.stroke(); }, blob = (ink, x, y, a, b = a, r = 0) => { c.fillStyle = ink; c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.fill(); };
+            const ball = (ink, x, y, a, b = a, hi = 1.25, lo = 0.5) => { const g = c.createRadialGradient(x - a * 0.4, y + b * 0.4, 0, x, y, Math.max(a, b) * 1.15); g.addColorStop(0, tone(ink, hi)); g.addColorStop(0.55, tone(ink, 0.95)); g.addColorStop(1, tone(ink, lo)); blob(g, x, y, a, b); };
+            const all = B.concat([[hx, hy, hx, hy + 1e-3, hr, hr]]), n = B.length, L = B.slice(n - 6), arms = B.slice(4, n - 6);
+            // The wood he is cut from: its foot, its edge, a pale rim.
+            c.fillStyle = '#7C5A35'; c.fillRect((suit ? 0.05 : 0) - 0.3, -0.6, 0.6, 0.055); [['#2A1D16', RG_BACK + 0.004], ['#EBDCBE', RG_BACK - 0.006]].forEach(([ink, g]) => all.forEach(l => { path(l, g); c.fillStyle = ink; c.fill(); }));
+            // Legs, shoes; folds at the knees.
+            [2, 5].forEach(i => { const s = L[i]; limb([s[0], s[1] + 0.03, s[2], s[3], s[4], s[5]], shoe, 1.3, 0.4); }); [1, 0, 4, 3].forEach(i => limb(L[i], legs)); [0, 3].forEach(i => { const [, , x, y, , r] = L[i]; line(tone(legs, 0.45), 0.006, [x - r * 0.8, y + 0.02], [x + r * 0.3, y - 0.012]); line(tone(legs, 0.5), 0.005, [x - r * 0.4, y - 0.03], [x + r * 0.7, y - 0.05]); });
+            // The body, the neck.
+            limb(B[0], ninja ? top : skin, 1.05, 0.5); limb(B[1], top, 1.25, 0.5); limb(B[2], top, 1.18, 0.4); if (!suit) limb(B[3], legs);
+            const [cx, cy] = [B[2][0], B[2][1]], wy = B[2][3], bx = B[2][2];
+            if (ninja) { shape('rgba(0,0,0,.35)', [cx - 0.02, cy + 0.14], [cx + 0.09, cy - 0.02], [cx + 0.05, wy], [cx - 0.02, wy]); line(tone(top, 1.3), 0.007, [cx - 0.1, cy + 0.12], [cx + 0.05, cy - 0.12]); line(tone(top, 1.3), 0.007, [cx + 0.1, cy + 0.12], [cx + 0.01, cy - 0.02]); c.fillStyle = D.look === 'navy' ? '#A3282C' : '#0E0E12'; c.fillRect(bx - 0.135, wy - 0.05, 0.27, 0.05); shape(c.fillStyle, [bx + 0.03, wy - 0.03], [bx + 0.09, wy - 0.2], [bx + 0.05, wy - 0.2], [bx, wy - 0.03]); }
+            else if (suit) {
+                // Shirt, tie, lapels, a button.
+                shape('#EDEBE6', [-0.055, 0.735], [0.055, 0.735], [0.012, 0.43], [0, 0.42]); shape('#17171C', [-0.017, 0.72], [0.017, 0.72], [0.022, 0.5], [0.004, 0.45], [-0.012, 0.5]); line('#6E7078', 0.005, [-0.014, 0.66], [0.018, 0.62]); line('#6E7078', 0.005, [-0.012, 0.58], [0.02, 0.54]);
+                [-1, 1].forEach(s => { shape(tone(top, s < 0 ? 1.3 : 0.72), [s * 0.05, 0.745], [s * 0.105, 0.68], [s * 0.075, 0.62], [s * 0.095, 0.6], [0.005, 0.42]); line(tone(top, 0.4), 0.004, [s * 0.105, 0.68], [s * 0.075, 0.62], [s * 0.095, 0.6], [0.005, 0.42]); line(tone(top, 0.45), 0.006, [s * 0.07, 0.36], [s * 0.14, 0.345]); }); line(tone(top, 0.45), 0.005, [0.005, 0.42], [0.012, 0.26], [0.0, 0.14]); blob('#101014', 0.012, 0.39, 0.009); [[-0.162, -0.09, 0.95], [-0.09, 0.01, 1.12], [0.01, 0.1, 0.84], [0.1, 0.184, 0.52]].forEach(([a, b, f]) => shape(tone(top, f), [a * 0.86, 0.33], [b * 0.86 + 0.002, 0.33], [b + 0.002, 0.13], [a, 0.13])); shape(tone(legs, 0.3), [-0.02, 0.13], [0.04, 0.13], [0.012, 0.2]); line(tone(top, 0.4), 0.005, [0.008, 0.4], [0.012, 0.2]);
+            } else {
+                // An open jacket over a shirt, a harness, a belt.
+                const j = sleeve; [-1, 1].forEach(s => { const g = c.createLinearGradient(cx + s * 0.05, 0, cx + s * 0.19, 0); g.addColorStop(0, tone(j, 1.35)); g.addColorStop(0.35, tone(j, 1)); g.addColorStop(1, tone(j, 0.45)); shape(g, [cx + s * 0.05, cy + 0.13], [cx + s * 0.13, cy + 0.125], [cx + s * 0.185, cy], [bx + s * 0.14, wy - 0.05], [bx + s * 0.065, wy - 0.05], [cx + s * 0.075, cy - 0.05]); line(tone(j, 1.6), 0.005, [cx + s * 0.05, cy + 0.12], [cx + s * 0.075, cy - 0.05], [bx + s * 0.065, wy - 0.05]); });
+                line(tone(top, 0.5), 0.006, [cx - 0.05, cy - 0.09], [cx + 0.03, cy - 0.12]); line(tone(top, 0.5), 0.006, [cx + 0.05, cy - 0.17], [cx - 0.02, cy - 0.21]); c.fillStyle = '#5A3A22'; c.fillRect(bx - 0.135, wy - 0.075, 0.27, 0.036); c.fillStyle = '#D8C27A'; c.fillRect(bx - 0.018, wy - 0.077, 0.04, 0.04);
+            }
+            // The head.
+            if (ninja) {
+                ball(top, hx, hy, hr * 0.94, hr); shape(skin, [hx - 0.078, hy + 0.034], [hx + 0.078, hy + 0.034], [hx + 0.07, hy - 0.018], [hx, hy - 0.03], [hx - 0.07, hy - 0.018]); shape('rgba(60,24,10,.45)', [hx - 0.078, hy + 0.034], [hx + 0.078, hy + 0.034], [hx + 0.075, hy + 0.018], [hx, hy + 0.01], [hx - 0.075, hy + 0.018]);
+                [-1, 1].forEach(s => { blob('#F4EFE6', hx + s * 0.034, hy + 0.003, 0.017, 0.009); blob('#0C0A0A', hx + s * 0.032, hy + 0.003, 0.008); line('#1A0F0A', 0.009, [hx + s * 0.056, hy + 0.025], [hx + s * 0.013, hy + 0.012]); }); line(tone(top, 1.35), 0.006, [hx - 0.06, hy - 0.05], [hx, hy - 0.066], [hx + 0.06, hy - 0.05]); if (D.look === 'navy') { shape('#A3282C', [hx - 0.105, hy + 0.066], [hx + 0.105, hy + 0.066], [hx + 0.108, hy + 0.036], [hx - 0.108, hy + 0.036]); shape('#7E1C20', [hx + 0.1, hy + 0.05], [hx + 0.13, hy + 0.0], [hx + 0.115, hy - 0.05], [hx + 0.095, hy + 0.03]); }
+            } else {
+                const hair = suit ? '#C79A45' : D.look === 'mask' ? '#C8622A' : '#2A211C', K = hr / 0.115, P = (a, b) => [hx + a * K, hy + b * K]; ball(skin, hx, hy - 0.006, hr * 0.8, hr * 0.98, 1.15, 0.62); [-1, 1].forEach(s => blob(tone(skin, s < 0 ? 0.95 : 0.7), ...P(s * 0.092, -0.008), 0.013 * K, 0.022 * K));
+                shape(hair, P(-0.096, 0.02), P(-0.1, 0.07), P(-0.075, 0.108), P(-0.045, 0.112), P(-0.02, 0.124), P(0.02, 0.116), P(0.05, 0.12), P(0.085, 0.095), P(0.1, 0.06), P(0.094, 0.02), P(0.078, 0.052), P(0.03, 0.062), P(-0.01, 0.054), P(-0.05, 0.066), P(-0.08, 0.05)); [-0.06, -0.02, 0.025, 0.06].forEach(a => line(tone(hair, 1.35), 0.006, P(a, 0.068), P(a - 0.012, 0.106)));
+                if (suit) {
+                    // Afraid: brows up in the middle, the mouth open.
+                    [-1, 1].forEach(s => { blob('#FAF6EE', ...P(s * 0.036, 0.012), 0.017 * K, 0.0115 * K); blob('#23303A', ...P(s * 0.034, 0.011), 0.0075 * K); line('#8A6224', 0.007, P(s * 0.06, 0.032), P(s * 0.018, 0.045)); }); line(tone(skin, 0.6), 0.006, P(0.004, 0.005), P(0.012, -0.025), P(-0.004, -0.029)); blob('#5A1F1A', ...P(0, -0.058), 0.021 * K, 0.0125 * K); c.fillStyle = '#F0E8DC'; c.fillRect(hx - 0.013 * K, hy - 0.053 * K, 0.026 * K, 0.006 * K);
+                } else {
+                    // Goggles and the mask's snout with its filter, straps round the head.
+                    const G = '#3E4A40'; line('#1B1D1B', 0.017, P(-0.095, 0.018), P(0.095, 0.018)); shape(G, P(-0.076, 0.044), P(0.076, 0.044), P(0.086, -0.006), P(0.062, -0.075), P(0.022, -0.102), P(-0.022, -0.102), P(-0.062, -0.075), P(-0.086, -0.006)); shape(tone(G, 1.25), P(-0.076, 0.044), P(-0.01, 0.044), P(-0.014, -0.02), P(-0.055, -0.07), P(-0.086, -0.006)); [-1, 1].forEach(s => { blob('#14181A', ...P(s * 0.038, 0.012), 0.032 * K, 0.026 * K); ball(D.look === 'mask' ? '#7FA58E' : '#B9853C', hx + s * 0.038 * K, hy + 0.012 * K, 0.025 * K, 0.02 * K, 1.6, 0.35); }); ball('#23272A', hx, hy - 0.062 * K, 0.034 * K, 0.031 * K, 1.5, 0.5); blob('#0E1011', hx, hy - 0.062 * K, 0.021 * K, 0.019 * K); [-0.01, 0, 0.01].forEach(a => line('#4A5256', 0.003, P(a - 0.0001, -0.049), P(a, -0.076)));
+                }
+            }
+            // The arms over all that; the hands; what is in them.
+            const glove = (x, y, r) => ball(skin, x, y, r, r * 0.95, 1.2, 0.55);
+            if (suit) {
+                [0, 3].forEach(i => { limb(arms[i], sleeve); limb(arms[i + 1], sleeve, 1.3, 0.45); const [x, y, X, Y] = arms[i + 2], s = i ? 1 : -1; c.fillStyle = '#EDEBE6'; c.fillRect(x - 0.04, y - 0.045, 0.08, 0.016); ball(skin, x, y + 0.018, 0.034, 0.04, 1.2, 0.7); [-0.024, -0.008, 0.008, 0.024].forEach((a, j) => limb([x + a, y + 0.045, X + a * 1.35, Y + [0.008, 0.022, 0.018, 0.0][s < 0 ? j : 3 - j], 0.0088, 0.0076], skin, 1.2, 0.7)); limb([x - s * 0.026, y + 0.01, x - s * 0.052, y + 0.048, 0.0095, 0.008], skin, 1.2, 0.7); line(tone(skin, 0.7), 0.004, [x - 0.02, y + 0.022], [x + 0.02, y + 0.03]); });
+            } else if (D.body.length === RG_POSE.aim.body.length) {
+                // Both hands on a pistol that looks at you.
+                [0, 2].forEach(i => { limb(arms[i], sleeve, 1.35, 0.45); limb(arms[i + 1], sleeve, 1.5, 0.5); }); glove(-0.032, 0.705, 0.042); glove(0.034, 0.7, 0.044); [-0.018, 0, 0.018].forEach(a => line(tone(skin, 0.5), 0.005, [-0.055, 0.703 + a], [0.055, 0.699 + a])); shape('#15161A', [-0.024, 0.795], [0.024, 0.795], [0.026, 0.715], [-0.026, 0.715]); shape('#3A3C44', [-0.024, 0.795], [0.024, 0.795], [0.02, 0.783], [-0.02, 0.783]); blob('#5A5D66', 0, 0.76, 0.0155); blob('#030304', 0, 0.76, 0.0105);
+            } else {
+                // A machine pistol held up by his shoulder, the other arm across.
+                limb(arms[0], sleeve, 1.45, 0.45); const g = arms[4]; limb(arms[2], sleeve, 1.45, 0.45); shape('#1A1B1F', [0.165, 0.79], [0.255, 0.775], [0.265, 0.93], [0.18, 0.945]); shape('#34363D', [0.165, 0.79], [0.19, 0.786], [0.205, 0.94], [0.18, 0.945]); line('#1A1B1F', 0.022, [0.225, 0.93], [g[2], g[3]]); line('#4A4D55', 0.006, [0.219, 0.93], [g[2] - 0.006, g[3]]); line('#101114', 0.03, [0.19, 0.86], [0.13, 0.84]); limb(arms[3], sleeve, 1.45, 0.5); glove(0.203, 0.775, 0.046); [-0.018, 0, 0.018].forEach(a => line(tone(skin, 0.5), 0.005, [0.165, 0.772 + a], [0.238, 0.778 + a])); limb(arms[1], sleeve, 1.45, 0.5); glove(0.035, 0.562, 0.043); [-0.015, 0.002, 0.018].forEach(a => line(tone(skin, 0.5), 0.005, [0.03, 0.56 + a], [0.074, 0.565 + a]));
+            }
             return cv;
         });
     }
@@ -138,7 +176,7 @@
         for (let i = 0; i < 9; i++) at(i, () => { c.fillStyle = '#F2C230'; c.font = "700 220px 'Bahnschrift', 'Arial Narrow', sans-serif"; c.fillText(String(i + 1), q / 2, q / 2 + 12); });
         at(9, () => { c.fillStyle = '#F2C230'; [40, 120].forEach(y => { c.beginPath(); c.moveTo(q / 2, y); c.lineTo(q - 34, y + 78); c.lineTo(q - 34, y + 122); c.lineTo(q / 2, y + 46); c.lineTo(34, y + 122); c.lineTo(34, y + 78); c.fill(); }); });
         // The house rules, by the start.
-        at(10, () => { c.fillStyle = '#F4EBD8'; c.fillRect(6, 6, q - 12, q - 12); c.fillStyle = '#1D1A20'; c.fillRect(6, 6, q - 12, 54); c.textAlign = 'left'; const t = (s, y, k, z) => { c.fillStyle = k; c.font = '700 ' + z + "px 'Bahnschrift', 'Arial Narrow', sans-serif"; c.fillText(s, 20, y); }; t('HOUSE RULES', 36, '#F4EBD8', 32); t('HEAD', 90, '#1D1A20', 30); t('LEFT UP', 134, '#1D1A20', 30); t('BLUE', 178, '#1F6FA8', 30); c.textAlign = 'right'; [['−0.5 s', 90, '#1F7A45'], ['+3 s', 134, '#B5322C'], ['+5 s', 178, '#B5322C']].forEach(([s, y, k]) => { c.fillStyle = k; c.fillText(s, q - 20, y); }); c.textAlign = 'left'; t('Do not shoot the blue ones', 222, '#5A5148', 18); });
+        at(10, () => { c.fillStyle = '#F4EBD8'; c.fillRect(6, 6, q - 12, q - 12); c.fillStyle = '#1D1A20'; c.fillRect(6, 6, q - 12, 54); c.textAlign = 'left'; const t = (s, y, k, z) => { c.fillStyle = k; c.font = '700 ' + z + "px 'Bahnschrift', 'Arial Narrow', sans-serif"; c.fillText(s, 20, y); }; t('HOUSE RULES', 36, '#F4EBD8', 32); t('HEAD', 90, '#1D1A20', 30); t('LEFT UP', 134, '#1D1A20', 30); t('BLUE', 178, '#1F6FA8', 30); c.textAlign = 'right'; [['−0.5 s', 90, '#1F7A45'], ['+3 s', 134, '#B5322C'], ['+5 s', 178, '#B5322C']].forEach(([s, y, k]) => { c.fillStyle = k; c.fillText(s, q - 20, y); }); c.textAlign = 'left'; t('Blue suit, hands up: let him be', 222, '#5A5148', 16); });
         at(11, () => { for (let i = 0; i < 64; i++) { c.fillStyle = (i + (i >> 3)) % 2 ? '#F4F0E8' : '#1C1A1E'; c.fillRect(i % 8 * 32, (i >> 3) * 32, 32, 32); } });
         RG_LONG.far.forEach((m, i) => { c.save(); c.translate(i % 4 * q, 4 * q + (i >> 2) * q / 2); c.fillStyle = '#17151B'; c.fillRect(4, 4, q - 8, q / 2 - 8); c.strokeStyle = '#F2C230'; c.lineWidth = 6; c.strokeRect(11, 11, q - 22, q / 2 - 22); c.fillStyle = '#F2C230'; c.font = "700 92px 'Bahnschrift', 'Arial Narrow', sans-serif"; c.fillText(m + ' m', q / 2, q / 4 + 6); c.restore(); });
         c.save(); c.translate(S / 2, 3.5 * q + 6); c.lineJoin = 'round'; c.font = "400 150px 'Segoe Script', 'Brush Script MT', cursive";
@@ -302,7 +340,7 @@
         strap(0.142); strap(0.222); shell(0.115, 0.25, 1.12, 0.008, 20, (k, w) => 0.0034 * Math.exp(-((w / 0.2) ** 2)) + 0.0016 * Math.sin(k * 31) * (Math.abs(w) > 0.3 ? 1 : 0.2)); shell(0.285, 0.36, 1.5, 0.011, 7, (k, w) => 0.007 * Math.sin(Math.PI * k) * (1 - w * w));
         // The wrist unit: a case on the sleeve close behind the cuff, set askew so that you can read it with the arm out, its face lit.
         if (o.watch) {
-            const d = 0.064, t = o.watch, F = Y.map(v => -v), u = rgOne(rgAdd(up.map(v => v * Math.cos(t) / rb(d)), out, Math.sin(t) / ra(d))), w = rgTurn(F, u), c = on(d, t), P = (a, b, h) => rgAdd(rgAdd(rgAdd(c, F, a * 0.866 + b * 0.5), w, b * 0.866 - a * 0.5), u, h), lid = (a, b, r1, h0, h1, ink, g) => C.skin([[1, h0], [1, h1 - 0.0012], [0.965, h1 - 0.0003], [0.93, h1], [0.02, h1]].map(([k, h]) => C.round(-a, a, -b, b, r1, 3).map(([x, y]) => P(x * k, y * k, h))), { ink, g });
+            const d = o.far || 0.064, t = o.watch, F = Y.map(v => -v), u = rgOne(rgAdd(up.map(v => v * Math.cos(t) / rb(d)), out, Math.sin(t) / ra(d))), w = rgTurn(F, u), c = on(d, t), P = (a, b, h) => rgAdd(rgAdd(rgAdd(c, F, a * 0.866 + b * 0.5), w, b * 0.866 - a * 0.5), u, h), lid = (a, b, r1, h0, h1, ink, g) => C.skin([[1, h0], [1, h1 - 0.0012], [0.965, h1 - 0.0003], [0.93, h1], [0.02, h1]].map(([k, h]) => C.round(-a, a, -b, b, r1, 3).map(([x, y]) => P(x * k, y * k, h))), { ink, g });
             strap(d); lid(0.0186, 0.017, 0.0055, -0.009, 0.007, guard, 'guard'); lid(0.0152, 0.0138, 0.003, 0.0045, 0.008, '#0B0D10', 'poly'); C.face(P(0.0126, -0.0114, 0.0084), P(0.0126, 0.0114, 0.0084), P(-0.0126, 0.0114, 0.0084), P(-0.0126, -0.0114, 0.0084), u, '#8FF0C0', 'dial'); [0.0052, -0.006].forEach(a => C.tube([P(a, -0.0165, 0.002), P(a, -0.0198, 0.002)], () => 0.0024, { side: F, n: 8, ink: '#5A5C62', g: 'steel' }));
         }
         C.joint(from, s, W, Y, Z, rgOne(rgAdd(at(-0.0102, 0.094, 0.0005), W, -1)));
@@ -311,17 +349,19 @@
     const rgBox = (c, h, a = 0) => { const k = Math.cos(a), s = Math.sin(a); return p => { const x = Math.abs(p[0] - c[0]) - h[0], b = p[1] - c[1], d = p[2] - c[2], y = Math.abs(b * k + d * s) - h[1], z = Math.abs(d * k - b * s) - h[2]; return Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(0, Math.max(x, y, z)); }; };
     // The guns, in their own space (metres): x right, y along the barrel, z up. RG_SIGHT: how high the red dot's window sits; RG_WATCH: where round the left wrist its unit is.
     const RG_SIGHT = 0.0885, RG_WATCH = 2.72;
+    // The rifle's scope, a short one with a fixed 4×: how high its glass sits, where along the gun, how wide; hide: half the square of its housing that nothing is seen through; power: what it enlarges. Its picture is drawn into the glass (rglDraw, cam.lens).
+    const RG_ACOG = { z: 0.0965, y: -0.0565, r: 0.0166, hide: 0.0205, power: 4 };
     // Made in steps, a step a frame: the gun, then each arm. done(mesh) at the end.
     function rgGunMesh(kind) { let m; rgGunSteps(kind, x => { m = x; }).forEach(f => f()); return m; }
     function rgGunSteps(kind, done) {
         if (kind === 'nade') return rgNadeSteps(done); if (kind === 'saw') return rgSawSteps(done); if (typeof RL_MADE === 'object' && RL_MADE[kind]) return [() => done(RL_MADE[kind]())];
         kind = { boltw: 'bolt' }[kind] || kind; const B = {}, H = RG_GRASP[kind], K = RG_GRASP[kind + '+'], all = [0, 1, 2, 3, 5, 6]; if (kind === 'knife') return [() => done(rgGunBody(kind))];
-        const arm = (part, by, f) => () => { const C = B.C, n = C.count(); if (part === 4) C.load = n; C.part = part; f(C); C.part = 0; C.shade(n, by); };
+        const arm = (part, by, f, from) => () => { const C = B.C, n = C.count(); if (part === 4) C.load = n; C.part = part; f(C); C.part = 0; C.shade(n, by); if (from) C.limbs[C.limbs.length - 1].from = from; };
         // Whose hands: on the grip, on the fore-end, and the one that loads.
         return [() => { Object.assign(B, rgGunBody(kind)); B.C.shade(0, [0, 1, 2, 6]); },
-            arm(5, all, C => rgArm(C, 1, [kind === 'lynx' ? 0.013 : 0.004, -0.139, kind === 'pistol' ? -0.03 : -0.036], [0.33, 0.93, 0.1], [0.9, -0.36, 0.2], B.near, { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] })),
-            arm(3, all, C => rgArm(C, -1, H.w, H.y, H.z, B.fore, { seat: H.seat, thumb: H.thumb, nail: H.nail || [-0.75, -0.2, 0.6], watch: RG_WATCH })),
-            arm(4, [2, 4, 7], C => rgArm(C, K.s || -1, K.w, K.y, K.z, K.on, { thumb: K.thumb, bend: K.bend, nail: K.nail || [-0.6, -0.4, 0.6], watch: K.s ? null : RG_WATCH })), () => done(B.C.done())];
+            arm(5, all, C => rgArm(C, 1, [kind === 'lynx' ? 0.013 : 0.004, -0.139, RG_HIPS.includes(kind) ? -0.03 : -0.036], [0.33, 0.93, 0.1], [0.9, -0.36, 0.2], B.near, { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] })),
+            arm(3, all, C => rgArm(C, -1, H.w, H.y, H.z, B.fore, { seat: H.seat, thumb: H.thumb, nail: H.nail || [-0.75, -0.2, 0.6], watch: H.watch || RG_WATCH, far: H.far }), H.from),
+            arm(4, [2, 4, 7], C => rgArm(C, K.s || -1, K.w, K.y, K.z, K.on, { thumb: K.thumb, bend: K.bend, nail: K.nail || [-0.6, -0.4, 0.6], watch: K.s ? null : H.watch || RG_WATCH, far: H.far }), H.from), () => done(B.C.done())];
     }
     function rgGunBody(kind) {
         if (kind === 'saw') return rgSawBody(rgClay());
@@ -356,6 +396,17 @@
             rod([0.0262, y + 0.002, z + 0.002], [0.0335, y + 0.002, z + 0.002], 0.0078, 0.0078, grey, 2, 18); rod([0.0333, y + 0.002, z + 0.002], [0.0342, y + 0.002, z + 0.002], 0.0044, 0.0044, black, 1, 12); bar(slab(0.0045, z + 0.0198, z + 0.0238, 0.001), y - 0.006, y + 0.006, grey, 2); both(s => rod([-0.0262, y + s * 0.0055, z - 0.004], [-0.0276, y + s * 0.0055, z - 0.004], 0.0036, 0.0036, '#3A3B40', 'guard', 10));
             const pane = (q, w, h, k) => () => C.face([-w, q, z - h], [w, q, z - h], [w, q, z + h], [-w, q, z + h], [0, -1, 0], k, 'glass'); C.late(pane(y + 0.018, 0.0226, 0.0174, '#8CB8E8')); C.late(pane(y - 0.012, 0.0219, 0.0167, '#E89A5A'));
         };
+        // The rifle's scope: a squared eyepiece held by four screws, a prism housing with a cap above and one on the right, a hooded front glass, the red light pipe along its top; two thumb screws clamp it to the rail.
+        const acog = z0 => {
+            const { z: Z, y: Y, r } = RG_ACOG, sq = (h, q) => round(-h, h, Z - h, Z + h, q, 9), ring = q => sq(q, q);
+            bar([[-0.0125, z0 - 0.002], [0.0125, z0 - 0.002], [0.0145, z0 + 0.004], [0.0125, z0 + 0.0085], [-0.0125, z0 + 0.0085], [-0.0145, z0 + 0.004]], -0.05, 0.052, black, 2, 0.0014); bar([[-0.011, z0 + 0.008], [0.011, z0 + 0.008], [0.0085, Z - 0.012], [-0.0085, Z - 0.012]], -0.036, 0.044, '#202126', 'guard', 0.002);
+            [-0.03, 0.032].forEach(y => { rod([-0.0135, y, z0 + 0.0035], [-0.0235, y, z0 + 0.0035], 0.0076, 0.0076, grey, 2, 16, 0.001); row(8, i => { const t = i * 0.7854, q = [Math.cos(t) * 0.0078, Math.sin(t) * 0.0078]; rod([-0.0155, y + q[0], z0 + 0.0035 + q[1]], [-0.0225, y + q[0], z0 + 0.0035 + q[1]], 0.0009, 0.0009, black, 2, 5, 0); }); plate([[y - 0.0055, z0 + 0.0028], [y + 0.0055, z0 + 0.0028], [y + 0.0055, z0 + 0.0042], [y - 0.0055, z0 + 0.0042]], 0.0006, hole, 'dark', -0.0236, 0); });
+            // From the eye forward.
+            frame(sq(0.0238, 0.0085), ring(r + 0.0012), Y - 0.0065, Y + 0.0045, '#26272C', 'guard', 0.0016); frame(ring(r + 0.0014), ring(r - 0.0004), Y - 0.0048, Y + 0.004, black, 'guard', 0.0006); both(s => both(q => { const x = s * 0.0178, z = Z + q * 0.0178; rod([x, Y - 0.006, z], [x, Y - 0.0088, z], 0.0042, 0.0039, steel, 2, 14, 0.0007); rod([x, Y - 0.0087, z], [x, Y - 0.0091, z], 0.0021, 0.0021, hole, 'dark', 6, 0); }));
+            rod([0, Y - 0.0002, Z], [0, Y + 0.0006, Z], r, r, '#0C1019', 1, 28, 0); rod([0, Y + 0.004, Z], [0, -0.026, Z], 0.0178, 0.0202, '#202126', 'guard', 24, 0.001); rod([0, -0.027, Z], [0, 0.03, Z], 0.0212, 0.0212, '#232429', 'guard', 24, 0.002); rod([0, 0.029, Z], [0, 0.058, Z], 0.0205, 0.0252, '#202126', 'guard', 24, 0.001); rod([0, 0.057, Z], [0, 0.092, Z], 0.0258, 0.0265, '#232429', 'guard', 24, 0.0016); rod([0, 0.0915, Z], [0, 0.0924, Z], 0.0228, 0.0228, '#35456F', 1, 24, 0);
+            rod([0, -0.028, Z + 0.019], [0, -0.028, Z + 0.0335], 0.0125, 0.0125, grey, 2, 20, 0.0012); rod([0, -0.028, Z + 0.033], [0, -0.028, Z + 0.0385], 0.0112, 0.0108, black, 'guard', 20, 0.0012); rod([0.0195, -0.004, Z], [0.0325, -0.004, Z], 0.0112, 0.0112, grey, 2, 18, 0.0012); rod([-0.0195, -0.004, Z], [-0.0245, -0.004, Z], 0.0088, 0.0084, black, 2, 16, 0.001);
+            tube([[0, -0.012, Z + 0.0212], [0, 0.03, Z + 0.0222], [0, 0.058, Z + 0.0268], [0, 0.084, Z + 0.0276]], () => [0.0032, 0.0022], { side: [1, 0, 0], n: 8, ink: black, g: 'guard' }); tube([[0, -0.006, Z + 0.0232], [0, 0.03, Z + 0.0242], [0, 0.057, Z + 0.0288], [0, 0.08, Z + 0.0296]], () => [0.0014, 0.0012], { side: [1, 0, 0], n: 6, ink: '#E0322C', g: 3 });
+        };
         // A magazine, curved along its way down: rows of [y middle, z, half its depth].
         const mag = (rows, w, ink, rib = 5) => in_(2, () => {
             const top = rows[0], n = rows.length - 1, out = (i, k = 1) => { const [y, z, h] = rows[i], a = rows[Math.min(n, i + 1)], b = rows[Math.max(0, i - 1)], t = Math.atan2(a[0] - b[0], b[1] - a[1]); return round(-h * k, h * k, -w * k, w * k, 0.004, 3).map(([p, x]) => [x, y + p * Math.cos(t), z + p * Math.sin(t)]); };
@@ -377,7 +428,7 @@
             plate(round(0.004, g0 - 0.006, 0.0335, 0.0405, 0.0034), 0.0006, hole, 'dark', -0.0179, 0); in_(6, () => { rod([-0.014, g0 - 0.015, 0.037], [-0.029, g0 - 0.015, 0.037], 0.0036, 0.0036, steel, 2, 12); tube([[-0.0255, g0 - 0.015, 0.037], [-0.0385, g0 - 0.013, 0.037]], k => 0.0062 + 0.0008 * k, { side: [0, 1, 0], n: 12, ink: black, g: 'guard' }); });
             plate([[-0.016, -0.004], [0.004, -0.002], [0.004, 0.012], [-0.004, 0.018], [-0.016, 0.012]], 0.0036, grey, 2, -0.0182); both(s => { rod([s * 0.0165, -0.082, 0.001], [s * 0.0192, -0.082, 0.001], 0.0058, 0.0058, grey, 2, 14); plate([[-0.085, -0.002], [-0.062, 0.002], [-0.062, 0.0055], [-0.085, 0.0045]], 0.0036, grey, 2, s * 0.0198); [[-0.104, -0.004], [0.004, -0.0085]].forEach(([y, h]) => rod([s * 0.016, y, h], [s * 0.0176, y, h], 0.0034, 0.0034, steel, 2, 12)); }); rod([0.0165, 0.006, -0.006], [0.0205, 0.006, -0.006], 0.0052, 0.0052, grey, 2, 12); plate(round(-0.05, 0.022, 0.017, 0.037, 0.003), 0.0008, hole, 'dark', 0.0178, 0); plate(round(-0.047, 0.02, 0.02, 0.0345, 0.0025), 0.0008, steel, 2, 0.0179, 0.0002); plate([[-0.054, 0.015], [-0.045, 0.015], [-0.05, 0.04], [-0.062, 0.04]], 0.006, L.top, 2, 0.02);
             row(L.lines, i => both(s => plate([[y0 + 0.012 + i * 0.0125, 0.017], [y0 + 0.0155 + i * 0.0125, 0.017], [y0 + 0.0225 + i * 0.0125, 0.0325], [y0 + 0.019 + i * 0.0125, 0.0325]], 0.0008, hole, 'dark', s * 0.0178, 0)));
-            grip(-0.06); guard(-0.034, -0.011); mag(L.mag, 0.0128, L.clip); dot(L.dot, 0.0585);
+            grip(-0.06); guard(-0.034, -0.011); mag(L.mag, 0.0128, L.clip); if (L.dot === undefined) acog(0.0585); else dot(L.dot, 0.0585);
         };
         if (smg) {
             carbine({ y0: -0.15, g0: 0.092, g1: 0.226, muz: 0.268, wide: 0.0205, well: 0.052, slots: 3, lines: 5, tan: '#3A3C42', top: '#33353B', low: '#26272C', clip: '#2B2C31', stuff: 'poly', dot: -0.012, mag: [[0.0385, 0.004, 0.0185], [0.0385, -0.03, 0.0185], [0.0395, -0.06, 0.0185], [0.043, -0.09, 0.0182], [0.049, -0.118, 0.018], [0.0565, -0.142, 0.0178]] });
@@ -385,7 +436,7 @@
             bar(slab(0.0168, 0.008, 0.046, 0.007, 0.004), -0.163, -0.15, black, 2, 0.002); both(s => rod([s * 0.0105, -0.16, 0.034], [s * 0.0105, -0.292, 0.034], 0.0056, 0.0056, grey, 2, 12)); plate([[-0.28, 0.048], [-0.302, 0.048], [-0.309, 0.03], [-0.306, -0.07], [-0.296, -0.078], [-0.29, -0.07], [-0.288, 0.012]], 0.031, black, 'guard', 0, 0.004); bar(slab(0.0165, 0.041, 0.0475, 0.004), -0.285, -0.2, black, 'guard', 0.002);
             fore = rgBox([0, 0.16, 0.026], [0.0205, 0.07, 0.024]);
         } else if (rifle) {
-            carbine({ y0: -0.165, g0: 0.1, g1: 0.352, muz: 0.45, wide: 0.0215, well: 0.066, slots: 6, lines: 5, tan: '#8D7B58', top: '#84734F', low: '#7C6C4B', clip: '#2B2C31', stuff: 'poly', dot: -0.012, mag: [[0.0455, 0.004, 0.0255], [0.046, -0.035, 0.0255], [0.05, -0.07, 0.0253], [0.0585, -0.105, 0.025], [0.071, -0.138, 0.0247], [0.086, -0.166, 0.0243]] });
+            carbine({ y0: -0.165, g0: 0.1, g1: 0.352, muz: 0.45, wide: 0.0215, well: 0.066, slots: 6, lines: 5, tan: '#8D7B58', top: '#84734F', low: '#7C6C4B', clip: '#2B2C31', stuff: 'poly', mag: [[0.0455, 0.004, 0.0255], [0.046, -0.035, 0.0255], [0.05, -0.07, 0.0253], [0.0585, -0.105, 0.025], [0.071, -0.138, 0.0247], [0.086, -0.166, 0.0243]] });
             rod([0, -0.165, 0.03], [0, -0.31, 0.03], 0.0145, 0.0145, '#34363C', 2, 18); plate([[-0.215, 0.05], [-0.372, 0.052], [-0.384, 0.044], [-0.388, -0.072], [-0.366, -0.08], [-0.33, -0.03], [-0.25, -0.004], [-0.215, 0.008]], 0.033, '#8D7B58', 'poly', 0, 0.006); plate([[-0.383, 0.05], [-0.398, 0.046], [-0.402, -0.074], [-0.386, -0.082]], 0.036, black, 'guard', 0, 0.004); bar(slab(0.018, 0.047, 0.0555, 0.006), -0.34, -0.225, '#8D7B58', 'poly', 0.003);
             // A light on its left, a vertical stop under it.
             rod([-0.029, 0.27, 0.035], [-0.029, 0.335, 0.035], 0.0088, 0.0088, black, 2, 16); rod([-0.029, 0.33, 0.035], [-0.029, 0.352, 0.035], 0.0092, 0.0118, black, 2, 16); rod([-0.029, 0.3515, 0.035], [-0.029, 0.3525, 0.035], 0.0096, 0.0096, '#5E6A7C', 'poly', 16, 0); plate([[0.29, 0.028], [0.318, 0.028], [0.318, 0.042], [0.29, 0.042]], 0.012, black, 'guard', -0.0235);
@@ -426,6 +477,24 @@
             both(s => plate([[-0.262, -0.02], [-0.246, -0.02], [-0.246, -0.044], [-0.258, -0.04]], 0.006, tan, 2, s * 0.022)); plate(round(-0.17, 0.05, 0.03, 0.042, 0.005), 0.0008, hole, 'dark', -0.0271, 0); in_(6, () => { rod([-0.02, 0.03, 0.036], [-0.045, 0.03, 0.036], 0.0052, 0.0052, '#8A8D96', 2, 14); tube([[-0.038, 0.03, 0.036], [-0.058, 0.032, 0.036]], () => 0.0088, { side: [0, 1, 0], n: 14, ink: black, g: 'guard' }); });
             grip(-0.058, black, 0.031); guard(-0.034, -0.018); chain([[0, 0.24, 0.058], [0, 0.25, 0.1], [0, 0.35, 0.1], [0, 0.365, 0.05]], 0.0062, black, 'guard', 12); both(s => rod([s * 0.021, 0.36, -0.016], [s * 0.025, 0.14, -0.03], 0.0062, 0.0062, grey, 2, 10)); scope(-0.2, 0.112, 1.12);
             fore = rgBox([0, 0.24, 0.02], [0.0285, 0.14, 0.034]);
+        } else if (kind === 'eagle') {
+            // The big one: satin steel, a wedge of a barrel that stands still, the slide behind it and along its flanks.
+            const satin = '#A4A8B0', shade = '#7E828B', dim = '#5C6068';
+            bar(slab(0.0142, -0.001, 0.0225, 0.002, 0.003), -0.086, 0.112, shade, 2, 0.0014); bar(slab(0.0128, -0.006, 0.004, 0.002, 0.0035), 0.03, 0.108, shade, 2, 0.0012);
+            bar([[-0.0126, 0.0215], [0.0126, 0.0215], [0.0158, 0.029], [0.0158, 0.043], [0.0088, 0.0655], [-0.0088, 0.0655], [-0.0158, 0.043], [-0.0158, 0.029]], 0.034, 0.170, satin, 2, 0.0016); bar([[-0.0104, 0.0055], [0.0104, 0.0055], [0.0126, 0.0125], [0.0126, 0.0225], [-0.0126, 0.0225], [-0.0126, 0.0125]], 0.110, 0.158, shade, 2, 0.0014);
+            row(6, i => bar([[-0.0091, 0.0646], [0.0091, 0.0646], [0.0082, 0.0668], [-0.0082, 0.0668]], 0.054 + i * 0.0148, 0.0626 + i * 0.0148, dim, 2, 0.0004)); both(s => plate([[0.052, 0.0465], [0.150, 0.0465], [0.150, 0.0495], [0.052, 0.0495]], 0.0006, dim, 2, s * 0.0149, 0.0002));
+            rod([0, 0.1695, 0.0435], [0, 0.1712, 0.0435], 0.0098, 0.0098, dim, 2, 18, 0); rod([0, 0.1705, 0.0435], [0, 0.1718, 0.0435], 0.0069, 0.0069, hole, 'dark', 16, 0); rod([0, 0.1575, 0.0145], [0, 0.1588, 0.0145], 0.0042, 0.0042, dim, 2, 12, 0);
+            // The slide: g 4 and 5 go with it.
+            bar(slab(0.0166, 0.0215, 0.0625, 0.0068, 0.0012), -0.1, 0.034, satin, 5, 0.0018); both(s => bar([[s * 0.0128, 0.0216], [s * 0.0170, 0.0216], [s * 0.0170, 0.0352], [s * 0.0158, 0.0362], [s * 0.0128, 0.0362]], 0.033, 0.098, satin, 5, 0.0008));
+            both(s => row(9, i => plate([[-0.0955 + i * 0.0054, 0.0265], [-0.0930 + i * 0.0054, 0.0265], [-0.0930 + i * 0.0054, 0.0535], [-0.0955 + i * 0.0054, 0.0535]], 0.0009, dim, 5, s * 0.0168, 0))); in_(1, () => plate(round(-0.006, 0.033, 0.0405, 0.0585, 0.002), 0.001, hole, 'dark', 0.0166, 0)); plate(round(-0.003, 0.031, 0.043, 0.0565, 0.002), 0.0006, '#C9CCD2', 2, 0.0163, 0);
+            both(s => { plate([[-0.088, 0.0460], [-0.066, 0.0480], [-0.066, 0.0535], [-0.090, 0.0530]], 0.0034, black, 4, s * 0.0186); rod([s * 0.0166, -0.0675, 0.0505], [s * 0.0204, -0.0675, 0.0505], 0.0044, 0.0044, black, 4, 12); });
+            chain([[0, -0.095, 0.030], [0, -0.109, 0.043], [0, -0.113, 0.050]], 0.0044, black, 2);
+            grip(-0.0555, black, 0.0315); row(5, i => both(s => plate([[-0.079 - i * 0.0026, -0.016 - i * 0.0125], [-0.043 - i * 0.0026, -0.016 - i * 0.0125], [-0.0435 - i * 0.0026, -0.0185 - i * 0.0125], [-0.0795 - i * 0.0026, -0.0185 - i * 0.0125]], 0.0008, '#111215', 'guard', s * 0.0157, 0))); guard(-0.034, -0.002, shade);
+            both(s => { plate([[-0.044, 0.0105], [-0.010, 0.0105], [-0.010, 0.0155], [-0.044, 0.0170]], 0.003, dim, 2, s * 0.0146); rod([s * 0.0126, -0.031, -0.006], [s * 0.0166, -0.031, -0.006], 0.0046, 0.0046, dim, 2, 12); });
+            in_(2, () => { plate([[-0.075, 0.004], [-0.037, 0.004], [-0.052, -0.088], [-0.091, -0.088]], 0.0225, dim, 2, 0, 0.002); plate(round(-0.104, -0.042, -0.1015, -0.0895, 0.003), 0.0315, black, 'guard', 0, 0.002); rod([0, -0.069, 0.008], [0, -0.044, 0.009], 0.0068, 0.0068, brass, 2, 12); rod([0, -0.044, 0.009], [0, -0.033, 0.0095], 0.0064, 0.0036, '#A5603A', 2, 12); }); C.mid[2] = [0, -0.06, -0.02];
+            // Its sights: black, a white dot each.
+            bar([[-0.0024, 0.0650], [0.0024, 0.0650], [0.0021, 0.0728], [-0.0021, 0.0728]], 0.152, 0.163, black, 2, 0.0005); rod([0, 0.1512, 0.0704], [0, 0.1521, 0.0704], 0.0013, 0.0013, '#F2F4F8', 3, 8, 0); both(s => { bar([[s * 0.0036, 0.0620], [s * 0.0102, 0.0620], [s * 0.0102, 0.0730], [s * 0.0036, 0.0730]], -0.093, -0.083, black, 4, 0.0005); rod([s * 0.0068, -0.0938, 0.0698], [s * 0.0068, -0.0929, 0.0698], 0.0012, 0.0012, '#F2F4F8', 6, 8, 0); });
+            held = [rgBox([0, -0.064, -0.04], [0.0142, 0.0255, 0.05], -0.17)]; fore = rgBox([0.003, -0.066, -0.045], [0.0275, 0.045, 0.05], -0.17);
         } else {
             bar(slab(0.0128, 0.023, 0.053, 0.0045, 0.001), -0.088, 0.102, '#3C3F47', 5, 0.0012); bar(slab(0.0118, 0.0, 0.0235, 0.002, 0.003), -0.074, 0.09, black, 'guard'); bar([[-0.0105, -0.005], [0.0105, -0.005], [0.0118, 0.002], [-0.0118, 0.002]], 0.036, 0.09, black, 'guard'); row(3, i => bar([[-0.011, -0.0058], [0.011, -0.0058], [0.011, -0.003], [-0.011, -0.003]], 0.05 + i * 0.012, 0.054 + i * 0.012, hole, 'dark', 0));
             both(s => { row(7, i => plate([[-0.0835 + i * 0.0052, 0.026], [-0.0812 + i * 0.0052, 0.026], [-0.0792 + i * 0.0052, 0.048], [-0.0815 + i * 0.0052, 0.048]], 0.0008, hole, 4, s * 0.0129, 0)); row(4, i => plate([[0.07 + i * 0.0052, 0.028], [0.0723 + i * 0.0052, 0.028], [0.0743 + i * 0.0052, 0.044], [0.072 + i * 0.0052, 0.044]], 0.0008, hole, 4, s * 0.0129, 0)); });
@@ -473,16 +542,18 @@
             () => { const m = C.done(); m.body = C.body; done(m); }];
     }
     // Where the left hand holds each gun, and (+) the hand that loads it, as it is when the magazine is home: wrist, to the knuckles, back of the hand, thumb.
+    // watch: where round the wrist its watch sits, if not at RG_WATCH, far: how far behind it (0.064); from: where that forearm comes from, at the hip and aimed, and how far the wrist bends, if not as RGL_ELBOW says: else it comes from below the picture, and the watch with it.
     // Under the fore-end and against its left side, the fingers up its right one, the thumb along it. y: how far along the gun; x: half its width; z: its underside.
     const RG_GRASP = (() => {
         const hold = (y, x, z) => ({ seat: true, w: [-0.55 * x - 0.042, y - 0.029, z - 0.032], y: [0.64, 0.75, 0.14], z: [-0.239, 0.371, -0.893], thumb: [[-x - 0.0185, y + 0.012, z + 0.01], [-x - 0.0125, y + 0.042, z + 0.024], [-x - 0.009, y + 0.068, z + 0.032]] });
         const clip = (y, z, x, on) => ({ w: [-x - 0.034, y - 0.078, z - 0.01], y: [0.25, 0.95, 0.12], z: [-0.95, 0.26, -0.1], on, thumb: [[-x - 0.017, y - 0.02, z + 0.014], [-x - 0.0125, y + 0.004, z + 0.035], [-x - 0.0105, y + 0.012, z + 0.056]] });
         return {
             smg: hold(0.128, 0.0205, 0.002), 'smg+': clip(0.045, -0.1, 0.0128, rgBox([0, 0.046, -0.09], [0.0128, 0.0185, 0.06], 0.12)),
-            rifle: hold(0.23, 0.0215, 0.002), 'rifle+': clip(0.062, -0.115, 0.0128, rgBox([0, 0.062, -0.1], [0.0128, 0.025, 0.075], 0.25)),
-            shotgun: hold(0.3, 0.0225, -0.0168), 'shotgun+': { w: [-0.03, -0.075, -0.062], y: [0.22, 0.95, 0.22], z: [-0.35, 0.3, -0.9], on: p => Math.hypot(p[0], p[2] + 0.0185) - 0.0104, bend: { 2: [0.75, 1.2, 0.8], 3: [0.95, 1.3, 0.9] }, thumb: [[-0.027, -0.034, -0.036], [-0.014, -0.012, -0.027], [-0.004, 0.0, -0.022]] },
+            rifle: Object.assign(hold(0.16, 0.0215, 0.002), { from: [[-0.4, 0.09, -0.4], [-0.46, 0.15, -0.085], 0.75] }), 'rifle+': clip(0.062, -0.115, 0.0128, rgBox([0, 0.062, -0.1], [0.0128, 0.025, 0.075], 0.25)),
+            shotgun: Object.assign(hold(0.272, 0.0225, -0.0168), { far: 0.1, watch: 2.45, from: [[-0.4, 0.09, -0.4], [-0.5, 0.26, -0.24], 0.7] }), 'shotgun+': { w: [-0.03, -0.075, -0.062], y: [0.22, 0.95, 0.22], z: [-0.35, 0.3, -0.9], on: p => Math.hypot(p[0], p[2] + 0.0185) - 0.0104, bend: { 2: [0.75, 1.2, 0.8], 3: [0.95, 1.3, 0.9] }, thumb: [[-0.027, -0.034, -0.036], [-0.014, -0.012, -0.027], [-0.004, 0.0, -0.022]] },
             bolt: hold(0.24, 0.0245, -0.02), 'bolt+': { s: 1, w: [0.092, -0.135, 0.0], y: [-0.36, 0.85, 0.36], z: [0.5, -0.1, 0.86], on: p => Math.hypot(p[0] - 0.047, p[1] + 0.076, p[2] - 0.015) - 0.0096, thumb: [[0.056, -0.108, 0.0], [0.045, -0.092, -0.006], [0.04, -0.08, 0.0]], nail: [-0.4, -0.5, -0.6] },
             lynx: hold(0.22, 0.0285, -0.014), 'lynx+': clip(-0.185, -0.105, 0.018, rgBox([0, -0.187, -0.07], [0.018, 0.052, 0.065], 0.08)),
-            pistol: { w: [-0.057, -0.133, -0.046], y: [0.17, 0.97, 0.13], z: [-0.97, 0.17, 0.04], thumb: [[-0.0315, -0.07, -0.006], [-0.029, -0.036, 0.0015], [-0.0225, -0.005, 0.0045]] }, 'pistol+': clip(-0.072, -0.105, 0.0135, rgBox([0, -0.07, -0.08], [0.012, 0.019, 0.05], -0.17))
+            pistol: { watch: -2.05, from: [[-0.42, 0.24, -0.14], [-0.42, 0.17, -0.2], 0.9], w: [-0.057, -0.133, -0.046], y: [0.17, 0.97, 0.13], z: [-0.97, 0.17, 0.04], thumb: [[-0.0315, -0.07, -0.006], [-0.029, -0.036, 0.0015], [-0.0225, -0.005, 0.0045]] }, 'pistol+': clip(-0.072, -0.105, 0.0135, rgBox([0, -0.07, -0.08], [0.012, 0.019, 0.05], -0.17)),
+            eagle: { watch: -2.05, from: [[-0.42, 0.24, -0.14], [-0.42, 0.17, -0.2], 0.9], w: [-0.0585, -0.133, -0.046], y: [0.17, 0.97, 0.13], z: [-0.97, 0.17, 0.04], thumb: [[-0.033, -0.07, -0.006], [-0.0305, -0.036, 0.0015], [-0.024, -0.005, 0.0045]] }, 'eagle+': clip(-0.072, -0.108, 0.015, rgBox([0, -0.07, -0.083], [0.0135, 0.0205, 0.05], -0.17))
         };
     })();

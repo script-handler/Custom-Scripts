@@ -89,7 +89,7 @@
     });
     Object.assign(SND_LEVEL, { flesh: [0.5, 0.35], steel: [0.42, 0.6], plate: [0.42, 0.45], hatoff: [0.5, 0.7], groan: [0.34, 0.8], snarl: [0.46, 0.55], scream: [0.6, 0.85], bitten: [0.7, 0.3], fall: [0.36, 0.5], roar: [0.7, 0.8], crash: [0.6, 0.6], heart: [0.5, 0], horn: [0.4, 0.9], tear: [0.5, 0.35], flop: [0.4, 0.4],
         boom: [1.25, 1], ring: [0.3, 0], leak: [0.26, 0.4], flare: [0.6, 0.6], crackle: [0.3, 0.4], whine: [0.33, 0.6], gear: [0.42, 0.35], shuffle: [0.36, 0.3], refuse: [0.56, 0.3], lift: [0.3, 0.6], away: [0.36, 0.6], begin: [0.26, 0.9], climb: [0.36, 0.5] });
-    Object.assign(SND_KEEP, { snarl: 4, flesh: 4, plate: 3, fall: 3, boom: 3, leak: 3, climb: 3, all: 2, horn: 1, lift: 1, away: 1, begin: 1, heart: 1, ring: 1, bell: 1, timer: 1, nope: 1 }); SND_ROOMS.street = { size: [15, 60, 16], low: 1.5, high: 0.55, wet: 0.55 }; SND_ROOMS.yard = { size: [18, 52, 32], low: 1.1, high: 0.45, wet: 0.4 };
+    Object.assign(SND_KEEP, { snarl: 4, flesh: 4, plate: 3, fall: 3, boom: 3, leak: 3, climb: 3, all: 2, horn: 1, lift: 1, away: 1, begin: 1, heart: 1, ring: 1, bell: 1, timer: 1, nope: 1 }); SND_ROOMS.street = { size: [15, 60, 16], low: 1.5, high: 0.55, wet: 0.55 }; SND_ROOMS.yard = { size: [18, 70, 44], low: 1.1, high: 0.45, wet: 0.4 };
 
     // What is heard first and most, for rgAhead to have ready: [name, how hard].
     const RH_SOUNDS = [['begin', 1], ['horn', 1], ['groan', 0.33], ['groan', 0.67], ['groan', 1], ['flesh', 1], ['flesh', 0.67], ['fall', 1], ['bitten', 1], ['snarl', 0.67], ['snarl', 1], ['steel', 0.5], ['shuffle', 0.33], ['boom', 1], ['scream', 1], ['heart', 1], ['roar', 1], ['gear', 0.83], ['leak', 0.67], ['mend', 1], ['fizz', 1], ['crash', 1]];

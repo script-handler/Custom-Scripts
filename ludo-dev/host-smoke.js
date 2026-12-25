@@ -493,21 +493,21 @@ head('The shooting range\'s data');
     const has = id => x.achievements.indexOf(id) !== -1, mine = () => H.RG_LIST.map(m => JSON.parse(store.rangeBests)[m]).join();
     // AimLab's own keys stay in the browser: never sent, never worth a badge again.
     const old = { aimLab: '{"bests":{"sprint|2d|normal":10400},"rec":{"golds":9,"boss":1}}', aimChaosHighScore: '655', reflexHighScores: '{"screen":{"best":187}}' };
-    Object.assign(store, old, { rangeBests: '{"alley":14320,"line":2140,"golds":3,"clean":1,"splits":{"alley":{"1":3000}}}' });
+    Object.assign(store, old, { rangeBests: '{"wide":1,"alley":14320,"line":2140,"golds":3,"clean":1,"splits":{"alley":{"1":3000}}}' });
     x.achievements = ['aimSprinter']; const xp0 = x.totalXP;
     H.revalidateAchievements();
     ok('AimLab\'s badges: the one held stays, none is granted, no XP moves', AIMLAB.filter(has).join() === 'aimSprinter' && x.totalXP === xp0, x.achievements.join());
     ok('the total counts a retired badge only for who holds it', Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, [])).length === 50 && Object.keys(H.ACHIEVEMENTS).filter(k => H.achOn(k, x.achievements)).length === 51);
     const sent = H.collectGameModeBests();
     ok('the upload has the range\'s bests, and neither its golds, clean and splits nor AimLab\'s scores',
-       Object.keys(sent).filter(k => /^(aim|reflex):/.test(k)).sort().join() === 'aim:rangeLine,reflex:rangeAlley' && !/splits/.test(JSON.stringify(H.buildPlayerSnapshot())), JSON.stringify(sent));
-    H.applySnakeModeBests({ 'reflex:rangeAlley': 15000, 'reflex:rangeLoop': 22000, 'reflex:rangeDepot': null, 'aim:rangeLine': 2600, 'aim:rangeLong': 3100, 'reflex:rangeDraw': -5, 'aim:sprint': 9 });
+       Object.keys(sent).filter(k => /^(aim|reflex):/.test(k)).sort().join() === 'aim:rangeLine,reflex:rangeAlleyWide' && !/splits/.test(JSON.stringify(H.buildPlayerSnapshot())), JSON.stringify(sent));
+    H.applySnakeModeBests({ 'reflex:rangeAlleyWide': 15000, 'reflex:rangeLoopWide': 22000, 'reflex:rangeDepotWide': null, 'reflex:rangeAlley': 4000, 'aim:rangeLine': 2600, 'aim:rangeLong': 3100, 'reflex:rangeDraw': -5, 'aim:sprint': 9 });
     ok('a restore lowers times, raises points and skips odd values', mine() === '14320,22000,,2600,3100,' && JSON.parse(store.rangeBests).splits.alley[1] === 3000, store.rangeBests);
     ok('AimLab\'s own keys are as they were', Object.keys(old).every(k => store[k] === old[k]));
     ok('a logout clears the bests, not the mouse feel or AimLab\'s keys', H.ACCOUNT_KEYS.includes('rangeBests') && !['rangeSettings', ...Object.keys(old)].some(k => H.ACCOUNT_KEYS.includes(k)));
 
     // Boards: old clients, odd values and mine.
-    const P = (clientId, v, more) => Object.assign({ clientId, displayName: clientId, gameModeBests: { 'reflex:rangeAlley': v, 'aim:rangeLine': v } }, more);
+    const P = (clientId, v, more) => Object.assign({ clientId, displayName: clientId, gameModeBests: { 'reflex:rangeAlleyWide': v, 'aim:rangeLine': v } }, more);
     H.me = 'me'; H.board = [P('slow', 21340), P('me', 14300), P('quick', 11050), P('nil', null), P('txt', 'x'), P('zero', 0), P('neg', -5), { clientId: 'old', gameBests: { aim: 700 } }, { clientId: 'lab', gameModeBests: { 'aim:chaos': 510, 'reflex:screen': 187 } }];
     const row = m => [...H.lbBoardRowsHtml('aim', m).matchAll(/<tr class="([^"]*)">[\s\S]*?lb-board-value">([^<]*) <span class="lb-board-unit">([^<]*)/g)].map(r => (r[1] ? '*' : '') + r[2] + r[3]).join(' ');
     ok('times rank low first in seconds, points high first, my row marked, old and odd records left out', row('alley') === '11.05s *14.30s 21.34s' && row('line') === '21,340pts *14,300pts 11,050pts', row('alley') + ' | ' + row('line'));
@@ -534,7 +534,7 @@ head('The shooting range\'s data');
     ok('its XP: 10 a wave cleared, hits, the lift, a best score; a squad 8 more a mate picked up, 40 at most', shift({ mode: 'horde', wave: 11, hits: 300, won: true, isHighScore: true }) === 180 && shift({ mode: 'horde', wave: 1, hits: 4 }) === 4 && shift({ mode: 'squad', wave: 5, hits: 50, helped: 2 }) === 66 && shift({ mode: 'squad', wave: 1, hits: 0, helped: 9 }) === 40);
     ok('teams: 4 a kill up to 60, 40 for a win, 10 for a loss, nothing when it did not count; won with fewer: the badge', shift({ mode: 'teams', fair: true, kills: 9, won: true, medal: 2 }) === 76 && shift({ mode: 'teams', fair: true, kills: 40 }) === 70 && shift({ mode: 'teams', kills: 9, won: true }) === 0 && got({ mode: 'teams', won: true, under: true }) === 'teamUnder' && got({ mode: 'teams', won: true }) === '');
     x.achievements = ['rangeMedals', 'rangeMaster']; const t1 = x.totalXP; H.checkGameAchievements('aim', { mode: 'loop', medals: [3, 3, 3, 3, 3] }); ok('…and paid once', x.totalXP === t1);
-    x.achievements = []; store.rangeBests = '{"alley":11000,"loop":16000,"depot":26000,"line":3200,"long":4200,"draw":520}'; H.revalidateAchievements();
+    x.achievements = []; store.rangeBests = '{"wide":1,"alley":11000,"loop":16000,"depot":26000,"line":3200,"long":4200,"draw":520}'; H.revalidateAchievements();
     ok('six golds in storage bring back four, silently (Dead Eye, Clean Sweep and Far Sight they cannot prove)', RANGE.filter(has).join() === 'rangeAlley,rangeDraw,rangeMedals,rangeMaster' && x.totalXP === t1, x.achievements.join());
 
     // A game in play: the countdown and the run, not the menu, a pause, the results or another game.

@@ -3,7 +3,7 @@
 //   "/c/Program Files/nodejs/node.exe" mp-server/tune-teams.js 2 3 8 fair good [seed]   # 8 games, 2 against 3, and how good each side's bots are
 //   … tune-teams.js guns [tries]     # each gun at each distance, on one who strafes: s to the end of him (and how many shots hit); the shotgun: how often one blast does it / shots
 const { performance } = require('perf_hooks'), { mind } = require('./bots-teams');
-const X = require('../aim-dev/rules')(['rmWays', 'rmClear', 'rgEye', 'rvBody', 'rvArm', 'RV_GUNS', 'RG_GUNS', 'rgDir', 'rnPress', 'rlNeed', 'rlHigh', 'rlHad', 'RL_KINDS', 'rgRounds']), mid = l => l.slice().sort((a, b) => a - b)[l.length >> 1], pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
+const X = require('../aim-dev/rules')(['rmWays', 'rmClear', 'rgEye', 'rvBody', 'rvArm', 'RV_GUNS', 'RG_GUNS', 'rgDir', 'rnPress', 'RG_HIPS', 'rlNeed', 'rlHigh', 'rlHad', 'RL_KINDS', 'rgRounds']), mid = l => l.slice().sort((a, b) => a - b)[l.length >> 1], pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
 if (!X.rnRules('teams')) { console.log('No yard on this disk (aim-dev/range-yard.js), so nothing to tune.'); process.exit(0); }
 
 // Other numbers for a try: GUNS='{"rifle":{"k":0.47}}' node …
@@ -48,14 +48,14 @@ function duel(w, gun, d, o) {
     Object.assign(A, { x: 5, y: 15, yaw: Math.PI / 2, n: 0, safe: 0, cool: 0 }); Object.assign(B, { x: 5 + d, y: 15, yaw: -Math.PI / 2, n: 0, safe: 0 }); if (o.ads) A.ads = 1; let t0 = -1, shots = 0, hits = 0;
     for (let t = 0; t < 6; t += 1 / 60) {
         const q = X.rvBody(B).find(p => p[7] === (o.head ? 2 : 1)), g = [0, 1, 2].map(i => (q[i] + q[i + 3]) / 2), v = [g[0] - A.x, g[1] - A.y, g[2] - X.rgEye(A)], l = Math.hypot(...v), s = A.shots; e.forEach((x, i) => { e[i] = x * 0.95 + (Math.random() - 0.5) * 0.62 * o.off * Math.PI / 180 * 1.1; });
-        A.yaw = Math.atan2(v[0], v[1]) - 0.8 * A.kick[1] + e[0]; A.pitch = Math.asin(v[2] / l) - 0.8 * A.kick[0] + 0.7 * e[1]; X.rnStep(B, X.rnPress({ f: 0, s: Math.floor(t / 0.7) % 2 ? 1 : -1 }, B.yaw, 0), seed + 5, ++B.n);
-        X.rnStep(A, X.rnPress({ ads: o.ads, fire: A.gun.auto, trig: !A.cool && !A.reload && (gun !== 'pistol' || Math.random() < 0.35) }, A.yaw, A.pitch), seed, ++A.n); if (A.shots > s) { if (t0 < 0) t0 = t; shots++; if (A.landed === A.shots) hits++; } X.rvStep(m, 1 / 60); A.ev.length = B.ev.length = 0; if (B.state === 'dead') return [t - t0, shots, hits / shots];
+        A.yaw = Math.atan2(v[0], v[1]) + e[0]; A.pitch = Math.asin(v[2] / l) + 0.7 * e[1]; X.rnStep(B, X.rnPress({ f: 0, s: Math.floor(t / 0.7) % 2 ? 1 : -1 }, B.yaw, 0), seed + 5, ++B.n);
+        X.rnStep(A, X.rnPress({ ads: o.ads, fire: A.gun.auto, trig: !A.cool && !A.reload && (!X.RG_HIPS.includes(gun) || Math.random() < 0.35) }, A.yaw, A.pitch), seed, ++A.n); if (A.shots > s) { if (t0 < 0) t0 = t; shots++; if (A.landed === A.shots) hits++; } X.rvStep(m, 1 / 60); A.ev.length = B.ev.length = 0; if (B.state === 'dead') return [t - t0, shots, hits / shots];
     }
     return [9, shots, hits / Math.max(1, shots)];
 }
 function guns(n = 160) {
     const w = X.rgNew('more', 'teams').w; w.solids = []; w.things = []; const sights = { ads: true, off: 1 };
-    for (const [name, gun, o] of [['smg, sights', 'smg', sights], ['smg, hip', 'smg', { off: 1 }], ['rifle, sights', 'rifle', sights], ['rifle, hip', 'rifle', { off: 1 }], ['rifle, heads', 'rifle', { ads: true, off: 0.6, head: true }], ['pistol, sights', 'pistol', sights], ['shotgun, sights', 'shotgun', { ads: true, off: 0.7 }], ['shotgun, hip', 'shotgun', { off: 0.7 }]])
+    for (const [name, gun, o] of [['smg, sights', 'smg', sights], ['smg, hip', 'smg', { off: 1 }], ['rifle, sights', 'rifle', sights], ['rifle, hip', 'rifle', { off: 1 }], ['rifle, heads', 'rifle', { ads: true, off: 0.6, head: true }], ['pistol, sights', 'pistol', sights], ['eagle, sights', 'eagle', sights], ['eagle, heads', 'eagle', { ads: true, off: 0.6, head: true }], ['shotgun, sights', 'shotgun', { ads: true, off: 0.7 }], ['shotgun, hip', 'shotgun', { off: 0.7 }]])
         console.log(name.padEnd(16), [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 28].map(d => { const l = Array.from({ length: +n }, () => duel(w, gun, d, o)); return d + ' m ' + (gun === 'shotgun' ? pc(l.filter(q => q[1] === 1 && q[0] < 9).length, +n) + '/' + mid(l.map(q => q[1])) : mid(l.map(q => q[0])).toFixed(2) + ' (' + pc(l.reduce((s, q) => s + q[2], 0), +n) + ')'); }).join(' · '));
 }
 const [what, ...rest] = process.argv.slice(2); if (what === 'guns') guns(...rest); else games(...(what ? [what, ...rest] : []));

@@ -340,6 +340,8 @@
         if (out.length) rglMesh(G, 'rl-cast', out, [[0, 3]]); rkShade(G, D.sun, RK_DAY.sun, () => { gl.useProgram(G.prog.suncast.p); ['world', 'rl-cast'].forEach((k, i) => { if (i && !out.length) return; gl.bindVertexArray(G.mesh[k].vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh[k].n); }); });
     }
 
+    // A gun as it lies there: what a mate would hold. Made ahead, for it takes a moment.
+    function rlLies(G, a) { const n = 'mate-' + a; if (!G.arms[n]) { G.arms[n] = 'due'; G.todo.push(() => { if (G.arms[n] !== 'made') rsArm(G, a); }); } return G.arms[n] === 'made' ? n : ''; }
     // Everything of the supplies in one picture: the things to cam.things, shadows and glows to puffs, what lies over all else (smoke, sparks) to S.haze.
     function rlPaint(S, G, cam, puffs) {
         const r = S.run, loot = r && r.match && r.match.loot, haze = S.haze = [], things = cam.things || (cam.things = []); if (!loot || !G || !G.hall || G.at !== G.want) return;
@@ -352,7 +354,12 @@
         // The flare on its cord under a box that hangs there: its hot end straight down.
         const hangs = (m, on) => { const q = rbTurn(1.5708 + RL_STICK, 0, 0), end = rglMul(q, [0, -0.17, 0.016]); return { m: rbMul(m, q), p: on([-end[0], -end[1], -0.25 - end[2]]) }; };
         loot.map(l => [far(l), l]).sort((a, b) => a[0] - b[0]).forEach(([d, l]) => {
-            const Q = rlSite(S, l), gone = l.done >= 0 ? l.done : 0, fade = 1 - rlRamp(gone, 0, 1.7), kind = RL_LOOKS[l.kind], low = l.z || 0, at = [l.x, l.y, low]; if (l.done >= 1.9) return;
+            const Q = rlSite(S, l), guns = l.kind === 'pile' ? rlGuns(l) : [], gone = l.done >= 0 ? l.done : 0, fade = 1 - rlRamp(gone, 0, 1.7), kind = guns.length ? null : RL_LOOKS[l.kind === 'pile' ? 'bag' : l.kind], low = l.z || 0, at = [l.x, l.y, low]; if (l.done >= 1.9) return;
+            // Guns somebody has put down, on their sides, a glow over them.
+            if (guns.length) {
+                if (d > 45 || gone || !seen(at, 1)) return; guns.slice(0, 3).forEach((a, i) => { const mesh = rlLies(G, a), t = Q.yaw + 1.15 * i, o = [0, 0.32, 0.34][i]; if (mesh) add(mesh + (d > 9 ? '-far' : ''), [l.x + o * Math.cos(t + 1.9), l.y + o * Math.sin(t + 1.9), low + 0.03 + 0.012 * i], rbMul(rbTurn(0, 0, t), rbTurn(0, 1.5708, 0)), 1); });
+                ground(l.x, l.y, 0.7, [0.003, 0.003, 0.004], E.day ? 0.3 : 0.42, low + 0.01); amber(l, 0.95, 0.30 * (0.84 + 0.16 * Math.sin(now * 2.6 + Q.n)) * (E.day ? 0.36 : 1), 0.6, 0.10 * (E.day ? 0.4 : 1), d); return;
+            }
             if (kind) {
                 // A bag: let go, it turns over once and lies; it glows softly, and blinks when its time is nearly up.
                 if (d > 45 || !seen(at, 0.8)) { if (!gone && l.t > 0.6) cast.push([kind[0], at, Q.m, kind[1]]); return; } const [mesh, s, high] = kind, T = 0.42, air = l.t < T ? 0.86 * (1 - (l.t / T) ** 2) : l.t < T + 0.2 ? 0.05 * Math.sin((l.t - T) / 0.2 * Math.PI) : 0, turn = calm ? 0 : 1 - rlRamp(l.t, 0, T + 0.05), lasts = ((typeof RL_KINDS === 'object' && RL_KINDS[l.kind]) || {}).lasts || 1e9, left = lasts - l.t;

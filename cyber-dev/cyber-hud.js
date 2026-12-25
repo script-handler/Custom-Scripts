@@ -291,7 +291,7 @@
         updateCyberTitleGhosts(container);
 
         // Mirror onto the document root so body-level modal rules
-        // (body:has(.retro-theme) ...) can resolve the same tokens.
+        // (html.atw-retro ...) can resolve the same tokens.
         applyCyberTokens(document.documentElement);
     }
 

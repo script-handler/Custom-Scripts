@@ -756,8 +756,8 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     // Paints them, a strip a step: all: the skins, the last one the gear's; mesh: their quads (B.bake); step: how a step that needs the programs is put in the queue.
     function rblPaint(G, B, all, mesh, { W, H, strips }, step, done) {
         const gl = G.gl, last = all.length - 1, begin = (f, skin, gear, pass) => {
-            const D = G.data, put = (i, v) => D.set(v, 16 + i * 4); D.fill(0); const r = ppRandom(skin.seed * 101), q = skin.with, w = [q.hair, q.rot, 0, q.pattern || 0, q.right, q.denim || 0, q.left, q.tie || 0], ink = (i, j) => put(34 + i, [...[1, 3, 5].map(k => parseInt(skin.ink[j].slice(k, k + 2), 16) / 255), w[j]]);
-            for (let i = 0; i < 7; i++) ink(i, i); ink(14, 7); put(41, [9 * r(), 9 * r(), 9 * r(), q.gore]); skin.cuts.slice(0, 6).forEach((c, i) => put(42 + i, c)); put(49, gear ? [skin.cuts.length, 0, 0, 0] : [q.open, q.bare || 0, q.hood || 0, q.gloves || 0]); put(9, [pass, gear ? 0 : Math.min(6, skin.cuts.length), 10, 1]);
+            const D = G.data, put = (i, v) => D.set(v, 16 + i * 4); D.fill(0); const r = ppRandom(skin.seed * 101), q = skin.with, w = [q.hair, q.rot, 0, q.pattern || 0, q.right, q.denim || 0, q.left, q.tie || 0], ink = (i, j) => put(10 + RGL_LAMPS + i, [...[1, 3, 5].map(k => parseInt(skin.ink[j].slice(k, k + 2), 16) / 255), w[j]]);
+            for (let i = 0; i < 7; i++) ink(i, i); ink(14, 7); put(17 + RGL_LAMPS, [9 * r(), 9 * r(), 9 * r(), q.gore]); skin.cuts.slice(0, 6).forEach((c, i) => put(18 + RGL_LAMPS + i, c)); put(25 + RGL_LAMPS, gear ? [skin.cuts.length, 0, 0, 0] : [q.open, q.bare || 0, q.hood || 0, q.gloves || 0]); put(9, [pass, gear ? 0 : Math.min(6, skin.cuts.length), 10, 1]);
             gl.bindBuffer(gl.UNIFORM_BUFFER, G.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, D); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, G.ubo);
             gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true); gl.depthMask(true);
         }, end = () => { gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null); };
@@ -818,23 +818,26 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
             else { const mate = b.mate !== undefined; if (b.rest) for (let j = 0; j < 18; j++) B.rows.set([1, 0, 0, b.x, 0, 1, 0, b.y, 0, 0, 1, 0], k + j * 12); else if (mate) rsPose(B.rows, k, b); else rbLazy(B, k, b, dt === undefined ? 1 : !b.in ? (b.d > 6 * near ? 4 : 2) : b.d > 22 * near ? 3 : b.d > 9 * near ? 2 : 1); B.worn[i] = mate ? 4 + b.mate : b.worn || 0; }
             const dyes = RB_SKINS[b.skin || 0].dyes; B.rows.set(b.mate !== undefined ? [...RS_LOOK[b.mate].ink, 0] : [...dyes[(b.dye || 0) % dyes.length], b.skin || 0], k + 216); rblLight(G, w, i, b, dt); (b.cuts || []).slice(-3).forEach((q, j) => B.rows.set(q, k + 232 + j * 4)); B.rows[k + 244] = b.lost || 0; B.rows[k + 245] = b.part ? b.part.j + 1 : 0;
         });
-        B.many = seen.length; B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal / Math.max(0.1, b.d) > px).length); return seen;
+        // Those one can see through the rifle's glass.
+        B.inner = B.sharp > 1 ? seen.map(b => { const x = b.x - eye[0], y = b.y - eye[1], go = x * f[0] + y * f[1]; return go > -1 && Math.abs(x * f[1] - y * f[0]) < 1.4 + 0.1 * go; }) : null;
+        B.many = seen.length; B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal * (B.sharp || 1) / Math.max(0.1, b.d) > px).length); return seen;
     }
     // The bodies, after the hall (its depth is still there) and before the light in its air: the first B.split[0] in the near mesh, up to B.split[1] in the second, up to
     // B.seen in the far one; those after that only cast a shadow. B.worn, a row each: 1 the vest and guards, 2 the helmet too, 3 a helmet without anybody, 4 and more a teammate (rsDraw). port: the picture is cut to a scope.
-    function rblDraw(G, bodies, cw, ch, port) {
+    // twice: again in the same picture (through a glass): what is worked out once a picture is there already.
+    function rblDraw(G, bodies, cw, ch, port, twice) {
         const B = G.body, gl = G.gl, n = Math.min(bodies, RBL_ROWS), use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); }; if (!B || !B.ready || !n) return;
-        gl.activeTexture(gl.TEXTURE0 + rblUnit('tPose')); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RBL_WIDE, n, gl.RGBA, gl.FLOAT, B.rows.subarray(0, n * RBL_WIDE * 4));
+        if (!twice) { gl.activeTexture(gl.TEXTURE0 + rblUnit('tPose')); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RBL_WIDE, n, gl.RGBA, gl.FLOAT, B.rows.subarray(0, n * RBL_WIDE * 4)); }
         // Their shadows, from above, a channel a lamp's edge; by day the sun has them already (rkCast).
-        if (!G.hall.day) { if (port) gl.disable(gl.SCISSOR_TEST);
+        if (!G.hall.day) { if (!twice) { if (port) gl.disable(gl.SCISSOR_TEST);
         gl.bindFramebuffer(gl.FRAMEBUFFER, B.fShade); gl.viewport(0, 0, RBL_FLOOR, RBL_FLOOR); gl.disable(gl.DEPTH_TEST); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
         const per = [4, 2, 2][B.ease], q = G.prog.shade; if (q.per === undefined) q.per = gl.getUniformLocation(q.p, 'per'); use('shade', 'body-cast'); gl.uniform1i(q.per, per); gl.drawElementsInstanced(gl.TRIANGLES, G.mesh['body-cast'].count, gl.UNSIGNED_SHORT, 0, Math.min(n, [40, 40, 12][B.ease]) * per); gl.blendEquation(gl.FUNC_ADD);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); if (port) gl.enable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST); gl.colorMask(true, true, true, false); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); use('floor', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.POLYGON_OFFSET_FILL); }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); if (port) gl.enable(gl.SCISSOR_TEST); } gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.colorMask(true, true, true, false); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); use('floor', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.POLYGON_OFFSET_FILL); }
         gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); ['body', 'speck'].forEach(k => { const p = G.prog[k]; if (p.who === undefined) p.who = gl.getUniformLocation(p.p, 'who'); });
         // Their bodies, then the gear of those who wear it; the helmet is its first part. Far off nobody looks into a sleeve: only what faces you, simply lit.
         const put = (m, who, from, to) => { if (!who.length || to <= from) return; const far = /far/.test(m), k = far ? 'speck' : 'body'; if (far || B.ease) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE); use(k, m); gl.uniform1iv(G.prog[k].who, who); gl.drawElementsInstanced(gl.TRIANGLES, to - from, gl.UNSIGNED_SHORT, from * 2, who.length); };
         [['body-near', 0, B.split[0]], ['body-mid', B.split[0], B.split[1]], ['body-far', B.split[1], Math.min(n, B.seen)]].forEach(([m, a, b]) => {
-            const all = []; for (let i = a; i < b; i++) if (B.worn[i] < 4) all.push(i); const q = G.mesh[m + '-gear'], who = all.filter(i => B.worn[i] < 3), vest = who.filter(i => B.worn[i]), hats = all.filter(i => B.worn[i] > 1);
+            const all = []; for (let i = a; i < b; i++) if (B.worn[i] < 4 && (!twice || !B.inner || B.inner[i])) all.push(i); const q = G.mesh[m + '-gear'], who = all.filter(i => B.worn[i] < 3), vest = who.filter(i => B.worn[i]), hats = all.filter(i => B.worn[i] > 1);
             put(m, who, 0, G.mesh[m].count); if (hats.length === vest.length && who.length === all.length) put(m + '-gear', vest, 0, q.count); else { put(m + '-gear', vest, q.first, q.count); put(m + '-gear', hats, 0, q.first); }
         });
         if (G.squad && G.squad.ready) rsDraw(G, n, put);

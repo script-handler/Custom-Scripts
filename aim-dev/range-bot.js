@@ -1,5 +1,5 @@
 // Plays the shooting range by its rules alone, at three skills, so a change to a course or a rule shows in the times.
-//   "C:/Program Files/nodejs/node.exe" aim-dev/range-bot.js      # a table: every mode, every skill
+//   "C:/Program Files/nodejs/node.exe" aim-dev/range-bot.js [alley long …]      # a table: every mode or those named, every skill
 const R = require('./load')();
 const rng = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 // react: s to notice a board; aim: s to settle on it; err: degrees off; head: how often it tries for one; still: stands to shoot;
@@ -27,8 +27,8 @@ function snipe(skill, seed, arm) {
             const up = r.w.targets.filter(t => !t.no && t.st === 'up' && t.up > 0.6); if (cur && !up.includes(cur)) cur = null; if (!cur && up.length) new_(up[Math.floor(rnd() * up.length)]);
             if (cur) {
                 since += DT; inp.run = since > settle * 0.5; const l = cur.y - r.y, e = K.err * Math.PI / 180 / Math.max(1, l / 9), s = K.steady, lead = cur.slide ? (rnd() - 0.5) * 0.1 * (1.1 - s) : 0;
-                r.yaw = Math.atan2(cur.x + lead - r.x, l) - r.kick[1] - s * r.sway[0]; r.pitch = Math.atan2(cur.z + h - R.RG_EYE, l) - r.kick[0] - s * r.sway[1];
-                if (since >= settle && r.cool === 0 && !r.reload && R.rgLens(r) === 1 && Math.abs(r.kick[0]) < 0.003) { r.yaw += e * (rnd() + rnd() - 1); r.pitch += e * (rnd() + rnd() - 1); inp.trig = true; R.rgStep(r, DT, inp); if (cur.st === 'up') { since = settle * 0.4; } continue; }
+                r.yaw = Math.atan2(cur.x + lead - r.x, l) - s * r.sway[0]; r.pitch = Math.atan2(cur.z + h - R.RG_EYE, l) - s * r.sway[1];
+                if (since >= settle && r.cool === 0 && !r.reload && R.rgLens(r) === 1) { r.yaw += e * (rnd() + rnd() - 1); r.pitch += e * (rnd() + rnd() - 1); inp.trig = true; R.rgStep(r, DT, inp); if (cur.st === 'up') { since = settle * 0.4; } continue; }
             }
         }
         R.rgStep(r, DT, inp);
@@ -48,8 +48,8 @@ function play(id, skill, seed) {
             if (!cur && up.length) { cur = up.sort((a, b) => away(a) - away(b))[0]; since = 0; settle = K.react * (0.8 + 0.5 * rnd()) + K.aim * (0.8 + 0.6 * rnd()); cur.forHead = rnd() < K.head; }
             if (cur) {
                 since += DT; const l = away(cur), yaw = Math.atan2(cur.x - r.x, cur.y - r.y), pitch = Math.atan2(cur.z + (cur.forHead ? 1.02 : 0.5) - R.RG_EYE, l), k = Math.min(1, 0.12 + 0.5 * Math.min(1, since / settle));
-                r.yaw += turn(yaw - r.yaw) * k; r.pitch += (pitch - r.kick[0] - r.pitch) * k;
-                if (since >= settle && r.cool === 0 && !r.reload) { const e = K.err * Math.PI / 180 / Math.max(1, l / 9); r.yaw = yaw + e * (rnd() + rnd() - 1); r.pitch = pitch - r.kick[0] + e * (rnd() + rnd() - 1); inp.trig = true; R.rgStep(r, DT, inp); if (cur.st === 'up') { since = 0; settle = K.aim * (0.6 + 0.6 * rnd()); } continue; }
+                r.yaw += turn(yaw - r.yaw) * k; r.pitch += (pitch - r.pitch) * k;
+                if (since >= settle && r.cool === 0 && !r.reload) { const e = K.err * Math.PI / 180 / Math.max(1, l / 9); r.yaw = yaw + e * (rnd() + rnd() - 1); r.pitch = pitch + e * (rnd() + rnd() - 1); inp.trig = true; R.rgStep(r, DT, inp); if (cur.st === 'up') { since = 0; settle = K.aim * (0.6 + 0.6 * rnd()); } continue; }
             }
             if (r.mode === 'course' && !(cur && K.still)) {
                 const z = order.find(k => !r.called[k]), go = ways[z] || (ways[z] = route(w, z === undefined ? w.finish : w.call[z])), [, x, y] = go(r.x, r.y), a = Math.atan2(x - r.x, y - r.y);
@@ -64,5 +64,6 @@ function play(id, skill, seed) {
 }
 module.exports = { play, snipe, route, clear, SKILLS, R };
 const row = (id, sk, name, out) => { out.sort((a, b) => a.value - b.value); console.log(name.padEnd(12), out.map(o => R.rgNum(id, o.value).padStart(6)).join(' '), ' medals', out.map(o => o.medal).join(''), ' accuracy', out[3].acc + '%'); };
-if (require.main === module) for (const arm of R.RG_LONG.arms) for (const sk of Object.keys(SKILLS)) row('long', sk, arm + ' ' + sk, Array.from({ length: 7 }, (_, i) => snipe(sk, 1000 + 97 * i, arm)));
-if (require.main === module) for (const id of R.RG_LIST.filter(k => k !== 'long')) for (const sk of Object.keys(SKILLS)) { const out = Array.from({ length: 7 }, (_, i) => play(id, sk, 1000 + 97 * i)).sort((a, b) => a.value - b.value); console.log(id.padEnd(6), sk.padEnd(7), out.map(o => R.rgNum(id, o.value).padStart(6)).join(' '), ' medals', out.map(o => o.medal).join(''), ' accuracy', out[3].acc + '%'); }
+const only = process.argv.slice(2), wants = id => !only.length || only.includes(id);
+if (require.main === module && wants('long')) for (const arm of R.RG_LONG.arms) for (const sk of Object.keys(SKILLS)) row('long', sk, arm + ' ' + sk, Array.from({ length: 7 }, (_, i) => snipe(sk, 1000 + 97 * i, arm)));
+if (require.main === module) for (const id of R.RG_LIST.filter(k => k !== 'long' && wants(k))) for (const sk of Object.keys(SKILLS)) { const out = Array.from({ length: 7 }, (_, i) => play(id, sk, 1000 + 97 * i)).sort((a, b) => a.value - b.value); console.log(id.padEnd(6), sk.padEnd(7), out.map(o => R.rgNum(id, o.value).padStart(6)).join(' '), ' medals', out.map(o => o.medal).join(''), ' accuracy', out[3].acc + '%'); }

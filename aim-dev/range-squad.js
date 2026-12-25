@@ -33,7 +33,7 @@
     // Where the hands are on each gun, in its own space: the right wrist lower than the player's and the left hand a little nearer, for his arms hang from shoulders, not from a camera.
     const RS_GRIP = { w: [0.004, -0.1365, -0.0555], y: [0.33, 0.86, 0.36], z: [0.9, -0.40, 0.09] }, RS_NEAR = { rifle: -0.045, shotgun: -0.040 }, rsHeld = {};
     function rsHands(arm) {
-        if (rsHeld[arm]) return rsHeld[arm]; const B = rgGunBody(arm), H = RG_GRASP[arm], pistol = arm === 'pistol', w = H.w.slice(), thumb = H.thumb.map(p => p.slice()), d = RS_NEAR[arm] || 0; w[1] += d; thumb.forEach(p => { p[1] += d; });
+        if (rsHeld[arm]) return rsHeld[arm]; const B = rgGunBody(arm), H = RG_GRASP[arm], pistol = RG_HIPS.includes(arm), w = H.w.slice(), thumb = H.thumb.map(p => p.slice()), d = RS_NEAR[arm] || 0; w[1] += d; thumb.forEach(p => { p[1] += d; });
         return (rsHeld[arm] = { r: rsHold(1, RS_GRIP.w.map((v, i) => v + (pistol && i === 2 ? 0.006 : 0)), RS_GRIP.y, RS_GRIP.z, B.near, { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] }), l: rsHold(-1, w, H.y, H.z, B.fore, { seat: H.seat, thumb, nail: H.nail || [-0.75, -0.2, 0.6] }) });
     }
     // A hand's own axes as it was sculpted, the right one: to the little finger, to the knuckles, out of its back.
@@ -286,7 +286,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     function rsInit(G) {
         if (G.squad) return; const M = G.squad = Object.assign(rbMake(RS_KIT), { ready: false, linked: false, all: null }), size = Object.assign({}, G.body.size, { strips: 8 }); rsReady(G); M.step.forEach(f => G.todo.push(f));
         G.todo.push(() => { rblMeshes(G, M, 'mate'); rblSheets(G, M, 2, size); G.gl.bindTexture(G.gl.TEXTURE_2D_ARRAY, G.body.tex); });
-        RS_ARMS.concat('knife').forEach(k => G.todo.push(() => rsArm(G, k))); rblPaint(G, M, RS_SKINS, 'mate-paint', size, f => rsStep(G, f));
+        RS_ARMS.concat('knife').forEach(k => G.todo.push(() => { if (G.arms['mate-' + k] !== 'made') rsArm(G, k); })); rblPaint(G, M, RS_SKINS, 'mate-paint', size, f => rsStep(G, f));
     }
     // The teammates among a crowd, by the same programs with their own meshes and sheets: B.worn 4 + his look. put: as rblDraw draws one mesh for many.
     function rsDraw(G, n, put) {
@@ -303,7 +303,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     // g the gun [place, round, up, over], on how much each hand holds it, a the hands where they do not [wrist, to the knuckles, back of the hand, where the elbow goes], f the feet [ankle, heel up, round, where the knee goes].
     const rsMix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => rsMix(v, b[i], t)) : a + (b - a) * t), rsRamp = (t, a, b) => pcEase((t - a) / (b - a)), rsPeak = (t, a, b, c, d) => rsRamp(t, a, b) * (1 - rsRamp(t, c, d)), rsWrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rsClamp = (v, a, b) => Math.max(a, Math.min(b, v));
     // The guns: where the butt ends, how far along and how high over the barrel the sights are, how far he turns his left side forward to hold it, how far to the right the butt sits, how far the left hand may come back along it.
-    const RS_GUN = { smg: { butt: [0, -0.302, -0.012], eye: [-0.03, 0.0885], turn: 0.24, seat: 0.09, slide: 0.03 }, rifle: { butt: [0, -0.398, -0.012], eye: [-0.03, 0.0885], turn: 0.48, seat: 0.08, slide: 0.07 }, shotgun: { butt: [0, -0.384, -0.022], eye: [-0.09, 0.0737], turn: 0.66, seat: 0.07, slide: 0.08 }, pistol: { eye: [-0.08, 0.0572], turn: 0.06, slide: 0 } };
+    const RS_GUN = { smg: { butt: [0, -0.302, -0.012], eye: [-0.03, 0.0885], turn: 0.24, seat: 0.09, slide: 0.03 }, rifle: { butt: [0, -0.398, -0.012], eye: [-0.03, 0.0885], turn: 0.48, seat: 0.08, slide: 0.07 }, shotgun: { butt: [0, -0.384, -0.022], eye: [-0.09, 0.0737], turn: 0.66, seat: 0.07, slide: 0.08 }, pistol: { eye: [-0.08, 0.0572], turn: 0.06, slide: 0 }, eagle: { eye: [-0.09, 0.0700], turn: 0.06, slide: 0 } };
     // One man's own ways, kept from picture to picture (q.S): what follows what he does, a moment behind it, is in m.
     const rsStyle = seat => ({ seat, size: [1, 1.02, 0.985, 1.01][seat & 3], ph: seat * 1.9, m: null });
     // How far a double step takes him at that speed, and which share of it a foot is on the ground; shorter backwards.
@@ -318,7 +318,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         // Backwards from a little past sideways on; what is in between keeps the side it has.
         M.back = on && (Math.abs(way) > 2.05 || (M.back && Math.abs(way) > 1.75)); if (dt && q.kick > 0.3) M.hot = 0.9; else M.hot = Math.max(0, (M.hot || 0) - dt); if (first && q.kick > 0.3) M.hot = 0.9;
         go('run', on && v > 4.5 && ahead > 0.8 * v && !(q.ads > 0.3) && !M.hot ? 1 : 0, 0.22); ease('go', Math.min(1, v / 1.5), 12); ease('up', !M.run && (q.ads > 0.3 || M.hot > 0 || (q.reload < 0 && act === 'x')) ? Math.max(q.ads || 0, M.hot > 0 ? 1 : 0) : 0, 13); ease('duck', q.duck || 0, 18);
-        const long = arm !== 'pistol' && arm !== 'nade', stand = long ? 0.40 + 0.12 * M.up : 0.12, turn = M.back ? way - Math.sign(way) * Math.PI : way; ease('hip', on ? rsClamp(turn, 0.4 * (RS_GUN[arm] || RS_GUN.pistol).turn - 0.95, 0.98) * (1 - 0.15 * M.run) : stand, on ? 11 : 7);
+        const long = !RG_HIPS.includes(arm) && arm !== 'nade', stand = long ? 0.40 + 0.12 * M.up : 0.12, turn = M.back ? way - Math.sign(way) * Math.PI : way; ease('hip', on ? rsClamp(turn, 0.4 * (RS_GUN[arm] || RS_GUN.pistol).turn - 0.95, 0.98) * (1 - 0.15 * M.run) : stand, on ? 11 : 7);
         const clear = q.off === undefined ? q.z || 0 : q.off; ease('air', clear > 0.06 && act !== 'vault' && act !== 'climb' ? 1 : 0, 16); const fall = first || !dt ? 0 : (z0 - (q.z || 0)) / dt; if (!first && M.clear > 0.04 && !(clear > 0.02)) M.dip = Math.min(0.2, 0.045 * Math.abs(M.fall || 2)); M.clear = clear; M.dip = (M.dip || 0) * Math.exp(-9 * dt); M.fall = fall;
         if (q.down && !M.down && M.did === 'roll') M.down = 0.6; go('load', q.reload >= 0 ? 1 : 0, 0.2); ['down', 'help', 'dead'].forEach((k, i) => go(k, q[k] ? 1 : 0, [0.6, 0.45, 0.9][i]));
         // On the ground his body stays as it fell while he looks about; only when he looks further than his neck lets him does he turn over there.
@@ -329,7 +329,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     }
     // His feet, where they stand in the world: one stays put till its turn comes, then swings to where he will be. loose: they hang; they land where he stands.
     function rsSteps(q, M, v, dt, loose) {
-        const A = M.yaw + M.hip, [L, st] = rsGait(v, M.back), on = v > 0.35, d = on ? [M.vx / v, M.vy / v] : [0, 0], wide = 0.135 - 0.05 * Math.min(1, v / 5), long = M.arm !== 'pistol' && M.arm !== 'nade', kneel = M.duck * (1 - Math.min(1, v / 0.6));
+        const A = M.yaw + M.hip, [L, st] = rsGait(v, M.back), on = v > 0.35, d = on ? [M.vx / v, M.vy / v] : [0, 0], wide = 0.135 - 0.05 * Math.min(1, v / 5), long = !RG_HIPS.includes(M.arm) && M.arm !== 'nade', kneel = M.duck * (1 - Math.min(1, v / 0.6));
         const spot = i => { const s = i ? -1 : 1, x = s * wide, y = on ? 0 : (i ? 0.15 : -0.13) * (long ? 1 : 0.5) + kneel * (i ? 0.18 : -0.26); return [q.x + x * Math.cos(A) + y * Math.sin(A), q.y - x * Math.sin(A) + y * Math.cos(A), A + s * (on ? 0.06 : 0.16)]; }, front = 0.42 * st * L;
         if (loose && M.f && dt) { const k = 1 - Math.exp(-14 * dt); M.went = false; M.f.forEach((f, i) => { const p = spot(i); f.x += q.x - M.x; f.y += q.y - M.y; f.x += (p[0] - f.x) * k; f.y += (p[1] - f.y) * k; f.a += rsWrap(p[2] - f.a) * k; f.u = -1; }); return; }
         if (loose || !M.f) { if (!M.f) M.ph = 0; M.went = on && !loose; M.f = [0, 1].map(i => { const p = spot(i), t = (M.ph + 0.5 * i) % 1, w = !on || loose ? 0 : t < st ? front - t * L : -front * 1.38 + ((t - st) / (1 - st)) * st * L; return { x: p[0] + d[0] * w, y: p[1] + d[1] * w, a: p[2], u: on && !loose && t >= st ? (t - st) / (1 - st) : -1, rate: 1 / (1 - st), from: [p[0] - d[0] * front * 1.38, p[1] - d[1] * front * 1.38, p[2]] }; }); return; }
@@ -346,7 +346,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
 
     // On his feet: standing, walking, running, crouched, in the air, the gun low, at his shoulder or before him as he runs.
     function rsStand(q, S, M) {
-        const t = q.t, arm = M.arm, pistol = arm === 'pistol' || arm === 'nade', v = M.v, up = M.up, run = M.run, go = M.go, duck = M.duck, air = M.air, pitch = rsClamp(q.pitch || 0, -1.3, 1.3), tau = 6.2832, [L, st] = rsGait(v, M.back), kick = q.kick || 0, idle = 1 - go, breath = Math.sin(t * 1.7 + S.ph) * (1 - 0.6 * up);
+        const t = q.t, arm = M.arm, pistol = RG_HIPS.includes(arm) || arm === 'nade', v = M.v, up = M.up, run = M.run, go = M.go, duck = M.duck, air = M.air, pitch = rsClamp(q.pitch || 0, -1.3, 1.3), tau = 6.2832, [L, st] = rsGait(v, M.back), kick = q.kick || 0, idle = 1 - go, breath = Math.sin(t * 1.7 + S.ph) * (1 - 0.6 * up);
         // Lowest as a foot passes under him when he runs, highest when he walks.
         const beat = Math.cos(2 * tau * (M.ph - st / 2)) * go, sway = Math.sin(tau * (M.ph - st / 2) + 1.5708) * go, swing = Math.sin(tau * (M.ph - st / 2)) * go, trot = rsClamp((v - 1.6) / 2, 0, 1), kneel = duck * (1 - Math.min(1, v / 0.6));
         const lean = 0.05 + 0.08 * up * (pistol ? 0.7 : 1) + (0.05 + 0.13 * trot + 0.14 * run) * go * (M.back ? -0.3 : Math.max(0, Math.cos(M.way)) * 0.8 + 0.2) + duck * (0.42 + 0.14 * go), tip = 0.05 * go * Math.sin(M.way) * trot, hip = M.hip, side = Math.sin(hip);
@@ -402,10 +402,10 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     // A new magazine: the left hand goes to the old one, down to his belt, back with the next, home; the handle. Or shell after shell, q.reload being how far this one is. In the gun's own space, but for the belt.
     function rsLoad(q, D, M) {
         const shell = D.arm === 'shotgun', u = q.reload >= 0 ? q.reload : 1, arm = D.arm, H = RG_GRASP[arm + '+'], h = rsHands(arm).l, way = p => [...p, ...H.y, ...H.z], belt = [-0.215, 0.195, 1.175, 0.88, 0.16, -0.36, -0.10, 0.94, 0.26], hold = [...h.w, ...h.y, ...h.z]; if (!H) return;
-        const pose = shell ? pcEase(M.load) : rsPeak(u, 0.02, 0.14, 0.82, 0.97), G = D.arm === 'pistol' ? [-0.18, 0.18, -0.25] : arm === 'shotgun' ? [-0.12, 0.34, -0.85] : [-0.18, 0.26, -0.62]; D.tilt = G.map(v => v * pose); D.n = D.n.map((v, i) => v + [0.34, 0.03, -0.12][i] * pose); D.lift = 0.6 * pose;
+        const pose = shell ? pcEase(M.load) : rsPeak(u, 0.02, 0.14, 0.82, 0.97), G = RG_HIPS.includes(D.arm) ? [-0.18, 0.18, -0.25] : arm === 'shotgun' ? [-0.12, 0.34, -0.85] : [-0.18, 0.26, -0.62]; D.tilt = G.map(v => v * pose); D.n = D.n.map((v, i) => v + [0.34, 0.03, -0.12][i] * pose); D.lift = 0.6 * pose;
         const g = p => ({ gun: p }), b = { at: belt }, w = H.w, far = [w[0] - 0.02, w[1] - 0.01, w[2] - 0.10], mix = (p, r, t) => ({ from: p, to: r, k: t });
         if (shell) { const push = rsPeak(u, 0.50, 0.76, 0.80, 0.92); D.left = mix(g(hold), mix(b, g(way([w[0], w[1] + 0.045 * push, w[2] + 0.010 * push])), rsPeak(u, 0.02, 0.44, 0.80, 1)), pose); return; }
-        const seq = [[0, g(hold)], [0.10, g(way(w))], [0.16, g(way(w))], [0.30, b], [0.36, b], [0.47, g(way(far))], [0.55, g(way(w))], [0.63, g(way(w))]].concat(arm === 'pistol' ? [[0.88, g(hold)]] : [[0.73, g([-0.045, w[1] + 0.02, 0.035, ...H.y, ...H.z])], [0.80, g([-0.045, w[1] - 0.05, 0.035, ...H.y, ...H.z])], [0.94, g(hold)]]);
+        const seq = [[0, g(hold)], [0.10, g(way(w))], [0.16, g(way(w))], [0.30, b], [0.36, b], [0.47, g(way(far))], [0.55, g(way(w))], [0.63, g(way(w))]].concat(RG_HIPS.includes(arm) ? [[0.88, g(hold)]] : [[0.73, g([-0.045, w[1] + 0.02, 0.035, ...H.y, ...H.z])], [0.80, g([-0.045, w[1] - 0.05, 0.035, ...H.y, ...H.z])], [0.94, g(hold)]]);
         let i = 1; while (i < seq.length - 1 && u > seq[i][0]) i++; D.left = mix(seq[i - 1][1], seq[i][1], rsRamp(u, seq[i - 1][0], seq[i][0])); D.empty = u > 0.17 && u < 0.545; D.mag = u > 0.31 && u < 0.545;
     }
     const RS_ROUND = [[0, 0], [0.10, 0.03], [0.20, 0.06], [0.28, 0.11], [0.35, 0.05], [0.44, -0.08], [0.55, -0.11], [0.66, -0.05], [0.75, -0.12], [0.85, -0.03], [1, 0]];
@@ -512,7 +512,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         const h = (q.held || []).find(h => h.gun), tip = h && (RG_HOLD[h.mesh.slice(5).replace('-open', '')] || {}).tip; if (!tip) return null; const at = v => [0, 1, 2].map(i => h.m[i * 3] * v[0] + h.m[i * 3 + 1] * v[1] + h.m[i * 3 + 2] * v[2]), p = at([0, tip[0] + 0.02, tip[1]]); return { p: h.p.map((v, i) => v + p[i]), d: at([0, 1, 0]) };
     }
     // The meshes, a gun a step: mate-smg, the same without its magazine (-open), that alone (-mag), and one for far off (-far); mate-knife.
-    const RS_ARMS = ['smg', 'pistol', 'shotgun', 'rifle'], RS_FAR = 8;
+    const RS_ARMS = ['smg', 'pistol', 'eagle', 'shotgun', 'rifle'], RS_FAR = 8;
     function rsArm(G, kind) {
         const gl = G.gl, up = (name, m) => { rglMesh(G, name, m.all, [[0, 3], [1, 3], [2, 1], [3, 4], [4, 3]]); const M = G.mesh[name]; gl.bindVertexArray(M.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.at, gl.STATIC_DRAW); gl.bindVertexArray(null); M.body = m.at.length; G.arms[name] = 'made'; }, name = 'mate-' + kind;
         if (kind === 'knife') { up(name, rsThin(rgGunBody('knife'), 0.0015, p => p === 0)); return; } if (rgSawMate(kind, up)) return;

@@ -28,9 +28,9 @@ function page(extra, from, change) {
     page.script = script; return `<!doctype html><html><head><meta charset="utf-8"><title>Attendance</title></head>
 <style>body { margin: 0; background: #1b1d2a; } @media (prefers-color-scheme: light) { body { background: #eef1f6; } }</style>
 <body><div class="main-attendance-table"><table><tbody id="rows"></tbody></table></div>
-<script>(function () { const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' }));
+<script>(function () { const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' })), h = now.getHours(); if (h < 5) now.setDate(now.getDate() - 1);    // at night: yesterday's evening shift
 const d = String(now.getMonth() + 1).padStart(2, '0') + '/' + String(now.getDate()).padStart(2, '0') + '/' + now.getFullYear();
-document.getElementById('rows').innerHTML = '<tr><td>1</td><td>' + d + '</td><td>Mon</td><td>09:00:00</td><td>In</td></tr>'; })();
+document.getElementById('rows').innerHTML = '<tr><td>1</td><td>' + d + '</td><td>Mon</td><td>' + (h < 5 ? '18' : h < 9 ? '05' : '09') + ':00:00</td><td>In</td></tr>'; })();
 window.$ = sel => ({ before: el => { const t = document.querySelector(sel); if (t) t.parentNode.insertBefore(el, t); } });</script>
 <script>localStorage.setItem("atc_games_secret", "${SECRET}"); localStorage.setItem("atc_games_ok", String(Date.now() + 864e5));</script>
 <script>${run}</script></body></html>`;
@@ -140,18 +140,18 @@ async function main() {
     const c0 = await ev(S + '.run.clock'); await shot('5-paused'); await sleep(300); ok('…and the clock stands still', await ev(S + '.run.clock') === c0);
     await press('Space'); await lock(); ok('Space goes on', await waitFor('!' + S + '.paused && ' + S + '.run.clock > ' + c0, 2000), await ev('({ paused: ' + S + '.paused, locked: ' + S + '.locked, phase: ' + S + '.run.phase, on: ' + S + '.run.clock - ' + c0 + ' })'));
     const xp0 = await ev('window.__rg.xp.totalXP');
-    await ev('(() => { const r = ' + S + ".run, t = r.w.targets.filter(t => !t.no); t.forEach((q, i) => { if (q.st !== 'hit' && i < t.length - 1) { q.st = 'hit'; r.hits++; r.shots++; } }); r.clock = 12; window.__rg.rgEnd(r); return 1; })()");
+    await ev('(() => { const r = ' + S + ".run, t = r.w.targets.filter(t => !t.no); t.forEach((q, i) => { if (q.st !== 'hit' && i < t.length - 1) { q.st = 'hit'; r.hits++; r.shots++; } }); r.clock = 22; window.__rg.rgEnd(r); return 1; })()");
     ok('the end shows the result', await waitFor(S + ".state === 'done' && !!document.querySelector('.rg-big')", 2000)); await ev("document.querySelector('.rg-btns [data-act=\"play\"]').click()"); ok('…and a click still in the air does not start another', await ev(S + ".state === 'done'")); await sleep(650); await shot('6-result');
-    const res = await ev('({ v: ' + S + '.res.value, medal: ' + S + '.res.medal, best: ' + S + ".res.best, text: document.querySelector('.rg-big').textContent, saved: JSON.parse(localStorage.getItem('rangeBests') || '{}'), gmb: window.__rg.collectGameModeBests()['reflex:rangeAlley'] })");
-    ok('12.00 s, less a head, plus one left standing: 14.50 s, silver, a new best', res.v === 14500 && res.medal === 2 && res.best && /14\.50/.test(res.text), res);
-    ok('…kept, and in what the team board gets', res.saved.alley === 14500 && res.gmb === 14500, res);
+    const res = await ev('({ v: ' + S + '.res.value, medal: ' + S + '.res.medal, best: ' + S + ".res.best, text: document.querySelector('.rg-big').textContent, saved: JSON.parse(localStorage.getItem('rangeBests') || '{}'), gmb: window.__rg.collectGameModeBests()['reflex:rangeAlleyWide'] })");
+    ok('22.00 s, less a head, plus one left standing: 24.50 s, silver, a new best', res.v === 24500 && res.medal === 2 && res.best && /24\.50/.test(res.text), res);
+    ok('…kept, and in what the team board gets', res.saved.alley === 24500 && res.gmb === 24500, res);
     ok('…and paid', await ev('window.__rg.xp.totalXP') === xp0 + 80, [xp0, await ev('window.__rg.xp.totalXP')]);
-    ok('the header shows the best in seconds', /14\.50 s/.test(await ev("document.getElementById('aim-lb-btn').textContent")), await ev("document.getElementById('aim-lb-btn').textContent"));
+    ok('the header shows the best in seconds', /24\.50 s/.test(await ev("document.getElementById('aim-lb-btn').textContent")), await ev("document.getElementById('aim-lb-btn').textContent"));
 
     head('the board');
-    await ev("window.__rg.setBoard([{ clientId: 'a', displayName: 'Slow', gameModeBests: { 'reflex:rangeAlley': 21340, 'aim:rangeLine': 900 } }, { clientId: 'b', displayName: 'Quick', gameModeBests: { 'reflex:rangeAlley': 11050, 'aim:rangeLine': 2400 } }, { clientId: 'c', displayName: 'AimLab only', gameBests: { aim: 500 }, gameModeBests: { 'aim:chaos': 500 } }]), window.openGameLeaderboard('aim')");
+    await ev("window.__rg.setBoard([{ clientId: 'a', displayName: 'Slow', gameModeBests: { 'reflex:rangeAlleyWide': 21340, 'aim:rangeLine': 900 } }, { clientId: 'b', displayName: 'Quick', gameModeBests: { 'reflex:rangeAlleyWide': 11050, 'aim:rangeLine': 2400 } }, { clientId: 'd', displayName: 'Small course only', gameModeBests: { 'reflex:rangeAlley': 9000 } }, { clientId: 'c', displayName: 'AimLab only', gameBests: { aim: 500 }, gameModeBests: { 'aim:chaos': 500 } }]), window.openGameLeaderboard('aim')");
     await sleep(200); const lb = await ev("({ tabs: [...document.querySelectorAll('#game-lb-overlay .game-lb-tab')].map(t => t.textContent.replace('•', '').trim()), on: document.querySelector('#game-lb-overlay .game-lb-tab.is-active').textContent, rows: [...document.querySelectorAll('#game-lb-overlay .lb-board-table tr')].map(r => r.textContent.replace(/\\s+/g, ' ').trim()) })");
-    ok('nine tabs, on the course being shot', lb.tabs.length === 9 && /Alley/.test(lb.on), lb); ok('the quickest first, in seconds; no AimLab score among them', lb.rows.length === 2 && /Quick 11\.05 s/.test(lb.rows[0]) && /Slow 21\.34 s/.test(lb.rows[1]), lb.rows); await shot('7-board');
+    ok('nine tabs, on the course being shot', lb.tabs.length === 9 && /Alley/.test(lb.on), lb); ok('the quickest first, in seconds; no AimLab score among them, nor a time from the small courses', lb.rows.length === 2 && /Quick 11\.05 s/.test(lb.rows[0]) && /Slow 21\.34 s/.test(lb.rows[1]), lb.rows); await shot('7-board');
     await ev("window.setGameLeaderboardMode('line')"); ok('the firing line ranks the most points first', /Quick 2,400 pts/.test(await ev("document.querySelector('#game-lb-overlay .lb-board-table tr').textContent.replace(/\\s+/g, ' ')")));
     await ev('window.closeGameLeaderboard()');
 
@@ -164,7 +164,7 @@ async function main() {
     // The long range: the tunnel, a scope on the right button, two rifles.
     await press('KeyN'); ok('N goes on to the long range', await ev(S + ".run.id === 'long'") && await waitFor(S + ".G.at === 'long' && " + S + '.lit >= 1', 9000)); await lock(); await ev(S + '.run.count = 0.05'); await waitFor(S + ".run.phase === 'run' && " + S + '.raise === 1'); await sleep(200); await shot('8b-long'); ok('…in the tunnel\'s sound', await ev("window.__rg.sndS.scene === 'tunnel'"));
     await ev(S + '.ads = true'); ok('the scope comes up', await waitFor(S + '.run.ads > 0.95', 2000)); await waitFor(S + '.run.w.targets.some(t => t.st === "up" && t.up > 0.9 && !t.no)', 4000);
-    const far = await ev('(() => { const r = ' + S + '.run, t = r.w.targets.filter(t => t.st === "up" && !t.no).sort((a, b) => b.y - a.y)[0], l = t.y - r.y; r.yaw = Math.atan2(t.x - r.x, l) - r.sway[0]; r.pitch = Math.atan2(t.z + 1.02 - 1.62, l) - r.sway[1]; r.kick = [0, 0]; return Math.round(l); })()'); await sleep(30); await shot('8c-scope'); await clickOn('.rg-view'); ok('a shot through it hits', await waitFor(S + '.run.hits === 1', 500), [far, await ev(S + '.run.shots')]);
+    const far = await ev('(() => { const r = ' + S + '.run, t = r.w.targets.filter(t => t.st === "up" && !t.no).sort((a, b) => b.y - a.y)[0], l = t.y - r.y; r.yaw = Math.atan2(t.x - r.x, l) - r.sway[0]; r.pitch = Math.atan2(t.z + 1.02 - 1.62, l) - r.sway[1]; return Math.round(l); })()'); await sleep(30); await shot('8c-scope'); await clickOn('.rg-view'); ok('a shot through it hits', await waitFor(S + '.run.hits === 1', 500), [far, await ev(S + '.run.shots')]);
     await press('Digit2'); ok('2 takes the other rifle', await waitFor(S + ".run.arm === 'lynx' && " + S + '.run.ammo === 5', 500)); await waitFor(S + '.raise === 1'); await ev(S + '.ads = false'); await sleep(500); await shot('8d-lynx');
     await ev(S + '.run.clock = 74.8'); ok('75 seconds end it, kept as points', await waitFor(S + ".state === 'done'", 3000) && await ev("JSON.parse(localStorage.getItem('rangeBests')).long === " + S + '.res.value && ' + S + '.res.value > 0')); ok('…and the rifle is remembered', await ev("JSON.parse(localStorage.getItem('rangeSettings')).arm === 'lynx'"));
     await press('KeyN'); ok('N goes on to the quick draw', await ev(S + ".run.mode === 'draw'")); await lock(); await ev(S + '.run.count = 0.05'); await waitFor(S + ".run.phase === 'run'"); await sleep(120);

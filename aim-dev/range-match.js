@@ -62,7 +62,7 @@
     // state: up; down: no health left, he lies there for RM_DOWN s (bleed) unless a mate holds him up (help); out: he watches until the wave is over; gone: out by the lift, or left. away: his line is dead, he stands there and nothing touches him.
     const RM_DOWN = 30, RM_HELP = 3, RM_NEAR = 1.4, RM_MANY = [1, 1, 2.3, 3.6, 5];
     function rmJoin(m, p, seat = m.players.length) {
-        Object.assign(p, { match: m, seat, state: 'up', bleed: 0, help: 0, hp: RM_HP, most: RM_HP, arms: (p.C.arms || []).slice(), guns: {}, sore: 0, dying: 0, hand: null, draws: 3, cards: {}, board: 0, won: false, tally: { down: 0, heads: 0, officers: 0, bossed: 0, helped: 0 } }); rxJoin(p); rlPack(p); p.kits = { n: 1 }; p.mend = null; m.players.push(p); return p;
+        Object.assign(p, { match: m, seat, state: 'up', bleed: 0, help: 0, hp: RM_HP, most: RM_HP, arms: (p.C.arms || []).map(a => (RG_HIPS.includes(a) && p.hip) || a), guns: {}, sore: 0, dying: 0, hand: null, draws: 3, cards: {}, board: 0, won: false, tally: { down: 0, heads: 0, officers: 0, bossed: 0, helped: 0 } }); rxJoin(p); rlPack(p); p.kits = { n: 1 }; p.mend = null; m.players.push(p); return p;
     }
     // Those who stand; how many play at all; telling everyone.
     const rmUp = m => m.players.filter(p => p.state === 'up' && !p.dying && !p.away), rmMany = m => Math.max(1, m.players.filter(p => p.state !== 'gone').length), rmSay = (m, k, o) => { for (const p of m.players) if (p.state !== 'gone') rgSay(p, k, o); };
@@ -79,8 +79,9 @@
     const rmMark = b => ({ x: b.x, y: b.y, z: b.z, yaw: b.yaw, way: b.way, t: b.t, go: b.go, bite: b.bite, jolt: b.jolt.slice(), u: b.fall ? b.fall.u : 0, ph: b.ph, rage: b.rage, c: b.climb ? b.climb.t : 0, trip: b.trip, tilt: b.tilt, flat: b.flat });
     // Where the next one comes in: out of everyone's sight and not on top of anybody; if every way in is seen, the furthest. Where they could come from all round (w.sides: how far off the middle, of
     // the place's length), each wave keeps to a side of its own, or whoever is new to it is surrounded.
+    const RM_WAYS = [3, 24];    // of the hidden ways in the nearest so many, or all within so many metres: in a large place a wave would walk for half a minute
     function rmGate(m, low, all) {
-        const side = g => !m.from || (g[0] - m.w.W / 2) * m.from[0] / m.w.W + (g[1] - m.w.H / 2) * m.from[1] / m.w.H > m.w.sides, far = g => Math.min(...all.map(r => Math.hypot(g[0] - r.x, g[1] - r.y))), open = m.w.gates.filter(g => far(g) > 8 && !m.foes.some(b => !b.fall && Math.hypot(b.x - g[0], b.y - g[1]) < 0.8)), dark = open.filter(g => !all.some(r => rmClear(m.w, [r.x, r.y, r.z + 1.6], [g[0], g[1], 1.3]))), here = dark.filter(side); if (here.length) dark.splice(0, dark.length, ...here);
+        const side = g => !m.from || (g[0] - m.w.W / 2) * m.from[0] / m.w.W + (g[1] - m.w.H / 2) * m.from[1] / m.w.H > m.w.sides, far = g => Math.min(...all.map(r => Math.hypot(g[0] - r.x, g[1] - r.y))), open = m.w.gates.filter(g => far(g) > 8 && !m.foes.some(b => !b.fall && Math.hypot(b.x - g[0], b.y - g[1]) < 0.8)), dark = open.filter(g => !all.some(r => rmClear(m.w, [r.x, r.y, r.z + 1.6], [g[0], g[1], 1.3]))), here = dark.filter(side); if (here.length) dark.splice(0, dark.length, ...here); if (dark.length > RM_WAYS[0]) dark.sort((a, b) => far(a) - far(b)).length = Math.max(RM_WAYS[0], dark.filter(g => far(g) < RM_WAYS[1]).length);
         if (low && dark.length) return dark.sort((a, b) => far(a) - far(b))[0];
         return dark.length ? dark[Math.floor(m.rnd() * dark.length)] : open.sort((a, b) => far(b) - far(a))[0] || null;
     }
@@ -242,7 +243,7 @@
     // ── Cards ─────────────────────────────────────────────────────────
     // After each wave three are dealt, you take one (1–3), 4 deals anew, three times a run. RM_CARDS: { name, say, most: how often, wave: from which on, put(r): what it does, or tune(G): what it
     // changes in every gun }.
-    const RM_OUT = 10, RM_REST = 13, rmTune = (r, f) => r.arms.forEach(a => { r.guns[a] = Object.assign({}, rgGun(r, a), f(rgGun(r, a))); }), rmArm = (r, a) => { r.guns[a] = Object.assign({}, RG_GUNS[a]); r.tuned = r.tuned || []; r.tuned.forEach(f => Object.assign(r.guns[a], f(r.guns[a]))); r.arms.push(a); r.bag[a] = RG_GUNS[a].gets; rgTake(r, a); };
+    const RM_OUT = 10, RM_REST = 13, rmTune = (r, f) => r.arms.forEach(a => { r.guns[a] = Object.assign({}, rgGun(r, a), f(rgGun(r, a))); }), rmArm = (r, a) => { const G = RG_GUNS[a], l = []; if (!rlGun(r, a, G.mag, undefined, l)) l.push(['gun', a, G.mag]); r.bag[a] = Math.min(G.keep, (r.bag[a] || 0) + G.gets); if (l.length) rlHeapAt(r.match, r).push(...l); };    // what it takes the place of lies before you
     const rmAll = (r, f) => { rmTune(r, f); (r.tuned = r.tuned || []).push(f); r.gun = rgGun(r, r.arm); };
     const RM_CARDS = {
         shotgun: { name: 'Shotgun', say: 'A round cloud of pellets. Close by, one blast drops several.', most: 1, wave: 1, gun: true, put: r => rmArm(r, 'shotgun') },
@@ -265,7 +266,7 @@
     };
     // Three different ones you can still take; a gun among the first three hands if you have none yet.
     function rmDeal(r) {
-        const m = r.match, can = Object.keys(RM_CARDS).filter(k => { const C = RM_CARDS[k]; return (r.cards[k] || 0) < C.most && m.wave >= (C.wave || 1); }), out = []; if (m.wave >= 2 && !r.cards.shotgun && !r.cards.rifle) out.push(...can.filter(k => RM_CARDS[k].gun).slice(-1));
+        const m = r.match, can = Object.keys(RM_CARDS).filter(k => { const C = RM_CARDS[k]; return (r.cards[k] || 0) < C.most && m.wave >= (C.wave || 1) && !(C.gun && r.arms.includes(k)); }), out = []; if (m.wave >= 2 && !r.cards.shotgun && !r.cards.rifle) out.push(...can.filter(k => RM_CARDS[k].gun).slice(-1));
         while (out.length < 3 && out.length < can.length) { const k = can[Math.floor(m.rnd() * can.length)]; if (!out.includes(k)) out.push(k); } return out.length ? out : null;
     }
     function rmPick(r, i) {

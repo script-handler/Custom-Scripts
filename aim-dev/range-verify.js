@@ -17,20 +17,31 @@ for (const id of Object.keys(R.RG_COURSES)) {
     ok(id + ': nothing stands inside something else', w.targets.every(q => clear(w, q.x0, q.y0, 0.2)) && clear(w, w.start[0], w.start[1], R.RG_BODY), w.targets.filter(q => !clear(w, q.x0, q.y0, 0.2)).map(q => [q.x0, q.y0]));
     const sees = (q, x, y) => { const d = [q.x - x, q.y - y, q.z + 0.7 - R.RG_EYE], l = Math.hypot(...d); return R.rgCast(w, [x, y, R.RG_EYE], d.map(v => v / l)).d > l - 0.1; }, hid = t.filter(q => !(w.call[q.zone] || [[w.start[0] - 0.5, w.start[1] - 0.5]]).some(([x, y]) => sees(q, x + 0.5, y + 0.5)));
     ok(id + ': targets are in sight from the floor that calls them (the Depot hides one)', hid.length <= (id === 'depot' ? 1 : 0), hid.map(q => [q.zone + 1, q.x, q.y]));
+    const far = w.targets.map(q => Math.min(...(w.call[q.zone] || [[w.start[0] - 0.5, w.start[1] - 0.5]]).map(([x, y]) => Math.hypot(q.x - x - 0.5, q.y - y - 0.5)))); ok(id + ': none comes up in your face', Math.min(...far) >= R.RG_ROOM, far.map((d, i) => [w.targets[i].zone + 1, +d.toFixed(1)]).filter(q => q[1] < R.RG_ROOM));
     ok(id + ': gold, silver, bronze in that order', C.par[0] < C.par[1] && C.par[1] < C.par[2]);
 }
 
 sec('the picture');
 for (const [id, map] of Object.entries(R.RG_COURSES).map(([k, c]) => [k, c.map]).concat([['line', R.RG_HALL], ['long', R.RG_LONG.map]])) {
     const w = R.rgWorld(map); if (id === 'long') w.signs = R.RG_LONG.far; const B = R.rgBuild(w), marks = R.rgMarks(w);
-    ok(id + ': the hall fits its light map, and its lamps the shader', B.used <= R.RG_ATLAS && B.lamps.length > 5 && B.lamps.length <= 24, [B.used, B.lamps.length]);
+    ok(id + ': the hall fits its light map, and its lamps the shader', B.used <= R.RG_ATLAS && B.lamps.length > 5 && B.lamps.length < R.RGL_LAMPS, [B.used, B.lamps.length]);
     ok(id + ': every corner is a number, inside the hall', B.out.every(Number.isFinite) && marks.every(Number.isFinite) && marks.length % 21 === 0 && B.out.length % 33 === 0, [B.out.length % 33, marks.length % 21]);
 }
 for (const g of Object.keys(R.RG_GUNS).concat('boltw')) { const m = R.rgGunMesh(g); ok(g + ': a mesh of whole triangles, its normals a length the shader knows', m.length % 21 === 0 && m.every(Number.isFinite) && Array.from({ length: m.length / 7 }, (_, i) => Math.hypot(m[i * 7 + 3], m[i * 7 + 4], m[i * 7 + 5])).every(l => [1, 2, 3, 4, 5, 6].some(k => near(l, k, 0.02)))); }
 
+// Your watch is to be seen with every gun but the machine gun and the sniper rifles, held and aimed: its face in the picture (8 by 5), turned to you, not hidden by the gun.
+for (const g of ['pistol', 'eagle', 'smg', 'rifle', 'shotgun']) {
+    const H = R.RG_HOLD[g], m = R.rgGunMesh(g), w = m.wide, spot = (o, r, up) => { const G = { o, r, up }, P = R.rglSeen(R.rglReach(R.rglStill(), m, G), G), all = []; for (let j = 0; j < m.all.length; j += w) { const code = m.all[j + 9], part = Math.floor(code % 256 / 32), tri = code % 32; if (part === 4 || part === 7) continue; const at = (i, q, d) => [0, 1, 2].map(k => P[i + k * 4] * q[0] + P[i + k * 4 + 1] * q[1] + P[i + k * 4 + 2] * q[2] + d * P[i + k * 4 + 3]), i = part * 12 + (code >= 256 * 32 ? 60 : 0); all.push([tri === R.RG_STUFF.dial, at(i, [...m.all.slice(j, j + 3)], 1), at(i, [...m.all.slice(j + 3, j + 6)], 0), part]); } return all; };
+    for (const [how, o, r, up] of [['held', H.hip, [0.02, -0.03, 0], 0], ['aimed', H.aim, [0, 0, 0], 1]]) {
+        const all = spot(o, r, up), dial = all.filter(q => q[0]), mid = [0, 1, 2].map(k => dial.reduce((s, q) => s + q[1][k] / dial.length, 0)), n = dial.reduce((s, q) => s.map((v, k) => v + q[2][k]), [0, 0, 0]), l = Math.hypot(...mid), face = -(mid[0] * n[0] + mid[1] * n[1] + mid[2] * n[2]) / l / Math.hypot(...n), x = 0.8 * mid[0] / mid[1], z = 0.8 * mid[2] / mid[1];
+        const over = all.filter(q => q[3] < 3 && q[1][1] > 0.05 && q[1][1] < mid[1] - 0.02 && Math.hypot(0.8 * q[1][0] / q[1][1] - x, 0.8 * q[1][2] / q[1][1] - z) < 0.012).length; ok(g + ', ' + how + ': you can read your watch', dial.length > 3 && Math.abs(x) < 0.78 && z > -0.49 && face > 0.4 && !over, { x: +x.toFixed(2), z: +z.toFixed(2), face: +face.toFixed(2), over });
+    }
+}
+{ const A = R.RG_ACOG, H = R.RG_HOLD.rifle; ok('the rifle has its 4× scope, its glass straight before your eye, and no red dot', H.optic === A && A.power === 4 && H.aim[2] === -A.z && !H.dot && H.aim[1] + A.y > 0.045 && H.aim[1] + A.y < 0.09); ok('the sniper rifles zoom from 4× to 8×', R.RG_POWER.join() === '4,8' && ['bolt', 'lynx'].every(g => R.RG_HOLD[g].zoom >= 4 && R.RG_HOLD[g].zoom <= 8)); }
+
 sec('the rules');
 const start = (id, rnd) => { const r = R.rgNew(R.RG_COURSES[id] ? 'course' : id, id, rnd || (() => 0.5)); for (let i = 0; i < 400 && r.phase === 'ready'; i++) R.rgStep(r, DT, {}); return r; }, wait = (r, s, inp = {}) => { for (let t = 0; t < s; t += DT) R.rgStep(r, DT, inp); };
-const face = (r, t, h) => { r.yaw = Math.atan2(t.x - r.x, t.y - r.y); r.pitch = Math.atan2(t.z + h - R.RG_EYE, Math.hypot(t.x - r.x, t.y - r.y)); r.kick = [0, 0]; r.bloom = 0; };
+const face = (r, t, h) => { r.yaw = Math.atan2(t.x - r.x, t.y - r.y); r.pitch = Math.atan2(t.z + h - R.RG_EYE, Math.hypot(t.x - r.x, t.y - r.y)); r.bloom = 0; };
 {
     const r = start('alley'); ok('three, two, one, go', r.phase === 'run' && r.ev.filter(e => e.k === 'count').length === 2 && r.ev.some(e => e.k === 'go')); wait(r, 0.5);
     const up = r.w.targets.filter(t => t.st === 'up'); ok('the first zone stands up; the next waits for you', up.length === 3 && up.every(t => t.zone === 0) && r.w.targets.some(t => t.st === 'down'), up.length);
@@ -57,6 +68,15 @@ ok('streaks pay half as much again each five, up to three times', [0, 4, 5, 10, 
 }
 ok('medals: at the par is enough, a hair over is not', ['alley', 'loop', 'depot'].every(id => R.RG_COURSES[id].par.every((p, i) => R.rgMedal(id, p * 1000) === 3 - i && R.rgMedal(id, p * 1000 + 1) === 2 - i)) && R.rgMedal('line', 3200) === 3 && R.rgMedal('line', 899) === 0 && R.rgMedal('draw', 520) === 3 && R.rgMedal('draw', 0) === 0);
 
+sec('the dummies');
+{
+    const last = R.RG_DUMMY.length - 1; ok('each fits his board, feet on the floor, his head where the old boards had it', R.RG_DUMMY.every(({ head, body }) => head[1] + head[2] < 1.2 && body.every(l => [[l[0], l[1], l[4]], [l[2], l[3], l[5]]].every(([x, y, r]) => Math.abs(x) + r + R.RG_BACK < 0.45 && y - r > -0.6 && y + r + R.RG_BACK < 1.2))) && R.RG_DUMMY.slice(0, last).every(q => near(q.head[1], 1.02, 0.02)));
+    ok('head, chest and legs count, the gap between his legs does not', R.RG_DUMMY.every((q, i) => R.rgZone(q.head[0], q.head[1], i) === 2 && R.rgZone(0, 0.5, i) === 1 && R.rgZone(q.body[q.body.length - 5][2], -0.3, i) === 1) && R.rgZone(0, -0.3, 0) === 0 && R.rgZone(0.4, 1.1, 0) === 0);
+    const all = Object.values(R.RG_COURSES).flatMap(c => R.rgWorld(c.map).targets); ok('hands up: only and always who must not be shot', all.every(t => (R.RG_DUMMY[R.rgWho(t)].look === 'suit') === !!t.no) && new Set(all.map(R.rgWho)).size === R.RG_DUMMY.length);
+    // The gun he holds is on one side only: a shot there counts on that side, as he is seen.
+    const r = start('line'); r.w.targets = [1, -1].map((s, i) => ({ id: 1 / 7 + 4 * i / 7 + 1e-6, zone: 0, x: r.x + 3 * s, y: r.y + 8, x0: 0, y0: 0, dir: Math.PI, z: 0.55, ph: 0, st: 'up', at: r.t, up: 1 })); const hits = r.w.targets.map(t => [0.2, -0.2].map(u => { const d = [t.x + u - r.x, 8, t.z + 0.9 - R.RG_EYE], l = Math.hypot(...d); return R.rgTrace(r, [r.x, r.y, R.RG_EYE], d.map(v => v / l)).hit === t; }).join()); ok('left and right as you see him', r.w.targets.every(t => R.rgWho(t) === 1) && hits.every(h => h === 'true,false'), [r.w.targets.map(R.rgWho), hits]);
+}
+
 sec('on your feet');
 {
     const away = (w, x, y) => Math.min(...w.solids.map(b => Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))))), kinds = r => r.ev.splice(0).map(e => e.k), press = (r, inp, s = 0.7, held = {}) => { R.rgStep(r, DT, Object.assign({}, held, inp)); wait(r, s, held); };
@@ -81,7 +101,7 @@ sec('on your feet');
     { const r = start('alley'), b = r.w.solids.find(q => q.kind === 'low'); r.x = (b.x0 + b.x1) / 2; r.y = b.y0 - 0.5; r.yaw = 0; r.pitch = -0.9; kinds(r); R.rgStep(r, DT, { melee: true }); for (let i = 0; i < 20 && !r.ev.some(e => e.k === 'blow'); i++) R.rgStep(r, DT, {}); const e = r.ev.find(q => q.k === 'blow'); ok('…it cuts a wall where you look', !!e && e.on === 'low' && near(e.p[1], b.y0, 1e-6) && e.p[2] > 0.7 && e.p[2] < 1.05, e); }
     { const r = start('alley'); r.w.solids = []; wait(r, 0.4, { duck: true }); const eye = R.rgEye(r), tight = R.rgSpread(r); wait(r, 0.6, { duck: true, f: 1, run: true }); const v = Math.hypot(r.vx, r.vy); ok('C held: down behind a low wall, half as fast, no running, steadier', eye > 0.98 && eye < R.RG_LOW && v > 1.5 && v < 2.1 && !r.sprint && tight < 0.75 * r.gun.spread, [eye, v, tight]);
       wait(r, 0.5); ok('…let go, you are up', R.rgEye(r) > 1.6 && !r.low); wait(r, 0.4, { duck: true }); press(r, { jump: true }, 0.12, { duck: true }); ok('…you jump from it', r.z > 0.25); wait(r, 1, { duck: true }); ok('…and come down into it', r.z === 0 && r.low && R.rgEye(r) < 1.02); press(r, { roll: true }, 0.74, { duck: true }); ok('…and a roll ends in it', !r.act && R.rgEye(r) < 1.02, R.rgEye(r)); }
-    { const r = start('alley'), b = r.w.solids.find(q => q.kind === 'low'); r.x = (b.x0 + b.x1) / 2; r.y = b.y0 - 0.6; r.pitch = 0; r.ads = 1; const over = R.rgFire(r).kind; wait(r, 0.5, { duck: true, ads: true }); r.kick = [0, 0]; r.pitch = 0; ok('crouched behind a low wall, the wall takes your shot', over !== 'low' && R.rgFire(r).kind === 'low', over); }
+    { const r = start('alley'), b = r.w.solids.find(q => q.kind === 'low'); r.x = (b.x0 + b.x1) / 2; r.y = b.y0 - 0.6; r.pitch = 0; r.ads = 1; const over = R.rgFire(r).kind; wait(r, 0.5, { duck: true, ads: true }); r.pitch = 0; ok('crouched behind a low wall, the wall takes your shot', over !== 'low' && R.rgFire(r).kind === 'low', over); }
     { const r = start('line'); press(r, { jump: true, roll: true, melee: true }, 0.05, { duck: true }); ok('behind the booth your feet stay put', r.z === 0 && !r.act && !r.duck); }
     // An hour of nonsense: nobody leaves the course, or ends up in a wall.
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, lost = { out: 0, wall: 0, odd: 0, stuck: 0 };
@@ -103,7 +123,7 @@ sec('the bag');
 {
     const r = start('alley'); r.bag = { pistol: 20 }; r.ammo = 3; R.rgStep(r, DT, { reload: true }); wait(r, 1.3); ok('a reload takes out of the bag what the gun lacks', r.ammo === 15 && r.bag.pistol === 8, [r.ammo, r.bag.pistol]); r.ammo = 0; wait(r, 1.4); ok('…and no more than there is', r.ammo === 8 && r.bag.pistol === 0, [r.ammo, r.bag.pistol]);
     r.ammo = 0; r.ev.length = 0; wait(r, 1.5); const still = !r.reload && !r.ammo && !r.ev.some(e => e.k === 'reload'); wait(r, 0.05, { trig: true }); ok('nothing left: no reload, the trigger clicks', still && r.ev.some(e => e.k === 'dry' && e.all)); const q = start('alley'); q.ammo = 0; wait(q, 1.4); ok('in the halls there is always more', q.bag === undefined && q.ammo === 15);
-    ok('what a bag holds at most', Object.entries({ pistol: 150, smg: 400, rifle: 350, shotgun: 100, bolt: 50, lynx: 50 }).every(([g, n]) => R.RG_GUNS[g].keep === n && R.RG_GUNS[g].gets <= n / 2)); const s = start('alley'); s.bag = { pistol: 150, shotgun: 2 }; s.arms = ['pistol', 'shotgun']; R.rgTake(s, 'shotgun'); s.ammo = 0; wait(s, 2.4); ok('shell by shell, as long as there are any', s.ammo === 2 && s.bag.shotgun === 0 && !s.load, [s.ammo, s.bag.shotgun]);
+    ok('what a bag holds at most', Object.entries({ pistol: 150, eagle: 70, smg: 400, rifle: 350, shotgun: 100, bolt: 50, lynx: 50, saw: 500 }).every(([g, n]) => R.RG_GUNS[g].keep === n && R.RG_GUNS[g].gets <= n / 2)); const s = start('alley'); s.bag = { pistol: 150, shotgun: 2 }; s.arms = ['pistol', 'shotgun']; R.rgTake(s, 'shotgun'); s.ammo = 0; wait(s, 2.4); ok('shell by shell, as long as there are any', s.ammo === 2 && s.bag.shotgun === 0 && !s.load, [s.ammo, s.bag.shotgun]);
 }
 
 sec('the rifles');
@@ -140,6 +160,10 @@ sec('kept');
     ok('a best is lower for a time, higher for points', L.rgBeats('alley', 9000, 9500) && !L.rgBeats('alley', 9600, 9500) && L.rgBeats('line', 200, 100) && !L.rgBeats('line', 90, 100) && L.rgBeats('draw', 400, 0) && !L.rgBeats('draw', 0, 400));
 }
 
+{
+    const L = load({ rangeBests: '{"alley":9000,"line":2500,"golds":4,"clean":1,"splits":{"alley":{"1":3000}}}' }), B = L.rgMine(); ok('a best from the small courses is none on the large ones; all else stays', !B.alley && !B.splits.alley && B.line === 2500 && B.golds === 4 && B.clean === 1 && B.wide === 1, B);
+    const K = load({ rangeBests: '{"alley":19000,"wide":1}' }); ok('…a new one is kept', K.rgMine().alley === 19000); ok('…and nonsense is an empty list', ['{', 'null', '[]', '5'].every(v => Object.keys(load({ rangeBests: v }).rgMine()).join() === 'wide'));
+}
 sec('the trigger');
 {
     const L = load(), S = L.rgS; L.rgLoad(); S.run = L.rgNew('course', 'alley', () => 0.5); while (S.run.phase === 'ready') L.rgStep(S.run, DT, {});
@@ -161,7 +185,7 @@ ok('ATCRange.js is what aim-dev/ and pool-dev/ say', trim(fs.readFileSync(path.j
 {
     const css = fs.readFileSync(path.join(__dirname, 'range-theme.css'), 'utf8'), at = s => src.split(s).length - 1; ok('the theme is safe in its file', games.cssProblem(css) === null, games.cssProblem(css)); ok('…and every rule is the range\'s own', css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => /\{/.test(l) && !/^\s*@/.test(l)).every(l => /\.rg-/.test(l)), css.split('\n').filter(l => /\{/.test(l) && !/^\s*@|\.rg-|\/\*/.test(l)));
     ok('nothing of AimLab\'s engine is left', !/\baimS\b|\binitAimLab\b|\baimDetach\b|AIM_SCEN|\.aim-hud|aimChaosHighScore/.test(src)); ok('the panel, leaving it, its theme and "is a game being played" are wired', /aim: \{ el: 'aim-root'[^\n]*start: \(\) => gameOpen\('aim'\), shown: \(\) => gameMods\.aim\?\.score\(\)/.test(src) && /case 'aim':\n\s+case 'pool':\n\s+gameLeave\(currentGame\);/.test(src) && at('Object.values(gameMods).forEach(g => g.theme());') === 1 && /case 'pool': case 'aim': return !!gameMods\[currentGame\] && gameMods\[currentGame\]\.live\(\);/.test(src));
-    const board = src.match(/aim:      \{ icon: 'g-aim'[\s\S]*?\n        pool:/)[0], modes = [...board.match(/modes: \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]), key = (f => m => f(m, R.rgPts))(new Function('m', 'rgPts', 'return ' + src.match(/const rangeKey = m => (.*);/)[1]));
+    const board = src.match(/aim:      \{ icon: 'g-aim'[\s\S]*?\n        pool:/)[0], modes = [...board.match(/modes: \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]), key = (f => m => f(m, R.rgPts, R.RG_WIDE))(new Function('m', 'rgPts', 'RG_WIDE', 'return ' + src.match(/const rangeKey = m => (.*);/)[1]));
     ok('a board for each, in the menu\'s order, the zombies last', modes.join() === [...R.RG_LIST, 'horde', 'squad', 'teams'].join(), modes); ok('…under keys sync.yml takes, times under reflex: (it keeps the lower)', key('horde') === 'aim:hordeSolo' && key('squad') === 'aim:hordeSquad' && key('teams') === 'aim:teamWins' && R.RG_LIST.every(m => /^[a-z]+:[a-zA-Z]+$/.test(key(m)) && key(m).startsWith('reflex:') === !R.rgPts(m)), R.RG_LIST.map(key));
     ok('the bests are the account\'s: a logout clears them', /ACCOUNT_KEYS = \[[^\]]*'rangeBests'/.test(src)); const six = ['rangeAlley', 'rangeClean', 'rangeLine', 'rangeLong', 'rangeDraw', 'rangeMedals', 'rangeMaster'];
     ok('seven badges, each with its XP and its condition', six.every(k => new RegExp(k + ':\\s+\\{ name').test(src) && new RegExp('\\b' + k + ': \\d+').test(src) && new RegExp(k + ': p\\.mode|' + k + ': \\(p\\.medals').test(src))); ok('AimLab\'s six stay with who earned them', ['sharpshooter', 'aimSprinter', 'aimSurvivor', 'aimGiantSlayer', 'aimCampaigner', 'lightning'].every(k => new RegExp(k + ':\\s+\\{[^\\n]*retired: 1').test(src)));

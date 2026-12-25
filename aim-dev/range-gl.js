@@ -6,11 +6,12 @@
     //   world    the hall under that light; the lamps' shine on floor and steel; the muzzle's flash
     //   board, mark, puff, cone, gun    targets, painted marks, smoke and holes, light in the air, your hands
     // The frame block: eye.w time · rt.w, up.w canvas px · fw.w focal px · flash xyz, strength · hall x0 y0 w h · floorUV world to light map
-    // · gunO, gunR the gun's place (camera space) and turn, gunR.w its focal px · misc lamps, frame's light, the gun's light, dim · La lamps, the first's w how thick the air is · Mt materials
+    // · gunO, gunR the gun's place (camera space) and turn, gunR.w its focal px · misc lamps, frame's light, the gun's light, dim · La RGL_LAMPS lamps and fires, the first's w how thick the air is · Mt materials
     // · Air how bright its fires burn now (0: a hall, none), the colour of its haze · Sun the light of its sky (rkSun; RGL_ROOF: under a roof); [6]: the colour of the light map's fourth number; [8] and on: by day (rkDay)
+    const RGL_LAMPS = 40;
     const RGL_HEAD = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;
-layout(std140) uniform Fr{mat4 M;vec4 eye,rt,up,fw,flash,hall,floorUV,gunO,gunR,misc;vec4 La[24];vec4 Mt[16];vec4 Air;vec4 Sun[21];};
+layout(std140) uniform Fr{mat4 M;vec4 eye,rt,up,fw,flash,hall,floorUV,gunO,gunR,misc;vec4 La[${RGL_LAMPS}];vec4 Mt[16];vec4 Air;vec4 Sun[21];};
 `;
     // By day (Sun[0].w 2), for fragment shaders only: Direct3D cannot ask a depth picture anywhere else, and the whole context is lost over it. sunOf: a point as the sun sees it: where on its picture of the place, how far away. sunBy: how much of the sun gets there past what stands about (tSun), menBy: past people (tMen, a square of it each).
     const RGL_SUN = `uniform sampler2DShadow tSun,tMen;
@@ -34,7 +35,7 @@ float top(vec2 p){ivec2 z=textureSize(tGrid,0);return texelFetch(tGrid,clamp(ive
 float clear(vec3 a,vec3 b){vec3 d=b-a;float n=clamp(ceil(length(d.xy)*8.),3.,70.);for(float i=0.;i<70.;i++){if(i>=n)break;vec3 q=a+d*((i+.6)/n);if(q.z>2.95)break;if(q.z<top(q.xy)-.03)return 0.;}return 1.;}
 void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.02:.17),c=vec3(0);
  for(int i=0;i<int(misc.x);i++){vec3 l=La[i].xyz-P;float d2=dot(l,l);if(d2>130.)continue;vec3 u=l*inversesqrt(d2);float w=max(dot(n,u),0.)*smoothstep(.22,.66,u.z)/(1.+d2*.13);if(w<.002)continue;
-  float v=0.;for(int k=0;k<7;k++){float g=float(k)*2.4;v+=clear(a,La[i].xyz+vec3(cos(g),sin(g),0.)*.36*sqrt((float(k)+.5)/7.));}c+=vec3(1.,.77,.52)*w*v*(4.1/7.);}
+  float v=0.;for(int k=0;k<7;k++){float g=float(k)*2.4;v+=clear(a,La[i].xyz+vec3(cos(g),sin(g),0.)*.36*sqrt((float(k)+.5)/7.));}c+=vec3(1.,.77,.52)*w*v*(4.1/7.)*misc.w;}
  for(int s=0;s<2;s++){vec3 t=vec3(s==0?hall.x+.16:hall.x+hall.z-.16,P.y,4.43),l=t-P;float d=length(l);c+=(s==0?vec3(1.,.13,.40):vec3(.08,.55,1.))*max(dot(n,l/d)*.85+.15,0.)/(1.+d*d*.09)*clear(a,t)*.85;}
  float q=0.;for(int k=0;k<10;k++){float g=.62832*float(k)+.3;vec2 e=vec2(cos(g),sin(g));float m=0.;for(int j=1;j<4;j++){float r=.13*float(j*j);m=max(m,(top(P.xy+n.xy*.17+e*r)-P.z-.02)/(r+.12));}q+=clamp(m,0.,1.6)/16.;}
  if(n.z<.5&&n.z>-.5)q+=.5*exp(-P.z*5.);c=c*(1.-.42*q)+vec3(.062,.052,.072)*(1.-.75*min(q,1.));o=vec4(sqrt(c/4.),1);}`],
@@ -67,6 +68,8 @@ float blot(float d){float a=atan(Q.y,Q.x),e=d*(1.+.15*sin(a*3.+Z*90.)+.10*sin(a*
  for(int i=0;i<8;i++){float h=fract(sin(float(i)*12.99+Z*431.)*4375.85),b=6.2832*fract(h*7.77),s=.022+.07*fract(h*131.7)*fract(h*17.3);vec2 r=vec2(cos(b),sin(b)),w=Q-r*(.46+.46*fract(h*57.31));k=max(k,smoothstep(1.,.7,length(vec2(dot(w,r)*.5,w.y*r.x-w.x*r.y))/s));}return k;}
 void main(){float d=length(Q),k=S<.5?pow(max(1.-d*d,0.),2.):S<1.5?pow(max(1.-d/(.34+.66*pow(abs(cos(atan(Q.y,Q.x)*2.5)),5.)),0.),.9):S<2.5?smoothstep(1.,.5,d+.16*sin(atan(Q.y,Q.x)*7.)):S<3.5?smoothstep(1.,.8,max(abs(Q.x)*2.4,abs(Q.y))):S<4.5?smoothstep(1.,.4,abs(Q.y)+abs(Q.x)*22.):blot(d);
  vec3 c=C.rgb;if(S>1.5&&S<2.5)c=mix(vec3(.012),c,smoothstep(.22,.42,d));o=vec4(pow(c,vec3(.4545))*k*(C.a>0.?C.a:1.),C.a*k);if(k<.004)discard;}`],
+        // A scope's glass, on the screen itself: p its place there and where on the glass. Drawn twice: into the depth alone, so that only what lies inside it is drawn after; then its dark edge over that.
+        eye: [RGL_HEAD + 'layout(location=0) in vec4 p;out vec2 Q;void main(){Q=p.zw;gl_Position=vec4(p.xy,1,1);}', 'in vec2 Q;void main(){float d=length(Q),a=smoothstep(.74,1.,d);o=vec4(vec3(.10,.13,.20)*smoothstep(.86,.97,d)*smoothstep(1.,.97,d)*smoothstep(-.2,.9,Q.y-Q.x*.6),a);}'],
         // The light under each lamp, as the dust shows it: a cone, brightest on edge-on passes, fading down.
         cone: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,N;out float H;void main(){vec3 c=La[gl_InstanceID].xyz;P=c+p;N=n;H=-p.z/3.9;gl_Position=gl_InstanceID<int(misc.x)?M*vec4(P,1):vec4(2,2,2,1);}',
             'in vec3 P,N;in float H;void main(){float f=pow(abs(dot(normalize(N),normalize(eye.xyz-P))),1.8)*pow(1.-H,1.7)*smoothstep(.6,2.2,distance(eye.xyz,P));o=vec4(vec3(1.,.82,.58)*f*min(.13,La[0].w*10.)*misc.w,0);}'],
@@ -118,7 +121,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     function rglInit(G) {
         const gl = G.gl; ['zoo', 'body', 'squad', 'places', 'town', 'spots', 'hall', 'day'].forEach(k => { delete G[k]; });    // the chip was reset: nothing of it is left
         gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');    // for the daylight; asked here, where nothing is under way: later it waits for all of that
-        pglPrograms(G, RGL_SRC, RGL_FRAG, 16 + 10 * 4 + 24 * 4 + 16 * 4 + 4 + 21 * 4, RGL_UNITS, ['Pt', 'clock', 'shape', 'afar', 'lite']);
+        pglPrograms(G, RGL_SRC, RGL_FRAG, 16 + 10 * 4 + RGL_LAMPS * 4 + 16 * 4 + 4 + 21 * 4, RGL_UNITS, ['Pt', 'clock', 'shape', 'afar', 'lite']);
         G.arms = {}; G.want = G.at = ''; G.todo = []; G.boards = gl.createBuffer(); G.puffs = gl.createBuffer(); G.bd = new Float32Array(RGL_BOARDS * 12); G.pf = new Float32Array(RGL_PUFFS * 12);
         ['tSun', 'tMen'].forEach(n => rglDepth(G, n, 1));
         const quad = pglQuad(1, 1); pglMesh(G, 'board', quad); pglMesh(G, 'puff', quad);
@@ -126,7 +129,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const cone = [], rings = [[0.3, 0], [0.9, -1.2], [2.1, -3.6]].map(([r, z]) => Array.from({ length: 25 }, (_, i) => { const a = i / 24 * 6.2832; return [[r * Math.cos(a), r * Math.sin(a), z], [Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0.43]]; })); pglGrid(cone, rings, 0); pglMesh(G, 'cone', cone);
         // Made once, a piece a frame: what things are made of, the boards, the signs.
         const layers = (unit, n, w, h) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, w, h, n); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6); }, fill = (unit, list) => { gl.activeTexture(gl.TEXTURE0 + unit); list.forEach((cv, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); };
-        layers(3, 5, RG_TILE, RG_TILE); layers(4, 4, 512, 1024); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE));
+        layers(3, 5, RG_TILE, RG_TILE); layers(4, RG_DUMMY.length, 512, 1024); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE));
         G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true));
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RG_ATLAS, RG_ATLAS); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         G.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -149,12 +152,13 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             gl.activeTexture(gl.TEXTURE1); if (!G.tex.tGrid) { G.tex.tGrid = gl.createTexture(); } gl.bindTexture(gl.TEXTURE_2D, G.tex.tGrid); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, B.gw, B.gh, 0, gl.RG, gl.UNSIGNED_BYTE, B.grid); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
         });
-        for (let i = 0; i < RGL_TILES; i++) add(() => {
-            if (B.light) { B.light(G, i, RGL_TILES); if (i === RGL_TILES - 1) G.at = id; return; }
+        const strips = q || w.build ? RGL_TILES : RGL_TILES + 10;    // a hall's light has more of them: they are large
+        for (let i = 0; i < strips; i++) add(() => {
+            if (B.light) { B.light(G, i, strips); if (i === strips - 1) G.at = id; return; }
             rglBlock(G, null, B, 1, 1);
             gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.viewport(0, 0, RG_ATLAS, RG_ATLAS); gl.enable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true);
-            const h = Math.ceil(Math.min(RG_ATLAS, B.used) / RGL_TILES); gl.scissor(0, i * h, RG_ATLAS, h); gl.useProgram(G.prog[B.bakes || 'bake'].p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n);
-            gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null); if (i === RGL_TILES - 1) G.at = id;
+            const h = Math.ceil(Math.min(RG_ATLAS, B.used) / strips); gl.scissor(0, i * h, RG_ATLAS, h); gl.useProgram(G.prog[B.bakes || 'bake'].p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n);
+            gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null); if (i === strips - 1) G.at = id;
         });
     }
     function rglMesh(G, name, verts, attrs) {
@@ -203,7 +207,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const G = rglTurn(...g.r);
         (M.limbs || []).forEach(l => {
             const h = l.part * 12, f = h + 60, R = rglHeld(P, l.part), T = [P[h + 3], P[h + 7], P[h + 11]]; if (!R[0] && !R[1] && !R[2]) { P.fill(0, f, f + 12); return; }
-            const [E, most] = RGL_ELBOW[l.part] || [null, 0.6], w = rgAdd(rglMul(R, l.w), T), y = rglMul(R, l.y), line = rglMul(R, l.line), hub = rgAdd(rglMul(R, l.hub), T), lim = l.elbow ? 0.58 : l.part === 3 ? most + (0.58 - most) * (P.loose || 0) : most, d = rgOne(l.elbow ? rgAdd(w, l.elbow, -1) : rglBack(G, rgAdd(rgAdd(rglMul(G, w), g.o), E, -1)));
+            const F = l.from, [E, most] = F ? [F[0].map((v, i) => v + (F[1][i] - v) * (g.up || 0)), F[2]] : RGL_ELBOW[l.part] || [null, 0.6], w = rgAdd(rglMul(R, l.w), T), y = rglMul(R, l.y), line = rglMul(R, l.line), hub = rgAdd(rglMul(R, l.hub), T), lim = l.elbow ? 0.58 : l.part === 3 ? most + (0.58 - most) * (P.loose || 0) : most, d = rgOne(l.elbow ? rgAdd(w, l.elbow, -1) : rglBack(G, rgAdd(rgAdd(rglMul(G, w), g.o), E, -1)));
             // No further off the line from the wrist to the middle knuckle than it goes; then the turn that lays the arm there.
             const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, rgDot3(a, b)))), to = ang(line, d) > lim ? rglMul(rglAxis(rgOne(rgTurn(line, d)), lim), line) : d, B = rglAxis(rgOne(rgTurn(y, to)), ang(y, to));
             for (let i = 0; i < 3; i++) { const r = [0, 1, 2].map(j => B[i * 3] * R[j] + B[i * 3 + 1] * R[3 + j] + B[i * 3 + 2] * R[6 + j]); P.set([...r, hub[i] - rgDot3(r, l.hub)], f + i * 4); }
@@ -222,10 +226,10 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             put(0, [...cam.eye, cam.time || 0]); put(1, [...r, cw]); put(2, [...u, ch]); put(3, [...f, F]); put(4, cam.flash || [0, 0, -9, 0]);
             const g = cam.gun; if (g) { put(7, [...g.o, g.slide || 0]); put(8, [...g.r, g.focal * k]); }
         }
-        put(5, B.box); put(6, B.floor); put(9, [B.lamps.length, 1.08, cam && cam.gun ? cam.gun.light : 1, cam && cam.dim !== undefined ? cam.dim : 1]);
+        put(5, B.box); put(6, B.floor); put(9, [B.lamps.length, 1.08, cam && cam.gun ? cam.gun.light : 1, cam && cam.dim !== undefined ? cam.dim : cam ? 1 : B.strong || 1]);
         B.lamps.forEach((l, i) => put(10 + i, [...l, i ? 0 : B.haze]));
-        (B.fires || []).forEach((l, i) => put(10 + B.lamps.length + i, l)); put(50, B.air ? B.air(cam) : RGL_AIR); (B.sun || RGL_ROOF).forEach((v, i) => put(51 + i, v));
-        if (B.glows) B.glows.forEach((v, i) => put(34 + i, v)); else RG_MAT.forEach(([hex, t], i) => put(34 + i, [...pglRgb(hex).map(v => v * (t > 15 ? (i === 8 ? 2.4 : 1.7) : 1)), t]));
+        (B.fires || []).forEach((l, i) => put(10 + B.lamps.length + i, l)); put(26 + RGL_LAMPS, B.air ? B.air(cam) : RGL_AIR); (B.sun || RGL_ROOF).forEach((v, i) => put(27 + RGL_LAMPS + i, v));
+        if (B.glows) B.glows.forEach((v, i) => put(10 + RGL_LAMPS + i, v)); else RG_MAT.forEach(([hex, t], i) => put(10 + RGL_LAMPS + i, [...pglRgb(hex).map(v => v * (t > 15 ? (i === 8 ? 2.4 : 1.7) : 1)), t]));
         gl.bindBuffer(gl.UNIFORM_BUFFER, G.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, D); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, G.ubo);
     }
 
@@ -245,13 +249,15 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         gl.bindBuffer(gl.ARRAY_BUFFER, G.boards); boards.slice(0, RGL_BOARDS).forEach((b, i) => G.bd.set(b, i * 12)); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.bd);
         gl.bindBuffer(gl.ARRAY_BUFFER, G.puffs); puffs.slice(-RGL_PUFFS).forEach((b, i) => G.pf.set(b, i * 12)); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.pf);
         gl.viewport(0, 0, cw, ch); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        const port = cam.port && cam.port.map(v => Math.round(v * k)); if (port) { gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.max(0, port[0]), Math.max(0, ch - port[1] - port[2]), port[2], port[2]); }
+        // All of the place as cam has it. port: only that square of it; twice: once more in the same picture, through the rifle's glass.
+        const cut = p => { gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.max(0, p[0]), Math.max(0, ch - p[1] - p[2]), p[2], p[2]); }, scene = (cam, port, twice) => {
+        if (port && !twice) cut(port);
         gl.colorMask(true, true, true, false); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
         // By day its depth a hair further off than the surface itself: an Intel chip rounds the two differently now and then, and then leaves out a whole block of 8 by 4 pixels (never seen in the street).
         gl.colorMask(false, false, false, false); if (G.hall.day) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(0.08, 3); } use('depth', 'world'); tris('world'); gl.disable(gl.POLYGON_OFFSET_FILL); gl.colorMask(true, true, true, false); gl.depthMask(false); use(G.hall.look || 'world', 'world'); tris('world'); if (G.hall.sky) { use(G.hall.sky, 'whole'); tris('whole'); } gl.depthMask(true);
         gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('board', 'board'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(boards.length, RGL_BOARDS)); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         if (G.hall.solid) G.hall.solid(G, use);
-        if (view.bodies) view.bodies(cw, ch, port);
+        if (view.bodies) view.bodies(cw, ch, port, twice);
         if (cam.things && cam.things.length) rglThings(G, cam.things, use);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
         use(G.hall.decals || 'mark', 'mark'); tris('mark');
@@ -259,13 +265,28 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (G.hall.glow) G.hall.glow(G, use, cam);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); use('puff', 'puff'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(puffs.length, RGL_PUFFS)); gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.disable(gl.BLEND); gl.depthMask(true);
+        };
+        // The rifle's scope before your eye: behind its housing nothing of the place need be drawn.
+        const rim = gun && cam.gun && cam.lens && rglRim(cam, cw, ch, k); if (rim && rim.hide) { const [x, y, w, h] = rim.hide; gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, w, h); gl.depthMask(true); gl.clearDepth(0); gl.clear(gl.DEPTH_BUFFER_BIT); gl.clearDepth(1); gl.disable(gl.SCISSOR_TEST); }
+        scene(cam, cam.port && cam.port.map(v => Math.round(v * k)));
         // What is in your hands: the gun, its glass over it; the knife hand is the same program again, at its own place.
         const arms = (m, P, g) => { const M = G.mesh[m]; rglReach(P, M, g); const u = G.prog.gun.u, t = new Date(), draw = (a, b) => gl.drawElements(gl.TRIANGLES, b - a, gl.UNSIGNED_INT, a * 4); use('gun', m); gl.uniform4fv(u.Pt, rglSeen(P, g)); gl.uniform2fv(u.shape, P.shape || [0, 0]); gl.uniform1i(u.afar, 0); gl.uniform1i(u.lite, rglLite(G)); gl.uniform1i(u.clock, t.getHours() * 100 + t.getMinutes()); gl.enable(gl.CULL_FACE); draw(0, P[48] || P[49] || P[50] ? M.clear : M.load); gl.disable(gl.CULL_FACE); if (M.n > M.clear) { gl.enable(gl.BLEND); gl.depthMask(false); draw(M.clear, M.n); gl.depthMask(true); gl.disable(gl.BLEND); } };
         if (gun) { gl.clear(gl.DEPTH_BUFFER_BIT); arms(gun, cam.gun.parts || RGL_STILL, cam.gun); }
         if (cam.blade && G.mesh.knife) arms('knife', RGL_STILL, cam.blade);
+        // The rifle's scope: the same place once more, larger, inside the glass.
+        if (rim) {
+            rglMesh(G, 'eye', rim.fan, [[0, 4]]); cut(rim.port); gl.disable(gl.BLEND); gl.depthMask(true); gl.clearDepth(0); gl.clear(gl.DEPTH_BUFFER_BIT); gl.clearDepth(1); gl.colorMask(false, false, false, false); gl.depthFunc(gl.ALWAYS); use('eye', 'eye'); tris('eye'); gl.depthFunc(gl.LEQUAL); gl.colorMask(true, true, true, false);
+            rglBlock(G, Object.assign({}, cam, { focal: cam.lens.focal }), G.hall, cw, ch, k); scene(cam, rim.port, true); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); use('eye', 'eye'); tris('eye'); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
+        }
         gl.disable(gl.SCISSOR_TEST); gl.bindVertexArray(null); G.shown = true;
         if (timed) gl.endQuery(G.timer.TIME_ELAPSED_EXT);
         return true;
+    }
+    // The rim of the glass cam.lens on the screen, as the gun has it just now: { fan: corners for 'eye', port: the square round it, px from the top left; hide: what its housing surely covers, px from the bottom left: [x, y, w, h] }. null: not before you.
+    function rglRim(cam, cw, ch, k) {
+        const g = cam.gun, L = cam.lens, m = rglTurn(...g.r), f = 2 * g.focal * k, at = (x, z) => { const p = rgAdd(rglMul(m, [x, L.y, L.z + z]), g.o); return p[1] > 0.02 ? [p[0] * f / cw / p[1], p[2] * f / ch / p[1]] : null; }, N = 44, mid = at(0, 0), rim = Array.from({ length: N }, (_, i) => { const a = i / N * 6.2832; return [at(L.r * Math.cos(a), L.r * Math.sin(a)), Math.cos(a), Math.sin(a)]; }); if (!mid || rim.some(q => !q[0])) return null;
+        const box = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => at(x * L.hide, z * L.hide)), px = box.map(q => q && [(q[0] + 1) / 2 * cw, (q[1] + 1) / 2 * ch]), low = i => Math.ceil(Math.max(...(i ? [0, 1] : [0, 3]).map(j => px[j][i]))) + 2, high = i => Math.floor(Math.min(...(i ? [2, 3] : [1, 2]).map(j => px[j][i]))) - 2, hide = box.every(Boolean) ? [Math.max(0, low(0)), Math.max(0, low(1)), high(0) - Math.max(0, low(0)), high(1) - Math.max(0, low(1))] : null;
+        const xs = rim.map(q => (q[0][0] + 1) / 2 * cw), ys = rim.map(q => (1 - q[0][1]) / 2 * ch), x = Math.floor(Math.min(...xs)) - 1, y = Math.floor(Math.min(...ys)) - 1; return { hide: hide && hide[2] > 0 && hide[3] > 0 ? hide : null, fan: rim.flatMap((q, i) => { const n = rim[(i + 1) % N]; return [...mid, 0, 0, ...q[0], q[1], q[2], ...n[0], n[1], n[2]]; }), port: [x, y, Math.ceil(Math.max(Math.max(...xs) - x, Math.max(...ys) - y)) + 1] };
     }
     // An office PC: the bodies are drawn with less, or the picture had to lose sharpness (then it stays so).
     const rglLite = G => (G.body ? G.body.ease >= 1 : (G.lite = G.lite || G.q < 1)) ? 1 : 0;

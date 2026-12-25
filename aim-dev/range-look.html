@@ -10,7 +10,7 @@
     const hall = Q.get('hall') || 'alley', w = rgWorld(rgCard(hall).map || RG_HALL), G = pglOpen(c, rglInit), x = num('x', w.start[0]), y = num('y', w.start[1]), yaw = num('yaw', 0) * Math.PI / 180, pitch = num('pitch', 0) * Math.PI / 180;
     window.t0 = performance.now(); window.steps = [];
     if (G) rglLoad(G, w, hall);
-    const boards = () => w.targets.map(t => [t.x, t.y, t.dir, num('up', 1), t.z, t.no ? 3 : t.id % 3, 0, 0, 0, 0, 0, 0]);
+    const boards = () => w.targets.map(t => [t.x, t.y, t.dir, num('up', 1), t.z, rgWho(t), 0, 0, 0, 0, 0, 0]);
     // What a shot leaves: a flash and smoke at the muzzle, holes, dust and splinters on what is ahead.
     const fx = [], K = 0.579 * Math.sqrt(W * H), dir = rgDir(yaw, pitch), right = [Math.cos(yaw), -Math.sin(yaw), 0];
     if (num('fx', 0)) {
