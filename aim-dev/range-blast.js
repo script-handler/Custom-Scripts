@@ -8,7 +8,7 @@
     // r.nades { n, most }, r.toss { k, t, T, low }: the grenades you have, and what your hands do with one (range-ui.js draws that). r.air: those thrown.
     // m.things: { kind: 'barrel' | 'car', i, x, y, yaw, hp, fuse: s left once it burns, gone }.
     // Seconds and metres: pulling the pin, the throw, the empty hand down again before your gun comes back; how fast it leaves the hand, overarm and low; how much higher than you look; how long it burns.
-    const RX_NADE = { most: 3, pull: 0.45, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 2.2 };
+    const RX_NADE = { gets: 3, most: 8, pull: 0.45, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 2.2 };
     // How far each reaches, what it does in the middle, how much of that to you: next to a car that goes up you are badly hurt, not dead.
     const RX_BLAST = { nade: { r: 5.5, hurt: 340, own: 0.27 }, barrel: { r: 5, hurt: 320, own: 0.27 }, car: { r: 7.5, hurt: 640, own: 0.12 } };
     // What a barrel and a car take, in a bullet's damage; how long a car burns; damage that takes a second off that.
@@ -17,7 +17,7 @@
     function rxNew(m) {
         m.things = (m.w.things || []).map(t => Object.assign({ hp: t.kind === 'car' ? RX_CAR : RX_BARREL, fuse: 0, gone: false, say: 0 }, t)); m.booms = []; m.burns = [];
     }
-    function rxJoin(p) { p.nades = { n: RX_NADE.most, most: RX_NADE.most }; p.toss = null; p.air = []; }
+    function rxJoin(p) { p.nades = { n: RX_NADE.gets, most: RX_NADE.most }; p.toss = null; p.air = []; }
     function rxHands(r, dt, inp) {
         const m = r.match; rxToss(r, dt, inp || {});
         r.air = r.air.filter(g => { rxFly(r, g, dt); if ((g.fuse -= dt) > 0) return true; (m.boom || rxBoom)(r, m, g.p, 'nade'); return false; });    // m.boom: what a blast does where it is not the dead who are hit
@@ -26,7 +26,7 @@
         for (const t of m.things) {
             if (t.gone || !(t.fuse > 0)) continue; t.fuse -= dt;
             if (t.kind === 'car' && t.fuse > 0) { if ((t.say -= dt) <= 0) { t.say = 0.42; rmSay(m, 'blaze', { p: [t.x, t.y, 1], u: rxHeat(t) }); } if (t.fuse < 1.1 && !t.whine) { t.whine = true; rmSay(m, 'whine', { p: [t.x, t.y, 1] }); } }
-            if (t.fuse <= 0) { t.gone = true; if (t.kind === 'barrel') { m.w.solids = m.w.solids.filter(s => s.thing !== t.i); m.ways.redo(t.x, t.y); m.flood = 0; } (m.boom || rxBoom)(t.by || m.players[0], m, [t.x, t.y, 0.5], t.kind); }
+            if (t.fuse <= 0) { t.gone = true; if (t.kind === 'barrel') { m.w.solids = m.w.solids.filter(s => s.thing !== t.i); m.ways.redo(t.x, t.y); m.flood = 0; m.loot.forEach(l => { l.far = null; }); } (m.boom || rxBoom)(t.by || m.players[0], m, [t.x, t.y, 0.5], t.kind); }
         }
         m.booms = m.booms.filter(b => (b.t += dt) < 3); m.burns.forEach(b => { b.t += dt; });
     }
@@ -48,14 +48,14 @@
     }
     // Where it leaves the hand, and how: so that it comes down where you look, as hard as that takes and no harder; at your feet it is let drop. Further than you can throw: as far as you can.
     function rxAim(r, low) {
-        const e = rgEye(r), o = [r.x, r.y, e], d = rgDir(r.yaw, r.pitch), hit = rgCast(r.w, o, d), far = hit.kind === 'roof' ? 40 : Math.min(40, hit.d), near = Math.min(1, far * Math.hypot(d[0], d[1]) / 1.6), s = Math.sin(r.yaw), c = Math.cos(r.yaw), at = [r.x + (0.2 * c + 0.45 * s) * near + 0.3 * s * (1 - near), r.y + (0.45 * c - 0.2 * s) * near + 0.3 * c * (1 - near), e + (low ? -0.5 : 0.05) - 0.3 * (1 - near)], p = r.w.top(at[0], at[1]) > at[2] - 0.05 ? [r.x, r.y, e - 0.1] : at;
+        const e = rgEye(r), o = [r.x, r.y, e], d = rgDir(r.yaw, r.pitch), hit = rgCast(r.w, o, d), far = hit.kind === 'roof' ? 40 : Math.min(40, hit.d), near = Math.min(1, far * Math.hypot(d[0], d[1]) / 1.6), s = Math.sin(r.yaw), c = Math.cos(r.yaw), at = [r.x + (0.2 * c + 0.45 * s) * near + 0.3 * s * (1 - near), r.y + (0.45 * c - 0.2 * s) * near + 0.3 * c * (1 - near), e + (low ? -0.5 : 0.05) - 0.3 * (1 - near)], p = rgTop(r.w, at[0], at[1], at[2]) > at[2] - 0.05 ? [r.x, r.y, e - 0.1] : at;
         const x = r.x + d[0] * far - p[0], y = r.y + d[1] * far - p[1], z = e + d[2] * far - p[2], l = Math.hypot(x, y), most = low ? RX_NADE.slow : RX_NADE.fast, up = Math.max(Math.min(0.32, (low ? 0.05 : 0.024) * l), r.pitch + 0.12), t = Math.tan(Math.min(1.35, up)), drop = l * t - z, v = drop > 0.05 ? Math.min(most, Math.sqrt(4.9 * l * l * (1 + t * t) / drop)) : most, q = v / Math.sqrt(1 + t * t), k = 0.5 * Math.min(1, l / 5);
         return { p, v: l < 0.35 ? [0.3 * r.vx * near, 0.3 * r.vy * near, 0] : [x / l * q + k * r.vx, y / l * q + k * r.vy, q * t] };
     }
     // ── In the air ────────────────────────────────────────────────────
     // Falls, bounces off what stands there and off the living, and lies soon: a pound of steel on a road, not a ball. Answers what it struck in this step: how fast, or 0.
     function rxFly(r, g, dt) {
-        let struck = 0; const w = r.w, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, top = w.top; if (g.still) return 0;
+        let struck = 0; const w = r.w, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, top = (x, y) => rgTop(w, x, y, g.p[2]); if (g.still) return 0;
         for (let i = 0; i < n && !g.still; i++) {
             const [x, y, z] = g.p, v = g.v; v[2] -= 9.8 * h; const X = x + v[0] * h, Y = y + v[1] * h, Z = z + v[2] * h, t = top(X, Y) + 0.04;
             if (Z >= t) { g.p = [X, Y, Z]; continue; }
@@ -113,7 +113,7 @@
             // A barrel that was hit spits where the hole is.
             if (q.kind === 'barrel' && !q.gone && q.hp < RX_BARREL) G.blaze.push([q.x, q.y, 0.84, -0.3]);
         });
-        m.burns.forEach(b => { const a = 0.86 * Math.min(1, b.t * 8), z = Math.max(0.014, b.p[2] < 0.3 ? 0.014 : 0.014); puffs.push([b.p[0], b.p[1], z, b.s, 0.006, 0.006, 0.007, a, 0, 0, 1, 0], [b.p[0], b.p[1], z + 0.001, b.s * 1.25, 0.008, 0.008, 0.009, a * 0.7, 0, 0, 1, 5 + b.turn]); });
+        m.burns.forEach(b => { const a = 0.86 * Math.min(1, b.t * 8), z = 0.014 + (b.on === undefined ? (b.on = Math.max(0, rgTop(r.w, b.p[0], b.p[1], b.p[2]))) : b.on); puffs.push([b.p[0], b.p[1], z, b.s, 0.006, 0.006, 0.007, a, 0, 0, 1, 0], [b.p[0], b.p[1], z + 0.001, b.s * 1.25, 0.008, 0.008, 0.009, a * 0.7, 0, 0, 1, 5 + b.turn]); });
         // Those in the air; and while one is aimed, its way and where it comes down.
         cam.things = m.players.flatMap(q => q.air || []).map(g => ({ mesh: 'nade', p: g.p, m: g.m, s: 1 }));
         if (r.toss && r.toss.k === 'hold') {

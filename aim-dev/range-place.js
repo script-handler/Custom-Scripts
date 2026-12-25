@@ -1,7 +1,7 @@
     // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — PLACES (what every place out of doors is made with: the street, the yard, the island; on range-gl.js and range-body.js)
     // ═══════════════════════════════════════════════════════════════════
-    // A place is a card in RK_PLACES. What the rules know of it, without drawing, for the server too: name, world(). How it looks:
+    // A place is a card in RK_PLACES. What the rules know of it, without drawing, for the server too: name, room (its echo and noise: range-noise.js), world(). How it looks:
     //   build(w)      its pieces, put together with rkKit (rkProps: barrels, cars, tyres …), answered by rkDone; marks(w): what lies on the ground (rkDabs)
     //   src           its own programs, made on the first visit to it: rkTiles what things are made of, rkLook how they are lit, rkSky what is behind them
     //   tile, tiles   the program that paints its surfaces, how many there are
@@ -41,19 +41,19 @@
     const rkSpot = cells => (name, a, b) => { const [x, y, w, h] = cells[name], e = 1.5; return [(x + e + a * (w - 2 * e)) / 2048, (y + e + (1 - b) * (h - 2 * e)) / 2048]; };
     const RK_SIZE = [4, 3, 2, 4, 4, 2, 2, 2, 3, 2, 2, 1];    // metres after which a surface repeats
 
-    // The pieces a place is put together from. o: { seed, cells, lamp: a point of the sheet that glows white [u, v], sizes }. spans: which pieces a thing is made of, for its wreck.
+    // The pieces a place is put together from. o: { seed, cells, lamp: a point of the sheet that glows white [u, v], sizes, round: light goes smoothly round its tubes }. spans: which pieces a thing is made of, for its wreck.
     function rkKit(o) {
         const spot = rkSpot(o.cells), SIZE = o.sizes || RK_SIZE, spans = {}, faces = [], cuts = [], rnd = ppRandom(o.seed), pick = l => l[Math.floor(rnd() * l.length)], add = (a, b, k) => a.map((v, i) => v + b[i] * k), len = (a, b) => Math.hypot(...pcSub(a, b));
         // Where what is being built stands: turned like a yaw, its own y ahead, its own x to the right.
         let T = p => p, Tn = n => n;
         const place = (x, y, yaw = 0, z = 0) => { const c = Math.cos(yaw), s = Math.sin(yaw); T = p => [x + p[0] * c + p[1] * s, y - p[0] * s + p[1] * c, z + p[2]]; Tn = n => [n[0] * c + n[1] * s, n[1] * c - n[0] * s, n[2]]; }, home = () => { T = p => p; Tn = n => n; };
-        // Four corners (round it), what of, where its picture runs, texels of light a metre. No slope given: worked out.
-        const quad = (p, m, uv, d = 4, n) => { p = p.map(T); n = n ? Tn(n) : pcNorm(pcCross(pcSub(p[1], p[0]), pcSub(p[3], p[0]))); faces.push({ n, m, w: Math.max(2, Math.ceil(Math.max(len(p[0], p[1]), len(p[3], p[2])) * d)), h: Math.max(2, Math.ceil(Math.max(len(p[0], p[3]), len(p[1], p[2])) * d)), at: (a, b) => [0, 1, 2].map(i => (p[0][i] * (1 - a) + p[1][i] * a) * (1 - b) + (p[3][i] * (1 - a) + p[2][i] * a) * b), uv: (a, b) => [(uv[0][0] * (1 - a) + uv[1][0] * a) * (1 - b) + (uv[3][0] * (1 - a) + uv[2][0] * a) * b, (uv[0][1] * (1 - a) + uv[1][1] * a) * (1 - b) + (uv[3][1] * (1 - a) + uv[2][1] * a) * b] }); };
+        // Four corners (round it), what of, where its picture runs, texels of light a metre. No slope given: worked out; a function: one for each corner (a, b: 0 or 1).
+        const quad = (p, m, uv, d = 4, n) => { p = p.map(T); const own = n, turn = Tn; n = n && n.call ? (a, b) => turn(own(a, b)) : n ? Tn(n) : pcNorm(pcCross(pcSub(p[1], p[0]), pcSub(p[3], p[0]))); faces.push({ n, m, w: Math.max(2, Math.ceil(Math.max(len(p[0], p[1]), len(p[3], p[2])) * d)), h: Math.max(2, Math.ceil(Math.max(len(p[0], p[3]), len(p[1], p[2])) * d)), at: (a, b) => [0, 1, 2].map(i => (p[0][i] * (1 - a) + p[1][i] * a) * (1 - b) + (p[3][i] * (1 - a) + p[2][i] * a) * b), uv: (a, b) => [(uv[0][0] * (1 - a) + uv[1][0] * a) * (1 - b) + (uv[3][0] * (1 - a) + uv[2][0] * a) * b, (uv[0][1] * (1 - a) + uv[1][1] * a) * (1 - b) + (uv[3][1] * (1 - a) + uv[2][1] * a) * b] }); };
         // A flat piece from a corner and two sides, its tile repeating every size metres; the same with a picture.
         const flat = (o, u, v, m, size, d, n) => { if (!size || size === 2) size = SIZE[m % 32] || 2; const a = Math.hypot(...u) / size, b = Math.hypot(...v) / size, s = rnd(), t = rnd(); quad([o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)], m, [[s, t], [s + a, t], [s + a, t + b], [s, t + b]], d, n); };
         const pic = (o, u, v, name, ink = '#FFFFFF', d) => quad([o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)], rkInk(16, ink), [spot(name, 0, 0), spot(name, 1, 0), spot(name, 1, 1), spot(name, 0, 1)], d);
         const box = (x0, x1, y0, y1, z0, z1, m, o = {}) => { const X = [x1 - x0, 0, 0], Y = [0, y1 - y0, 0], Z = [0, 0, z1 - z0], s = o.size || 2, d = o.d || 4; flat([x0, y0, z0], X, Z, m, s, d); flat([x1, y1, z0], add([0, 0, 0], X, -1), Z, m, s, d); flat([x0, y1, z0], add([0, 0, 0], Y, -1), Z, m, s, d); flat([x1, y0, z0], Y, Z, m, s, d); if (!o.open) flat([x0, y0, z1], X, Y, o.top || m, s, d); if (z0 > 0.3) flat([x0, y1, z0], X, add([0, 0, 0], Y, -1), o.under || m, s, d); };
-        const tube = (a, b, r0, r1, n, m, d = 3) => { const u = pcNorm(pcSub(b, a)), x = pcNorm(pcCross(u, Math.abs(u[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), y = pcCross(u, x), at = (c, r, i) => { const t = i / n * 6.2832; return add(add(c, x, r * Math.cos(t)), y, r * Math.sin(t)); }; for (let i = 0; i < n; i++) quad([at(a, r0, i), at(a, r0, i + 1), at(b, r1, i + 1), at(b, r1, i)], m, [[i / n, 0], [(i + 1) / n, 0], [(i + 1) / n, len(a, b) / 2], [i / n, len(a, b) / 2]], d); };
+        const tube = (a, b, r0, r1, n, m, d = 3) => { const u = pcNorm(pcSub(b, a)), x = pcNorm(pcCross(u, Math.abs(u[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), y = pcCross(u, x), at = (c, r, i) => { const t = i / n * 6.2832; return add(add(c, x, r * Math.cos(t)), y, r * Math.sin(t)); }; for (let i = 0; i < n; i++) quad([at(a, r0, i), at(a, r0, i + 1), at(b, r1, i + 1), at(b, r1, i)], m, [[i / n, 0], [(i + 1) / n, 0], [(i + 1) / n, len(a, b) / 2], [i / n, len(a, b) / 2]], d, o.round ? q => { const t = (i + q) / n * 6.2832; return add(x.map(v => v * Math.cos(t)), y, Math.sin(t)); } : undefined); };
         const cut = (o, u, v, m, size) => { const p = [o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)].map(T), a = Math.hypot(...u) / size, b = Math.hypot(...v) / size, n = pcNorm(pcCross(pcSub(p[1], p[0]), pcSub(p[3], p[0]))); [0, 1, 2, 0, 2, 3].forEach(i => cuts.push(...p[i], ...n, m, 0, 0, [0, a, a, 0][i], [0, 0, b, b][i])); };
         const own = (i, f) => { const a = faces.length; f(); spans[i] = [a, faces.length]; };
         return Object.assign({ spot, spans, faces, cuts, rnd, pick, add, len, place, home, quad, flat, pic, box, tube, cut, own }, o);
@@ -96,23 +96,25 @@
     }
     // What a build answers (range-gl.js): its pieces with their light laid out, how high things stand (for the light; 4 m and more: a house), the lamps as a wet floor mirrors them.
     // K: the kit; o: { box: [x0, y0, x1, y1] the ground, its first piece; lamps: [[x, y, z]]; fires: [[x, y, z, how big]]; glows, 8 at most: [[x, y, z, strength, r, g, b, how fast they fade]];
-    // sun: as rkSun wants it; air: the haze's colour; haze: how thick; reach: how far you see; look, sky: its programs; and whatever else rglDraw knows }.
+    // sun: as rkSun wants it; day: with a sun that throws crisp shadows (rkDay); air: the haze's colour; haze: how thick; reach: how far you see; look, sky: its programs; and whatever else rglDraw knows }.
     function rkDone(K, w, o) {
         const [x0, y0, x1, y1] = o.box, fires = o.fires || [], lamps = o.lamps && o.lamps.length ? o.lamps : [[x0, y0, -60]];    // one always: the first carries how thick the air is
         const { out, bake, floor, used } = rgPatches(K.faces, x1 - x0, y1 - y0);
         const gw = Math.ceil((x1 - x0) * 8), gh = Math.ceil((y1 - y0) * 8), grid = new Uint8Array(gw * gh * 2);
-        w.casts.forEach(([X, Y, a, hx, hy, h]) => { const c = Math.cos(a), q = Math.sin(a), r = Math.hypot(hx, hy); for (let j = Math.max(0, Math.floor((Y - r - y0) * 8)); j < Math.min(gh, (Y + r - y0) * 8 + 1); j++) for (let i = Math.max(0, Math.floor((X - r - x0) * 8)); i < Math.min(gw, (X + r - x0) * 8 + 1); i++) { const u = x0 + (i + 0.5) / 8 - X, v = y0 + (j + 0.5) / 8 - Y; if (Math.abs(u * c - v * q) < hx && Math.abs(u * q + v * c) < hy) grid[(j * gw + i) * 2] = Math.max(grid[(j * gw + i) * 2], h / 4 * 255); } });
+        w.casts.forEach(([X, Y, a, hx, hy, h]) => { const c = Math.cos(a), q = Math.sin(a), r = Math.hypot(hx, hy); for (let j = Math.max(0, Math.floor((Y - r - y0) * 8)); j < Math.min(gh, (Y + r - y0) * 8 + 1); j++) for (let i = Math.max(0, Math.floor((X - r - x0) * 8)); i < Math.min(gw, (X + r - x0) * 8 + 1); i++) { const u = x0 + (i + 0.5) / 8 - X, v = y0 + (j + 0.5) / 8 - Y; if (Math.abs(u * c - v * q) < hx && Math.abs(u * q + v * c) < hy) grid[(j * gw + i) * 2] = Math.max(grid[(j * gw + i) * 2], Math.min(255, h / 4 * 255)); } });
         w.solids.forEach(s => { if (s.soft) return;
             for (let j = Math.max(0, Math.floor((s.y0 - y0) * 8 + 0.3)); j < Math.min(gh, (s.y1 - y0) * 8 - 0.3); j++) for (let i = Math.max(0, Math.floor((s.x0 - x0) * 8 + 0.3)); i < Math.min(gw, (s.x1 - x0) * 8 - 0.3); i++) grid[(j * gw + i) * 2] = Math.max(grid[(j * gw + i) * 2], Math.min(255, s.h / 4 * 255)); });
         lamps.forEach(l => { const X = (l[0] - x0) * 8, Y = (l[1] - y0) * 8; for (let j = Math.max(0, Math.floor(Y - 12)); j < Math.min(gh, Y + 12); j++) for (let i = Math.max(0, Math.floor(X - 12)); i < Math.min(gw, X + 12); i++) { const k = (j * gw + i) * 2 + 1; grid[k] = Math.min(255, grid[k] + 255 * Math.exp(-((i + 0.5 - X) ** 2 + (j + 0.5 - Y) ** 2) / 64 * 2.4)); } });
         // How its fires burn at a moment; while the light is baked, how many there are.
         const air = cam => [cam ? 0.86 + 0.09 * Math.sin((cam.time || 0) * 11.3) * Math.sin((cam.time || 0) * 4.7) + 0.05 * Math.sin((cam.time || 0) * 23.1) : fires.length, ...o.air];
         const glows = (o.glows || []).flatMap(([x, y, z, k, r, g, b, f]) => [[x, y, z, k], [r, g, b, f]]); while (glows.length < 16) glows.push([0, 0, 0, 0]);
-        return Object.assign({ near: 0.05, bakes: 'tbake', decals: 'decal', cut: 'cut', solid: rkSolid, glow: rkGlow }, o, { out, bake, floor, used, lamps, fires, glows, grid, gw, gh, air, sun: rkSun(o.sun), box: [x0, y0, x1 - x0, y1 - y0], spans: K.spans, cuts: K.cuts, cells: K.cells, lamp: K.lamp });
+        return Object.assign({ near: 0.05, bakes: 'tbake', decals: 'decal', cut: 'cut', solid: rkSolid, glow: rkGlow }, o.day ? { light: rkLight, aim: rkAim, cast: rkCast } : {}, o, { out, bake, floor, used, lamps, fires, glows, grid, gw, gh, air, sun: rkSun(o.sun, o.day, [x0, y0, x1 - x0, y1 - y0]), box: [x0, y0, x1 - x0, y1 - y0], spans: K.spans, cuts: K.cuts, cells: K.cells, lamp: K.lamp });
     }
     // The light of the sky as the programs read it (Sun): dir: where the moon or the sun stands; on: its light on somebody, air: the sky's from all round, rim: along his edge, hand: on your own
     // hands; bake: on walls and ground, and how far its shadows reach; shade: the sky's there. fourth: the colour of the light map's fourth number (fires, if not said).
-    const rkSun = q => [[...q.dir, 1], [...q.on, 0], [...q.air, 0], [...q.rim, 0], q.bake, [...q.shade, 0], [...(q.fourth || [1, 0.40, 0.11]), 0], [...q.hand, 0]];
+    // By day only dir, on and bake count, and fourth is nothing.
+    const rkSun = (q, day, box) => (day ? [[...q.dir, 2], [...q.on, 0], [0, 0, 0, 0], [0, 0, 0, 0], [...q.bake, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], ...rkRows(q.dir, box, day.top), [0, 0, 0, 5], [1 / RK_DAY.sun, 0.0004, 0, 0], ...Array.from({ length: 8 }, () => [0, 0, 0, 0])]
+        : [[...q.dir, 1], [...q.on, 0], [...q.air, 0], [...q.rim, 0], q.bake, [...q.shade, 0], [...(q.fourth || [1, 0.40, 0.11]), 0], [...q.hand, 0]]);
     // What lies on the ground, is sprayed on a wall, or glows round a sign: p, (u, v, how it is lit: 0 where it lies, 1 a glow, 2 and more a wall: 2 + the way it faces, 0 east, π/2 north).
     // rise(x, y): how much higher the ground is there. lay: a corner and two sides.
     function rkDabs(spot, rise = () => 0) {
@@ -220,7 +222,7 @@ void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.03:.16),c=vec3(0);float f=0.;
  float q=0.;for(int k=0;k<10;k++){float g=.62832*float(k)+.3;vec2 e=vec2(cos(g),sin(g));float h=0.;for(int j=1;j<5;j++){float r=.13*float(j*j);h=max(h,(min(top(P.xy+n.xy*.17+e*r),6.)-P.z-.02)/(r+.12));}q+=clamp(h,0.,1.6)/16.;}
  if(abs(n.z)<.5)q+=.45*exp(-P.z*4.);float s=1.-.72*min(q,1.);c=c*(1.-.36*q)+Sun[5].rgb*s*(.75+.4*n.z);o=vec4(sqrt(c/4.),sqrt(f*(1.-.3*q)/4.));}`],
         cut: [RKL_VERT, rkLook({ cut: true })],
-        decal: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,T;void main(){P=p;T=n;gl_Position=M*vec4(p,1);}', `uniform sampler2D tFront;in vec3 P,T;void main(){vec4 s=texture(tFront,T.xy);float a=s.a;if(a<.01)discard;vec2 g=P.xy+(T.z>1.5?.5*vec2(cos(T.z-2.),sin(T.z-2.)):vec2(0.));float d=distance(eye.xyz,P);if(T.z>.5&&T.z<1.5){o=vec4(s.rgb*a*.42*exp(-d*La[0].w*.6),0);return;}o=vec4(fin(haze(s.rgb*s.rgb*lightAt(g)*misc.w,d))*a,a);}`],
+        decal: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,T;void main(){P=p;T=n;gl_Position=M*vec4(p,1);}', `uniform sampler2D tFront;in vec3 P,T;void main(){vec4 s=texture(tFront,T.xy);float a=s.a;if(a<.01)discard;vec2 g=P.xy+(T.z>1.5?.5*vec2(cos(T.z-2.),sin(T.z-2.)):vec2(0.));float d=distance(eye.xyz,P);if(T.z>.5&&T.z<1.5){o=vec4(s.rgb*a*.42*exp(-d*La[0].w*.6),0);return;}vec3 l=mapAt(g);if(Sun[0].w>1.5){vec3 n=T.z>1.5?vec3(cos(T.z-2.),sin(T.z-2.),0.):vec3(0,0,1);float k=dot(n,Sun[0].xyz);if(k>0.){vec3 q=sunOf(P+n*.02);k*=sunBy(q);if(k>0.)k*=menBy(q);l+=Sun[4].rgb*k;}}o=vec4(fin(haze(s.rgb*s.rgb*l*misc.w,d))*a,a);}`],
         // Fire: two sheets always turned to you, their shape a noise that rises; its smoke; a glow round it.
         // Fi: where and how big; a size below 0: only flames, no smoke and glow of its own.
         flame: [RGL_HEAD + `layout(location=0) in vec3 p;uniform vec4 Fi[24];out vec2 Q;flat out vec2 S;out float D;void main(){int i=gl_InstanceID/4,j=gl_InstanceID%4;vec4 l=Fi[i];if(l.w<0.){l.w=-l.w;if(j>1){gl_Position=vec4(2,2,2,1);Q=vec2(0);S=vec2(0);D=0.;return;}}vec2 q=vec2(p.x,p.y*.5+.5);S=vec2(float(gl_InstanceID)*1.7,j);
@@ -228,7 +230,7 @@ void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.03:.16),c=vec3(0);float f=0.;
             RKL_NOISE + `in vec2 Q;flat in vec2 S;in float D;void main(){float t=eye.w,y=Q.y;if(S.y>2.5){float g=max(1.-length(Q),0.);o=vec4(vec3(1.,.42,.13)*g*g*.34*Air.x*exp(-D*La[0].w),0.);return;}
  if(S.y>1.5){float n=G(vec2(Q.x*2.2+S.x,y*3.4-t*.55),t*.12+S.x),k=smoothstep(1.,.25,abs(Q.x)+.7*(n-.5))*smoothstep(0.,.18,y)*smoothstep(1.,.35,y)*smoothstep(.30,.62,n+.10);vec3 c=mix(vec3(.10,.045,.02)*Air.x*2.,vec3(.030,.032,.038),smoothstep(0.,.35,y));o=vec4(fin(haze(c,D)),1.)*k*.50;return;}
  float n=G(vec2(Q.x*3.+S.x,y*4.2-t*3.1),t*.6+S.x*3.),m=R(vec2(Q.x*7.+S.x*2.,y*8.-t*5.2),t*1.1),x=Q.x+(n-.5)*1.7*y+(m-.5)*.5*y,w=mix(.70,.14,pow(y,.75)),k=smoothstep(1.,.15,abs(x)/w)*smoothstep(1.02,.35,y+(n-.5)*1.1+(m-.5)*.35)*smoothstep(0.,.10,y+.10*(1.-abs(x)/w));
- vec3 c=mix(vec3(1.,.20,.02),vec3(1.,.72,.28),smoothstep(.25,.95,k))*k*1.5*exp(-D*La[0].w*.7);o=vec4(pow(c,vec3(.6)),k*.35);}`]
+ vec3 c=mix(vec3(1.,.20,.02),vec3(1.,.72,.28),smoothstep(.25,.95,k))*k*1.5*exp(-D*La[0].w*.7);o=vec4(pow(c,vec3(.6)),k*(Sun[0].w>1.5?.85:.35));}`]
     };
     // An explosion: lobes that shoot out, swell, rise and turn from white fire to black smoke, and a ring of dust along the ground. Bo: [x, y, z, how big], [age in s, a number of
     // its own, how many lobes (13 at most), 0], four of them at most.
@@ -245,7 +247,23 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
  float n=G(Q*1.9+S.z*3.7+S.y*9.,t*.9+S.z)*.62+G(Q*4.6-S.z*1.9,t*1.7+S.z)*.38,e=d+(n-.5)*1.25,big=S.w/3.4,k=smoothstep(1.,.38,e)*smoothstep(2.7,.7,t+.7*(n-.5))*smoothstep(0.,.30,P.z);
  if(k<.004)discard;float q=clamp(1.45-t*(2.3/big)-.62*d+(n-.5)*2.1,0.,1.);
  vec3 f=mix(mix(vec3(.55,.045,.004),vec3(1.,.34,.05),smoothstep(.15,.55,q)),vec3(1.,.86,.52),smoothstep(.60,.98,q))*(q*q*3.2),s=mix(vec3(.007,.0065,.007),vec3(.028,.026,.025),smoothstep(-.8,.9,Q.y+(n-.5)*1.6))*(1.+2.5*exp(-t*3.));
- float hot=smoothstep(.06,.42,q);o=vec4(fin(haze(mix(s,f,hot),D))*k,k*mix(.86,.55,hot));}`];
+ float hot=smoothstep(.06,.42,q);o=vec4(fin(haze(mix(s,f,hot),D))*k,k*mix(.86,Sun[0].w>1.5?.96:.55,hot));}`];
+    // By day: the place as the sun sees it, or a bit of the sky; that bit of sky on every surface; all of it with the lamps and what the ground throws back; people as the sun sees them.
+    const RKL_BAKE = RGL_WORLD + 'void main(){P=p;N=n;K=m;U=l;T=t;gl_Position=vec4(l*2.-1.,0,1);}', RKL_NEAR = RKL_SRC.tbake[1].slice(RKL_SRC.tbake[1].indexOf('float top('), RKL_SRC.tbake[1].indexOf('void main()'));
+    const RKL_DAY = {
+        suncast: [RGL_HEAD + 'layout(location=0) in vec3 p;void main(){vec4 q=vec4(p,1);gl_Position=vec4(vec3(dot(Sun[8],q),dot(Sun[9],q),dot(Sun[10],q))*2.-1.,1);}', 'void main(){o=vec4(0);}'],
+        daysky: [RKL_BAKE, 'in vec3 P,N;flat in float K;void main(){vec3 n=normalize(N);float k=dot(n,Sun[0].xyz);if(k<=0.)discard;o=vec4(Sun[4].rgb*k*sunBy(sunOf(P+n*.08)),0);}'],
+        daybake: [RKL_BAKE, 'uniform sampler2D tPaint;in vec3 P,N;flat in float K;\n' + RKL_NEAR + `void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.03:.16),c=texelFetch(tPaint,ivec2(gl_FragCoord.xy),0).rgb,g=vec3(0);float sky=dot(c,vec3(.33));
+ for(int i=0;i<int(misc.x);i++){vec3 l=La[i].xyz-P;float d2=dot(l,l);if(d2>420.)continue;vec3 u=l*inversesqrt(d2);float w=max(dot(n,u)*.9+.1,0.)*smoothstep(.12,.6,u.z)/(1.+d2*.13);if(w<.0015)continue;float v=0.;for(int k=0;k<6;k++){float f=float(k)*2.4;v+=clear(a,La[i].xyz+vec3(cos(f),sin(f),0.)*.30*sqrt((float(k)+.5)/6.));}c+=vec3(1.,.77,.52)*w*v*(Sun[5].w/6.);}
+ for(int i=0;i<8;i++){vec4 l=Mt[2*i],k=Mt[2*i+1];c+=k.rgb*l.w*reach(a,n,l.xyz,k.w,.4);}
+ // 24 ways from here, more of them the straighter they go: those that end on the ground bring its light along.
+ for(int i=0;i<24;i++){float z=1.-(float(i)+.5)/12.,f=float(i)*2.39996,r=sqrt(max(1.-z*z,0.));vec3 d=normalize(n*1.02+vec3(cos(f)*r,sin(f)*r,z));if(d.z>-.07)continue;float t=a.z/-d.z;if(t>14.)continue;vec3 q=a+d*t;if(clear(a,q+vec3(0,0,.04))<.5)continue;g+=textureLod(tPaint,floorUV.xy+(q.xy-hall.xy)*floorUV.zw,0.).rgb+Sun[3].rgb*sunBy(sunOf(vec3(q.xy,.03)));}
+ c+=Sun[1].rgb*g/24.+Sun[2].rgb*(.75+.25*n.z);o=vec4(sqrt(c/4.),sqrt(sky/4.));}`],
+        men: [RGL_HEAD + 'uniform highp sampler2D tPose;uniform int who[16];layout(location=0) in vec3 p;layout(location=2) in vec4 s;out vec2 Q;\n' + RBL_LOST + `void main(){int r=who[gl_InstanceID],a=int(s.x)*3,b=int(s.y)*3;vec4 q=vec4(p,1),w;for(int i=0;i<3;i++)w[i]=dot(mix(texelFetch(tPose,ivec2(b+i,r),0),texelFetch(tPose,ivec2(a+i,r),0),s.z),q);vec4 h=gone(r,int(s.x),p.z);if(h.w>.5)w=h;w.w=1.;
+ vec4 c=Sun[13+(r>>1)];Q=(vec2(dot(Sun[8],w),dot(Sun[9],w))-((r&1)==0?c.xy:c.zw))*Sun[11].yz;gl_Position=vec4((vec2(r&3,r>>2)+.5+Q)*.5-1.,dot(Sun[10],w)*2.-1.,1);}`, 'in vec2 Q;void main(){if(max(abs(Q.x),abs(Q.y))>.5)discard;o=vec4(0);}'],
+        // What somebody holds: Th: its place and turn, three rows; whose square.
+        held: [RGL_HEAD + `layout(location=0) in vec3 p;uniform vec4 Th[4];out vec2 Q;void main(){vec4 q=vec4(p,1),w=vec4(dot(Th[0],q),dot(Th[1],q),dot(Th[2],q),1);int r=int(Th[3].x);vec4 c=Sun[13+(r>>1)];Q=(vec2(dot(Sun[8],w),dot(Sun[9],w))-((r&1)==0?c.xy:c.zw))*Sun[11].yz;gl_Position=vec4((vec2(r&3,r>>2)+.5+Q)*.5-1.,dot(Sun[10],w)*2.-1.,1);}`, 'in vec2 Q;void main(){if(max(abs(Q.x),abs(Q.y))>.5)discard;o=vec4(0);}']
+    };
     Object.assign(RZ_SRC, RKL_SRC); RZ_UNITS.push('tTown', 'tFront', 'tGlow', 'tSky', 'tPaint', 'tMask');
 
     // ── On the graphics chip ──────────────────────────────────────────
@@ -277,6 +295,59 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     }
     // For an event's ready(G): asks for the bodies and the place, once; true when you can stand in it.
     function rkReady(G, id) { if (!G) return false; rzReady(G); if (!G.body) rblInit(G); if (!G.places || !G.places[id]) rkInit(G, id); return G.body.ready && G.at === id; }
+    // ── By day ────────────────────────────────────────────────────────
+    // day of rkDone: { top: how high things go, sky: d => [r, g, b] what the sky gives from the direction d, ground: [r, g, b] how much of its light the ground throws back, least: [r, g, b] in the darkest corner, lamps: how strong }.
+    // Its programs are RKL_DAY, in the place's src. px of the sun's picture, of one bit of the sky's, of people's; how many bits the sky has; how wide a man's square is, in m.
+    const RK_DAY = { sun: 2048, sky: 1024, men: 1024, ways: 63, wide: 2.8 };
+    // Three rows that turn a point into its place on a picture seen from the direction s (0–1 across, up and deep), so that all that stands on the ground's box [x0, y0, w, h] is on it.
+    function rkRows(s, [x0, y0, w, h], top, pad = 1) {
+        const r = pcNorm(Math.abs(s[2]) > 0.98 ? [1, 0, 0] : [-s[1], s[0], 0]), u = pcCross(s, r), q = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [i & 1 ? x0 + w + pad : x0 - pad, i & 2 ? y0 + h + pad : y0 - pad, i & 4 ? top : -0.5]);
+        const [[a, b], [c, d], [e, f]] = [r, u, s].map(v => { const l = q.map(p => pcDot(p, v)), lo = Math.min(...l); return [lo, Math.max(...l) - lo]; });
+        return [[...r.map(v => v / b), -a / b], [...u.map(v => v / d), -c / d], [...s.map(v => -v / f), (e + f) / f]];
+    }
+    // What to draw a depth picture into; the place as the frame block's sun sees it, into that.
+    function rkDeep(G, t) { const gl = G.gl, f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f }; }
+    function rkShade(G, to, n, f) {
+        const gl = G.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); gl.viewport(0, 0, n, n); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 2); if (f) f(); else { gl.useProgram(G.prog.suncast.p); gl.bindVertexArray(G.mesh.world.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.world.n); } gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    // Its light, once, in n steps (rglLoad): the sun's picture; the sky, bit by bit; the light map, in strips.
+    function rkLight(G, i, n) {
+        const gl = G.gl, B = G.hall, C = B.day, D = G.day || (G.day = {}), R = B.sun, N = RK_DAY.ways, strips = 6, ways = n - 1 - strips, sun = gl.TEXTURE0 + G.units.indexOf('tSun'), mesh = p => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n); };
+        const frame = rows => { B.sun = R.map((v, k) => rows[k] || v); rglBlock(G, null, B, 1, 1); B.sun = R; }, open = f => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, RG_ATLAS, RG_ATLAS); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.colorMask(true, true, true, true); };
+        if (!i) {
+            if (!D.sun) { D.sun = rkDeep(G, rglDepth(G, 'tSun', RK_DAY.sun)); D.men = rkDeep(G, rglDepth(G, 'tMen', RK_DAY.men)); } gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sun.t); frame({}); rkShade(G, D.sun, RK_DAY.sun);
+            D.sky = rkDeep(G, rglDepth(G, 'tSun', RK_DAY.sky)); D.sum = gl.createTexture(); D.into = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0 + G.units.indexOf('tPaint')); gl.bindTexture(gl.TEXTURE_2D, D.sum); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, RG_ATLAS, RG_ATLAS);
+            [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); gl.bindFramebuffer(gl.FRAMEBUFFER, D.into); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, D.sum, 0); open(D.into); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        } else if (i <= ways) for (let k = i - 1; k < N; k += ways) {
+            // Evenly over the half dome; each counts for as much of it as it stands for.
+            const z = (k + 0.5) / N, a = k * 2.39996, r = Math.sqrt(1 - z * z), d = [r * Math.cos(a), r * Math.sin(a), z]; gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sky.t);
+            frame({ 0: [...d, 2], 4: [...C.sky(d).map(v => v * 2 / N), 0], ...Object.fromEntries(rkRows(d, B.box, C.top).map((v, j) => [8 + j, v])), 11: [0, 0, 0, 1], 12: [1 / RK_DAY.sky, 0.0012, 0, 0] }); rkShade(G, D.sky, RK_DAY.sky);
+            open(D.into); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); mesh('daysky'); gl.disable(gl.BLEND);
+        } else {
+            const h = Math.ceil(Math.min(RG_ATLAS, B.used) / strips); gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sun.t); frame({ 1: [...C.ground, 0], 2: [...C.least, 0], 3: [...R[4].slice(0, 3).map(v => v * R[0][2]), 0], 5: [0, 0, 0, C.lamps || 4.6] });
+            open(G.fbo); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, (i - 1 - ways) * h, RG_ATLAS, h); mesh('daybake'); gl.disable(gl.SCISSOR_TEST); if (i === n - 1) { [D.sum, D.sky.t].forEach(t => gl.deleteTexture(t)); [D.into, D.sky.f].forEach(f => gl.deleteFramebuffer(f)); gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sun.t); }
+        }
+        gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    // Before a frame: where on the sun's picture everybody is, those in sight and near first; then their pictures.
+    function rkAim(G, view) {
+        const R = G.hall.sun, o = G.body && G.body.rows, n = view.bodies && G.body.ready ? Math.min(16, G.body.many || 0) : 0, at = p => [8, 9].map(k => R[k][0] * p[0] + R[k][1] * p[1] + R[k][2] * p[2] + R[k][3]), side = k => 1 / (Math.hypot(R[k][0], R[k][1], R[k][2]) * RK_DAY.wide);
+        for (let i = 0; i < n; i++) { const k = i * RBL_WIDE * 4, hip = o[k + 10] || o[k + 8] || o[k + 9] ? [0, 4, 8].map(j => 0.95 * o[k + j + 2] - 0.01 * o[k + j + 1] + o[k + j + 3]) : [o[k + 228], o[k + 229], 0.4], q = at(hip); R[13 + (i >> 1)].splice(i & 1 ? 2 : 0, 2, ...q); }
+        R[11][0] = n; R[11][1] = side(8); R[11][2] = side(9);
+    }
+    function rkCast(G, things) {
+        const gl = G.gl, D = G.day, B = G.hall, n = B.sun[11][0]; if (B.stale) { B.stale = false; rkShade(G, D.sun, RK_DAY.sun); } if (!n) return;
+        gl.activeTexture(gl.TEXTURE0 + G.units.indexOf('tPose')); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RBL_WIDE, n, gl.RGBA, gl.FLOAT, G.body.rows.subarray(0, n * RBL_WIDE * 4));
+        rkShade(G, D.men, RK_DAY.men, () => {
+            // Soldiers with helmet and vest, by a mesh of their own.
+            const P = G.prog.men, rows = Array.from({ length: n }, (_, i) => i), mate = i => G.body.worn[i] > 3 && G.mesh['mate-cast']; gl.useProgram(P.p); if (P.who === undefined) P.who = gl.getUniformLocation(P.p, 'who');
+            [['mate-cast', rows.filter(mate)], ['body-cast', rows.filter(i => !mate(i))]].forEach(([k, who]) => { if (!who.length) return; const m = G.mesh[k]; gl.bindVertexArray(m.vao); gl.uniform1iv(P.who, who); gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0, who.length); });
+            const h = G.prog.held, R = B.sun; if (!h) return; if (h.Th === undefined) h.Th = gl.getUniformLocation(h.p, 'Th'); gl.useProgram(h.p);
+            things.forEach(t => { const far = G.mesh[t.mesh.replace(/-open$|-far$/, '') + '-far'] || G.mesh[t.mesh]; if (!t.gun || !far) return; const at = [8, 9].map(k => R[k][0] * t.p[0] + R[k][1] * t.p[1] + R[k][2] * t.p[2] + R[k][3]); let who = -1, near = 0.45; for (let i = 0; i < n; i++) { const c = R[13 + (i >> 1)], j = i & 1 ? 2 : 0, d = Math.max(Math.abs(at[0] - c[j]) * R[11][1], Math.abs(at[1] - c[j + 1]) * R[11][2]); if (d < near) { near = d; who = i; } } if (who < 0) return;
+                const s = t.s || 1; gl.uniform4fv(h.Th, [0, 1, 2].flatMap(k => [t.m[k * 3] * s, t.m[k * 3 + 1] * s, t.m[k * 3 + 2] * s, t.p[k]]).concat([who, 0, 0, 0])); gl.bindVertexArray(far.vao); gl.drawElements(gl.TRIANGLES, far.body || far.n, gl.UNSIGNED_INT, 0); });
+        });
+    }
     // The cut-outs, before the bodies; the fires and their smoke, among what you can see through.
     function rkSolid(G, use) {
         const gl = G.gl, B = G.hall; if (!B.cuts.length) return; if (!B.fenced) { rglMesh(G, 'cuts', B.cuts, [[0, 3], [1, 3], [2, 1], [3, 2], [4, 2]]); B.fenced = true; }
@@ -298,5 +369,5 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             out[i] = t.x + u * c + v * s; out[i + 1] = t.y - u * s + v * c; out[i + 2] = w; const flank = Math.abs(out[i + 3] * c - out[i + 4] * s) > 0.5; if (INK[tile]) out[i + 6] = rkInk(tile, car && tile === 16 && !flank ? '#2C2420' : INK[tile]);
             if (car && tile === 16) { const X = out[i + 9] * 2048, Y = out[i + 10] * 2048, q = flank && [C.sedan, C.cop].find(q => q && X >= q[0] && X < q[0] + q[2] && Y > q[1] && Y < q[1] + q[3]); if (q) { out[i + 9] += (C.wreck[0] - q[0]) / 2048; out[i + 10] += (C.wreck[1] - q[1]) / 2048; } else if (Math.abs(X - 2048 * B.lamp[0]) < 2 && Math.abs(Y - 2048 * B.lamp[1]) < 2) { out[i + 9] = (C.wreck[0] + 317.44) / 2048; out[i + 10] = (C.wreck[1] + 77.44) / 2048; } }
         }
-        gl.bindBuffer(gl.ARRAY_BUFFER, G.mesh.world.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, a * 6 * n * 4, out);
+        gl.bindBuffer(gl.ARRAY_BUFFER, G.mesh.world.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, a * 6 * n * 4, out); B.stale = !!B.day;
     }

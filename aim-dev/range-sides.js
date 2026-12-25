@@ -8,7 +8,7 @@
 
     // ── To the eye and the ear ────────────────────────────────────────
     function raEvent(e, S) {
-        const r = S.run, m = r.match; if (!m) return false; if (rxEvent(e, S)) return true; const me = r.seat, who = m.players[e.who], by = m.players[e.by];
+        const r = S.run, m = r.match; if (!m) return false; if (rxEvent(e, S) || rlEvent(e, S)) return true; const me = r.seat, who = m.players[e.who], by = m.players[e.by];
         if (e.k === 'mate') { rhHeard(S, r, m.players[e.seat], e.e); return true; }
         // A hit: blood where it struck; your own is marked, one on you says from where.
         if (e.k === 'hit') {
@@ -34,8 +34,9 @@
         // Fallen: you see it from the ground, turned to who it was.
         const dead = r.state === 'dead', dt = S.spent || 0.016; S.feet = (S.feet === undefined ? 1 : S.feet) + ((dead ? 0 : 1) - (S.feet === undefined ? 1 : S.feet)) * Math.min(1, 7 * dt); const down = 1 - S.feet;
         if (down > 0.01) { cam.eye[2] += (0.36 - cam.eye[2]) * down; cam.roll = (cam.roll || 0) + 0.55 * down; if (cam.gun) cam.gun.o[2] -= 0.6 * down; const q = m.players[S.by]; if (dead && q && q !== r && q.state === 'up') { const a = Math.atan2(q.x - r.x, q.y - r.y), t = Math.atan2(Math.sin(a - r.yaw), Math.cos(a - r.yaw)); S.look = (S.look || 0) + (t - (S.look || 0)) * Math.min(1, 5 * dt); cam.yaw += S.look * down; } } else S.look = 0;
-        const all = m.players.filter(p => p && p !== r && (p.state === 'up' || p.state === 'dead')).map(p => Object.assign(rhFigure(r, p), { mate: raLook(p), down: 0, dead: p.state === 'dead' ? 1 : 0 })), seen = rblCrowd(G, r.w, all, cam.eye, cam.yaw, cam.focal, S.W, S.H, dt);
-        rxPaint(S, G, cam, puffs); cam.things = (cam.things || []).concat(rsThings(all, cam.eye, G.body.ease)); S.mates = m.players.filter(p => p && p !== r && p.side === r.side && p.state === 'up').map(p => p.figure).filter(Boolean); S.shows = rsView(cam, S.W, S.H);
+        const all = m.players.filter(p => p && p !== r && (p.state === 'up' || p.state === 'dead')).map(p => Object.assign(rhFigure(r, p), { mate: raLook(p), down: 0, dead: p.state === 'dead' ? 1 : 0 })), me = G.hall.day && r.state === 'up' ? Object.assign(rhFigure(r, r), { mate: raLook(r), down: 0, dead: 0, ghost: true }) : null, seen = rblCrowd(G, r.w, me ? all.concat(me) : all, cam.eye, cam.yaw, cam.focal, S.W, S.H, dt);
+        if (me) cam.unseen = (me.held || []).filter(h => h.gun);    // your own shadow
+        rxPaint(S, G, cam, puffs); rlPaint(S, G, cam, puffs); rlHear(S); cam.things = (cam.things || []).concat(rsThings(all, cam.eye, G.body.ease)); S.mates = m.players.filter(p => p && p !== r && p.side === r.side && p.state === 'up').map(p => p.figure).filter(Boolean); S.shows = S.eyes = rsView(cam, S.W, S.H);
         // One who has just come back cannot be hurt: a shimmer round him.
         all.forEach((q, i) => { const p = m.players.find(o => o && o.figure === q); if (p && p.safe > 0) for (let k = 0; k < 5; k++) { const a = r.t * 3 + k * 1.257, c = p.side === 'red' ? [0.9, 0.2, 0.15] : [0.15, 0.4, 1]; puffs.push([p.x + 0.42 * Math.cos(a), p.y + 0.42 * Math.sin(a), p.z + 0.3 + 0.32 * k, 0.05, ...c.map(v => v * 0.7), 0, 0, 0, 0, 0]); } });
         return (cw, ch, port) => rblDraw(G, seen.length, cw, ch, port);
@@ -43,16 +44,16 @@
     // Which soldier: his side's colours, his seat's mask (range-squad.js, RS_LOOK).
     const raLook = p => (typeof rsSide === 'function' ? rsSide(p.side, p.seat) : p.side === 'red' ? 1 : 0);
     // The score above, who shot whom on the right, your health below; when you are down, by whom and what you come back with.
-    function raPrint({ c, u, e, W, H, X, Y, T, top, put, wide }) {
-        const S = rgS, r = S.run, m = r.match; if (!m) return; const plate = (x, y, w, h, ink) => { c.fillStyle = ink; c.fillRect(x, y, w, h); }, P = { c, u, W, H, X, e, T, put, wide, plate }, dead = r.state === 'dead', net = m.net && typeof rnState === 'function' ? rnState() : null;
+    function raPrint({ c, u, e, W, H, X, Y, T, top, put, wide, cap }) {
+        const S = rgS, r = S.run, m = r.match; if (!m) return; const plate = (x, y, w, h, ink) => { c.fillStyle = ink; c.fillRect(x, y, w, h); }, P = { c, u, W, H, X, e, T, put, wide, plate, cap }, dead = r.state === 'dead', net = m.net && typeof rnState === 'function' ? rnState() : null;
         rhRed(c, W, H, dead ? 0.75 : Math.max(S.hurt * 0.75, r.hp < 35 ? 0.35 + 0.2 * Math.sin(r.t * 7) : 0));
         // Where the shot came from: an arc round the middle.
         if (S.from && !dead) { const t = r.t - S.from.at; if (t > 1.3 || t < 0) S.from = null; else { const a = Math.atan2(S.from.p[0] - r.x, S.from.p[1] - r.y) - r.yaw - Math.PI / 2, R = Math.min(W, H) * 0.19; c.globalAlpha = Math.min(1, (1.3 - t) * 2); c.strokeStyle = T.hot; c.lineWidth = 6 * u; c.lineCap = 'round'; c.beginPath(); c.arc(X, Y, R, a - 0.24, a + 0.24); c.stroke(); c.lineCap = 'butt'; c.globalAlpha = 1; } }
         const w = 54 * u, h = 31 * u, y = top - 33 * u; [['red', X - 36 * u - w], ['blue', X + 36 * u]].forEach(([s, x]) => { plate(x, y, w, h, RA_INK[s]); put(String(m.score[s]), x + w / 2, y + 23.5 * u, 24); if (s === r.side) plate(x, y + h + 3 * u, w, 3 * u, '#FFFFFF'); });
         put(m.sudden ? 'NEXT KILL' : raClock(Math.max(0, m.left)), X, y + 17 * u, m.sudden ? 13 : 20, m.sudden || m.left < 30 ? T.hot : null); put('to ' + m.to, X, y + 31 * u, 12, null, null, 0.7);
         // Who shot whom, the last five seconds.
-        const right = W - e; let line = top + (W > 640 * u ? 12 : 42) * u; (S.feed || []).filter(q => r.t - q.at < 5).slice(-4).forEach(q => { const a = m.players[q.by], b = m.players[q.who], bits = [[raName(b), b && RA_INK[b.side]], [' ' + (q.head ? '◎ ' : '') + ((RG_GUNS[q.gun] || {}).name || (q.gun === 'knife' ? 'Knife' : q.gun === 'car' || q.gun === 'barrel' ? 'Blast' : 'Grenade')) + ' ', null]].concat(a && a !== b ? [[raName(a), RA_INK[a.side]]] : []); let x = right; const al = Math.min(1, (5 - (r.t - q.at)) * 2); bits.forEach(([t, ink]) => { put(t, x, line, 14, ink, 'right', ink ? al : 0.8 * al); x -= wide(t, 14); }); line += 19 * u; });
-        if (S.mates && S.mates.length && !S.keys.list) rsSigns(c, S.mates, S.shows, r.ads, r.t);
+        const right = W - e; let line = top + (W > 640 * u ? 12 : 42) * u; (S.feed || []).filter(q => r.t - q.at < 5).slice(-4).forEach(q => { const a = m.players[q.by], b = m.players[q.who], bits = [[raName(b), b && RA_INK[b.side]], [' ' + (q.head ? '◎ ' : '') + ((RG_GUNS[q.gun] || {}).name || (q.gun === 'knife' ? 'Knife' : q.gun === 'fall' ? 'Fall' : q.gun === 'car' || q.gun === 'barrel' ? 'Blast' : 'Grenade')) + ' ', null]].concat(a && a !== b ? [[raName(a), RA_INK[a.side]]] : []); let x = right; const al = Math.min(1, (5 - (r.t - q.at)) * 2); bits.forEach(([t, ink]) => { put(t, x, line, 14, ink, 'right', ink ? al : 0.8 * al); x -= wide(t, 14); }); line += 19 * u; });
+        S.mapBox = null; if (!dead || W > 900 * u) rdPrint(P, r, m); rlPrint(S, r, m, P); if (S.mates && S.mates.length && !S.keys.list) rsSigns(c, S.mates, S.shows, r.ads, r.t);
         if (net && net.line !== 'open') { put('Reconnecting …', X, H * 0.42, 22, T.hot); put('Your seat is kept for 3 minutes', X, H * 0.42 + 20 * u, 14, null, null, 0.85); }
         if (dead) { const q = m.players[S.by]; if (!S.keys.list) { put(q && q !== r ? raName(q) + ' got you' : 'That was your own', X, H * 0.3, 32, q && q !== r ? RA_INK[q.side] : T.hot); put('Back in ' + Math.max(1, Math.ceil(r.back || 0)), X, H * 0.3 + 28 * u, 18); } raPicks(r, P); }
         else if (m.calm > 0) { put('Starts in ' + Math.ceil(m.calm), X, H * 0.3, 32); put(RA_NAME[r.side] + ', first to ' + m.to, X, H * 0.3 + 26 * u, 16, RA_INK[r.side]); raPicks(r, P); rhHealth(r, P); }
@@ -76,7 +77,7 @@
     }
     // For XP and badges: fair: it counted (people on both sides, two minutes of it); under: won with fewer than they were.
     function raAward(r, B) { const m = r.match, won = m.win === r.side, a = { won, fair: !!m.win, kills: r.tally.kills, under: won && raOf(m, r.side).length < raOf(m, raOther(r.side)).length }; if (a.under) B.under = 1; return a; }
-    if (RG_MORE.teams) Object.assign(RG_MORE.teams, { name: 'Team Deathmatch', tag: 'Teams', kind: 'teams', unit: 'wins', with: 'online, 1 to 4 a side', about: 'Red against blue. The first side to its kills wins, or whoever leads after eight minutes.', say: 'Stay in cover. You choose your gun each time you come back.', par: [50, 20, 5], lobby: true, leave: 'Leave the game', again: 'To the teams', event: raEvent, draw: raDraw, print: raPrint, result: raResult, award: raAward });
+    if (RG_MORE.teams) Object.assign(RG_MORE.teams, { name: 'Team Deathmatch', tag: 'Teams', kind: 'teams', unit: 'wins', with: 'online, 1 to 4 a side', about: 'Red against blue. The first side to its kills wins, or whoever leads after eight minutes. The fallen leave ammunition; planes drop more.', say: 'Stay in cover. You choose your gun each time you come back.', par: [50, 20, 5], lobby: true, leave: 'Leave the game', again: 'To the teams', event: raEvent, draw: raDraw, print: raPrint, result: raResult, award: raAward });
 
     // ── The lobby's part ──────────────────────────────────────────────
     // T: your table, or none. h: the lobby's own pieces (range-lobby.js).

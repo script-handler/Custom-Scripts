@@ -22,23 +22,42 @@
     const RT_FIRES = [[20.4, 20.9, 0.95, 0.5], [30.6, 9.1, 0.95, 0.5], [14.6, 1.3, 0.95, 0.45], [9.5, 16.3, 0.85, 1.25], [24.0, 12.1, 0.1, 0.8], [4.3, 7.2, 1.1, 1.3], [-2.6, 15.0, 0.6, 2.2]];
     const RT_GLOWS = [[9.7, 20.6, 7.2, 1.5, 1, 0.16, 0.36, 0.10], [16, 19.9, 3.1, 1.9, 1, 0.80, 0.52, 0.16], [22.4, 9.0, 2.9, 1.2, 0.12, 0.95, 0.85, 0.16], [40.6, 21.0, 3.2, 1.2, 0.16, 1, 0.34, 0.16], [35.6, 4.6, 4.0, 1.9, 0.78, 0.92, 1, 0.11], [34.0, 21.0, 3.2, 0.9, 1, 0.22, 0.14, 0.18], [26, 27.6, 3.0, 0.9, 1, 0.12, 0.08, 0.16], [41.6, 9.2, 5.6, 0.7, 1, 0.45, 0.12, 0.20]];
 
+    // What there is to climb, as the rules know it and as it is drawn. Ledges over the shops [from x, to x, side: 1 north of the street, -1 south], awnings [from x, side], each 4 m long.
+    const RT_LEDGES = [[0, 10, 1], [10, 22, 1], [30, 44, 1], [0, 13, -1], [17, 28, -1]], RT_SHADES = [[0.667, 1], [30.5, 1], [8.75, -1], [18, -1]], RT_Y = s => (s > 0 ? 22 : 8);
+    // The lowest landings of the fire escapes [x0, x1, side].
+    const RT_BALCONIES = [[2.4, 5.8, -1], [31.6, 35, 1]];
+
     function rtWorld() {
-        const w = { W: 44, H: 30, solids: [], targets: [], call: {}, finish: [], start: [40.4, 16.1], face: -1.5708, lift: [24.4, 27.6, 26.2, 29], first: [[28.8, 15.9, 'officer'], [28.4, 19.3], [23.3, 12.6], [25.0, 13.8], [19.2, 17.2], [21.6, 19.0, 'crawler'], [16.4, 14.6]], gates: [[13.7, 1.9], [15.8, 4.4], [15.9, 6.6], [22.7, 26.3], [29.3, 25.3], [23.4, 23], [1.5, 11.6], [1.7, 14.8], [1.5, 17.9], [29, 0.9], [42.4, 1.2], [10.8, 8.7], [31.2, 21.4]] };
+        const w = { W: 44, H: 30, solids: [], targets: [], call: {}, finish: [], start: [40.4, 16.1], face: -1.5708, lift: [24.4, 27.6, 26.2, 29], out: { name: 'lift', open: 'The lift is open', leave: 'Doors closing', clear: 'The street is clear', at: [26, 27.6], lamps: [[24.8, 28.35, 2.45], [25.6, 28.35, 2.45], [26.4, 28.35, 2.45], [27.2, 28.35, 2.45]] }, first: [[28.8, 15.9, 'officer'], [28.4, 19.3], [23.3, 12.6], [25.0, 13.8], [19.2, 17.2], [21.6, 19.0, 'crawler'], [16.4, 14.6]], gates: [[13.7, 1.9], [15.8, 4.4], [15.9, 6.6], [22.7, 26.3], [29.3, 25.3], [23.4, 23], [1.5, 11.6], [1.7, 14.8], [1.5, 17.9], [29, 0.9], [42.4, 1.2], [10.8, 8.7], [31.2, 21.4]],
+            // Where a box of ammunition may stand after a wave; where one may come down from a plane.
+            caches: [[26, 24.8], [40.4, 3.2], [3.8, 18.9], [42.2, 20.6], [22.2, 9.3], [16.6, 20.8], [7.4, 10.1], [35.6, 21], [39.2, 12.8], [28.9, 3.4], [12.2, 17.2]], drops: [[14, 16.8], [19.4, 15.4], [28.2, 14.1], [37.4, 13.4], [9.9, 12.4], [32.4, 17.4], [4, 16.4]] };
         const { solid, at, turned } = rkStand(w);
-        w.casts = []; w.soft = true; w.at = (x, y) => (x >= 0 && x < 44 && ((y >= 8 && y < 22) || (y >= 22 && y < 29 && x >= 22 && x < 30) || (y >= 0 && y < 8 && ((x >= 13 && x < 17) || x >= 28))) ? '.' : ' ');
-        [[-2, 22, 22, 36], [30, 46, 22, 36], [22, 30, 29, 36], [-2, 13, -8, 8], [17, 28, -8, 8], [13, 17, -8, 0], [28, 46, -8, 0]].forEach(q => solid(...q, 12, 'stone')); solid(-3, 0.9, 8, 22, 3, 'metal', true); w.casts.push([-0.75, 15, 0, 1.1, 5.5, 3]); solid(43.4, 46, 0, 22, 2.6, 'fence', true);
+        w.casts = []; w.decks = []; w.soft = true; w.at = (x, y) => (x >= 0 && x < 44 && ((y >= 8 && y < 22) || (y >= 22 && y < 29 && x >= 22 && x < 30) || (y >= 0 && y < 8 && ((x >= 13 && x < 17) || x >= 28))) ? '.' : ' ');
+        // The houses; the bus; the fence, and nobody beyond it.
+        [[-2, 22, 22, 36], [30, 46, 22, 36], [22, 30, 29, 36], [-2, 13, -8, 8], [17, 28, -8, 8], [13, 17, -8, 0], [28, 46, -8, 0]].forEach(q => solid(...q, 12, 'stone'));
+        solid(-2, 0.5, 9.4, 20.6, 3.05, 'metal', true); w.casts.push([-0.75, 15, 0, 1.1, 5.5, 3]); solid(43.4, 43.85, 0, 22, 3.3, 'fence', true); solid(43.85, 46, 0, 22, 40, 'fence', true, { open: true, part: true });
+        // ── Up there ── boards to stand on: a middle, a yaw, half across, half along, how high, its rise a metre each way, how thick; what hangs from lo to h.
+        const deck = (x, y, a, hx, hy, z, sx, sy, t, kind, more) => w.decks.push(Object.assign({ x, y, a, hx, hy, z, sx, sy, t, kind }, more)), slab = (a, b, c, d, z, t, kind, sy = 0) => deck((a + b) / 2, (c + d) / 2, 0, (b - a) / 2, (d - c) / 2, z, 0, sy, t, kind), hang = (a, b, c, d, lo, h, kind) => solid(a, b, c, d, h, kind, true, { lo, part: true }), rail = (a, b, c, d, z) => hang(a - 0.02, b + 0.02, c - 0.02, d + 0.02, z + 0.45, z + 0.98, 'metal');
+        RT_LEDGES.forEach(([a, b, s]) => slab(a, b, RT_Y(s) - (s > 0 ? 0.55 : 0), RT_Y(s) + (s > 0 ? 0 : 0.55), 3.95, 0.23, 'stone')); RT_SHADES.forEach(([a, s]) => slab(a, a + 4, RT_Y(s) - (s > 0 ? 1.35 : -0.55), RT_Y(s) + (s > 0 ? -0.55 : 1.35), 2.66, 0.2, 'cloth', s * 0.522)); RT_SHADES.forEach(([a, s]) => hang(a, a + 4, RT_Y(s) - (s > 0 ? 0.5 : 0), RT_Y(s) + (s > 0 ? 0 : 0.5), 2.4, 3.72, 'wood'));
+        // The cinema's marquee, the hotel's sign, coolers under the windows; the station's roof, its board of prices; the tent.
+        slab(12.2, 19.8, 19.75, 21.98, 4.45, 1.15, 'metal'); hang(12.2, 19.8, 19.75, 21.98, 3.3, 4.4, 'metal'); hang(9.52, 9.72, 20.72, 21.92, 4.6, 9.4, 'metal'); [20.8, 35.83].forEach(x => hang(x - 0.36, x + 0.36, 21.58, 22, 4.57, 5.05, 'metal'));
+        slab(30.6, 40.6, 2.2, 7.4, 4.75, 0.6, 'metal'); hang(30.6, 40.6, 2.2, 7.4, 4.15, 4.7, 'metal'); hang(41.2, 43, 9.08, 9.32, 4.3, 8.4, 'metal');
+        [-1, 1].forEach(e => slab(22, 25.3, 25.6 + 0.625 * e - 0.625, 25.6 + 0.625 * e + 0.625, 0.95, 0.12, 'cloth', -1.52 * e));
+        // The landings, with the rail along them.
+        RT_BALCONIES.forEach(([a, b, s]) => { const y = RT_Y(s) - s * 1.05; slab(a, b, Math.min(y, RT_Y(s)), Math.max(y, RT_Y(s)), 4.4, 0.05, 'metal'); rail(a, b, y, y, 4.4); });
         // A car is a boot, a cabin, a bonnet.
         w.things = RT_CARS.map(([x, y, yaw, , , what], i) => ({ kind: 'car', i, x, y, yaw, what })).filter(t => t.what !== 'burnt').concat(RT_BOMBS.map(([x, y], i) => ({ kind: 'barrel', i: 20 + i, x, y, yaw: 0 })));
         RT_CARS.forEach(([x, y, a], i) => [[-1.6, 0.68, 0.98, 0.9], [-0.15, 0.78, 1.4, 1.36], [1.55, 0.74, 0.92, 0.82]].forEach(([t, l, h, c]) => turned(x + Math.sin(a) * t, y + Math.cos(a) * t, a, 0.8, l, h, 'metal', c, i)));
-        RT_WALLS.forEach(([x, y, a]) => turned(x, y, a, 0.22, 1, 0.84, 'stone', 0.8)); [[2.7, 20.9, 1.7, 0.8], [1.5, 9.6, 0.7, 1.2], [28.7, 27.4, 0.9, 1.0]].forEach(([x, y, a, b]) => at(x, y, a, b, 0.7, 'heap', true));
+        RT_WALLS.forEach(([x, y, a]) => turned(x, y, a, 0.22, 1, 0.84, 'stone', 0.8)); [[2.3, 20.95, 2.1, 0.95], [1.15, 9.4, 1.05, 1.4], [28.7, 27.4, 0.9, 1.0]].forEach(([x, y, a, b]) => at(x, y, a, b, 0.7, 'heap', true));
         RT_BINS.forEach(([x, y, a]) => turned(x, y, a, 0.92, 0.46, 1.25, 'metal', 1.1)); RT_BARRELS.forEach(([x, y]) => at(x, y, 0.27, 0.27, 0.9, 'barrel')); RT_BOMBS.forEach(([x, y], i) => at(x, y, 0.27, 0.27, 0.9, 'barrel', false, { thing: 20 + i })); [[33.6, 5.9], [37.6, 5.9]].forEach(([x, y]) => at(x, y, 0.45, 0.32, 1.6, 'metal'));
         RT_LAMPS.concat(RT_DEAD).forEach(([x, y, , q]) => at(x, y + (q > 0 ? 0.55 : -0.55), 0.09, 0.09, 5, 'pole', true)); [[31.6, 5.9], [39.6, 5.9]].forEach(([x, y]) => at(x, y, 0.18, 0.18, 4, 'pole', true)); [[24.45, 27.6], [27.55, 27.6]].forEach(([x, y]) => at(x, y, 0.12, 1.2, 3.2, 'cage', true));
         // The hydrant, the letter box, the trees.
         [[24.8, 9.7, 0.12, 0.12, 0.74, 'metal'], [36.975, 20.425, 0.275, 0.225, 1.25, 'metal'], [24.6, 9, 0.13, 0.13, 5, 'wood'], [7.6, 20.8, 0.12, 0.12, 5, 'wood']].forEach(q => at(...q, true));
         w.top = rtTop(w); return w;
     }
-    const rtTop = w => rkTop(w, { cars: RT_CARS, walls: RT_WALLS, bins: RT_BINS, heaps: RT_HEAPS });
-    RK_PLACES.town = { name: 'The Street', world: rtWorld };
+    // Over the bus it is its roof.
+    const rtTop = w => { const low = rkTop(w, { cars: RT_CARS, walls: RT_WALLS, bins: RT_BINS, heaps: RT_HEAPS }); return (x, y) => { const h = low(x, y); return h < 99 ? h : x > -2 && x < 0.5 && y > 9.4 && y < 20.6 ? 3.05 : 99; }; };
+    RK_PLACES.town = { name: 'The Street', room: 'street', world: rtWorld };
 
     // ── What stands there ─────────────────────────────────────────────
     // Tiles: 0 tarmac, 1 pavement, 2 brick, 3 concrete, 4 plaster, 5 shutter, 6 boards, 7 rubble, 8 painted metal, 9 cloth, 10 dark glass, 11 chain link.
@@ -77,7 +96,7 @@
                 pic(at(s - 0.58, z, 0.02), U(1.16), up(1.74), o.burn && f === 0 && c === o.burn - 1 ? 'win7' : k, '#FFFFFF', f ? 2 : 4); if (f < 3) { slab(s - 0.7, s + 0.7, z - 0.13, z, 0.13, trim, 2, 2); slab(s - 0.7, s + 0.7, z + 1.74, z + 1.92, 0.07, trim, 2, 2); }
                 if (f < 2 && rnd() < 0.2) { slab(s - 0.36, s + 0.36, z + 0.02, z + 0.5, 0.42, STEEL, 2, 3); pic(at(s - 0.36, z + 0.02, 0.43), U(0.72), up(0.48), 'cooler', '#FFFFFF', 4); }
             }
-            slab(-0.05, L + 0.05, 3.72, 3.95, 0.3, trim, 2, 3); slab(-0.1, L + 0.1, top - 0.25, top + 0.2, 0.42, trim, 2, 2); slab(0, L, top + 0.2, top + 0.75, 0.1, wall, 2, 1.5);
+            slab(-0.05, L + 0.05, 3.72, 3.95, 0.55, trim, 2, 3); slab(-0.1, L + 0.1, top - 0.25, top + 0.2, 0.42, trim, 2, 2); slab(0, L, top + 0.2, top + 0.75, 0.1, wall, 2, 1.5);
             return { at, U, up, top, out, slab };
         };
         const brick = h => rkInk(2, h), plaster = h => rkInk(4, h), stone = h => rkInk(3, h);

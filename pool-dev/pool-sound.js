@@ -5,7 +5,7 @@
     // that sets ringing (the table, the rail, the cue), then the room's echo; so no two are alike. No files, no permission.
     //   sndPlay     a sound by name, how hard (0–1), and where: { pan -1–1, far 0–1, at ms from now }
     //   sndRoll     the balls rolling on the cloth, steered every frame
-    //   sndScene    the room: its echo, and what goes on in it (voices, glasses, a band), looped and quiet
+    //   sndScene    the room: its echo, and the band playing in it, looped and quiet
     // Level, Off and hidden tabs are the host's (sfxCtx, sfxS.out).
     const sndS = { ac: null, lim: null, wet: null, live: [], scene: '', loops: {}, loop: null, roll: null };
     // Rooms: size in metres, how long the echo takes to die (s, its low and its high end), how much of it is heard.
@@ -122,24 +122,20 @@
             sndRings(o, [[120, 110, 0.12], [260, 60, 0.08]], 1, 720);
             return o;
         },
-        // The house: a double knock for a foul, a wooden tick for the clock, hands for a win.
+        // The house: a double knock for a foul, a wooden tick for the clock, a soft rising chord for a win.
         foul() { const o = sndNew(420); [0, 150].forEach((t, i) => { sndPush(o, 2.6, 0.5, t); sndRings(o, [[196, 150, 0.5], [392, 80, 0.22], [640, 40, 0.12]], 1, t, i ? 0.84 : 1); }); return o; },
         clock(k) { const o = sndNew(90); sndPush(o, 0.32, 0.6, 0); sndRings(o, [[2300, 18, 0.4], [1460, 28, 0.32], [690, 40, 0.16]], 1, 0, k >= 1 ? 1.18 : 1); return o; },
-        win: () => sndHands(260, 2.8), century: () => sndHands(380, 3.6), champion: () => sndHands(900, 6),
+        win: () => sndChord([220, 277.2, 329.6], 1900), century: () => sndChord([220, 277.2, 329.6, 440], 2300), champion: () => sndChord([220, 277.2, 329.6, 440, 554.4, 659.3], 3000),
         lose() { const o = sndNew(1900); [[0, 220], [340, 185]].forEach(([t, f]) => sndRings(o, [[f, 1300, 0.4], [2 * f, 700, 0.12], [3.01 * f, 380, 0.05]], 1, t)); return o; }
     };
-    // Applause: single hands, each its own pitch and place, thick at first and thinning; a few glasses.
-    function sndHands(n, secs) {
-        const L = sndNew(secs * 1000), R = sndNew(secs * 1000);
-        for (let i = 0; i < n; i++) {
-            const t = secs * 1000 * Math.pow(Math.random(), 1.6) * 0.92 + 40, side = Math.random(), a = (0.25 + 0.5 * Math.random()) * Math.min(1, t / 260), lo = 450 + 500 * Math.random();
-            const one = sndNew(16); sndHiss(one, lo, lo * 1.8, 13, 3 * a, 0); sndPush(one, 0.9, 0.25 * a, 0);
-            sndMix(L, one, 1 - 0.75 * side, t); sndMix(R, one, 0.25 + 0.75 * side, t + 0.3 * (side - 0.5));
-        }
-        return [L, R];
+    // A win: the notes one after another, let ring together. Hz, and the ms the last one takes to die.
+    function sndChord(notes, ms) {
+        const o = sndNew(ms + 130 * notes.length);
+        notes.forEach((f, i) => [[1, 1, 0.3], [2, 0.5, 0.08], [3, 0.28, 0.03]].forEach(([n, len, a]) => sndRing(o, f * n, ms * len, a, 130 * i)));
+        return o;
     }
     // How loud each is at its hardest, and how much of the room it wakes.
-    const SND_LEVEL = { clack: [0.95, 0.55], strike: [0.62, 0.45], cushion: [0.36, 0.5], jaw: [0.46, 0.55], pocket: [0.55, 0.5], chalk: [0.14, 0.4], place: [0.22, 0.4], rack: [0.4, 0.5], foul: [0.3, 0.6], clock: [0.16, 0.5], win: [0.32, 0.9], century: [0.36, 0.9], champion: [0.4, 1], lose: [0.16, 0.9] };
+    const SND_LEVEL = { clack: [0.95, 0.55], strike: [0.62, 0.45], cushion: [0.36, 0.5], jaw: [0.46, 0.55], pocket: [0.55, 0.5], chalk: [0.14, 0.4], place: [0.22, 0.4], rack: [0.4, 0.5], foul: [0.3, 0.6], clock: [0.16, 0.5], win: [0.2, 0.9], century: [0.2, 0.9], champion: [0.2, 1], lose: [0.16, 0.9] };
     const SND_HITS = ['clack', 'strike', 'cushion', 'jaw'];
     // Those that come many a second are made this many times, then taken in turn.
     const SND_KEEP = {};
@@ -203,31 +199,11 @@
         const note = (type, f, t, len, a, to, f2) => { t %= secs; const g = node('createGain', { gain: 0 }, to), o = node('createOscillator', { type, frequency: f }, g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + len); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); o.start(t); o.stop(t + len + 0.02); };
         return { ac, secs, rate, rnd, out, node, note };
     }
-    // An evening in the pub, 32 s: a dozen people talking, a glass now and then, and a trio on the stage playing a slow blues.
+    // The pub, 32 s: a trio on the stage playing a slow blues, and nobody talking over it.
     async function sndPub() {
-        const { ac, secs, rate, rnd, out, node, note } = sndStage(32, 21, 0.3), beat = 60 / 90, of = a => a[Math.floor(rnd() * a.length)], echo = ac.createConvolver(), dry = node('createGain', { gain: 0.5 }, out), low = node('createBiquadFilter', { type: 'lowpass', frequency: 2100 }, dry);
+        const { ac, rate, rnd, out, node, note } = sndStage(32, 21, 0.3), beat = 60 / 90, echo = ac.createConvolver(), dry = node('createGain', { gain: 0.5 }, out), low = node('createBiquadFilter', { type: 'lowpass', frequency: 2100 }, dry);
         const ir = ac.createBuffer(2, rate * 0.7, rate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (rnd() * 2 - 1) * Math.exp(-7 * i / d.length); }
         echo.buffer = ir; low.connect(echo); echo.connect(out);
-        // Talk: a voice's buzz through three resonances, a new vowel each syllable, phrases with pauses between.
-        const vowels = [[700, 1150, 2500], [480, 1800, 2550], [310, 2150, 2800], [520, 900, 2450], [350, 800, 2300], [600, 1400, 2500]];
-        for (let v = 0; v < 12; v++) {
-            const man = v % 2, f0 = man ? 98 + 34 * rnd() : 178 + 46 * rnd(), pan = node('createStereoPanner', { pan: rnd() * 1.7 - 0.85 }, low), g = node('createGain', { gain: 0 }, pan), src = ac.createOscillator();
-            const bands = [0, 1, 2].map(i => { const b = node('createBiquadFilter', { type: 'bandpass', frequency: vowels[0][i], Q: [5, 9, 11][i] }, node('createGain', { gain: [1, 0.55, 0.22][i] }, g)); src.connect(b); return b; });
-            src.type = 'sawtooth'; src.frequency.value = f0; src.start();
-            const loud = 0.16 + 0.3 * rnd();
-            for (let t = 0.2 + 2 * rnd(); t < secs - 1.6;) {
-                const words = 4 + Math.floor(rnd() * 11), lift = 0.9 + 0.35 * rnd();
-                for (let i = 0; i < words && t < secs - 0.9; i++) {
-                    const len = 0.1 + 0.15 * rnd(), w = of(vowels), a = loud * (0.5 + 0.7 * rnd());
-                    bands.forEach((b, j) => b.frequency.linearRampToValueAtTime(w[j] * (man ? 1 : 1.13), t + 0.05));
-                    src.frequency.linearRampToValueAtTime(f0 * lift * (1.12 - 0.26 * i / words) * (0.94 + 0.12 * rnd()), t + 0.06);
-                    g.gain.setTargetAtTime(a, t, 0.018); g.gain.setTargetAtTime(rnd() < 0.25 ? 0 : a * 0.18, t + len, 0.022); t += len + 0.035 + 0.05 * rnd();
-                }
-                g.gain.setTargetAtTime(0, t, 0.05); t += 0.7 + 3.6 * rnd();
-            }
-            await new Promise(r => setTimeout(r, 15));    // a voice at a time, or the page hitches
-        }
-        for (let i = 0; i < 7; i++) { const t = 1.5 + i * 4.3 + 2 * rnd(), f = 2050 + 900 * rnd(), p = node('createStereoPanner', { pan: rnd() * 1.6 - 0.8 }, low); [[1, 0.5, 0.1], [1.63, 0.34, 0.07], [2.71, 0.2, 0.05]].forEach(([k, len, a]) => note('sine', f * k, t, len, a, p)); }
         // Twelve bars in A, slow and swung: bass and brushes, an electric piano on the off-beats.
         const stage = node('createStereoPanner', { pan: -0.15 }, low), A = 55, bars = [0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7], walk = [0, 4, 7, 9], hush = ac.createBuffer(1, rate, rate), h = hush.getChannelData(0); for (let i = 0; i < rate; i++) h[i] = rnd() * 2 - 1;
         for (const [bar, deg] of bars.entries()) { await new Promise(r => setTimeout(r, 5)); for (let q = 0; q < 4; q++) {

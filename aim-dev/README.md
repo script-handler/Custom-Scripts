@@ -5,7 +5,7 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
 
 - **Three courses** against the clock: The Alley (short), The Loop (medium), The Depot (long, SMG). Walk, shoot every target,
   reach the finish. A head is −0.5 s, a target left standing +3 s, a blue one hit +5 s.
-  On foot: `WASD`, `Shift` runs, `Space` jumps, or vaults a low wall, a barrel or a crate ahead of you, `C` held crouches
+  On foot: `WASD`, `Shift` runs, `Space` jumps, or vaults a low wall, a barrel or a crate ahead of you (out of doors: climbs), `C` held crouches
   (eyes just below a low wall's top, half as fast, 30% less scatter), `G` rolls the way you move, the view
   turning right over with you (⚙️ has a gentle one), `F` slashes with a knife at what is within reach (no ammunition, not counted as a
   shot; about one a second, because the gun has to be gripped again). You cannot shoot while vaulting, rolling or slashing.
@@ -14,6 +14,20 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
   a bolt-action (8×, steady, worked by hand after each shot with the eye off the scope) and a semi-automatic .50 after the GM6 Lynx
   (6×, fast, kicks hard, wanders more). Right button for the scope, `Space` or `Shift` holds your breath for four seconds.
 - **Quick Draw**: five draws, timed from the frame that shows the board. Three false starts end it.
+- **Last Shift**: zombies in waves, on the street at night or on the island at dusk (the choice is under the event). A card after each wave, a brute every
+  fifth, a way out from the tenth. **Squad**: the same online for 2 to 4; the host chooses the place.
+- **Team Deathmatch**: red against blue online, 1 to 4 a side, in a freight yard in the late sun.
+- **Ammunition is limited** in those three (the halls keep their endless supply). A bag holds at most 150 rounds for the pistol, 400 SMG, 350 rifle,
+  100 shotgun, 300 M249, 50 for either sniper rifle, and 8 grenades; you begin with part of it. There is little of it: a bag now and then (a riot officer every third time, the brute
+  always, the others hardly ever; walk over it), a box at a red flare after each wave, an air drop in every third wave or when somebody has nearly nothing left (hold `E` to open a box).
+  The less you have, the more is in it. A flare calls the zombies: they wait round it and turn on you together. In Team Deathmatch the fallen leave a pack, and a box comes down between the sides:
+  whoever opens it fills his bag, his side gets a little.
+- **A special gun** is in every air drop: the M249 (belt of 100), the bolt-action or the .50. One at a time; what comes with it is all there is, and empty it is thrown away.
+- **Healing**: `H` puts on a healing pack (2.6 s, slowly on foot, shooting breaks it off): 65 of 100. You carry up to three, begin with one, and find more in boxes and on the ground. By itself health
+  comes back late and slowly.
+- **Climbing**: out of doors `Space` before something takes you up onto it, as high as your hands reach (2.8 m): cars, crates, sandbags, containers, roofs, from one to the next. A low wall, a barrier, a fence or a barrel you vault if you walk on, and get up on if you stand before it. From
+  higher than about 3.5 m a fall hurts. The dead climb any wall after you.
+- **The map**, bottom left over your health, wherever you walk about, the courses too. It turns with you: zombies, mates, bags, boxes, the way out; enemies only for a moment after they fire.
 
 **Edit the files here, never the copy in the userscript.**
 
@@ -26,8 +40,9 @@ node aim-dev/flow-run.js [part…]   # real mouse and key flows with an emulated
 node aim-dev/perf-check.js          # speed on this PC's GPU, docked and Max, 1× and 2×; a gate (exits 1)
 node aim-dev/range-bot.js           # times of three bots on every mode: look here after changing a course
 start aim-dev/range.html            # the whole game without the portal (?max=1 &pick=loop &theme=cyber &w=316)
-start aim-dev/zombies.html          # the zombies to play: waves in the street, cards, the brute, the lift (?office=1 as an office PC, ?officer=1 his first wave, 6 if not said; F2 the speed; the squad: ?name=Ali&server=ws://127.0.0.1:7777)
+start aim-dev/zombies.html          # the zombies to play: waves in the street, cards, the brute, the way out (?place=isle the island, ?office=1 as an office PC, ?officer=1 his first wave, 6 if not said; F2 the speed; the squad: ?name=Ali&server=ws://127.0.0.1:7777)
 node aim-dev/squad-local.js 2       # the squad alone: opens the game, two bots join the squad you open
+node aim-dev/teams-local.js 2v2     # Team Deathmatch alone: opens the game, bots fill the table you open (1v3 good: other sides, better bots)
 start aim-dev/body-look.html        # the zombies' look test: one to turn round, or 24 in the street or The Depot, with its speed (options: top of the file; ?office=1: as an office PC shows it)
 start aim-dev/range-look.html       # one still from any spot (?hall=depot&x=22&y=14&yaw=-15&fx=1; hall=long)
 start pool-dev/sound-board.html     # every sound, to hear
@@ -43,21 +58,32 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 | file | what it is |
 |---|---|
 | `range-core.js` | the rules: guns, the courses as text maps, targets and zones, walking and walls, jump, vault, roll and melee, shots and scatter, scopes and breath, the events, results and medals. No DOM, no drawing |
+| `range-climb.js` | up and down out of doors: what there is to stand on (`w.solids`, `w.decks`), climbing onto it, falling, and the dead who come up any wall (`rmField`: the way to you over two floors) |
 | `range-world.js` | a map as things to draw: walls, barrels, crates, lamps, one light map; the painted surfaces, boards and signs; the gun and hands |
 | `range-gl.js` | the picture: bakes the hall's light once (lamps with soft shadows, neon, dark corners), then draws it with the targets, holes, smoke, muzzle flame and the gun |
 | `range-sound.js` | the sounds, added to `pool-sound.js`: shots, what a bullet meets, steps, reload, the shot timer, the bell, and the hall's loop |
 | `range-ui.js` | the panel, the loop, mouse and keys, camera and gun movement, effects, storage, Max. What the host calls |
 | `range-hud.js` | the print: the run's numbers and crosshair on a canvas, the menus, pause, results and settings as elements |
 | `range-theme.css` | the theme block. White print on the picture in every scheme; a theme gives only accent, face and corners |
+| `range-place.js` | what every place out of doors is built with: `rkKit` (pieces), `rkProps` (barrels, cars, tyres), its programs, `rkDone`; and daylight: `day` in `rkDone` gives a sun with crisp shadows on everything, people too |
 | `range-town.js` | the zombies' first arena: a ruined block at night, its shops, cars, baked light, fires and sky. It hooks into `range-gl.js` (`w.build` and what that answers). `rtTop`: how high things really are |
+| `range-isle.js` | the zombies' second arena: a small harbour island at dusk, its lighthouse, the ferry out |
+| `range-yard.js` | the yard of Team Deathmatch: the same turned half round, so neither end is better; red starts in the west |
 | `range-match.js` | the zombies' rules for one to four players, 30 steps a second, nothing drawn: who is there, where a shot hits, heads by hits, bites, climbing, blood thirst, the brute, cards (`RM_CARDS`), the lift, waves, the way to you, going down and being picked up |
 | `range-blast.js` | what blows up: grenades in hand and in the air, red barrels, cars that burn like a fuse, what an explosion does and how it looks |
+| `range-supply.js` | ammunition: what a bag holds and what lies about (`RL_KINDS`: how much, how long), who leaves some, the box after a wave, air drops, and the flare that calls the dead; then how it sounds and reads. The rules part ends at "To the eye" |
+| `range-cargo.js` | how those things look: bag, healing pack, box and lid, parachute, flare, red smoke |
+| `range-saw.js` | the M249 in your hands, and how a soldier holds it and the two sniper rifles |
+| `range-map.js` | the map in the corner: a place from above, drawn once from what stands in it, and the marks on it |
 | `range-horde.js` | how that looks and reads: the events `RG_MORE.horde` (alone) and `RG_MORE.squad` (online), the print, Tab |
 | `range-noise.js` | how it sounds: the street, the zombies, blasts. No held tones in the street: they were heard as machine beeps |
+| `range-teams.js` | Team Deathmatch's rules: who comes back where, what a hit does, the score; nothing drawn above "To the eye" |
+| `range-sides.js` | how that looks and reads: the print, the result, the lobby's two columns |
 | `range-lobby.js` | the squad's part of the menu: servers, squads, who sits where. The connection is Pool's (`pool-net.js`) |
 | `range-net.js` | the squad online, over Pool's connection: tables, your own steps at once and set right by the server, everybody else a tenth of a second ago. Its first part is what server and tab do alike |
 | `range-squad.js` | a teammate: his body, kit and mask, his poses, his gun, his name over him |
 | `rules.js` | gives Node the rules out of these files, without the drawing: `mp-server/range.js` plays a squad's match with them |
+| `teams-local.js` | the same for Team Deathmatch |
 | `squad-local.js` | try the squad alone: a server for this PC only, bots as mates, and the game |
 | `range-body.js` | the zombies' bodies: sculpted from lumps, meshed in three sizes and a coarse one for shadows, painted once by the GPU in five outfits, posed, lit. The riot officer's gear is meshes of its own, his helmet the first part of them, so that it can come off. |
 | `load.js`, `range-bot.js`, `range-verify.js`, `host-run.js`, `perf-check.js`, `reinsert.js` | the tools above. Keystorm's run and `tools/page-perf.js` borrow `boot` from `host-run.js` |
@@ -92,6 +118,17 @@ userscript: `pool-gpu.js` (WebGL2), `pool-sound.js`, and `ppRandom`.
 - **A body is limited by its triangles, not its pixels.** `RB_TALL` says how tall it must stand for each mesh; keep a triangle at several pixels.
 - **One name, one thing, in every file.** The userscript is one scope: a second `function` of the same name silently replaces the first. A helper called `rgSheet` like the
   settings' own broke the whole range there, while the pages that load fewer files looked fine. Check with the real page (`range.html`), not only the still ones.
+- **A depth picture (`sampler2DShadow`) can only be asked in a fragment shader.** In a vertex shader Direct3D has no such instruction: it links, and at the first draw the whole
+  context is lost, after which Chrome refuses WebGL to the page.
+- **`gl.getExtension` waits for everything under way.** Ask at the start (`rglInit`); in the middle of loading it once took 0.8 s.
+- **An Intel chip may leave out a block of 8 by 4 pixels** where the depth drawn first and the surface over it are rounded differently. By day the first pass has a little tolerance (`rglDraw`).
+- **Another place** is a card in `RK_PLACES` (`range-place.js`), and for the zombies a name in `RH_PLACES`. Its rules part ends at the heading "What stands there": the server reads that far.
+- **A roof you can stand on is a deck** (`w.decks`: middle, turn, half sizes, height, slope); what is under it stays free. Anything you can climb onto must lead somewhere you can leave again: `test-range.js body`.
+- **Metal that is hit does not ring.** `sndHole` in `range-sound.js`: a crack, many short modes at once, loose rattle. A few clear notes with a long tail were heard as a drum: a damped car panel loses 0.1 to 0.2 of its
+  energy, only bare steel that hangs free (0.001) rings.
+- **Ammunition runs through both sides' steps.** `p.bag` is part of what a tab and the server compare (`rnMe`); who picks something up is the server's to say, and reaches the tab as a correction. `RL_KINDS` and `gets`/`keep` in `RG_GUNS` set how scarce it is: play shifts with bots before changing them.
+- **A new place needs `w.caches` and `w.drops`**: free ground you can reach, 2.4 m from any gate, for a drop with open sky over it.
+- **Over Remote Desktop every page runs at 32 pictures a second.** Judge the speed by the chip's time (F2 in `zombies.html`), not by the pictures.
 - **Another event** is a card in `RG_MORE` (`range-core.js` says what it may bring); the range itself then needs no change.
 - **Office PCs come first.** `B.ease` is how much detail the bodies get: 0 all, 1 an office PC's, 2 the least. A chip named in `RB_OFFICE` starts at 1 and with
   half-size sheets; late frames lower it a step at a time, before `pglPace` touches the sharpness. Measure a change at 1, and against the hall alone.

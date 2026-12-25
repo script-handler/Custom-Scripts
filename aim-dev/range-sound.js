@@ -12,6 +12,13 @@
     function sndTock(o, t, a, f, ms, hard) { f *= sndVary(0.05); a *= sndVary(0.08); sndPush(o, 0.9 - 0.5 * hard, 0.34 * a * hard, t); [[1, 1, 0.55], [1.58, 0.8, 0.42], [2.37, 0.55, 0.3], [3.9, 0.36, 0.17 * hard], [6.3, 0.22, 0.08 * hard]].forEach(([k, m, v]) => sndRing(o, f * k * sndVary(0.03), ms * m * 1.9, v * a, t)); sndHiss(o, 350, 2600 + 1800 * hard, 9 + ms * 0.4, 0.75 * a, t); }
     // Something slid along something else: not one hiss but many small catches, on a hollow body of pitch f; coil: how much spring there is in it.
     function sndRub(o, t, ms, a, f, gap, coil) { sndHiss(o, 300, 2300, ms, 0.5 * a, t, true); for (let d = 0; d < ms; d += gap * 0.25 * (0.5 + Math.random())) { const q = a * Math.sin(Math.PI * Math.min(1, (d + 2) / ms)) * (0.3 + 0.7 * Math.random()); sndRing(o, f * sndVary(0.12), 9, 0.1 * q, t + d); sndRing(o, f * 2.6 * sndVary(0.12), 5, 0.07 * q, t + d); if (coil) sndRing(o, f * 4.1 * sndVary(0.05), 14, 0.3 * coil * q, t + d); } }
+    // A panel round where it is struck: n places from f to g Hz, uneven, too many for a note. Each dies in 2.2 / (loss x Hz) s: bare steel that hangs free loses 0.001 and rings like a bell, a car's damped panel 0.1 to 0.2.
+    const sndPanel = (f, g, n, loss, lean) => Array.from({ length: n }, (_, i) => { const hz = f * Math.pow(g / f, (i + Math.random()) / n); return [hz, Math.min(95, Math.max(5, 2200 / (loss * hz))), (Math.random() < 0.5 ? -1 : 1) * (0.45 + 0.55 * Math.random()) * Math.pow(f / hz, lean)]; });
+    // A bullet through metal: the crack of the hole, the hollow behind it (low), its skin (high), then what is loose in there.
+    function sndHole(ms, low, high, crack, loose) {
+        const o = sndNew(ms); sndPush(o, 0.16, 0.9 * crack, 0); sndHiss(o, 1900, 12000, 5, 2.2 * crack, 0); sndHiss(o, 600, 5200, 17, 1.7 * crack, 0.3); sndRings(o, low[0], low[1], 0.4); sndRings(o, high[0], high[1], 0.2);
+        for (let t = 13 + 9 * Math.random(), a = loose; t < ms - 40 && a > 0.03; t += 7 + 30 * Math.random(), a *= 0.55 + 0.25 * Math.random()) { sndHiss(o, 1500, 8000, 6 + 7 * Math.random(), 1.5 * a, t); sndRings(o, sndPanel(1500, 6500, 8, 0.03, 0.1), 0.16 * a, t); } return o;
+    }
     const RG_WOOD = [[196, 62, 0.3], [334, 46, 0.34], [618, 30, 0.28], [1130, 16, 0.16], [2050, 8, 0.08]];
     Object.assign(SND_MAKE, {
         pistol() {
@@ -40,6 +47,13 @@
             sndBlast(o, 0.2, -0.4, 4.2); sndHiss(o, 3000, 11000, 9, 0.3, 4.2); sndTock(o, 34, 0.35, 420, 14, 0.7);
             return o;
         },
+        // The machine gun: the carbine's round out of a heavier gun, its bolt running home and the belt pulled on with every shot.
+        saw() {
+            const o = sndNew(400);
+            sndBlast(o, 0.52 * sndVary(0.08), 1.6, 0); sndBlast(o, 2.2, 0.75, 0.35); sndThump(o, 190 * sndVary(0.05), 54, 130, 1.35, 0.2); sndHiss(o, 240, 3000, 56, 1.8, 0.1); sndHiss(o, 2600, 10000, 6, 0.8, 0); sndHiss(o, 80, 620, 170, 1, 1);
+            sndTock(o, 26, 0.45, 310, 16, 0.8); for (let i = 0; i < 3; i++) sndHiss(o, 2400, 8000, 5, 0.32, 34 + 9 * i + 5 * Math.random());
+            return o;
+        },
         // The rifles. The long one cracks: the muzzle, the bullet's own wave after it, then the whole tunnel. The .50 is a door slammed on
         // your chest, its barrel running home behind it.
         bolt() {
@@ -60,10 +74,13 @@
         breath(k) { const o = sndNew(k > 0.9 ? 520 : 760), n = k > 0.9 ? 460 : k > 0.5 ? 720 : 520; sndHiss(o, k > 0.9 ? 900 : 500, k > 0.9 ? 3600 : 2300, n, k > 0.5 ? 0.9 : 0.55, 0, true); return o; },
         // The case on the concrete, off to the right, a few bounces. A rifle's is bigger and lower.
         brass(k) { const o = sndNew(k > 0.5 ? 520 : 900), p = sndVary(0.08) * (k > 0.5 ? 1 : 0.56), z = k > 0.5 ? 1 : 1.5; [0, 118, 201, 256, 292].map(t => t * z).forEach((t, i) => { const a = Math.pow(0.62, i) * sndVary(0.25); sndRings(o, [[4820, 74, 0.4], [7350, 48, 0.3], [9900, 30, 0.2], [2900, 26, 0.1]], a, t * sndVary(0.05), p); sndPush(o, 0.12, 0.3 * a, t); }); return o; },
-        // What a bullet meets: a painted board (and the head's steel plate), plywood, a drum, concrete.
+        // What a bullet meets: a painted board (and the head's steel plate), plywood, metal, concrete.
         board(k) { const o = sndNew(k > 0.9 ? 700 : 300); sndPush(o, 0.5, 0.8, 0); sndRings(o, RG_WOOD, 1.1, 0, 1.25); sndHiss(o, 900, 6000, 14, 0.7, 0); if (k > 0.9) sndRings(o, [[1244, 520, 0.2], [2489, 360, 0.24], [3380, 260, 0.13], [5230, 150, 0.08]], 1, 0.6); return o; },
         ply() { const o = sndNew(280); sndPush(o, 1, 0.75, 0); sndRings(o, RG_WOOD, 1.2, 0); sndHiss(o, 400, 2800, 26, 0.8, 0); sndHiss(o, 1200, 5000, 90, 0.12, 18); return o; },
-        drum() { const o = sndNew(900); sndPush(o, 0.3, 0.8, 0); sndRings(o, [[148, 420, 0.4], [392, 380, 0.3], [731, 460, 0.3], [1318, 320, 0.24], [2210, 210, 0.18], [3620, 120, 0.12]], 1, 0); sndHiss(o, 2000, 9000, 10, 0.6, 0); return o; },
+        // Metal: a car's thin side, a container's wall, a barrel with fuel in it.
+        sheet: () => sndHole(260, [sndPanel(210, 800, 9, 0.10, 0.1), 0.10], [sndPanel(900, 7600, 54, 0.013, 0.05), 0.085], 0.62, 0.42),
+        wall: () => sndHole(380, [sndPanel(150, 640, 12, 0.060, 0.1), 0.105], [sndPanel(700, 6000, 56, 0.011, 0.12), 0.085], 0.52, 0.30),
+        drum: () => sndHole(260, [sndPanel(170, 620, 11, 0.080, 0.1), 0.13], [sndPanel(760, 6000, 44, 0.022, 0.15), 0.085], 0.56, 0.18),
         stone(k) {
             const o = sndNew(460); sndPush(o, 0.25, 0.9, 0); sndHiss(o, 1200, 9000, 16, 1.3, 0); sndHiss(o, 700, 4000, 120, 0.2, 10);
             // One in a few sings off across the hall.
@@ -78,11 +95,11 @@
         // and across, then what it meets (1 a board, 0 steel, between them a wall).
         jump() { const o = sndNew(240); sndHiss(o, 260, 1700, 60, 0.7, 0); sndThump(o, 110, 62, 50, 0.6, 0); sndHiss(o, 900, 4200, 150, 0.3, 40, true); return o; },
         land(k) { const o = sndNew(300); [0, 24 * sndVary(0.3)].forEach((t, i) => { sndThump(o, 134, 46, 90 + 40 * k, (0.7 + 0.6 * k) * (i ? 0.7 : 1), t); sndHiss(o, 200, 1900, 60, 0.3 + 0.7 * k, t + 1); }); sndHiss(o, 700, 3400, 100, 0.24, 40, true); return o; },
-        vault(k) { const o = sndNew(k > 0.9 ? 700 : 420); sndPush(o, 0.9, 0.8, 0); sndHiss(o, 600, 4000, 16, 0.8, 0); if (k > 0.9) sndRings(o, [[148, 300, 0.3], [392, 220, 0.2], [731, 200, 0.14], [1318, 120, 0.08]], 0.8, 0); else sndRings(o, RG_WOOD, 0.8, 0, 1.1); sndHiss(o, 700, 3800, 260, 0.4, 50, true); return o; },
+        vault(k) { const o = sndNew(k > 0.9 ? 700 : 420); sndPush(o, 0.9, 0.8, 0); sndHiss(o, 600, 4000, 16, 0.8, 0); if (k > 0.9) { sndRings(o, sndPanel(140, 600, 12, 0.07, 0.2), 0.15, 0); sndRings(o, sndPanel(700, 4200, 24, 0.03, 0.4), 0.05, 0); } else sndRings(o, RG_WOOD, 0.8, 0, 1.1); sndHiss(o, 700, 3800, 260, 0.4, 50, true); return o; },
         duck() { const o = sndNew(220); sndHiss(o, 450, 3000, 190, 0.8, 0, true); sndHiss(o, 160, 900, 90, 0.4, 70, true); return o; },
         roll() { const o = sndNew(780); sndHiss(o, 420, 3000, 600, 0.55, 0, true); [[90, 0.7], [270, 1], [430, 0.8], [600, 0.7]].forEach(([t, a]) => { sndThump(o, 112, 48, 95, a, t * sndVary(0.08)); sndHiss(o, 160, 1300, 70, 0.6 * a, t); }); return o; },
         swing() { const o = sndNew(420); sndRings(o, [[5150, 130, 0.09], [7720, 90, 0.07], [10300, 50, 0.04]], 1, 26); sndHiss(o, 2600, 9000, 60, 0.35, 10, true); sndHiss(o, 420, 2300, 150, 1.5, 84, true); sndHiss(o, 1900, 8000, 104, 0.9, 112, true); return o; },
-        slash(k) { const o = sndNew(420), wood = k > 0.1; sndPush(o, 0.7, 1, 0); sndHiss(o, 1500, 9000, 34, 1.7, 0); sndHiss(o, 700, 5200, 120, 0.7, 6, true); if (wood) { sndThump(o, 210, 82, 70, 0.8, 0); sndRings(o, RG_WOOD, 0.5 + 0.5 * k, 0, 1.12); } else sndRings(o, [[3350, 190, 0.2], [5240, 130, 0.2], [8100, 80, 0.14]], 1.1, 0); return o; },
+        slash(k) { const o = sndNew(420), wood = k > 0.1; sndPush(o, 0.7, 1, 0); sndHiss(o, 1500, 9000, 34, 1.7, 0); sndHiss(o, 700, 5200, 120, 0.7, 6, true); if (wood) { sndThump(o, 210, 82, 70, 0.8, 0); sndRings(o, RG_WOOD, 0.5 + 0.5 * k, 0, 1.12); } else { sndRings(o, sndPanel(1500, 9000, 40, 0.008, 0.1), 0.09, 0); sndHiss(o, 2600, 9000, 90, 0.5, 4, true); } return o; },
         // Hands on a gun: every touch its own sound, played as the hand gets there (rgHands). k: how big and heavy the gun is, 0.1 a pistol, 1 the .50.
         cloth(k) { const o = sndNew(340), n = 200 + 90 * Math.random(); k = 0.3 + 0.7 * k; sndHiss(o, 260, 1500, n, 0.8 * k, 0, true); sndHiss(o, 700, 2600, n * 0.6, 0.35 * k, n * 0.35, true); return o; },
         grasp() { const o = sndNew(160); sndTock(o, 0, 0.55, 190, 22, 0.15); sndHiss(o, 240, 1500, 60, 0.6, 2); sndHiss(o, 600, 2200, 70, 0.25, 40, true); return o; },
@@ -121,8 +138,8 @@
         // The bell on the wall: struck once for each medal's step.
         bell(k) { const o = sndNew(2600), n = Math.max(1, Math.round(k * 3)); for (let i = 0; i < n; i++) { sndPush(o, 0.5, 0.4, i * 260); sndRings(o, [[587, 2200, 0.3], [1180, 1500, 0.26], [1764, 1000, 0.18], [2950, 600, 0.12], [4400, 260, 0.08]], 0.9, i * 260, 1 + i * 0.122); } return o; }
     });
-    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], smg: [0.8, 0.55], shotgun: [1.15, 0.9], rifle: [0.92, 0.7], bolt: [1.1, 0.95], lynx: [1.25, 1], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.42, 0.7], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.2, 0.3], slash: [0.34, 0.6], cloth: [0.10, 0.25], grasp: [0.13, 0.25], catch: [0.16, 0.25], magout: [0.19, 0.25], magfall: [0.16, 0.5], magwell: [0.19, 0.25], magin: [0.22, 0.3], tug: [0.14, 0.2], rackback: [0.20, 0.3], rackhome: [0.20, 0.35], pin: [0.24, 0.3], toss: [0.26, 0.3], clink: [0.36, 0.55], fetch: [0.14, 0.2], shellin: [0.18, 0.25], shellhome: [0.19, 0.3], pumpback: [0.24, 0.4], pumphome: [0.24, 0.45], hull: [0.12, 0.5], boltup: [0.19, 0.3], boltback: [0.22, 0.35], press: [0.19, 0.25], bolthome: [0.22, 0.35], boltdown: [0.20, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
-    Object.assign(SND_KEEP, { clink: 4, smg: 6, rifle: 6, brass: 5, step: 5 });
+    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], smg: [0.8, 0.55], shotgun: [1.15, 0.9], rifle: [0.92, 0.7], saw: [0.95, 0.7], bolt: [1.1, 0.95], lynx: [1.25, 1], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.46, 0.35], sheet: [0.48, 0.35], wall: [0.5, 0.45], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.2, 0.3], slash: [0.34, 0.6], cloth: [0.10, 0.25], grasp: [0.13, 0.25], catch: [0.16, 0.25], magout: [0.19, 0.25], magfall: [0.16, 0.5], magwell: [0.19, 0.25], magin: [0.22, 0.3], tug: [0.14, 0.2], rackback: [0.20, 0.3], rackhome: [0.20, 0.35], pin: [0.24, 0.3], toss: [0.26, 0.3], clink: [0.36, 0.55], fetch: [0.14, 0.2], shellin: [0.18, 0.25], shellhome: [0.19, 0.3], pumpback: [0.24, 0.4], pumphome: [0.24, 0.45], hull: [0.12, 0.5], boltup: [0.19, 0.3], boltback: [0.22, 0.35], press: [0.19, 0.25], bolthome: [0.22, 0.35], boltdown: [0.20, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
+    Object.assign(SND_KEEP, { clink: 4, smg: 6, rifle: 6, saw: 6, brass: 5, step: 5, sheet: 6, wall: 5, drum: 5 });
     SND_LOOPS.range = rgHall; SND_LOOPS.tunnel = () => rgHall(true);
     SND_ROOMS.tunnel = { size: [15, 118, 6], low: 2.9, high: 1.1, wet: 0.85 };
     // The hall, 24 s: air in the ducts, a lamp's hum, other lanes a wall away, and somebody's radio on a shelf: a slow synth

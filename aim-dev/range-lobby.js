@@ -28,8 +28,8 @@
         if (!st.tables) return note + sub('Looking for squads. If nothing appears, the server needs the latest version.') + '<div class="rg-foot">' + btn('ry:off', 'Disconnect') + '</div>';
         if (teams) return rySides(st, null, h);
         const others = (N.lobby || []).length, open = st.tables.filter(t => t.kind !== 'teams' && t.names.length < t.size);
-        return note + (open.length ? list(open.map(t => row(ryEsc(t.host), t.names.length + ' of ' + t.size + (t.live ? ', on wave ' + (t.wave || 1) : ', waiting to start'), btn('ry:join:' + t.id, 'Join', 1))).join('')) : sub('No open squads. ' + (others ? others + ' colleague' + (others > 1 ? 's' : '') + ' online.' : 'Nobody else is online yet.'))) +
-            '<div class="rg-foot"><div class="rg-opts" role="radiogroup" aria-label="Seats">' + [2, 3, 4].map(n => '<button type="button" class="rg-opt" role="radio" data-act="ry:size:' + n + '" aria-checked="' + (ryS.size === n) + '" aria-pressed="' + (ryS.size === n) + '">' + n + '</button>').join('') + '</div>' + btn('ry:host', 'Open a squad', !open.length) + '</div>';
+        return note + (open.length ? list(open.map(t => row(ryEsc(t.host), (rhAt(t.place) === t.place && RH_PLACES.length > 1 ? RK_PLACES[t.place].name + ', ' : '') + t.names.length + ' of ' + t.size + (t.live ? ', on wave ' + (t.wave || 1) : ', waiting to start'), btn('ry:join:' + t.id, 'Join', 1))).join('')) : sub('No open squads. ' + (others ? others + ' colleague' + (others > 1 ? 's' : '') + ' online.' : 'Nobody else is online yet.'))) +
+            rgWhere(C) + '<div class="rg-foot"><div class="rg-opts" role="radiogroup" aria-label="Seats">' + [2, 3, 4].map(n => '<button type="button" class="rg-opt" role="radio" data-act="ry:size:' + n + '" aria-checked="' + (ryS.size === n) + '" aria-pressed="' + (ryS.size === n) + '">' + n + '</button>').join('') + '</div>' + btn('ry:host', 'Open a squad', !open.length) + '</div>';
     }
     // Drawn again when something changed, never under a half-typed address; the focus stays where it was.
     function ryShow() {
@@ -37,12 +37,12 @@
         const act = had && had.dataset.act; rgUi(); if (act) { const b = [...S.ui.querySelectorAll('[data-act]')].find(q => q.dataset.act === act); if (b) b.focus({ preventScroll: true }); }
     }
     const ryId = () => { const T = typeof rnState === 'function' && rnState().table; return T && T.kind === 'teams' ? 'teams' : 'squad'; };
-    function ryOn(what) { const S = rgS; if (what === 'begin') { if (S.on && S.state !== 'run') rgPlay(ryId()); } else if (rgOnline() && !rnRun()) rgMenu(); else ryShow(); }
+    function ryOn(what) { const S = rgS; if (what === 'begin') { if (S.on && S.state !== 'run') rgPlay(ryId()); } else if (rgOnline() && !rnRun()) rgMenu(); else if (S.on && S.state === 'menu' && rgCard(S.pick).lobby && rgHallOf(S.pick) !== S.at) rgMenu(); else ryShow(); }    // the table's place is another: there at once, so that it is made before it begins
     function ryGo() { const st = typeof rnState === 'function' ? rnState() : null, T = st && st.table; if (!T) return; if (T.live) { if (st.on) rgPlay(ryId()); } else if (T.you === T.host && (T.kind === 'teams' ? ['red', 'blue'].every(s => T.seats.some(q => q && q.name && q.side === s)) : T.seats.length > 1)) rnBegin(); }
     function ryAct(rest) {
         const i = rest.indexOf(':'), a = i < 0 ? rest : rest.slice(0, i), v = i < 0 ? '' : rest.slice(i + 1);
         if (a === 'connect') { const el = document.getElementById('rg-server'); userPreferences.poolNetServer = String((el && el.value) || '').trim(); userPreferences.poolNetAuto = true; rySave(); if (el) el.blur(); poolNetConnect(userPreferences.poolNetServer); }
         else if (a === 'srv') { userPreferences.poolNetServer = v; userPreferences.poolNetAuto = true; rySave(); poolNetConnect(v); } else if (a === 'find') poolNetFind(true); else if (a === 'trust') { poolNetTrust(); return; }
-        else if (a === 'off') { userPreferences.poolNetAuto = false; rySave(); poolNetDisconnect(); } else if (a === 'size') ryS.size = +v; else if (a === 'host') { if (rgCard(rgS.pick).kind === 'teams') rnHost(8, 'teams'); else rnHost(ryS.size); } else if (a === 'sit') rnSit(v.split(':')[0], +v.split(':')[1]); else if (a === 'join') rnJoin(v); else if (a === 'begin') rnBegin(); else if (a === 'leave') rnLeave(); else if (a === 'play') { ryGo(); return; }
+        else if (a === 'off') { userPreferences.poolNetAuto = false; rySave(); poolNetDisconnect(); } else if (a === 'size') ryS.size = +v; else if (a === 'host') { if (rgCard(rgS.pick).kind === 'teams') rnHost(8, 'teams'); else rnHost(ryS.size, 'squad', rhPlace()); } else if (a === 'sit') rnSit(v.split(':')[0], +v.split(':')[1]); else if (a === 'join') rnJoin(v); else if (a === 'begin') rnBegin(); else if (a === 'leave') rnLeave(); else if (a === 'play') { ryGo(); return; }
         ryShow();
     }

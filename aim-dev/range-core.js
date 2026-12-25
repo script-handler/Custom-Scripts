@@ -14,15 +14,20 @@
     // A scoped rifle: sway: the degrees its scope wanders as you breathe; bolt: worked by hand after a shot, the eye off the scope.
     // Against the living: hurt: health a bullet, or each pellet, takes close by; range: [m to which it keeps that, m from which only a share is left, that share]; through: what is left of it
     // behind a body; pierce: what a vest lets through (0.3); draw: s until it is up; pace: how fast you are with it.
+    // In a match the rounds come out of a bag (r.bag): keep: the most it holds for this gun, gets: how many you begin with. In the halls there is always more.
     const RG_GUNS = {
-        pistol: { name: 'Pistol', mag: 15, gap: 0.13, reload: 1.25, auto: false, kick: 1.15, spread: 0.22, bloom: 0.55, hurt: 34, range: [14, 34, 0.55], draw: 0.28, pace: 1 },
-        smg:    { name: 'SMG', mag: 30, gap: 0.08, reload: 1.7, auto: true, kick: 0.5, spread: 0.4, bloom: 0.3, hurt: 22, range: [16, 36, 0.5], draw: 0.4, pace: 0.98 },
-        shotgun: { name: 'Shotgun', mag: 6, gap: 0.75, reload: 2.6, auto: false, kick: 4.4, spread: 7.2, bloom: 0, tight: 0.42, sight: 12, settle: 7, pellets: 44, pump: true, shell: 0.46, hurt: 28, range: [7, 18, 0.25], through: 0.75, draw: 0.5, pace: 0.95 },
-        rifle:  { name: 'Rifle', mag: 30, gap: 0.1, reload: 2.1, auto: true, kick: 0.82, spread: 0.28, bloom: 0.2, tight: 0.1, sight: 11, hurt: 45, range: [34, 60, 0.75], through: 0.6, pierce: 0.5, draw: 0.5, pace: 0.94 },
+        pistol: { name: 'Pistol', mag: 15, gap: 0.13, reload: 1.25, auto: false, kick: 1.15, spread: 0.22, bloom: 0.55, hurt: 34, range: [14, 34, 0.55], draw: 0.28, pace: 1, keep: 150, gets: 45 },
+        smg:    { name: 'SMG', mag: 30, gap: 0.08, reload: 1.7, auto: true, kick: 0.5, spread: 0.4, bloom: 0.3, hurt: 22, range: [16, 36, 0.5], draw: 0.4, pace: 0.98, keep: 400, gets: 150 },
+        shotgun: { name: 'Shotgun', mag: 6, gap: 0.75, reload: 2.6, auto: false, kick: 4.4, spread: 7.2, bloom: 0, tight: 0.42, sight: 12, settle: 7, pellets: 44, pump: true, shell: 0.46, hurt: 28, range: [7, 18, 0.25], through: 0.75, draw: 0.5, pace: 0.95, keep: 100, gets: 18 },
+        rifle:  { name: 'Rifle', mag: 30, gap: 0.1, reload: 2.1, auto: true, kick: 0.82, spread: 0.28, bloom: 0.2, tight: 0.1, sight: 11, hurt: 45, range: [34, 60, 0.75], through: 0.6, pierce: 0.5, draw: 0.5, pace: 0.94, keep: 350, gets: 90 },
         nade:   { name: 'Grenade', nade: true, mag: 1, gap: 0.3, reload: 0, auto: false, kick: 0, spread: 1.2, bloom: 0 },
-        bolt:   { name: 'Bolt-action', mag: 5, gap: 1.2, reload: 2.3, auto: false, kick: 2.6, spread: 3.2, bloom: 0, tight: 0.002, sight: 10, settle: 9, sway: 0.075, bolt: true, hurt: 170, range: [90, 140, 0.8], through: 0.8, pierce: 0.8, draw: 0.6, pace: 0.9 },
-        lynx:   { name: 'Semi-auto .50', mag: 5, gap: 0.36, reload: 3.4, auto: false, kick: 5.4, spread: 4, bloom: 1.5, tight: 0.005, sight: 8, settle: 5, sway: 0.105, hurt: 260, range: [110, 160, 0.85], through: 0.9, pierce: 1, draw: 0.8, pace: 0.86 }
-    };
+        bolt:   { name: 'Bolt-action', mag: 5, gap: 1.2, reload: 2.3, auto: false, kick: 2.6, spread: 3.2, bloom: 0, tight: 0.002, sight: 10, settle: 9, sway: 0.075, bolt: true, hurt: 170, range: [90, 140, 0.8], through: 0.8, pierce: 0.8, draw: 0.6, pace: 0.9, keep: 50, gets: 15 },
+        lynx:   { name: 'Semi-auto .50', mag: 5, gap: 0.36, reload: 3.4, auto: false, kick: 5.4, spread: 4, bloom: 1.5, tight: 0.005, sight: 8, settle: 5, sway: 0.105, hurt: 260, range: [110, 160, 0.85], through: 0.9, pierce: 1, draw: 0.8, pace: 0.86, keep: 50, gets: 10 },
+        // Out of an air drop only (special, as the two rifles above are in a match): one at a time, gone when it is empty. belt: fed from a box of 100, its lid opened to load.
+        saw:    { name: 'M249', mag: 100, gap: 0.072, reload: 5.2, auto: true, belt: true, kick: 0.6, spread: 0.6, bloom: 0.13, tight: 0.16, sight: 8, hurt: 38, range: [32, 64, 0.7], through: 0.6, pierce: 0.45, draw: 0.85, pace: 0.82, keep: 300, gets: 200 }
+    }, RG_SPECIAL = ['saw', 'bolt', 'lynx'];
+    // A healing pack: how many you can carry, s to put one on (slowly on foot, no shooting), what it gives back.
+    const RG_KIT = { most: 3, T: 2.6, gives: 65 };
     // What is left of a bullet's force after d metres.
     const rgForce = (G, d) => { const [a, b, k] = G.range || [998, 999, 1]; return 1 - (1 - k) * Math.max(0, Math.min(1, (d - a) / (b - a))); };
     // A gun's card: four bars of ten, worked out from the numbers above, so whatever changes those moves them. One pull of the trigger; how true it shoots; how quick it is to use; how far it carries.
@@ -111,19 +116,22 @@
         return (v >= 0 && v < 0.62 && a < 0.17 + 0.13 * v) || (v >= 0.62 && v < 0.84 && a < 0.25 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.62) / 0.24, 2)))) || (v >= 0.8 && v < 0.92 && a < 0.06) ? 1 : 0;
     }
     // Along a ray: the first solid, floor or roof. { d, n, kind }
-    function rgCast(w, o, d) {
+    // all: what stands open, water and nets, stops it too.
+    function rgCast(w, o, d, all) {
         let best = { d: 200, n: [0, 0, 1], kind: 'none' };
         if (d[2] < 0) best = { d: -o[2] / d[2], n: [0, 0, 1], kind: 'floor' }; else if (d[2] > 0 && !w.soft) best = { d: (RG_ROOF - o[2]) / d[2], n: [0, 0, -1], kind: 'roof' };
         for (const s of w.solids) {
-            let a = 0, b = best.d, ax = -1;
+            if (s.open && !all) continue; let a = 0, b = best.d, ax = -1;
             for (let i = 0; i < 3 && a <= b; i++) {
-                const lo = i === 0 ? s.x0 : i === 1 ? s.y0 : 0, hi = i === 0 ? s.x1 : i === 1 ? s.y1 : s.h;
+                const lo = i === 0 ? s.x0 : i === 1 ? s.y0 : s.lo || 0, hi = i === 0 ? s.x1 : i === 1 ? s.y1 : s.h;
                 if (Math.abs(d[i]) < 1e-9) { if (o[i] < lo || o[i] > hi) a = Infinity; continue; }
                 const t0 = (lo - o[i]) / d[i], t1 = (hi - o[i]) / d[i], n = Math.min(t0, t1), f = Math.max(t0, t1);
                 if (n > a) { a = n; ax = i; } if (f < b) b = f;
             }
             if (a <= b && ax >= 0 && a < best.d) { const n = [0, 0, 0]; n[ax] = d[ax] > 0 ? -1 : 1; best = { d: a, n, kind: s.kind }; }
         }
+        // Roofs and all else that is a slanting board (range-climb.js).
+        if (w.decks) { rgIndex(w); for (const q of w.decks) { const x = o[0] - q.x, y = o[1] - q.y, u = x * q.c - y * q.s, v = x * q.s + y * q.c, du = d[0] * q.c - d[1] * q.s, dv = d[0] * q.s + d[1] * q.c, A = q.sx || 0, B = q.sy || 0, k = d[2] - A * du - B * dv; if (Math.abs(k) < 1e-9) continue; const t = (q.z - (k > 0 ? q.t : 0) + A * u + B * v - o[2]) / k; if (t > 1e-6 && t < best.d && Math.abs(u + du * t) < q.hx && Math.abs(v + dv * t) < q.hy) { const l = (k < 0 ? 1 : -1) / Math.hypot(A, B, 1); best = { d: t, n: [-(A * q.c + B * q.s) * l, (A * q.s - B * q.c) * l, l], kind: q.kind || 'metal' }; } } }
         return best;
     }
     const rgDir = (yaw, pitch) => [Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch)];
@@ -131,8 +139,9 @@
     // ── A run ─────────────────────────────────────────────────────────
     const rgMode = id => (RG_COURSES[id] ? 'course' : RG_MORE[id] ? 'more' : rgPts(id) ? 'line' : 'draw');
     // mode: 'course' (id says which), or an event by its own name: 'line', 'long', 'draw'.
-    function rgNew(mode, id, rnd) {
-        id = id || mode; mode = rgMode(id); const C = rgCard(id), w = C.world ? C.world() : rgWorld(C.map || RG_HALL), gun = RG_GUNS[C.gun]; w.signs = C.map && C.far;
+    // place: where, if the event can be had in more than one.
+    function rgNew(mode, id, rnd, place) {
+        id = id || mode; mode = rgMode(id); const C = rgCard(id), w = C.world ? C.world(place) : rgWorld(C.map || RG_HALL), gun = RG_GUNS[C.gun]; w.signs = C.map && C.far;
         return { mode, id, C, w, gun, arm: C.gun, mags: {}, work: false, sway: [0, 0], lung: 1, gasp: 0, held: false, amp: 1, rnd: rnd || Math.random, phase: 'ready', count: 3, t: 0, clock: 0, x: w.start[0], y: w.start[1], z: 0, vx: 0, vy: 0, vz: 0, act: null, leap: 0, rest: 0, spent: 0, low: false, duck: 0, yaw: w.face || 0, pitch: 0, walked: 0, ads: 0,
             ammo: gun.mag, reload: 0, cool: 0, kick: [0, 0], bloom: 0, shots: 0, hits: 0, heads: 0, nos: 0, struck: 0, streak: 0, best: 0, score: 0, called: {}, over: false, ev: [], next: 0,
             splits: {}, round: 0, times: [], fs: 0, draw: 'idle', until: 0, goAt: 0, last: -1 };
@@ -155,15 +164,16 @@
         const G = r.gun, die = Math.exp(-(G.settle || 9) * dt); r.kick[0] *= die; r.kick[1] *= die; r.bloom = Math.max(0, r.bloom - 4.5 * dt); r.cool = Math.max(0, r.cool - dt);
         // The bolt is worked with the eye off the scope, once you have seen where the shot went.
         if (r.work && !r.cool) r.work = false;
-        r.ads += ((inp.ads && !G.nade && !r.reload && !r.act && !(r.work && r.cool > 0.42 && r.cool < G.gap - 0.16) ? 1 : 0) - r.ads) * Math.min(1, dt * (G.sight || 14));
+        r.ads += ((inp.ads && !G.nade && !r.reload && !r.mend && !r.act && !(r.work && r.cool > 0.42 && r.cool < G.gap - 0.16) ? 1 : 0) - r.ads) * Math.min(1, dt * (G.sight || 14));
         if (G.sway) rgBreathe(r, dt, inp.run);
+        if (r.kits) rgMend(r, dt, inp);
         const arms = rgArms(r); if (inp.arm !== undefined && arms) { let i = inp.arm; if (i === 'next') for (i = (arms.indexOf(r.arm) + 1) % arms.length; !rgHas(r, arms[i]); i = (i + 1) % arms.length); rgTake(r, arms[i]); }
         if (r.phase === 'ready') { const was = Math.ceil(r.count); r.count -= dt; if (r.count <= 0) rgStart(r); else if (Math.ceil(r.count) !== was) rgSay(r, 'count', { n: Math.ceil(r.count) }); return; }
         if (r.phase !== 'run') return;
         r.clock += dt;
         if (r.mode === 'course' || r.mode === 'more') rgMove(r, dt, inp);
         if (r.reload) { r.reload = Math.max(0, r.reload - dt); if (r.load && inp.trig) r.load.stop = true; if (!r.reload) rgLoaded(r); }
-        else if (!r.gun.nade && ((inp.reload && r.ammo < r.gun.mag) || (r.ammo === 0 && r.cool === 0))) rgReload(r);
+        else if (!r.gun.nade && !r.mend && ((inp.reload && r.ammo < r.gun.mag) || (r.ammo === 0 && r.cool === 0))) { if (rgLeft(r) > 0) rgReload(r); else if (!r.ammo && (inp.trig || (inp.fire && r.gun.auto))) rgDry(r); }
         for (const t of r.w.targets) {
             if (t.st === 'due' && r.t >= t.at) rgPop(r, t);
             if (t.st === 'up') t.up = Math.min(1, t.up + dt / 0.14);
@@ -174,12 +184,22 @@
         if (inp.trig || (inp.fire && r.gun.auto)) rgFire(r);
     }
     function rgReload(r) {
-        const G = r.gun, n = G.mag - r.ammo, empty = r.ammo === 0; r.load = G.shell ? { i: 0, n, T: G.shell + 0.3, empty } : null; r.reload = r.load ? r.load.T : G.reload; rgSay(r, 'reload', r.load ? { empty, shells: n } : { empty });
+        const G = r.gun, n = Math.min(G.mag - r.ammo, rgLeft(r)), empty = r.ammo === 0; r.load = G.shell ? { i: 0, n, T: G.shell + 0.3, empty } : null; r.reload = r.load ? r.load.T : G.reload; rgSay(r, 'reload', r.load ? { empty, shells: n } : { empty });
     }
-    // A magazine is in, or one more shell: those go on until the gun is full or you want to shoot.
+    // How many rounds the bag still has for a gun; all there are for it, those in it too. Out of the bag into the gun.
+    const rgLeft = (r, a = r.arm) => (r.bag ? r.bag[a] || 0 : 1e9), rgRounds = (r, a) => (a === r.arm ? r.ammo : a in r.mags ? r.mags[a] : rgGun(r, a).mag) + rgLeft(r, a), rgFill = (r, n) => { n = Math.min(n, rgLeft(r)); r.ammo += n; if (r.bag) r.bag[r.arm] = rgLeft(r) - n; };
+    // Nothing left for it: a click, then the next gun that has something, the pistol last. None has: there is still the knife.
+    // A special gun is thrown away then.
+    function rgDry(r) { const was = r.arm, l = (rgArms(r) || []).filter(a => a !== r.arm && !RG_GUNS[a].nade && rgRounds(r, a) > 0), next = l.find(a => a !== 'pistol') || l[0]; r.cool = 0.35; rgSay(r, 'dry', { all: !next }); if (!next) return; rgTake(r, next); if (r.bag && RG_SPECIAL.includes(was)) { r.arms = r.arms.filter(a => a !== was); delete r.bag[was]; delete r.mags[was]; } }
+    // A pack put on: begun by its key; shooting, or whatever takes both hands, breaks it off. What it gives is the match's to say (C.healed).
+    function rgMend(r, dt, inp) {
+        const M = r.mend; if (!M) { if (inp.heal && r.kits.n > 0 && !r.act && !r.gun.nade && !r.aloft) { r.mend = { t: 0, T: RG_KIT.T }; r.reload = 0; r.load = null; rgSay(r, 'mend'); } return; }
+        if (inp.trig || inp.fire || inp.melee || (r.act && r.act.k !== 'x') || r.gun.nade) { r.mend = null; rgSay(r, 'unmend'); return; } M.t += dt; if (M.t < M.T) return; r.mend = null; r.kits.n--; rgSay(r, 'mended'); if (r.C.healed) r.C.healed(r);
+    }
+    // A magazine is in, or one more shell: those go on until the gun is full, the bag empty or you want to shoot.
     function rgLoaded(r) {
-        const L = r.load; if (!L) { r.ammo = r.gun.mag; rgSay(r, 'loaded'); return; }
-        r.ammo++; L.i++; rgSay(r, 'shell', { i: L.i, n: L.n }); if (L.i < L.n && !L.stop) { r.reload = L.T = r.gun.shell; return; } r.load = null; if (L.empty) r.cool = Math.max(r.cool, 0.4); rgSay(r, 'loaded', { pump: L.empty });
+        const L = r.load; if (!L) { rgFill(r, r.gun.mag - r.ammo); rgSay(r, 'loaded'); return; }
+        rgFill(r, 1); L.i++; rgSay(r, 'shell', { i: L.i, n: L.n }); if (L.i < L.n && !L.stop) { r.reload = L.T = r.gun.shell; return; } r.load = null; if (L.empty) r.cool = Math.max(r.cool, 0.4); rgSay(r, 'loaded', { pump: L.empty });
     }
     // The guns of this run, and one of them as its cards have made it.
     const rgArms = r => r.arms || r.C.arms, rgGun = (r, arm) => (r.guns && r.guns[arm]) || RG_GUNS[arm], rgHas = (r, arm) => !RG_GUNS[arm] || !RG_GUNS[arm].nade || !!(r.nades && r.nades.n);
@@ -198,36 +218,32 @@
     }
     // On foot: quick to start and stop, slower aiming, faster running forward; walls and boxes push back. In the air you keep your way.
     function rgMove(r, dt, inp) {
-        const l = Math.hypot(inp.f || 0, inp.s || 0) || 1, f = (inp.f || 0) / l, s = (inp.s || 0) / l, on = !!(inp.f || inp.s), up = r.z > 0 || r.vz > 0, c = Math.cos(r.yaw), n = Math.sin(r.yaw), way = on ? [n * f + c * s, c * f - n * s] : [n, c];
+        const l = Math.hypot(inp.f || 0, inp.s || 0) || 1, f = (inp.f || 0) / l, s = (inp.s || 0) / l, on = !!(inp.f || inp.s), soft = r.w.soft, up = r.z > (soft ? rgStand(r.w, r.x, r.y, r.z + 0.1) + 0.03 : 0) || r.vz > 0, c = Math.cos(r.yaw), n = Math.sin(r.yaw), way = on ? [n * f + c * s, c * f - n * s] : [n, c];
         if (inp.jump) r.leap = r.t + 0.13;    // a press a moment early counts
         if (!r.act || r.act.k === 'blow') {
-            // Space: over what is low and ahead of you, else a jump; a jump that meets something low goes over it too.
-            const go = r.leap > r.t, soft = r.w.soft, pace = Math.hypot(r.vx, r.vy), over = (go || (up && on)) && (!on || f > 0.5) ? rgOver(r, way, go ? (soft ? 1.35 : 0.65) + 0.11 * pace : soft ? 0.7 : 0.45) : null;
-            if (over) { r.act = over; r.leap = r.wish = 0; rgSay(r, 'vault', { on: over.on }); }
-            // Running at a car and pressed too early: it is kept, for as long as you run at it.
-            else if (soft && go && !up && on && f > 0.5 && pace > 2 && (!r.wish || r.t < r.wish) && rgOver(r, way, 1.4 + 0.3 * pace)) { r.wish = r.wish || r.t + 0.6; r.leap = r.t + 0.05; }
-            else if (r.wish) { r.wish = 0; r.leap = 0; }
+            // Space: up onto what is before you, or over it if it is low and narrow (in a hall: only over); else a jump. In the air it is enough to go for it.
+            const go = r.leap > r.t, push = on && f > 0.5, over = (go || (up && push)) && (!on || push) ? soft ? rgClimb(r, way, push, up) : rgOver(r, way, go ? 0.65 + 0.11 * Math.hypot(r.vx, r.vy) : 0.45) : null;
+            if (over) { r.act = over; r.leap = 0; rgSay(r, over.k, { on: over.on, h: (over.z1 || 0) - over.z }); }
             else if (go && !up) { r.vz = RG_LEAP; r.leap = 0; rgSay(r, 'jump'); }
             else if (inp.roll && !up && r.t >= r.rest) { r.act = { k: 'roll', t: 0, T: RG_ROLL[0], way, side: on ? s : 0, ahead: on ? f : 1 }; rgSay(r, 'roll'); }
             else if (inp.melee && !r.act && r.t >= r.spent) { r.act = { k: 'blow', t: 0, T: RG_BLOW[0] }; r.spent = r.t + RG_BLOW[0] + RG_BLOW[3]; rgSay(r, 'swing'); }
         }
         // Crouched for as long as you hold it: slower, steadier, no running. A jump or a vault gets you up.
-        const A = r.act, q = A ? Math.min(1, (A.t += dt) / A.T) : 0, low = !!inp.duck && !up && !r.vz && !(A && A.k === 'vault'), sprint = inp.run && f > 0.5 && !inp.ads && !low && !(A && A.k === 'roll');
+        const A = r.act, q = A ? Math.min(1, (A.t += dt) / A.T) : 0, rise = !!A && (A.k === 'vault' || A.k === 'climb'), low = !!inp.duck && !up && !r.vz && !rise, sprint = inp.run && f > 0.5 && !inp.ads && !low && !r.mend && !(A && A.k === 'roll');
         if (low !== r.low) { r.low = low; if (!A && !up && !r.vz) rgSay(r, 'duck'); }
-        r.duck += ((low ? 1 : 0) - r.duck) * Math.min(1, dt * 13);
-        if (A && A.k === 'vault') {
-            [r.x, r.y] = [0, 1].map(i => A.from[i] + (A.to[i] - A.from[i]) * q); r.z = A.z * (1 - q) * (1 - q) + A.lift * Math.sin(Math.PI * q);
+        r.duck += ((low ? 1 : 0) - r.duck) * Math.min(1, dt * 13); r.aloft = up; if (soft) r.lag = (r.lag || 0) * Math.exp(-13 * dt);
+        if (rise) {
+            if (soft) rgRising(r, A, q); else { [r.x, r.y] = [0, 1].map(i => A.from[i] + (A.to[i] - A.from[i]) * q); r.z = A.z * (1 - q) * (1 - q) + A.lift * Math.sin(Math.PI * q); }
             [r.vx, r.vy] = [0, 1].map(i => (A.to[i] - A.from[i]) / A.T); r.vz = 0;
         } else {
-            const v = (sprint ? 5.8 : 3.7) * (r.fleet || 1) * (r.guns && r.gun.pace || 1) * (1 - 0.42 * r.ads) * (1 - 0.5 * r.duck), k = Math.min(1, dt * (up ? 2 : 11));
+            const v = (sprint ? 5.8 : 3.7) * (r.fleet || 1) * (r.guns && r.gun.pace || 1) * (1 - 0.42 * r.ads) * (1 - 0.5 * r.duck) * (r.mend ? 0.6 : 1), k = Math.min(1, dt * (up ? 2 : 11)), air = up || r.vz > 0;
             if (A && A.k === 'roll') { const w = RG_ROLL[1] * (1 - 0.6 * q); r.vx = A.way[0] * w; r.vy = A.way[1] * w; } else { r.vx += ((on ? way[0] * v : 0) - r.vx) * k; r.vy += ((on ? way[1] * v : 0) - r.vy) * k; }
-            rgSlide(r, r.vx * dt, r.vy * dt);
-            if (up || r.vz > 0) { r.z += (r.vz - RG_FALL * dt / 2) * dt; r.vz -= RG_FALL * dt; if (r.z <= 0 && r.vz <= 0) { rgSay(r, 'land', { v: -r.vz }); r.z = r.vz = 0; } }
-            else if (!A || A.k === 'blow') { const was = Math.floor(r.walked / 0.85); r.walked += Math.hypot(r.vx, r.vy) * dt; if (Math.floor(r.walked / 0.85) !== was) rgSay(r, 'step', { run: sprint, low }); }
+            if (soft) { rgGo(r, r.vx * dt, r.vy * dt, up ? 0.2 : RG_STEP); rgSettle(r, dt, up); } else { rgSlide(r, r.vx * dt, r.vy * dt); if (air) { r.z += (r.vz - RG_FALL * dt / 2) * dt; r.vz -= RG_FALL * dt; if (r.z <= 0 && r.vz <= 0) { rgSay(r, 'land', { v: -r.vz }); r.z = r.vz = 0; } } }
+            if (!air && (!A || A.k === 'blow')) { const was = Math.floor(r.walked / 0.85); r.walked += Math.hypot(r.vx, r.vy) * dt; if (Math.floor(r.walked / 0.85) !== was) rgSay(r, 'step', { run: sprint, low }); }
         }
         r.sprint = sprint;
         if (A && A.k === 'blow' && !A.fell && A.t >= RG_BLOW[1]) { A.fell = true; rgBlow(r); }
-        if (A && q === 1) { r.act = null; if (A.k === 'vault') { r.z = 0; rgSay(r, 'land', { v: 2 }); } else if (A.k === 'roll') r.rest = r.t + 0.35; }
+        if (A && q === 1) { r.act = null; if (rise) { r.z = A.z1 || 0; rgSay(r, 'land', { v: 2 }); } else if (A.k === 'roll') r.rest = r.t + 0.35; }
         const floor = rgFloor(r.w, r.x, r.y), z = RG_CALL.indexOf(floor);
         if (z >= 0) rgCallUp(r, z);
         if (floor === 'F') rgEnd(r);
@@ -250,9 +266,8 @@
         }
     }
     // How high your eyes are: down behind a low wall in a crouch, to the floor and back in a roll.
-    const rgEye = r => RG_EYE + r.z - Math.max(RG_DUCK * r.duck, r.act && r.act.k === 'roll' ? 1.15 * Math.pow(Math.max(0, Math.sin(Math.PI * r.act.t / r.act.T)), 0.8) : 0);
-    // Over a car, a skip, a slanting barrier: straight on, or square across it if that is shorter. Things here are made of many small boxes (soft): it is over
-    // when there is floor again. How far, or null.
+    const rgEye = r => RG_EYE + r.z + (r.lag || 0) - Math.max(RG_DUCK * r.duck, r.act && r.act.k === 'roll' ? 1.15 * Math.pow(Math.max(0, Math.sin(Math.PI * r.act.t / r.act.T)), 0.8) : 0);
+    // Straight over a car, a skip, a slanting barrier; out of doors things are made of many small boxes: it is over when there is floor again. How far, or null.
     function rgAcross(w, x, y, way, most, wide = RG_BODY) {
         const X = x + way[0] * most, Y = y + way[1] * most, near = w.solids.filter(b => b.x1 > Math.min(x, X) - wide && b.x0 < Math.max(x, X) + wide && b.y1 > Math.min(y, Y) - wide && b.y0 < Math.max(y, Y) + wide);
         let on = false, top = 0; for (let d = 0.05; d < most; d += 0.07) {
@@ -261,15 +276,8 @@
         }
         return null;
     }
-    // Over a low wall, a barrel, a crate: where you come down, if it is near and in the way and there is room behind it.
+    // In a hall, over a low wall, a barrel, a crate: where you come down, if it is near and in the way and there is room behind it.
     function rgOver(r, way, reach) {
-        if (r.w.soft) {
-            // Is something there within reach, and which way over it is shortest: ahead, or a little to either side of ahead?
-            const near = r.w.solids.some(b => { if (b.h > RG_CLIMB) return false; const px = r.x + way[0] * reach, py = r.y + way[1] * reach; return [0.35, 0.7, 1].some(k => { const x = r.x + (px - r.x) * k, y = r.y + (py - r.y) * k; return Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) < RG_BODY * 0.95; }); }); if (!near) return null;
-            const a = Math.atan2(way[0], way[1]); let best = null; for (const t of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) { const q = [Math.sin(a + t), Math.cos(a + t)], o = rgAcross(r.w, r.x, r.y, q, 5); if (o && (!best || o.d + 0.9 * Math.abs(t) < best.cost)) best = Object.assign(o, { way: q, cost: o.d + 0.9 * Math.abs(t) }); }
-            if (!best) return null; const high = best.h > RG_LOW, v = Math.max(high ? 2.6 : 3.1, Math.min(high ? 4 : 5.4, Math.hypot(r.vx, r.vy)));
-            return { k: 'vault', t: 0, T: Math.max(high ? 0.72 : 0.34, Math.min(1.5, best.d / v + (high ? 0.2 : 0))), from: [r.x, r.y], to: [r.x + best.way[0] * best.d, r.y + best.way[1] * best.d], z: r.z, lift: (high ? 0.72 : 0.46) * best.h, on: high ? 'metal' : 'stone' };
-        }
         const free = (x, y) => r.w.at(Math.floor(x), Math.floor(y)) !== ' ' && !r.w.solids.some(b => Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) < RG_BODY);
         // Where the way enters a thing (a hand's width added) and leaves it, and by which side.
         const span = (b, d) => { let a = 0, z = 9, ax = 0; for (let i = 0; i < 2; i++) { const o = i ? r.y : r.x, lo = (i ? b.y0 : b.x0) - 0.2, hi = (i ? b.y1 : b.x1) + 0.2; if (Math.abs(d[i]) < 1e-9) { if (o < lo || o > hi) return null; continue; } const p = (lo - o) / d[i], q = (hi - o) / d[i], e = Math.min(p, q); if (e > a) { a = e; ax = i; } z = Math.min(z, Math.max(p, q)); } return a > 0 && a < z ? { a, z, ax, b } : null; };
@@ -292,7 +300,7 @@
         for (const t of r.w.targets) { const x = t.x - r.x, y = t.y - r.y, d = Math.hypot(x, y) || 1e-6; if (t.st === 'up' && t.up >= 0.5 && d < near && x * n[0] + y * n[1] > 0.6 * d && rgCast(r.w, [r.x, r.y, 1.25], [x / d, y / d, 0]).d > d - 0.05) { hit = t; near = d; } }
         if (hit) { const p = [hit.x, hit.y, hit.z + 0.55]; r.struck++; rgSay(r, 'blow', { p, on: 'target' }); rgKnock(r, hit, p, 1, [p, 1, true]); return; }
         // Where you look, if that is near enough; else what stands low before you.
-        const o = [r.x, r.y, rgEye(r)], at = (o, d) => { const w = rgCast(r.w, o, d); return Object.assign(w, { p: o.map((v, i) => v + d[i] * w.d) }); }; let w = at(o, rgDir(r.yaw, r.pitch)); if (w.d > 1.3) w = at([r.x, r.y, 0.8], [n[0], n[1], 0]);
+        const o = [r.x, r.y, rgEye(r)], at = (o, d) => { const w = rgCast(r.w, o, d); return Object.assign(w, { p: o.map((v, i) => v + d[i] * w.d) }); }; let w = at(o, rgDir(r.yaw, r.pitch)); if (w.d > 1.3) w = at([r.x, r.y, r.z + 0.8], [n[0], n[1], 0]);
         if (w.d < 1.3) rgSay(r, 'blow', { p: w.p, n: w.n, on: w.kind });
     }
     // A target goes down: what that counts for. mark: the hole it carries, or (true, last) the cut.
@@ -304,7 +312,7 @@
         else rgSay(r, 'hit', { t, p, head: zone === 2 });
     }
     // How far a shot may stray, in degrees: more on the move, more yet in the air, less in a crouch, little down the sights.
-    const rgSpread = r => (r.gun.spread + 1.5 * Math.min(1, Math.hypot(r.vx, r.vy) / 5.8) + (r.z > 0 ? 2 : 0) + r.bloom) * (1 - (1 - (r.gun.tight || 0.2)) * (r.gun.sway ? rgLens(r) : r.ads)) * (1 - 0.3 * r.duck);
+    const rgSpread = r => (r.gun.spread + 1.5 * Math.min(1, Math.hypot(r.vx, r.vy) / 5.8) + ((r.w.soft ? r.aloft : r.z > 0) ? 2 : 0) + r.bloom) * (1 - (1 - (r.gun.tight || 0.2)) * (r.gun.sway ? rgLens(r) : r.ads)) * (1 - 0.3 * r.duck);
     // Along a line of sight: the nearest standing board before the first solid. { far, hit, zone, wall }
     function rgTrace(r, o, d) {
         const wall = rgCast(r.w, o, d); let hit = null, zone = 0, far = wall.d;
@@ -322,7 +330,7 @@
     // A shot: where the aim is, plus the scatter; the first thing on its way. Answers what it hit. A shotgun's pellets each go their own way; the first is told as the
     // shot, the rest as pellets.
     function rgFire(r) {
-        if (r.phase !== 'run' || r.cool > 0 || r.reload || r.act || r.gun.nade) return null;
+        if (r.phase !== 'run' || r.cool > 0 || r.reload || r.act || r.mend || r.gun.nade) return null;
         if (r.mode === 'draw' && r.draw !== 'go') { rgFalse(r); return null; }
         if (r.ammo <= 0) return null;
         const G = r.gun; r.ammo--; r.cool = G.gap; r.shots++; if (G.bolt || G.pump) { r.work = r.ammo > 0; if (!r.work) r.cool = 0.35; }

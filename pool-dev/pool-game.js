@@ -620,7 +620,7 @@
         const S = poolS, w = v.winner, R = poolRules();
         if (S.awardedRack === S.rackId) return;
         S.awardedRack = S.rackId;
-        // Against the CPU or online, the stinger is yours to win or lose; hot-seat cheers the winner.
+        // Against the CPU or online, the stinger is yours to win or lose; in hot-seat it is the winner's.
         const mine = poolMode === 'cpu' ? 1 : poolMode === 'net' && S.netRoom ? S.netRoom.seat : w;
         poolSfx(w === mine ? 'win' : 'lose');
         // A frame that survives a reload is gone once it is decided, before anything is paid.

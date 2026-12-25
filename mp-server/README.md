@@ -61,8 +61,10 @@ Ludo uses the same server, address and connection. In the Ludo panel, open the m
 ## Squads (Shooting Range, Last Shift)
 The same server, address and connection. In the Shooting Range's menu pick **Zombies**, then **Squad**.
 
-- **Squads:** open one for 2, 3 or 4, or join one from the list. The host starts. A free seat can also be taken while they play: you watch until the wave is over.
+- **Squads:** open one for 2, 3 or 4, on the street or on the island, or join one from the list, which says where it is. The host starts. A free seat can also be taken while they play: you watch until the wave is over.
 - **The server plays the match.** Unlike Pool it does not only relay: it runs the range's own rules (`aim-dev/rules.js`) 30 times a second and decides hits, health, waves and points. A tab sends only what its player does.
+- **Ammunition** is limited and shared out by the server: a bag on the ground is his who walks over it first, in a box there is a share for each of you, in one from a plane a special gun too.
+- **Healing:** **H** puts on a pack. By itself health comes back late and slowly.
 - **Going down:** without health you lie there for 30 seconds. A mate beside you holds **E** for three seconds and you are up again with 50. Otherwise you are out until the wave is over. Everybody down ends the shift.
 - **No pause:** Esc opens the menu over the game. After 5 seconds without a sign of you your player stands still and cannot be hurt; the seat is held for 3 minutes.
 - **Same version:** server and tabs must have the same rules, or joining says so. After an update of the widget restart the server from the same version of this repo.
@@ -73,10 +75,11 @@ The same server, address and connection. In the Shooting Range's menu pick **Zom
 - **Checks:** `node mp-server/test-range.js` (whole tabs without a screen, Node 22, about a minute).
 
 ## Teams (Shooting Range, Team Deathmatch)
-Red against blue, at tables on the same server. In the Shooting Range's menu pick **Zombies**, then **Teams**.
+Red against blue, at tables on the same server. In the Shooting Range's menu pick the tab **Teams**.
 
 - **Sides:** 1 to 4 on each, any split; the smaller side gets no help. Take a seat on either side; the host starts once each side has somebody. A free seat can also be taken while they play: you come in after one return, 4 seconds.
 - **Winning:** first to 15, 20, 25 or 30 kills, by the size of the bigger side. After 8 minutes the side that leads; at a tie the next kill. When a side is empty the other has won if at least 2 minutes were played; before that it does not count.
+- **Ammunition:** you come back with part of a full bag. The fallen leave a pack, and from the 40th second on a box comes down by parachute between the sides, the next one 75 seconds after the last is gone. Whoever opens it (hold **E**) gets a special gun and fills his bag; his side gets a little.
 - **Hits:** the server decides them, with everybody put back to where the shooter saw him, by up to 0.45 seconds: what you hit on your screen counts.
 - **The map:** `aim-dev/range-yard.js`. Without it the server plays squads only, and says so when it starts.
 - **Load:** less than a squad: 4 against 4 costs 2 to 3% of one core on the development PC and 16 KB a second to each player.
@@ -96,6 +99,7 @@ Red against blue, at tables on the same server. In the Shooting Range's menu pic
 | `start.cmd` | Starts the server with the right Node. |
 | `test.js` | Server tests: two fake clients through lobby, challenge, moves, reconnect, expiry, origin, Ludo tables, flood. |
 | `test-range.js` | Squads: whole tabs played by bots, with delays, cut lines, rubbish. `squad 3 50` plays one whole shift. |
+| `bots-fetch.js` | What a bot goes for when its ammunition runs low; for both kinds of bots. |
 | `test-teams.js`, `bots-teams.js`, `tune-teams.js` | Teams: the rules alone, tables, cut lines, whole games of bots (`game 2 3 50`), and whether a hit on the screen counts (`hits 150`); the bots' heads; lengths, returns and guns for tuning. |
 | `probe.js`, `probe-client.js`, `bridge.html` | The Phase 0 connectivity probe (see below). |
 

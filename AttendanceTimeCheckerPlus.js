@@ -354,6 +354,7 @@
         hordeLate:    { name: 'Overtime',          desc: 'Reach wave 15 in Last Shift', d: 'M12 21a8.5 8.5 0 1 0 0-17a8.5 8.5 0 0 0 0 17zM12 8v4.6l3.2 2M9 1.8h6' },
         hordeChain:   { name: 'Chain Reaction',    desc: 'Put six down with one blast in Last Shift', d: 'M12 2.5l2 5 4.8-2.2-2.2 4.8 5 2-5 2 2.2 4.8-4.8-2.2-2 5-2-5-4.8 2.2 2.2-4.8-5-2 5-2-2.2-4.8 4.8 2.2z' },
         hordeMedic:   { name: 'No One Left Behind', desc: 'Pick up a mate five times in one shift with a squad', d: 'M12 20.5C6 16.6 3 13.4 3 9.6A4.6 4.6 0 0 1 12 7.4a4.6 4.6 0 0 1 9 2.2c0 3.8-3 7-9 10.9zM12 9.6v5M9.5 12.1h5' },
+        teamUnder:    { name: 'Outnumbered', desc: 'Win a Team Deathmatch with fewer players than they have', d: 'M7 20v-5a3 3 0 0 1 6 0v5M10 9.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M16.5 6v5M14 8.5h5M17 14.5l3 3-3 3' },
         brickBuster:  { name: 'Brick Buster',      desc: 'Reach level 30 in Breakout', d: 'M3 3.5h5.5V8H3zM15.5 3.5H21V8h-5.5zM7 20.5h10M10.8 18.5l2.5-5M14.5 11.5a2 2 0 1 0 0-4a2 2 0 0 0 0 4z' },
         poolShark:    { name: 'Pool Shark',        desc: 'Win 100 pool games against the CPU', d: 'M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M7 15.5C9 11 11.5 6.5 16 5c-1.2 3.3-1.5 7-.8 10.5' },
         calledIt:     { name: 'Called It',         desc: 'Beat the Pro pool CPU, every shot called', d: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9a4.5 4.5 0 0 0 0 9zM12 12.8a.8.8 0 1 0 0-1.6a.8.8 0 0 0 0 1.6z' },
@@ -428,7 +429,7 @@
         snookerDifficulty: 'adaptive',
         gameFps: 60, // 30 or 60 — half or full vsync
         gameSound: 'medium', // ⚙️ Game Sounds, every game's effects (sfxPlay): 'high' | 'medium' | 'low' | 'off'
-        gameAmbience: 'on',  // ⚙️ Room Sounds: the pub round the table, the range (sndScene): 'on' | 'off'
+        gameAmbience: 'on',  // ⚙️ Room Sounds: the pub's music, the range (sndScene): 'on' | 'off'
         // Ludo rule toggles — flat, not nested: .toggle-switch writes
         // userPreferences[data-pref] directly. ludoRules() reads them live (mid-match).
         ludoBlocks: true,       // 2+ own tokens bar opponents (never on a safe square)
@@ -2021,9 +2022,9 @@
                     notes: { easy: 'Text · 60 s · wpm × accuracy² × 10', normal: 'Text · 60 s · wpm × accuracy² × 11.5', hard: 'Text · 3 quotes · wpm × accuracy² × 13',
                              easyCode: 'Code · 4 one-liners · wpm × accuracy² × 10', normalCode: 'Code · full program · wpm × accuracy² × 11.5', hardCode: 'Code · full program · wpm × accuracy² × 13' } },
         // The shooting range: a board for each course (times, shown in seconds), the firing line, the long range and the quick draw.
-        aim:      { icon: 'g-aim', label: 'Shooting Range', unit: 's', units: { line: 'pts', long: 'pts', draw: 'ms', horde: 'pts', squad: 'pts' }, lower: { alley: true, loop: true, depot: true, draw: true }, secs: { alley: true, loop: true, depot: true },
-                    modes: { alley: 'Alley', loop: 'Loop', depot: 'Depot', line: 'Firing Line', long: 'Long Range', draw: 'Quick Draw', horde: 'Last Shift', squad: 'Squad' },
-                    notes: { alley: '−0.5 s a head · +3 s a target left · +5 s a blue one', loop: '−0.5 s a head · +3 s a target left · +5 s a blue one', depot: '−0.5 s a head · +3 s a target left · +5 s a blue one', line: 'points in 60 seconds', long: 'points in 75 seconds · 30 to 110 m', draw: 'average of five draws', horde: 'zombies, wave after wave · 25% more for leaving by the lift', squad: 'your own points in a shift with 2 to 4' } },
+        aim:      { icon: 'g-aim', label: 'Shooting Range', unit: 's', units: { line: 'pts', long: 'pts', draw: 'ms', horde: 'pts', squad: 'pts', teams: 'wins' }, lower: { alley: true, loop: true, depot: true, draw: true }, secs: { alley: true, loop: true, depot: true },
+                    modes: { alley: 'Alley', loop: 'Loop', depot: 'Depot', line: 'Firing Line', long: 'Long Range', draw: 'Quick Draw', horde: 'Last Shift', squad: 'Squad', teams: 'Teams' },
+                    notes: { alley: '−0.5 s a head · +3 s a target left · +5 s a blue one', loop: '−0.5 s a head · +3 s a target left · +5 s a blue one', depot: '−0.5 s a head · +3 s a target left · +5 s a blue one', line: 'points in 60 seconds', long: 'points in 75 seconds · 30 to 110 m', draw: 'average of five draws', horde: 'zombies, wave after wave · 25% more for leaving by the lift', squad: 'your own points in a shift with 2 to 4', teams: 'games won, red against blue · people on both sides, two minutes at least' } },
         // Pool ranks CPU wins by tier as Ludo does, filed under the tier locked when the frame
         // started. 'cpu' is the all-time total (older wins predate the split); 'pvp' is hot-seat;
         // 'online' is frames won against a colleague over the LAN server (mp-server/).
@@ -2055,7 +2056,7 @@
     // game's primary mode, and show nothing for the modes it cannot speak to.
     const LB_PRIMARY_MODE = { snake: 'walled', pool: 'cpu', ludo: 'cpu' };
     // The range's keys: sync.yml keeps the lower of two under 'reflex:', the higher under any other, so its times go there.
-    const rangeKey = m => (m === 'horde' ? 'aim:hordeSolo' : m === 'squad' ? 'aim:hordeSquad' : (rgPts(m) ? 'aim' : 'reflex') + ':range' + m[0].toUpperCase() + m.slice(1));
+    const rangeKey = m => (m === 'horde' ? 'aim:hordeSolo' : m === 'squad' ? 'aim:hordeSquad' : m === 'teams' ? 'aim:teamWins' : (rgPts(m) ? 'aim' : 'reflex') + ':range' + m[0].toUpperCase() + m.slice(1));
 
     // A board of times ranks low first.
     const lbLower = (game, mode) => { const c = LB_BOARDS[game] || {}; return !!(c.lower && c.lower[mode]); };
@@ -2161,7 +2162,7 @@
     // Tab strip — Ludo's four tiers are otherwise only reachable through settings. Generic, so
     // Snake, the range and Pool get it too.
     // A board tab's icon: the CPU tier, or what the board counts.
-    const LB_MODE_ICON = { pro: 'pro', hard: 'hard', normal: 'normal', easy: 'easy', cpu: 'book', pvp: 'people', highBreak: 'star', endless: 'endless', walled: 'walled', levels: 'levels', alley: 'walled', loop: 'endless', depot: 'levels', line: 'g-aim', draw: 'g-reflex', horde: 'g-aim', squad: 'people' };
+    const LB_MODE_ICON = { pro: 'pro', hard: 'hard', normal: 'normal', easy: 'easy', cpu: 'book', pvp: 'people', highBreak: 'star', endless: 'endless', walled: 'walled', levels: 'levels', alley: 'walled', loop: 'endless', depot: 'levels', line: 'g-aim', draw: 'g-reflex', horde: 'g-aim', squad: 'people', teams: 'people' };
     function gameLbTabsHtml(game, active) {
         const cfg = LB_BOARDS[game];
         if (!cfg || !cfg.modes) return '';
@@ -7880,7 +7881,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // that sets ringing (the table, the rail, the cue), then the room's echo; so no two are alike. No files, no permission.
     //   sndPlay     a sound by name, how hard (0–1), and where: { pan -1–1, far 0–1, at ms from now }
     //   sndRoll     the balls rolling on the cloth, steered every frame
-    //   sndScene    the room: its echo, and what goes on in it (voices, glasses, a band), looped and quiet
+    //   sndScene    the room: its echo, and the band playing in it, looped and quiet
     // Level, Off and hidden tabs are the host's (sfxCtx, sfxS.out).
     const sndS = { ac: null, lim: null, wet: null, live: [], scene: '', loops: {}, loop: null, roll: null };
     // Rooms: size in metres, how long the echo takes to die (s, its low and its high end), how much of it is heard.
@@ -7997,24 +7998,20 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
             sndRings(o, [[120, 110, 0.12], [260, 60, 0.08]], 1, 720);
             return o;
         },
-        // The house: a double knock for a foul, a wooden tick for the clock, hands for a win.
+        // The house: a double knock for a foul, a wooden tick for the clock, a soft rising chord for a win.
         foul() { const o = sndNew(420); [0, 150].forEach((t, i) => { sndPush(o, 2.6, 0.5, t); sndRings(o, [[196, 150, 0.5], [392, 80, 0.22], [640, 40, 0.12]], 1, t, i ? 0.84 : 1); }); return o; },
         clock(k) { const o = sndNew(90); sndPush(o, 0.32, 0.6, 0); sndRings(o, [[2300, 18, 0.4], [1460, 28, 0.32], [690, 40, 0.16]], 1, 0, k >= 1 ? 1.18 : 1); return o; },
-        win: () => sndHands(260, 2.8), century: () => sndHands(380, 3.6), champion: () => sndHands(900, 6),
+        win: () => sndChord([220, 277.2, 329.6], 1900), century: () => sndChord([220, 277.2, 329.6, 440], 2300), champion: () => sndChord([220, 277.2, 329.6, 440, 554.4, 659.3], 3000),
         lose() { const o = sndNew(1900); [[0, 220], [340, 185]].forEach(([t, f]) => sndRings(o, [[f, 1300, 0.4], [2 * f, 700, 0.12], [3.01 * f, 380, 0.05]], 1, t)); return o; }
     };
-    // Applause: single hands, each its own pitch and place, thick at first and thinning; a few glasses.
-    function sndHands(n, secs) {
-        const L = sndNew(secs * 1000), R = sndNew(secs * 1000);
-        for (let i = 0; i < n; i++) {
-            const t = secs * 1000 * Math.pow(Math.random(), 1.6) * 0.92 + 40, side = Math.random(), a = (0.25 + 0.5 * Math.random()) * Math.min(1, t / 260), lo = 450 + 500 * Math.random();
-            const one = sndNew(16); sndHiss(one, lo, lo * 1.8, 13, 3 * a, 0); sndPush(one, 0.9, 0.25 * a, 0);
-            sndMix(L, one, 1 - 0.75 * side, t); sndMix(R, one, 0.25 + 0.75 * side, t + 0.3 * (side - 0.5));
-        }
-        return [L, R];
+    // A win: the notes one after another, let ring together. Hz, and the ms the last one takes to die.
+    function sndChord(notes, ms) {
+        const o = sndNew(ms + 130 * notes.length);
+        notes.forEach((f, i) => [[1, 1, 0.3], [2, 0.5, 0.08], [3, 0.28, 0.03]].forEach(([n, len, a]) => sndRing(o, f * n, ms * len, a, 130 * i)));
+        return o;
     }
     // How loud each is at its hardest, and how much of the room it wakes.
-    const SND_LEVEL = { clack: [0.95, 0.55], strike: [0.62, 0.45], cushion: [0.36, 0.5], jaw: [0.46, 0.55], pocket: [0.55, 0.5], chalk: [0.14, 0.4], place: [0.22, 0.4], rack: [0.4, 0.5], foul: [0.3, 0.6], clock: [0.16, 0.5], win: [0.32, 0.9], century: [0.36, 0.9], champion: [0.4, 1], lose: [0.16, 0.9] };
+    const SND_LEVEL = { clack: [0.95, 0.55], strike: [0.62, 0.45], cushion: [0.36, 0.5], jaw: [0.46, 0.55], pocket: [0.55, 0.5], chalk: [0.14, 0.4], place: [0.22, 0.4], rack: [0.4, 0.5], foul: [0.3, 0.6], clock: [0.16, 0.5], win: [0.2, 0.9], century: [0.2, 0.9], champion: [0.2, 1], lose: [0.16, 0.9] };
     const SND_HITS = ['clack', 'strike', 'cushion', 'jaw'];
     // Those that come many a second are made this many times, then taken in turn.
     const SND_KEEP = {};
@@ -8078,31 +8075,11 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         const note = (type, f, t, len, a, to, f2) => { t %= secs; const g = node('createGain', { gain: 0 }, to), o = node('createOscillator', { type, frequency: f }, g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + len); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); o.start(t); o.stop(t + len + 0.02); };
         return { ac, secs, rate, rnd, out, node, note };
     }
-    // An evening in the pub, 32 s: a dozen people talking, a glass now and then, and a trio on the stage playing a slow blues.
+    // The pub, 32 s: a trio on the stage playing a slow blues, and nobody talking over it.
     async function sndPub() {
-        const { ac, secs, rate, rnd, out, node, note } = sndStage(32, 21, 0.3), beat = 60 / 90, of = a => a[Math.floor(rnd() * a.length)], echo = ac.createConvolver(), dry = node('createGain', { gain: 0.5 }, out), low = node('createBiquadFilter', { type: 'lowpass', frequency: 2100 }, dry);
+        const { ac, rate, rnd, out, node, note } = sndStage(32, 21, 0.3), beat = 60 / 90, echo = ac.createConvolver(), dry = node('createGain', { gain: 0.5 }, out), low = node('createBiquadFilter', { type: 'lowpass', frequency: 2100 }, dry);
         const ir = ac.createBuffer(2, rate * 0.7, rate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (rnd() * 2 - 1) * Math.exp(-7 * i / d.length); }
         echo.buffer = ir; low.connect(echo); echo.connect(out);
-        // Talk: a voice's buzz through three resonances, a new vowel each syllable, phrases with pauses between.
-        const vowels = [[700, 1150, 2500], [480, 1800, 2550], [310, 2150, 2800], [520, 900, 2450], [350, 800, 2300], [600, 1400, 2500]];
-        for (let v = 0; v < 12; v++) {
-            const man = v % 2, f0 = man ? 98 + 34 * rnd() : 178 + 46 * rnd(), pan = node('createStereoPanner', { pan: rnd() * 1.7 - 0.85 }, low), g = node('createGain', { gain: 0 }, pan), src = ac.createOscillator();
-            const bands = [0, 1, 2].map(i => { const b = node('createBiquadFilter', { type: 'bandpass', frequency: vowels[0][i], Q: [5, 9, 11][i] }, node('createGain', { gain: [1, 0.55, 0.22][i] }, g)); src.connect(b); return b; });
-            src.type = 'sawtooth'; src.frequency.value = f0; src.start();
-            const loud = 0.16 + 0.3 * rnd();
-            for (let t = 0.2 + 2 * rnd(); t < secs - 1.6;) {
-                const words = 4 + Math.floor(rnd() * 11), lift = 0.9 + 0.35 * rnd();
-                for (let i = 0; i < words && t < secs - 0.9; i++) {
-                    const len = 0.1 + 0.15 * rnd(), w = of(vowels), a = loud * (0.5 + 0.7 * rnd());
-                    bands.forEach((b, j) => b.frequency.linearRampToValueAtTime(w[j] * (man ? 1 : 1.13), t + 0.05));
-                    src.frequency.linearRampToValueAtTime(f0 * lift * (1.12 - 0.26 * i / words) * (0.94 + 0.12 * rnd()), t + 0.06);
-                    g.gain.setTargetAtTime(a, t, 0.018); g.gain.setTargetAtTime(rnd() < 0.25 ? 0 : a * 0.18, t + len, 0.022); t += len + 0.035 + 0.05 * rnd();
-                }
-                g.gain.setTargetAtTime(0, t, 0.05); t += 0.7 + 3.6 * rnd();
-            }
-            await new Promise(r => setTimeout(r, 15));    // a voice at a time, or the page hitches
-        }
-        for (let i = 0; i < 7; i++) { const t = 1.5 + i * 4.3 + 2 * rnd(), f = 2050 + 900 * rnd(), p = node('createStereoPanner', { pan: rnd() * 1.6 - 0.8 }, low); [[1, 0.5, 0.1], [1.63, 0.34, 0.07], [2.71, 0.2, 0.05]].forEach(([k, len, a]) => note('sine', f * k, t, len, a, p)); }
         // Twelve bars in A, slow and swung: bass and brushes, an electric piano on the off-beats.
         const stage = node('createStereoPanner', { pan: -0.15 }, low), A = 55, bars = [0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7], walk = [0, 4, 7, 9], hush = ac.createBuffer(1, rate, rate), h = hush.getChannelData(0); for (let i = 0; i < rate; i++) h[i] = rnd() * 2 - 1;
         for (const [bar, deg] of bars.entries()) { await new Promise(r => setTimeout(r, 5)); for (let q = 0; q < 4; q++) {
@@ -11871,7 +11848,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         const S = poolS, w = v.winner, R = poolRules();
         if (S.awardedRack === S.rackId) return;
         S.awardedRack = S.rackId;
-        // Against the CPU or online, the stinger is yours to win or lose; hot-seat cheers the winner.
+        // Against the CPU or online, the stinger is yours to win or lose; in hot-seat it is the winner's.
         const mine = poolMode === 'cpu' ? 1 : poolMode === 'net' && S.netRoom ? S.netRoom.seat : w;
         poolSfx(w === mine ? 'win' : 'lose');
         // A frame that survives a reload is gone once it is decided, before anything is paid.
@@ -15457,15 +15434,20 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // A scoped rifle: sway: the degrees its scope wanders as you breathe; bolt: worked by hand after a shot, the eye off the scope.
     // Against the living: hurt: health a bullet, or each pellet, takes close by; range: [m to which it keeps that, m from which only a share is left, that share]; through: what is left of it
     // behind a body; pierce: what a vest lets through (0.3); draw: s until it is up; pace: how fast you are with it.
+    // In a match the rounds come out of a bag (r.bag): keep: the most it holds for this gun, gets: how many you begin with. In the halls there is always more.
     const RG_GUNS = {
-        pistol: { name: 'Pistol', mag: 15, gap: 0.13, reload: 1.25, auto: false, kick: 1.15, spread: 0.22, bloom: 0.55, hurt: 34, range: [14, 34, 0.55], draw: 0.28, pace: 1 },
-        smg:    { name: 'SMG', mag: 30, gap: 0.08, reload: 1.7, auto: true, kick: 0.5, spread: 0.4, bloom: 0.3, hurt: 22, range: [16, 36, 0.5], draw: 0.4, pace: 0.98 },
-        shotgun: { name: 'Shotgun', mag: 6, gap: 0.75, reload: 2.6, auto: false, kick: 4.4, spread: 7.2, bloom: 0, tight: 0.42, sight: 12, settle: 7, pellets: 44, pump: true, shell: 0.46, hurt: 28, range: [7, 18, 0.25], through: 0.75, draw: 0.5, pace: 0.95 },
-        rifle:  { name: 'Rifle', mag: 30, gap: 0.1, reload: 2.1, auto: true, kick: 0.82, spread: 0.28, bloom: 0.2, tight: 0.1, sight: 11, hurt: 45, range: [34, 60, 0.75], through: 0.6, pierce: 0.5, draw: 0.5, pace: 0.94 },
+        pistol: { name: 'Pistol', mag: 15, gap: 0.13, reload: 1.25, auto: false, kick: 1.15, spread: 0.22, bloom: 0.55, hurt: 34, range: [14, 34, 0.55], draw: 0.28, pace: 1, keep: 150, gets: 45 },
+        smg:    { name: 'SMG', mag: 30, gap: 0.08, reload: 1.7, auto: true, kick: 0.5, spread: 0.4, bloom: 0.3, hurt: 22, range: [16, 36, 0.5], draw: 0.4, pace: 0.98, keep: 400, gets: 150 },
+        shotgun: { name: 'Shotgun', mag: 6, gap: 0.75, reload: 2.6, auto: false, kick: 4.4, spread: 7.2, bloom: 0, tight: 0.42, sight: 12, settle: 7, pellets: 44, pump: true, shell: 0.46, hurt: 28, range: [7, 18, 0.25], through: 0.75, draw: 0.5, pace: 0.95, keep: 100, gets: 18 },
+        rifle:  { name: 'Rifle', mag: 30, gap: 0.1, reload: 2.1, auto: true, kick: 0.82, spread: 0.28, bloom: 0.2, tight: 0.1, sight: 11, hurt: 45, range: [34, 60, 0.75], through: 0.6, pierce: 0.5, draw: 0.5, pace: 0.94, keep: 350, gets: 90 },
         nade:   { name: 'Grenade', nade: true, mag: 1, gap: 0.3, reload: 0, auto: false, kick: 0, spread: 1.2, bloom: 0 },
-        bolt:   { name: 'Bolt-action', mag: 5, gap: 1.2, reload: 2.3, auto: false, kick: 2.6, spread: 3.2, bloom: 0, tight: 0.002, sight: 10, settle: 9, sway: 0.075, bolt: true, hurt: 170, range: [90, 140, 0.8], through: 0.8, pierce: 0.8, draw: 0.6, pace: 0.9 },
-        lynx:   { name: 'Semi-auto .50', mag: 5, gap: 0.36, reload: 3.4, auto: false, kick: 5.4, spread: 4, bloom: 1.5, tight: 0.005, sight: 8, settle: 5, sway: 0.105, hurt: 260, range: [110, 160, 0.85], through: 0.9, pierce: 1, draw: 0.8, pace: 0.86 }
-    };
+        bolt:   { name: 'Bolt-action', mag: 5, gap: 1.2, reload: 2.3, auto: false, kick: 2.6, spread: 3.2, bloom: 0, tight: 0.002, sight: 10, settle: 9, sway: 0.075, bolt: true, hurt: 170, range: [90, 140, 0.8], through: 0.8, pierce: 0.8, draw: 0.6, pace: 0.9, keep: 50, gets: 15 },
+        lynx:   { name: 'Semi-auto .50', mag: 5, gap: 0.36, reload: 3.4, auto: false, kick: 5.4, spread: 4, bloom: 1.5, tight: 0.005, sight: 8, settle: 5, sway: 0.105, hurt: 260, range: [110, 160, 0.85], through: 0.9, pierce: 1, draw: 0.8, pace: 0.86, keep: 50, gets: 10 },
+        // Out of an air drop only (special, as the two rifles above are in a match): one at a time, gone when it is empty. belt: fed from a box of 100, its lid opened to load.
+        saw:    { name: 'M249', mag: 100, gap: 0.072, reload: 5.2, auto: true, belt: true, kick: 0.6, spread: 0.6, bloom: 0.13, tight: 0.16, sight: 8, hurt: 38, range: [32, 64, 0.7], through: 0.6, pierce: 0.45, draw: 0.85, pace: 0.82, keep: 300, gets: 200 }
+    }, RG_SPECIAL = ['saw', 'bolt', 'lynx'];
+    // A healing pack: how many you can carry, s to put one on (slowly on foot, no shooting), what it gives back.
+    const RG_KIT = { most: 3, T: 2.6, gives: 65 };
     // What is left of a bullet's force after d metres.
     const rgForce = (G, d) => { const [a, b, k] = G.range || [998, 999, 1]; return 1 - (1 - k) * Math.max(0, Math.min(1, (d - a) / (b - a))); };
     // A gun's card: four bars of ten, worked out from the numbers above, so whatever changes those moves them. One pull of the trigger; how true it shoots; how quick it is to use; how far it carries.
@@ -15554,19 +15536,22 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         return (v >= 0 && v < 0.62 && a < 0.17 + 0.13 * v) || (v >= 0.62 && v < 0.84 && a < 0.25 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.62) / 0.24, 2)))) || (v >= 0.8 && v < 0.92 && a < 0.06) ? 1 : 0;
     }
     // Along a ray: the first solid, floor or roof. { d, n, kind }
-    function rgCast(w, o, d) {
+    // all: what stands open, water and nets, stops it too.
+    function rgCast(w, o, d, all) {
         let best = { d: 200, n: [0, 0, 1], kind: 'none' };
         if (d[2] < 0) best = { d: -o[2] / d[2], n: [0, 0, 1], kind: 'floor' }; else if (d[2] > 0 && !w.soft) best = { d: (RG_ROOF - o[2]) / d[2], n: [0, 0, -1], kind: 'roof' };
         for (const s of w.solids) {
-            let a = 0, b = best.d, ax = -1;
+            if (s.open && !all) continue; let a = 0, b = best.d, ax = -1;
             for (let i = 0; i < 3 && a <= b; i++) {
-                const lo = i === 0 ? s.x0 : i === 1 ? s.y0 : 0, hi = i === 0 ? s.x1 : i === 1 ? s.y1 : s.h;
+                const lo = i === 0 ? s.x0 : i === 1 ? s.y0 : s.lo || 0, hi = i === 0 ? s.x1 : i === 1 ? s.y1 : s.h;
                 if (Math.abs(d[i]) < 1e-9) { if (o[i] < lo || o[i] > hi) a = Infinity; continue; }
                 const t0 = (lo - o[i]) / d[i], t1 = (hi - o[i]) / d[i], n = Math.min(t0, t1), f = Math.max(t0, t1);
                 if (n > a) { a = n; ax = i; } if (f < b) b = f;
             }
             if (a <= b && ax >= 0 && a < best.d) { const n = [0, 0, 0]; n[ax] = d[ax] > 0 ? -1 : 1; best = { d: a, n, kind: s.kind }; }
         }
+        // Roofs and all else that is a slanting board (range-climb.js).
+        if (w.decks) { rgIndex(w); for (const q of w.decks) { const x = o[0] - q.x, y = o[1] - q.y, u = x * q.c - y * q.s, v = x * q.s + y * q.c, du = d[0] * q.c - d[1] * q.s, dv = d[0] * q.s + d[1] * q.c, A = q.sx || 0, B = q.sy || 0, k = d[2] - A * du - B * dv; if (Math.abs(k) < 1e-9) continue; const t = (q.z - (k > 0 ? q.t : 0) + A * u + B * v - o[2]) / k; if (t > 1e-6 && t < best.d && Math.abs(u + du * t) < q.hx && Math.abs(v + dv * t) < q.hy) { const l = (k < 0 ? 1 : -1) / Math.hypot(A, B, 1); best = { d: t, n: [-(A * q.c + B * q.s) * l, (A * q.s - B * q.c) * l, l], kind: q.kind || 'metal' }; } } }
         return best;
     }
     const rgDir = (yaw, pitch) => [Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch)];
@@ -15574,8 +15559,9 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // ── A run ─────────────────────────────────────────────────────────
     const rgMode = id => (RG_COURSES[id] ? 'course' : RG_MORE[id] ? 'more' : rgPts(id) ? 'line' : 'draw');
     // mode: 'course' (id says which), or an event by its own name: 'line', 'long', 'draw'.
-    function rgNew(mode, id, rnd) {
-        id = id || mode; mode = rgMode(id); const C = rgCard(id), w = C.world ? C.world() : rgWorld(C.map || RG_HALL), gun = RG_GUNS[C.gun]; w.signs = C.map && C.far;
+    // place: where, if the event can be had in more than one.
+    function rgNew(mode, id, rnd, place) {
+        id = id || mode; mode = rgMode(id); const C = rgCard(id), w = C.world ? C.world(place) : rgWorld(C.map || RG_HALL), gun = RG_GUNS[C.gun]; w.signs = C.map && C.far;
         return { mode, id, C, w, gun, arm: C.gun, mags: {}, work: false, sway: [0, 0], lung: 1, gasp: 0, held: false, amp: 1, rnd: rnd || Math.random, phase: 'ready', count: 3, t: 0, clock: 0, x: w.start[0], y: w.start[1], z: 0, vx: 0, vy: 0, vz: 0, act: null, leap: 0, rest: 0, spent: 0, low: false, duck: 0, yaw: w.face || 0, pitch: 0, walked: 0, ads: 0,
             ammo: gun.mag, reload: 0, cool: 0, kick: [0, 0], bloom: 0, shots: 0, hits: 0, heads: 0, nos: 0, struck: 0, streak: 0, best: 0, score: 0, called: {}, over: false, ev: [], next: 0,
             splits: {}, round: 0, times: [], fs: 0, draw: 'idle', until: 0, goAt: 0, last: -1 };
@@ -15598,15 +15584,16 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         const G = r.gun, die = Math.exp(-(G.settle || 9) * dt); r.kick[0] *= die; r.kick[1] *= die; r.bloom = Math.max(0, r.bloom - 4.5 * dt); r.cool = Math.max(0, r.cool - dt);
         // The bolt is worked with the eye off the scope, once you have seen where the shot went.
         if (r.work && !r.cool) r.work = false;
-        r.ads += ((inp.ads && !G.nade && !r.reload && !r.act && !(r.work && r.cool > 0.42 && r.cool < G.gap - 0.16) ? 1 : 0) - r.ads) * Math.min(1, dt * (G.sight || 14));
+        r.ads += ((inp.ads && !G.nade && !r.reload && !r.mend && !r.act && !(r.work && r.cool > 0.42 && r.cool < G.gap - 0.16) ? 1 : 0) - r.ads) * Math.min(1, dt * (G.sight || 14));
         if (G.sway) rgBreathe(r, dt, inp.run);
+        if (r.kits) rgMend(r, dt, inp);
         const arms = rgArms(r); if (inp.arm !== undefined && arms) { let i = inp.arm; if (i === 'next') for (i = (arms.indexOf(r.arm) + 1) % arms.length; !rgHas(r, arms[i]); i = (i + 1) % arms.length); rgTake(r, arms[i]); }
         if (r.phase === 'ready') { const was = Math.ceil(r.count); r.count -= dt; if (r.count <= 0) rgStart(r); else if (Math.ceil(r.count) !== was) rgSay(r, 'count', { n: Math.ceil(r.count) }); return; }
         if (r.phase !== 'run') return;
         r.clock += dt;
         if (r.mode === 'course' || r.mode === 'more') rgMove(r, dt, inp);
         if (r.reload) { r.reload = Math.max(0, r.reload - dt); if (r.load && inp.trig) r.load.stop = true; if (!r.reload) rgLoaded(r); }
-        else if (!r.gun.nade && ((inp.reload && r.ammo < r.gun.mag) || (r.ammo === 0 && r.cool === 0))) rgReload(r);
+        else if (!r.gun.nade && !r.mend && ((inp.reload && r.ammo < r.gun.mag) || (r.ammo === 0 && r.cool === 0))) { if (rgLeft(r) > 0) rgReload(r); else if (!r.ammo && (inp.trig || (inp.fire && r.gun.auto))) rgDry(r); }
         for (const t of r.w.targets) {
             if (t.st === 'due' && r.t >= t.at) rgPop(r, t);
             if (t.st === 'up') t.up = Math.min(1, t.up + dt / 0.14);
@@ -15617,12 +15604,22 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         if (inp.trig || (inp.fire && r.gun.auto)) rgFire(r);
     }
     function rgReload(r) {
-        const G = r.gun, n = G.mag - r.ammo, empty = r.ammo === 0; r.load = G.shell ? { i: 0, n, T: G.shell + 0.3, empty } : null; r.reload = r.load ? r.load.T : G.reload; rgSay(r, 'reload', r.load ? { empty, shells: n } : { empty });
+        const G = r.gun, n = Math.min(G.mag - r.ammo, rgLeft(r)), empty = r.ammo === 0; r.load = G.shell ? { i: 0, n, T: G.shell + 0.3, empty } : null; r.reload = r.load ? r.load.T : G.reload; rgSay(r, 'reload', r.load ? { empty, shells: n } : { empty });
     }
-    // A magazine is in, or one more shell: those go on until the gun is full or you want to shoot.
+    // How many rounds the bag still has for a gun; all there are for it, those in it too. Out of the bag into the gun.
+    const rgLeft = (r, a = r.arm) => (r.bag ? r.bag[a] || 0 : 1e9), rgRounds = (r, a) => (a === r.arm ? r.ammo : a in r.mags ? r.mags[a] : rgGun(r, a).mag) + rgLeft(r, a), rgFill = (r, n) => { n = Math.min(n, rgLeft(r)); r.ammo += n; if (r.bag) r.bag[r.arm] = rgLeft(r) - n; };
+    // Nothing left for it: a click, then the next gun that has something, the pistol last. None has: there is still the knife.
+    // A special gun is thrown away then.
+    function rgDry(r) { const was = r.arm, l = (rgArms(r) || []).filter(a => a !== r.arm && !RG_GUNS[a].nade && rgRounds(r, a) > 0), next = l.find(a => a !== 'pistol') || l[0]; r.cool = 0.35; rgSay(r, 'dry', { all: !next }); if (!next) return; rgTake(r, next); if (r.bag && RG_SPECIAL.includes(was)) { r.arms = r.arms.filter(a => a !== was); delete r.bag[was]; delete r.mags[was]; } }
+    // A pack put on: begun by its key; shooting, or whatever takes both hands, breaks it off. What it gives is the match's to say (C.healed).
+    function rgMend(r, dt, inp) {
+        const M = r.mend; if (!M) { if (inp.heal && r.kits.n > 0 && !r.act && !r.gun.nade && !r.aloft) { r.mend = { t: 0, T: RG_KIT.T }; r.reload = 0; r.load = null; rgSay(r, 'mend'); } return; }
+        if (inp.trig || inp.fire || inp.melee || (r.act && r.act.k !== 'x') || r.gun.nade) { r.mend = null; rgSay(r, 'unmend'); return; } M.t += dt; if (M.t < M.T) return; r.mend = null; r.kits.n--; rgSay(r, 'mended'); if (r.C.healed) r.C.healed(r);
+    }
+    // A magazine is in, or one more shell: those go on until the gun is full, the bag empty or you want to shoot.
     function rgLoaded(r) {
-        const L = r.load; if (!L) { r.ammo = r.gun.mag; rgSay(r, 'loaded'); return; }
-        r.ammo++; L.i++; rgSay(r, 'shell', { i: L.i, n: L.n }); if (L.i < L.n && !L.stop) { r.reload = L.T = r.gun.shell; return; } r.load = null; if (L.empty) r.cool = Math.max(r.cool, 0.4); rgSay(r, 'loaded', { pump: L.empty });
+        const L = r.load; if (!L) { rgFill(r, r.gun.mag - r.ammo); rgSay(r, 'loaded'); return; }
+        rgFill(r, 1); L.i++; rgSay(r, 'shell', { i: L.i, n: L.n }); if (L.i < L.n && !L.stop) { r.reload = L.T = r.gun.shell; return; } r.load = null; if (L.empty) r.cool = Math.max(r.cool, 0.4); rgSay(r, 'loaded', { pump: L.empty });
     }
     // The guns of this run, and one of them as its cards have made it.
     const rgArms = r => r.arms || r.C.arms, rgGun = (r, arm) => (r.guns && r.guns[arm]) || RG_GUNS[arm], rgHas = (r, arm) => !RG_GUNS[arm] || !RG_GUNS[arm].nade || !!(r.nades && r.nades.n);
@@ -15641,36 +15638,32 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     }
     // On foot: quick to start and stop, slower aiming, faster running forward; walls and boxes push back. In the air you keep your way.
     function rgMove(r, dt, inp) {
-        const l = Math.hypot(inp.f || 0, inp.s || 0) || 1, f = (inp.f || 0) / l, s = (inp.s || 0) / l, on = !!(inp.f || inp.s), up = r.z > 0 || r.vz > 0, c = Math.cos(r.yaw), n = Math.sin(r.yaw), way = on ? [n * f + c * s, c * f - n * s] : [n, c];
+        const l = Math.hypot(inp.f || 0, inp.s || 0) || 1, f = (inp.f || 0) / l, s = (inp.s || 0) / l, on = !!(inp.f || inp.s), soft = r.w.soft, up = r.z > (soft ? rgStand(r.w, r.x, r.y, r.z + 0.1) + 0.03 : 0) || r.vz > 0, c = Math.cos(r.yaw), n = Math.sin(r.yaw), way = on ? [n * f + c * s, c * f - n * s] : [n, c];
         if (inp.jump) r.leap = r.t + 0.13;    // a press a moment early counts
         if (!r.act || r.act.k === 'blow') {
-            // Space: over what is low and ahead of you, else a jump; a jump that meets something low goes over it too.
-            const go = r.leap > r.t, soft = r.w.soft, pace = Math.hypot(r.vx, r.vy), over = (go || (up && on)) && (!on || f > 0.5) ? rgOver(r, way, go ? (soft ? 1.35 : 0.65) + 0.11 * pace : soft ? 0.7 : 0.45) : null;
-            if (over) { r.act = over; r.leap = r.wish = 0; rgSay(r, 'vault', { on: over.on }); }
-            // Running at a car and pressed too early: it is kept, for as long as you run at it.
-            else if (soft && go && !up && on && f > 0.5 && pace > 2 && (!r.wish || r.t < r.wish) && rgOver(r, way, 1.4 + 0.3 * pace)) { r.wish = r.wish || r.t + 0.6; r.leap = r.t + 0.05; }
-            else if (r.wish) { r.wish = 0; r.leap = 0; }
+            // Space: up onto what is before you, or over it if it is low and narrow (in a hall: only over); else a jump. In the air it is enough to go for it.
+            const go = r.leap > r.t, push = on && f > 0.5, over = (go || (up && push)) && (!on || push) ? soft ? rgClimb(r, way, push, up) : rgOver(r, way, go ? 0.65 + 0.11 * Math.hypot(r.vx, r.vy) : 0.45) : null;
+            if (over) { r.act = over; r.leap = 0; rgSay(r, over.k, { on: over.on, h: (over.z1 || 0) - over.z }); }
             else if (go && !up) { r.vz = RG_LEAP; r.leap = 0; rgSay(r, 'jump'); }
             else if (inp.roll && !up && r.t >= r.rest) { r.act = { k: 'roll', t: 0, T: RG_ROLL[0], way, side: on ? s : 0, ahead: on ? f : 1 }; rgSay(r, 'roll'); }
             else if (inp.melee && !r.act && r.t >= r.spent) { r.act = { k: 'blow', t: 0, T: RG_BLOW[0] }; r.spent = r.t + RG_BLOW[0] + RG_BLOW[3]; rgSay(r, 'swing'); }
         }
         // Crouched for as long as you hold it: slower, steadier, no running. A jump or a vault gets you up.
-        const A = r.act, q = A ? Math.min(1, (A.t += dt) / A.T) : 0, low = !!inp.duck && !up && !r.vz && !(A && A.k === 'vault'), sprint = inp.run && f > 0.5 && !inp.ads && !low && !(A && A.k === 'roll');
+        const A = r.act, q = A ? Math.min(1, (A.t += dt) / A.T) : 0, rise = !!A && (A.k === 'vault' || A.k === 'climb'), low = !!inp.duck && !up && !r.vz && !rise, sprint = inp.run && f > 0.5 && !inp.ads && !low && !r.mend && !(A && A.k === 'roll');
         if (low !== r.low) { r.low = low; if (!A && !up && !r.vz) rgSay(r, 'duck'); }
-        r.duck += ((low ? 1 : 0) - r.duck) * Math.min(1, dt * 13);
-        if (A && A.k === 'vault') {
-            [r.x, r.y] = [0, 1].map(i => A.from[i] + (A.to[i] - A.from[i]) * q); r.z = A.z * (1 - q) * (1 - q) + A.lift * Math.sin(Math.PI * q);
+        r.duck += ((low ? 1 : 0) - r.duck) * Math.min(1, dt * 13); r.aloft = up; if (soft) r.lag = (r.lag || 0) * Math.exp(-13 * dt);
+        if (rise) {
+            if (soft) rgRising(r, A, q); else { [r.x, r.y] = [0, 1].map(i => A.from[i] + (A.to[i] - A.from[i]) * q); r.z = A.z * (1 - q) * (1 - q) + A.lift * Math.sin(Math.PI * q); }
             [r.vx, r.vy] = [0, 1].map(i => (A.to[i] - A.from[i]) / A.T); r.vz = 0;
         } else {
-            const v = (sprint ? 5.8 : 3.7) * (r.fleet || 1) * (r.guns && r.gun.pace || 1) * (1 - 0.42 * r.ads) * (1 - 0.5 * r.duck), k = Math.min(1, dt * (up ? 2 : 11));
+            const v = (sprint ? 5.8 : 3.7) * (r.fleet || 1) * (r.guns && r.gun.pace || 1) * (1 - 0.42 * r.ads) * (1 - 0.5 * r.duck) * (r.mend ? 0.6 : 1), k = Math.min(1, dt * (up ? 2 : 11)), air = up || r.vz > 0;
             if (A && A.k === 'roll') { const w = RG_ROLL[1] * (1 - 0.6 * q); r.vx = A.way[0] * w; r.vy = A.way[1] * w; } else { r.vx += ((on ? way[0] * v : 0) - r.vx) * k; r.vy += ((on ? way[1] * v : 0) - r.vy) * k; }
-            rgSlide(r, r.vx * dt, r.vy * dt);
-            if (up || r.vz > 0) { r.z += (r.vz - RG_FALL * dt / 2) * dt; r.vz -= RG_FALL * dt; if (r.z <= 0 && r.vz <= 0) { rgSay(r, 'land', { v: -r.vz }); r.z = r.vz = 0; } }
-            else if (!A || A.k === 'blow') { const was = Math.floor(r.walked / 0.85); r.walked += Math.hypot(r.vx, r.vy) * dt; if (Math.floor(r.walked / 0.85) !== was) rgSay(r, 'step', { run: sprint, low }); }
+            if (soft) { rgGo(r, r.vx * dt, r.vy * dt, up ? 0.2 : RG_STEP); rgSettle(r, dt, up); } else { rgSlide(r, r.vx * dt, r.vy * dt); if (air) { r.z += (r.vz - RG_FALL * dt / 2) * dt; r.vz -= RG_FALL * dt; if (r.z <= 0 && r.vz <= 0) { rgSay(r, 'land', { v: -r.vz }); r.z = r.vz = 0; } } }
+            if (!air && (!A || A.k === 'blow')) { const was = Math.floor(r.walked / 0.85); r.walked += Math.hypot(r.vx, r.vy) * dt; if (Math.floor(r.walked / 0.85) !== was) rgSay(r, 'step', { run: sprint, low }); }
         }
         r.sprint = sprint;
         if (A && A.k === 'blow' && !A.fell && A.t >= RG_BLOW[1]) { A.fell = true; rgBlow(r); }
-        if (A && q === 1) { r.act = null; if (A.k === 'vault') { r.z = 0; rgSay(r, 'land', { v: 2 }); } else if (A.k === 'roll') r.rest = r.t + 0.35; }
+        if (A && q === 1) { r.act = null; if (rise) { r.z = A.z1 || 0; rgSay(r, 'land', { v: 2 }); } else if (A.k === 'roll') r.rest = r.t + 0.35; }
         const floor = rgFloor(r.w, r.x, r.y), z = RG_CALL.indexOf(floor);
         if (z >= 0) rgCallUp(r, z);
         if (floor === 'F') rgEnd(r);
@@ -15693,9 +15686,8 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         }
     }
     // How high your eyes are: down behind a low wall in a crouch, to the floor and back in a roll.
-    const rgEye = r => RG_EYE + r.z - Math.max(RG_DUCK * r.duck, r.act && r.act.k === 'roll' ? 1.15 * Math.pow(Math.max(0, Math.sin(Math.PI * r.act.t / r.act.T)), 0.8) : 0);
-    // Over a car, a skip, a slanting barrier: straight on, or square across it if that is shorter. Things here are made of many small boxes (soft): it is over
-    // when there is floor again. How far, or null.
+    const rgEye = r => RG_EYE + r.z + (r.lag || 0) - Math.max(RG_DUCK * r.duck, r.act && r.act.k === 'roll' ? 1.15 * Math.pow(Math.max(0, Math.sin(Math.PI * r.act.t / r.act.T)), 0.8) : 0);
+    // Straight over a car, a skip, a slanting barrier; out of doors things are made of many small boxes: it is over when there is floor again. How far, or null.
     function rgAcross(w, x, y, way, most, wide = RG_BODY) {
         const X = x + way[0] * most, Y = y + way[1] * most, near = w.solids.filter(b => b.x1 > Math.min(x, X) - wide && b.x0 < Math.max(x, X) + wide && b.y1 > Math.min(y, Y) - wide && b.y0 < Math.max(y, Y) + wide);
         let on = false, top = 0; for (let d = 0.05; d < most; d += 0.07) {
@@ -15704,15 +15696,8 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         }
         return null;
     }
-    // Over a low wall, a barrel, a crate: where you come down, if it is near and in the way and there is room behind it.
+    // In a hall, over a low wall, a barrel, a crate: where you come down, if it is near and in the way and there is room behind it.
     function rgOver(r, way, reach) {
-        if (r.w.soft) {
-            // Is something there within reach, and which way over it is shortest: ahead, or a little to either side of ahead?
-            const near = r.w.solids.some(b => { if (b.h > RG_CLIMB) return false; const px = r.x + way[0] * reach, py = r.y + way[1] * reach; return [0.35, 0.7, 1].some(k => { const x = r.x + (px - r.x) * k, y = r.y + (py - r.y) * k; return Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) < RG_BODY * 0.95; }); }); if (!near) return null;
-            const a = Math.atan2(way[0], way[1]); let best = null; for (const t of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) { const q = [Math.sin(a + t), Math.cos(a + t)], o = rgAcross(r.w, r.x, r.y, q, 5); if (o && (!best || o.d + 0.9 * Math.abs(t) < best.cost)) best = Object.assign(o, { way: q, cost: o.d + 0.9 * Math.abs(t) }); }
-            if (!best) return null; const high = best.h > RG_LOW, v = Math.max(high ? 2.6 : 3.1, Math.min(high ? 4 : 5.4, Math.hypot(r.vx, r.vy)));
-            return { k: 'vault', t: 0, T: Math.max(high ? 0.72 : 0.34, Math.min(1.5, best.d / v + (high ? 0.2 : 0))), from: [r.x, r.y], to: [r.x + best.way[0] * best.d, r.y + best.way[1] * best.d], z: r.z, lift: (high ? 0.72 : 0.46) * best.h, on: high ? 'metal' : 'stone' };
-        }
         const free = (x, y) => r.w.at(Math.floor(x), Math.floor(y)) !== ' ' && !r.w.solids.some(b => Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) < RG_BODY);
         // Where the way enters a thing (a hand's width added) and leaves it, and by which side.
         const span = (b, d) => { let a = 0, z = 9, ax = 0; for (let i = 0; i < 2; i++) { const o = i ? r.y : r.x, lo = (i ? b.y0 : b.x0) - 0.2, hi = (i ? b.y1 : b.x1) + 0.2; if (Math.abs(d[i]) < 1e-9) { if (o < lo || o > hi) return null; continue; } const p = (lo - o) / d[i], q = (hi - o) / d[i], e = Math.min(p, q); if (e > a) { a = e; ax = i; } z = Math.min(z, Math.max(p, q)); } return a > 0 && a < z ? { a, z, ax, b } : null; };
@@ -15735,7 +15720,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         for (const t of r.w.targets) { const x = t.x - r.x, y = t.y - r.y, d = Math.hypot(x, y) || 1e-6; if (t.st === 'up' && t.up >= 0.5 && d < near && x * n[0] + y * n[1] > 0.6 * d && rgCast(r.w, [r.x, r.y, 1.25], [x / d, y / d, 0]).d > d - 0.05) { hit = t; near = d; } }
         if (hit) { const p = [hit.x, hit.y, hit.z + 0.55]; r.struck++; rgSay(r, 'blow', { p, on: 'target' }); rgKnock(r, hit, p, 1, [p, 1, true]); return; }
         // Where you look, if that is near enough; else what stands low before you.
-        const o = [r.x, r.y, rgEye(r)], at = (o, d) => { const w = rgCast(r.w, o, d); return Object.assign(w, { p: o.map((v, i) => v + d[i] * w.d) }); }; let w = at(o, rgDir(r.yaw, r.pitch)); if (w.d > 1.3) w = at([r.x, r.y, 0.8], [n[0], n[1], 0]);
+        const o = [r.x, r.y, rgEye(r)], at = (o, d) => { const w = rgCast(r.w, o, d); return Object.assign(w, { p: o.map((v, i) => v + d[i] * w.d) }); }; let w = at(o, rgDir(r.yaw, r.pitch)); if (w.d > 1.3) w = at([r.x, r.y, r.z + 0.8], [n[0], n[1], 0]);
         if (w.d < 1.3) rgSay(r, 'blow', { p: w.p, n: w.n, on: w.kind });
     }
     // A target goes down: what that counts for. mark: the hole it carries, or (true, last) the cut.
@@ -15747,7 +15732,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         else rgSay(r, 'hit', { t, p, head: zone === 2 });
     }
     // How far a shot may stray, in degrees: more on the move, more yet in the air, less in a crouch, little down the sights.
-    const rgSpread = r => (r.gun.spread + 1.5 * Math.min(1, Math.hypot(r.vx, r.vy) / 5.8) + (r.z > 0 ? 2 : 0) + r.bloom) * (1 - (1 - (r.gun.tight || 0.2)) * (r.gun.sway ? rgLens(r) : r.ads)) * (1 - 0.3 * r.duck);
+    const rgSpread = r => (r.gun.spread + 1.5 * Math.min(1, Math.hypot(r.vx, r.vy) / 5.8) + ((r.w.soft ? r.aloft : r.z > 0) ? 2 : 0) + r.bloom) * (1 - (1 - (r.gun.tight || 0.2)) * (r.gun.sway ? rgLens(r) : r.ads)) * (1 - 0.3 * r.duck);
     // Along a line of sight: the nearest standing board before the first solid. { far, hit, zone, wall }
     function rgTrace(r, o, d) {
         const wall = rgCast(r.w, o, d); let hit = null, zone = 0, far = wall.d;
@@ -15765,7 +15750,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // A shot: where the aim is, plus the scatter; the first thing on its way. Answers what it hit. A shotgun's pellets each go their own way; the first is told as the
     // shot, the rest as pellets.
     function rgFire(r) {
-        if (r.phase !== 'run' || r.cool > 0 || r.reload || r.act || r.gun.nade) return null;
+        if (r.phase !== 'run' || r.cool > 0 || r.reload || r.act || r.mend || r.gun.nade) return null;
         if (r.mode === 'draw' && r.draw !== 'go') { rgFalse(r); return null; }
         if (r.ammo <= 0) return null;
         const G = r.gun; r.ammo--; r.cool = G.gap; r.shots++; if (G.bolt || G.pump) { r.work = r.ammo > 0; if (!r.work) r.cool = 0.35; }
@@ -15908,8 +15893,8 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         faces.forEach((f, i) => {
             const ea = 0.5 / (f.w - 1), eb = 0.5 / (f.h - 1);
             [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]].forEach(([a, b]) => {
-                out.push(...f.at(a, b), ...f.n, f.m, (f.x + 0.5 + a * (f.w - 1)) / N, (f.y + 0.5 + b * (f.h - 1)) / N, ...f.uv(a, b));
-                bake.push(...f.at(a ? 1 + ea : -ea, b ? 1 + eb : -eb), ...f.n, f.m, (f.x + a * f.w) / N, (f.y + b * f.h) / N);
+                const n = f.n.call ? f.n(a, b) : f.n; out.push(...f.at(a, b), ...n, f.m, (f.x + 0.5 + a * (f.w - 1)) / N, (f.y + 0.5 + b * (f.h - 1)) / N, ...f.uv(a, b));
+                bake.push(...f.at(a ? 1 + ea : -ea, b ? 1 + eb : -eb), ...n, f.m, (f.x + a * f.w) / N, (f.y + b * f.h) / N);
             });
             if (!i) floor = [(f.x + 0.5) / N, (f.y + 0.5) / N, (f.w - 1) / N / sizeX, (f.h - 1) / N / sizeY];
         });
@@ -16154,16 +16139,17 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // Made in steps, a step a frame: the gun, then each arm. done(mesh) at the end.
     function rgGunMesh(kind) { let m; rgGunSteps(kind, x => { m = x; }).forEach(f => f()); return m; }
     function rgGunSteps(kind, done) {
-        if (kind === 'nade') return rgNadeSteps(done);
+        if (kind === 'nade') return rgNadeSteps(done); if (kind === 'saw') return rgSawSteps(done); if (typeof RL_MADE === 'object' && RL_MADE[kind]) return [() => done(RL_MADE[kind]())];
         kind = { boltw: 'bolt' }[kind] || kind; const B = {}, H = RG_GRASP[kind], K = RG_GRASP[kind + '+'], all = [0, 1, 2, 3, 5, 6]; if (kind === 'knife') return [() => done(rgGunBody(kind))];
         const arm = (part, by, f) => () => { const C = B.C, n = C.count(); if (part === 4) C.load = n; C.part = part; f(C); C.part = 0; C.shade(n, by); };
         // Whose hands: on the grip, on the fore-end, and the one that loads.
         return [() => { Object.assign(B, rgGunBody(kind)); B.C.shade(0, [0, 1, 2, 6]); },
-            arm(5, all, C => rgArm(C, 1, [0.004, -0.139, kind === 'pistol' ? -0.03 : -0.036], [0.33, 0.93, 0.1], [0.9, -0.36, 0.2], B.near, { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] })),
+            arm(5, all, C => rgArm(C, 1, [kind === 'lynx' ? 0.013 : 0.004, -0.139, kind === 'pistol' ? -0.03 : -0.036], [0.33, 0.93, 0.1], [0.9, -0.36, 0.2], B.near, { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] })),
             arm(3, all, C => rgArm(C, -1, H.w, H.y, H.z, B.fore, { seat: H.seat, thumb: H.thumb, nail: H.nail || [-0.75, -0.2, 0.6], watch: RG_WATCH })),
             arm(4, [2, 4, 7], C => rgArm(C, K.s || -1, K.w, K.y, K.z, K.on, { thumb: K.thumb, bend: K.bend, nail: K.nail || [-0.6, -0.4, 0.6], watch: K.s ? null : RG_WATCH })), () => done(B.C.done())];
     }
     function rgGunBody(kind) {
+        if (kind === 'saw') return rgSawBody(rgClay());
         const C = rgClay(), { bar, plate, slab, round, frame, rod, chain, tube } = C, both = f => [-1, 1].forEach(f), row = (n, f) => { for (let i = 0; i < n; i++) f(i); };
         const steel = '#4A4D55', black = '#1D1E22', grey = '#2C2D33', hole = '#060608', brass = '#B98A3C', smg = kind === 'smg', bolt = kind === 'bolt', lynx = kind === 'lynx', rifle = kind === 'rifle', shot = kind === 'shotgun', in_ = (p, f) => { const o = C.part; C.part = p; f(); C.part = o; };
         C.mid = [[0, 0, 0], [0, 0, 0], [0, 0.05, -0.02], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
@@ -16335,17 +16321,24 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     //   board, mark, puff, cone, gun    targets, painted marks, smoke and holes, light in the air, your hands
     // The frame block: eye.w time · rt.w, up.w canvas px · fw.w focal px · flash xyz, strength · hall x0 y0 w h · floorUV world to light map
     // · gunO, gunR the gun's place (camera space) and turn, gunR.w its focal px · misc lamps, frame's light, the gun's light, dim · La lamps, the first's w how thick the air is · Mt materials
-    // · Air how bright its fires burn now (0: a hall, none), the colour of its haze · Sun the light of its sky (rkSun; RGL_ROOF: under a roof); [6]: the colour of the light map's fourth number
+    // · Air how bright its fires burn now (0: a hall, none), the colour of its haze · Sun the light of its sky (rkSun; RGL_ROOF: under a roof); [6]: the colour of the light map's fourth number; [8] and on: by day (rkDay)
     const RGL_HEAD = `#version 300 es
-precision highp float;precision highp int;precision highp sampler2DArray;
-layout(std140) uniform Fr{mat4 M;vec4 eye,rt,up,fw,flash,hall,floorUV,gunO,gunR,misc;vec4 La[24];vec4 Mt[16];vec4 Air;vec4 Sun[8];};
+precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;
+layout(std140) uniform Fr{mat4 M;vec4 eye,rt,up,fw,flash,hall,floorUV,gunO,gunR,misc;vec4 La[24];vec4 Mt[16];vec4 Air;vec4 Sun[21];};
+`;
+    // By day (Sun[0].w 2), for fragment shaders only: Direct3D cannot ask a depth picture anywhere else, and the whole context is lost over it. sunOf: a point as the sun sees it: where on its picture of the place, how far away. sunBy: how much of the sun gets there past what stands about (tSun), menBy: past people (tMen, a square of it each).
+    const RGL_SUN = `uniform sampler2DShadow tSun,tMen;
+vec3 sunOf(vec3 P){vec4 p=vec4(P,1);return vec3(dot(Sun[8],p),dot(Sun[9],p),dot(Sun[10],p)-Sun[12].y);}
+float sunBy(vec3 q){vec2 m=abs(q.xy-.5);if(max(m.x,m.y)>.499)return 1.;float v=textureLod(tSun,q,0.);if(Sun[11].w>1.5){vec2 e=vec2(1.2,.5)*Sun[12].x;v=(v*2.+textureLod(tSun,q+vec3(e.x,e.y,0),0.)+textureLod(tSun,q+vec3(-e.y,e.x,0),0.)+textureLod(tSun,q+vec3(-e.x,-e.y,0),0.)+textureLod(tSun,q+vec3(e.y,-e.x,0),0.))/6.;}return v;}
+float menBy(vec3 q){float v=1.;for(int i=0;i<16;i++){if(i>=int(Sun[11].x))break;vec4 c=Sun[13+(i>>1)];vec2 m=(q.xy-((i&1)==0?c.xy:c.zw))*Sun[11].yz;if(max(abs(m.x),abs(m.y))<.49)v=min(v,textureLod(tMen,vec3((vec2(i&3,i>>2)+.5+m)*.25,q.z),0.));}return v;}
 `;
     const RGL_FRAG = RGL_HEAD + `
 uniform sampler2D tLight,tGrid,tSign;uniform sampler2DArray tMat,tBoard;out vec4 o;
-vec3 fin(vec3 c){vec2 v=gl_FragCoord.xy/vec2(rt.w,up.w)-.5;c*=misc.y*(1.-.5*smoothstep(.12,.55,dot(v,v)));vec3 x=max(c-.62,0.);c=min(c,.62)+.38*(1.-exp(-x/.38));
+` + RGL_SUN + `vec3 fin(vec3 c){vec2 v=gl_FragCoord.xy/vec2(rt.w,up.w)-.5;c*=misc.y*(1.-.5*smoothstep(.12,.55,dot(v,v)));vec3 x=max(c-.62,0.);c=min(c,.62)+.38*(1.-exp(-x/.38));
  return pow(c,vec3(.4545))+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}
 const vec3 FIRE=vec3(1.,.40,.11);
-vec3 lightAt(vec2 p){vec4 l=textureLod(tLight,floorUV.xy+(p-hall.xy)*floorUV.zw,0.);l*=l*4.;return l.rgb+Sun[6].rgb*l.a*Air.x;}
+vec3 mapAt(vec2 p){vec4 l=textureLod(tLight,floorUV.xy+(p-hall.xy)*floorUV.zw,0.);l*=l*4.;return l.rgb+Sun[6].rgb*l.a*Air.x;}
+vec3 lightAt(vec2 p){vec3 c=mapAt(p);if(Sun[0].w>1.5)c+=Sun[4].rgb*Sun[0].z*sunBy(sunOf(vec3(p,.03)));return c;}
 vec3 haze(vec3 c,float d){return mix(c,Air.yzw,1.-exp(-d*La[0].w));}
 `;
     const RGL_WORLD = RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;layout(location=3) in vec2 l;layout(location=4) in vec2 t;invariant gl_Position;out vec3 P,N;out vec2 U,T;flat out float K;';
@@ -16393,16 +16386,17 @@ void main(){float d=length(Q),k=S<.5?pow(max(1.-d*d,0.),2.):S<1.5?pow(max(1.-d/(
             'in vec3 P,N;in float H;void main(){float f=pow(abs(dot(normalize(N),normalize(eye.xyz-P))),1.8)*pow(1.-H,1.7)*smoothstep(.6,2.2,distance(eye.xyz,P));o=vec4(vec3(1.,.82,.58)*f*min(.13,La[0].w*10.)*misc.w,0);}'],
         // Your arms and the gun, in the camera's own space and in front of everything: a warm lamp over them, the neon either side. Pt: where each part of the
         // mesh is as your eyes have it (three rows each), then the three forearms: an arm's corners go with its hand, its forearm, or across the cuff with both; clock: the time on your wrist. shape: how open the left and the right hand are, where a mesh has both shapes. afar 1: a thing out in the world, not in your hands. lite 1: for an office PC; the same stuffs from a cheaper noise and less of it, without their grain. Cloth, moulding and metal are worked out here, from the stuff each corner says it is.
-        gun: [RGL_HEAD + `layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;layout(location=3) in vec4 t;layout(location=4) in vec3 c0;layout(location=5) in vec3 p2;layout(location=6) in vec3 n2;uniform vec4 Pt[33];uniform vec2 shape;uniform int afar;out vec3 P,N,Q;out vec2 T,W;flat out vec3 C;flat out int S;
+        gun: [RGL_HEAD + `layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;layout(location=3) in vec4 t;layout(location=4) in vec3 c0;layout(location=5) in vec3 p2;layout(location=6) in vec3 n2;uniform vec4 Pt[33];uniform vec2 shape;uniform int afar;out vec3 P,N,Q,Dy;out vec2 T,W;flat out vec3 C;flat out int S;uniform sampler2D tLight;
 void main(){float w=floor(t.z/256.)/32.;int i=int(mod(t.z,256.)/32.)*3;float o_=i==9?shape.x:i==15?shape.y:0.;vec3 n0=mix(n,n2,o_);vec4 q=vec4(mix(p,p2,o_),1),a=Pt[i],b=Pt[i+1],c=Pt[i+2];if(w>0.){a=mix(a,Pt[i+15],w);b=mix(b,Pt[i+16],w);c=mix(c,Pt[i+17],w);}
  S=int(mod(t.z,32.)+.5);N=normalize(vec3(dot(a.xyz,n0),dot(b.xyz,n0),dot(c.xyz,n0))+1e-9);P=vec3(dot(a,q),dot(b,q),dot(c,q));Q=c0;T=t.xy;W=vec2(mod(t.w,2.),floor(t.w*.5));
- C=pow(vec3(floor(m/65536.),mod(floor(m/256.),256.),mod(m,256.))/255.,vec3(2.2));gl_Position=afar==1?M*vec4(eye.xyz+rt.xyz*P.x+fw.xyz*P.y+up.xyz*P.z,1):vec4(P.x*2.*gunR.w/rt.w,P.z*2.*gunR.w/up.w,P.y*1.0202-.0404,P.y);}`,
-            `in vec3 P,N,Q;in vec2 T,W;flat in vec3 C;flat in int S;uniform int clock,afar,lite;
+ C=pow(vec3(floor(m/65536.),mod(floor(m/256.),256.),mod(m,256.))/255.,vec3(2.2));gl_Position=afar==1?M*vec4(eye.xyz+rt.xyz*P.x+fw.xyz*P.y+up.xyz*P.z,1):vec4(P.x*2.*gunR.w/rt.w,P.z*2.*gunR.w/up.w,P.y*1.0202-.0404,P.y);
+ Dy=vec3(0);if(Sun[0].w>1.5){vec3 at=afar==1?eye.xyz+rt.xyz*P.x+fw.xyz*P.y+up.xyz*P.z:eye.xyz;Dy=textureLod(tLight,floorUV.xy+(at.xy-hall.xy)*floorUV.zw,0.).rgb;Dy*=Dy*4.;}}`,
+            `in vec3 P,N,Q,Dy;in vec2 T,W;flat in vec3 C;flat in int S;uniform int clock,afar,lite;
 float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float no(vec3 p){if(lite==1){vec3 a=sin(p*1.7+1.3*sin(p.yzx*1.13+vec3(1.,2.7,4.1)));return .5+.27*(a.x*a.y+a.z);}vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float digit(vec2 p,int d){int m=int[10](63,6,91,79,102,109,125,7,127,111)[d];float s=0.;vec2 q=abs(p-vec2(.5,1.));
  for(int i=0;i<7;i++)if((m>>i&1)==1){vec2 c=i==0?vec2(.5,1.9):i==1?vec2(.95,1.45):i==2?vec2(.95,.55):i==3?vec2(.5,.1):i==4?vec2(.05,.55):i==5?vec2(.05,1.45):vec2(.5,1.),a=abs(p-c);if(i==0||i==3||i==6)a=a.yx;s=max(s,smoothstep(.12,.07,a.x)*smoothstep(.42,.36,a.y));}return s;}
-void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y+up.xyz*P.z;float k=afar==1?clamp(dot(lightAt(at.xy),vec3(.5)),.16,1.2)*misc.w:misc.z,ao=W.x,far=max(length(fwidth(T)),1e-4);
+void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y+up.xyz*P.z;bool day=Sun[0].w>1.5;float lit=0.;if(day){vec3 q=sunOf(at+Sun[0].xyz*.05);lit=sunBy(q);if(afar==1&&lit>0.)lit*=menBy(q);}float k=day?clamp(dot(Dy,vec3(.5))+.5*lit,.2,1.2)*misc.w:afar==1?clamp(dot(lightAt(at.xy),vec3(.5)),.16,1.2)*misc.w:misc.z,ao=W.x,far=max(length(fwidth(T)),1e-4);
  if(S==8){vec2 u=T*2.-1.;float e=smoothstep(.72,1.02,max(abs(u.x),abs(u.y))),s=smoothstep(.10,.0,abs(u.x*.8+u.y*.6-.55+P.x*3.))+.6*smoothstep(.05,.0,abs(u.x*.8+u.y*.6-.28+P.x*3.));o=vec4(pow(C,vec3(.4545))*(.05+.10*e+.13*s)*min(k,1.),.05+.22*e);return;}
  if(S==7){o=vec4(fin(C*1.6),1);return;}
  if(S==10){vec2 u=vec2((1.-T.x)*5.5-.38,T.y*7.-2.7);float s=0.;for(int i=0;i<4;i++){vec2 a=vec2((u.x-float(i)*1.12-(i>1?.42:0.))/.82,u.y);if(a.x>-.1&&a.x<1.1&&a.y>-.1&&a.y<2.1)s=max(s,digit(a,clock/(i==0?1000:i==1?100:i==2?10:1)%10));}
@@ -16426,17 +16420,21 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
  vec3 key=vec3(1.,.82,.60)*k,pink=Sun[7].rgb*.30,cyan=(town?vec3(1.,.46,.16)*Air.x:vec3(.14,.58,1.))*.30,L=normalize(vec3(-.35,-.35,1.));
  vec3 l=key*(max(dot(n,L),0.)*.92*mix(open,1.,.25)+(.13*up_+.24*max(-n.y,0.))*ao)+(pink*max(-n.x,0.)+cyan*max(n.x,0.)+.045)*ao;
  float st=smoothstep(.62,.80,R.z)*smoothstep(1.,.86,R.z)*smoothstep(.75,.2,abs(R.x));vec3 e=(key*st*1.5+pink*xl*xl*xl*1.6+cyan*xr*xr*xr*1.6+vec3(.05,.045,.06)*(R.z*.5+.5))*ao;
+ if(day){vec3 d=Sun[0].xyz;L=vec3(dot(d,rt.xyz),dot(d,fw.xyz),dot(d,up.xyz));key=Sun[1].rgb*lit*misc.w;vec3 s=max(Dy,vec3(.035))*misc.w,u=vec3(rt.z,fw.z,up.z);float z=dot(n,u);
+  l=key*max(dot(n,L),0.)*mix(open,1.,.4)+(s*(.62+.38*z)+(s*.5+key*.5)*vec3(.34,.30,.25)*(.5-.5*z))*ao;float w=dot(R,u);e=(s*mix(vec3(1.25,1.12,1.),vec3(.75,.92,1.2),smoothstep(-.05,.5,w))*smoothstep(-.35,.12,w)*(.75+1.1*st)+(s+key*.5)*.16)*ao;}
  float sp=pow(max(dot(n,normalize(L+V)),0.),ex)*open;
  c=metal?c*(l*.6+e*2.4)+F*e*.6+(c+.03)*key*sp*1.1:c*l*1.25+e*(gl*.7+.5*gl*F*4.)+key*sp*gl*1.4+fz*c*g1*g1*sqrt(g1)*(l+.04);
  // Your own muzzle's flash stands before it; one further off (a blast) comes from where it is, and fades on the way.
  vec3 g=flash.xyz-eye.xyz;float d2=dot(g,g);vec3 f=(d2<2.5?vec3(0,.75,-.02):vec3(dot(g,rt.xyz),dot(g,fw.xyz),dot(g,up.xyz)))-P;if(afar==1)c=haze(c,length(P));if(flash.w>0.)c+=(C+.04)*vec3(1.,.64,.30)*flash.w*.5*1.55/(1.+.55*(afar==1?dot(f,f):d2))*max(dot(n,normalize(f)),0.)*ao;o=vec4(fin(c),1);}`]
     };
-    const RGL_UNITS = ['tLight', 'tGrid', 'tSign', 'tMat', 'tBoard'], RGL_BOARDS = 40, RGL_PUFFS = 320, RGL_TILES = 14, RGL_AIR = [0, 0.020, 0.016, 0.026], RGL_ROOF = [[0, 0, 0, 0], [0, 0, 0, 0], [0.062, 0.052, 0.072, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [1, 0.40, 0.11, 0], [1, 0.22, 0.48, 0]];
+    const RGL_UNITS = ['tLight', 'tGrid', 'tSign', 'tMat', 'tBoard', 'tSun', 'tMen'], RGL_BOARDS = 40, RGL_PUFFS = 400, RGL_THINGS = 28, RGL_TILES = 14, RGL_AIR = [0, 0.020, 0.016, 0.026], RGL_ROOF = [[0, 0, 0, 0], [0, 0, 0, 0], [0.062, 0.052, 0.072, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [1, 0.40, 0.11, 0], [1, 0.22, 0.48, 0]];
 
     function rglInit(G) {
-        const gl = G.gl; ['zoo', 'body', 'squad', 'places', 'town', 'spots', 'hall'].forEach(k => { delete G[k]; });    // the chip was reset: nothing of it is left
-        pglPrograms(G, RGL_SRC, RGL_FRAG, 16 + 10 * 4 + 24 * 4 + 16 * 4 + 4 + 8 * 4, RGL_UNITS, ['Pt', 'clock', 'shape', 'afar', 'lite']);
+        const gl = G.gl; ['zoo', 'body', 'squad', 'places', 'town', 'spots', 'hall', 'day'].forEach(k => { delete G[k]; });    // the chip was reset: nothing of it is left
+        gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');    // for the daylight; asked here, where nothing is under way: later it waits for all of that
+        pglPrograms(G, RGL_SRC, RGL_FRAG, 16 + 10 * 4 + 24 * 4 + 16 * 4 + 4 + 21 * 4, RGL_UNITS, ['Pt', 'clock', 'shape', 'afar', 'lite']);
         G.arms = {}; G.want = G.at = ''; G.todo = []; G.boards = gl.createBuffer(); G.puffs = gl.createBuffer(); G.bd = new Float32Array(RGL_BOARDS * 12); G.pf = new Float32Array(RGL_PUFFS * 12);
+        ['tSun', 'tMen'].forEach(n => rglDepth(G, n, 1));
         const quad = pglQuad(1, 1); pglMesh(G, 'board', quad); pglMesh(G, 'puff', quad);
         [['board', G.boards, G.bd], ['puff', G.puffs, G.pf]].forEach(([n, b, d]) => { gl.bindVertexArray(G.mesh[n].vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d.byteLength, gl.DYNAMIC_DRAW); [3, 4, 5].forEach((l, i) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1); }); });
         const cone = [], rings = [[0.3, 0], [0.9, -1.2], [2.1, -3.6]].map(([r, z]) => Array.from({ length: 25 }, (_, i) => { const a = i / 24 * 6.2832; return [[r * Math.cos(a), r * Math.sin(a), z], [Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0.43]]; })); pglGrid(cone, rings, 0); pglMesh(G, 'cone', cone);
@@ -16446,6 +16444,11 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true));
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RG_ATLAS, RG_ATLAS); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         G.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    // A picture of how far away things are, n px wide, on its unit, asked by comparing. 1 px, all of it far: no shadow at all, for a sampler must have something to ask.
+    function rglDepth(G, unit, n) {
+        const gl = G.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + G.units.indexOf(unit)); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT16, n, n, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_SHORT, n === 1 ? new Uint16Array([65535]) : null);
+        [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); return t;
     }
     // Another place to stand in: its mesh, then its light in strips, a strip a frame. A world may bring its own builder (build, marks), and that its own
     // programs: bakes its light, look and decals draw it, sky what is behind it; solid and glow draw more, before and among the see-through; air(t): Air; sun: Sun. A place of range-place.js: by its card.
@@ -16461,6 +16464,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
         });
         for (let i = 0; i < RGL_TILES; i++) add(() => {
+            if (B.light) { B.light(G, i, RGL_TILES); if (i === RGL_TILES - 1) G.at = id; return; }
             rglBlock(G, null, B, 1, 1);
             gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.viewport(0, 0, RG_ATLAS, RG_ATLAS); gl.enable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true);
             const h = Math.ceil(Math.min(RG_ATLAS, B.used) / RGL_TILES); gl.scissor(0, i * h, RG_ATLAS, h); gl.useProgram(G.prog[B.bakes || 'bake'].p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n);
@@ -16547,23 +16551,25 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         // Hands that cannot be shown are left out; those still being made hold only the first picture, never a game under way.
         const gl = G.gl; if (gun) { rglArms(G, [gun]); if (!G.mesh[gun] && (G.shown || G.arms[gun] === 'bad')) gun = ''; }
         if (!pglReady(G)) { if (G.todo.length && !G.todo[0].hall && !G.todo[0].paint) rglStep(G, view); return G.bad ? null : false; }
-        if (G.todo.length) rglStep(G, view);
+        // One step a picture; while there is no place to see yet, as many as go into 9 ms, two that paint at most (over Remote Desktop there are only 32 pictures a second).
+        if (G.todo.length) { const t = performance.now(), none = G.at !== G.want || !G.at; let f, n = 0; do { f = G.todo[0]; if (f.paint) n++; rglStep(G, view); } while (none && n < 2 && G.todo.length && G.todo[0] !== f && !G.bad && performance.now() - t < 9); }
         if (G.at !== G.want || !G.at || G.bad || (gun && !G.mesh[gun])) return G.bad ? null : false;
         const [cw, ch, timed] = pglFit(G, view.W, view.H, view.dpr, view.late), k = cw / view.W, use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); }, tris = m => gl.drawArrays(gl.TRIANGLES, 0, G.mesh[m].n);
-        rglBlock(G, cam, G.hall, cw, ch, k);
+        if (G.hall.aim) G.hall.aim(G, view); rglBlock(G, cam, G.hall, cw, ch, k); if (G.hall.cast) G.hall.cast(G, (cam.things || []).concat(cam.unseen || []));
         gl.bindBuffer(gl.ARRAY_BUFFER, G.boards); boards.slice(0, RGL_BOARDS).forEach((b, i) => G.bd.set(b, i * 12)); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.bd);
         gl.bindBuffer(gl.ARRAY_BUFFER, G.puffs); puffs.slice(-RGL_PUFFS).forEach((b, i) => G.pf.set(b, i * 12)); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.pf);
         gl.viewport(0, 0, cw, ch); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         const port = cam.port && cam.port.map(v => Math.round(v * k)); if (port) { gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.max(0, port[0]), Math.max(0, ch - port[1] - port[2]), port[2], port[2]); }
         gl.colorMask(true, true, true, false); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
-        gl.colorMask(false, false, false, false); use('depth', 'world'); tris('world'); gl.colorMask(true, true, true, false); gl.depthMask(false); use(G.hall.look || 'world', 'world'); tris('world'); if (G.hall.sky) { use(G.hall.sky, 'whole'); tris('whole'); } gl.depthMask(true);
+        // By day its depth a hair further off than the surface itself: an Intel chip rounds the two differently now and then, and then leaves out a whole block of 8 by 4 pixels (never seen in the street).
+        gl.colorMask(false, false, false, false); if (G.hall.day) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(0.08, 3); } use('depth', 'world'); tris('world'); gl.disable(gl.POLYGON_OFFSET_FILL); gl.colorMask(true, true, true, false); gl.depthMask(false); use(G.hall.look || 'world', 'world'); tris('world'); if (G.hall.sky) { use(G.hall.sky, 'whole'); tris('whole'); } gl.depthMask(true);
         gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('board', 'board'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(boards.length, RGL_BOARDS)); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         if (G.hall.solid) G.hall.solid(G, use);
         if (view.bodies) view.bodies(cw, ch, port);
         if (cam.things && cam.things.length) rglThings(G, cam.things, use);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
         use(G.hall.decals || 'mark', 'mark'); tris('mark');
-        if (!port) { use('cone', 'cone'); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh.cone.n, G.hall.lamps.length); }
+        if (!port && !G.hall.day) { use('cone', 'cone'); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh.cone.n, G.hall.lamps.length); }
         if (G.hall.glow) G.hall.glow(G, use, cam);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); use('puff', 'puff'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(puffs.length, RGL_PUFFS)); gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.disable(gl.BLEND); gl.depthMask(true);
@@ -16577,11 +16583,11 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     }
     // An office PC: the bodies are drawn with less, or the picture had to lose sharpness (then it stays so).
     const rglLite = G => (G.body ? G.body.ease >= 1 : (G.lite = G.lite || G.q < 1)) ? 1 : 0;
-    // Things out in the world with a gun's surface (a grenade in the air): { mesh, p: where, m: its turn (9 numbers, by rows), s: how large }. At most 16.
+    // Things out in the world with a gun's surface (a grenade in the air): { mesh, p: where, m: its turn (9 numbers, by rows), s: how large }. At most RGL_THINGS.
     function rglThings(G, list, use) {
-        const gl = G.gl, D = G.data, eye = [D[16], D[17], D[18]], look = [20, 28, 24].map(i => [D[i], D[i + 1], D[i + 2]]), u = G.prog.gun.u, P = new Float32Array(132); rglArms(G, list.slice(0, 16).map(t => t.mesh));
+        const gl = G.gl, D = G.data, eye = [D[16], D[17], D[18]], look = [20, 28, 24].map(i => [D[i], D[i + 1], D[i + 2]]), u = G.prog.gun.u, P = new Float32Array(132); rglArms(G, list.slice(0, RGL_THINGS).map(t => t.mesh));
         gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.depthMask(true);
-        list.slice(0, 16).forEach(t => {
+        list.slice(0, RGL_THINGS).forEach(t => {
             const M = G.mesh[t.mesh]; if (!M) return; const o = rgAdd(t.p, eye, -1);
             // As your eyes have it: right, ahead, up.
             look.forEach((a, k) => { const r = [0, 1, 2].map(j => (a[0] * t.m[j] + a[1] * t.m[3 + j] + a[2] * t.m[6 + j]) * (t.s || 1)); for (let i = 0; i < 8; i++) P.set([...r, rgDot3(a, o)], i * 12 + k * 4); });
@@ -16604,6 +16610,13 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     function sndTock(o, t, a, f, ms, hard) { f *= sndVary(0.05); a *= sndVary(0.08); sndPush(o, 0.9 - 0.5 * hard, 0.34 * a * hard, t); [[1, 1, 0.55], [1.58, 0.8, 0.42], [2.37, 0.55, 0.3], [3.9, 0.36, 0.17 * hard], [6.3, 0.22, 0.08 * hard]].forEach(([k, m, v]) => sndRing(o, f * k * sndVary(0.03), ms * m * 1.9, v * a, t)); sndHiss(o, 350, 2600 + 1800 * hard, 9 + ms * 0.4, 0.75 * a, t); }
     // Something slid along something else: not one hiss but many small catches, on a hollow body of pitch f; coil: how much spring there is in it.
     function sndRub(o, t, ms, a, f, gap, coil) { sndHiss(o, 300, 2300, ms, 0.5 * a, t, true); for (let d = 0; d < ms; d += gap * 0.25 * (0.5 + Math.random())) { const q = a * Math.sin(Math.PI * Math.min(1, (d + 2) / ms)) * (0.3 + 0.7 * Math.random()); sndRing(o, f * sndVary(0.12), 9, 0.1 * q, t + d); sndRing(o, f * 2.6 * sndVary(0.12), 5, 0.07 * q, t + d); if (coil) sndRing(o, f * 4.1 * sndVary(0.05), 14, 0.3 * coil * q, t + d); } }
+    // A panel round where it is struck: n places from f to g Hz, uneven, too many for a note. Each dies in 2.2 / (loss x Hz) s: bare steel that hangs free loses 0.001 and rings like a bell, a car's damped panel 0.1 to 0.2.
+    const sndPanel = (f, g, n, loss, lean) => Array.from({ length: n }, (_, i) => { const hz = f * Math.pow(g / f, (i + Math.random()) / n); return [hz, Math.min(95, Math.max(5, 2200 / (loss * hz))), (Math.random() < 0.5 ? -1 : 1) * (0.45 + 0.55 * Math.random()) * Math.pow(f / hz, lean)]; });
+    // A bullet through metal: the crack of the hole, the hollow behind it (low), its skin (high), then what is loose in there.
+    function sndHole(ms, low, high, crack, loose) {
+        const o = sndNew(ms); sndPush(o, 0.16, 0.9 * crack, 0); sndHiss(o, 1900, 12000, 5, 2.2 * crack, 0); sndHiss(o, 600, 5200, 17, 1.7 * crack, 0.3); sndRings(o, low[0], low[1], 0.4); sndRings(o, high[0], high[1], 0.2);
+        for (let t = 13 + 9 * Math.random(), a = loose; t < ms - 40 && a > 0.03; t += 7 + 30 * Math.random(), a *= 0.55 + 0.25 * Math.random()) { sndHiss(o, 1500, 8000, 6 + 7 * Math.random(), 1.5 * a, t); sndRings(o, sndPanel(1500, 6500, 8, 0.03, 0.1), 0.16 * a, t); } return o;
+    }
     const RG_WOOD = [[196, 62, 0.3], [334, 46, 0.34], [618, 30, 0.28], [1130, 16, 0.16], [2050, 8, 0.08]];
     Object.assign(SND_MAKE, {
         pistol() {
@@ -16632,6 +16645,13 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             sndBlast(o, 0.2, -0.4, 4.2); sndHiss(o, 3000, 11000, 9, 0.3, 4.2); sndTock(o, 34, 0.35, 420, 14, 0.7);
             return o;
         },
+        // The machine gun: the carbine's round out of a heavier gun, its bolt running home and the belt pulled on with every shot.
+        saw() {
+            const o = sndNew(400);
+            sndBlast(o, 0.52 * sndVary(0.08), 1.6, 0); sndBlast(o, 2.2, 0.75, 0.35); sndThump(o, 190 * sndVary(0.05), 54, 130, 1.35, 0.2); sndHiss(o, 240, 3000, 56, 1.8, 0.1); sndHiss(o, 2600, 10000, 6, 0.8, 0); sndHiss(o, 80, 620, 170, 1, 1);
+            sndTock(o, 26, 0.45, 310, 16, 0.8); for (let i = 0; i < 3; i++) sndHiss(o, 2400, 8000, 5, 0.32, 34 + 9 * i + 5 * Math.random());
+            return o;
+        },
         // The rifles. The long one cracks: the muzzle, the bullet's own wave after it, then the whole tunnel. The .50 is a door slammed on
         // your chest, its barrel running home behind it.
         bolt() {
@@ -16652,10 +16672,13 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         breath(k) { const o = sndNew(k > 0.9 ? 520 : 760), n = k > 0.9 ? 460 : k > 0.5 ? 720 : 520; sndHiss(o, k > 0.9 ? 900 : 500, k > 0.9 ? 3600 : 2300, n, k > 0.5 ? 0.9 : 0.55, 0, true); return o; },
         // The case on the concrete, off to the right, a few bounces. A rifle's is bigger and lower.
         brass(k) { const o = sndNew(k > 0.5 ? 520 : 900), p = sndVary(0.08) * (k > 0.5 ? 1 : 0.56), z = k > 0.5 ? 1 : 1.5; [0, 118, 201, 256, 292].map(t => t * z).forEach((t, i) => { const a = Math.pow(0.62, i) * sndVary(0.25); sndRings(o, [[4820, 74, 0.4], [7350, 48, 0.3], [9900, 30, 0.2], [2900, 26, 0.1]], a, t * sndVary(0.05), p); sndPush(o, 0.12, 0.3 * a, t); }); return o; },
-        // What a bullet meets: a painted board (and the head's steel plate), plywood, a drum, concrete.
+        // What a bullet meets: a painted board (and the head's steel plate), plywood, metal, concrete.
         board(k) { const o = sndNew(k > 0.9 ? 700 : 300); sndPush(o, 0.5, 0.8, 0); sndRings(o, RG_WOOD, 1.1, 0, 1.25); sndHiss(o, 900, 6000, 14, 0.7, 0); if (k > 0.9) sndRings(o, [[1244, 520, 0.2], [2489, 360, 0.24], [3380, 260, 0.13], [5230, 150, 0.08]], 1, 0.6); return o; },
         ply() { const o = sndNew(280); sndPush(o, 1, 0.75, 0); sndRings(o, RG_WOOD, 1.2, 0); sndHiss(o, 400, 2800, 26, 0.8, 0); sndHiss(o, 1200, 5000, 90, 0.12, 18); return o; },
-        drum() { const o = sndNew(900); sndPush(o, 0.3, 0.8, 0); sndRings(o, [[148, 420, 0.4], [392, 380, 0.3], [731, 460, 0.3], [1318, 320, 0.24], [2210, 210, 0.18], [3620, 120, 0.12]], 1, 0); sndHiss(o, 2000, 9000, 10, 0.6, 0); return o; },
+        // Metal: a car's thin side, a container's wall, a barrel with fuel in it.
+        sheet: () => sndHole(260, [sndPanel(210, 800, 9, 0.10, 0.1), 0.10], [sndPanel(900, 7600, 54, 0.013, 0.05), 0.085], 0.62, 0.42),
+        wall: () => sndHole(380, [sndPanel(150, 640, 12, 0.060, 0.1), 0.105], [sndPanel(700, 6000, 56, 0.011, 0.12), 0.085], 0.52, 0.30),
+        drum: () => sndHole(260, [sndPanel(170, 620, 11, 0.080, 0.1), 0.13], [sndPanel(760, 6000, 44, 0.022, 0.15), 0.085], 0.56, 0.18),
         stone(k) {
             const o = sndNew(460); sndPush(o, 0.25, 0.9, 0); sndHiss(o, 1200, 9000, 16, 1.3, 0); sndHiss(o, 700, 4000, 120, 0.2, 10);
             // One in a few sings off across the hall.
@@ -16670,11 +16693,11 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         // and across, then what it meets (1 a board, 0 steel, between them a wall).
         jump() { const o = sndNew(240); sndHiss(o, 260, 1700, 60, 0.7, 0); sndThump(o, 110, 62, 50, 0.6, 0); sndHiss(o, 900, 4200, 150, 0.3, 40, true); return o; },
         land(k) { const o = sndNew(300); [0, 24 * sndVary(0.3)].forEach((t, i) => { sndThump(o, 134, 46, 90 + 40 * k, (0.7 + 0.6 * k) * (i ? 0.7 : 1), t); sndHiss(o, 200, 1900, 60, 0.3 + 0.7 * k, t + 1); }); sndHiss(o, 700, 3400, 100, 0.24, 40, true); return o; },
-        vault(k) { const o = sndNew(k > 0.9 ? 700 : 420); sndPush(o, 0.9, 0.8, 0); sndHiss(o, 600, 4000, 16, 0.8, 0); if (k > 0.9) sndRings(o, [[148, 300, 0.3], [392, 220, 0.2], [731, 200, 0.14], [1318, 120, 0.08]], 0.8, 0); else sndRings(o, RG_WOOD, 0.8, 0, 1.1); sndHiss(o, 700, 3800, 260, 0.4, 50, true); return o; },
+        vault(k) { const o = sndNew(k > 0.9 ? 700 : 420); sndPush(o, 0.9, 0.8, 0); sndHiss(o, 600, 4000, 16, 0.8, 0); if (k > 0.9) { sndRings(o, sndPanel(140, 600, 12, 0.07, 0.2), 0.15, 0); sndRings(o, sndPanel(700, 4200, 24, 0.03, 0.4), 0.05, 0); } else sndRings(o, RG_WOOD, 0.8, 0, 1.1); sndHiss(o, 700, 3800, 260, 0.4, 50, true); return o; },
         duck() { const o = sndNew(220); sndHiss(o, 450, 3000, 190, 0.8, 0, true); sndHiss(o, 160, 900, 90, 0.4, 70, true); return o; },
         roll() { const o = sndNew(780); sndHiss(o, 420, 3000, 600, 0.55, 0, true); [[90, 0.7], [270, 1], [430, 0.8], [600, 0.7]].forEach(([t, a]) => { sndThump(o, 112, 48, 95, a, t * sndVary(0.08)); sndHiss(o, 160, 1300, 70, 0.6 * a, t); }); return o; },
         swing() { const o = sndNew(420); sndRings(o, [[5150, 130, 0.09], [7720, 90, 0.07], [10300, 50, 0.04]], 1, 26); sndHiss(o, 2600, 9000, 60, 0.35, 10, true); sndHiss(o, 420, 2300, 150, 1.5, 84, true); sndHiss(o, 1900, 8000, 104, 0.9, 112, true); return o; },
-        slash(k) { const o = sndNew(420), wood = k > 0.1; sndPush(o, 0.7, 1, 0); sndHiss(o, 1500, 9000, 34, 1.7, 0); sndHiss(o, 700, 5200, 120, 0.7, 6, true); if (wood) { sndThump(o, 210, 82, 70, 0.8, 0); sndRings(o, RG_WOOD, 0.5 + 0.5 * k, 0, 1.12); } else sndRings(o, [[3350, 190, 0.2], [5240, 130, 0.2], [8100, 80, 0.14]], 1.1, 0); return o; },
+        slash(k) { const o = sndNew(420), wood = k > 0.1; sndPush(o, 0.7, 1, 0); sndHiss(o, 1500, 9000, 34, 1.7, 0); sndHiss(o, 700, 5200, 120, 0.7, 6, true); if (wood) { sndThump(o, 210, 82, 70, 0.8, 0); sndRings(o, RG_WOOD, 0.5 + 0.5 * k, 0, 1.12); } else { sndRings(o, sndPanel(1500, 9000, 40, 0.008, 0.1), 0.09, 0); sndHiss(o, 2600, 9000, 90, 0.5, 4, true); } return o; },
         // Hands on a gun: every touch its own sound, played as the hand gets there (rgHands). k: how big and heavy the gun is, 0.1 a pistol, 1 the .50.
         cloth(k) { const o = sndNew(340), n = 200 + 90 * Math.random(); k = 0.3 + 0.7 * k; sndHiss(o, 260, 1500, n, 0.8 * k, 0, true); sndHiss(o, 700, 2600, n * 0.6, 0.35 * k, n * 0.35, true); return o; },
         grasp() { const o = sndNew(160); sndTock(o, 0, 0.55, 190, 22, 0.15); sndHiss(o, 240, 1500, 60, 0.6, 2); sndHiss(o, 600, 2200, 70, 0.25, 40, true); return o; },
@@ -16713,8 +16736,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         // The bell on the wall: struck once for each medal's step.
         bell(k) { const o = sndNew(2600), n = Math.max(1, Math.round(k * 3)); for (let i = 0; i < n; i++) { sndPush(o, 0.5, 0.4, i * 260); sndRings(o, [[587, 2200, 0.3], [1180, 1500, 0.26], [1764, 1000, 0.18], [2950, 600, 0.12], [4400, 260, 0.08]], 0.9, i * 260, 1 + i * 0.122); } return o; }
     });
-    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], smg: [0.8, 0.55], shotgun: [1.15, 0.9], rifle: [0.92, 0.7], bolt: [1.1, 0.95], lynx: [1.25, 1], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.42, 0.7], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.2, 0.3], slash: [0.34, 0.6], cloth: [0.10, 0.25], grasp: [0.13, 0.25], catch: [0.16, 0.25], magout: [0.19, 0.25], magfall: [0.16, 0.5], magwell: [0.19, 0.25], magin: [0.22, 0.3], tug: [0.14, 0.2], rackback: [0.20, 0.3], rackhome: [0.20, 0.35], pin: [0.24, 0.3], toss: [0.26, 0.3], clink: [0.36, 0.55], fetch: [0.14, 0.2], shellin: [0.18, 0.25], shellhome: [0.19, 0.3], pumpback: [0.24, 0.4], pumphome: [0.24, 0.45], hull: [0.12, 0.5], boltup: [0.19, 0.3], boltback: [0.22, 0.35], press: [0.19, 0.25], bolthome: [0.22, 0.35], boltdown: [0.20, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
-    Object.assign(SND_KEEP, { clink: 4, smg: 6, rifle: 6, brass: 5, step: 5 });
+    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], smg: [0.8, 0.55], shotgun: [1.15, 0.9], rifle: [0.92, 0.7], saw: [0.95, 0.7], bolt: [1.1, 0.95], lynx: [1.25, 1], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.46, 0.35], sheet: [0.48, 0.35], wall: [0.5, 0.45], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.2, 0.3], slash: [0.34, 0.6], cloth: [0.10, 0.25], grasp: [0.13, 0.25], catch: [0.16, 0.25], magout: [0.19, 0.25], magfall: [0.16, 0.5], magwell: [0.19, 0.25], magin: [0.22, 0.3], tug: [0.14, 0.2], rackback: [0.20, 0.3], rackhome: [0.20, 0.35], pin: [0.24, 0.3], toss: [0.26, 0.3], clink: [0.36, 0.55], fetch: [0.14, 0.2], shellin: [0.18, 0.25], shellhome: [0.19, 0.3], pumpback: [0.24, 0.4], pumphome: [0.24, 0.45], hull: [0.12, 0.5], boltup: [0.19, 0.3], boltback: [0.22, 0.35], press: [0.19, 0.25], bolthome: [0.22, 0.35], boltdown: [0.20, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
+    Object.assign(SND_KEEP, { clink: 4, smg: 6, rifle: 6, saw: 6, brass: 5, step: 5, sheet: 6, wall: 5, drum: 5 });
     SND_LOOPS.range = rgHall; SND_LOOPS.tunnel = () => rgHall(true);
     SND_ROOMS.tunnel = { size: [15, 118, 6], low: 2.9, high: 1.1, wet: 0.85 };
     // The hall, 24 s: air in the ducts, a lamp's hum, other lanes a wall away, and somebody's radio on a shelf: a slow synth
@@ -16751,7 +16774,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     const RG_LIST = ['alley', 'loop', 'depot', 'line', 'long', 'draw'], RG_RANK = ['No medal', 'Bronze', 'Silver', 'Gold'];
     // The menu's groups: the range's own six, and what other files bring (RG_MORE); everything there is to pick; the group one belongs to.
     const rgGroups = () => [['Range', RG_LIST], ...[...new Set(Object.values(RG_MORE).map(C => C.tag))].map(t => [t, Object.keys(RG_MORE).filter(k => RG_MORE[k].tag === t && !RG_MORE[k].soon)])].filter(g => g[1].length), rgAll = () => rgGroups().flatMap(g => g[1]), rgGroupOf = id => rgGroups().find(g => g[1].includes(id)) || rgGroups()[0];
-    const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload', Space: 'jump', KeyC: 'duck', KeyG: 'roll', KeyF: 'melee', KeyQ: 'nade', KeyE: 'help', Tab: 'list', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Numpad1: 'g0', Numpad2: 'g1', Numpad3: 'g2', Numpad4: 'g3' };
+    const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload', Space: 'jump', KeyC: 'duck', KeyG: 'roll', KeyF: 'melee', KeyQ: 'nade', KeyE: 'help', KeyH: 'heal', Tab: 'list', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Numpad1: 'g0', Numpad2: 'g1', Numpad3: 'g2', Numpad4: 'g3', Numpad5: 'g4' };
     // Each gun (camera space, metres): held at the hip, sighted, where its muzzle is (forward, up), how much sights enlarge, how far
     // and how long (s) a shot moves its slide; dot: it has the red dot; big: its flash.
     const RG_HOLD = { pistol: { hip: [0.115, 0.33, -0.135], aim: [0, 0.3, -0.0595], tip: [0.11, 0.038], zoom: 1.22, slide: [0.027, 0.08], big: 1 }, smg: { hip: [0.12, 0.35, -0.15], aim: [0, 0.215, -RG_SIGHT], tip: [0.268, 0.029], zoom: 1.32, slide: [0, 0.08], big: 0.85, dot: true },
@@ -16796,12 +16819,12 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         set: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0', max: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', min: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5', close: 'M6 6l12 12M18 6L6 18'
     };
     const rgIcon = k => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RG_ICON[k] + '"></path></svg>';
-    const rgHallOf = id => rgCard(id).hall || (rgCard(id).map ? id : 'line');
+    const rgHallOf = id => (rgCard(id).place ? rgCard(id).place() : rgCard(id).hall) || (rgCard(id).map ? id : 'line');
     const rgTag = id => { const C = rgCard(id); return (C.secs ? C.secs + ' seconds' : id === 'draw' ? C.rounds + ' draws' : C.tag) + ' · ' + (C.with || (C.arms ? 'Two rifles' : RG_GUNS[C.gun].name)); };
     const rgNum = (id, v) => (rgPts(id) ? Math.round(v).toLocaleString('en-US') : id === 'draw' ? String(Math.round(v)) : (v / 1000).toFixed(2)), rgUnit = id => (RG_MORE[id] && RG_MORE[id].unit) || (rgPts(id) ? 'pts' : id === 'draw' ? 'ms' : 's');
     const rgBest = id => rgS.bests[id] || 0, rgBeats = (id, v, old) => v > 0 && (!old || (rgPts(id) ? v > old : v < old));
     // A run to start, its rifle the one you held last.
-    const rgFresh = () => { const S = rgS, r = rgNew(rgMode(S.pick), S.pick); rgTake(r, r.C.arms && r.C.arms.includes(S.set.arm) ? S.set.arm : ''); r.cool = r.ev.length = 0; return r; };
+    const rgFresh = () => { const S = rgS, C = rgCard(S.pick), r = rgNew(rgMode(S.pick), S.pick, undefined, C.place && C.place()); rgTake(r, r.C.arms && r.C.arms.includes(S.set.arm) ? S.set.arm : ''); r.cool = r.ev.length = 0; return r; };
     // A scope's glass on the screen: its middle, thrown about by the kick, and its radius. q: how far it is there.
     const rgGlass = (r, q) => { const R = 0.47 * Math.min(rgS.W, rgS.H) * (1.35 - 0.35 * q), lim = v => Math.max(-0.16, Math.min(0.16, v)) * R; return [rgS.W / 2 + lim(-2.2 * r.kick[1]), rgS.H / 2 + lim(2.2 * r.kick[0]), R]; };
     // How much the sights enlarge just now. A scope: a little as the gun comes up, then all at once; more in a small panel, where all is small.
@@ -16903,11 +16926,11 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (!S.G) return;
         if (id) S.pick = id;
         S.set.pick = S.pick; rgSave(); const lobby = !!rgCard(S.pick).lobby, run = lobby ? rnRun() : rgFresh(); if (!run) { rgMenu(); return; }
-        Object.assign(S, { state: 'run', paused: false, res: null, sheet: false, run, fly: S.state === 'menu' ? 0 : 1, raise: 0, dash: 0, kick: 0, flash: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, say: null, split: null, slide: 0, toss: null, heave: 0, away: null, held: '', tip: 0, rack: 0, cue: null, hang: 0, jolt: 0, hurt: 0, fall: null, fire: false, trig: null, ads: false, keys: {}, taps: {} });
+        Object.assign(S, { state: 'run', paused: false, res: null, sheet: false, run, fly: S.state === 'menu' ? 0 : 1, raise: 0, dash: 0, kick: 0, flash: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, say: null, got: null, fizz: 0, split: null, slide: 0, toss: null, heave: 0, away: null, held: '', tip: 0, rack: 0, cue: null, hang: 0, jolt: 0, hurt: 0, fall: null, fire: false, trig: null, ads: false, keys: {}, taps: {} });
         if (typeof toggleGameLeaderboard === 'function') toggleGameLeaderboard('aim', false);
         rgSize(); rgSwitch(); sndScene(rgRoom()); rgLock(true); rgUi(); rgSyncScoreBtn(); rgWake();
     }
-    const rgRoom = () => rgCard(rgS.pick).room || 'range';
+    const rgRoom = () => { const C = rgCard(rgS.pick); return C.place ? RK_PLACES[C.place()].room : C.room || 'range'; };
     function rgPause() { const S = rgS; if (!rgLive()) return; Object.assign(S, { paused: true, keys: {}, taps: {}, fire: false, ads: false, trig: null }); if (!rgOnline()) { const T = S.run.toss; if (T && (T.k === 'pull' || T.k === 'hold')) S.run.toss = null; sndScene(''); } rgLock(false); rgUi(); rgWake(); }
     function rgResume() { const S = rgS; if (S.state !== 'run' || !S.paused) return; S.paused = false; S.sheet = false; if (S.run.mode === 'draw' && S.run.phase === 'run' && S.run.draw !== 'hit') { S.run.round--; rgRound(S.run); } sndScene(rgRoom()); rgLock(true); rgUi(); rgWake(); }
     function rgFinish() {
@@ -16975,7 +16998,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const r = S.run, d = Math.max(0, Math.min(0.05, ((e.timeStamp || performance.now()) - S.last) / 1000)), n = r.shots;
         S.fire = S.taps.fire = true; if (rgOnline()) { S.trig = { till: r.t + 0.15, n }; return; }
         if (r.reload) { if (r.load) S.trig = { till: r.t + 0.15, n }; else sndPlay('dry', 1); return; }
-        r.t += d; rgFire(r); r.t -= d; S.trig = r.shots === n && (r.cool > 0 || r.act) ? { till: r.t + 0.15, n } : null; rgEvents();
+        r.t += d; rgFire(r); r.t -= d; S.trig = r.shots === n && (r.cool > 0 || r.act || !r.ammo) ? { till: r.t + 0.15, n } : null; rgEvents();
     }
     function rgUp(e) { if (e.button === 0) rgS.fire = false; else if (e.button === 2 && rgS.set && (rgS.set.hold || (rgS.run && rgS.run.gun.nade))) rgS.ads = false; }
     function rgAway() { if ((document.hidden || !document.hasFocus()) && rgLive()) rgPause(); }
@@ -17016,7 +17039,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (b.dataset.act.startsWith('ry:')) { ryAct(b.dataset.act.slice(3)); return; }
         const [act, arg] = b.dataset.act.split(':');
         ({ play: () => rgPlay(), next: rgNext, resume: rgResume, menu: rgMenu, quit: rgQuit, max: rgToggleMax, set: () => rgSheet(true), shut: () => rgSheet(false),
-            group: () => rgGroup(+arg), xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, dot: () => { S.set.dot = arg; rgSave(); rgUi(); }, dotink: () => { S.set.dotInk = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); }, blood: () => { S.set.blood = arg === '1'; rgSave(); rgUi(); } })[act]();
+            group: () => rgGroup(+arg), xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, dot: () => { S.set.dot = arg; rgSave(); rgUi(); }, dotink: () => { S.set.dotInk = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); }, blood: () => { S.set.blood = arg === '1'; rgSave(); rgUi(); }, place: () => { if (S.set.place === arg) return; S.set.place = arg; rgSave(); rgMenu(); } })[act]();
         // By keyboard, the focus stays on what was pressed.
         if (S.sheet && !e.detail) { const f = S.ui.querySelector('[data-act="' + (act === 'set' ? 'shut' : b.dataset.act) + '"]'); if (f) f.focus(); }
     }
@@ -17038,8 +17061,9 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         barrel: { spark: true, snd: 'drum' }, target: { chip: [0.72, 0.55, 0.34], snd: 'board' }, roof: { snd: 'stone' }, none: {}
     };
     function rgImpact(e, head) {
-        if (e.kind === 'none') return; const S = rgS, h = RG_HIT[e.kind] || RG_HIT.wood, n = e.n;
-        if (h.snd) sndPlay(h.snd, e.kind === 'target' ? (head ? 1 : 0.5) : Math.random(), '', rgEar(e.p));
+        if (e.kind === 'none') return; const S = rgS, h = RG_HIT[e.kind] || RG_HIT.wood, n = e.n, W = S.run.w;
+        if (e.kind === 'floor' && W.wet && W.at(Math.floor(e.p[0]), Math.floor(e.p[1])) === ' ') { const p = [e.p[0], e.p[1], -0.4]; sndPlay(SND_MAKE.plop ? 'plop' : 'stone', Math.random(), '', rgEar(p)); for (let i = 0; i < 9; i++) rgPuff({ p, v: [rgRnd(0.7), rgRnd(0.7), 1.6 + 1.9 * Math.random()], s: 0.02 + 0.03 * Math.random(), grow: 0.05, c: [0.42, 0.47, 0.5], a: 0.7, k: 3, g: 9, life: 0.7 }); rgPuff({ p, v: [0, 0, 0.9], s: 0.1, grow: 0.7, c: [0.40, 0.45, 0.48], a: 0.4, life: 0.5 }); return; }
+        if (h.snd) sndPlay(h.snd === 'sheet' && W.top(e.p[0] - 0.1 * n[0], e.p[1] - 0.1 * n[1]) > 2.1 ? 'wall' : h.snd, e.kind === 'target' ? (head ? 1 : 0.5) : Math.random(), '', rgEar(e.p));
         if (h.hole) { S.holes.push([...rgOff(e.p, n, S.run.C.proud || 0.012), h.hole[1], ...h.hole[0], 1, ...n, 2 + Math.random() * 0.99]); if (S.holes.length > 110) S.holes.shift(); }
         if (h.dust) rgPuff({ p: rgOff(e.p, n, 0.08), v: n.map(v => v * 0.5), s: 0.09, grow: 0.55, c: h.dust, a: 0.34, life: 0.55 });
         if (h.chip) for (let i = 0; i < 6; i++) rgPuff({ p: rgOff(e.p, n, 0.04), v: n.map((v, j) => v * (0.8 + Math.random()) + rgRnd(1.1) + (j === 2 ? 0.7 : 0)), s: 0.012 + 0.014 * Math.random(), c: h.chip, a: 1, k: 3, g: 8, life: 0.5 });
@@ -17075,9 +17099,11 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
                 if (r.mode === 'course' && r.w.targets.every(t => t.no || t.st === 'hit')) { S.say = { text: 'All down', sub: 'On to the finish', t: 0, life: 1.4 }; sndPlay('bell', 1 / 3, '', { at: 160 }); } }
             else if (e.k === 'no') { S.mark = { t: 0, bad: true }; sndPlay('nope', 1); rgTally(line ? '−50' : '+' + RG_NO + ' s', 'hot'); }
             else if (e.k === 'step') { S.foot = -S.foot; sndPlay('step', e.run ? 1 : e.low ? 0.12 : 0.4, '', { pan: 0.14 * S.foot }); }
-            else if (e.k === 'loaded') { if (e.pump) S.rack = 1; }
+            else if (e.k === 'loaded') { if (e.pump) S.rack = 1; } else if (e.k === 'dry') sndPlay('dry', 1);
             else if (e.k === 'jump' || e.k === 'roll' || e.k === 'swing' || e.k === 'duck') sndPlay(e.k, 1);
             else if (e.k === 'vault') sndPlay('vault', e.on === 'barrel' ? 1 : 0.5);
+            else if (e.k === 'climb') { sndPlay('climb', e.on === 'metal' || e.on === 'barrel' ? 1 : 0.05); if (e.h > 1.2) sndPlay('cloth', 1, '', { at: 380 }); }
+            else if (e.k === 'mend') { S.ads = false; sndPlay('mend', 1); } else if (e.k === 'unmend') sndPlay('refuse', 0.6); else if (e.k === 'mended') sndPlay('gear', 0.5);
             else if (e.k === 'land') { S.fall = { v: e.v, t: 0 }; sndPlay('land', e.v / RG_LEAP); }
             else if (e.k === 'blow') {
                 // The knife bites: splinters the way it went, sparks off steel, and the cut stays.
@@ -17123,8 +17149,15 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (T.ring) { const g = T.ring; if (k !== 'pull') g.on += dt; if (g.on < 0.07) { g.m = rglJoin(part(3), g.rel); P.set(g.m, 72); } else fly(g, 6, M.mid[6], [-0.5, 0.05, 0.25], [9, 5, 3], 0.6); }
         if (T.lever && k === 'next') { if (T.lever.t < 0.5) fly(T.lever, 1, [0.018, -0.031, 0.03], [0.75, 0.35, 1.25], [14, -9, 17], 0.5); } else if (k !== 'next') T.lever = null;
     }
+    // Pulling yourself up: both hands lie on the edge where it is, however you look; they come from below and let go as you stand.
+    function rgLedge() {
+        const S = rgS, r = S.run, A = r.act, M = S.G && S.G.mesh.nade, P = S.parts, u = A.t / A.T, on = Math.max(0, Math.min(1, u / 0.12)) * Math.max(0, Math.min(1, (0.86 - u) / 0.14)), hip = RG_HOLD.nade.hip, c = Math.cos(r.pitch), s = Math.sin(r.pitch), eye = rgEye(r), far = Math.max(0.24, Math.hypot(A.to[0] - r.x, A.to[1] - r.y) - 0.06), way = Math.atan2(A.to[0] - A.from[0], A.to[1] - A.from[1]) - r.yaw, cy = Math.cos(way), sy = Math.sin(way);
+        const see = ([x, f, z]) => { const X = x * cy + f * sy, F = f * cy - x * sy; return [X, F * c + z * s, z * c - F * s]; };
+        P.set(RGL_STILL); [1, 2, 6].forEach(i => P.fill(0, i * 12, i * 12 + 12)); [[5, 1], [3, -1]].forEach(([i, k]) => { const w = see([0.19 * k, far - 0.05, A.z1 - eye + 0.028 - 0.5 * (1 - on)]); rglPose(P, M, i, w.map((v, j) => v - hip[j]), see([-0.10 * k, 0.97, -0.16]), see([0.12 * k, 0.16, 0.98])); }); P.shape = [0.75, 0.75]; P.loose = 1; S.pose = [0, 0, 0, 0, 0, 0];
+    }
     function rgHands(dt) {
-        const S = rgS, r = S.run, G = r.gun, P = S.parts || (S.parts = rglStill()), M = S.G && S.G.mesh[r.arm], mid = M && M.mid || [], put = (i, v) => rglPart(P, i, v, mid[i]), soft = v => v * v * (3 - 2 * v), ramp = (v, a, b) => soft(Math.max(0, Math.min(1, (v - a) / (b - a)))), none = [0, 0, 0], sum = (...l) => [0, 1, 2].map(i => l.reduce((s, v) => s + v[i], 0)), by = (v, k) => v.map(x => x * k);
+        const S = rgS; S.ledge = !!S.run.act && S.run.act.k === 'climb' && S.run.act.T > 0.5 && !!(S.G && S.G.mesh.nade); if (S.ledge) { S.parts = S.parts || rglStill(); S.toss = S.away = null; rgLedge(); S.raise = 0; return; }
+        const r = S.run, G = r.gun, P = S.parts || (S.parts = rglStill()), M = S.G && S.G.mesh[r.arm], mid = M && M.mid || [], put = (i, v) => rglPart(P, i, v, mid[i]), soft = v => v * v * (3 - 2 * v), ramp = (v, a, b) => soft(Math.max(0, Math.min(1, (v - a) / (b - a)))), none = [0, 0, 0], sum = (...l) => [0, 1, 2].map(i => l.reduce((s, v) => s + v[i], 0)), by = (v, k) => v.map(x => x * k);
         // A hand off the gun goes back along its own forearm, down to the belt, as your eyes see it (gone); away: the same way, for a part that is held as the gun is.
         const gone = [-0.29, -0.27, -0.17], eyes = v => rglBack(rglTurn(...S.pose.slice(3)), v), pass = (i, j, s, dip) => { rglPass(P, M, i, j, s, dip); put(j, null); };
         P.set(RGL_STILL); P.loose = 0; S.pose = [0, 0, 0, 0, 0, 0]; const L = RG_LOAD[r.arm], empty = r.ammo === 0, on = r.reload > 0, back = rgHold(r).slide[0] * Math.min(1, S.slide * 1.5); if (back && !G.bolt) put(1, [0, -back, 0]);
@@ -17132,6 +17165,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (G.nade) { rgNadeHands(dt, S.toss || (S.toss = { k: 'rest', now: RG_NADE.rest.map(v => v.slice()) })); return; }
         S.heave = 0; S.tip = Math.max(0, Math.min(1, S.tip + (r.load ? dt : -dt) / 0.24)); S.rack = Math.max(0, S.rack - dt / 0.56);
         if (r.act && r.act.k === 'blow' && r.act.t > 0.05 && r.act.t < 0.5) put(3, null);
+        if (G.belt) { rgSawHands(dt, S, r, P, put, M); return; }
         if (L && on) {
             const q = 1 - r.reload / G.reload, t = L.t, w = by(L.way, L.far), rack = empty && L.knob, sec = Math.max(0, q - t.out) * G.reload, end = rack ? t.snap + 0.02 : t.tug + 0.03, grip = rack || (empty && !L.knob) ? t.grip : Math.max(t.tug + 0.2, t.grip - 0.12);
             S.pose = rgPath([[0, 0, 0, 0, 0, 0, 0], [t.out - 0.01, ...L.pose], [t.home - 0.02, ...L.pose], [t.home + 0.015, ...L.pose.map((v, i) => v + [0, 0, 0.014, 0.05, 0, 0.03][i])], [t.tug, ...L.pose], ...(rack ? [[t.take, ...L.pose.map((v, i) => v * [0.8, 1, 0.8, 0.5, 1, 0.25][i])], [t.back, ...L.pose.map((v, i) => v * [0.8, 1.6, 0.8, 0.7, 1.4, 0.15][i])], [t.snap + 0.02, ...L.pose.map((v, i) => v * [0.7, 0.4, 0.8, 0.3, 0.9, 0.2][i])]] : [[end + 0.05, ...L.pose.map(v => v * 0.8)]]), [Math.min(1, grip + 0.03), 0, 0, 0, 0, 0, 0]], q);
@@ -17171,14 +17205,14 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (!S.on || !S.run || !S.W) return;
         const gap = S.last ? (ts - S.last) / 1000 : 0, beat = getFrameInterval() / 1000, r = S.run, run = rgLive() && S.locked && !(r.C.ready && !r.C.ready(S.G)), dt = Math.min(gap, r.mode === 'draw' && run ? 0.5 : 0.05), k = S.keys, tap = S.taps; S.last = ts;
         const net = rgOnline(); if (run || net) {
-            const inp = !run ? {} : { f: (k.f ? 1 : 0) - (k.b ? 1 : 0), s: (k.r ? 1 : 0) - (k.l ? 1 : 0), run: !!(k.run || (r.gun.sway && k.jump)), duck: !!k.duck, ads: S.ads, fire: S.fire || !!(r.gun.nade && tap.fire), trig: !!S.trig, reload: !!(tap.reload || k.reload), jump: tap.jump, roll: tap.roll, melee: tap.melee, nade: tap.nade, help: !!k.help, arm: tap.g0 ? 0 : tap.g1 ? 1 : tap.g2 ? 2 : tap.g3 ? 3 : tap.swap ? 'next' : undefined };
+            const inp = !run ? {} : { f: (k.f ? 1 : 0) - (k.b ? 1 : 0), s: (k.r ? 1 : 0) - (k.l ? 1 : 0), run: !!(k.run || (r.gun.sway && k.jump)), duck: !!k.duck, ads: S.ads, fire: S.fire || !!(r.gun.nade && tap.fire), trig: !!S.trig, reload: !!(tap.reload || k.reload), jump: tap.jump && !(r.gun.sway && r.ads > 0.4), roll: tap.roll, melee: tap.melee, nade: tap.nade, help: !!k.help, heal: !!tap.heal && r.hp < r.most, arm: tap.g0 ? 0 : tap.g1 ? 1 : tap.g2 ? 2 : tap.g3 ? 3 : tap.g4 ? 4 : tap.swap ? 'next' : undefined };
             if (net) rnFrame(Math.min(gap, 0.25), inp); else rgStep(r, dt, inp); if (S.run !== r) return;
             S.taps = {}; if (S.trig && (r.shots !== S.trig.n || r.t > S.trig.till)) S.trig = null;
             if (S.drew === 'go') rgShown(r);
             rgEvents();
         }
         // Quick draw: the gun waits low, unless you hold the sights up.
-        const low = r.mode === 'draw' && S.state === 'run' && r.draw !== 'go' && r.draw !== 'hit' && !S.ads ? 0.66 : 1;
+        const low = r.mode === 'draw' && S.state === 'run' && r.draw !== 'go' && r.draw !== 'hit' && !S.ads ? 0.66 : r.mend && r.mend.t < r.mend.T - 0.3 ? 0 : 1;
         const fade = (v, to, s) => (to > v ? Math.min(to, v + dt / s) : Math.max(to, v - dt / s)), calm = S.calm;
         if (S.state !== 'menu') { S.fly = calm ? 1 : fade(S.fly, 1, 1.5); const down = Math.min(0.13, 0.36 * S.draw); if (S.away && (S.away.t += dt / down) >= 1) S.away = null; if (S.fly > 0.75 && !S.away) S.raise = fade(S.raise, low, S.raise < low && r.mode === 'draw' && r.phase === 'run' ? 0.12 : S.held ? S.draw - down : 0.35); S.held = r.arm; S.sight = r.ads; }
         S.dash = fade(S.dash, run && r.sprint ? 1 : 0, 0.18); S.kick *= Math.exp(-15 * dt); S.jolt *= Math.exp(-13 * dt);
@@ -17203,11 +17237,11 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     }
     // Where you look from: over the course in the menu, down to your eyes as a run starts.
     function rgCam() {
-        const S = rgS, r = S.run, w = r.w, H = S.away ? RG_HOLD[S.away.arm] || rgHold(r) : rgHold(r), a = r.ads * r.ads * (3 - 2 * r.ads), step = r.walked / 0.85 * Math.PI, amp = S.calm ? 0 : Math.min(1.3, Math.hypot(r.vx, r.vy) / 3.7) * (1 - 0.8 * a), area = Math.sqrt(S.W * S.H), e = S.fly * S.fly * (3 - 2 * S.fly);
-        const eye1 = S.away ? S.away.ads * (1 - S.away.t) : a, mix = (p, q) => p + (q - p) * eye1, bob = Math.abs(Math.sin(step)), A = r.act, u = A ? Math.min(1, A.t / A.T) : 0, arc = k => (A && A.k === k ? Math.sin(Math.PI * u) : 0), hop = arc('vault'), tuck = arc('roll'), tilt = S.calm ? 0 : 1, spun = tuck > 0 && rgSpin(), cut = A && A.k === 'blow' ? rgPath(RG_ASIDE, A.t) : null, [cx, cy, cz, ca, cb, cc, lash, tip] = cut || [0, 0, 0, 0, 0, 0, 0, 0], jolt = tilt * S.jolt, knees = S.fall ? 0.5 * S.fall.v * S.fall.t * Math.exp(-14 * S.fall.t) : 0,
-            eye = [r.x, r.y, rgEye(r) - 0.03 * amp * bob - knees], [px, py, pz, pa, pb, pc] = S.pose, look = [r.yaw + r.kick[1] + r.sway[0] + tilt * lash, r.pitch + r.kick[0] + r.sway[1] - tilt * (0.1 * hop + (spun ? 0 : 0.6 * tuck * (A && A.ahead < 0 ? -0.4 : 1)) + 0.014 * S.heave) - 0.02 * jolt], low = S.away ? S.away.t : 1 - S.raise, k = S.kick, stiff = H.stiff || 1;
+        const S = rgS, r = S.run, w = r.w, H = S.ledge ? RG_HOLD.nade : S.away ? RG_HOLD[S.away.arm] || rgHold(r) : rgHold(r), a = r.ads * r.ads * (3 - 2 * r.ads), step = r.walked / 0.85 * Math.PI, amp = S.calm ? 0 : Math.min(1.3, Math.hypot(r.vx, r.vy) / 3.7) * (1 - 0.8 * a), area = Math.sqrt(S.W * S.H), e = S.fly * S.fly * (3 - 2 * S.fly);
+        const eye1 = S.away ? S.away.ads * (1 - S.away.t) : a, mix = (p, q) => p + (q - p) * eye1, bob = Math.abs(Math.sin(step)), A = r.act, u = A ? Math.min(1, A.t / A.T) : 0, arc = k => (A && A.k === k ? Math.sin(Math.PI * u) : 0), hop = arc('vault'), tuck = arc('roll'), tilt = S.calm ? 0 : 1, spun = tuck > 0 && rgSpin(), cut = A && A.k === 'blow' ? rgPath(RG_ASIDE, A.t) : null, [cx, cy, cz, ca, cb, cc, lash, tip] = cut || [0, 0, 0, 0, 0, 0, 0, 0], pull = A && A.k === 'climb' ? tilt * Math.sin(Math.PI * u) * Math.min(1, (A.z1 - A.z) / 1.4) : 0, jolt = tilt * S.jolt, knees = S.fall ? 0.5 * S.fall.v * S.fall.t * Math.exp(-14 * S.fall.t) : 0,
+            eye = [r.x, r.y, rgEye(r) - 0.03 * amp * bob - knees], [px, py, pz, pa, pb, pc] = S.pose, look = [r.yaw + r.kick[1] + r.sway[0] + tilt * lash, r.pitch + r.kick[0] + r.sway[1] + 0.16 * pull * Math.cos(Math.PI * u) - tilt * (0.1 * hop + (spun ? 0 : 0.6 * tuck * (A && A.ahead < 0 ? -0.4 : 1)) + 0.014 * S.heave) - 0.02 * jolt], low = S.ledge ? 0 : S.away ? S.away.t : 1 - S.raise, k = S.kick, stiff = H.stiff || 1;
         const [sx, sy] = w.start, over = [sx, Math.max(0.4, sy - 1.3), 3.35], turn = 0.55 * Math.atan2(w.W / 2 - sx, w.H / 2 - sy), sway = S.sway.map(v => v * (1 - 0.85 * a));
-        const cam = { eye: eye.map((v, i) => over[i] + (v - over[i]) * e), yaw: turn + (look[0] - turn) * e, pitch: -0.23 + (look[1] + 0.23) * e, roll: 0.006 * amp * Math.sin(step) + tilt * (0.1 * hop + (spun ? 0 : tuck * (A && A.side ? -0.38 * A.side : 0.16)) + tip - 0.022 * S.heave) + 0.03 * jolt, focal: 0.6325 * area / Math.tan(S.set.fov * Math.PI / 360) * rgZoom(r, a), dim: S.lit * (S.state === 'done' ? 0.45 : S.paused ? 0.6 : 1), time: r.t };
+        const cam = { eye: eye.map((v, i) => over[i] + (v - over[i]) * e), yaw: turn + (look[0] - turn) * e, pitch: -0.23 + (look[1] + 0.23) * e, roll: 0.006 * amp * Math.sin(step) + 0.05 * pull + tilt * (0.1 * hop + (spun ? 0 : tuck * (A && A.side ? -0.38 * A.side : 0.16)) + tip - 0.022 * S.heave) + 0.03 * jolt, focal: 0.6325 * area / Math.tan(S.set.fov * Math.PI / 360) * rgZoom(r, a), dim: S.lit * (S.state === 'done' ? 0.45 : S.paused ? 0.6 : 1), time: r.t };
         // Head over heels the way you go: a full turn, slow to start and to end.
         if (spun) cam.spin = [-A.way[1], A.way[0], 6.2832 * (0.3 * u + 0.7 * u * u * (3 - 2 * u))];
         const o = [mix(H.hip[0], H.aim[0]) - sway[0] * 0.35 + 0.006 * amp * Math.sin(step) + cx + px, mix(H.hip[1], H.aim[1]) - 0.032 * k - 0.07 * tuck + cy + py, mix(H.hip[2], H.aim[2]) + sway[1] * 0.3 - 0.006 * amp * bob - 0.3 * low - 0.025 * S.dash - 0.02 * S.hang - 0.3 * knees - 0.1 * hop - 0.15 * tuck + cz + pz];
@@ -17215,7 +17249,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const lit = Math.min(1, S.G.hall ? 0.75 + 0.35 * Math.min(1, S.G.hall.lamps.reduce((s, l) => s + Math.exp(-((l[0] - r.x) ** 2 + (l[1] - r.y) ** 2) / 9), 0)) : 1);
         // At the eye of a scope there is no gun to see, only what it shows: and only that square is drawn.
         if (rgLens(r) === 1) { const [x, y, R] = rgGlass(r, 1); cam.port = [x - R - 2, y - R - 2, 2 * R + 4]; }
-        S.focal = cam.focal; if ((S.raise > 0 || S.away) && rgLens(r) < 0.45) cam.gun = { o, r: rot, focal: 0.632 * area, light: lit * cam.dim, parts: S.parts };
+        S.focal = cam.focal; if ((S.raise > 0 || S.away || S.ledge) && rgLens(r) < 0.45) cam.gun = { o, r: rot, focal: 0.632 * area, light: lit * cam.dim, parts: S.parts };
         if (cam.gun && cut && A.t < 0.5) { const q = rgPath(RG_SLASH, A.t); cam.blade = { o: q.slice(0, 3), r: q.slice(3) }; }
         return cam;
     }
@@ -17224,8 +17258,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (S.G && S.G.bad) { S.G = null; rgUi(); }
         if (!S.G) return null;
         if (r.C.ready) r.C.ready(S.G);
-        rglLoad(S.G, r.w, S.at);
-        rglArms(S.G, (rgArms(r) || [r.C.gun]).concat(r.C.guns || [], r.nades ? ['nade'] : [])); if (!S.parts) rgHands(0);
+        rglLoad(S.G, r.w, S.at); if (S.mapOf !== S.at && S.G.at === S.at) { S.mapOf = S.at; S.map = rdMake(r.w); }
+        rglArms(S.G, (rgArms(r) || [r.C.gun]).concat(r.C.guns ? r.C.guns.concat(RL_GOODS, RG_SPECIAL) : [], r.nades ? ['nade'] : [])); if (!S.parts) rgHands(0);
         const cam = rgCam(), F = S.gun = cam.gun, H = rgHold(r), boards = S.boards, puffs = S.puffs;
         boards.length = 0; puffs.length = 0;
         r.w.targets.forEach(t => {
@@ -17236,7 +17270,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         });
         const bodies = r.C.draw ? r.C.draw(S, cam, puffs) : null;
         S.holes.forEach(h => puffs.push(h));
-        S.fx.forEach(f => { const q = 1 - f.t / f.life, c = f.a ? f.c : f.c.map(v => v * q); puffs.push([...f.p, f.s + f.grow * f.t, ...c, f.a * q, ...f.n, f.k + f.turn]); });
+        S.fx.forEach(f => { const q = 1 - f.t / f.life, c = f.a ? f.c : f.c.map(v => v * q); puffs.push([...f.p, f.s + f.grow * f.t, ...c, f.a * q, ...f.n, f.k + f.turn]); }); if (bodies && S.haze) S.haze.forEach(h => puffs.push(h));    // smoke lies over all of it
         if (S.flash > 0 && F) {
             // The flame stands where the muzzle shows, a step out in the hall, and lights it.
             const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), D = 0.95, ty = F.o[1] + H.tip[0], q = F.focal / cam.focal / ty * D, x = F.o[0] * q, z = (F.o[2] + H.tip[1] + F.r[0] * H.tip[0]) * q, f = S.flash, big = H.big;
@@ -17246,7 +17280,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             if (f === 1 || (r.gun.sway && f > 0.6)) rgPuff({ p: at, v: [sy * 0.4, cy * 0.4, 0.28], s: 0.09, grow: 0.5, c: [0.42, 0.41, 0.42], a: 0.16, life: 0.6 });
         }
         else if (S.flash > 0) cam.flash = [r.x, r.y + 2.2, 1.7, 4 * S.flash];
-        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr, late, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.away ? S.away.arm : r.arm) : '');
+        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr, late, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.ledge ? 'nade' : S.away ? S.away.arm : r.arm) : '');
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -17278,10 +17312,19 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         c.save(); [-0.029, 0.017].forEach((y, i) => { c.beginPath(); rgClay.round(...(i ? [-0.0232, 0.0232, -0.0178, 0.018, 0.006] : [-0.0218, 0.0218, -0.0165, 0.0168, 0.0052])).forEach(([x, z], j) => { const p = spin([x, y, z + RG_SIGHT]).map((v, k) => v + g.o[k]), k = g.focal / Math.max(0.02, p[1]); c[j ? 'lineTo' : 'moveTo'](S.W / 2 + p[0] * k, S.H / 2 - p[2] * k); }); c.closePath(); c.clip(); });
         c.globalAlpha = al * 0.95; rgDot(c, S.W / 2, S.H / 2, S.set.dot, S.set.dotInk, Math.max(1, u) * 1.05); c.restore();
     }
-    // What the keys do here: [key, what].
-    function rgKeyList(r) {
-        const arms = rgArms(r), foot = r.mode === 'course' || r.mode === 'more';
-        return (arms ? arms.slice(0, 2).map((g, i) => [String(i + 1), RG_GUNS[g].name]) : []).concat(r.nades ? [['Q', 'Grenade']] : [], foot ? [['WASD', 'Move'], ['Shift', 'Run'], ['Space', 'Jump, vault'], ['C', 'Crouch'], ['G', 'Roll'], ['F', 'Knife']] : [], [['R', 'Reload'], ['Right click', r.gun.sway ? 'Scope' : 'Aim']], r.gun.sway ? [['Space', 'Hold breath']] : []);
+    // What the keys do here, by what they are for: [group, [[key, what, 1: one you would not guess]]].
+    function rgKeys(r) {
+        const arms = rgArms(r) || [], foot = r.mode === 'course' || r.mode === 'more', many = !!r.match && r.match.players.length > 1 && r.match.kind !== 'teams', some = (q, l) => (q ? l : []);
+        return [['Move', some(foot, [['WASD', 'Walk'], ['Shift', 'Run'], ['Space', r.mode === 'more' ? 'Jump, climb' : 'Jump, vault', 1], ['C', 'Crouch'], ['G', 'Roll', 1]])],
+            ['Fight', [['Left click', 'Shoot'], ['Right click', r.gun.sway ? 'Scope' : 'Aim']].concat(some(r.gun.sway, [['Space', 'Hold breath', 1]]), [['R', 'Reload']], some(arms.length > 1, [['1 – ' + arms.length, 'Change gun']]), some(r.nades, [['Q', 'Grenade', 1]]), some(foot, [['F', 'Knife', 1]]))],
+            ['Supplies', some(r.bag, [['E', many ? 'Help up, open a box' : 'Open a box', 1], ['H', 'Healing pack', 1], ['Tab', r.match && r.match.kind === 'teams' ? 'The score' : 'Guns and cards']])]].filter(g => g[1].length);
+    }
+    const rgKeyHTML = r => '<div class="rg-keys">' + rgKeys(r).map(([g, l]) => '<section><b>' + g + '</b>' + l.map(([k, t]) => '<kbd>' + k + '</kbd><span>' + t + '</span>').join('') + '</section>').join('') + '</div>';
+    // The same in the countdown, at the same place: along the foot, a column a group. In the narrow column only what you would not guess, two and two.
+    function rgKeyShow(r, P) {
+        const { c, u, W, H, e, X, put, wide, plate } = P, px = 14, row = 23 * u, cells = [], all = rgKeys(r), fits = W > 640 * u && H > 520 * u; if (fits) all.forEach(([g, l], i) => { cells.push([i, 0, '', g]); l.forEach(([k, t], j) => cells.push([i, j + 1, k, t])); }); else { const l = all.flatMap(g => g[1]).filter(k => k[2] || all.length < 2), n = Math.ceil(l.length / 2); l.forEach(([k, t], j) => cells.push([Math.floor(j / n), j % n, k, t])); }
+        const kw = k => Math.max(20 * u, wide(k, 13) + 10 * u), cols = [...new Set(cells.map(q => q[0]))].map(i => { const l = cells.filter(q => q[0] === i); return [Math.max(...l.filter(q => q[2]).map(q => kw(q[2]))), Math.max(...l.filter(q => q[2]).map(q => wide(q[3], px)))]; }), gap = (fits ? 44 : 22) * u, all_ = cols.reduce((s, [a, b]) => s + a + 9 * u + b + gap, -gap), n = 1 + Math.max(...cells.map(q => q[1])), pad = 14 * u, y0 = H - e - n * row - pad;
+        plate(X - all_ / 2 - 1.6 * pad, y0 - pad, all_ + 3.2 * pad, n * row + 2 * pad, 'rgba(9,6,13,.6)'); cells.forEach(([i, j, k, t]) => { const x = X - all_ / 2 + cols.slice(0, i).reduce((s, [a, b]) => s + a + 9 * u + b + gap, 0), y = y0 + (j + 0.68) * row, [a] = cols[i]; if (!k) { put(t.toUpperCase(), x + a + 9 * u, y, 13, P.T.lite, 'left'); return; } const w = kw(k); c.fillStyle = 'rgba(255,255,255,.14)'; c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1, u); c.beginPath(); c.roundRect(x + a - w, y - 14.5 * u, w, 19 * u, 4 * u); c.fill(); c.stroke(); put(k, x + a - w / 2, y, 13); put(t, x + a + 9 * u, y, px, null, 'left'); });
     }
     // A grenade in a few strokes, h px high, x its middle, y its foot.
     function rgSign(c, x, y, h, ink) {
@@ -17302,7 +17345,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const clock = (t, y, px, k) => { const w = wide('0', px), n = [...t].map(q => (/\d/.test(q) ? w : w * 0.52)); let x = X - n.reduce((a, b) => a + b, 0) / 2; [...t].forEach((q, i) => { put(q, x + n[i] / 2, y, px, k); x += n[i]; }); };
         const cap = (t, x, y, px) => { const w = Math.max(px * 1.5 * u, wide(t, px) + 9 * u), h = px * 1.5 * u; c.fillStyle = '#FFFFFF'; c.beginPath(); c.roundRect(x, y - h * 0.76, w, h, 4 * u); c.fill(); c.textAlign = 'center'; c.fillStyle = '#141119'; c.fillText(t, x + w / 2, y); return w; };
         // Over the menu: in the middle where there is room, in the small panel in its free corner.
-        if (!rgLive()) { const big = W > 640 * u, x = big ? X - 80 * u : e, y = big ? H * 0.24 : e + 8 * u, w = (big ? 160 : 118) * u; put('Making the street', big ? X : e, y, big ? 19 : 14, null, big ? null : 'left'); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x, y + (big ? 12 : 8) * u, w, 4 * u); c.fillStyle = T.lite; c.fillRect(x, y + (big ? 12 : 8) * u, w * made / 100, 4 * u); return; }
+        if (!rgLive()) { const big = W > 640 * u, x = big ? X - 80 * u : e, y = big ? H * 0.24 : e + 8 * u, w = (big ? 160 : 118) * u; put('Making ' + ((RK_PLACES[S.at] || {}).name || 'the hall').toLowerCase(), big ? X : e, y, big ? 19 : 14, null, big ? null : 'left'); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x, y + (big ? 12 : 8) * u, w, 4 * u); c.fillStyle = T.lite; c.fillRect(x, y + (big ? 12 : 8) * u, w * made / 100, 4 * u); return; }
         const top = e + 34 * u, line = r.mode === 'line', course = r.mode === 'course', idle = !!r.match && r.state !== 'up';
 
         const lens = rgLens(r); if (lens > 0) rgScope(c, u, lens, put); if (S.gun) rgDotShow(c, u);
@@ -17314,12 +17357,11 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             const say = r.C.say || (line ? 'Heads count double. Leave the blue ones.' : course ? 'Every target down, then the finish. Leave the blue ones.' : 'Shoot when the target shows, not before');
             (wide(say, 17) < W - 24 ? [say] : say.split(/(?<=\.) /)).forEach((t, i) => put(t, X, Y + (70 + 23 * i) * u, 17 * Math.min(1, (W - 24) / wide(t, 17))));
             // Shift holds the breath too, but five of those in a row wake Windows' Sticky Keys.
-            const keys = rgKeyList(r), gap = 16 * u, len = l => l.reduce((s, [k, t]) => s + Math.max(21 * u, wide(k, 14) + 9 * u) + 6 * u + wide(t, 15) + gap, -gap), rows = [[]];
-            keys.forEach(k => { const l = rows[rows.length - 1]; if (l.length && len(l.concat([k])) > W - 16) rows.push([k]); else l.push(k); });
-            rows.forEach((l, i) => { let x = X - len(l) / 2; const y = H - e - (4 + 30 * (rows.length - 1 - i)) * u; l.forEach(([k, t]) => { x += cap(k, x, y, 14) + 6 * u; put(t, x, y, 15, null, 'left'); x += wide(t, 15) + gap; }); });
+            rgKeyShow(r, { c, u, W, H, e, X, T, put, wide, plate: (x, y, w, h, k) => { c.fillStyle = k; c.beginPath(); c.roundRect(x, y, w, h, 8 * u); c.fill(); } });
         } else {
-            if (r.C.print) r.C.print({ c, u, e, W, H, X, Y, T, top, put, wide, clock });
+            if (r.C.print) r.C.print({ c, u, e, W, H, X, Y, T, top, put, wide, clock, cap });
             else if (course) {
+                rdPrint({ c, u, W, H, e }, r, null);
                 clock(rgNow(r).toFixed(1), top, 44);
                 // A mark for each target: down, or still to do.
                 const all = r.w.targets.filter(t => !t.no), n = all.length, w = Math.min(9 * u, (W * 0.62) / n), done = all.filter(t => t.st === 'hit' || (t.st === 'up' && t.up === 0)).length;
@@ -17335,12 +17377,12 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             }
             // What is in the gun; nobody shoots while down or out.
             const bx = W - e, by = H - e; if (!idle) { put(r.gun.name.toUpperCase(), bx, by - 44 * u, 14, null, 'right', 0.8);
-            const room = !r.hand || W > 1010 * u, others = (room && rgArms(r) || []).map((g, i) => [g, i]).filter(([g]) => g !== r.arm).reverse(); others.forEach(([g, o], i) => { const t = RG_GUNS[g].name, y = by - (66 + 21 * i) * u; put(t, bx, y, 13, null, 'right', 0.6); c.globalAlpha = 0.75; cap(String(o + 1), bx - wide(t, 13) - 25 * u, y, 12); c.globalAlpha = 1; });
+            const room = !r.hand || W > 1010 * u, others = (room && rgArms(r) || []).map((g, i) => [g, i]).filter(([g]) => g !== r.arm).reverse(); others.forEach(([g, o], i) => { const n = r.bag ? rgRounds(r, g) : 1, t = RG_GUNS[g].name + (r.bag ? '  ' + n : ''), y = by - (66 + 21 * i) * u; put(t, bx, y, 13, !n ? T.hot : r.bag && RG_SPECIAL.includes(g) ? T.gold : null, 'right', n ? 0.6 : 0.9); c.globalAlpha = 0.75; cap(String(o + 1), bx - wide(t, 13) - 25 * u, y, 12); c.globalAlpha = 1; });
             // Grenades have a key of their own, beside the guns.
-            if (room && r.nades && !r.gun.nade) { const n = String(r.nades.n), x = bx - 98 * u, y = by - 66 * u, w = wide(n, 16), no = r.t - (S.none === undefined ? -9 : S.none), al = r.nades.n || (no >= 0 && no < 0.7) ? 1 : 0.4; put(n, x, y, 16, no >= 0 && no < 0.7 ? T.hot : null, 'right', 0.95 * al); c.globalAlpha = 0.9 * al; rgSign(c, x - w - 11 * u, y + u, 17 * u, '#FFFFFF'); c.globalAlpha = 0.75 * al; cap('Q', x - w - 42 * u, y, 12); c.globalAlpha = 1; }
+            if (room && r.nades && !r.gun.nade) { const n = String(r.nades.n), x = bx - (r.bag ? 124 : 98) * u, y = by - 66 * u, w = wide(n, 16), no = r.t - (S.none === undefined ? -9 : S.none), al = r.nades.n || (no >= 0 && no < 0.7) ? 1 : 0.4; put(n, x, y, 16, no >= 0 && no < 0.7 ? T.hot : null, 'right', 0.95 * al); c.globalAlpha = 0.9 * al; rgSign(c, x - w - 11 * u, y + u, 17 * u, '#FFFFFF'); c.globalAlpha = 0.75 * al; cap('Q', x - w - 42 * u, y, 12); c.globalAlpha = 1; }
             if (r.gun.nade) { const N = r.nades || { n: 0, most: 0 }, m = '/' + N.most, w = wide(m, 20), n = String(N.n); put(m, bx, by - 3 * u, 20, null, 'right', 0.75); put(n, bx - w - 5 * u, by - 3 * u, 42, null, 'right'); c.globalAlpha = 0.9; rgSign(c, bx - w - wide(n, 42) - 24 * u, by - 4 * u, 27 * u, '#FFFFFF'); c.globalAlpha = 1; }
             else if (r.reload && !r.load) { const w = 92 * u; put('RELOADING', bx, by - 14 * u, 19, null, 'right'); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(bx - w, by - 5 * u, w, 4 * u); c.fillStyle = T.lite; c.fillRect(bx - w, by - 5 * u, w * (1 - r.reload / r.gun.reload), 4 * u); }
-            else { const low = r.ammo <= Math.ceil(r.gun.mag / 5) && !r.load, m = '/' + r.gun.mag, w = wide(m, 20); put(m, bx, by - 3 * u, 20, null, 'right', 0.75); put(String(r.ammo), bx - w - 5 * u, by - 3 * u, 42, low ? T.hot : null, 'right'); if (low) { face(15); cap('R', bx - w - 5 * u - wide(String(r.ammo), 42) - 32 * u, by - 6 * u, 15); } if (r.load) { const L = r.load, l = 92 * u; c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(bx - l, by + 5 * u, l, 4 * u); c.fillStyle = T.lite; c.fillRect(bx - l, by + 5 * u, l * Math.min(1, (L.i + 1 - r.reload / L.T) / L.n), 4 * u); } } }
+            else { const left = rgLeft(r), low = r.ammo <= Math.ceil(r.gun.mag / 5) && !r.load, m = '/' + (r.bag ? left : r.gun.mag), w = wide(m, 20); put(m, bx, by - 3 * u, 20, !left ? T.hot : left < r.gun.mag ? T.gold : null, 'right', left < r.gun.mag ? 1 : 0.75); put(String(r.ammo), bx - w - 5 * u, by - 3 * u, 42, low ? T.hot : null, 'right'); if (low && left > 0) { face(15); cap('R', bx - w - 5 * u - wide(String(r.ammo), 42) - 32 * u, by - 6 * u, 15); } if (r.load) { const L = r.load, l = 92 * u; c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(bx - l, by + 5 * u, l, 4 * u); c.fillStyle = T.lite; c.fillRect(bx - l, by + 5 * u, l * Math.min(1, (L.i + 1 - r.reload / L.T) / L.n), 4 * u); } } }
             // The crosshair steps aside for the gun's own sights.
             const a = idle ? 0 : Math.max(0, Math.min(1, (0.7 - r.ads) / 0.35)) * (r.act ? 0.3 : 1) * (1 - Math.min(1, 3 * lens)), sc = rgSpread(r) * Math.PI / 180;    // faint while you cannot shoot
             if (a > 0) { c.globalAlpha = a; rgCross(c, X, Y, S.set, Math.max(1, u), Math.max(3 * u, S.focal * Math.tan(sc))); c.globalAlpha = 1; }
@@ -17381,6 +17423,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     }
 
     // ── The menus ─────────────────────────────────────────────────────
+    // Where to: a choice, if an event has more than one place.
+    const rgWhere = C => (C.places && C.places.length > 1 ? '<div class="rg-opts rg-where" role="radiogroup" aria-label="Where">' + C.places.map(k => { const on = C.place() === k; return '<button type="button" class="rg-opt" role="radio" data-act="place:' + k + '" aria-checked="' + on + '" aria-pressed="' + on + '">' + RK_PLACES[k].name + '</button>'; }).join('') + '</div>' : '');
     const rgSetText = k => { const v = rgS.set[k]; return k === 'fov' ? v + '°' : k === 'size' ? Math.round(v * 100) + '%' : v.toFixed(2); };
     function rgUi() {
         const S = rgS, id = S.pick, C = rgCard(id), state = !S.G ? 'none' : S.sheet ? 'set' : S.state === 'run' && S.paused ? 'pause' : S.state;
@@ -17389,8 +17433,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const top = t => '<div class="rg-top"><b>' + t + '</b><span>' + ico('set', 'set', 'Aim and mouse settings') + (S.max ? ico('max', 'min', 'Leave the large view') : ico('max', 'max', 'Large view')) + '</span></div>';
         let h = '';
         if (state === 'none') h = '<div class="rg-mid"><div class="rg-h">No 3D graphics</div><p>The range needs graphics acceleration. In the browser’s Settings, under System, turn on “Use graphics acceleration when available”, then restart it.</p></div>';
-        else if (state === 'menu') h = top(S.max ? 'Shooting Range' : '') + '<div class="rg-low">' + (rgGroups().length > 1 ? '<div class="rg-tabs" role="tablist">' + rgGroups().map((g, i) => '<button type="button" role="tab" class="rg-tab" data-act="group:' + i + '" aria-selected="' + g[1].includes(id) + '">' + g[0] + '</button>').join('') + '</div>' : '') + '<div class="rg-menu" role="listbox" aria-label="What to shoot">' + rgGroupOf(id)[1].map(k => { const v = rgBest(k), m = rgMedal(k, v); return '<button type="button" role="option" class="rg-row" data-pick="' + k + '" aria-selected="' + (k === id) + '"><span class="rg-n">' + rgCard(k).name + '<small>' + rgTag(k) + '</small></span><span class="rg-v">' + (v ? rgNum(k, v) + ' <u>' + rgUnit(k) + '</u>' : '') + '</span>' + rgDisc(m) + '</button>'; }).join('') + '</div>' + (C.about ? '<p class="rg-about">' + C.about + '</p>' : '') + (C.lobby ? ryHTML() : '<div class="rg-foot">' + pars() + btn('play', 'Space', 'Shoot', 1) + '</div>') + '</div>';
-        else if (state === 'pause') h = top('') + '<div class="rg-mid"><div class="rg-kick">' + C.name + '</div><div class="rg-h">' + (C.lobby ? 'It goes on' : 'Paused') + '</div>' + (C.lobby ? '<p>Online nothing pauses. After five seconds nothing can hurt you, but you are no help either.</p>' : '') + '<div class="rg-col">' + btn('resume', 'Space', C.lobby ? 'Back in' : 'Resume', 1) + (C.lobby ? '' : btn('play', 'R', 'Start again')) + btn('quit', 'Esc', C.lobby ? C.leave || 'Leave the squad' : 'Leave') + '</div>' + (S.run.mode === 'more' ? '<div class="rg-keys">' + rgKeyList(S.run).map(([k, t]) => '<span><kbd>' + k + '</kbd>' + t + '</span>').join('') + '</div>' : '') + '</div>';
+        else if (state === 'menu') h = top(S.max ? 'Shooting Range' : '') + '<div class="rg-low">' + (rgGroups().length > 1 ? '<div class="rg-tabs" role="tablist">' + rgGroups().map((g, i) => '<button type="button" role="tab" class="rg-tab" data-act="group:' + i + '" aria-selected="' + g[1].includes(id) + '">' + g[0] + '</button>').join('') + '</div>' : '') + '<div class="rg-menu" role="listbox" aria-label="What to shoot">' + rgGroupOf(id)[1].map(k => { const v = rgBest(k), m = rgMedal(k, v); return '<button type="button" role="option" class="rg-row" data-pick="' + k + '" aria-selected="' + (k === id) + '"><span class="rg-n">' + rgCard(k).name + '<small>' + rgTag(k) + '</small></span><span class="rg-v">' + (v ? rgNum(k, v) + ' <u>' + (v === 1 ? rgUnit(k).replace(/^wins$/, 'win') : rgUnit(k)) + '</u>' : '') + '</span>' + rgDisc(m) + '</button>'; }).join('') + '</div>' + (C.about ? '<p class="rg-about">' + C.about + '</p>' : '') + (C.lobby ? ryHTML() : rgWhere(C) + '<div class="rg-foot">' + pars() + btn('play', 'Space', 'Shoot', 1) + '</div>') + '</div>';
+        else if (state === 'pause') h = top('') + '<div class="rg-halt"><div class="rg-mid"><div class="rg-kick">' + C.name + '</div><div class="rg-h">' + (C.lobby ? 'It goes on' : 'Paused') + '</div>' + (C.lobby ? '<p>Online nothing pauses. After five seconds nothing can hurt you, but you are no help either.</p>' : '') + '<div class="rg-col">' + btn('resume', 'Space', C.lobby ? 'Back in' : 'Resume', 1) + (C.lobby ? '' : btn('play', 'R', 'Start again')) + btn('quit', 'Esc', C.lobby ? C.leave || 'Leave the squad' : 'Leave') + '</div>' + '</div>' + rgKeyHTML(S.run) + '</div>';
         else if (state === 'done') {
             const q = S.res, want = q.medal < 3 && !q.fail ? C.par[2 - q.medal] : 0, v = RG_COURSES[id] ? q.value / 1000 : q.value, off = Math.abs(want - v);
             h = top('') + '<div class="rg-mid" role="status"><div class="rg-kick">' + C.name + '</div>' + (q.title ? '<div class="rg-h">' + q.title + '</div><div class="rg-big"><b>' + q.big + '</b></div>' : q.fail ? '<div class="rg-h">Three false starts</div>' : '<div class="rg-big">' + rgDisc(q.medal, 1) + '<b>' + rgNum(id, q.value) + '</b><u>' + rgUnit(id) + '</u></div>') +
@@ -17415,6 +17459,147 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if ((state === 'pause' || state === 'done') && (S.max || S.hover)) { const b = S.ui.querySelector('.is-go'); if (b) b.focus({ preventScroll: true }); }
     }
     function rgXhShow() { rgS.ui.querySelectorAll('.rg-xh').forEach(cv => { const c = cv.getContext('2d'); c.clearRect(0, 0, 68, 68); if (cv.dataset.dot) rgDot(c, 34, cv.dataset.dot === 'chevron' ? 27 : 34, cv.dataset.dot, rgS.set.dotInk, 1.55); else rgCross(c, 34, 34, Object.assign({}, rgS.set, { xh: cv.dataset.xh }), 2, 7); }); }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — UP AND DOWN (what there is to stand on, climbing onto it, and the dead who come up after you; for places with w.soft)
+    // ═══════════════════════════════════════════════════════════════════
+    // A box of w.solids goes from b.lo (0, if it stands on the ground) up to b.h. w.decks: roofs, canopies, landings: { x, y, a: turned as a yaw, hx, hy: half across, half along, z: how high the top of its middle is,
+    // sx, sy: how much it rises a metre across and along, t: how thick (0.12), kind, reach: from how far below you get onto it, if by a ladder }. The halls have neither: there everything is as it was.
+    //   rgIndex, rgStand, rgTop   what is near a point; the highest you can stand on there from a height; what a thing at that height would come down on
+    //   rgFits, rgCeil            is there room for a body; what is over a head
+    //   rgGo, rgClimb             along at a height; up onto what is ahead, or over it
+    //   rmField                   the way to everybody for the dead, over the floor, up walls, across roofs
+    //   rmScale, rmScaled         one of them up a wall
+    const RG_STEP = 0.42, RG_MAN = 1.72, RG_SOLE = 0.16, RG_GRAB = 2.78, RG_HURTS = 8.9;    // what you walk up; how tall you are; how wide you stand; how high up an edge you can still reach; how fast you may land unhurt
+    // Squares of 2 m, each with all that reaches into it or half a metre near it.
+    function rgIndex(w) {
+        const I = w.index; if (I && I.of === w.solids) return I; const N = 8, nx = Math.ceil(w.W / 2) + 2 * N, ny = Math.ceil(w.H / 2) + 2 * N, S = Array.from({ length: nx * ny }, () => ({ s: [], d: [] })), all = (x0, x1, y0, y1, f) => { for (let j = Math.max(0, Math.floor((y0 - 0.5) / 2) + N); j <= Math.min(ny - 1, Math.floor((y1 + 0.5) / 2) + N); j++) for (let i = Math.max(0, Math.floor((x0 - 0.5) / 2) + N); i <= Math.min(nx - 1, Math.floor((x1 + 0.5) / 2) + N); i++) f(S[i + nx * j]); }, none = { s: [], d: [] };
+        w.solids.forEach(b => all(b.x0, b.x1, b.y0, b.y1, q => q.s.push(b))); (w.decks || []).forEach(d => { d.c = Math.cos(d.a || 0); d.s = Math.sin(d.a || 0); if (d.t === undefined) d.t = 0.12; const r = Math.abs(d.hx * d.c) + Math.abs(d.hy * d.s), q = Math.abs(d.hx * d.s) + Math.abs(d.hy * d.c); all(d.x - r, d.x + r, d.y - q, d.y + q, k => k.d.push(d)); });
+        return (w.index = { of: w.solids, at: (x, y) => { const i = Math.floor(x / 2) + N, j = Math.floor(y / 2) + N; return i < 0 || j < 0 || i >= nx || j >= ny ? none : S[i + nx * j]; } });
+    }
+    // How high a deck's top is over a point, or -99 beside it.
+    const rgDeck = (d, x, y) => { const p = x - d.x, q = y - d.y, u = p * d.c - q * d.s, v = p * d.s + q * d.c; return Math.abs(u) > d.hx || Math.abs(v) > d.hy ? -99 : d.z + (d.sx || 0) * u + (d.sy || 0) * v; };
+    const rgIn = (w, x, y) => w.at(Math.floor(x), Math.floor(y)) !== ' ';
+    // A car and a heap are round where their boxes are square: their top as it is drawn, near enough to the box.
+    const rgOwn = (w, b, x, y) => (b.kind === 'heap' ? Math.min(b.h + 0.6, Math.max(0, w.top(x, y))) : b.thing < 20 ? Math.max(b.h - 0.2, Math.min(b.h + 0.05, w.top(x, y))) : b.h);
+    // The highest thing to stand on at (x, y) that is no higher than z; R: how wide the feet stand. -99: there is nothing, not even ground.
+    function rgStand(w, x, y, z, R = RG_SOLE) {
+        const N = rgIndex(w).at(x, y); let best = rgIn(w, x, y) ? 0 : -99;
+        for (const b of N.s) { if (b.open || b.h > z + 0.6 || b.h <= best - 0.6 || x <= b.x0 - R || x >= b.x1 + R || y <= b.y0 - R || y >= b.y1 + R) continue; const t = rgOwn(w, b, x, y); if (t <= z && t > best) best = t; }
+        for (const d of N.d) { let t = rgDeck(d, x, y); if (t < -9 && R) for (const [a, c] of [[R, 0], [-R, 0], [0, R], [0, -R]]) if ((t = rgDeck(d, x + a, y + c)) > -9) break; if (t <= z && t > best) best = t; } return best;
+    }
+    // What a thing z high over (x, y) would come down on, or is inside of: as it is drawn (w.top), and the decks under it.
+    function rgTop(w, x, y, z) { let h = w.top(x, y); if (w.decks) for (const d of rgIndex(w).at(x, y).d) { const t = rgDeck(d, x, y); if (t > h && t - d.t <= Math.max(z, h) + 0.05) h = t; } return h; }
+    // The lowest thing over (x, y) that hangs above z.
+    function rgCeil(w, x, y, z) { const N = rgIndex(w).at(x, y); let c = 99; for (const b of N.s) if (b.lo > z && b.lo < c && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) c = b.lo; for (const d of N.d) { const t = rgDeck(d, x, y) - d.t; if (t > z && t < c) c = t; } return c; }
+    // Is there room at (x, y) for a body that stands on z and is so tall? step: what it would simply walk up.
+    function rgFits(w, x, y, z, tall, R = 0.24, step = RG_STEP) {
+        const N = rgIndex(w).at(x, y); for (const b of N.s) if (b.h > z + step && (b.lo || 0) < z + tall && Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) < R) return false;
+        for (const d of N.d) { const t = rgDeck(d, x, y); if (t > z + step && t - d.t < z + tall) return false; } return true;
+    }
+
+    // ── On foot ───────────────────────────────────────────────────────
+    // As rgSlide, at any height: what is under your feet or over your head does not stop you; where there is nothing to stand on you do not go.
+    function rgGo(r, dx, dy, step) {
+        const w = r.w, tall = RG_MAN - 0.55 * r.duck;
+        for (let n = Math.ceil(Math.hypot(dx, dy) / 0.1), k = 0; k < n; k++) {
+            const x = r.x, y = r.y; let near = 9; r.x += dx / n; r.y += dy / n; const S = rgIndex(w).at(r.x, r.y).s;
+            for (let i = 0; i < 3; i++) { near = 9; for (const b of S) {
+                if (r.x <= b.x0 - RG_BODY || r.x >= b.x1 + RG_BODY || r.y <= b.y0 - RG_BODY || r.y >= b.y1 + RG_BODY || b.h <= r.z + step || (b.lo || 0) >= r.z + tall) continue;
+                const px = Math.max(b.x0, Math.min(b.x1, r.x)), py = Math.max(b.y0, Math.min(b.y1, r.y)), ex = r.x - px, ey = r.y - py, d = Math.hypot(ex, ey); near = Math.min(near, d);
+                if (d < RG_BODY && i < 2) { if (d > 1e-6) { r.x = px + ex / d * RG_BODY; r.y = py + ey / d * RG_BODY; } else { const o = [r.x - b.x0, b.x1 - r.x, r.y - b.y0, b.y1 - r.y], q = o.indexOf(Math.min(...o)); if (q < 2) r.x = q ? b.x1 + RG_BODY : b.x0 - RG_BODY; else r.y = q > 2 ? b.y1 + RG_BODY : b.y0 - RG_BODY; } }
+            } }
+            const no = () => rgStand(w, r.x, r.y, r.z + step) < -9 || rgIndex(w).at(r.x, r.y).d.some(d => { const t = rgDeck(d, r.x, r.y); return t > r.z + step && t - d.t < r.z + tall; }); if (near < RG_BODY - 0.004) { r.x = x; r.y = y; }
+            // Against the edge of something that hangs or slopes: along it, one way or the other.
+            else if (no()) { const X = r.x, Y = r.y; r.y = y; if (no()) { r.x = x; r.y = Y; if (no()) r.y = y; } }
+        }
+    }
+    // Up or down to where the ground is after a step: small steps are walked, with your eyes a moment behind; over an edge you fall.
+    function rgSettle(r, dt, up) {
+        const w = r.w; if (!up && !(r.vz > 0)) { const g = rgStand(w, r.x, r.y, r.z + RG_STEP), d = g - r.z; if (g > -9 && d > -RG_STEP) { if (Math.abs(d) > 0.07) r.lag = Math.max(-0.5, Math.min(0.5, (r.lag || 0) - d)); r.z = g; r.vz = 0; return; } }
+        const was = r.z, tall = RG_MAN - 0.55 * r.duck; r.z += (r.vz - RG_FALL * dt / 2) * dt; r.vz -= RG_FALL * dt; if (r.vz > 0) { const c = rgCeil(w, r.x, r.y, was + 0.6); if (r.z + tall > c) { r.z = Math.max(was, c - tall); r.vz = 0; } return; }
+        const g = rgStand(w, r.x, r.y, was + 0.2); if (r.z <= g) { const v = -r.vz; r.lag = (r.lag || 0) - Math.max(0, g - was); r.z = g; r.vz = 0; rgSay(r, 'land', { v }); if (v > RG_HURTS && r.C.fell) r.C.fell(r, v); }
+    }
+    // What stands before a body at (x, y) whose feet are at z: how high you would have to go to be on it, by whatever is stacked there; null: nothing in the way.
+    function rgRise(w, x, y, z) {
+        const N = rgIndex(w).at(x, y), l = []; for (const b of N.s) if (!b.open && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) l.push([b.lo || 0, rgOwn(w, b, x, y), b.kind]); for (const d of N.d) { const t = rgDeck(d, x, y); if (t > -9) l.push([t - d.t, t, d.kind]); } let t = z + 0.22, on = null; if (!l.some(q => q[0] < z + 1.45 && q[1] > t)) return null;
+        for (let i = 0; i < 6; i++) { const q = l.find(q => q[1] > t + 1e-6 && q[0] < t + (on ? 1.1 : 1.24)); if (!q) break; t = q[1]; on = q[2]; } return on ? { top: t, on } : null;
+    }
+    const RG_ONTO = ['metal', 'crate', 'bags', 'rock', 'heap'];
+    // Space before something, or in the air against it: onto it; over it, if it is thin and you walk on. way: where to, push: you are walking there, air: you are in the air. An act for rgMove, or null.
+    function rgClimb(r, way, push, air) {
+        const w = r.w, z = r.z, pace = Math.hypot(r.vx, r.vy), reach = RG_BODY + (air ? 0.34 : 0.42 + 0.1 * pace), at = d => [r.x + way[0] * d, r.y + way[1] * d]; let hit = null;
+        for (let d = 0.2; d <= reach && !hit; d += 0.05) for (const s of [0, 0.14, -0.14]) {
+            const [x, y] = [r.x + way[0] * d + way[1] * s, r.y + way[1] * d - way[0] * s]; let q = rgRise(w, x, y, z);
+            // An edge that hangs over your head: a canopy, an awning, a landing.
+            if (!q) for (const D of rgIndex(w).at(x, y).d) { const t = rgDeck(D, x, y); if (t > z + 1.3 && t <= z + (D.reach || RG_GRAB) && t - D.t >= z + 1.2 && (!q || t < q.top)) q = { top: t, on: D.kind, reach: D.reach }; }
+            if (q) { hit = Object.assign(q, { d, s }); break; }
+        }
+        if (!hit || hit.top - z > (hit.reach || RG_GRAB) || hit.top - z < 0.2) return null; const high = hit.top - z, side = d => [r.x + way[0] * d + way[1] * hit.s, r.y + way[1] * d - way[0] * hit.s];
+        // A slope or a step one simply walks up is no edge.
+        if (!air && high < 1) { let g = z; for (let d = 0.1; d < hit.d + 0.1; d += 0.1) g = rgStand(w, ...side(Math.min(d, hit.d)), g + RG_STEP, 0); if (g > hit.top - 0.1) return null; }
+        // Is the way up free? Under an eave you go round its edge: a step back is enough, or it is no way.
+        let back = 0; while (rgCeil(w, ...at(-back), z + 0.9) < hit.top + 0.9) { back += 0.1; if (back > 0.65 || !rgFits(w, ...at(-back), z, 1.2)) return null; }
+        // How far it goes on up there, about as high.
+        let long = 0, top = hit.top; for (let d = hit.d; d < hit.d + 1.4; d += 0.07) { const g = rgStand(w, ...side(d), top + 0.36, 0); if (g < top - 0.36) break; long = d - hit.d + 0.07; top = g; }
+        // A low wall, a barrier, a fence, a barrel, and you walk on: over it; standing before it you get up on it. Cars, crates, sandbags, rocks: always up.
+        const from = [r.x, r.y], thin = long < 0.66 && high < 1.35 && !RG_ONTO.includes(hit.on), first = long < 0.16 || (push && thin);
+        const over = () => { for (let d = hit.d + long + 0.3; d < hit.d + long + 0.95; d += 0.07) { const to = side(d), g = rgStand(w, ...to, hit.top + 0.1); if (g < -9 || !rgFits(w, ...to, Math.max(g, hit.top - 1.5), 1.3)) continue; const drop = hit.top - g > 1.6 ? hit.top : g, l = Math.hypot(to[0] - from[0], to[1] - from[1]); return { k: 'vault', t: 0, T: Math.max(0.34 + 0.12 * high, Math.min(0.9, l / Math.max(3.1, Math.min(5.4, pace)))), from, to, z, z1: drop, lift: Math.max(0.1, 0.55 * (hit.top - Math.max(z, drop))), on: hit.on }; } return null; };
+        // Onto it: a little way in, or on the middle of what is narrow.
+        const onto = () => { for (const d of long > 0.8 ? [0.45, 0.35, 0.26, 0.6] : [long / 2, Math.min(0.45, long)]) { const to = side(hit.d + d), g = rgStand(w, ...to, hit.top + 0.5); if (g < hit.top - 0.4 || !rgFits(w, ...to, g, 1.15, 0.2)) continue; return { k: 'climb', t: 0, T: 0.34 + 0.35 * Math.max(0, g - z), from, to, back, z, z1: g, lift: 0, on: hit.on }; } return null; };
+        return first ? over() || onto() : onto() || (thin ? over() : null);
+    }
+    // Where that has brought you, q 0–1: up along the edge first, then over it.
+    function rgRising(r, A, q) {
+        const e = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, h = A.z1 - A.z; if (A.k === 'vault') { [r.x, r.y] = [0, 1].map(i => A.from[i] + (A.to[i] - A.from[i]) * q); r.z = A.z1 + (A.z - A.z1) * (1 - q) * (1 - q) + A.lift * Math.sin(Math.PI * q); return; }
+        const up = e(q / 0.8), on = e((q - 0.46) / 0.54), l = Math.hypot(A.to[0] - A.from[0], A.to[1] - A.from[1]) || 1, out = A.back * e(q / 0.3) * (1 - on); [r.x, r.y] = [0, 1].map(i => A.from[i] + (A.to[i] - A.from[i]) * on - (A.to[i] - A.from[i]) / l * out); r.z = A.z + h * up + (h > 0.3 ? 0.06 * Math.sin(Math.PI * q) : 0);
+    }
+
+    // ── The dead ──────────────────────────────────────────────────────
+    // The floor in half-metre squares, each with the height of what is there, and of a second floor over it, if there is a roof; and from every one the way to whoever is nearest. Nothing is too high for them, it only takes them longer.
+    function rmField(w) {
+        const W = w.W * 2, H = w.H * 2, N = W * H, Z = new Float32Array(2 * N), C = new Float32Array(N), far = new Int32Array(2 * N), row = Array.from({ length: 128 }, () => []), at = (x, y) => Math.max(0, Math.min(W - 1, Math.floor(x * 2))) + W * Math.max(0, Math.min(H - 1, Math.floor(y * 2)));
+        const cell = (i, j) => {
+            const x = i / 2 + 0.25, y = j / 2 + 0.25, c = i + W * j, Q = rgIndex(w).at(x, y); let z = rgIn(w, x, y) ? 0 : -99, up = -99, low = 99;
+            for (const b of Q.s) { if (b.lo > 0) continue; const e = Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))); if (e >= (b.h > RG_CLIMB ? 0.26 : 0.2)) continue; if (b.kind === 'sea') { z = -99; break; } z = Math.max(z, b.kind === 'heap' ? 0.4 : b.h > 7.5 ? 99 : b.h); } if (z > 90) z = -99;
+            for (const d of Q.d) { const t = rgDeck(d, x, y); if (t < -9) continue; if (t - d.t > Math.max(0, z) + 1.3) { if (t < up || up < -9) { up = t; low = t - d.t; } } else z = Math.max(z, t); } Z[c] = z; Z[c + N] = up; C[c] = low;
+        };
+        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) cell(i, j);
+        const redo = (x, y) => { const a = Math.floor(x * 2), b = Math.floor(y * 2); for (let j = Math.max(0, b - 2); j <= Math.min(H - 1, b + 2); j++) for (let i = Math.max(0, a - 2); i <= Math.min(W - 1, a + 2); i++) cell(i, j); };
+        // Which floor of a square somebody at z is on; what it costs to go from floor a to its neighbour b, 0: no way (a roof between them).
+        const floor = (c, z) => (Z[c + N] > -9 && (Z[c] < -9 || Math.abs(Z[c + N] - z) < Math.abs(Z[c] - z)) ? c + N : c), cost = (a, b) => { const p = Z[a], q = Z[b]; if (p < -9 || q < -9) return 0; const d = q - p; if (Math.abs(d) < 0.32) return 1; const l = d > 0 ? a : b; if (l < N && C[l] < Math.max(p, q) + 0.25) return 0; return d > 0 ? Math.min(120, 4 + Math.round(5 * d)) : 2 + Math.round(-d); };
+        const flood = (from, f = far) => {
+            let left = 0; f.fill(1e6); row.forEach(q => { q.length = 0; }); const put = (n, d) => { if (Z[n] > -9 && d < f[n]) { f[n] = d; row[d].push(n); left++; } };
+            for (const [x, y, z] of from) { const c = at(x, y), n = floor(c, z || 0); if (Z[n] > -9 && Math.abs(Z[n] - (z || 0)) < 0.9) put(n, 0); else for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) { const k = at(x + i / 2, y + j / 2), n = floor(k, z || 0); if (Z[n] > -9 && Math.abs(Z[n] - (z || 0)) < 1.2) put(n, 1); } }
+            for (let d = 0; left > 0; d++) { const q = row[d & 127]; for (let i = 0; i < q.length; i++) { const n = q[i]; left--; if (f[n] !== d) continue; const c = n % N; for (const o of [1, -1, W, -W]) { const e = c + o; if (e < 0 || e >= N || (o === 1 && e % W === 0) || (o === -1 && c % W === 0)) continue; for (const k of [e, e + N]) { const p = cost(k, n); if (p && d + p < f[k]) { f[k] = d + p; row[(d + p) & 127].push(k); left++; } } } } q.length = 0; }
+        };
+        // From (x, y, z) the next step: { x, y: that way, z: how high it is there }, or null.
+        const down = (x, y, z, f = far) => { const c = at(x, y), n = floor(c, z); let best = f[n], o = null; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { if (!i && !j) continue; const e = c + i + W * j; if (e < 0 || e >= N || Math.abs(e % W - c % W) > 1) continue; for (const k of [e, e + N]) { if (!(f[k] < best) || !cost(n, k)) continue; if (i && j && [c + i, c + W * j].some(q => { const m = floor(q, z); return Z[m] < -9 || Z[m] > Math.max(z, Z[k]) + 0.35; })) continue; best = f[k]; o = { x: Math.floor(x * 2) / 2 + 0.25 + i / 2 - x, y: Math.floor(y * 2) / 2 + 0.25 + j / 2 - y, z: Z[k] }; } } return o; };
+        return { at, far, Z, flood, down, redo, floor };
+    }
+    // Up a wall that is ahead: it leans onto it, sticks to it and goes up by its arms, pulls itself over the edge and gets up. u: which way, high: how high its top is.
+    // level: how high it is there where it wants to go. Where only an edge hangs at that height (a canopy, an awning, an eave over a door or a window), or the wall behind it goes on far above: a leap up to that edge.
+    function rmScale(m, b, u, high, level = high) {
+        const at = d => [b.x + u[0] * d, b.y + u[1] * d], edge = d => { const [x, y] = at(d); let best = 0; for (const D of rgIndex(m.w).at(x, y).d) { const t = rgDeck(D, x, y); if (t > b.z + 0.4 && t - D.t > b.z + 1.2 && Math.abs(t - level) < Math.min(0.9, best ? Math.abs(best - level) : 9)) best = t; } return best; };
+        let d = 0.1, e = 0; while (d < 1.3 && !rgRise(m.w, ...at(d), b.z)) { if (!e && edge(d)) e = d; d += 0.04; } const q = d < 1.3 && rgRise(m.w, ...at(d + 0.03), b.z), leap = e && !(q && d - e < 0.7 && Math.abs(q.top - level) < 0.9); if (leap) d = e; if (d >= 1.3) return false; const top = leap ? edge(e + 0.03) || edge(e) : q ? q.top : high; if (top - b.z < 0.3 || top - b.z > 14) return false;
+        // Under an eave: out round its edge.
+        let out = 0; while (rgCeil(m.w, b.x + u[0] * (d - 0.12 - out), b.y + u[1] * (d - 0.12 - out), b.z + 0.7) < top + 0.4) { out += 0.1; if (out > 0.9) return false; } const p = [b.x + u[0] * d, b.y + u[1] * d], n = rgStand(m.w, p[0] + u[0] * 0.4, p[1] + u[1] * 0.4, top + 0.5), z1 = n > top - 0.5 ? n : top, s = b.S.size, deep = [0.48, 0.4, 0.32, 0.24].find(l => rgFits(m.w, p[0] + u[0] * l, p[1] + u[1] * l, z1, 1, 0.26) && rgStand(m.w, p[0] + u[0] * l, p[1] + u[1] * l, z1 + 0.3, 0.12) > z1 - 0.4) || 0.16, v = (0.95 + 0.35 * (b.id * 0.29 % 1)) * (b.brute ? 1.5 : 1) * (b.low ? 0.8 : 1);
+        b.wall = { t: 0, a: [b.x, b.y], p, u, z0: b.z, z1, deep, low: b.low, foot: Math.min(top - 0.06, b.z + 0.82 * s), out, T0: b.low ? 0.3 : 0.42, T1: Math.max(0, top - 0.06 - Math.min(top - 0.06, b.z + 0.82 * s)) / (leap ? 3.5 * v : v), T2: b.low ? 0.5 : 0.85, ph: b.ph }; b.st = 'walk'; b.bite = 0; rmSay(m, 'scrape', { p: [b.x, b.y, b.z + 1], metal: q && q.on === 'metal' }); return true;
+    }
+    // On by dt. Answers true while it is on its way.
+    function rmScaled(m, b, dt) {
+        const c = b.wall, e = pcEase, was = c.t, mix = (p, q, k) => p + (q - p) * k; if (b.st === 'stagger') { b.at -= dt; if (b.at <= 0) b.st = 'walk'; if (b.sore > 40 && c.t > c.T0 && c.t < c.T0 + c.T1) { b.wall = null; b.vz = 0; b.x -= c.u[0] * 0.35; b.y -= c.u[1] * 0.35; return false; } } else c.t += dt * (1 + 0.9 * b.rage);
+        const t = c.t, A = c.T0, B = A + c.T1, D = B + c.T2, lean = c.low ? 1 : 0; b.yaw += Math.atan2(Math.sin(Math.atan2(c.u[0], c.u[1]) - b.yaw), Math.cos(Math.atan2(c.u[0], c.u[1]) - b.yaw)) * Math.min(1, 10 * dt); b.go += (0 - b.go) * Math.min(1, 6 * dt);
+        if (t < A) { const k = e(t / A); b.x = mix(c.a[0], c.p[0], k); b.y = mix(c.a[1], c.p[1], k); b.z = mix(c.z0, c.foot, k * k); b.tilt = k; b.flat = Math.max(lean, k); }
+        else if (t < B) { const k = (t - A) / c.T1, top = c.z1 - 0.06, o = c.out * e(Math.max(0, 1 - (1 - k) * c.T1 / 0.5)); b.x = c.p[0] - c.u[0] * o; b.y = c.p[1] - c.u[1] * o; b.z = mix(c.foot, top, k); b.tilt = b.flat = 1; b.ph = c.ph + (b.z - c.foot) / 0.62; if (Math.floor(b.ph * 2) !== Math.floor((b.phs || 0) * 2)) rmSay(m, 'scrape', { p: [b.x, b.y, b.z], metal: true }); b.phs = b.ph; }
+        else { const k = Math.min(1, (t - B) / c.T2), over = e(k / 0.5), up = e((k - 0.45) / 0.55), l = mix(0.12, c.deep, k); b.x = c.p[0] + c.u[0] * (mix(-c.out, 0.12, over) + l * over); b.y = c.p[1] + c.u[1] * (mix(-c.out, 0.12, over) + l * over); b.z = mix(c.z1 - 0.06, c.z1, over); b.tilt = 1 - over; b.flat = lean || 1 - up; }
+        if (t >= D) { b.wall = null; b.tilt = 0; b.flat = lean; b.z = rgStand(m.w, b.x, b.y, c.z1 + 0.4); if (b.z < -9) b.z = c.z1; b.rest = 0.2; b.past = b.here = null; return false; } if (was < B && t >= B) rmSay(m, 'scrape', { p: [b.x, b.y, b.z], metal: true }); return true;
+    }
+    // Its feet after a step: on what is under them, or falling. Answers whether it stands.
+    function rmFooted(m, b, dt) {
+        const g = rgStand(m.w, b.x, b.y, b.z + 0.45, 0.12), d = (g < -9 ? 0 : g) - b.z; if (d > -0.4 && !(b.vz < 0)) { b.z += d * Math.min(1, 10 * dt); return true; } b.vz = (b.vz || 0) - 9.8 * dt; b.z += b.vz * dt; const h = Math.max(0, rgStand(m.w, b.x, b.y, b.z - b.vz * dt + 0.1, 0.12)); if (b.z > h) return false;
+        const v = -b.vz; b.z = h; b.vz = 0; rmSay(m, 'thump', { p: [b.x, b.y, h] }); if (v > 5 && !b.brute && b.st === 'walk') { b.st = 'stagger'; b.at = 0.35 + 0.05 * v; } return true;
+    }
 
     // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — BODIES (sculpted, painted and posed in code, on range-gl.js)
@@ -17703,7 +17888,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     }
     // What a body is made from; the zombies' own, a teammate's is in range-squad.js. part, patch: as above, worn: the first patch of what it wears; solid(g): parts of one number melt into one another; layer(g): which of the programs in
     // paint does part g; kind(g): what the picture's shader is told of it (0 a face, 1 dyed by colour, 2 and 3 by brightness, 4 gear, 5 glass; the gear has a sheet of its own);
-    // over(g, q): lump q does not shade part g; hides(g, x, y, z): part g is never seen there; face: the parts with more of the sheet for what looks ahead; cast: it has a mesh for its shadow.
+    // over(g, q): lump q does not shade part g; hides(g, x, y, z): part g is never seen there; face: the parts with more of the sheet for what looks ahead; cast: it has a mesh for its shadow: true, or which parts are in it (then a finer one, for a low sun).
     const RB_KIT = { sculpt: rbSculpt, part: RB_PART, patch: RB_PATCH, worn: RB_WORN, cast: true, face: [0], hides: (g, x, y, z) => g === 1 && z < (y > 0.02 ? 1.3 : 1.42), solid: RB_SOLID, layer: RB_LAYER, paint: ['skin', 'cloth', 'legs', 'hide', 'gear'], kind: g => (g === 40 ? 5 : g ? RB_LAYER(g) || 0.5 : 0),
         // Clothes worn over a part do not shade it: where it shows, they are open or torn.
         over: (g, q) => { const k = RB_LAYER(g), l = RB_LAYER(q.g); return k < 4 && (l === 4 || (k === 0 ? l > 0 : k === 2 ? l === 1 : g !== 30 && q.g === 30 && q.m === 1)); } };
@@ -17735,7 +17920,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         [[0, 4, 1], [4, K.worn, 1], [K.worn, n, 1], [0, K.worn, 2], [K.worn, n, 2]].forEach(([a, b, far]) => steps.push(() => { for (let j = a; j < b; j++) B.nets[j + n * far] = patch(j, far); }));
         // For the shadow: all of it in one, coarse.
         if (K.cast) steps.push(() => {
-            const h = 0.05, all = P.map((q, i) => i).filter(i => P[i].g < 31 && !P[i].cut && !P[i].fine && P[i].r > 0.0125), box = bounds(all, 0.06), L = all.map(i => i * 16), { p, q, bone } = rbBind(F, rbNet(F, L, box.slice(0, 3), box.slice(3), h), h, L, () => 0), v = [], ix = [];
+            const pick = K.cast.call, h = pick ? 0.04 : 0.05, all = P.map((q, i) => i).filter(i => (pick ? K.cast(P[i].g) : P[i].g < 31) && !P[i].cut && !P[i].fine && P[i].r > 0.0125), box = bounds(all, 0.06), L = all.map(i => i * 16), { p, q, bone } = rbBind(F, rbNet(F, L, box.slice(0, 3), box.slice(3), h), h, L, () => 0), v = [], ix = [];
             for (let i = 0; i < p.length; i += 3) v.push(p[i], p[i + 1], p[i + 2], 0, 0, 1, bone[i], bone[i + 1], bone[i + 2], 0, 0, 0); for (let i = 0; i < q.length; i += 4) ix.push(q[i], q[i + 1], q[i + 2], q[i], q[i + 2], q[i + 3]);
             B.cast = { v: new Float32Array(v), i: new Uint16Array(ix) };
         });
@@ -17849,7 +18034,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     // Writes a body's bones, 12 numbers each, to o from place at. q: { x, y, yaw, way: metres walked, t: seconds, S: its style, go: 0 stands, 1 walks }.
     // Besides: jolt [forward, aside, round]: a blow it is still taking; bite 0–1; fall { u: 0–1, way: -1 onto its back, 1 onto its face, s: to which side };
     // ph: how many double steps so far, if the way alone does not tell; rage 0–1: runs, arms out; climb { O: rbOver's plan, t: s since it began }; crawl 1: on its
-    // belly, by its arms, between them (rbTrip): going over onto it; lost: bones that are gone, a bit each (its limbs end there).
+    // belly, by its arms, between them (rbTrip): going over onto it; tilt 1: that belly on a wall, its head up; lost: bones that are gone, a bit each (its limbs end there).
     const RB_TRIP = [0, 1].map(() => new Float32Array(216)), rbTrip = t => [Math.min(1, t / 0.55), pcEase(Math.max(0, (t - 0.55) / 0.45))];
     function rbPose(o, at, q) {
         if (q.crawl > 0 && q.crawl < 1) { const [u, w] = rbTrip(q.crawl), [A, B] = RB_TRIP; if (q.fall) return rbPose(o, at, Object.assign({}, q, { crawl: w > 0 ? 1 : 0 })); rbPose(A, 0, Object.assign({}, q, { crawl: 0, fall: { u: 0.9 * u, way: 1, s: q.S.side > 0 ? 1 : -1 } })); if (w > 0) rbPose(B, 0, Object.assign({}, q, { crawl: 1 })); for (let i = 0; i < 216; i++) o[at + i] = w > 0 ? A[i] + (B[i] - A[i]) * w : A[i]; return; }
@@ -17863,6 +18048,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             const roll = u < st ? -0.18 * Math.max(0, 1 - u / 0.09) + 0.5 * Math.pow(Math.max(0, (u / st - 0.72) / 0.28), 2) : 0.5 * (1 - (u - st) / (1 - st)) * drag + (i === bad ? 0.35 * S.limp * lift : -0.1 * lift);
             // Dead, the feet stay about where they are and turn up, or under.
             // On its belly they trail.
+            if (prone && q.tilt > 0.02) { const w = Math.min(1, q.tilt), g = Math.sin(tau * (ph + (i ? half : 0))); return { y: -0.79 + w * (0.17 + 0.17 * g), z: -0.02 + 0.03 * w, roll: 1.35 - 0.5 * w, on: 0, out: (i ? -1 : 1) * (0.35 + 0.75 * w), u }; }
             if (prone) return { y: -0.79 + 0.04 * Math.sin(tau * ph + 2 * i) - 0.03 * i, z: -0.02, roll: 1.35, on: 0, out: (i ? -1 : 1) * 0.35, u };
             return { y: w * st * L * k * alive + (over < 0 ? 0.1 + 0.05 * i : -0.12 - 0.06 * i) * drop, z: ((0.075 * (S.knee || 1) + 0.13 * rage) * lift * drag + 0.055 * Math.max(0, roll)) * k + (over > 0 ? 0.02 : 0) * drop, roll: roll * k + (over < 0 ? -0.75 : 1.15) * tip, on: u < st ? 1 : 0, out: (i ? -1 : 1) * (0.1 + (i === bad ? 0.35 * S.limp * (S.out || 1) : 0)), u };
         });
@@ -17905,7 +18091,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             M[g] = rbAim(pcSub(kn, jt(g)), fwd, pcSub(knee, hip), out); F[g] = jt(g); T[g] = hip; M[g + 1] = rbAim(pcSub(an, kn), fwd, pcSub(ankle, knee), out); F[g + 1] = kn; T[g + 1] = knee; M[g + 2] = rbTurn(turn, 0, f.out); F[g + 2] = an; T[g + 2] = ankle;
         });
         // Out into the hall.
-        const Y = rbTurn(0, 0, q.yaw), z = S.size, W = Y.map((v, i) => v * z * (i % 3 ? 1 : S.wide));
+        const Y = q.tilt > 0.001 ? rbMul(rbTurn(0, 0, q.yaw), rbTurn(-1.5708 * q.tilt, 0, 0)) : rbTurn(0, 0, q.yaw), z = S.size, W = Y.map((v, i) => v * z * (i % 3 ? 1 : S.wide));
         for (let b = 0; b < J.length; b++) put(b, rbMul(W, M[b]), F[b], rbVec(W, T[b]).map((v, i) => v + [q.x, q.y, q.z || 0][i]));
     }
 
@@ -18080,7 +18266,7 @@ void main(){ivec2 z=textureSize(tSheet,0),q=ivec2(gl_FragCoord.xy);o=texelFetch(
 float deep(){vec3 p=R.xyz;if(R.w>.1||abs(p.x)>.031||p.z<1.568||p.z>1.61)return 0.;float y=.0835-23.*p.x*p.x-p.y;return max(smoothstep(.003,.0065,y),smoothstep(.0088,.0062,abs(p.z-1.5922))*smoothstep(-.002,.001,y));}
 void main(){vec4 V=texelFetch(tPose,ivec2(54,B),0),L0=texelFetch(tPose,ivec2(55,B),0),L1=texelFetch(tPose,ivec2(56,B),0),Fl=texelFetch(tPose,ivec2(57,B),0);float y=R.w>3.5?float(textureSize(tBody,0).z-2):V.w*2.;vec4 a=texture(tBody,vec3(U,y)),b=texture(tBody,vec3(U,y+1.));float k=clamp((a.a-.4)/max(fwidth(a.a),.02)+.5,0.,1.);if(C>.01)k=1.;if(k<.1)discard;if(R.w>4.5&&a.a>.93)k*=.42;
  vec3 n=b.xyz*2.-1.;n=normalize(vec3(dot(X,n),dot(Y,n),dot(Z,n)));float ao=b.a,gl=clamp((a.a-.55)/.45,0.,1.),dist=distance(eye.xyz,P);if(!gl_FrontFacing){n=-n;ao*=.35;}
- float in_=deep(),dye=R.w<.8||R.w>3.5?0.:smoothstep(.45,.8,a.g/max(a.r,.01));vec3 c=mix(a.rgb*a.rgb*mix(vec3(1),R.w<1.5?V.rgb:vec3(1.+Fl.w),dye),vec3(.022,.004,.004),in_),v=(eye.xyz-P)/dist;ao*=1.-.6*in_;gl*=1.-in_;Fl.rgb=lightAt(Fl.xy);
+ float in_=deep(),dye=R.w<.8||R.w>3.5?0.:smoothstep(.45,.8,a.g/max(a.r,.01))*(R.w>1.2&&R.w<1.4?Fl.w:1.);vec3 c=a.rgb*a.rgb;if(R.w>1.2&&R.w<1.4)c=mix(c,vec3(dot(c,vec3(.4,.45,.15))*1.12),Fl.w);c=mix(c*mix(vec3(1),R.w<1.5?V.rgb:vec3(1.+Fl.w),dye),vec3(.022,.004,.004),in_);vec3 v=(eye.xyz-P)/dist;ao*=1.-.6*in_;gl*=1.-in_;bool day=Sun[0].w>1.5;vec3 sk=day?max(mapAt(Fl.xy),vec3(.03)):vec3(0);Fl.rgb=lightAt(Fl.xy);
  // Where a limb ends: torn skin, flesh, the bone.
  if(C>.01){float q=fract(sin(dot(floor(R.xyz*190.),vec3(12.9,78.2,37.7)))*43758.5);c=mix(c,mix(vec3(.105,.008,.007),vec3(.028,.0015,.0015),q),smoothstep(.02,.16,C+.05*q));c=mix(c,vec3(.36,.29,.19)*(.7+.4*q),smoothstep(.80,.88,C+.03*q));gl=mix(gl,.5,smoothstep(.02,.2,C));vec3 f=normalize(cross(dFdx(P),dFdy(P))+1e-9);if(dot(f,v)<0.)f=-f;n=normalize(mix(n,f,smoothstep(0.,.2,C))+.35*(q-.5));ao=max(ao,.7);}
  for(int i=0;i<3;i++){vec4 w=texelFetch(tPose,ivec2(58+i,B),0);if(w.w==0.||(w.w<0.)!=(R.w>3.5))continue;vec3 q=R.xyz-w.xyz;float d=length(q)/abs(w.w)+.22*sin(atan(q.z,q.x+q.y)*5.+w.x*90.)+.12*sin(atan(q.z,q.x+q.y)*11.+w.z*70.);
@@ -18088,23 +18274,26 @@ void main(){vec4 V=texelFetch(tPose,ivec2(54,B),0),L0=texelFetch(tPose,ivec2(55,
   else{float s=smoothstep(1.15,.75,d),r=smoothstep(.0,-.02,q.z)*smoothstep(1.,.6,abs(q.x+.004*sin(q.z*60.))/(abs(w.w)*.34))*smoothstep(-9.*w.w,-1.5*w.w,q.z);s=max(s,r*.9);c=mix(c,vec3(.050,.0012,.0012),s*.94);c=mix(c,vec3(.006,.0005,.0005),smoothstep(.42,.2,d));gl=mix(gl,.72,s);}}n=normalize(n-v*min(dot(n,v)-.04,0.));float nv=max(dot(n,v),0.),ro=mix(.72,.2,gl),r2=ro*ro*ro*ro,F=pow(1.-nv,5.);
  // Under a roof its neon from both sides; in the open the moon.
  bool sky=Sun[0].w>0.;vec3 l=Sun[2].rgb*(.7+.5*n.z)+Fl.rgb*vec3(.34,.29,.25)*(.55-.45*n.z)*.7,sp=vec3(0);
- if(sky){float m=dot(n,Sun[0].xyz);l+=Sun[1].rgb*(m*.5+.5);sp+=Sun[3].rgb*F*ao*(.25+.75*gl)*smoothstep(-.6,.6,m);}
+ if(day){l=sk*(.74+.36*n.z+.55*pow(1.-nv,3.))+Fl.rgb*vec3(.36,.32,.28)*(.5-.5*n.z);sp+=sk*F*ao*(.25+.75*gl)*smoothstep(-.5,.4,reflect(-v,n).z);}
+ else if(sky){float m=dot(n,Sun[0].xyz);l+=Sun[1].rgb*(m*.5+.5);sp+=Sun[3].rgb*F*ao*(.25+.75*gl)*smoothstep(-.6,.6,m);}
  else for(int s=0;s<2;s++){vec3 t=vec3(s==0?hall.x+.16:hall.x+hall.z-.16,P.y,4.43)-P;float d=length(t);vec3 e=(s==0?vec3(1.,.13,.40):vec3(.08,.55,1.))*.85/(1.+d*d*.09);l+=e*max(dot(n,t/d)*.8+.2,0.);sp+=e*F*ao*(.2+.8*gl)*max(dot(reflect(-v,n),t/d),0.);}
- l*=ao;for(int i=0;i<2;i++){vec4 L=i==0?L0:L1;vec3 t=L.xyz-P;float d2=dot(t,t);vec3 u=t*inversesqrt(d2);vec3 e=L.w>1.5?FIRE*3.6*(L.w-2.)*Air.x/(1.+d2*.35):vec3(1.,.77,.52)*4.1*smoothstep(.16,.6,u.z)/(1.+d2*.13)*L.w*misc.w;float nl=dot(n,u);
+ l*=ao;if(day){float m=dot(n,Sun[0].xyz);if(m>0.){vec3 q=sunOf(P+n*.03+Sun[0].xyz*.05);float s=sunBy(q);if(s>0.)s*=menBy(q);vec3 e=Sun[1].rgb*s,h=normalize(Sun[0].xyz+v);float nh=max(dot(n,h),0.),lh=max(dot(v,h),.05),D=nh*nh*(r2-1.)+1.;l+=e*m*mix(ao,1.,.5);sp+=e*m*r2/(D*D)*.04/(4.*lh*lh*(ro*ro+.5))*ao;}}
+ for(int i=0;i<2;i++){vec4 L=i==0?L0:L1;vec3 t=L.xyz-P;float d2=dot(t,t);vec3 u=t*inversesqrt(d2);vec3 e=L.w>1.5?FIRE*3.6*(L.w-2.)*Air.x/(1.+d2*.35):vec3(1.,.77,.52)*4.1*smoothstep(.16,.6,u.z)/(1.+d2*.13)*L.w*misc.w;float nl=dot(n,u);
   vec3 h=normalize(u+v);float nh=max(dot(n,h),0.),lh=max(dot(u,h),.05),D=nh*nh*(r2-1.)+1.;l+=e*smoothstep(-.18,1.,nl)*smoothstep(-.18,.25,nl)*mix(ao,1.,.35);sp+=e*max(nl,0.)*r2/(D*D)*.04/(4.*lh*lh*(ro*ro+.5))*ao;}
  vec3 f=flash.xyz-P;float d2=dot(f,f);l+=vec3(1.,.66,.32)*flash.w*(max(dot(n,f*inversesqrt(d2)),0.)*.8+.2)/(1.+d2*.55);
  o=vec4(fin(haze(c*l+sp*mix(.3,1.,gl),dist)),k);}`],
-        speck: [RGL_HEAD + `uniform highp sampler2D tPose;uniform sampler2D tLight;uniform highp sampler2DArray tBody;uniform int who[40];layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 s;layout(location=3) in vec2 u;out vec3 L;out vec3 U;flat out vec4 Y;out float Z,C;
+        speck: [RGL_HEAD + `uniform highp sampler2D tPose;uniform sampler2D tLight;uniform highp sampler2DArray tBody;uniform int who[40];layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 s;layout(location=3) in vec2 u;out vec3 L;out vec3 U;flat out vec4 Y;out float Z,C;out vec4 Dy;
 `+RBL_LOST+`void main(){int r=who[gl_InstanceID],a=int(s.x)*3,b=int(s.y)*3;vec4 x=mix(texelFetch(tPose,ivec2(b,r),0),texelFetch(tPose,ivec2(a,r),0),s.z),y=mix(texelFetch(tPose,ivec2(b+1,r),0),texelFetch(tPose,ivec2(a+1,r),0),s.z),z=mix(texelFetch(tPose,ivec2(b+2,r),0),texelFetch(tPose,ivec2(a+2,r),0),s.z),V=texelFetch(tPose,ivec2(54,r),0),W=texelFetch(tPose,ivec2(57,r),0);
  vec3 P=vec3(dot(x,vec4(p,1)),dot(y,vec4(p,1)),dot(z,vec4(p,1))),m=normalize(vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)));vec4 g=gone(r,int(s.x),p.z);C=g.w;if(g.w>.5)P=g.xyz;vec4 f=textureLod(tLight,floorUV.xy+(W.xy-hall.xy)*floorUV.zw,0.);f*=f*4.;bool sky=Sun[0].w>0.;
  L=Sun[2].rgb*(.7+.5*m.z)+(f.rgb+Sun[6].rgb*f.a*Air.x)*vec3(.34,.29,.25)*(.55-.45*m.z)*.7;
- if(sky)L+=Sun[1].rgb*(dot(m,Sun[0].xyz)*.5+.5);else for(int i=0;i<2;i++){vec3 t=vec3(i==0?hall.x+.16:hall.x+hall.z-.16,P.y,4.43)-P;float d=length(t);L+=(i==0?vec3(1.,.13,.40):vec3(.08,.55,1.))*.85/(1.+d*d*.09)*max(dot(m,t/d)*.8+.2,0.);}
+ Dy=vec4(P+(m+Sun[0].xyz)*.05,Sun[0].w>1.5?max(dot(m,Sun[0].xyz),0.):0.);if(Sun[0].w>1.5)L=max(f.rgb,vec3(.03))*(.78+.34*m.z)+(f.rgb+Sun[4].rgb*Sun[0].z*.45)*vec3(.34,.30,.26)*(.5-.5*m.z);else if(sky)L+=Sun[1].rgb*(dot(m,Sun[0].xyz)*.5+.5);else for(int i=0;i<2;i++){vec3 t=vec3(i==0?hall.x+.16:hall.x+hall.z-.16,P.y,4.43)-P;float d=length(t);L+=(i==0?vec3(1.,.13,.40):vec3(.08,.55,1.))*.85/(1.+d*d*.09)*max(dot(m,t/d)*.8+.2,0.);}
  for(int i=0;i<2;i++){vec4 l=texelFetch(tPose,ivec2(55+i,r),0);vec3 t=l.xyz-P;float d=dot(t,t);t*=inversesqrt(d);float k=dot(m,t);L+=(l.w>1.5?vec3(1.,.40,.11)*3.6*(l.w-2.)*Air.x/(1.+d*.35):vec3(1.,.77,.52)*4.1*smoothstep(.16,.6,t.z)/(1.+d*.13)*l.w*misc.w)*smoothstep(-.18,1.,k)*smoothstep(-.18,.25,k);}
  vec3 t=flash.xyz-P;float d=dot(t,t);L+=vec3(1.,.66,.32)*flash.w*(max(dot(m,t*inversesqrt(d)),0.)*.8+.2)/(1.+d*.55);
- U=vec3(u,s.w>3.5?float(textureSize(tBody,0).z-2):V.w*2.);Y=s.w<.8||s.w>3.5?vec4(1,1,1,s.w>4.5?2:0):vec4(s.w<1.5?V.rgb:vec3(1.+W.w),1);Z=distance(eye.xyz,P);gl_Position=M*vec4(P,1);}`,
-            `uniform highp sampler2DArray tBody;in vec3 L,U;flat in vec4 Y;in float Z,C;
+ U=vec3(u,s.w>3.5?float(textureSize(tBody,0).z-2):V.w*2.);Y=s.w<.8||s.w>3.5?vec4(1,1,1,s.w>4.5?2:0):vec4(s.w<1.5?V.rgb:vec3(1.+W.w),s.w>1.2&&s.w<1.4?W.w:1.);Z=distance(eye.xyz,P);gl_Position=M*vec4(P,1);}`,
+            `uniform highp sampler2DArray tBody;in vec3 L,U;flat in vec4 Y;in float Z,C;in vec4 Dy;
 void main(){vec4 a=texture(tBody,U);float k=clamp((a.a-.4)/max(fwidth(a.a),.02)+.5,0.,1.);if(C>.01)k=1.;if(k<.1)discard;if(Y.w>1.5&&a.a>.93)k*=.42;
- vec3 c=a.rgb*a.rgb*mix(vec3(1),Y.rgb,Y.w>1.5?0.:Y.w*smoothstep(.45,.8,a.g/max(a.r,.01)))*L*mix(texture(tBody,U+vec3(0,0,1)).a,1.,.3);c=mix(c,vec3(.08,.005,.005)*L,smoothstep(.05,.3,C));o=vec4(fin(haze(c,Z)),k);}`],
+ vec3 l=L;if(Dy.w>0.){vec3 q=sunOf(Dy.xyz);float s=sunBy(q);if(s>0.)s*=menBy(q);l+=Sun[1].rgb*Dy.w*s;}
+ vec3 c=a.rgb*a.rgb;if(Y.w<.95)c=mix(c,vec3(dot(c,vec3(.4,.45,.15))*1.12),Y.w);c*=mix(vec3(1),Y.rgb,Y.w>1.5?0.:Y.w*smoothstep(.45,.8,a.g/max(a.r,.01)))*l*mix(texture(tBody,U+vec3(0,0,1)).a,1.,.3);c=mix(c,vec3(.08,.005,.005)*l,smoothstep(.05,.3,C));o=vec4(fin(haze(c,Z)),k);}`],
         shade: [RGL_HEAD + `uniform highp sampler2D tPose;layout(location=0) in vec3 p;layout(location=2) in vec4 s;flat out vec4 C;uniform int per;
 float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.5?0.:L.w*smoothstep(.16,.6,t.z*inversesqrt(d))/(1.+d*.13);}
 `+RBL_LOST+`void main(){int r=gl_InstanceID/per,j=gl_InstanceID%per*(4/per),a=int(s.x)*3,b=int(s.y)*3;vec4 q=vec4(p,1),L=texelFetch(tPose,ivec2(55+(j>>1),r),0),O=texelFetch(tPose,ivec2(56-(j>>1),r),0),F=texelFetch(tPose,ivec2(57,r),0);float e=much(L,F.xy);vec3 P;for(int i=0;i<3;i++)P[i]=dot(mix(texelFetch(tPose,ivec2(b+i,r),0),texelFetch(tPose,ivec2(a+i,r),0),s.z),q);vec4 h=gone(r,int(s.x),p.z);if(h.w>.5)P=h.xyz;
@@ -18151,7 +18340,8 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     const RB_OFFICE = /Intel|Iris|UHD|Radeon\(TM\) (Vega |R\d |)\d* ?Graphics|Mali|Adreno|SwiftShader|Basic Render/i;
     function rblEase(G) {
         const B = G.body, now = performance.now(); if (B.keep !== undefined) { B.ease = B.keep; return; }
-        if (G.late > 0.12 && G.n > 14 && B.ease < 2) { B.ease++; B.until = now + (B.rose ? 120000 : 25000); B.rose = false; G.n = G.late = 0; }
+        // Only when it is the chip that is busy: over Remote Desktop every picture is late, and it idles.
+        if (G.late > 0.12 && G.n > 14 && B.ease < 2 && !(G.timer && G.ms < 0.7 * G.gap)) { B.ease++; B.until = now + (B.rose ? 120000 : 25000); B.rose = false; G.n = G.late = 0; }
         else if (G.late < 0.01 && G.n > 500 && B.ease > B.least && G.q === 1 && now > B.until) { B.ease--; B.rose = true; G.n = 0; }
     }
     // A body's meshes, name-near and so on; the table its painters read; its sheets, a colour and a slope for each of n skins, the gear's last. How large those are; strips: in how many they are painted.
@@ -18217,7 +18407,7 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     // { x, y, z, m: its turn, 9 numbers }, or a piece that came off { part: { M: the bones as they were, from its middle, R: its turn since, j: the joint it came off at }, lost: all the other bones }, or a teammate { mate: which look (RS_LOOK), … as rsPose wants him }. eye, yaw, focal (px), W, H: where from. Those in sight come first, near before far. dt: seconds since the last, none: a still.
     function rblCrowd(G, w, list, eye, yaw, focal, W, H, dt) {
         const B = G.body, f = [Math.sin(yaw), Math.cos(yaw)], half = W / 2 / focal, side = Math.sqrt(1 + half * half);
-        list.forEach(b => { const x = b.x - eye[0], y = b.y - eye[1], a = x * f[0] + y * f[1]; b.d = Math.hypot(x, y) * (b.part ? 2.2 : 1); b.in = a > -1.2 && Math.abs(x * f[1] - y * f[0]) < a * half + 1.3 * side; });
+        list.forEach(b => { const x = b.x - eye[0], y = b.y - eye[1], a = x * f[0] + y * f[1]; b.d = Math.hypot(x, y) * (b.part ? 2.2 : 1); b.in = !b.ghost && a > -1.2 && Math.abs(x * f[1] - y * f[0]) < a * half + 1.3 * side; });
         const seen = list.slice().sort((p, q) => q.in - p.in || p.d - q.d).slice(0, RBL_ROWS), c = RB_BONES[RB.head]; B.rows.fill(0);
         seen.forEach((b, i) => {
             const k = i * RBL_WIDE * 4;
@@ -18226,18 +18416,18 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
             else { const mate = b.mate !== undefined; if (b.rest) for (let j = 0; j < 18; j++) B.rows.set([1, 0, 0, b.x, 0, 1, 0, b.y, 0, 0, 1, 0], k + j * 12); else if (mate) rsPose(B.rows, k, b); else rbPose(B.rows, k, b); B.worn[i] = mate ? 4 + b.mate : b.worn || 0; }
             const dyes = RB_SKINS[b.skin || 0].dyes; B.rows.set(b.mate !== undefined ? [...RS_LOOK[b.mate].ink, 0] : [...dyes[(b.dye || 0) % dyes.length], b.skin || 0], k + 216); rblLight(G, w, i, b, dt); (b.cuts || []).slice(-3).forEach((q, j) => B.rows.set(q, k + 232 + j * 4)); B.rows[k + 244] = b.lost || 0; B.rows[k + 245] = b.part ? b.part.j + 1 : 0;
         });
-        B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal / Math.max(0.1, b.d) > px).length); return seen;
+        B.many = seen.length; B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal / Math.max(0.1, b.d) > px).length); return seen;
     }
     // The bodies, after the hall (its depth is still there) and before the light in its air: the first B.split[0] in the near mesh, up to B.split[1] in the second, up to
     // B.seen in the far one; those after that only cast a shadow. B.worn, a row each: 1 the vest and guards, 2 the helmet too, 3 a helmet without anybody, 4 and more a teammate (rsDraw). port: the picture is cut to a scope.
     function rblDraw(G, bodies, cw, ch, port) {
         const B = G.body, gl = G.gl, n = Math.min(bodies, RBL_ROWS), use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); }; if (!B || !B.ready || !n) return;
         gl.activeTexture(gl.TEXTURE0 + rblUnit('tPose')); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RBL_WIDE, n, gl.RGBA, gl.FLOAT, B.rows.subarray(0, n * RBL_WIDE * 4));
-        // Their shadows, from above, a channel a lamp's edge.
-        if (port) gl.disable(gl.SCISSOR_TEST);
+        // Their shadows, from above, a channel a lamp's edge; by day the sun has them already (rkCast).
+        if (!G.hall.day) { if (port) gl.disable(gl.SCISSOR_TEST);
         gl.bindFramebuffer(gl.FRAMEBUFFER, B.fShade); gl.viewport(0, 0, RBL_FLOOR, RBL_FLOOR); gl.disable(gl.DEPTH_TEST); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
         const per = [4, 2, 2][B.ease], q = G.prog.shade; if (q.per === undefined) q.per = gl.getUniformLocation(q.p, 'per'); use('shade', 'body-cast'); gl.uniform1i(q.per, per); gl.drawElementsInstanced(gl.TRIANGLES, G.mesh['body-cast'].count, gl.UNSIGNED_SHORT, 0, Math.min(n, [40, 40, 12][B.ease]) * per); gl.blendEquation(gl.FUNC_ADD);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); if (port) gl.enable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST); gl.colorMask(true, true, true, false); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); use('floor', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.POLYGON_OFFSET_FILL);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); if (port) gl.enable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST); gl.colorMask(true, true, true, false); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); use('floor', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.POLYGON_OFFSET_FILL); }
         gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); ['body', 'speck'].forEach(k => { const p = G.prog[k]; if (p.who === undefined) p.who = gl.getUniformLocation(p.p, 'who'); });
         // Their bodies, then the gear of those who wear it; the helmet is its first part. Far off nobody looks into a sleeve: only what faces you, simply lit.
         const put = (m, who, from, to) => { if (!who.length || to <= from) return; const far = /far/.test(m), k = far ? 'speck' : 'body'; if (far || B.ease) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE); use(k, m); gl.uniform1iv(G.prog[k].who, who); gl.drawElementsInstanced(gl.TRIANGLES, to - from, gl.UNSIGNED_SHORT, from * 2, who.length); };
@@ -18265,9 +18455,9 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     for (let g = 4; g < 10; g++) { RS_PART[g] = [800, 1]; RS_PART[g + 8] = [800, 1, 1]; }
     // What each wears besides: the patches of his mesh from … to (RS_KIT.patch, after its worn), and his colour, as light.
     const RS_KIT = {
-        sculpt: rsSculpt, part: RS_PART, worn: 10, face: [11, 48], solid: g => (g === 50 ? 61 : g > 47 ? 48 : g > 0 && g < 4 || g === 10 ? 50 + g : RB_SOLID(g)), paint: ['rsface', 'rswear', '', '', 'rskit'],
+        sculpt: rsSculpt, part: RS_PART, worn: 10, cast: g => g !== 41, face: [11, 48], solid: g => (g === 50 ? 61 : g > 47 ? 48 : g > 0 && g < 4 || g === 10 ? 50 + g : RB_SOLID(g)), paint: ['rsface', 'rswear', '', '', 'rskit'],
         over: (g, q) => q.g !== g && ([1, 2, 3, 10, 31, 35, 36, 37, 38, 42, 43, 44, 45, 46, 47].includes(q.g) || (g > 47 ? q.g === 0 || q.g === 11 : q.g > 47)), hides: (g, x, y, z) => (g === 11 || g === 48 ? z > 1.742 || (y < -0.03 && z > 1.715) : (g === 0 || g === 49) && z < 1.478),
-        layer: g => (g === 0 || g === 11 || g === 48 || g === 49 ? 0 : g === 1 || g === 47 || (g > 30 && g < 42) ? 4 : 1), kind: g => (g === 2 || (g > 41 && g < 46) ? 1 : RS_KIT.layer(g) === 4 ? 4 : 0.5),
+        layer: g => (g === 0 || g === 11 || g === 48 || g === 49 ? 0 : g === 1 || g === 47 || (g > 30 && g < 42) ? 4 : 1), kind: g => (g === 2 || (g > 41 && g < 46) ? 1 : (g > 17 && g < 28) || g === 30 || g === 46 || g === 3 ? 1.3 : RS_KIT.layer(g) === 4 ? 4 : 0.5),
         patch: [[[4, 5, 6, 7, 8, 9], 0.0078, 0.0165, 0.034], [[12, 13, 14, 15, 16, 17], 0.0078, 0.0165, 0.034], [[18, 19, 20, 21, 22], 0.0225, 0.042, 0.058], [[30], 0.0115, 0.025, 0.046], [[23, 24, 25, 26, 27], 0.0245, 0.047, 0.057], [[28], 0.0165, 0.032, 0.052], [[29], 0.0165, 0.032, 0.052], [[43], 0.0145, 0.030, 0.050, [0.003, 0.012, 0.024], [0.001, 0.006, 0.013]], [[44], 0.0145, 0.030, 0.050, [0.003, 0.012, 0.024], [0.001, 0.006, 0.013]], [[45], 0.0115, 0.026, 0.032, [0.004, 0.012, 0.015], [0, 0.008, 0.018]],
             [[32, 33, 34], 0.0156, 0.030, 0.052], [[35], 0.0115, 0.026, 0.046], [[36], 0.0115, 0.026, 0.046], [[37], 0.0145, 0.028, 0.050], [[38], 0.0145, 0.028, 0.050], [[39], 0.0160, 0.032, 0.056], [[40], 0.0085, 0.019, 0.036, [0.0022, 0.0075, 0.018]],
             [[47], 0.0098, 0.0190, 0.034, [0.003, 0.009, 0.016]], [[1], 0.0098, 0.0190, 0.034, [0.003, 0.009, 0.016]], [[31], 0.0115, 0.023, 0.040], [[41], 0.0082, 0.019, 0.025, [0, 0.0062, 0.010]], [[42], 0.0105, 0.023, 0.040, [0.003, 0.010, 0.020], [0, 0.003, 0.008]], [[10], 0.0082, 0.018, 0.034, [0.0045, 0.0105, 0.019], [0, 0.003, 0.006]], [[46], 0.0115, 0.023, 0.040], [[2], 0.0105, 0.021, 0.027, [0.0035, 0.0085, 0.0115], [0, 0, 0.002]], [[3], 0.0135, 0.028, 0.050],
@@ -18521,6 +18711,9 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     const RS_BASE = 7, RS_LOOK = [
         { name: 'Blue', hex: '#4FA8FF', ink: [0.055, 0.25, 1.0], wears: [[7, 8], [9, 12], [18, 20]] }, { name: 'Orange', hex: '#FF9A3D', ink: [1.2, 0.32, 0.03], wears: [[10, 14], [15, 18]] },
         { name: 'Green', hex: '#5CE07A', ink: [0.09, 0.66, 0.15], wears: [[8, 10], [11, 12], [16, 18]] }, { name: 'Violet', hex: '#B98CFF', ink: [0.50, 0.145, 1.02], wears: [[14, 15], [18, 21]] }];
+    // Red against blue: the same four men in a side's colour, their camouflage dyed with it as well (cloth: how much). Seats 0 to 3 of either side; which look that is.
+    [['Red', '#FF6A5E', [1.15, 0.075, 0.05]], ['Blue', '#5AA9FF', [0.12, 0.38, 1.2]]].forEach(([name, hex, ink]) => RS_LOOK.slice(0, 4).forEach(L => RS_LOOK.push({ name, hex, ink, cloth: 0.7, wears: L.wears })));
+    const rsSide = (side, seat) => (side === 'blue' ? 8 : 4) + (seat & 3);
     // His programs, linked in the background while he is being meshed, as the zombies' are (rzReady); a step that needs them waits first in the queue.
     function rsReady(G) {
         const gl = G.gl, M = G.squad; if (M.linked || G.bad) return M.linked;
@@ -18538,7 +18731,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     }
     // The teammates among a crowd, by the same programs with their own meshes and sheets: B.worn 4 + his look. put: as rblDraw draws one mesh for many.
     function rsDraw(G, n, put) {
-        const gl = G.gl, B = G.body, L = []; for (let i = 0; i < Math.min(n, B.seen); i++) if (B.worn[i] > 3 && B.worn[i] < 8) L.push(i); if (!L.length) return; gl.activeTexture(gl.TEXTURE0 + rblUnit('tBody')); gl.bindTexture(gl.TEXTURE_2D_ARRAY, G.squad.tex);
+        const gl = G.gl, B = G.body, L = []; for (let i = 0; i < Math.min(n, B.seen); i++) if (B.worn[i] > 3 && B.worn[i] < 4 + RS_LOOK.length) L.push(i); if (!L.length) return; gl.activeTexture(gl.TEXTURE0 + rblUnit('tBody')); gl.bindTexture(gl.TEXTURE_2D_ARRAY, G.squad.tex);
         [['mate-near', 0, B.split[0]], ['mate-mid', B.split[0], B.split[1]], ['mate-far', B.split[1], B.seen]].forEach(([m, a, b]) => {
             const who = L.filter(i => i >= a && i < b); if (!who.length) return; const q = G.mesh[m + '-gear'], F = q.from.concat(q.count); put(m, who, 0, G.mesh[m].count); put(m + '-gear', who, 0, F[RS_BASE]);
             for (let k = RS_BASE; k < q.from.length;) { const on = j => who.filter(i => RS_LOOK[B.worn[i] - 4].wears.some(([x, y]) => j >= x && j < y)), now = on(k); let e = k + 1; while (e < q.from.length && on(e).join() === now.join()) e++; if (now.length) put(m + '-gear', now, F[k], F[e]); k = e; }
@@ -18567,13 +18760,13 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         M.back = on && (Math.abs(way) > 2.05 || (M.back && Math.abs(way) > 1.75)); if (dt && q.kick > 0.3) M.hot = 0.9; else M.hot = Math.max(0, (M.hot || 0) - dt); if (first && q.kick > 0.3) M.hot = 0.9;
         go('run', on && v > 4.5 && ahead > 0.8 * v && !(q.ads > 0.3) && !M.hot ? 1 : 0, 0.22); ease('go', Math.min(1, v / 1.5), 12); ease('up', !M.run && (q.ads > 0.3 || M.hot > 0 || (q.reload < 0 && act === 'x')) ? Math.max(q.ads || 0, M.hot > 0 ? 1 : 0) : 0, 13); ease('duck', q.duck || 0, 18);
         const long = arm !== 'pistol' && arm !== 'nade', stand = long ? 0.40 + 0.12 * M.up : 0.12, turn = M.back ? way - Math.sign(way) * Math.PI : way; ease('hip', on ? rsClamp(turn, 0.4 * (RS_GUN[arm] || RS_GUN.pistol).turn - 0.95, 0.98) * (1 - 0.15 * M.run) : stand, on ? 11 : 7);
-        ease('air', (q.z || 0) > 0.04 && act !== 'vault' ? 1 : 0, 16); const fall = first || !dt ? 0 : (z0 - (q.z || 0)) / dt; if (!first && z0 > 0.02 && !(q.z > 0.005)) M.dip = Math.min(0.2, 0.045 * Math.abs(M.fall || 2)); M.dip = (M.dip || 0) * Math.exp(-9 * dt); M.fall = fall;
+        const clear = q.off === undefined ? q.z || 0 : q.off; ease('air', clear > 0.06 && act !== 'vault' && act !== 'climb' ? 1 : 0, 16); const fall = first || !dt ? 0 : (z0 - (q.z || 0)) / dt; if (!first && M.clear > 0.04 && !(clear > 0.02)) M.dip = Math.min(0.2, 0.045 * Math.abs(M.fall || 2)); M.clear = clear; M.dip = (M.dip || 0) * Math.exp(-9 * dt); M.fall = fall;
         if (q.down && !M.down && M.did === 'roll') M.down = 0.6; go('load', q.reload >= 0 ? 1 : 0, 0.2); ['down', 'help', 'dead'].forEach((k, i) => go(k, q[k] ? 1 : 0, [0.6, 0.45, 0.9][i]));
         // On the ground his body stays as it fell while he looks about; only when he looks further than his neck lets him does he turn over there.
         const off = first ? 0 : rsWrap(q.yaw - M.yaw), lies = !first && (M.down || M.dead); M.free = first || !lies && (M.free || Math.abs(off) < 0.06); if (M.free) M.yaw = q.yaw; else { const over = off - rsClamp(off, -1.15, 1.15); M.yaw += q.down || q.dead ? rsClamp(over, -1.4 * dt, 1.4 * dt) : off * (1 - Math.exp(-9 * dt)); } M.look = rsClamp(rsWrap(q.yaw - M.yaw), -1.15, 1.15); M.lean = M.lean || [0, 0]; const pull = first || !dt ? [0, 0] : [(q.vx || 0) - M.vx, (q.vy || 0) - M.vy]; [pull[0] * s + pull[1] * c, pull[0] * c - pull[1] * s].forEach((a, i) => { M.lean[i] += (rsClamp(a * 0.09, -0.22, 0.22) - M.lean[i]) * (1 - Math.exp(-10 * dt)); });
         // Another gun: the one he has goes down, the next comes up.
         if (first) { M.arm = arm; M.swap = 1; } else if (arm !== M.arm && M.swap >= 1) M.swap = 0; if (M.swap < 1) { const was = M.swap; M.swap = Math.min(1, M.swap + dt / 0.42); if (was < 0.45 && M.swap >= 0.45) M.arm = arm; } ease('blade', (RS_GUN[M.arm] || RS_GUN.pistol).turn, 11);
-        M.dt = dt; if (first) { M.hands = M.f = M.over = M.from = M.gun = null; M.fade = M.move = 0; M.soft = {}; } rsSteps(q, M, v, dt, first || !!low || act === 'roll' || act === 'vault' || M.air > 0.4); Object.assign(M, { t: q.t, x: q.x, y: q.y, z: q.z || 0, new: false, v, way, ahead, aside, on }); return M;
+        M.dt = dt; if (first) { M.hands = M.f = M.over = M.from = M.gun = null; M.fade = M.move = 0; M.soft = {}; } rsSteps(q, M, v, dt, first || !!low || act === 'roll' || act === 'vault' || act === 'climb' || M.air > 0.4); Object.assign(M, { t: q.t, x: q.x, y: q.y, z: q.z || 0, new: false, v, way, ahead, aside, on }); return M;
     }
     // His feet, where they stand in the world: one stays put till its turn comes, then swings to where he will be. loose: they hang; they land where he stands.
     function rsSteps(q, M, v, dt, loose) {
@@ -18670,6 +18863,12 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         D.on[1] = 1 - k; D.a = [RS_EASY[0], [-0.33, 0.50 - 0.85 * u, top, 0.15, 0.94, -0.10, -0.15, 0.10, 0.98, -0.75, -0.5, 0.35]]; D.aside = k; D.r = D.r.map((v, i) => v + [-0.02, 0.02, -0.05][i] * w); D.h = rsMix(D.h, [0.34, -0.42, 0.20], w); D.b = rsMix(D.b, [0.42, -0.30, 0.10], w); D.c = rsMix(D.c, [0.46, -0.16, 0], w);
         D.f = [[0.34, 0.20 - 0.40 * u, 0.66, 0.5, 0.5, 0.6, 1, 0.3], [0.20, 0.42 - 0.50 * u, 0.58, 0.4, 0.4, 0.3, 1, 0.3]].map((f, i) => rsMix([(i ? -0.10 : 0.11), i ? 0.16 : -0.10, 0.16, 0.45, 0, i ? -0.1 : 0.1, 1, 0], f, L)).map((f, i) => rsMix(D.f[i], f, rsPeak(u, 0, 0.12, 0.86, 1)));
     }
+    // Up onto something: both hands to its edge, pulled up with one knee after the other, the gun on his back.
+    function rsClimb(q, D) {
+        const A = q.act, u = rsClamp(A.t / A.T, 0, 1), k = rsPeak(u, 0, 0.12, 0.80, 1), top = rsClamp((A.z1 || 0) - (q.z || 0), 0.25, 2.05), w = rsPeak(u, 0.05, 0.3, 0.8, 1), step = Math.sin(u * 9.4), hand = s => [0.24 * s, 0.40, top + 0.03, -0.10 * s, 0.96, -0.10, 0.10 * s, 0.10, 0.98, 0.75 * s, -0.45, top > 1.3 ? -0.6 : 0.35];
+        D.on = [1 - k, 1 - k]; D.a = [hand(1), hand(-1)]; if (k > 0.35) D.slung = true; D.h = rsMix(D.h, [0.22, 0, 0], w); D.b = rsMix(D.b, [0.26, 0, 0], w); D.c = rsMix(D.c, [0.30, 0, 0], w); D.n = rsMix(D.n, [-0.35, 0, 0], w * (1 - u));
+        D.f = [1, -1].map((s, i) => rsMix(D.f[i], [0.12 * s, 0.20 + 0.10 * s * step, 0.20 + 0.20 * Math.max(0, s * step), 0.55, 0.12 * s, 0.3 * s, 1, 0.25], rsPeak(u, 0.05, 0.25, 0.52, 0.8)));
+    }
     // Down: on his back, propped on one hand, the other pressed to his side, looking about. Dead: flat. Over a comrade: on one knee, both hands on him.
     function rsDown(q, S, M, D) {
         const t = q.t + S.ph * 3, a = pcEase(M.down), f = pcEase(M.dead), e = pcEase(M.help), pain = Math.sin(t * 2.3) * 0.5 + Math.sin(t * 5.1) * 0.2, look = rsClamp(M.look + 0.26 * Math.sin(t * 0.8) + 0.12 * Math.sin(t * 1.9), -1.2, 1.2), to = (k, E, w) => { D[k] = rsMix(D[k], E, w); };
@@ -18691,7 +18890,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     // in his hands, as rsThings gives them on, and in q.top where his name goes.
     function rsPose(o, at, q) {
         const S = q.S || (q.S = rsStyle(q.mate || 0)), M = rsFollow(q, S), D = rsStand(q, S, M), J = RB_BONES, size = S.size, act = q.act && !q.down && !q.dead && q.act.k, jt = b => J[b].slice(1), nade = D.arm === 'nade', long = !D.pistol, R = [], T = [], add = (a, m, v) => { const u = rbVec(m, v); return [a[0] + u[0], a[1] + u[1], a[2] + u[2]]; };
-        if (nade) rsToss(q, D); else if ((q.reload >= 0 || M.load > 0 && D.arm === 'shotgun') && !act && !M.down && !M.help) rsLoad(q, D, M); if (M.down || M.help || M.dead) rsDown(q, S, M, D); if (act === 'blow') rsCut(q, D); else if (act === 'roll') rsRoll(q, D, M); else if (act === 'vault') rsVault(q, D, M);
+        if (nade) rsToss(q, D); else if (!act && !M.down && !M.help && rgSawLoad(q, D, M)); else if ((q.reload >= 0 || M.load > 0 && D.arm === 'shotgun') && !act && !M.down && !M.help) rsLoad(q, D, M); if (M.down || M.help || M.dead) rsDown(q, S, M, D); if (act === 'blow') rsCut(q, D); else if (act === 'roll') rsRoll(q, D, M); else if (act === 'vault') rsVault(q, D, M); else if (act === 'climb') rsClimb(q, D);
         // Whatever is cut short, or begins in the middle, he goes on from where he was.
         const did = act && act !== 'blow' ? act : '', part = did ? q.act.t / q.act.T : 1; if ((M.did || '') !== did && (M.did && M.part < 0.97 || did && part > 0.1)) { M.from = M.was; M.fade = 1; } M.did = did; M.part = part;
         if (M.fade > 0 && M.from) { ['r', 'h', 'b', 'c', 'n', 'f'].forEach(k => { D[k] = rsMix(D[k], M.from[k], pcEase(M.fade)); }); M.fade = Math.max(0, M.fade - M.dt / 0.2); } M.was = { r: D.r, h: D.h, b: D.b, c: D.c, n: D.n, f: D.f };
@@ -18714,7 +18913,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         // Hands on the gun, or where they are told; elbows and wrists follow from there.
         const H = nade ? null : rsHands(D.arm), grip = h => ({ w: add(gun.o, gun.m, h.w.map(v => v / size)), y: rbVec(gun.m, h.y), z: rbVec(gun.m, h.z) }), free = a => ({ w: a.slice(0, 3), y: a.slice(3, 6), z: a.slice(6, 9), e: a.slice(9) }), blend = (a, b, k) => ({ w: rsMix(a.w, b.w, k), y: rsMix(pcNorm(a.y), pcNorm(b.y), k), z: rsMix(pcNorm(a.z), pcNorm(b.z), k) });
         const spot = l => (l.from ? blend(spot(l.from), spot(l.to), l.k) : l.gun ? grip({ w: l.gun.slice(0, 3), y: l.gun.slice(3, 6), z: l.gun.slice(6, 9) }) : (h => ({ w: on(h.w), y: rbVec(C, h.y), z: rbVec(C, h.z) }))(free(l.at)));
-        const hands = [0, 1].map(i => { const s = i ? -1 : 1, k = D.on[i], f = D.a && free(D.a[i]); let h = gun && k > 0 ? (i && D.left ? spot(D.left) : grip(i ? H.l : H.r)) : f; if (f && k > 0 && k < 1) h = blend(f, h, k); const y = pcNorm(h.y); return { w: h.w, y, z: h.z, e: rsMix(f && f.e ? pcNorm(f.e) : [0, 0, 0], pcNorm([s * (i ? 0.35 : 0.62), -0.15, -0.75]).map((v, j) => v - 0.75 * y[j]), k) }; });
+        const hands = [0, 1].map(i => { const s = i ? -1 : 1, k = D.on[i], f = D.a && free(D.a[i]); let h = gun && k > 0 ? ((i ? D.left : D.right) ? spot(i ? D.left : D.right) : grip(i ? H.l : H.r)) : f; if (f && k > 0 && k < 1) h = blend(f, h, k); const y = pcNorm(h.y); return { w: h.w, y, z: h.z, e: rsMix(f && f.e ? pcNorm(f.e) : [0, 0, 0], pcNorm([s * (i ? 0.35 : 0.62), -0.15, -0.75]).map((v, j) => v - 0.75 * y[j]), k) }; });
         hands.forEach((h, i) => {
             const s = i ? -1 : 1, b = RB.arm + 3 * i, p0 = jt(b), e0 = jt(b + 1), w0 = jt(b + 2), r1 = pcSub(e0, p0), r2 = pcSub(w0, e0), l1 = Math.hypot(...r1), l2 = Math.hypot(...r2), side = v => [v[0] * s, v[1], v[2]], tip = side([0.55, -0.62, 0.55]);
             // However suddenly he is told something else, a hand takes its time.
@@ -18733,8 +18932,8 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         for (let b = 0; b < J.length; b++) { const m = turned(R[b]).map(v => v * size), t = out(T[b]), f = rbVec(m, jt(b)); for (let i = 0; i < 3; i++) { const k = at + b * 12 + i * 4; o[k] = m[i * 3]; o[k + 1] = m[i * 3 + 1]; o[k + 2] = m[i * 3 + 2]; o[k + 3] = t[i] - f[i]; } }
         // What is in his hands.
         const L = q.held = [], thing = (mesh, h, i) => { const G = RS_HAND[mesh === 'nade' ? 'nade' : 'knife'], y = pcNorm(G.y), z = pcNorm(pcSub(G.z, y.map(v => v * pcDot(G.z, y)))), a = [pcCross(y, z), y, z], Y1 = h.y, Z1 = pcNorm(pcSub(h.z, Y1.map(v => v * pcDot(h.z, Y1)))), b = [pcCross(Y1, Z1), Y1, Z1], m = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => b[0][r] * a[0][c] + b[1][r] * a[1][c] + b[2][r] * a[2][c])); L.push({ mesh, p: out(h.at.map((v, k) => v - rbVec(m, G.w)[k] / size)), m: turned(m), s: 1 }); };
-        if (gun) { const name = 'mate-' + D.arm; L.push({ mesh: name + (D.empty ? '-open' : ''), p: out(gun.o), m: turned(gun.m), s: 1, gun: true }); if (D.mag) { const g = RG_GRASP[D.arm + '+'], h = hands[1], y = pcNorm(g.y), z = pcNorm(pcSub(g.z, y.map(v => v * pcDot(g.z, y)))), a = [pcCross(y, z), y, z], Z1 = pcNorm(pcSub(h.z, h.y.map(v => v * pcDot(h.z, h.y)))), b = [pcCross(h.y, Z1), h.y, Z1], m = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => b[0][r] * a[0][c] + b[1][r] * a[1][c] + b[2][r] * a[2][c])); L.push({ mesh: name + '-mag', p: out(h.at.map((v, k) => v - rbVec(m, g.w)[k] / size)), m: turned(m), s: 1 }); } }
-        if (nade && D.nade) thing('nade', hands[0]); if (D.knife) thing('mate-knife', hands[1]); q.top = out(add(T[RB.head], R[RB.head], [0, 0, 0.24]));
+        if (gun) { const name = 'mate-' + D.arm; L.push({ mesh: name + (D.empty ? '-open' : ''), p: out(gun.o), m: turned(gun.m), s: 1, gun: true }); (D.more || []).forEach(([n, r, v]) => L.push({ mesh: name + n, p: out(add(gun.o, gun.m, v.map(x => x / size))), m: turned(rbMul(gun.m, r)), s: 1, gun: true })); if (D.mag) { const g = RG_GRASP[D.arm + '+'], h = hands[1], y = pcNorm(g.y), z = pcNorm(pcSub(g.z, y.map(v => v * pcDot(g.z, y)))), a = [pcCross(y, z), y, z], Z1 = pcNorm(pcSub(h.z, h.y.map(v => v * pcDot(h.z, h.y)))), b = [pcCross(h.y, Z1), h.y, Z1], m = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => b[0][r] * a[0][c] + b[1][r] * a[1][c] + b[2][r] * a[2][c])); L.push({ mesh: name + '-mag', p: out(h.at.map((v, k) => v - rbVec(m, g.w)[k] / size)), m: turned(m), s: 1 }); } }
+        if (nade && D.nade) thing('nade', hands[0]); if (D.knife) thing('mate-knife', hands[1]); q.top = out(add(T[RB.head], R[RB.head], [0, 0, 0.24])); q.legs = RS_LOOK[q.mate || 0].cloth || 0;
     }
 
     // ── What he holds ─────────────────────────────────────────────────
@@ -18757,8 +18956,9 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     const RS_ARMS = ['smg', 'pistol', 'shotgun', 'rifle'], RS_FAR = 8;
     function rsArm(G, kind) {
         const gl = G.gl, up = (name, m) => { rglMesh(G, name, m.all, [[0, 3], [1, 3], [2, 1], [3, 4], [4, 3]]); const M = G.mesh[name]; gl.bindVertexArray(M.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.at, gl.STATIC_DRAW); gl.bindVertexArray(null); M.body = m.at.length; G.arms[name] = 'made'; }, name = 'mate-' + kind;
-        if (kind === 'knife') { up(name, rsThin(rgGunBody('knife'), 0.0015, p => p === 0)); return; }
-        const C = rgGunBody(kind).C; C.shade(0, [0, 1, 2, 6]); const m = C.done(); up(name, rsThin(m, 0.0032, p => p !== 7)); up(name + '-open', rsThin(m, 0.0032, p => p !== 7 && p !== 2)); up(name + '-mag', rsThin(m, 0.0032, p => p === 2)); up(name + '-far', rsThin(m, 0.0110, p => p !== 7));
+        if (kind === 'knife') { up(name, rsThin(rgGunBody('knife'), 0.0015, p => p === 0)); return; } if (rgSawMate(kind, up)) return;
+        // Without the marks of worn edges: thinned, they would make it silver all over.
+        const C = rgGunBody(kind).C; C.shade(0, [0, 1, 2, 6]); const m = C.done(); for (let j = 10; j < m.all.length; j += m.wide) m.all[j] %= 2; up(name, rsThin(m, 0.0032, p => p !== 7)); up(name + '-open', rsThin(m, 0.0032, p => p !== 7 && p !== 2)); up(name + '-mag', rsThin(m, 0.0032, p => p === 2)); up(name + '-far', rsThin(m, 0.0110, p => p !== 7));
     }
     // What the teammates in list hold, for cam.things, after rblCrowd has posed them, the nearest first. eye: where from; ease: how much detail the bodies get (G.body.ease).
     function rsThings(list, eye, ease = 0) {
@@ -18783,7 +18983,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         };
         const all = list.filter(q => q.mate !== undefined && !q.dead).map(q => { const down = q.down > 0, top = q.top || [q.x, q.y, (q.z || 0) + 1.9], at = project(down ? [top[0], top[1], Math.max(top[2], (q.z || 0) + 0.7)] : top); return { q, down, at, d: Math.hypot(q.x - project.eye[0], q.y - project.eye[1]), seen: at[2] > 0.2 && at[0] > -10 * u && at[0] < W + 10 * u && at[1] > -40 * u && at[1] < H + 10 * u }; }).sort((a, b) => a.d - b.d);
         // The nearest keeps his place; a name that would lie on his goes over it, or, at the picture's edge, under it. The count above, the lists in the corners and what is announced stay free.
-        const say = typeof rgS === 'object' && rgS.say; c.font = '700 ' + 40 * u + 'px ' + T.font; const wide = say ? Math.min(W - 24, c.measureText(say.text).width) / 2 + 4 * u : 0, taken = say ? [[W / 2 - wide, W / 2 + wide, H * 0.3 - 34 * u, H * 0.3 + 32 * u]] : [], edge = [0, 0], big = W > 520 * u, on = (a, b, p, q) => taken.find(v => a < v[1] && b > v[0] && p < v[3] && q > v[2]); all.filter(m => m.seen).concat(all.filter(m => !m.seen)).forEach(({ q, down, at, d, seen }) => {
+        const say = typeof rgS === 'object' && rgS.say; c.font = '700 ' + 40 * u + 'px ' + T.font; const wide = say ? Math.min(W - 24, c.measureText(say.text).width) / 2 + 4 * u : 0, map = typeof rgS === 'object' && rgS.mapBox, taken = (say ? [[W / 2 - wide, W / 2 + wide, H * 0.3 - 34 * u, H * 0.3 + 32 * u]] : []).concat(map ? [map] : []), edge = [0, 0], big = W > 520 * u, on = (a, b, p, q) => taken.find(v => a < v[1] && b > v[0] && p < v[3] && q > v[2]); all.filter(m => m.seen).concat(all.filter(m => !m.seen)).forEach(({ q, down, at, d, seen }) => {
             const L = RS_LOOK[q.mate], [, , z, side] = at, pad = 30 * u, name = q.name || L.name, secs = Math.ceil(q.bleed || 0) + ' s';
             if (seen) {
                 // Seen: smaller and fainter the further he is, and out of the way where you aim.
@@ -18802,9 +19002,200 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     }
 
     // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE SPECIAL GUNS (what an air drop brings: the M249, and how a soldier holds it and the two scoped rifles)
+    // ═══════════════════════════════════════════════════════════════════
+    //   rgSawBody    the M249, as rgGunBody has the others; rgSawSteps: it and your arms, for rgGunSteps
+    //   rgSawHands   what your hands do with it, for rgHands: the belt runs in, a new pouch goes on
+    //   rgSawMate    the three as a soldier has them in his hands, for rsArm; rgSawLoad: how he loads them, for rsPose
+    // Its parts: 0 the gun, 1 the cover over the feed tray with the sights on it, 2 the pouch, 6 the belt, 7 the charging handle; 3 the left arm, 5 the right one.
+    // bore: how high the barrel lies; hinge: the cover opens about it; the belt runs round hub at ring from it, over the lip and into the tray: many rounds of it, step apart, turn as an angle; base: how far along the gun their heads are.
+    const RG_SAW = { bore: 0.018, hinge: [0, 0.150, 0.0455], hub: [-0.0265, 0.111, -0.001], ring: 0.037, step: 0.0103, turn: 0.0103 / 0.037, many: 10, base: 0.083 };
+    // Where round k of the belt lies, the one over the chamber first: x, z, how far round the hub.
+    const rgSawRound = k => { const [x, , z] = RG_SAW.hub, r = RG_SAW.ring, s = k * RG_SAW.step + x, a = s / r; return s < 0 ? [x - s, z + r, 0] : [x - r * Math.sin(a), z + r * Math.cos(a), a]; };
+    // Letters by strokes, x y to x y, on a field 4 wide and 8 high.
+    const RG_SAW_PEN = { 0: '0040404848080800', 1: '20281728', 2: '08484844440404000040', 4: '380303433830', 5: '48080805054545404000', 6: '48080800004040444404', 9: '00404048480808040444', '.': '1121', C: '480808000040', D: '000808282846464242202000', E: '4808080000400434', G: '48080800004040444424', I: '2028', K: '000803481540', L: '08000040', M: '0008082424484840', N: '000808404048', T: '08482820' };
+    // lit: how open to the light each corner is, worked out as it is built: what the shut cover hides by itself, for it opens; bare: without the print, for a soldier's. half: 1 what you see of it, 2 what the cover hides and the belt; both, if not told.
+    function rgSawBody(C, lit, bare, half) {
+        const { bar, plate, slab, round, frame, rod, tube, skin } = C, both = f => [-1, 1].forEach(f), row = (n, f) => { for (let i = 0; i < n; i++) f(i); }, in_ = (p, f) => { const o = C.part; C.part = p; f(); C.part = o; }; let from = C.count(); const inner = [from], shade = by => { if (lit) C.shade(from, by); from = C.count(); };
+        const park = '#383A40', lid = '#2F3136', low = '#26272B', poly = '#242529', black = '#1D1E22', grey = '#2C2D33', steel = '#4A4D55', pale = '#6A6D76', bright = '#8A8D96', dull = '#3E4047', hole = '#060608', zb = RG_SAW.bore, [hx, , hz] = RG_SAW.hub, R = RG_SAW.ring;
+        C.mid = [[0, 0, 0], RG_SAW.hinge, [-0.03, 0.111, -0.004], [0, 0, 0], [0, 0, 0], [0, 0, 0], RG_SAW.hub, [0, 0, 0]];
+        // A flat patch with its corners cut: its middle, half its length along u and half its width along v; q: where it faces. An arc round the hub, from an angle to another, as a sheet that thick.
+        const slot = (p, u, v, a, b, q, ink = hole, g = 'dark') => { const P = (x, y) => p.map((c, i) => c + u[i] * x + v[i] * y), k = Math.min(a, b) * 0.62; C.face(P(k - a, -b), P(a - k, -b), P(a - k, b), P(k - a, b), q, ink, g); both(s => C.face(P(s * (a - k), -b), P(s * a, k - b), P(s * a, b - k), P(s * (a - k), b), q, ink, g)); };
+        const arc = (r0, r1, a, b, n) => [[r1, 0, 1], [r0, 1, 0]].flatMap(([r, s, t]) => Array.from({ length: n }, (_, i) => { const k = a + (b - a) * (s + (t - s) * i / (n - 1)); return [hx - r * Math.sin(k), hz + r * Math.cos(k)]; }));
+        // Print on it: at(u, v) where that is on the thing, u to the reader's right from the middle; h high.
+        const print = (text, at, q, h, ink, bold = 0.5) => { if (bare) return; const k = h / 8, all = text.length * 6 - 2; [...text].forEach((c, i) => (RG_SAW_PEN[c] || '').replace(/..../g, s => { const [a, b, c, d] = [...s].map(Number), l = Math.hypot(c - a, d - b), e = [(c - a) / l * bold, (d - b) / l * bold], P = (p, r, s, m) => at((i * 6 - all / 2 + p - e[1] * s + e[0] * m) * k, (r + e[0] * s + e[1] * m) * k); C.face(P(a, b, -1, -1), P(c, d, -1, 1), P(c, d, 1, 1), P(a, b, 1, -1), q, ink, 'poly'); })); };
+
+        if (half !== 2) {
+            // ── The receiver: a box of sheet steel, narrow below where the hand is, deep in front of the trigger.
+            bar([[-0.0163, 0.0095], [0.0163, 0.0095], [0.0225, 0.0165], [0.0225, 0.0325], [-0.0225, 0.0325], [-0.0225, 0.0165]], -0.170, 0.160, park, 2, 0.0014);
+            bar(slab(0.0218, 0.031, 0.0485, 0.0065), -0.170, -0.094, park, 2, 0.0016); bar(slab(0.0163, -0.013, 0.0115, 0.0005, 0.004), -0.120, 0.034, low, 'guard', 0.0016); bar(slab(0.0205, -0.0215, 0.0145, 0.002, 0.006), 0.030, 0.164, park, 2, 0.002); bar(slab(0.0228, -0.004, 0.0465, 0.007, 0.006), -0.177, -0.168, black, 2, 0.002);
+            both(s => { bar([[s * 0.0236, 0.0200], [s * 0.0215, 0.0200], [s * 0.0215, 0.0226], [s * 0.0236, 0.0226]], -0.160, s < 0 ? 0.066 : -0.100, park, 2, 0.0006); if (s > 0) return; [-0.152, -0.040, 0.030].forEach(y => rod([-0.0215, y, 0.0278], [-0.0232, y, 0.0278], 0.0024, 0.0020, steel, 2, 8, 0)); [-0.110, 0.012].forEach(y => rod([-0.0160, y, -0.002], [-0.0178, y, -0.002], 0.0034, 0.0030, steel, 2, 10, 0)); });
+            print('M249', (u, v) => [-0.0226, -0.096 - u, 0.0250 + v], [-1, 0, 0], 0.0062, '#9A9C98', 0.45); print('5.56 MM', (u, v) => [-0.0226, 0.0005 - u, 0.0252 + v], [-1, 0, 0], 0.0045, '#9A9C98', 0.45);
+            // On the deck behind the cover: a strip with two screws, a loop for a sling.
+            bar(slab(0.0085, 0.0480, 0.0500, 0.0008), -0.160, -0.104, lid, 2, 0.0006); [-0.152, -0.112].forEach(y => rod([0, y, 0.0498], [0, y, 0.0508], 0.0034, 0.0030, steel, 2, 10, 0)); tube([[-0.0225, -0.150, 0.0400], [-0.0320, -0.150, 0.0400], [-0.0335, -0.150, 0.0365], [-0.0335, -0.138, 0.0365], [-0.0320, -0.138, 0.0400], [-0.0225, -0.138, 0.0400]], () => 0.0015, { side: [0, 0, 1], n: 5, ink: steel, g: 'steel', ends: 0 });
+            // On the right: where the handle runs, where the empties go, the button that lets the barrel off.
+            slot([0.0226, -0.006, 0.0245], [0, 1, 0], [0, 0, 1], 0.070, 0.0024, [1, 0, 0]); slot([0.0207, 0.104, 0.0020], [0, 1, 0], [0, 0, 1], 0.032, 0.0085, [1, 0, 0]); plate([[0.070, 0.0125], [0.138, 0.0125], [0.136, 0.0150], [0.072, 0.0150]], 0.004, lid, 2, 0.0220, 0.0006); plate([[0.146, 0.0190], [0.160, 0.0190], [0.166, 0.0290], [0.150, 0.0300]], 0.005, steel, 2, -0.0240, 0.0010);
+            // The lip the belt comes over, a guide at either side of it.
+            bar(arc(R - 0.0076, R - 0.0055, -0.06, 0.60, 5), 0.0730, 0.1500, park, 2, 0.0008); [[0.0712, 0.0730], [0.1492, 0.1510]].forEach(([a, b]) => bar(arc(R - 0.0088, R - 0.0022, -0.10, 0.60, 3), a, b, park, 2, 0.0005));
+
+            // ── Barrel, its shield, the gas tube under it, the front sight.
+            rod([0, 0.158, zb], [0, 0.400, zb], 0.0105, 0.0105, dull, 2, 14, 0); rod([0, 0.400, zb], [0, 0.602, zb], 0.0086, 0.0078, dull, 2, 14, 0); rod([0, 0.596, zb], [0, 0.608, zb], 0.0100, 0.0100, steel, 2, 14); rod([0, 0.606, zb], [0, 0.655, zb], 0.0112, 0.0112, black, 2, 16, 0.0016); rod([0, 0.6545, zb], [0, 0.6553, zb], 0.0056, 0.0056, hole, 'dark', 12, 0);
+            row(6, i => { const t = i * 1.0472 + 0.2, u = [Math.sin(t), 0, Math.cos(t)], v = [Math.cos(t), 0, -Math.sin(t)]; slot(rgAdd([0, 0.632, zb], u, 0.0113), [0, 1, 0], v, 0.0145, 0.0024, u); });
+            rod([0, 0.360, -0.0135], [0, 0.436, -0.0135], 0.0112, 0.0112, dull, 2, 14, 0); rod([0, 0.434, -0.0135], [0, 0.448, -0.0135], 0.0136, 0.0136, steel, 2, 12); rod([0, 0.447, -0.0135], [0, 0.458, -0.0135], 0.0085, 0.0075, dull, 2, 12, 0); rod([0, 0.441, -0.0135], [-0.024, 0.441, -0.0135], 0.0032, 0.0032, steel, 2, 8, 0);
+            plate([[0.394, 0.028], [0.424, 0.028], [0.426, 0.010], [0.424, -0.018], [0.396, -0.018], [0.392, 0.010]], 0.023, park, 2, 0, 0.002); bar([[-0.0060, 0.027], [0.0060, 0.027], [0.0042, 0.040], [-0.0042, 0.040]], 0.396, 0.420, park, 2, 0.001); bar([[-0.0013, 0.038], [0.0013, 0.038], [0.0009, 0.0600], [-0.0009, 0.0600]], 0.4055, 0.4090, black, 2, 0.0004); both(s => plate([[0.398, 0.036], [0.418, 0.036], [0.414, 0.0625], [0.402, 0.0625]], 0.0022, park, 2, s * 0.0078, 0.0006));
+            // The shield: a half pipe of sheet, three rows of slots cut through it.
+            { const at = (t, y, r = 0.0218) => [r * Math.sin(t), y, zb + r * Math.cos(t)], sheet = (a, b, y0, y1, n) => skin([y0, y1].map(y => Array.from({ length: n + 1 }, (_, i) => at(a + (b - a) * i / n, y))), { open: true, inn: [0, (y0 + y1) / 2, zb], ink: lid, g: 'steel' }), y0 = 0.176, y1 = 0.374, cut = 0.19, mid = [-0.86, 0, 0.86], n = 6, s = (y1 - y0 - 0.008) / n; skin([y0, y1].map(y => Array.from({ length: 11 }, (_, i) => at(-1.72 + 0.344 * i, y, 0.0212))), { open: true, inn: [0, y0, 1], ink: '#1B1C20', g: 'steel' }); [-1.72, ...mid, 1.72].forEach((m, i, l) => { if (i) sheet(l[i - 1] + (i > 1 ? cut : 0), m - (i < 4 ? cut : 0), y0, y1, 3); }); mid.forEach(m => { for (let i = 0; i <= n; i++) sheet(m - cut, m + cut, i ? y0 + 0.004 + i * s - 0.0045 : y0, i < n ? y0 + 0.004 + i * s + 0.0045 : y1, 2); }); [y0, y1 - 0.004].forEach(y => tube(Array.from({ length: 13 }, (_, i) => at(-1.72 + 3.44 * i / 12, y + 0.002, 0.0222)), () => [0.0024, 0.0012], { side: [0, 1, 0], n: 5, ink: lid, g: 'steel', ends: 0 })); }
+            // The handguard, ribbed; under it the two legs, folded back.
+            bar([[-0.0245, -0.018], [-0.0165, -0.036], [0.0165, -0.036], [0.0245, -0.018], [0.0245, 0.0085], [0.020, 0.0135], [-0.020, 0.0135], [-0.0245, 0.0085]], 0.165, 0.372, poly, 'guard', 0.002); both(s => row(3, i => bar([[s * 0.0238, -0.0125 + i * 0.0080], [s * 0.0260, -0.0113 + i * 0.0080], [s * 0.0260, -0.0087 + i * 0.0080], [s * 0.0238, -0.0075 + i * 0.0080]], 0.176, 0.362, poly, 'guard', s < 0 ? 0.0007 : 0))); bar([[-0.0262, -0.019], [-0.0175, -0.0378], [0.0175, -0.0378], [0.0262, -0.019], [0.0262, 0.0070], [0.0215, 0.0125], [-0.0215, 0.0125], [-0.0262, 0.0070]], 0.362, 0.374, poly, 'guard', 0.002);
+            bar(slab(0.0155, -0.0300, 0.001, 0.004, 0.004), 0.378, 0.393, park, 2, 0.0014); both(s => { rod([s * 0.0165, 0.385, -0.026], [s * 0.0215, 0.385, -0.026], 0.0062, 0.0062, steel, 2, 10, 0); tube([[s * 0.0135, 0.386, -0.0290], [s * 0.0140, 0.360, -0.0395], [s * 0.0145, 0.300, -0.0415]], () => [0.0058, 0.0048], { side: [1, 0, 0], n: 7, ink: grey, g: 'steel', ends: 0 }); rod([s * 0.0145, 0.302, -0.0415], [s * 0.0155, 0.212, -0.0415], 0.0042, 0.0042, dull, 2, 8, 0); plate([[0.214, -0.0360], [0.214, -0.0480], [0.200, -0.0500], [0.192, -0.0440], [0.196, -0.0360]], 0.012, grey, 2, s * 0.0155, 0.0016); });
+            // The handle it is carried by, folded over to the right.
+            { const a = 1.08, u = [Math.sin(a), 0, Math.cos(a)], v = [0, 1, 0], P = (r, y) => [u[0] * r, y, zb + u[2] * r]; rod([0, 0.1705, zb], [0, 0.1880, zb], 0.0150, 0.0150, park, 2, 14, 0); tube([P(0.012, 0.180), P(0.034, 0.183), P(0.052, 0.192), P(0.0575, 0.204)], () => [0.0070, 0.0026], { side: v, n: 7, ink: park, g: 'steel', ends: 0 }); tube([0.198, 0.206, 0.230, 0.256, 0.282, 0.296, 0.301].map(y => P(0.0575, y)), (k, i) => [0.0062, 0.0088, 0.0082, 0.0090, 0.0082, 0.0088, 0.0070][i], { side: u, n: 10, ink: black, g: 'guard' }); }
+
+            // ── Grip, trigger, stock.
+            { const P = (a, z) => [-0.06 + a, z]; plate([P(0.026, 0.008), P(0.021, -0.012), P(0.021, -0.03), P(0.0115, -0.062), P(0.008, -0.088), P(-0.0395, -0.09), P(-0.042, -0.083), P(-0.03, -0.045), P(-0.0235, -0.012), P(-0.031, 0.008)], 0.029, poly, 'guard', 0, 0.0052); }
+            tube(rgBend([[0, -0.034, -0.011], [0, -0.036, -0.041], [0, 0.012, -0.044], [0, 0.024, -0.023], [0, 0.024, -0.011]], 0.4, 3), () => [0.0052, 0.0022], { side: [1, 0, 0], n: 7, ink: black, g: 2, ends: 0 }); tube(rgBend([[0, -0.007, -0.009], [0, -0.013, -0.023], [0, -0.008, -0.033]], 0.4, 3), () => 0.0028, { side: [1, 0, 0], n: 6, ink: '#3A3B42', g: 'steel' });
+            plate([[-0.172, 0.0410], [-0.355, 0.0370], [-0.372, 0.0290], [-0.376, -0.0880], [-0.350, -0.0940], [-0.290, -0.0620], [-0.222, -0.0200], [-0.172, -0.0130]], 0.035, poly, 'guard', 0, 0.007); plate([[-0.370, 0.0350], [-0.386, 0.0310], [-0.390, -0.0920], [-0.372, -0.0960]], 0.038, black, 'guard', 0, 0.004);
+
+            // ── The pouch: green cloth, full of brass, hung by its hard rim from the gun's side and under it. Rows: how high, its middle, half its width and its depth; at: round it, a from its right.
+            in_(2, () => {
+                const cloth = '#434C36', web = '#6E6849', my = 0.111, rows = [[-0.0060, -0.0600, 0.0365, 0.0430], [-0.0150, -0.0600, 0.0370, 0.0440], [-0.0225, -0.0595, 0.0368, 0.0450], [-0.0310, -0.0530, 0.0435, 0.0458], [-0.0420, -0.0475, 0.0500, 0.0465], [-0.0560, -0.0455, 0.0530, 0.0472], [-0.0720, -0.0450, 0.0540, 0.0476], [-0.0880, -0.0455, 0.0530, 0.0472], [-0.1020, -0.0465, 0.0500, 0.0458], [-0.1130, -0.0480, 0.0450, 0.0425], [-0.1200, -0.0490, 0.0370, 0.0350], [-0.1235, -0.0495, 0.0220, 0.0200], [-0.1242, -0.0495, 0.0003, 0.0003]];
+                const pow = v => Math.sign(v) * Math.sqrt(Math.abs(v)), fold = (a, z) => (0.0019 * Math.sin(z * 190 + 2.1 * Math.sin(2 * a + 0.6)) + 0.0013 * Math.sin(3 * a + z * 75 + 1)) * Math.min(1, Math.max(0, -z - 0.024) / 0.02) * Math.min(1, 0.15 + 1.4 * Math.abs(Math.cos(a / 2 - 0.7854 * 3))), at = (a, [z, x, w, d], off = 0) => { const g = off + fold(a, z); return [x + (w + g) * pow(Math.cos(a)), my + (d + g) * pow(Math.sin(a)), z]; }, wrap = (off, l, n, o) => skin(l.map(([z, e]) => { const i = Math.max(1, rows.findIndex(r => r[0] <= z)), [p, q] = [rows[i - 1], rows[i]], k = (z - p[0]) / (q[0] - p[0]), r = p.map((v, j) => v + (q[j] - v) * k); return Array.from({ length: n }, (_, j) => at(j / n * 6.2832, r, off + e)); }), o);
+                skin(rows.map(r => Array.from({ length: 26 }, (_, j) => at(j / 26 * 6.2832, r))), { ink: cloth, g: 'knit' });
+                // The rim, black, dark inside; a band under it, two straps down and round, print between them.
+                const rim = (off, z) => Array.from({ length: 24 }, (_, j) => { const [x, y] = at(j / 24 * 6.2832, rows[0], off); return [x, y, z]; }); skin([[0.0014, -0.0125], [0.0022, -0.0112], [0.0022, -0.0045], [0.0012, -0.0032], [-0.0028, -0.0032], [-0.0036, -0.0042], [-0.0036, -0.0110], [0, -0.0115]].map(([o, z], i) => (i < 7 ? rim(o, z) : rim(0, z).map(p => [rows[0][1] + (p[0] - rows[0][1]) * 0.01, my + (p[1] - my) * 0.01, z]))), { g: i => (i > 5 ? [hole, 'dark'] : [black, 'guard']) }); wrap(0.0006, [[-0.0125, 0], [-0.0130, 0.0010], [-0.0215, 0.0010], [-0.0220, 0]], 26, { ink: web, g: 'web' });
+                const back = (x, z, off = 0) => { const i = Math.max(1, rows.findIndex(r => r[0] <= z)), k = (z - rows[i - 1][0]) / (rows[i][0] - rows[i - 1][0]), on = j => { const [a, b] = [0, 1].map(e => at(j / 26 * 6.2832, rows[i - 1 + e])); return a.map((v, n) => v + (b[n] - v) * k); }; let j = 13; while (j < 25 && on(j + 1)[0] < x) j++; const a = on(j), b = on(j + 1), t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))), l = off / Math.hypot(b[0] - a[0], b[1] - a[1]); return [x + (b[1] - a[1]) * l, a[1] + (b[1] - a[1]) * t - (b[0] - a[0]) * l, z]; };
+                [[-0.0815, 0, 0], [-0.0175, -0.0150, -0.0065]].forEach(([x, d, e]) => skin(rows.slice(2, 11).map(([z], i) => [-0.0085, -0.0078, -0.0040, 0, 0.0040, 0.0078, 0.0085].map((o, j) => back(x + [d, e, 0][Math.min(2, i)] + o, z, j % 6 ? 0.0015 : -0.0004))), { open: true, inn: [x, my, -0.06], ink: web, g: 'web' }));
+                [['100 CTG', -0.0500, 0.0092], ['5.56 MM', -0.0645, 0.0092], ['LINKED', -0.0760, 0.0062]].forEach(([t, z, h]) => print(t, (u, v) => back(-0.0501 + u, z + v, 0.0005), [0, -1, 0], h, '#A99B5E'));
+            });
+
+            // ── The cover: a channel open below, latched behind, a rail on it.
+            in_(1, () => {
+                bar([[-0.0205, 0.0425], [0.0205, 0.0425], [0.0225, 0.0445], [0.0225, 0.0490], [0.0135, 0.0578], [-0.0135, 0.0578], [-0.0225, 0.0490], [-0.0225, 0.0445]], -0.092, 0.148, lid, 2, 0.0014); const wall = (s, a, b, z = 0.0331) => bar([[s * 0.0198, z], [s * 0.0225, z], [s * 0.0225, 0.0455], [s * 0.0198, 0.0455]], a, b, lid, 2, 0.0006); wall(-1, -0.092, 0.0815); wall(1, -0.092, 0.0820); wall(1, 0.1300, 0.1480); bar([[-0.0222, 0.0331], [0.0222, 0.0331], [0.0222, 0.0450], [-0.0222, 0.0450]], -0.0925, -0.0890, lid, 2, 0.0006);
+                // A hood over the belt where it comes in; the latches, squeezed to open it.
+                bar([[-0.0215, 0.0440], [-0.0300, 0.0420], [-0.0330, 0.0400], [-0.0338, 0.0414], [-0.0310, 0.0440], [-0.0222, 0.0480]], 0.0740, 0.1480, lid, 2, 0.0006); both(s => { plate([[-0.0915, 0.0350], [-0.0680, 0.0350], [-0.0700, 0.0450], [-0.0890, 0.0470]], 0.0036, steel, 2, s * 0.0242, 0.0009); row(4, i => slot([s * 0.0261, -0.0855 + i * 0.0042, 0.0408], [0, 0, 1], [0, 1, 0], 0.0036, 0.0008, [s, 0, 0])); if (s < 0) [-0.045, 0.010, 0.062].forEach(y => rod([-0.0165, y, 0.0540], [-0.0183, y, 0.0556], 0.0026, 0.0022, steel, 2, 8, 0)); });
+                // The rail, and the sight behind it, its leaf folded down.
+                bar([[-0.0098, 0.0570], [0.0098, 0.0570], [0.0098, 0.0594], [-0.0098, 0.0594]], -0.052, 0.134, black, 2, 0.0006); row(18, i => { const y = -0.0480 + i * 0.01; if (y > -0.036 && y < 0.009) return; bar([[-0.0108, 0.0590], [0.0108, 0.0590], [0.0098, 0.0626], [-0.0098, 0.0626]], y, y + 0.0054, black, 2, 0.0005); });
+                bar(slab(0.0118, 0.0570, 0.0655, 0.0022), -0.0880, -0.0560, black, 2, 0.0012); rod([-0.0115, -0.0720, 0.0622], [-0.0215, -0.0720, 0.0622], 0.0070, 0.0070, grey, 2, 14); rod([0.0115, -0.0720, 0.0622], [0.0165, -0.0720, 0.0622], 0.0050, 0.0050, grey, 2, 12); row(3, i => rod([-0.0135 - i * 0.0026, -0.0720, 0.0622], [-0.0146 - i * 0.0026, -0.0720, 0.0622], 0.0074, 0.0074, black, 2, 12, 0)); plate([[-0.0800, 0.0650], [-0.0520, 0.0650], [-0.0520, 0.0676], [-0.0800, 0.0690]], 0.0130, steel, 2, 0, 0.0008);
+                // The red dot the short guns have, clamped on the rail: its window where the print draws the dot (rgDotShow).
+                const z = RG_SIGHT, y = -0.012, box = (w, a, b, r) => round(-w, w, a, b, r, 4), pane = (q, w, h, k) => () => C.face([-w, q, z - h], [w, q, z - h], [w, q, z + h], [-w, q, z + h], [0, -1, 0], k, 'glass');
+                bar([[-0.0135, 0.0596], [0.0135, 0.0596], [0.0135, 0.0645], [0.0110, 0.0680], [-0.0110, 0.0680], [-0.0135, 0.0645]], y - 0.024, y + 0.026, black, 2); rod([-0.0135, y + 0.001, 0.0625], [-0.0195, y + 0.001, 0.0625], 0.0050, 0.0050, grey, 2, 12); frame(box(0.0262, z - 0.0215, z + 0.0208, 0.0075), box(0.0218, z - 0.0165, z + 0.0168, 0.0052), y - 0.017, y + 0.02, '#25262B', 'guard', 0.0013); frame(box(0.0276, z - 0.0222, z + 0.0222, 0.0082), box(0.0232, z - 0.0178, z + 0.018, 0.006), y + 0.012, y + 0.029, black, 'guard', 0.0013);
+                rod([0.0262, y + 0.002, z + 0.002], [0.0335, y + 0.002, z + 0.002], 0.0078, 0.0078, grey, 2, 14); rod([0.0333, y + 0.002, z + 0.002], [0.0342, y + 0.002, z + 0.002], 0.0044, 0.0044, black, 1, 10, 0); bar(slab(0.0045, z + 0.0198, z + 0.0238, 0.001), y - 0.006, y + 0.006, grey, 2); both(s => rod([-0.0262, y + s * 0.0055, z - 0.004], [-0.0276, y + s * 0.0055, z - 0.004], 0.0036, 0.0036, '#3A3B40', 'guard', 10, 0)); C.late(pane(y + 0.018, 0.0226, 0.0174, '#8CB8E8')); C.late(pane(y - 0.012, 0.0219, 0.0167, '#E89A5A'));
+            });
+            in_(7, () => { rod([0.0215, 0.056, 0.0245], [0.0390, 0.056, 0.0245], 0.0036, 0.0036, bright, 2, 10); tube([[0.0350, 0.0560, 0.0245], [0.0420, 0.0565, 0.0240], [0.0560, 0.0580, 0.0215]], k => [0.0066 + 0.0012 * k, 0.0060 + 0.0010 * k], { side: [0, 1, 0], n: 10, ink: black, g: 'guard' }); });
+            shade([0, 1, 2]); inner[0] = C.count();
+        }
+        if (half === 1) return { C };
+
+        // ── Under the cover. The feed tray, its slot over the chamber and the stop beside it; behind it the bolt in its channel.
+        bar([[-0.0225, 0.0305], [0.0218, 0.0305], [0.0218, 0.0329], [-0.0225, 0.0329]], 0.070, 0.153, pale, 2, 0.0007); slot([0.0005, 0.112, 0.0331], [0, 1, 0], [1, 0, 0], 0.034, 0.0058, [0, 0, 1]); [-0.0130, 0.0170].forEach(x => slot([x, 0.110, 0.0331], [0, 1, 0], [1, 0, 0], 0.024, 0.0012, [0, 0, 1])); bar([[0.0108, 0.032], [0.0135, 0.032], [0.0135, 0.0405], [0.0108, 0.0395]], 0.086, 0.139, pale, 2, 0.0006);
+        slot([0, -0.012, 0.0329], [0, 1, 0], [1, 0, 0], 0.079, 0.0132, [0, 0, 1]); bar([[-0.0080, 0.0280], [0.0080, 0.0280], [0.0080, 0.0350], [0.0048, 0.0378], [-0.0048, 0.0378], [-0.0080, 0.0350]], -0.052, 0.016, '#5C5F68', 2, 0.0010); [-0.0300, -0.0060].forEach(y => slot([0, y, 0.0379], [1, 0, 0], [0, 1, 0], 0.0040, 0.0014, [0, 0, 1])); rod([0, -0.0430, 0.0370], [0, -0.0430, 0.0415], 0.0042, 0.0042, bright, 2, 10); rod([0, 0.015, 0.0310], [0, 0.044, 0.0310], 0.0066, 0.0066, '#777A83', 2, 12); skin(Array.from({ length: 13 }, (_, i) => Array.from({ length: 8 }, (_, j) => { const a = j * 0.7854, r = i % 2 ? 0.0056 : 0.0040; return [r * Math.cos(a), -0.0860 + i * 0.0029, 0.0318 + r * Math.sin(a)]; })), { ink: '#7C7F88', g: 'steel' }); both(s => bar([[s * 0.0100, 0.0315], [s * 0.0122, 0.0315], [s * 0.0122, 0.0352], [s * 0.0100, 0.0352]], -0.086, 0.064, steel, 2, 0.0005)); bar(slab(0.0215, 0.030, 0.0440, 0.004), 0.152, 0.166, park, 2, 0.0014); slot([0, 0.1518, 0.0365], [1, 0, 0], [0, 0, 1], 0.0062, 0.0055, [0, -1, 0]); shade([0]);
+        // What it feeds with, on the cover's inner side: the lever, the pawls, their springs.
+        in_(1, () => {
+            slot([0, 0.028, 0.0423], [0, 1, 0], [1, 0, 0], 0.116, 0.0194, [0, 0, -1], '#5E626B', 'steel'); [-0.058, 0.046].forEach(y => bar([[-0.0190, 0.0408], [0.0190, 0.0408], [0.0190, 0.0426], [-0.0190, 0.0426]], y, y + 0.007, steel, 2, 0.0005)); tube([[0.006, -0.080, 0.0398], [0.005, -0.030, 0.0385], [-0.002, 0.030, 0.0385], [-0.008, 0.088, 0.0392]], () => [0.0048, 0.0020], { side: [1, 0, 0], n: 8, ink: pale, g: 'steel' }); rod([0.006, -0.076, 0.0425], [0.006, -0.076, 0.0345], 0.0048, 0.0048, bright, 2, 10); [[0.086, 0.100], [0.120, 0.134]].forEach(([a, b]) => { bar([[-0.0168, 0.0372], [0.0168, 0.0372], [0.0168, 0.0430], [-0.0168, 0.0430]], a, b, pale, 2, 0.0008); both(s => bar([[s * 0.0040, 0.0375], [s * 0.0125, 0.0330], [s * 0.0145, 0.0338], [s * 0.0070, 0.0380]], a + 0.002, b - 0.002, bright, 2, 0)); }); both(s => rod([s * 0.0060, 0.100, 0.0400], [s * 0.0060, 0.120, 0.0400], 0.0019, 0.0019, steel, 2, 6, 0));
+        }); shade([1]); inner.push(C.count());
+
+        // ── The belt: brass side by side in links of dark steel, every fifth a tracer.
+        in_(6, () => {
+            const N = 10, base = RG_SAW.base, brass = '#B98A3C', ring = (x, y, z, r) => Array.from({ length: N }, (_, j) => { const a = j / N * 6.2832; return [x + r * Math.cos(a), y, z + r * Math.sin(a)]; });
+            // From the primer to the tip: how far along, how thick, what of.
+            const shape = [[0.0004, 0.0003], [0.0002, 0.0021, '#C8A65C'], [0.0005, 0.0024, '#4A3820'], [0, 0.0027, '#8A642A'], [0, 0.0042, brass], [0.0004, 0.0048, brass], [0.0012, 0.0048, brass], [0.0017, 0.0041, '#7A5826'], [0.0030, 0.0048, '#8A642A'], [0.0360, 0.0045, brass], [0.0398, 0.0031, '#A5783A'], [0.0445, 0.0030, '#A5783A'], [0.0505, 0.0022, '#A5603A'], [0.0548, 0.0012, 'tip'], [0.0574, 0.0003, 'tip']];
+            for (let k = 0; k < RG_SAW.many; k++) {
+                const [x, z, a] = rgSawRound(k), tip = k % 5 === 4 ? '#C8642C' : '#41683A'; skin(shape.map(([t, r]) => ring(x, base + t, z, r)), { g: i => [shape[i][2] === 'tip' ? tip : shape[i][2], 'steel'] });
+                // Its link: a loop round it, two round the next, a web between them over the brass.
+                if (k === RG_SAW.many - 1) continue; const [x1, z1, a1] = rgSawRound(k + 1), loop = (x, z, a, y0, y1) => skin([[y0, 0.0047], [y0 + 0.0003, 0.0056], [y1, 0.0056]].map(([y, r]) => Array.from({ length: 7 }, (_, i) => { const t = a + (i / 6 - 0.5) * 4.2; return [x - r * Math.sin(t), base + y, z + r * Math.cos(t)]; })), { open: true, inn: [x, base + y0 + 0.004, z], ink: '#33353B', g: 'steel' });
+                loop(x, z, a, 0.0225, 0.0310); loop(x1, z1, a1, 0.0140, 0.0215); loop(x1, z1, a1, 0.0320, 0.0390); const m = (a + a1) / 2, w = (x, z, a, s, y) => [x - 0.0056 * Math.sin(a + s), base + y, z + 0.0056 * Math.cos(a + s)]; skin([0.0140, 0.0390].map(y => [w(x, z, a, 0.7, y), w(x1, z1, a1, -0.7, y)]), { open: true, inn: [(x + x1) / 2 + 0.01 * Math.sin(m), base + 0.026, (z + z1) / 2 - 0.01 * Math.cos(m)], ink: '#33353B', g: 'steel' });
+            }
+        }); shade([0, 6]);
+        return { C, inner, near: rgBox([0, -0.068, -0.04], [0.0135, 0.0245, 0.05], -0.17), fore: rgBox([0, 0.27, -0.0165], [0.0245, 0.1, 0.0305]) };
+    }
+    // How you hold it, and where your left hand is, as RG_HOLD and RG_GRASP tell of the others.
+    Object.assign(RG_HOLD, { saw: { hip: [0.13, 0.36, -0.165], aim: [0, 0.215, -RG_SIGHT], tip: [0.655, RG_SAW.bore], zoom: 1.4, slide: [0, 0.07], big: 1.15, dot: true } });
+    Object.assign(RG_GRASP, { saw: { seat: true, w: [-0.0562, 0.247, -0.079], y: [0.64, 0.75, 0.14], z: [-0.239, 0.371, -0.893], thumb: [[-0.0443, 0.288, -0.037], [-0.0383, 0.318, -0.023], [-0.0348, 0.344, -0.015]] } });
+    // Its arms, each in two shapes: the left hand under the fore-end and open, the right one on the grip and hooked round the charging handle. The second takes its wrist from the first.
+    function rgSawSteps(done) {
+        const B = {}, H = RG_GRASP.saw, all = [0, 1, 2, 3, 5, 6], arm = (part, by, f) => { let n; return [() => { const C = B.C; n = C.count(); C.part = part; f(C, 0); C.part = 0; }, () => { const C = B.C, D = rgClay(); D.part = part; f(D, C.limbs[C.limbs.length - 1].w); C.also(n, D); C.shade(n, by); }]; };
+        return [() => { B.C = rgClay(); rgSawBody(B.C, true, false, 1); }, () => { Object.assign(B, rgSawBody(B.C, true, false, 2)); },
+            ...arm(5, all, (C, w) => rgArm(C, 1, [0.004, -0.139, -0.036], [0.33, 0.93, 0.1], [0.9, -0.36, 0.2], B.near, w ? { bend: { 0: [0.75, 1.15, 0.5], 1: [0.85, 1.2, 0.5], 2: [0.9, 1.2, 0.55], 3: [0.95, 1.2, 0.6] }, thumb: at => [at(-0.046, 0.040, -0.016), at(-0.052, 0.068, -0.034), at(-0.040, 0.088, -0.050)], nail: [-0.7, -0.3, 0.6] } : { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] })),
+            ...arm(3, all, (C, w) => rgArm(C, -1, w || H.w, H.y, H.z, B.fore, w ? { bend: { 0: [0.20, 0.34, 0.22], 1: [0.16, 0.30, 0.22], 2: [0.20, 0.34, 0.24], 3: [0.28, 0.40, 0.28] }, thumb: at => [at(-0.047, 0.040, -0.014), at(-0.062, 0.070, -0.022), at(-0.067, 0.095, -0.028)], nail: [-0.5, -0.4, 0.7], watch: RG_WATCH } : { seat: H.seat, thumb: H.thumb, nail: [-0.75, -0.2, 0.6], watch: RG_WATCH })), () => done(B.C.done())];
+    }
+
+    // ── What your hands do with it ────────────────────────────────────
+    // A hand on one of its parts, as that lies at rest: wrist, to the knuckles, back of the hand, how open. Under the pouch, on the belt in the tray; the right one on the handle.
+    const RG_SAW_HAND = { sack: [-0.092, 0.050, -0.150, 0.56, 0.80, 0.12, -0.16, 0.25, -0.95, 0.6], belt: [-0.0914, 0.0210, 0.0560, 0.68, 0.70, 0.05, 0.05, -0.12, 0.99, 0.8], pull: [0.060, -0.049, 0.026, -0.10, 0.95, 0.30, 0.10, -0.30, 0.95, 1] };
+    // Loading it, by seconds of 5.2. The left hand's stations: [from, to, what of the gun it is on, which hold, the way it comes there]; or where it is from moment to moment: at the cover's end as it lifts it, over its edge to draw it down, flat on it. The pouch's way off and the new one's on; how the gun is held for it, [x, y, z] and its turns, to the end calm, or for the pull at the handle (rack).
+    const RG_SAW_LOAD = {
+        left: [[-1, 0.06, 0], [0.42, 0.78, 0, [[0.54, -0.0840, -0.1130, 0.0690, 0.83, 0.52, 0.18, -0.22, 0.02, 0.97, 0], [0.64, -0.0840, -0.1080, 0.1000, 0.81, 0.53, 0.22, -0.25, 0, 0.96, 0], [0.72, -0.0840, -0.0870, 0.1530, 0.77, 0.55, 0.30, -0.30, -0.05, 0.95, 0.1], [0.78, -0.0860, -0.0460, 0.2000, 0.68, 0.60, 0.38, -0.40, -0.10, 0.90, 0.4]], [-0.17, 0.06, 0.04, 0.5, 0.85, 0.1, -0.8, 0.1, 0.6, 0.6]], [1.24, 3.04, 2, 'sack', [-0.19, 0, 0.03, 0.35, 0.93, 0.1, -0.97, 0.1, 0.1, 0.7]], [3.30, 3.78, 6, 'belt', [-0.15, 0.03, -0.10, 0.4, 0.8, 0.4, -0.9, 0.2, -0.3, 0.7]], [4.00, 4.38, 0, [[4.02, -0.0450, 0.1080, 0.2620, 0.45, 0.80, 0.40, -0.15, -0.42, 0.90, 0.5], [4.14, -0.0470, 0.0450, 0.2850, 0.55, 0.75, 0.36, -0.20, -0.30, 0.93, 0.6], [4.22, -0.0500, -0.0450, 0.2580, 0.68, 0.62, 0.28, -0.24, -0.12, 0.96, 0.8], [4.30, -0.0525, -0.0990, 0.0830, 0.80, 0.50, 0.20, -0.25, 0.02, 0.97, 0.9]], [-0.12, 0.05, 0.17, 0.6, 0.7, 0.4, -0.4, 0.1, 0.9, 0.7]], [4.80, 9, 0, 0, [-0.17, 0.16, 0, 0.4, 0.9, 0, -0.95, 0.1, 0.2, 0.5]]],
+        right: [[-1, 4.20, 0], [4.46, 4.82, 7, 'pull', [0.075, -0.12, 0.02, 0.05, 0.98, 0.2, 0.6, -0.3, 0.7, 0.6]], [5.10, 9, 0, 0, [0.075, -0.12, 0, 0.1, 0.98, 0.1, 0.6, -0.3, 0.6, 0.5]]],
+        sack: [[1.40, 0, 0, 0, 0, 0, 0], [1.52, -0.030, -0.010, -0.028, 0, 0, 0.1], [1.84, -0.20, -0.12, -0.36, 0.3, 0, 0.5], [2.22, -0.16, -0.10, -0.36, 0.2, 0, 0.3], [2.74, -0.016, -0.004, -0.045, 0.02, 0, 0.06], [2.88, -0.004, 0, -0.016, 0, 0, 0.02], [3.00, 0, 0, 0, 0, 0, 0]],
+        pose: [[0, 0, 0, 0, 0, 0, 0], [0.42, -0.035, 0.10, -0.010, 0.34, 0.20, -0.16], [0.72, -0.035, 0.10, -0.018, 0.36, 0.22, -0.14], [1.08, -0.075, 0.01, 0.045, 0.55, 0.30, -0.22], [1.38, -0.072, 0.01, 0.048, 0.53, 0.28, -0.28], [1.52, -0.075, 0.01, 0.052, 0.55, 0.29, -0.24], [2.75, -0.075, 0.01, 0.045, 0.54, 0.30, -0.25], [2.99, -0.072, 0.01, 0.054, 0.55, 0.29, -0.22], [3.20, -0.075, 0.01, 0.045, 0.55, 0.30, -0.20], [3.78, -0.075, 0.01, 0.045, 0.54, 0.30, -0.20], [4.04, -0.028, 0.09, -0.038, 0.32, 0.21, -0.08], [4.28, -0.026, 0.09, -0.040, 0.29, 0.20, -0.06], [4.34, -0.026, 0.09, -0.060, 0.21, 0.18, -0.05]], calm: [[4.48, -0.030, 0.07, -0.025, 0.24, 0.14, -0.05]], rack: [[4.56, -0.045, 0.04, 0.020, 0.19, 0.12, 0.28], [4.68, -0.050, 0, 0.022, 0.23, 0.12, 0.32], [4.80, -0.045, 0.03, 0.022, 0.14, 0.09, 0.25]]
+    };
+    // How far the cover stands open: lifted, thrown back against its stop; slapped shut. The belt's end, standing up out of a new pouch.
+    const rgSawLid = t => (t < 0.55 ? 0 : t < 0.97 ? 1.74 * Math.pow((t - 0.55) / 0.42, 1.7) : t < 1.25 ? 1.74 - 0.10 * Math.sin((t - 0.97) * 11.2) * (1.25 - t) / 0.28 : t < 4.02 ? 1.74 : t < 4.30 ? 1.74 * (1 - Math.pow((t - 4.02) / 0.28, 2)) : 0), RG_SAW_UP = 1.35;
+    function rgSawHands(dt, S, r, P, put, M) {
+        const G = r.gun, T = RG_SAW.turn, L = RG_SAW_LOAD, on = r.reload > 0, empty = r.ammo === 0, few = n => T * Math.max(0, RG_SAW.many - n), ramp = (v, a, b) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); }, belt = c => put(6, [0, 0, 0, 0, 0, c]), part = i => Array.from(P.subarray(i * 12, i * 12 + 12));
+        // At rest: the belt a round further with each shot, its end coming up out of the pouch with the last ones; all of it rattles.
+        put(7, [0, 0, 0]); if (!on) {
+            const k = S.kick, j = (S.turn || 0) - 0.5; if (empty) put(6, null); else belt(T * (r.cool > 0 ? S.slide : 0) - few(r.ammo)); put(2, [0, 0, 0, 0.03 * k * j, 0, 0.05 * k * (0.5 - Math.abs(j))]); put(1, [0, 0, 0, -0.005 * k, 0, 0]);
+            // Each shot lets a link go, out to the right.
+            if (S.flash === 1) { const s = Math.sin(r.yaw), c = Math.cos(r.yaw); rgPuff({ p: [r.x + 0.48 * s + 0.15 * (1 - r.ads) * c, r.y + 0.48 * c - 0.15 * (1 - r.ads) * s, rgEye(r) - 0.075], v: [c, -s, 0].map((v, i) => v * (1.0 + 0.5 * Math.random()) + [s, c, 0][i] * 0.3 + rgRnd(0.2) + (i === 2 ? 1.1 : 0)), s: 0.0045, c: [0.075, 0.075, 0.08], a: 1, k: 3, g: 9.8, life: 0.6 }); }
+            return;
+        }
+        const t = 5.2 * (1 - r.reload / G.reload), way = rgFlow(L.sack, Math.min(3, t)), rack = empty; S.pose = rgPath([...L.pose, ...(rack ? L.rack : L.calm), [rack ? 5.14 : 4.96, 0, 0, 0, 0, 0, 0]], t); put(1, [0, 0, 0, -rgSawLid(t), 0, 0]); put(2, t < 3 ? way : [0, 0, 0]);
+        // The old belt slides back into its pouch; the new one stands up out of its own until it is laid in.
+        const n = Math.min(G.mag, r.ammo + rgLeft(r)); if (t < 2) { if (empty || t > 1.42) put(6, null); else { const k = ramp(t, 1.14, 1.42); belt(-few(r.ammo) * (1 - k) + 2.7 * k); } } else { belt(RG_SAW_UP + 0.12 * Math.sin(t * 17) * (1 - ramp(t, 2.6, 3.2)) - (RG_SAW_UP + few(n)) * ramp(t, 3.30, 3.70)); P.set(rglJoin(part(2), part(6)), 72); }
+        if (rack) put(7, [0, -0.105 * ramp(t, 4.50, 4.66) * (1 - ramp(t, 4.71, 4.79)), 0]);
+        // A hand goes with the part it is on; between two of them on a bow, by the way told.
+        const hand = (i, list) => {
+            const l = M && M.limbs && M.limbs.find(l => l.part === i); if (!l) return 0; const rest = [...l.w, ...l.y, ...l.z, 0], at = ([, , p, h]) => { if (Array.isArray(h)) return rgFlow(h, Math.max(h[0][0], Math.min(h[h.length - 1][0], t)), true); const v = h ? RG_SAW_HAND[h] : rest, m = p ? part(p) : null; if (!m) return v; const R = [0, 1, 2, 4, 5, 6, 8, 9, 10].map(j => m[j]), w = rglMul(R, v); return [w[0] + m[3], w[1] + m[7], w[2] + m[11], ...rglMul(R, v.slice(3, 6)), ...rglMul(R, v.slice(6, 9)), v[9]]; };
+            let k = 0; while (k < list.length - 1 && t >= list[k + 1][0]) k++; const a = list[k], b = list[k + 1]; if (!b || t <= a[1]) { const v = at(a); if (a[3]) rglPose(P, M, i, v, v.slice(3, 6), v.slice(6, 9)); return v[9]; }
+            const u = ramp(t, a[1], b[0]), p = at(a), q = at(b), v = p.map((x, j) => x * (1 - u) * (1 - u) + 2 * u * (1 - u) * b[4][j] + q[j] * u * u); rglPose(P, M, i, v, v.slice(3, 6), v.slice(6, 9)); return v[9];
+        };
+        P.shape = [hand(3, L.left), rack ? hand(5, L.right) : 0]; P.loose = Math.min(ramp(t, 0.06, 0.3), 1 - ramp(t, 4.5, 4.8));
+        rgCues('load', t, [[0.06, 'cloth', 0.7, -0.1], [0.42, 'grasp', 0.5, -0.05], [0.52, 'lid', 0.5, 0], [1.34, 'catch', 0.5, -0.05], [1.42, 'magout', 0.9, -0.05], [1.95, 'cloth', 1, -0.2], [2.78, 'magwell', 0.8, -0.05], [2.97, 'magin', 0.7, -0.05], [3.36, 'grasp', 0.5, -0.05], [3.68, 'press', 1, 0], [4.30, 'magin', 1, 0], [4.30, 'rackhome', 0.6, 0], [4.80, 'grasp', 0.6, -0.1], ...(rack ? [[4.52, 'rackback', 0.9, 0.1], [4.77, 'rackhome', 0.9, 0.1], [5.08, 'grasp', 0.6, 0.1]] : [])]);
+    }
+
+    // ── In a soldier's hands ──────────────────────────────────────────
+    Object.assign(RS_GUN, { saw: { butt: [0, -0.375, -0.012], eye: [-0.03, 0.0885], turn: 0.60, seat: 0.08, slide: 0.08 }, bolt: { butt: [0, -0.375, 0.015], eye: [-0.27, 0.098], turn: 0.56, seat: 0.08, slide: 0.08 }, lynx: { butt: [0, -0.385, 0.028], eye: [-0.28, 0.112], turn: 0.56, seat: 0.08, slide: 0.08 } });
+    Object.assign(RS_NEAR, { saw: -0.041, bolt: -0.040, lynx: -0.030 }); RS_ARMS.push('saw', 'bolt', 'lynx');
+    // Their meshes, for rsArm: the M249 without cover, pouch and belt (-open), each of those by itself, and a pouch with its belt standing out of it (-mag); the bolt gun with its bolt drawn (-open); the .50 as the others are. Far off (-far) the pieces are nothing, the gun is whole. No edge is worn bare: thinned, that would go over the whole gun.
+    function rgSawMate(kind, up) {
+        if (!['saw', 'bolt', 'lynx'].includes(kind)) return false; const name = 'mate-' + kind, saw = kind === 'saw', B = saw ? rgSawBody(rgClay(), true, true) : rgGunBody(kind), C = B.C; if (!saw) C.shade(0, [0, 1, 2, 6]); const m = C.done(), w = m.wide, thin = (m, cell, l) => rsThin(m, cell, p => l.includes(p)); for (let j = 10; j < m.all.length; j += w) m.all[j] %= 2;
+        const moved = (m, i, R, o, d) => { const all = m.all.slice(); for (let j = 0; j < all.length; j += w) if (Math.floor(all[j + 9] % 256 / 32) === i) all.set([...rgAdd(rgAdd(rglMul(R, [all[j] - o[0], all[j + 1] - o[1], all[j + 2] - o[2]]), o), d), ...rglMul(R, [all[j + 3], all[j + 4], all[j + 5]])], j); return { all, at: m.at, wide: w }; };
+        // Shut, what the cover hides is left out.
+        if (saw) { const shut = { all: m.all, wide: w, at: m.at.filter((_, i) => i < B.inner[0] || i >= B.inner[1]) }; up(name, thin(shut, 0.0036, [0, 1, 2, 6, 7])); up(name + '-far', thin(shut, 0.0130, [0, 1, 2, 6])); [['-open', [0, 7]], ['-lid', [1]], ['-box', [2]], ['-belt', [6]]].forEach(([n, l], i) => { up(name + n, thin(m, 0.0032, l)); if (i) up(name + n + '-far', { all: new Float32Array(14), at: new Uint32Array(0) }); }); up(name + '-mag', thin(moved(m, 6, rglTurn(0, 0, RG_SAW_UP), RG_SAW.hub, [0, 0, 0]), 0.0032, [2, 6])); }
+        else if (kind === 'lynx') { const h = rsHands(kind).r; if (!h.moved) { h.moved = true; h.w[0] += 0.009; } up(name, thin(m, 0.0032, [0, 1, 2, 6])); up(name + '-open', thin(m, 0.0032, [0, 1, 6])); up(name + '-mag', thin(m, 0.0032, [2])); up(name + '-far', thin(m, 0.0110, [0, 1, 2, 6])); }
+        else { const back = [0, -0.07, 0], still = [1, 0, 0, 0, 1, 0, 0, 0, 1]; up(name, thin(m, 0.0032, [0, 1, 6])); up(name + '-far', thin(m, 0.0110, [0, 1, 6])); up(name + '-open', thin(moved(moved(m, 1, still, [0, 0, 0], back), 6, rglTurn(0, 0, 0.95), m.mid[6], back), 0.0032, [0, 1, 6])); }
+        return true;
+    }
+    // A soldier loads one of the three, or works the bolt after a shot: true if he is at it. As rsLoad has it: D.left and D.right a hand in the gun's space or before his chest, D.empty the gun without what he has in his hand (D.mag);
+    // D.more the pieces of it that move by themselves: [which, its turn, its place] in the gun's space.
+    Object.assign(RG_GRASP, { 'saw+': { w: RG_SAW_HAND.sack.slice(0, 3), y: RG_SAW_HAND.sack.slice(3, 6), z: RG_SAW_HAND.sack.slice(6, 9) } });
+    function rgSawLoad(q, D, M) {
+        const arm = D.arm, u = q.reload, on = u >= 0; if (RS_GUN[arm] && RG_HOLD[arm].tip[0] > 0.6 && M.swap < 1) D.tilt = [0, M.soft[1] = 0.55 * rsPeak(M.swap, 0, 0.42, 0.48, 1), 0];    // so long a gun does not dig into the ground as he puts it away
+        const work = arm === 'bolt' && !on && M.hot > 0 && M.hot < 0.86 && !D.run ? 1 - M.hot / 0.86 : -1; if (!RS_GUN[arm] || !(on && (arm === 'saw' || arm === 'lynx' || arm === 'bolt') || work >= 0)) return false;
+        const g = p => ({ gun: p.slice(0, 9) }), h = rsHands(arm), hold = s => { const v = s ? h.l : h.r; return g([...v.w, ...v.y, ...v.z]); }, by = (p, d) => p.map((v, i) => (i < 3 ? v + d[i] : v)), way = (l, t) => { let i = 1; while (i < l.length - 1 && t > l[i][0]) i++; return { from: l[i - 1][1], to: l[i][1], k: rsRamp(t, l[i - 1][0], l[i][0]) }; };
+        const belt = { at: [-0.215, 0.195, 1.175, 0.88, 0.16, -0.36, -0.10, 0.94, 0.26] }, pose = on ? rsPeak(u, 0.02, 0.10, 0.86, 0.98) : rsPeak(work, 0.05, 0.25, 0.75, 0.95), look = (tilt, nod, lift) => { D.tilt = tilt.map(v => v * pose); D.n = D.n.map((v, i) => v + nod[i] * pose); D.lift = lift * pose; };
+        if (arm === 'saw') {
+            const t = 5.2 * u, I = [1, 0, 0, 0, 1, 0, 0, 0, 1], turned = (R, o) => rgAdd(o, rglMul(R, o), -1), lid = rgSawLid(t), L = RG_SAW_LOAD.left, open = rglTurn(-lid, 0, 0), up = t < 2 ? 2.7 * rsRamp(t, 1.16, 1.42) : RG_SAW_UP * (1 - rsRamp(t, 3.30, 3.70)), lay = c => { const R = rglTurn(0, 0, c), b = RG_SAW_HAND.belt, w = rgAdd(rglMul(R, b.slice(0, 3)), turned(R, RG_SAW.hub)); return g([...w, ...rglMul(R, b.slice(3, 6)), ...rglMul(R, b.slice(6, 9))]); }, sack = RG_SAW_HAND.sack;
+            look([-0.10, 0.22, -0.30], [0.40, 0.03, -0.14], 0.5); D.left = way([[0.04, hold(1)], ...L[1][3].map(r => [r[0], g(r.slice(1))]), [1.22, g(sack)], [1.42, g(sack)], [1.90, belt], [2.20, belt], [2.78, g(by(sack, [-0.02, -0.01, -0.09]))], [3.00, g(sack)], [3.06, g(sack)], [3.30, lay(RG_SAW_UP)], [3.50, lay(RG_SAW_UP / 2)], [3.70, lay(0)], [3.80, lay(0)], ...L[4][3].map(r => [r[0], g(r.slice(1))]), [4.38, g(L[4][3][3].slice(1))], [4.85, hold(1)]], t);
+            D.mag = t > 1.42 && t < 2.98; if (t > 0.5 && t < 4.34) { D.empty = true; D.more = [['-lid', open, turned(open, RG_SAW.hinge)]]; if (!D.mag) { const R = rglTurn(0, 0, up); D.more.push(['-box', I, [0, 0, 0]]); D.more.push(['-belt', R, turned(R, RG_SAW.hub)]); } }
+        } else if (arm === 'lynx') {
+            // The magazine sits behind the grip, against his arm; the handle is on the left, over the fore-end.
+            const H = RG_GRASP['lynx+'], w = [...H.w, ...H.y, ...H.z], knob = [-0.086, -0.045, 0.028, 0.10, 0.97, 0.20, -0.90, 0.10, 0.42]; look([-0.30, 0.34, -0.42], [0.36, 0.04, -0.16], 0.6);
+            D.left = way([[0.02, hold(1)], [0.11, g(w)], [0.17, g(w)], [0.32, belt], [0.40, belt], [0.52, g(by(w, [-0.03, -0.01, -0.12]))], [0.60, g(w)], [0.66, g(w)], [0.76, g(knob)], [0.79, g(knob)], [0.86, g(by(knob, [0, -0.12, 0]))], [0.98, hold(1)]], u); D.empty = u > 0.18 && u < 0.595; D.mag = u > 0.33 && u < 0.595;
+        } else {
+            // The right hand: the handle up, back; rounds from his chest pressed in one after another, if he loads; home, down.
+            const K = RG_GRASP['bolt+'], k = [...K.w, ...K.y, ...K.z], high = by(k, [0, 0, 0.05]), back = by(k, [0, -0.07, 0.05]), port = [0.064, -0.050, 0.080, -0.45, 0.85, -0.10, 0.35, 0.10, 0.93], chest = { at: [0.170, 0.235, 1.235, -0.62, 0.55, 0.50, 0.55, 0.72, 0.10] };
+            if (on) { look([0.10, 0.16, -0.34], [0.34, -0.02, 0.10], 0.62); D.right = way([[0.01, hold(0)], [0.07, g(k)], [0.12, g(high)], [0.19, g(back)], [0.28, chest], [0.32, chest], [0.41, g(port)], ...[0.47, 0.55, 0.63, 0.71, 0.78].map((t, i) => [t, g(by(port, i % 2 ? [0, 0, 0] : [-0.022, 0.010, -0.026]))]), [0.83, g(back)], [0.89, g(high)], [0.92, g(k)], [0.99, hold(0)]], u); D.empty = u > 0.155 && u < 0.86; }
+            else { look([0, 0, -0.10], [0, 0, 0], 0); D.right = way([[0.04, hold(0)], [0.22, g(k)], [0.32, g(high)], [0.44, g(back)], [0.52, g(back)], [0.64, g(high)], [0.72, g(k)], [0.90, hold(0)]], work); D.empty = work > 0.38 && work < 0.58; }
+        }
+        return true;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — PLACES (what every place out of doors is made with: the street, the yard, the island; on range-gl.js and range-body.js)
     // ═══════════════════════════════════════════════════════════════════
-    // A place is a card in RK_PLACES. What the rules know of it, without drawing, for the server too: name, world(). How it looks:
+    // A place is a card in RK_PLACES. What the rules know of it, without drawing, for the server too: name, room (its echo and noise: range-noise.js), world(). How it looks:
     //   build(w)      its pieces, put together with rkKit (rkProps: barrels, cars, tyres …), answered by rkDone; marks(w): what lies on the ground (rkDabs)
     //   src           its own programs, made on the first visit to it: rkTiles what things are made of, rkLook how they are lit, rkSky what is behind them
     //   tile, tiles   the program that paints its surfaces, how many there are
@@ -18844,19 +19235,19 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     const rkSpot = cells => (name, a, b) => { const [x, y, w, h] = cells[name], e = 1.5; return [(x + e + a * (w - 2 * e)) / 2048, (y + e + (1 - b) * (h - 2 * e)) / 2048]; };
     const RK_SIZE = [4, 3, 2, 4, 4, 2, 2, 2, 3, 2, 2, 1];    // metres after which a surface repeats
 
-    // The pieces a place is put together from. o: { seed, cells, lamp: a point of the sheet that glows white [u, v], sizes }. spans: which pieces a thing is made of, for its wreck.
+    // The pieces a place is put together from. o: { seed, cells, lamp: a point of the sheet that glows white [u, v], sizes, round: light goes smoothly round its tubes }. spans: which pieces a thing is made of, for its wreck.
     function rkKit(o) {
         const spot = rkSpot(o.cells), SIZE = o.sizes || RK_SIZE, spans = {}, faces = [], cuts = [], rnd = ppRandom(o.seed), pick = l => l[Math.floor(rnd() * l.length)], add = (a, b, k) => a.map((v, i) => v + b[i] * k), len = (a, b) => Math.hypot(...pcSub(a, b));
         // Where what is being built stands: turned like a yaw, its own y ahead, its own x to the right.
         let T = p => p, Tn = n => n;
         const place = (x, y, yaw = 0, z = 0) => { const c = Math.cos(yaw), s = Math.sin(yaw); T = p => [x + p[0] * c + p[1] * s, y - p[0] * s + p[1] * c, z + p[2]]; Tn = n => [n[0] * c + n[1] * s, n[1] * c - n[0] * s, n[2]]; }, home = () => { T = p => p; Tn = n => n; };
-        // Four corners (round it), what of, where its picture runs, texels of light a metre. No slope given: worked out.
-        const quad = (p, m, uv, d = 4, n) => { p = p.map(T); n = n ? Tn(n) : pcNorm(pcCross(pcSub(p[1], p[0]), pcSub(p[3], p[0]))); faces.push({ n, m, w: Math.max(2, Math.ceil(Math.max(len(p[0], p[1]), len(p[3], p[2])) * d)), h: Math.max(2, Math.ceil(Math.max(len(p[0], p[3]), len(p[1], p[2])) * d)), at: (a, b) => [0, 1, 2].map(i => (p[0][i] * (1 - a) + p[1][i] * a) * (1 - b) + (p[3][i] * (1 - a) + p[2][i] * a) * b), uv: (a, b) => [(uv[0][0] * (1 - a) + uv[1][0] * a) * (1 - b) + (uv[3][0] * (1 - a) + uv[2][0] * a) * b, (uv[0][1] * (1 - a) + uv[1][1] * a) * (1 - b) + (uv[3][1] * (1 - a) + uv[2][1] * a) * b] }); };
+        // Four corners (round it), what of, where its picture runs, texels of light a metre. No slope given: worked out; a function: one for each corner (a, b: 0 or 1).
+        const quad = (p, m, uv, d = 4, n) => { p = p.map(T); const own = n, turn = Tn; n = n && n.call ? (a, b) => turn(own(a, b)) : n ? Tn(n) : pcNorm(pcCross(pcSub(p[1], p[0]), pcSub(p[3], p[0]))); faces.push({ n, m, w: Math.max(2, Math.ceil(Math.max(len(p[0], p[1]), len(p[3], p[2])) * d)), h: Math.max(2, Math.ceil(Math.max(len(p[0], p[3]), len(p[1], p[2])) * d)), at: (a, b) => [0, 1, 2].map(i => (p[0][i] * (1 - a) + p[1][i] * a) * (1 - b) + (p[3][i] * (1 - a) + p[2][i] * a) * b), uv: (a, b) => [(uv[0][0] * (1 - a) + uv[1][0] * a) * (1 - b) + (uv[3][0] * (1 - a) + uv[2][0] * a) * b, (uv[0][1] * (1 - a) + uv[1][1] * a) * (1 - b) + (uv[3][1] * (1 - a) + uv[2][1] * a) * b] }); };
         // A flat piece from a corner and two sides, its tile repeating every size metres; the same with a picture.
         const flat = (o, u, v, m, size, d, n) => { if (!size || size === 2) size = SIZE[m % 32] || 2; const a = Math.hypot(...u) / size, b = Math.hypot(...v) / size, s = rnd(), t = rnd(); quad([o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)], m, [[s, t], [s + a, t], [s + a, t + b], [s, t + b]], d, n); };
         const pic = (o, u, v, name, ink = '#FFFFFF', d) => quad([o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)], rkInk(16, ink), [spot(name, 0, 0), spot(name, 1, 0), spot(name, 1, 1), spot(name, 0, 1)], d);
         const box = (x0, x1, y0, y1, z0, z1, m, o = {}) => { const X = [x1 - x0, 0, 0], Y = [0, y1 - y0, 0], Z = [0, 0, z1 - z0], s = o.size || 2, d = o.d || 4; flat([x0, y0, z0], X, Z, m, s, d); flat([x1, y1, z0], add([0, 0, 0], X, -1), Z, m, s, d); flat([x0, y1, z0], add([0, 0, 0], Y, -1), Z, m, s, d); flat([x1, y0, z0], Y, Z, m, s, d); if (!o.open) flat([x0, y0, z1], X, Y, o.top || m, s, d); if (z0 > 0.3) flat([x0, y1, z0], X, add([0, 0, 0], Y, -1), o.under || m, s, d); };
-        const tube = (a, b, r0, r1, n, m, d = 3) => { const u = pcNorm(pcSub(b, a)), x = pcNorm(pcCross(u, Math.abs(u[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), y = pcCross(u, x), at = (c, r, i) => { const t = i / n * 6.2832; return add(add(c, x, r * Math.cos(t)), y, r * Math.sin(t)); }; for (let i = 0; i < n; i++) quad([at(a, r0, i), at(a, r0, i + 1), at(b, r1, i + 1), at(b, r1, i)], m, [[i / n, 0], [(i + 1) / n, 0], [(i + 1) / n, len(a, b) / 2], [i / n, len(a, b) / 2]], d); };
+        const tube = (a, b, r0, r1, n, m, d = 3) => { const u = pcNorm(pcSub(b, a)), x = pcNorm(pcCross(u, Math.abs(u[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), y = pcCross(u, x), at = (c, r, i) => { const t = i / n * 6.2832; return add(add(c, x, r * Math.cos(t)), y, r * Math.sin(t)); }; for (let i = 0; i < n; i++) quad([at(a, r0, i), at(a, r0, i + 1), at(b, r1, i + 1), at(b, r1, i)], m, [[i / n, 0], [(i + 1) / n, 0], [(i + 1) / n, len(a, b) / 2], [i / n, len(a, b) / 2]], d, o.round ? q => { const t = (i + q) / n * 6.2832; return add(x.map(v => v * Math.cos(t)), y, Math.sin(t)); } : undefined); };
         const cut = (o, u, v, m, size) => { const p = [o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)].map(T), a = Math.hypot(...u) / size, b = Math.hypot(...v) / size, n = pcNorm(pcCross(pcSub(p[1], p[0]), pcSub(p[3], p[0]))); [0, 1, 2, 0, 2, 3].forEach(i => cuts.push(...p[i], ...n, m, 0, 0, [0, a, a, 0][i], [0, 0, b, b][i])); };
         const own = (i, f) => { const a = faces.length; f(); spans[i] = [a, faces.length]; };
         return Object.assign({ spot, spans, faces, cuts, rnd, pick, add, len, place, home, quad, flat, pic, box, tube, cut, own }, o);
@@ -18899,23 +19290,25 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     }
     // What a build answers (range-gl.js): its pieces with their light laid out, how high things stand (for the light; 4 m and more: a house), the lamps as a wet floor mirrors them.
     // K: the kit; o: { box: [x0, y0, x1, y1] the ground, its first piece; lamps: [[x, y, z]]; fires: [[x, y, z, how big]]; glows, 8 at most: [[x, y, z, strength, r, g, b, how fast they fade]];
-    // sun: as rkSun wants it; air: the haze's colour; haze: how thick; reach: how far you see; look, sky: its programs; and whatever else rglDraw knows }.
+    // sun: as rkSun wants it; day: with a sun that throws crisp shadows (rkDay); air: the haze's colour; haze: how thick; reach: how far you see; look, sky: its programs; and whatever else rglDraw knows }.
     function rkDone(K, w, o) {
         const [x0, y0, x1, y1] = o.box, fires = o.fires || [], lamps = o.lamps && o.lamps.length ? o.lamps : [[x0, y0, -60]];    // one always: the first carries how thick the air is
         const { out, bake, floor, used } = rgPatches(K.faces, x1 - x0, y1 - y0);
         const gw = Math.ceil((x1 - x0) * 8), gh = Math.ceil((y1 - y0) * 8), grid = new Uint8Array(gw * gh * 2);
-        w.casts.forEach(([X, Y, a, hx, hy, h]) => { const c = Math.cos(a), q = Math.sin(a), r = Math.hypot(hx, hy); for (let j = Math.max(0, Math.floor((Y - r - y0) * 8)); j < Math.min(gh, (Y + r - y0) * 8 + 1); j++) for (let i = Math.max(0, Math.floor((X - r - x0) * 8)); i < Math.min(gw, (X + r - x0) * 8 + 1); i++) { const u = x0 + (i + 0.5) / 8 - X, v = y0 + (j + 0.5) / 8 - Y; if (Math.abs(u * c - v * q) < hx && Math.abs(u * q + v * c) < hy) grid[(j * gw + i) * 2] = Math.max(grid[(j * gw + i) * 2], h / 4 * 255); } });
+        w.casts.forEach(([X, Y, a, hx, hy, h]) => { const c = Math.cos(a), q = Math.sin(a), r = Math.hypot(hx, hy); for (let j = Math.max(0, Math.floor((Y - r - y0) * 8)); j < Math.min(gh, (Y + r - y0) * 8 + 1); j++) for (let i = Math.max(0, Math.floor((X - r - x0) * 8)); i < Math.min(gw, (X + r - x0) * 8 + 1); i++) { const u = x0 + (i + 0.5) / 8 - X, v = y0 + (j + 0.5) / 8 - Y; if (Math.abs(u * c - v * q) < hx && Math.abs(u * q + v * c) < hy) grid[(j * gw + i) * 2] = Math.max(grid[(j * gw + i) * 2], Math.min(255, h / 4 * 255)); } });
         w.solids.forEach(s => { if (s.soft) return;
             for (let j = Math.max(0, Math.floor((s.y0 - y0) * 8 + 0.3)); j < Math.min(gh, (s.y1 - y0) * 8 - 0.3); j++) for (let i = Math.max(0, Math.floor((s.x0 - x0) * 8 + 0.3)); i < Math.min(gw, (s.x1 - x0) * 8 - 0.3); i++) grid[(j * gw + i) * 2] = Math.max(grid[(j * gw + i) * 2], Math.min(255, s.h / 4 * 255)); });
         lamps.forEach(l => { const X = (l[0] - x0) * 8, Y = (l[1] - y0) * 8; for (let j = Math.max(0, Math.floor(Y - 12)); j < Math.min(gh, Y + 12); j++) for (let i = Math.max(0, Math.floor(X - 12)); i < Math.min(gw, X + 12); i++) { const k = (j * gw + i) * 2 + 1; grid[k] = Math.min(255, grid[k] + 255 * Math.exp(-((i + 0.5 - X) ** 2 + (j + 0.5 - Y) ** 2) / 64 * 2.4)); } });
         // How its fires burn at a moment; while the light is baked, how many there are.
         const air = cam => [cam ? 0.86 + 0.09 * Math.sin((cam.time || 0) * 11.3) * Math.sin((cam.time || 0) * 4.7) + 0.05 * Math.sin((cam.time || 0) * 23.1) : fires.length, ...o.air];
         const glows = (o.glows || []).flatMap(([x, y, z, k, r, g, b, f]) => [[x, y, z, k], [r, g, b, f]]); while (glows.length < 16) glows.push([0, 0, 0, 0]);
-        return Object.assign({ near: 0.05, bakes: 'tbake', decals: 'decal', cut: 'cut', solid: rkSolid, glow: rkGlow }, o, { out, bake, floor, used, lamps, fires, glows, grid, gw, gh, air, sun: rkSun(o.sun), box: [x0, y0, x1 - x0, y1 - y0], spans: K.spans, cuts: K.cuts, cells: K.cells, lamp: K.lamp });
+        return Object.assign({ near: 0.05, bakes: 'tbake', decals: 'decal', cut: 'cut', solid: rkSolid, glow: rkGlow }, o.day ? { light: rkLight, aim: rkAim, cast: rkCast } : {}, o, { out, bake, floor, used, lamps, fires, glows, grid, gw, gh, air, sun: rkSun(o.sun, o.day, [x0, y0, x1 - x0, y1 - y0]), box: [x0, y0, x1 - x0, y1 - y0], spans: K.spans, cuts: K.cuts, cells: K.cells, lamp: K.lamp });
     }
     // The light of the sky as the programs read it (Sun): dir: where the moon or the sun stands; on: its light on somebody, air: the sky's from all round, rim: along his edge, hand: on your own
     // hands; bake: on walls and ground, and how far its shadows reach; shade: the sky's there. fourth: the colour of the light map's fourth number (fires, if not said).
-    const rkSun = q => [[...q.dir, 1], [...q.on, 0], [...q.air, 0], [...q.rim, 0], q.bake, [...q.shade, 0], [...(q.fourth || [1, 0.40, 0.11]), 0], [...q.hand, 0]];
+    // By day only dir, on and bake count, and fourth is nothing.
+    const rkSun = (q, day, box) => (day ? [[...q.dir, 2], [...q.on, 0], [0, 0, 0, 0], [0, 0, 0, 0], [...q.bake, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], ...rkRows(q.dir, box, day.top), [0, 0, 0, 5], [1 / RK_DAY.sun, 0.0004, 0, 0], ...Array.from({ length: 8 }, () => [0, 0, 0, 0])]
+        : [[...q.dir, 1], [...q.on, 0], [...q.air, 0], [...q.rim, 0], q.bake, [...q.shade, 0], [...(q.fourth || [1, 0.40, 0.11]), 0], [...q.hand, 0]]);
     // What lies on the ground, is sprayed on a wall, or glows round a sign: p, (u, v, how it is lit: 0 where it lies, 1 a glow, 2 and more a wall: 2 + the way it faces, 0 east, π/2 north).
     // rise(x, y): how much higher the ground is there. lay: a corner and two sides.
     function rkDabs(spot, rise = () => 0) {
@@ -19023,7 +19416,7 @@ void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.03:.16),c=vec3(0);float f=0.;
  float q=0.;for(int k=0;k<10;k++){float g=.62832*float(k)+.3;vec2 e=vec2(cos(g),sin(g));float h=0.;for(int j=1;j<5;j++){float r=.13*float(j*j);h=max(h,(min(top(P.xy+n.xy*.17+e*r),6.)-P.z-.02)/(r+.12));}q+=clamp(h,0.,1.6)/16.;}
  if(abs(n.z)<.5)q+=.45*exp(-P.z*4.);float s=1.-.72*min(q,1.);c=c*(1.-.36*q)+Sun[5].rgb*s*(.75+.4*n.z);o=vec4(sqrt(c/4.),sqrt(f*(1.-.3*q)/4.));}`],
         cut: [RKL_VERT, rkLook({ cut: true })],
-        decal: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,T;void main(){P=p;T=n;gl_Position=M*vec4(p,1);}', `uniform sampler2D tFront;in vec3 P,T;void main(){vec4 s=texture(tFront,T.xy);float a=s.a;if(a<.01)discard;vec2 g=P.xy+(T.z>1.5?.5*vec2(cos(T.z-2.),sin(T.z-2.)):vec2(0.));float d=distance(eye.xyz,P);if(T.z>.5&&T.z<1.5){o=vec4(s.rgb*a*.42*exp(-d*La[0].w*.6),0);return;}o=vec4(fin(haze(s.rgb*s.rgb*lightAt(g)*misc.w,d))*a,a);}`],
+        decal: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,T;void main(){P=p;T=n;gl_Position=M*vec4(p,1);}', `uniform sampler2D tFront;in vec3 P,T;void main(){vec4 s=texture(tFront,T.xy);float a=s.a;if(a<.01)discard;vec2 g=P.xy+(T.z>1.5?.5*vec2(cos(T.z-2.),sin(T.z-2.)):vec2(0.));float d=distance(eye.xyz,P);if(T.z>.5&&T.z<1.5){o=vec4(s.rgb*a*.42*exp(-d*La[0].w*.6),0);return;}vec3 l=mapAt(g);if(Sun[0].w>1.5){vec3 n=T.z>1.5?vec3(cos(T.z-2.),sin(T.z-2.),0.):vec3(0,0,1);float k=dot(n,Sun[0].xyz);if(k>0.){vec3 q=sunOf(P+n*.02);k*=sunBy(q);if(k>0.)k*=menBy(q);l+=Sun[4].rgb*k;}}o=vec4(fin(haze(s.rgb*s.rgb*l*misc.w,d))*a,a);}`],
         // Fire: two sheets always turned to you, their shape a noise that rises; its smoke; a glow round it.
         // Fi: where and how big; a size below 0: only flames, no smoke and glow of its own.
         flame: [RGL_HEAD + `layout(location=0) in vec3 p;uniform vec4 Fi[24];out vec2 Q;flat out vec2 S;out float D;void main(){int i=gl_InstanceID/4,j=gl_InstanceID%4;vec4 l=Fi[i];if(l.w<0.){l.w=-l.w;if(j>1){gl_Position=vec4(2,2,2,1);Q=vec2(0);S=vec2(0);D=0.;return;}}vec2 q=vec2(p.x,p.y*.5+.5);S=vec2(float(gl_InstanceID)*1.7,j);
@@ -19031,7 +19424,7 @@ void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.03:.16),c=vec3(0);float f=0.;
             RKL_NOISE + `in vec2 Q;flat in vec2 S;in float D;void main(){float t=eye.w,y=Q.y;if(S.y>2.5){float g=max(1.-length(Q),0.);o=vec4(vec3(1.,.42,.13)*g*g*.34*Air.x*exp(-D*La[0].w),0.);return;}
  if(S.y>1.5){float n=G(vec2(Q.x*2.2+S.x,y*3.4-t*.55),t*.12+S.x),k=smoothstep(1.,.25,abs(Q.x)+.7*(n-.5))*smoothstep(0.,.18,y)*smoothstep(1.,.35,y)*smoothstep(.30,.62,n+.10);vec3 c=mix(vec3(.10,.045,.02)*Air.x*2.,vec3(.030,.032,.038),smoothstep(0.,.35,y));o=vec4(fin(haze(c,D)),1.)*k*.50;return;}
  float n=G(vec2(Q.x*3.+S.x,y*4.2-t*3.1),t*.6+S.x*3.),m=R(vec2(Q.x*7.+S.x*2.,y*8.-t*5.2),t*1.1),x=Q.x+(n-.5)*1.7*y+(m-.5)*.5*y,w=mix(.70,.14,pow(y,.75)),k=smoothstep(1.,.15,abs(x)/w)*smoothstep(1.02,.35,y+(n-.5)*1.1+(m-.5)*.35)*smoothstep(0.,.10,y+.10*(1.-abs(x)/w));
- vec3 c=mix(vec3(1.,.20,.02),vec3(1.,.72,.28),smoothstep(.25,.95,k))*k*1.5*exp(-D*La[0].w*.7);o=vec4(pow(c,vec3(.6)),k*.35);}`]
+ vec3 c=mix(vec3(1.,.20,.02),vec3(1.,.72,.28),smoothstep(.25,.95,k))*k*1.5*exp(-D*La[0].w*.7);o=vec4(pow(c,vec3(.6)),k*(Sun[0].w>1.5?.85:.35));}`]
     };
     // An explosion: lobes that shoot out, swell, rise and turn from white fire to black smoke, and a ring of dust along the ground. Bo: [x, y, z, how big], [age in s, a number of
     // its own, how many lobes (13 at most), 0], four of them at most.
@@ -19048,7 +19441,23 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
  float n=G(Q*1.9+S.z*3.7+S.y*9.,t*.9+S.z)*.62+G(Q*4.6-S.z*1.9,t*1.7+S.z)*.38,e=d+(n-.5)*1.25,big=S.w/3.4,k=smoothstep(1.,.38,e)*smoothstep(2.7,.7,t+.7*(n-.5))*smoothstep(0.,.30,P.z);
  if(k<.004)discard;float q=clamp(1.45-t*(2.3/big)-.62*d+(n-.5)*2.1,0.,1.);
  vec3 f=mix(mix(vec3(.55,.045,.004),vec3(1.,.34,.05),smoothstep(.15,.55,q)),vec3(1.,.86,.52),smoothstep(.60,.98,q))*(q*q*3.2),s=mix(vec3(.007,.0065,.007),vec3(.028,.026,.025),smoothstep(-.8,.9,Q.y+(n-.5)*1.6))*(1.+2.5*exp(-t*3.));
- float hot=smoothstep(.06,.42,q);o=vec4(fin(haze(mix(s,f,hot),D))*k,k*mix(.86,.55,hot));}`];
+ float hot=smoothstep(.06,.42,q);o=vec4(fin(haze(mix(s,f,hot),D))*k,k*mix(.86,Sun[0].w>1.5?.96:.55,hot));}`];
+    // By day: the place as the sun sees it, or a bit of the sky; that bit of sky on every surface; all of it with the lamps and what the ground throws back; people as the sun sees them.
+    const RKL_BAKE = RGL_WORLD + 'void main(){P=p;N=n;K=m;U=l;T=t;gl_Position=vec4(l*2.-1.,0,1);}', RKL_NEAR = RKL_SRC.tbake[1].slice(RKL_SRC.tbake[1].indexOf('float top('), RKL_SRC.tbake[1].indexOf('void main()'));
+    const RKL_DAY = {
+        suncast: [RGL_HEAD + 'layout(location=0) in vec3 p;void main(){vec4 q=vec4(p,1);gl_Position=vec4(vec3(dot(Sun[8],q),dot(Sun[9],q),dot(Sun[10],q))*2.-1.,1);}', 'void main(){o=vec4(0);}'],
+        daysky: [RKL_BAKE, 'in vec3 P,N;flat in float K;void main(){vec3 n=normalize(N);float k=dot(n,Sun[0].xyz);if(k<=0.)discard;o=vec4(Sun[4].rgb*k*sunBy(sunOf(P+n*.08)),0);}'],
+        daybake: [RKL_BAKE, 'uniform sampler2D tPaint;in vec3 P,N;flat in float K;\n' + RKL_NEAR + `void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.03:.16),c=texelFetch(tPaint,ivec2(gl_FragCoord.xy),0).rgb,g=vec3(0);float sky=dot(c,vec3(.33));
+ for(int i=0;i<int(misc.x);i++){vec3 l=La[i].xyz-P;float d2=dot(l,l);if(d2>420.)continue;vec3 u=l*inversesqrt(d2);float w=max(dot(n,u)*.9+.1,0.)*smoothstep(.12,.6,u.z)/(1.+d2*.13);if(w<.0015)continue;float v=0.;for(int k=0;k<6;k++){float f=float(k)*2.4;v+=clear(a,La[i].xyz+vec3(cos(f),sin(f),0.)*.30*sqrt((float(k)+.5)/6.));}c+=vec3(1.,.77,.52)*w*v*(Sun[5].w/6.);}
+ for(int i=0;i<8;i++){vec4 l=Mt[2*i],k=Mt[2*i+1];c+=k.rgb*l.w*reach(a,n,l.xyz,k.w,.4);}
+ // 24 ways from here, more of them the straighter they go: those that end on the ground bring its light along.
+ for(int i=0;i<24;i++){float z=1.-(float(i)+.5)/12.,f=float(i)*2.39996,r=sqrt(max(1.-z*z,0.));vec3 d=normalize(n*1.02+vec3(cos(f)*r,sin(f)*r,z));if(d.z>-.07)continue;float t=a.z/-d.z;if(t>14.)continue;vec3 q=a+d*t;if(clear(a,q+vec3(0,0,.04))<.5)continue;g+=textureLod(tPaint,floorUV.xy+(q.xy-hall.xy)*floorUV.zw,0.).rgb+Sun[3].rgb*sunBy(sunOf(vec3(q.xy,.03)));}
+ c+=Sun[1].rgb*g/24.+Sun[2].rgb*(.75+.25*n.z);o=vec4(sqrt(c/4.),sqrt(sky/4.));}`],
+        men: [RGL_HEAD + 'uniform highp sampler2D tPose;uniform int who[16];layout(location=0) in vec3 p;layout(location=2) in vec4 s;out vec2 Q;\n' + RBL_LOST + `void main(){int r=who[gl_InstanceID],a=int(s.x)*3,b=int(s.y)*3;vec4 q=vec4(p,1),w;for(int i=0;i<3;i++)w[i]=dot(mix(texelFetch(tPose,ivec2(b+i,r),0),texelFetch(tPose,ivec2(a+i,r),0),s.z),q);vec4 h=gone(r,int(s.x),p.z);if(h.w>.5)w=h;w.w=1.;
+ vec4 c=Sun[13+(r>>1)];Q=(vec2(dot(Sun[8],w),dot(Sun[9],w))-((r&1)==0?c.xy:c.zw))*Sun[11].yz;gl_Position=vec4((vec2(r&3,r>>2)+.5+Q)*.5-1.,dot(Sun[10],w)*2.-1.,1);}`, 'in vec2 Q;void main(){if(max(abs(Q.x),abs(Q.y))>.5)discard;o=vec4(0);}'],
+        // What somebody holds: Th: its place and turn, three rows; whose square.
+        held: [RGL_HEAD + `layout(location=0) in vec3 p;uniform vec4 Th[4];out vec2 Q;void main(){vec4 q=vec4(p,1),w=vec4(dot(Th[0],q),dot(Th[1],q),dot(Th[2],q),1);int r=int(Th[3].x);vec4 c=Sun[13+(r>>1)];Q=(vec2(dot(Sun[8],w),dot(Sun[9],w))-((r&1)==0?c.xy:c.zw))*Sun[11].yz;gl_Position=vec4((vec2(r&3,r>>2)+.5+Q)*.5-1.,dot(Sun[10],w)*2.-1.,1);}`, 'in vec2 Q;void main(){if(max(abs(Q.x),abs(Q.y))>.5)discard;o=vec4(0);}']
+    };
     Object.assign(RZ_SRC, RKL_SRC); RZ_UNITS.push('tTown', 'tFront', 'tGlow', 'tSky', 'tPaint', 'tMask');
 
     // ── On the graphics chip ──────────────────────────────────────────
@@ -19080,6 +19489,59 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     }
     // For an event's ready(G): asks for the bodies and the place, once; true when you can stand in it.
     function rkReady(G, id) { if (!G) return false; rzReady(G); if (!G.body) rblInit(G); if (!G.places || !G.places[id]) rkInit(G, id); return G.body.ready && G.at === id; }
+    // ── By day ────────────────────────────────────────────────────────
+    // day of rkDone: { top: how high things go, sky: d => [r, g, b] what the sky gives from the direction d, ground: [r, g, b] how much of its light the ground throws back, least: [r, g, b] in the darkest corner, lamps: how strong }.
+    // Its programs are RKL_DAY, in the place's src. px of the sun's picture, of one bit of the sky's, of people's; how many bits the sky has; how wide a man's square is, in m.
+    const RK_DAY = { sun: 2048, sky: 1024, men: 1024, ways: 63, wide: 2.8 };
+    // Three rows that turn a point into its place on a picture seen from the direction s (0–1 across, up and deep), so that all that stands on the ground's box [x0, y0, w, h] is on it.
+    function rkRows(s, [x0, y0, w, h], top, pad = 1) {
+        const r = pcNorm(Math.abs(s[2]) > 0.98 ? [1, 0, 0] : [-s[1], s[0], 0]), u = pcCross(s, r), q = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [i & 1 ? x0 + w + pad : x0 - pad, i & 2 ? y0 + h + pad : y0 - pad, i & 4 ? top : -0.5]);
+        const [[a, b], [c, d], [e, f]] = [r, u, s].map(v => { const l = q.map(p => pcDot(p, v)), lo = Math.min(...l); return [lo, Math.max(...l) - lo]; });
+        return [[...r.map(v => v / b), -a / b], [...u.map(v => v / d), -c / d], [...s.map(v => -v / f), (e + f) / f]];
+    }
+    // What to draw a depth picture into; the place as the frame block's sun sees it, into that.
+    function rkDeep(G, t) { const gl = G.gl, f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f }; }
+    function rkShade(G, to, n, f) {
+        const gl = G.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); gl.viewport(0, 0, n, n); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 2); if (f) f(); else { gl.useProgram(G.prog.suncast.p); gl.bindVertexArray(G.mesh.world.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.world.n); } gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    // Its light, once, in n steps (rglLoad): the sun's picture; the sky, bit by bit; the light map, in strips.
+    function rkLight(G, i, n) {
+        const gl = G.gl, B = G.hall, C = B.day, D = G.day || (G.day = {}), R = B.sun, N = RK_DAY.ways, strips = 6, ways = n - 1 - strips, sun = gl.TEXTURE0 + G.units.indexOf('tSun'), mesh = p => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n); };
+        const frame = rows => { B.sun = R.map((v, k) => rows[k] || v); rglBlock(G, null, B, 1, 1); B.sun = R; }, open = f => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, RG_ATLAS, RG_ATLAS); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.colorMask(true, true, true, true); };
+        if (!i) {
+            if (!D.sun) { D.sun = rkDeep(G, rglDepth(G, 'tSun', RK_DAY.sun)); D.men = rkDeep(G, rglDepth(G, 'tMen', RK_DAY.men)); } gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sun.t); frame({}); rkShade(G, D.sun, RK_DAY.sun);
+            D.sky = rkDeep(G, rglDepth(G, 'tSun', RK_DAY.sky)); D.sum = gl.createTexture(); D.into = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0 + G.units.indexOf('tPaint')); gl.bindTexture(gl.TEXTURE_2D, D.sum); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, RG_ATLAS, RG_ATLAS);
+            [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); gl.bindFramebuffer(gl.FRAMEBUFFER, D.into); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, D.sum, 0); open(D.into); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        } else if (i <= ways) for (let k = i - 1; k < N; k += ways) {
+            // Evenly over the half dome; each counts for as much of it as it stands for.
+            const z = (k + 0.5) / N, a = k * 2.39996, r = Math.sqrt(1 - z * z), d = [r * Math.cos(a), r * Math.sin(a), z]; gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sky.t);
+            frame({ 0: [...d, 2], 4: [...C.sky(d).map(v => v * 2 / N), 0], ...Object.fromEntries(rkRows(d, B.box, C.top).map((v, j) => [8 + j, v])), 11: [0, 0, 0, 1], 12: [1 / RK_DAY.sky, 0.0012, 0, 0] }); rkShade(G, D.sky, RK_DAY.sky);
+            open(D.into); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); mesh('daysky'); gl.disable(gl.BLEND);
+        } else {
+            const h = Math.ceil(Math.min(RG_ATLAS, B.used) / strips); gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sun.t); frame({ 1: [...C.ground, 0], 2: [...C.least, 0], 3: [...R[4].slice(0, 3).map(v => v * R[0][2]), 0], 5: [0, 0, 0, C.lamps || 4.6] });
+            open(G.fbo); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, (i - 1 - ways) * h, RG_ATLAS, h); mesh('daybake'); gl.disable(gl.SCISSOR_TEST); if (i === n - 1) { [D.sum, D.sky.t].forEach(t => gl.deleteTexture(t)); [D.into, D.sky.f].forEach(f => gl.deleteFramebuffer(f)); gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sun.t); }
+        }
+        gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    // Before a frame: where on the sun's picture everybody is, those in sight and near first; then their pictures.
+    function rkAim(G, view) {
+        const R = G.hall.sun, o = G.body && G.body.rows, n = view.bodies && G.body.ready ? Math.min(16, G.body.many || 0) : 0, at = p => [8, 9].map(k => R[k][0] * p[0] + R[k][1] * p[1] + R[k][2] * p[2] + R[k][3]), side = k => 1 / (Math.hypot(R[k][0], R[k][1], R[k][2]) * RK_DAY.wide);
+        for (let i = 0; i < n; i++) { const k = i * RBL_WIDE * 4, hip = o[k + 10] || o[k + 8] || o[k + 9] ? [0, 4, 8].map(j => 0.95 * o[k + j + 2] - 0.01 * o[k + j + 1] + o[k + j + 3]) : [o[k + 228], o[k + 229], 0.4], q = at(hip); R[13 + (i >> 1)].splice(i & 1 ? 2 : 0, 2, ...q); }
+        R[11][0] = n; R[11][1] = side(8); R[11][2] = side(9);
+    }
+    function rkCast(G, things) {
+        const gl = G.gl, D = G.day, B = G.hall, n = B.sun[11][0]; if (B.stale) { B.stale = false; rkShade(G, D.sun, RK_DAY.sun); } if (!n) return;
+        gl.activeTexture(gl.TEXTURE0 + G.units.indexOf('tPose')); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RBL_WIDE, n, gl.RGBA, gl.FLOAT, G.body.rows.subarray(0, n * RBL_WIDE * 4));
+        rkShade(G, D.men, RK_DAY.men, () => {
+            // Soldiers with helmet and vest, by a mesh of their own.
+            const P = G.prog.men, rows = Array.from({ length: n }, (_, i) => i), mate = i => G.body.worn[i] > 3 && G.mesh['mate-cast']; gl.useProgram(P.p); if (P.who === undefined) P.who = gl.getUniformLocation(P.p, 'who');
+            [['mate-cast', rows.filter(mate)], ['body-cast', rows.filter(i => !mate(i))]].forEach(([k, who]) => { if (!who.length) return; const m = G.mesh[k]; gl.bindVertexArray(m.vao); gl.uniform1iv(P.who, who); gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0, who.length); });
+            const h = G.prog.held, R = B.sun; if (!h) return; if (h.Th === undefined) h.Th = gl.getUniformLocation(h.p, 'Th'); gl.useProgram(h.p);
+            things.forEach(t => { const far = G.mesh[t.mesh.replace(/-open$|-far$/, '') + '-far'] || G.mesh[t.mesh]; if (!t.gun || !far) return; const at = [8, 9].map(k => R[k][0] * t.p[0] + R[k][1] * t.p[1] + R[k][2] * t.p[2] + R[k][3]); let who = -1, near = 0.45; for (let i = 0; i < n; i++) { const c = R[13 + (i >> 1)], j = i & 1 ? 2 : 0, d = Math.max(Math.abs(at[0] - c[j]) * R[11][1], Math.abs(at[1] - c[j + 1]) * R[11][2]); if (d < near) { near = d; who = i; } } if (who < 0) return;
+                const s = t.s || 1; gl.uniform4fv(h.Th, [0, 1, 2].flatMap(k => [t.m[k * 3] * s, t.m[k * 3 + 1] * s, t.m[k * 3 + 2] * s, t.p[k]]).concat([who, 0, 0, 0])); gl.bindVertexArray(far.vao); gl.drawElements(gl.TRIANGLES, far.body || far.n, gl.UNSIGNED_INT, 0); });
+        });
+    }
     // The cut-outs, before the bodies; the fires and their smoke, among what you can see through.
     function rkSolid(G, use) {
         const gl = G.gl, B = G.hall; if (!B.cuts.length) return; if (!B.fenced) { rglMesh(G, 'cuts', B.cuts, [[0, 3], [1, 3], [2, 1], [3, 2], [4, 2]]); B.fenced = true; }
@@ -19101,7 +19563,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             out[i] = t.x + u * c + v * s; out[i + 1] = t.y - u * s + v * c; out[i + 2] = w; const flank = Math.abs(out[i + 3] * c - out[i + 4] * s) > 0.5; if (INK[tile]) out[i + 6] = rkInk(tile, car && tile === 16 && !flank ? '#2C2420' : INK[tile]);
             if (car && tile === 16) { const X = out[i + 9] * 2048, Y = out[i + 10] * 2048, q = flank && [C.sedan, C.cop].find(q => q && X >= q[0] && X < q[0] + q[2] && Y > q[1] && Y < q[1] + q[3]); if (q) { out[i + 9] += (C.wreck[0] - q[0]) / 2048; out[i + 10] += (C.wreck[1] - q[1]) / 2048; } else if (Math.abs(X - 2048 * B.lamp[0]) < 2 && Math.abs(Y - 2048 * B.lamp[1]) < 2) { out[i + 9] = (C.wreck[0] + 317.44) / 2048; out[i + 10] = (C.wreck[1] + 77.44) / 2048; } }
         }
-        gl.bindBuffer(gl.ARRAY_BUFFER, G.mesh.world.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, a * 6 * n * 4, out);
+        gl.bindBuffer(gl.ARRAY_BUFFER, G.mesh.world.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, a * 6 * n * 4, out); B.stale = !!B.day;
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -19128,23 +19590,42 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     const RT_FIRES = [[20.4, 20.9, 0.95, 0.5], [30.6, 9.1, 0.95, 0.5], [14.6, 1.3, 0.95, 0.45], [9.5, 16.3, 0.85, 1.25], [24.0, 12.1, 0.1, 0.8], [4.3, 7.2, 1.1, 1.3], [-2.6, 15.0, 0.6, 2.2]];
     const RT_GLOWS = [[9.7, 20.6, 7.2, 1.5, 1, 0.16, 0.36, 0.10], [16, 19.9, 3.1, 1.9, 1, 0.80, 0.52, 0.16], [22.4, 9.0, 2.9, 1.2, 0.12, 0.95, 0.85, 0.16], [40.6, 21.0, 3.2, 1.2, 0.16, 1, 0.34, 0.16], [35.6, 4.6, 4.0, 1.9, 0.78, 0.92, 1, 0.11], [34.0, 21.0, 3.2, 0.9, 1, 0.22, 0.14, 0.18], [26, 27.6, 3.0, 0.9, 1, 0.12, 0.08, 0.16], [41.6, 9.2, 5.6, 0.7, 1, 0.45, 0.12, 0.20]];
 
+    // What there is to climb, as the rules know it and as it is drawn. Ledges over the shops [from x, to x, side: 1 north of the street, -1 south], awnings [from x, side], each 4 m long.
+    const RT_LEDGES = [[0, 10, 1], [10, 22, 1], [30, 44, 1], [0, 13, -1], [17, 28, -1]], RT_SHADES = [[0.667, 1], [30.5, 1], [8.75, -1], [18, -1]], RT_Y = s => (s > 0 ? 22 : 8);
+    // The lowest landings of the fire escapes [x0, x1, side].
+    const RT_BALCONIES = [[2.4, 5.8, -1], [31.6, 35, 1]];
+
     function rtWorld() {
-        const w = { W: 44, H: 30, solids: [], targets: [], call: {}, finish: [], start: [40.4, 16.1], face: -1.5708, lift: [24.4, 27.6, 26.2, 29], first: [[28.8, 15.9, 'officer'], [28.4, 19.3], [23.3, 12.6], [25.0, 13.8], [19.2, 17.2], [21.6, 19.0, 'crawler'], [16.4, 14.6]], gates: [[13.7, 1.9], [15.8, 4.4], [15.9, 6.6], [22.7, 26.3], [29.3, 25.3], [23.4, 23], [1.5, 11.6], [1.7, 14.8], [1.5, 17.9], [29, 0.9], [42.4, 1.2], [10.8, 8.7], [31.2, 21.4]] };
+        const w = { W: 44, H: 30, solids: [], targets: [], call: {}, finish: [], start: [40.4, 16.1], face: -1.5708, lift: [24.4, 27.6, 26.2, 29], out: { name: 'lift', open: 'The lift is open', leave: 'Doors closing', clear: 'The street is clear', at: [26, 27.6], lamps: [[24.8, 28.35, 2.45], [25.6, 28.35, 2.45], [26.4, 28.35, 2.45], [27.2, 28.35, 2.45]] }, first: [[28.8, 15.9, 'officer'], [28.4, 19.3], [23.3, 12.6], [25.0, 13.8], [19.2, 17.2], [21.6, 19.0, 'crawler'], [16.4, 14.6]], gates: [[13.7, 1.9], [15.8, 4.4], [15.9, 6.6], [22.7, 26.3], [29.3, 25.3], [23.4, 23], [1.5, 11.6], [1.7, 14.8], [1.5, 17.9], [29, 0.9], [42.4, 1.2], [10.8, 8.7], [31.2, 21.4]],
+            // Where a box of ammunition may stand after a wave; where one may come down from a plane.
+            caches: [[26, 24.8], [40.4, 3.2], [3.8, 18.9], [42.2, 20.6], [22.2, 9.3], [16.6, 20.8], [7.4, 10.1], [35.6, 21], [39.2, 12.8], [28.9, 3.4], [12.2, 17.2]], drops: [[14, 16.8], [19.4, 15.4], [28.2, 14.1], [37.4, 13.4], [9.9, 12.4], [32.4, 17.4], [4, 16.4]] };
         const { solid, at, turned } = rkStand(w);
-        w.casts = []; w.soft = true; w.at = (x, y) => (x >= 0 && x < 44 && ((y >= 8 && y < 22) || (y >= 22 && y < 29 && x >= 22 && x < 30) || (y >= 0 && y < 8 && ((x >= 13 && x < 17) || x >= 28))) ? '.' : ' ');
-        [[-2, 22, 22, 36], [30, 46, 22, 36], [22, 30, 29, 36], [-2, 13, -8, 8], [17, 28, -8, 8], [13, 17, -8, 0], [28, 46, -8, 0]].forEach(q => solid(...q, 12, 'stone')); solid(-3, 0.9, 8, 22, 3, 'metal', true); w.casts.push([-0.75, 15, 0, 1.1, 5.5, 3]); solid(43.4, 46, 0, 22, 2.6, 'fence', true);
+        w.casts = []; w.decks = []; w.soft = true; w.at = (x, y) => (x >= 0 && x < 44 && ((y >= 8 && y < 22) || (y >= 22 && y < 29 && x >= 22 && x < 30) || (y >= 0 && y < 8 && ((x >= 13 && x < 17) || x >= 28))) ? '.' : ' ');
+        // The houses; the bus; the fence, and nobody beyond it.
+        [[-2, 22, 22, 36], [30, 46, 22, 36], [22, 30, 29, 36], [-2, 13, -8, 8], [17, 28, -8, 8], [13, 17, -8, 0], [28, 46, -8, 0]].forEach(q => solid(...q, 12, 'stone'));
+        solid(-2, 0.5, 9.4, 20.6, 3.05, 'metal', true); w.casts.push([-0.75, 15, 0, 1.1, 5.5, 3]); solid(43.4, 43.85, 0, 22, 3.3, 'fence', true); solid(43.85, 46, 0, 22, 40, 'fence', true, { open: true, part: true });
+        // ── Up there ── boards to stand on: a middle, a yaw, half across, half along, how high, its rise a metre each way, how thick; what hangs from lo to h.
+        const deck = (x, y, a, hx, hy, z, sx, sy, t, kind, more) => w.decks.push(Object.assign({ x, y, a, hx, hy, z, sx, sy, t, kind }, more)), slab = (a, b, c, d, z, t, kind, sy = 0) => deck((a + b) / 2, (c + d) / 2, 0, (b - a) / 2, (d - c) / 2, z, 0, sy, t, kind), hang = (a, b, c, d, lo, h, kind) => solid(a, b, c, d, h, kind, true, { lo, part: true }), rail = (a, b, c, d, z) => hang(a - 0.02, b + 0.02, c - 0.02, d + 0.02, z + 0.45, z + 0.98, 'metal');
+        RT_LEDGES.forEach(([a, b, s]) => slab(a, b, RT_Y(s) - (s > 0 ? 0.55 : 0), RT_Y(s) + (s > 0 ? 0 : 0.55), 3.95, 0.23, 'stone')); RT_SHADES.forEach(([a, s]) => slab(a, a + 4, RT_Y(s) - (s > 0 ? 1.35 : -0.55), RT_Y(s) + (s > 0 ? -0.55 : 1.35), 2.66, 0.2, 'cloth', s * 0.522)); RT_SHADES.forEach(([a, s]) => hang(a, a + 4, RT_Y(s) - (s > 0 ? 0.5 : 0), RT_Y(s) + (s > 0 ? 0 : 0.5), 2.4, 3.72, 'wood'));
+        // The cinema's marquee, the hotel's sign, coolers under the windows; the station's roof, its board of prices; the tent.
+        slab(12.2, 19.8, 19.75, 21.98, 4.45, 1.15, 'metal'); hang(12.2, 19.8, 19.75, 21.98, 3.3, 4.4, 'metal'); hang(9.52, 9.72, 20.72, 21.92, 4.6, 9.4, 'metal'); [20.8, 35.83].forEach(x => hang(x - 0.36, x + 0.36, 21.58, 22, 4.57, 5.05, 'metal'));
+        slab(30.6, 40.6, 2.2, 7.4, 4.75, 0.6, 'metal'); hang(30.6, 40.6, 2.2, 7.4, 4.15, 4.7, 'metal'); hang(41.2, 43, 9.08, 9.32, 4.3, 8.4, 'metal');
+        [-1, 1].forEach(e => slab(22, 25.3, 25.6 + 0.625 * e - 0.625, 25.6 + 0.625 * e + 0.625, 0.95, 0.12, 'cloth', -1.52 * e));
+        // The landings, with the rail along them.
+        RT_BALCONIES.forEach(([a, b, s]) => { const y = RT_Y(s) - s * 1.05; slab(a, b, Math.min(y, RT_Y(s)), Math.max(y, RT_Y(s)), 4.4, 0.05, 'metal'); rail(a, b, y, y, 4.4); });
         // A car is a boot, a cabin, a bonnet.
         w.things = RT_CARS.map(([x, y, yaw, , , what], i) => ({ kind: 'car', i, x, y, yaw, what })).filter(t => t.what !== 'burnt').concat(RT_BOMBS.map(([x, y], i) => ({ kind: 'barrel', i: 20 + i, x, y, yaw: 0 })));
         RT_CARS.forEach(([x, y, a], i) => [[-1.6, 0.68, 0.98, 0.9], [-0.15, 0.78, 1.4, 1.36], [1.55, 0.74, 0.92, 0.82]].forEach(([t, l, h, c]) => turned(x + Math.sin(a) * t, y + Math.cos(a) * t, a, 0.8, l, h, 'metal', c, i)));
-        RT_WALLS.forEach(([x, y, a]) => turned(x, y, a, 0.22, 1, 0.84, 'stone', 0.8)); [[2.7, 20.9, 1.7, 0.8], [1.5, 9.6, 0.7, 1.2], [28.7, 27.4, 0.9, 1.0]].forEach(([x, y, a, b]) => at(x, y, a, b, 0.7, 'heap', true));
+        RT_WALLS.forEach(([x, y, a]) => turned(x, y, a, 0.22, 1, 0.84, 'stone', 0.8)); [[2.3, 20.95, 2.1, 0.95], [1.15, 9.4, 1.05, 1.4], [28.7, 27.4, 0.9, 1.0]].forEach(([x, y, a, b]) => at(x, y, a, b, 0.7, 'heap', true));
         RT_BINS.forEach(([x, y, a]) => turned(x, y, a, 0.92, 0.46, 1.25, 'metal', 1.1)); RT_BARRELS.forEach(([x, y]) => at(x, y, 0.27, 0.27, 0.9, 'barrel')); RT_BOMBS.forEach(([x, y], i) => at(x, y, 0.27, 0.27, 0.9, 'barrel', false, { thing: 20 + i })); [[33.6, 5.9], [37.6, 5.9]].forEach(([x, y]) => at(x, y, 0.45, 0.32, 1.6, 'metal'));
         RT_LAMPS.concat(RT_DEAD).forEach(([x, y, , q]) => at(x, y + (q > 0 ? 0.55 : -0.55), 0.09, 0.09, 5, 'pole', true)); [[31.6, 5.9], [39.6, 5.9]].forEach(([x, y]) => at(x, y, 0.18, 0.18, 4, 'pole', true)); [[24.45, 27.6], [27.55, 27.6]].forEach(([x, y]) => at(x, y, 0.12, 1.2, 3.2, 'cage', true));
         // The hydrant, the letter box, the trees.
         [[24.8, 9.7, 0.12, 0.12, 0.74, 'metal'], [36.975, 20.425, 0.275, 0.225, 1.25, 'metal'], [24.6, 9, 0.13, 0.13, 5, 'wood'], [7.6, 20.8, 0.12, 0.12, 5, 'wood']].forEach(q => at(...q, true));
         w.top = rtTop(w); return w;
     }
-    const rtTop = w => rkTop(w, { cars: RT_CARS, walls: RT_WALLS, bins: RT_BINS, heaps: RT_HEAPS });
-    RK_PLACES.town = { name: 'The Street', world: rtWorld };
+    // Over the bus it is its roof.
+    const rtTop = w => { const low = rkTop(w, { cars: RT_CARS, walls: RT_WALLS, bins: RT_BINS, heaps: RT_HEAPS }); return (x, y) => { const h = low(x, y); return h < 99 ? h : x > -2 && x < 0.5 && y > 9.4 && y < 20.6 ? 3.05 : 99; }; };
+    RK_PLACES.town = { name: 'The Street', room: 'street', world: rtWorld };
 
     // ── What stands there ─────────────────────────────────────────────
     // Tiles: 0 tarmac, 1 pavement, 2 brick, 3 concrete, 4 plaster, 5 shutter, 6 boards, 7 rubble, 8 painted metal, 9 cloth, 10 dark glass, 11 chain link.
@@ -19183,7 +19664,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
                 pic(at(s - 0.58, z, 0.02), U(1.16), up(1.74), o.burn && f === 0 && c === o.burn - 1 ? 'win7' : k, '#FFFFFF', f ? 2 : 4); if (f < 3) { slab(s - 0.7, s + 0.7, z - 0.13, z, 0.13, trim, 2, 2); slab(s - 0.7, s + 0.7, z + 1.74, z + 1.92, 0.07, trim, 2, 2); }
                 if (f < 2 && rnd() < 0.2) { slab(s - 0.36, s + 0.36, z + 0.02, z + 0.5, 0.42, STEEL, 2, 3); pic(at(s - 0.36, z + 0.02, 0.43), U(0.72), up(0.48), 'cooler', '#FFFFFF', 4); }
             }
-            slab(-0.05, L + 0.05, 3.72, 3.95, 0.3, trim, 2, 3); slab(-0.1, L + 0.1, top - 0.25, top + 0.2, 0.42, trim, 2, 2); slab(0, L, top + 0.2, top + 0.75, 0.1, wall, 2, 1.5);
+            slab(-0.05, L + 0.05, 3.72, 3.95, 0.55, trim, 2, 3); slab(-0.1, L + 0.1, top - 0.25, top + 0.2, 0.42, trim, 2, 2); slab(0, L, top + 0.2, top + 0.75, 0.1, wall, 2, 1.5);
             return { at, U, up, top, out, slab };
         };
         const brick = h => rkInk(2, h), plaster = h => rkInk(4, h), stone = h => rkInk(3, h);
@@ -19345,6 +19826,1091 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     const rtWreck = rkWreck;
 
     // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE ISLAND (a fishing harbour at dusk, for the zombies; on range-gl.js and range-place.js)
+    // ═══════════════════════════════════════════════════════════════════
+    // Wrackholm: a coast road from its broken causeway to the ferry; an inn, a chapel in its ring of graves, a cottage, a boat shed and a net yard, the sea all round, a light on
+    // its skerry. x runs east, y north, metres; where you walk it is flat, what lies lower or higher is only drawn.
+    //   riWorld    the place as the rules know it: what stands in the way, where you start, where they come in, the ferry out; riTop how high things look
+    //   riBuild    the same as things to draw; riMarks what lies on the ground; riSheet its pictures; riGround what the ground is made of where, riSky its horizon
+    //   RI_SRC     itile (surfaces), ibake (the light, with roofs), isle, iland (the ground), icut and inet (cut-outs), isea, isky, ibeam and ieye (the lighthouse)
+    // The shore, against the clock from the ferry: [x, y, what stops you from here to the next: 0 the water's edge, else rocks so high; how it looks: 0 not at all, 1 a beach, 2 rocks, 3 a slipway, 4 a cliff].
+    const RI_SHORE = [[3, 1, 0, 0], [21.5, 1, 0, 0], [21.5, 5.4, 0, 2], [23.4, 4.2, 0, 2], [25, 3.5, 0, 3], [30, 3.5, 0, 1], [32.4, 4.5, 0, 1], [35.6, 3.7, 0, 1], [40.6, 3.7, 0, 1], [44, 4.9, 1.9, 4], [45.7, 7, 2.2, 4], [46.9, 10.4, 2.4, 4], [49.5, 11.2, 0, 0], [49.5, 16.2, 0, 2],
+        [48.9, 17.4, 0, 2], [49.5, 22, 0, 2], [49, 27.4, 2.6, 4], [47.6, 31.2, 2.8, 4], [43.6, 33.6, 2.8, 4], [38.6, 34, 0, 2], [36.3, 33.2, 0, 2], [36.3, 28.6, 0, 2], [35.1, 27.4, 0, 2], [34.1, 28.6, 0, 2], [34.1, 33.4, 2.4, 4], [29.4, 34.2, 2.8, 4], [23, 33.6, 2.8, 4], [17, 32.9, 2.8, 4], [10.6, 32.4, 2.4, 4], [6.6, 30.6, 0, 2], [4, 27.2, 0, 2], [2.9, 23.4, 0, 2], [2.3, 20, 0, 2], [1, 17, 0, 2], [1, 12, 0, 2], [3, 10, 0, 0]];
+    // The harbour's basin; the ferry's deck across its mouth; the planks over the inlet in the north: x0, x1, y0, y1.
+    const RI_BASIN = [6.5, 18, 6, 10], RI_FERRY = [6.2, 18.3, 1, 6], RI_PLANKS = [34, 36.4, 30.4, 32.2];
+    // The coast road's middle, from the causeway to the quay, and how wide it is.
+    const RI_ROAD = [[56, 12.6], [49.5, 13.7], [43.4, 15.6], [37.6, 17.6], [32, 18.7], [26.4, 18.4], [20.6, 16.9], [14.6, 15.3], [9, 14.9], [5, 13.4], [4.7, 9.6]], RI_WIDE = 4.4;
+    // Houses: x0, x1, y0, y1, how thick their walls are, how high to the eaves, which way the ridge runs, and the ways in: [side, from, to, how high its sill is]. head: how high its doors are; stacks: chimneys on the ridge;
+    // bare: no ceiling, you look up into its roof; of: what its walls and its roof are.
+    const RI_HOUSES = {
+        inn: { at: [7, 15, 18.7, 23.7], t: 0.3, h: 2.8, ridge: 'x', stacks: [7.6, 14.4], gaps: [['s', 10.45, 12.05, 0], ['n', 8.95, 10.55, 0], ['w', 20.45, 21.55, 0.95]] },
+        chapel: { at: [24, 31, 24.6, 28.8], t: 0.35, h: 3, ridge: 'x', head: 2.35, bare: true, gaps: [['w', 25.95, 27.55, 0], ['s', 27.95, 29.55, 0]] },
+        cottage: { at: [38, 45, 23.2, 27.7], t: 0.3, h: 2.4, ridge: 'x', stacks: [38.6], gaps: [['s', 41.45, 43.05, 0], ['n', 39.45, 41.05, 0], ['e', 24.95, 26.05, 0.95], ['w', 24.95, 26.05, 0.95]] },
+        shed: { at: [23, 31, 6, 14.5], t: 0.2, h: 3.4, ridge: 'y', head: 2.9, bare: true, of: ['wood', 'metal'], gaps: [['n', 24.95, 29.05, 0], ['s', 24.45, 30.05, 0], ['w', 10.45, 12.55, 0], ['e', 8.45, 10.55, 0]] }
+    };
+    // Closed ones: x, y, yaw, half across, half along, how high to the eaves, from there to the ridge along their own y, what their walls and their roof are: the harbour office, the inn's wash-house, the cottage's store, two net sheds; a boat upside down.
+    const RI_HUTS = [[2.9, 13.6, 0, 1.3, 1.2, 3, 0.9, 'stone', 'stone'], [7.72, 27.35, 0, 1.15, 1.05, 2.4, 0.6, 'stone', 'metal'], [37.9, 29.5, 0.06, 0.9, 1, 2.3, 0.55, 'wood', 'metal'], [35.9, 11.9, 0.3, 1, 1.1, 6, 1.2, 'wood', 'wood'], [40.1, 10.3, 0.3, 1, 1.1, 6.6, 1.2, 'wood', 'wood'], [45, 8.8, -0.4, 1.2, 1.7, 2.2]];
+    // Walls, from point to point, 0 a gap: 'white' rendered, over your head; 'dry' stones laid without mortar, to climb: [how thick, how high].
+    const RI_WALLS = [
+        ['white', [7, 23.7], [6, 23.7], [5.9, 24.4], 0, [5.45, 26.8], [5.2, 28.4], [12.2, 28.85], 0, [14.5, 29.05], [18.4, 29.3], [18.2, 24.7]], ['dry', [18.1, 22.3], [17.8, 18.9], [15, 18.8]],
+        ['dry', [30.7, 21.8], [28.5, 21.25], 0, [26.2, 21.15], [23.6, 21.9], [21.6, 23.7], [21, 25.5], 0, [21.05, 27.9], [21.7, 29.2], [23.8, 30.8], [27, 31.4], [29.4, 31.2]], ['dry', [33.5, 27.4], [33.4, 25.4], [32.6, 23.4], [30.7, 21.8]],
+        ['dry', [38.1, 20.75], [36.4, 21.2], [36, 24.6], 0, [36.15, 27], [36.7, 28.4]], ['dry', [40.5, 20.1], [46.8, 18.4], [46.9, 24], 0, [46.65, 26.4], [46.2, 30], [43.4, 30.9], 0, [41.1, 31.1], [37, 30.9]],
+        ['white', [33.4, 15.6], [35.2, 15.2], 0, [37.5, 14.5], [41, 13.4]], ['dry', [41.1, 13.4], [47, 11.6]]
+    ];
+    const RI_WALL = { white: [0.3, 2.1], dry: [0.44, 1] };
+    // Boats on land: x, y, yaw, half across, half along, how high the gunwale is. As they are drawn: how high they stand, half their width, half their length, how high their side is; a cabin on the deck [y, half across, half along, from, how high],
+    // or none, and you look into it. How far a side stands out at s (-1 the stern, 1 the bow), how high its rail is there.
+    const RI_BOATS = [[27, 10.4, 0.05, 1.05, 2.9, 1.95], [34.8, 7.7, 0.42, 0.95, 2.3, 1.3], [40.6, 6.8, -0.85, 1.1, 2.8, 2.05], [34.4, 5.4, 1.3, 0.8, 1.9, 0.8]];
+    const RI_HULLS = [[0.42, 1.12, 2.95, 1.42, [-1.1, 0.6, 0.62, 1.3, 1.15]], [0.35, 0.98, 2.3, 0.95], [0.5, 1.16, 2.85, 1.45, [-0.9, 0.66, 0.7, 1.35, 1.25]], [0, 0.76, 1.85, 0.66]];
+    const riWide = (B, s, stern = 0.62) => B * (s > 0 ? Math.pow(Math.max(0, 1 - Math.pow(s, 2.3)), 0.8) : 1 - (1 - stern) * s * s), riRail = (D, s) => D * (1 + (s > 0 ? 0.34 : 0.12) * s * s);
+    const RI_CARS = [[34, 17.2, 1.55, 'cop', '#9FB0A4', 'pickup'], [19.6, 17.1, -2.0, 'sedan', '#B9A98A'], [9.2, 3.5, 1.5708, 'sedan', '#6E2F2A'], [48.4, 13.5, 0.3, 'wreck', '#5A4A42', 'burnt']];
+    const RI_BOMBS = [[9.6, 29.9], [16.9, 27.9], [25.2, 20.4], [34.6, 24], [48, 21.4], [38.9, 14.9], [29.8, 15.4], [34.6, 11.3], [5.9, 10.7], [17.5, 5.4], [18.6, 10.8], [19.2, 11.2], [42.6, 10], [4.9, 17]];
+    const RI_BARRELS = [[22.4, 14.9], [48.8, 16.4], [31.9, 29.9]];
+    // Lobster pots and fish boxes: x, y, yaw, half across, half along, how high. Graves: x, y. Net racks: from, to. Boulders to climb: x, y, half across, half along, how high.
+    const RI_STACKS = [[19.9, 8.4, 0.1, 0.5, 0.95, 0.74], [7.7, 11.8, 0, 0.45, 0.75, 1], [16.4, 13.2, 0.5, 0.6, 0.6, 0.75], [33.1, 12.6, 0.2, 0.5, 1, 1.08], [16.4, 21.2, 0, 0.5, 0.5, 0.75], [4.6, 5.2, 0, 0.45, 0.8, 0.74]];
+    // Something to step up on where the eaves are high: fish boxes by the harbour office and the boat shed, a table tomb by the chapel [x, y, half across, half along, how high].
+    const RI_STEPS = [[4.72, 12.74, 0.06, 0.34, 0.24, 0.5], [31.86, 13.56, -0.04, 0.36, 0.5, 0.75]], RI_TOMB = [27.75, 29.5, 0.95, 0.42, 0.76];
+    const RI_GRAVES = [[22.6, 24.4], [22.7, 28.5], [24.4, 23], [26, 22.7], [27.4, 23.4], [29.9, 23.2], [31.3, 24], [32.3, 26], [25.1, 30], [27.6, 30.1]];
+    const RI_RACKS = [[35.6, 5.5, 38.9, 5.2]];
+    const RI_BOULDERS = [[15.8, 30.9, 0.9, 0.7, 1.1], [31.8, 32.2, 0.9, 0.7, 1.2], [48.2, 25.6, 0.6, 0.9, 1.2], [4.3, 22.2, 0.8, 0.6, 0.9], [2.2, 17.4, 0.7, 0.8, 1.2], [22.3, 7.1, 0.55, 0.6, 0.7]];
+    // The fish market's posts; lamps [x, y, how high]; the cross on its steps, where the road is widest.
+    const RI_POSTS = [[8.4, 11], [11.2, 11], [14, 11], [8.4, 13], [11.2, 13], [14, 13]], RI_LAMPS = [[21.2, 13.2, 4.2], [32.4, 15.4, 4.2], [42.2, 18.7, 4.2], [18.6, 1.5, 3.6], [5.9, 1.5, 3.6]], RI_CROSS = [29.8, 18.1];
+    // The piers where a white wall ends; the churchyard's gate; kegs.
+    const RI_PIERS = [[5.9, 24.4], [5.45, 26.8], [12.2, 28.85], [14.5, 29.05], [35.2, 15.2], [37.5, 14.5]], RI_GATE = [27.35, 21.2], RI_KEGS = [[17.6, 25.5], [17.55, 26.15], [17.6, 24.95], [15.5, 23.2], [37.6, 23.7]];
+
+    const riOblong = ([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]];
+    function riWorld() {
+        const w = { W: 50, H: 35, solids: [], decks: [], casts: [], targets: [], call: {}, finish: [], soft: true, start: [43.2, 15.7], face: -1.26, lift: [12.6, 15.8, 2.1, 5.8], wet: true, sides: 0.14, out: { name: 'ferry', open: 'The ferry is in', leave: 'Casting off', clear: 'The shore is clear', at: [14.2, 4], lamps: [[12.7, 5.9, 1.15], [14.2, 5.9, 1.15], [15.7, 5.9, 1.15], [12, 1.95, 2.4]] }, first: [[31.4, 20.4, 'officer'], [30.6, 16.8], [26.6, 19.4], [27.4, 16.8], [23.4, 18.6], [24.8, 16.6, 'crawler'], [21.6, 19.6]],
+            gates: [[47.4, 29.2], [44.4, 31.9], [39, 32.8], [30.6, 33.2], [20.4, 32], [12, 31], [4.6, 26], [3.8, 20.8], [2, 15.8], [20.6, 1.9], [21.8, 6.2], [27.4, 4], [32.4, 5.8], [40.6, 4.4], [43.8, 6.6], [37.8, 13.4], [6.9, 25], [14, 22.4], [29.4, 27.9], [44.2, 26.7], [39.6, 30.2], [24, 13.6]],
+            // Boxes of ammunition: after a wave, from a plane. The land as the map in the corner shows it.
+            caches: [[10.8, 21.4], [41.2, 25.4], [29.6, 11.6], [17.4, 3.4], [11.4, 14.6], [24.4, 32.6], [4.4, 7.6], [44.6, 29.1], [19.2, 26.4], [32.6, 29], [27.6, 26.3]], drops: [[22.4, 20], [13.2, 16.8], [26.6, 17.2], [37.8, 19.2], [8, 16.4], [33.2, 22], [40.8, 16.8]], land: { on: [RI_SHORE, riOblong(RI_PLANKS)], off: [riOblong(RI_BASIN)] } };
+        const { solid, at, turned } = rkStand(w), block = (x, y, yaw, hx, hy, h, kind) => { if (yaw) turned(x, y, yaw, hx, hy, h, kind); else { w.casts.push([x, y, 0, hx, hy, h]); at(x, y, hx, hy, h, kind, true, { part: true }); } };
+        // A long thing from a to b, t thick, in as many boxes as keep it within dev / 2 of where it is drawn.
+        const run = (a, b, t, h, kind, more, dev = 0.14) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = Math.abs(b[0] - a[0]) / l, v = Math.abs(b[1] - a[1]) / l, n = Math.max(1, Math.ceil(l * u * v / dev)), p = l / n * u * v / 2; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n; at(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, (u * l / n + v * t) / 2 - (u > v ? 0 : p / v), (v * l / n + u * t) / 2 - (u > v ? p / u : 0), h, kind, true, Object.assign({ part: true }, more)); } };
+        const cast = (a, b, t, h) => w.casts.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[0] - a[0], b[1] - a[1]), t / 2, Math.hypot(b[0] - a[0], b[1] - a[1]) / 2 + t * 0.4, h]);
+        // Boards to stand on, w.decks: a middle, a yaw, half across, half along, how high, its rise a metre each way, how thick. Two that meet at a ridge zr high along their own y, each so wide. What hangs from lo to h.
+        const deck = (x, y, a, hx, hy, z, sx, sy, t, kind, more) => w.decks.push(Object.assign({ x, y, a, hx, hy, z, sx, sy, t, kind }, more)), hang = (x0, x1, y0, y1, lo, h, kind) => solid(x0, x1, y0, y1, h, kind, true, { lo, part: true });
+        const roof = (x, y, a, wide, hy, zr, fall, t, kind) => [-1, 1].forEach(e => deck(x + e * wide / 2 * Math.cos(a), y - e * wide / 2 * Math.sin(a), a, wide / 2, hy, zr - fall * wide / 2, -e * fall, 0, t, kind));
+
+        // ── The shore ──
+        const S = RI_SHORE, B = RI_BASIN, P = RI_PLANKS, land = new Set(), inside = (x, y) => { let odd = false; for (let i = 0, j = S.length - 1; i < S.length; j = i++) if ((S[i][1] > y) !== (S[j][1] > y) && x < (S[j][0] - S[i][0]) * (y - S[i][1]) / (S[j][1] - S[i][1]) + S[i][0]) odd = !odd; return odd; };
+        for (let y = 0; y < w.H; y++) for (let x = 0; x < w.W; x++) if (!(x >= B[0] && x + 1 <= B[1] && y >= B[2] && y + 1 <= B[3]) && [[0.5, 0.5], [0.08, 0.08], [0.92, 0.08], [0.08, 0.92], [0.92, 0.92]].some(([a, b]) => inside(x + a, y + b) || (x + a > P[0] && x + a < P[1] && y + b > P[2] && y + b < P[3]))) land.add(x + 100 * y);
+        w.at = (x, y) => (land.has(x + 100 * y) ? '.' : ' ');
+        // Its edge: nobody goes on, whatever flies does (open). Where the planks lie and where the deckhouse stands it is cut. Rocks can be climbed: a face, and from there a slope as steep as they are drawn.
+        const edge = (a, b, h) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), T = h || a[0] < 33 || a[0] > 37 || a[1] < 27 ? 1.5 : 1, n = [(b[1] - a[1]) / l * T / 2, (a[0] - b[0]) / l * T / 2], p = [a[0] + n[0], a[1] + n[1]], q = [b[0] + n[0], b[1] + n[1]]; run(p, q, T, h ? 1.9 : 9, h ? 'rock' : 'sea', h ? {} : { open: true }, 0.3); if (h) { cast(p, q, T, h); deck((a[0] + b[0]) / 2 + 1.24 * n[0], (a[1] + b[1]) / 2 + 1.24 * n[1], Math.atan2(b[0] - a[0], b[1] - a[1]), 0.58, l / 2 + 0.3, 2.7, 1, 0, 0.5, 'stone'); } };
+        S.forEach(([x, y, h], i) => { const [X, Y] = S[(i + 1) % S.length]; if (x === X && x > 33 && x < 37) { const d = Math.sign(Y - y), p = d > 0 ? P[2] : P[3], q = d > 0 ? P[3] : P[2]; edge([x, y], [x, p], 0); edge([x, q], [x, Y], 0); } else if (!i) { edge([x, y], [10.45, y], 0); edge([13.55, y], [X, Y], 0); } else edge([x, y], [X, Y], h); }); [P[2], P[3]].forEach((y, i) => at((P[0] + P[1]) / 2, y + (i ? 0.1 : -0.1), (P[1] - P[0]) / 2, 0.1, 9, 'sea', true, { open: true }));
+        solid(...B, 9, 'sea', true, { open: true });
+
+        // ── Houses, huts, walls ──
+        Object.values(RI_HOUSES).forEach(({ at: [x0, x1, y0, y1], t, h, ridge, gaps, head = 2.15, stacks = [], of: [wall, top] = ['stone', 'stone'] }) => {
+            const rx = ridge === 'x', X = (x0 + x1) / 2, Y = (y0 + y1) / 2, half = (rx ? y1 - y0 : x1 - x0) / 2, long = (rx ? x1 - x0 : y1 - y0) / 2, rise = 0.8 * half, zr = h + rise + 0.07, n = Math.round(rise / 0.3), put = (a, b, c, d, lo, hi) => (lo ? hang(a, b, c, d, lo, hi, wall) : solid(a, b, c, d, hi, wall));
+            const side = (s, a, b, f) => { let from = a; gaps.filter(g => g[0] === s).forEach(([, g0, g1, sill]) => { f(from, g0, 0, h); if (sill) f(g0, g1, 0, sill); else f(g0, g1, head, h); from = g1; }); f(from, b, 0, h); };
+            side('s', x0, x1, (a, b, ...z) => put(a, b, y0, y0 + t, ...z)); side('n', x0, x1, (a, b, ...z) => put(a, b, y1 - t, y1, ...z)); side('w', y0 + t, y1 - t, (a, b, ...z) => put(x0, x0 + t, a, b, ...z)); side('e', y0 + t, y1 - t, (a, b, ...z) => put(x1 - t, x1, a, b, ...z));
+            // Its roof; its gables, in steps under that; its chimneys.
+            roof(X, Y, rx ? Math.PI / 2 : 0, half + 0.32, long + 0.22, zr, 0.8, 0.2, top); for (let i = 1; i < n; i++) { const k = half * (1 - i / n) + 0.08, z = [h + rise * (i - 1) / n, h + rise * i / n]; [-long, long - t].forEach(e => (rx ? hang(X + e, X + e + t, Y - k, Y + k, ...z, wall) : hang(X - k, X + k, Y + e, Y + e + t, ...z, wall))); }
+            stacks.forEach(q => hang(q - 0.33, q + 0.33, Y - 0.33, Y + 0.33, zr - 0.6, zr + 0.85, 'stone'));
+        });
+        // The bell over the chapel's west gable.
+        hang(23.94, 24.4, 26.2, 27.2, 4.38, 5.83, 'stone');
+        RI_HUTS.forEach(([x, y, a, hx, hy, h, r, wall, top]) => {
+            const S = Math.sin(a), C = Math.cos(a), put = (u, v, ...q) => deck(x + u * C + v * S, y - u * S + v * C, a, ...q), box = (u, v, hx, hy, lo, h) => hang(x + u * C + v * S - hx, x + u * C + v * S + hx, y - u * S + v * C - hy, y - u * S + v * C + hy, lo, h, wall);
+            // The boat upside down: round, in five boards.
+            if (!r) { turned(x, y, a, hx, hy, 1.2, 'wood', h); [-1.2, -0.4, 0.4].forEach(v => box(0, v, 0.5, 0.5, 1.2, 1.75)); roof(x - 0.45 * S, y - 0.45 * C, a, 0.75, 1.45, 2.1, 0.32, 0.3, 'wood'); [-1, 1].forEach(e => put(0.95 * e, -0.45, 0.2, 1.45, 1.55, -1.25 * e, 0, 0.3, 'wood')); put(0, 1.33, 0.5, 0.33, 1.72, 0, -0.95, 0.3, 'wood'); return; }
+            block(x, y, a, hx, hy, h, wall); roof(x, y, a, hx + 0.2, hy + 0.2, h + r + 0.05, r / hx + 0.05 / (hx + 0.2), 0.05, top); for (let n = Math.round(r / 0.3), i = 1; i < n; i++) { const k = hx * (1 - i / n), z = [h + r * (i - 1) / n, h + r * i / n]; if (a < 0.1) box(0, 0, k, hy, ...z); else [-0.7, 0, 0.7].forEach(v => box(0, v * hy, Math.min(k, 0.36), 0.36, ...z)); }
+            // A net shed's landing, and the ladder from there to its roof.
+            if (h > 5) { put(0, -hy - 0.35, 0.6, 0.35, 2, 0, 0, 0.06, 'wood'); put(0.78, -hy - 0.12, 0.26, 0.12, h + r + 0.05 - 0.78 * (r / hx + 0.05 / (hx + 0.2)), 0, 0, 0.06, 'wood', { reach: 5 }); }
+        });
+        RI_WALLS.forEach(([k, ...l]) => { const [t, h] = RI_WALL[k]; for (let i = 1; i < l.length; i++) if (l[i - 1] && l[i]) { run(l[i - 1], l[i], t, k === 'dry' ? h + 0.14 : h + 0.05, 'stone'); cast(l[i - 1], l[i], t, h); } }); RI_PIERS.forEach(([x, y]) => at(x, y, 0.24, 0.24, 2.45, 'stone', true, { part: true }));
+        // The churchyard's gate, the fish market's roof.
+        [-1.02, 1.02].forEach(e => at(RI_GATE[0] + e, RI_GATE[1], 0.09, 0.28, 2.2, 'wood', true, { part: true })); roof(...RI_GATE, 0, 1.45, 0.75, 2.95, 0.62, 0.05, 'stone'); roof(11.2, 12, Math.PI / 2, 1.55, 3.6, 3.6, 0.58, 0.06, 'metal');
+        // Inside: the bar and two tables; the pews and the altar; a table and a bed; the bench.
+        [[12.7, 13.25, 19, 22, 1.05], [8, 9, 19.6, 20.3, 0.78], [8.2, 9.1, 22.3, 23, 0.78], [25.9, 26.3, 27.6, 28.45, 0.85], [27.1, 27.5, 27.6, 28.45, 0.85], [25.9, 26.3, 24.95, 25.5, 0.85], [30, 30.55, 25.9, 27.5, 0.95], [43.4, 44.6, 23.6, 24.3, 0.78], [38.4, 39.2, 26.4, 27.3, 0.6], [23.2, 23.9, 6.6, 9.6, 0.95]].forEach(q => solid(...q, 'wood')); solid(14.35, 14.7, 19.2, 22.7, 0.95, 'wood', true);
+
+        // ── What stands about ──
+        // Boats: full up to the deck, or to the thwarts; boards for the deck as it rises to the bow, or along the rail; the cabin.
+        RI_BOATS.forEach(([x, y, a, hx, hy, h], i) => {
+            const [z0, B, L, D, cabin] = RI_HULLS[i], S = Math.sin(a), C = Math.cos(a), to = (u, v) => [x + u * C + v * S, y - u * S + v * C], z = s => z0 + riRail(D, s) - (cabin ? 0.12 : 0), full = cabin ? z0 + D - 0.14 : z0 + 0.62 * D + 0.05, bar = (p, q, u, w, hx, t) => { const l = Math.hypot(w - u, (q - p) * L); deck(...to((u + w) / 2, (p + q) / 2 * L), a + Math.atan2(w - u, (q - p) * L), hx, l / 2, (z(p) + z(q)) / 2, 0, (z(q) - z(p)) / l, t, 'wood'); };
+            turned(x, y, a, hx * 0.9, hy * 0.92, full, 'wood', h); if (!cabin) { [[-1, -0.45], [-0.45, 0.35], [0.35, 0.72], [0.72, 0.98]].forEach(([p, q]) => [-1, 1].forEach(e => bar(p, q, e * riWide(B, p), e * riWide(B, q), 0.07, 0.12))); return; }
+            [[-0.98, 0.2, 0.9], [0.2, 0.6, 0.84], [0.6, 0.94, 0.48]].forEach(([p, q, k]) => bar(p, q, 0, 0, B * k, 0.12)); const [v, W, l, from, high] = cabin; deck(...to(0, v + 0.02), a, W + 0.08, l + 0.1, z0 + from + high + 0.07, 0, 0, high + 0.07, 'metal'); [-1, 1].forEach(e => [-1, 1].forEach(f => { const [p, q] = to(e * W / 2, v + f * l / 2); hang(p - 0.3, p + 0.3, q - 0.3, q + 0.3, z0 + from, z0 + from + high, 'metal'); }));
+        });
+        RI_STACKS.concat(RI_STEPS).forEach(q => block(...q, 'wood')); at(...RI_TOMB, 'stone'); RI_GRAVES.forEach(([x, y]) => at(x, y, 0.3, 0.09, 0.85, 'stone')); RI_BOULDERS.forEach(([x, y, a, b, h]) => { at(x, y, a * 0.72, b * 0.44, h, 'rock', true); at(x, y, a * 0.44, b * 0.72, h, 'rock', true); });
+        // Benches, kegs, a barrow, the peat.
+        [[12.6, 14.3, 18.16, 18.52, 0.47], [39.9, 41.3, 22.76, 23.12, 0.47], [16.75, 17.45, 19.85, 20.55, 0.55], [45.85, 46.4, 27.1, 29.7, 0.5]].forEach(q => solid(...q, 'wood', true, { part: true })); RI_KEGS.forEach(([x, y]) => at(x, y, 0.26, 0.26, 0.7, 'wood', true, { part: true }));
+        RI_RACKS.forEach(([a, b, c, d]) => run([a, b], [c, d], 0.3, 2.2, 'net', { open: true })); RI_POSTS.forEach(([x, y]) => at(x, y, 0.09, 0.09, 2.8, 'wood', true)); RI_LAMPS.forEach(([x, y, z]) => at(x, y, 0.08, 0.08, z, 'pole', true));
+        // The fish tables, the crane, the ferry's deckhouse, the cross.
+        solid(8.7, 13.7, 11.55, 12.45, 0.85, 'wood'); [[0.45, 0.45, 0.3], [0.28, 0.38, 1.75], [0.16, 0.16, 2.9]].forEach(q => at(16.5, 11.2, ...q, 'metal', true)); [[0.8, 0.8, 0.2], [0.6, 0.6, 0.4], [0.4, 0.4, 0.62], [0.18, 0.18, 3]].forEach(q => at(...RI_CROSS, ...q, 'stone', true));
+        solid(10.6, 13.4, -1.3, 1.9, 2.55, 'metal', true); deck(12, 0.35, 0, 1.55, 1.8, 2.65, 0, 0, 0.1, 'metal'); hang(10.8, 13.2, -1.1, 1.6, 2.65, 4.45, 'metal'); deck(12, 0.275, 0, 1.4, 1.575, 4.55, 0, 0, 0.1, 'metal'); hang(10.99, 11.41, -0.91, -0.49, 4.55, 5.5, 'metal'); [[6.7, 17.8, 0.82, 0.98, 0.95], [6.7, 17.8, 6.02, 6.18, 0.95], [15.4, 16.9, 1.05, 1.55, 0.5]].forEach(q => solid(...q, 'metal', true, { part: true }));
+        // How high they look is asked of all these; cars and barrels are the kit's. As the light knows the crane, the deckhouse, the cross, the boulders.
+        const lie = w.casts.slice(); w.casts.push([16.5, 11.2, 0, 0.4, 0.4, 2.3], [12, 1.45, 0, 1.4, 0.45, 4.5], [...RI_CROSS, 0, 0.75, 0.75, 0.55], [...RI_CROSS, 0, 0.18, 0.18, 3], ...RI_BOULDERS.map(([x, y, a, b, h]) => [x, y, 0, a * 0.86, b * 0.86, h])); w.things = RI_CARS.map(([x, y, yaw, , , what], i) => ({ kind: 'car', i, x, y, yaw, what })).filter(t => t.what !== 'burnt').concat(RI_BOMBS.map(([x, y], i) => ({ kind: 'barrel', i: 20 + i, x, y, yaw: 0 })));
+        // A car is a boot, a cabin, a bonnet.
+        RI_CARS.forEach(([x, y, a], i) => [[-1.6, 0.68, 0.98, 0.9], [-0.15, 0.78, 1.4, 1.36], [1.55, 0.74, 0.92, 0.82]].forEach(([t, l, h, c]) => turned(x + Math.sin(a) * t, y + Math.cos(a) * t, a, 0.8, l, h, 'metal', c, i)));
+        RI_BARRELS.forEach(([x, y]) => at(x, y, 0.27, 0.27, 0.9, 'barrel')); RI_BOMBS.forEach(([x, y], i) => at(x, y, 0.27, 0.27, 0.9, 'barrel', false, { thing: 20 + i }));
+        w.top = riTop(w, lie); return w;
+    }
+    // How high things stand at a point, as they look: 99 a rock face, below 0 the sea. Under a roof it is the floor: the roof is a board (w.decks, rgTop).
+    function riTop(w, lie) {
+        const low = rkTop(w, { cars: RI_CARS });
+        return (x, y) => {
+            if (w.at(Math.floor(x), Math.floor(y)) === ' ') return y > 31 && x > 6 && (x < 34 || x > 38) ? 99 : -0.6;
+            let h = low(x, y); for (const [cx, cy, a, hx, hy, k] of lie) { const dx = x - cx, dy = y - cy; if (dx * dx + dy * dy > hx * hx + hy * hy) continue; const c = Math.cos(a), s = Math.sin(a); if (Math.abs(dx * c - dy * s) < hx && Math.abs(dx * s + dy * c) < hy) h = Math.max(h, k); } return h;
+        };
+    }
+    RK_PLACES.isle = { name: 'The Island', room: 'isle', world: riWorld };
+
+    // ── What stands there ─────────────────────────────────────────────
+    // Tiles: 0 worn road, 1 turf, 2 dry-laid stone, 3 concrete, 4 whitewash that flakes, 5 slates, 6 boards, 7 shingle, 8 painted metal, 9 heaped net, 10 dark glass, 11 net (a cut-out), 12 rock, 13 sand, 14 rusty
+    // corrugated iron, 15 setts; 16 a picture on the sheet.
+    const RI_BOX = [-6, -6, 56, 40], RI_SEA = -0.55, RI_TOWER = [-3.2, 30.4], RI_LIGHT = [RI_TOWER[0], RI_TOWER[1], 15.2];
+    const RI_CELL = Object.assign({ sedan: [0, 0, 640, 176], cop: [640, 0, 640, 176], wreck: [1280, 0, 640, 176], lamp: [1920, 0, 64, 64], flam: [1920, 64, 128, 128], nose: [0, 192, 256, 128], tail: [256, 192, 256, 128], wheel: [512, 192, 128, 128], glass: [1408, 192, 128, 160], dart: [1536, 192, 96, 96], frame0: [1632, 192, 96, 96], frame1: [1728, 192, 96, 96], clock: [1824, 192, 96, 96], ring: [1920, 192, 128, 128],
+        door0: [0, 352, 128, 256], door1: [128, 352, 128, 256], door2: [256, 352, 128, 256], barn: [384, 352, 256, 256], arch: [640, 352, 160, 256], times: [800, 352, 192, 256], guard: [992, 352, 384, 256], rose: [1376, 352, 160, 256], shelf: [1536, 352, 320, 160], hearth: [1856, 352, 192, 192], bar: [1536, 512, 320, 96],
+        inn: [0, 608, 640, 96], yard: [640, 608, 640, 96], market: [1280, 608, 512, 96], anchor: [1792, 608, 128, 128], keep: [1920, 608, 128, 128], port: [0, 704, 640, 96], road: [640, 704, 256, 96], stripe: [896, 704, 256, 64], fish: [1152, 704, 128, 96], tern: [0, 800, 256, 64], name0: [256, 800, 256, 64], name1: [512, 800, 256, 64], name2: [768, 800, 256, 64], name3: [1024, 800, 256, 64],
+        reg: [1280, 800, 256, 64], bulk: [1792, 736, 256, 128], bridge: [0, 864, 384, 128], lantern: [384, 864, 256, 128], ice: [640, 864, 128, 128], crate: [768, 864, 128, 64], mem: [1472, 864, 128, 128], altar: [1600, 864, 192, 96], reed0: [384, 992, 128, 256], reed1: [512, 992, 128, 256], leaf0: [640, 992, 192, 192], leaf1: [832, 992, 192, 192],
+        wash: [1024, 992, 384, 160], haul: [1024, 1152, 384, 96], wire: [1408, 992, 256, 96], fern: [1664, 992, 192, 128], weed: [768, 1344, 256, 96], track: [1024, 1344, 256, 96], line: [1344, 1248, 64, 64], arrow: [1408, 1248, 384, 192], grate: [1792, 1248, 128, 128], chart: [0, 1440, 384, 256], flag: [896, 1440, 192, 128], patrol: [256, 1840, 384, 48], lane: [1600, 1440, 64, 64], bay: [1600, 1504, 192, 96], graf0: [0, 1712, 768, 112], graf1: [768, 1712, 512, 112], graf2: [1280, 1712, 384, 112], damp: [1664, 1712, 256, 128], drip: [1920, 1712, 128, 128], ivy: [0, 1840, 160, 204] },
+        ...[0, 1, 2, 3, 4, 5].map(i => ({ ['win' + i]: [640 + 128 * i, 192, 128, 160], ['paper' + i]: [768 + 96 * i, 1248, 96, 96] })), ...[0, 1, 2, 3].map(i => ({ ['blood' + i]: [192 * i, 1248, 192, 192], ['halo' + i]: [1920 + 64 * (i & 1), 1248 + 64 * (i >> 1), 64, 64], ['grave' + i]: [1088 + 96 * i, 864, 96, 128], ['tuft' + i]: [128 * (i % 3), 992 + 128 * (i > 2 ? 1 : 0), 128, 128], ['bill' + i]: [1088 + 128 * i, 1440, 128, 160] })));
+    // Fires: x, y, z, how big. Lights that hang [x, y, z, the place on a wall their arm comes from] besides those on posts; lights of windows, signs and candles: x, y, z, how strong, its colour, how fast it fades.
+    const RI_FIRES = [[22.4, 14.9, 0.95, 0.5], [48.8, 16.4, 0.95, 0.5], [31.9, 29.9, 0.95, 0.5], [9.7, 7.7, -0.1, 1], [38.2, 2.4, -0.1, 0.8]];
+    const RI_HANG = [[9.8, 12, 2.55], [12.6, 12, 2.55], [27, 14, 3.1], [24.7, 9.4, 3], [29.5, 9.2, 3], [13.6, 20.4, 2.35], [41.6, 25.4, 2.05], [38.72, 10.73, 2.7, 39.15, 10.6], [14.5, 29.55, 2.4, 14.5, 29.25], [36.55, 29.5, 2.1, 37, 29.5], [40.25, 28.15, 2.45, 40.25, 27.7], [3.3, 15.3, 2.5, 3.3, 14.8], [23.55, 26.75, 2.7, 24, 26.75], [9.75, 24.15, 2.5, 9.75, 23.7]];
+    const RI_GLOWS = [[30.1, 26.7, 1.7, 1.5, 1, 0.62, 0.25, 0.35], [7.9, 21.9, 0.7, 1.7, 1, 0.42, 0.12, 0.4], [4.6, 13.6, 1.7, 1.2, 1, 0.74, 0.40, 0.35], [11.3, 18.1, 2.9, 1, 1, 0.66, 0.30, 0.30], [12, 2.6, 3.0, 1.9, 0.72, 0.90, 1, 0.12], [49.6, 14, 1.7, 1, 1, 0.10, 0.05, 0.25], [28.7, 24.2, 2.7, 0.8, 1, 0.62, 0.25, 0.35], [RI_TOWER[0] + 1, RI_TOWER[1] - 2.2, 4, 1.3, 1, 0.8, 0.5, 0.2]];
+
+    function* riMake(w) {
+        const K = rkKit({ seed: 23, cells: RI_CELL, lamp: [1952 / 2048, 32 / 2048], sizes: [4, 2.5, 2.4, 4, 3, 2.4, 2, 2, 3, 1.6, 2, 1, 4, 3, 2.4, 2.4] }), { quad, pic, place, home, own, rnd, pick, add, spot, faces, cuts, sizes } = K, { barrier, drum, bomb, wheel, car } = rkProps(K), mesh = [], bulk = [], land = [], nets = [], up = k => [0, 0, k], mid = (a, b, k) => a + (b - a) * k, mix = (a, b, k) => a.map((v, i) => mid(v, b[i], k)), ZERO = [[0, 0], [0, 0], [0, 0], [0, 0]];
+        const [X0, Y0, X1, Y1] = RI_BOX, WHITE = rkInk(4, '#F4F1E6'), CREAM = rkInk(4, '#E6D9BC'), SLATE = rkInk(5, '#C9CED6'), PLANK = rkInk(6, '#A79C8C'), DECK = rkInk(6, '#8E877B'), TAR = rkInk(6, '#706962'), DARK = rkInk(8, '#24272B'), STEEL = rkInk(8, '#626B72'), QUAY = rkInk(3, '#A9A498'), STONE = rkInk(2, '#D2CCC0'), ROCK = rkInk(12, '#CFCBC4'), COPE = rkInk(12, '#D8D2C4'), TIN = rkInk(14, '#B7BCBE'), BLACK = rkInk(4, '#2A2A2E'), GREEN = rkInk(8, '#2E5A48'), BLUE = rkInk(8, '#2F5876'), LIT = rkInk(16, '#FFE6B8');
+        // Round things of any shape, lit as the ground beside them is (no patch of their own): four corners, what of, where its picture runs, a slope for each or for all. stand(x, y, yaw, z): where it stands.
+        let T = p => p, N = n => n, into = mesh; const stand = (x, y, yaw = 0, z = 0) => { const c = Math.cos(yaw), s = Math.sin(yaw); place(x, y, yaw, z); T = p => [x + p[0] * c + p[1] * s, y - p[0] * s + p[1] * c, z + p[2]]; N = n => [n[0] * c + n[1] * s, n[1] * c - n[0] * s, n[2]]; }, leave = () => { home(); T = p => p; N = n => n; };
+        const face = p => pcNorm(pcCross(pcSub(p[2], p[0]), pcSub(p[3], p[1]))), soft = (p, m, uv, n, off = 0.4, where) => { p = p.map(T); const all = n ? (Array.isArray(n[0]) ? n.map(N) : [0, 1, 2, 3].map(() => N(n))) : (q => [q, q, q, q])(face(p)); [0, 1, 2, 0, 2, 3].forEach(i => into.push(...p[i], ...all[i], m, where ? where[0] : p[i][0] + all[i][0] * off, where ? where[1] : p[i][1] + all[i][1] * off, ...uv[i])); };
+        // Flat pieces and boxes as the kit has them, but planks run along what is long and narrow.
+        const lies = (m, a, b, k) => { const s = rnd(), t = rnd(), A = a / k, B = b / k; return m % 32 === 6 && b < 0.55 && a > 1.6 * b ? [[s, t], [s, t + A], [s + B, t + A], [s + B, t]] : [[s, t], [s + A, t], [s + A, t + B], [s, t + B]]; }, four = (o, u, v) => [o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)];
+        const flat = (o, u, v, m, size, d, n) => quad(four(o, u, v), m, lies(m, Math.hypot(...u), Math.hypot(...v), !size || size === 2 ? sizes[m % 32] || 2 : size), d, n), skin = (o, u, v, m, k = 2, n, off) => soft(four(o, u, v), m, lies(m, Math.hypot(...u), Math.hypot(...v), k), n, off);
+        const box = (x0, x1, y0, y1, z0, z1, m, o = {}) => { const X = [x1 - x0, 0, 0], Y = [0, y1 - y0, 0], Z = [0, 0, z1 - z0], s = o.size || 2, d = o.d || 4, no = v => v.map(a => -a); flat([x0, y0, z0], X, Z, m, s, d); flat([x1, y1, z0], no(X), Z, m, s, d); flat([x0, y1, z0], no(Y), Z, m, s, d); flat([x1, y0, z0], Y, Z, m, s, d); if (!o.open) flat([x0, y0, z1], X, Y, o.top || m, s, d); if (z0 > 0.3) flat([x0, y1, z0], X, no(Y), o.under || m, s, d); };
+        // A piece with light of its own and a slope at each corner; round things of such: rings [how high, how wide], n sides, w how often the picture goes round.
+        const patch = (p, m, uv, d, ns) => { p = p.map(T); ns = ns.map(N); const l = (i, j) => Math.hypot(...pcSub(p[i], p[j])), at = (q, a, b, k) => (q[0][k] * (1 - a) + q[1][k] * a) * (1 - b) + (q[3][k] * (1 - a) + q[2][k] * a) * b; faces.push({ n: pcNorm(ns.reduce((a, v) => add(a, v, 1), [0, 0, 0])), ns, m, w: Math.max(2, Math.ceil(Math.max(l(0, 1), l(3, 2)) * d)), h: Math.max(2, Math.ceil(Math.max(l(0, 3), l(1, 2)) * d)), at: (a, b) => [0, 1, 2].map(k => at(p, a, b, k)), uv: (a, b) => [0, 1].map(k => at(uv, a, b, k)) }); };
+        const ring = (x, y, a, b, r0, r1, n, m, d, w = 1) => { const k = sizes[m % 32] || 2, t = (r0 - r1) / Math.max(0.02, b - a), q = i => [Math.cos(i / n * 6.2832), Math.sin(i / n * 6.2832)], s = i => pcNorm([...q(i), t]); for (let i = 0; i < n; i++) { const [c, e] = q(i), [f, g] = q(i + 1); patch([[x + r0 * c, y + r0 * e, a], [x + r0 * f, y + r0 * g, a], [x + r1 * f, y + r1 * g, b], [x + r1 * c, y + r1 * e, b]], m, [[i / n * w, a / k], [(i + 1) / n * w, a / k], [(i + 1) / n * w, b / k], [i / n * w, b / k]], d, [s(i), s(i + 1), s(i + 1), s(i)]); } };
+        const brick = (x0, x1, y0, y1, z0, z1, m, k = 1) => { const X = [x1 - x0, 0, 0], Y = [0, y1 - y0, 0], Z = up(z1 - z0); skin([x0, y0, z0], X, Z, m, k); skin([x1, y1, z0], X.map(v => -v), Z, m, k); skin([x0, y1, z0], Y.map(v => -v), Z, m, k); skin([x1, y0, z0], Y, Z, m, k); skin([x0, y0, z1], X, Y, m, k); };
+        const pipe = (a, b, r0, r1, n, m) => { const u = pcNorm(pcSub(b, a)), x = pcNorm(pcCross(u, Math.abs(u[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), y = pcCross(u, x), q = i => { const t = i / n * 6.2832, c = Math.cos(t), s = Math.sin(t); return x.map((v, k) => v * c + y[k] * s); }, z = sizes[m % 32] || 2, l = Math.hypot(...pcSub(b, a)) / z, w = 6.2832 * r0 / z, s = rnd(); for (let i = 0; i < n; i++) { const p = q(i), e = q(i + 1); soft([add(a, p, r0), add(a, e, r0), add(b, e, r1), add(b, p, r1)], m, [[s + i / n * w, 0], [s + (i + 1) / n * w, 0], [s + (i + 1) / n * w, l], [s + i / n * w, l]], [p, e, e, p]); } };
+        // A sheet with holes (reeds, washing, wire): a corner, two sides, its picture (or, with m, a tile and how often it repeats); sway: how far its top goes with the wind.
+        const card = (o, u, v, name, ink = '#FFFFFF', sway = 0, m) => { const p = [o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)].map(T), n = pcNorm(pcCross(pcSub(p[1], p[0]), pcSub(p[3], p[0]))), ph = p[0][0] * 0.7 + p[0][1]; [0, 1, 2, 0, 2, 3].forEach(i => { const a = i === 1 || i === 2 ? 1 : 0, b = i > 1 ? 1 : 0; (m === undefined ? cuts : nets).push(...p[i], ...n, m === undefined ? rkInk(16, ink) : m, b * sway, ph, ...(m === undefined ? spot(name, a, b) : [a * Math.hypot(...u) / name, b * Math.hypot(...v) / name])); }); };
+        const plant = (x, y, name, s, h = s, ink = '#FFFFFF', sway = 0.05, z = 0) => { const a = rnd() * 3.14; for (let i = 0; i < 2; i++) { const c = Math.cos(a + i * 1.5708) * s / 2, q = Math.sin(a + i * 1.5708) * s / 2; card([x - c, y - q, z - 0.03], [2 * c, 2 * q, 0], [0.12 * h, 0.03 * h, h], name, ink, sway); } };
+        const noise = (x, y) => { const h = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); }, i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = t => t * t * (3 - 2 * t); return mid(mid(h(i, j), h(i + 1, j), s(u)), mid(h(i, j + 1), h(i + 1, j + 1), s(u)), s(v)); };
+
+        // ── The ground ──
+        // The first piece answers for the light on all of it; what you see is laid out below, in strips between the shore's corners.
+        quad([[X0, Y0, 0], [X1, Y0, 0], [X1, Y1, 0], [X0, Y1, 0]], rkInk(1, '#FFFFFF'), [[0, 0], [1, 0], [1, 1], [0, 1]], 8);
+        const S = RI_SHORE, LAND = [[3, 10], [21.5, 10]].concat(S.slice(2, -1).map(p => p.slice(0, 2))), rows = [...new Set(LAND.map(p => p[1]))].sort((a, b) => a - b), cross = (y, above) => { const l = []; LAND.forEach((a, i) => { const b = LAND[(i + 1) % LAND.length], lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1]); if (above ? lo <= y && hi > y : lo < y && hi >= y) l.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); }); return l.sort((a, b) => a - b); };
+        const TURF = rkInk(1, '#FFFFFF'); into = land; for (let i = 1; i < rows.length; i++) { const a = cross(rows[i - 1], true), b = cross(rows[i], false); for (let k = 0; k < a.length; k += 2) soft([[a[k], rows[i - 1], 0], [a[k + 1], rows[i - 1], 0], [b[k + 1], rows[i], 0], [b[k], rows[i], 0]], TURF, ZERO, [0, 0, 1], 0); } into = mesh;
+        // A picture laid on from the side a piece faces most.
+        const facet = (p, k) => { const n = face(p).map(Math.abs), a = n[2] > 0.62 ? [0, 1] : n[0] > n[1] ? [1, 2] : [0, 2]; return p.map(q => [q[a[0]] / k, q[a[1]] / k]); };
+        // From its edge down to the water, or up the cliff: [how far out, how high] in steps, uneven.
+        const dir = i => { const a = S[i], b = S[(i + 1) % S.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; }, corner = i => { const a = dir((i + S.length - 1) % S.length), b = dir(i); return pcNorm([a[0] + b[0], a[1] + b[1], 0]); };
+        const RUN = { 1: [[0, 0], [0.9, -0.06], [2, -0.34], [3.4, -0.72], [6, -1.4]], 2: [[0, 0], [0.3, 0.05], [0.8, -0.22], [1.5, -0.55], [2.6, -1.3]], 3: [[0, 0], [1.2, -0.18], [2.6, -0.5], [4.5, -1], [6, -1.5]], 4: [[0, 0], [0.12, 1.1], [0.45, 2.1], [1.1, 2.9], [2.4, 3.6], [4.6, 4.2], [7.5, 3.4], [10, -1.5]] };
+        const open = (x, y, e) => { for (const d of [1.2, 1.8, 2.5, 3.4]) if (w.top(x - e[0] * d, y - e[1] * d) < 0.05) return [x - e[0] * d, y - e[1] * d]; return [x - e[0], y - e[1]]; };
+        S.forEach(([x, y, , look], i) => {
+            if (!look) return; const [a, b] = S[(i + 1) % S.length], l = Math.hypot(a - x, b - y), n = Math.max(1, Math.round(l / 0.9)), n0 = corner(i), n1 = corner((i + 1) % S.length), R = RUN[look], tight = x > 33 && x < 37 && y > 27 && look === 2, far = look === 4 && x > 40 && y < 32 ? 0.45 : 1;
+            const at = (u, k) => { const [d, z] = R[k], px = mid(x, a, u), py = mid(y, b, u), rough = look === 4 ? 0.9 : look === 2 ? 0.55 : 0.12, q = mix(n0, n1, u), e = (d + (k && k < R.length - 1 ? rough * (noise(px * 1.3 + 40 * k, py * 1.3) - 0.5) * Math.min(1.6, 0.4 + d) : 0)) * (tight ? 0.42 : 1) * far; return [px + q[0] * e, py + q[1] * e, k ? z * (far < 1 ? 0.8 : 1) + (look === 1 || look === 3 ? 0.05 : 0.5) * (noise(px * 2.1 + 9 * k, py * 2.1 + 7) - 0.5) * (look === 4 ? 1.6 : 1) : 0]; };
+            const m = look === 1 ? TURF : look === 3 ? QUAY : ROCK; into = look === 1 ? land : look === 4 ? bulk : mesh; for (let j = 0; j < n; j++) for (let k = 1; k < R.length; k++) { const p = [at(j / n, k), at((j + 1) / n, k), at((j + 1) / n, k - 1), at(j / n, k - 1)], u = (j + 0.5) / n, e = mix(n0, n1, u), foot = look === 4 ? open(mid(x, a, u), mid(y, b, u), e) : null, top = look === 4 && k > 3; soft(p, top ? rkInk(1, '#D2CDB4') : m, facet(p, top ? 2.5 : 4), look === 1 ? undefined : face(p), look === 1 ? 0 : 0.7, foot); }
+            if (look === 4) [0, 1].forEach(e => { for (let k = 1; k < R.length; k++) { const p = [at(e, k - 1), at(e, k)], q = p.map(v => [v[0], v[1], -1.5]), l = e ? [q[0], q[1], p[1], p[0]] : [q[1], q[0], p[0], p[1]]; soft(l, ROCK, facet(l, 4), undefined, 0, open(mid(x, a, e), mid(y, b, e), e ? n1 : n0)); } }); into = mesh;
+        });
+        yield;
+        // A rock: a ball knocked about.
+        const rock = (x, y, z, rx, ry, rz, ink = ROCK) => { const size = Math.max(rx, ry), small = size < 0.42, was = into, A = small ? 5 : 7, B = 4, s = rnd() * 90, P = (i, j) => { const a = (i % A) / A * 6.2832, b = j / B * 3.1416 - 1.5708, k = j % B ? 0.78 + 0.44 * noise((i % A) * 1.7 + s, j * 1.9 + s * 0.7) : 0.95, c = Math.pow(Math.max(0, Math.cos(b)), 0.6); return [x + rx * k * c * Math.cos(a), y + ry * k * c * Math.sin(a), z + rz * k * Math.max(-0.4, Math.sin(b) + 0.12)]; }; if (size > 0.62) into = bulk; for (let j = 1; j < B; j++) for (let i = 0; i < A; i++) { const p = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; if (p.every(q => q[2] < (z < -0.3 ? RI_SEA - 0.05 : -0.02))) continue; soft(p, ink, facet(p, 3), undefined, 0.5); } into = was; };
+        RI_BOULDERS.forEach(([x, y, a, b, h]) => { rock(x, y, 0, a, b, h * 1.05); rock(x + a * 0.8, y - b * 0.7, 0, 0.3, 0.26, 0.3); });
+        S.forEach(([x, y, , look], i) => { if (look !== 2 && look !== 4) return; const [a, b] = S[(i + 1) % S.length], l = Math.hypot(a - x, b - y), q = dir(i), small = x > 33 && x < 37 && y > 27; for (let k = 0; k < l * (look === 2 ? 1.3 : 0.6); k++) { const u = rnd(), d = small ? 0.35 + 0.2 * rnd() : look === 4 ? 0.15 + 0.5 * rnd() : 0.7 + 2.4 * rnd(), s = small ? 0.16 + 0.12 * rnd() : (look === 4 ? 0.25 : 0.3) + 0.55 * rnd() * rnd(); rock(mid(x, a, u) + q[0] * d, mid(y, b, u) + q[1] * d, look === 4 ? 0 : -0.35 - 0.12 * d, s * 1.2, s, s * (look === 4 ? 0.9 : 1.15)); } });
+        S.forEach(([x, y, , look], i) => { const j = (i + S.length - 1) % S.length; if ((look === 4) === (S[j][3] === 4)) return; const e = corner(i), t = dir(look === 4 ? j : i), s = look === 4 ? -1 : 1; [[0.7, 0.5, 1, 2.3], [2, 0.7, 1.35, 2.6], [3.8, 0.4, 1.6, 2.5], [5.9, 0.6, 1.5, 1.9], [1.2, 1.7, 0.7, 0.9], [3, 2.3, 0.9, 1]].forEach(([d, o, r, h]) => { const p = [x + e[0] * d + t[1] * -s * o, y + e[1] * d + t[0] * s * o]; rock(p[0], p[1], -0.5, r, r * 0.85, h); }); });
+        [[28, -3.6, 1.3], [33, -5, 0.9], [45, -2, 1.6], [47.5, 1.5, 1.2], [53, 24, 1.5], [52.6, 28, 1], [-4, 19, 1.4], [-3, 14.5, 0.9], [-4.4, 25, 1.1], [36, 37.6, 1.2]].forEach(([x, y, s]) => { rock(x, y, -0.9, s, s * 0.8, s * 1.1); rock(x + s, y + 0.5, -0.9, s * 0.5, s * 0.6, s * 0.7); });
+
+        yield;
+        // ── Houses ──
+        const slab = (a, U, O, s0, s1, z0, z1, off, m, d = 3) => { const at = (s, z, e = 0) => [a[0] + U[0] * s + O[0] * e, a[1] + U[1] * s + O[1] * e, z], u = k => [U[0] * k, U[1] * k, 0], o = [-O[0] * off, -O[1] * off, 0], h = up(z1 - z0); flat(at(s0, z0, off), u(s1 - s0), h, m, 2, d); flat(at(s0, z0), o.map(v => -v), h, m, 2, 2); flat(at(s1, z0, off), o, h, m, 2, 2); flat(at(s0, z1, off), u(s1 - s0), o, m, 2, 2); if (z0 > 0.4) flat(at(s0, z0), u(s1 - s0), o.map(v => -v), m, 2, 2); };
+        // o: its walls out and in, the band round its foot, its trim, its roof, windows [side, how far along, sill, wide, high, picture], what the floor is.
+        const house = ({ at: [x0, x1, y0, y1], t, h, ridge, gaps, head: HD = 2.15, stacks = [], bare }, o) => {
+            const SIDE = { s: [[x0, y0], [1, 0], [0, -1], x1 - x0, v => v - x0], n: [[x1, y1], [-1, 0], [0, 1], x1 - x0, v => x1 - v], w: [[x0, y1], [0, -1], [-1, 0], y1 - y0, v => y1 - v], e: [[x1, y0], [0, 1], [1, 0], y1 - y0, v => v - y0] }, rise = 0.8 * (ridge === 'x' ? y1 - y0 : x1 - x0) / 2;
+            Object.entries(SIDE).forEach(([s, [A, U, O, L, along]]) => {
+                const at = (u, z, e = 0) => [A[0] + U[0] * u + O[0] * e, A[1] + U[1] * u + O[1] * e, z], u = k => [U[0] * k, U[1] * k, 0], side = (a, b, z0, z1, e, m, d, c) => { const k = sizes[m % 32], p = s.charCodeAt(0) * 0.37, uv = q => [q[0] / k + p, q[1] / k], l = c === undefined ? [[a, z0], [b, z0], [b, z1], [a, z1]] : [[a, z0], [b, z0], [c, z1], [c, z1]]; quad(l.map(q => at(...q, e)), m, l.map(uv), d); }, both = (a, b, z0, z1) => { if (b - a < 0.02 || z1 - z0 < 0.02) return; side(a, b, z0, z1, 0, o.wall, 4.5); side(b, a, z0, z1, -t, o.in || CREAM, 5); };
+                let from = 0; const G = gaps.filter(g => g[0] === s).map(([, a, b, sill]) => [Math.min(along(a), along(b)), Math.max(along(a), along(b)), sill]).sort((a, b) => a[0] - b[0]);
+                G.forEach(([a, b, sill]) => {
+                    const top = sill ? 2.05 : HD, J = o.jamb || o.trim; both(from, a, 0, h); both(a, b, 0, sill); both(a, b, top, h); from = b; flat(at(a, sill), [-O[0] * t, -O[1] * t, 0], up(top - sill), J, 2, 5); flat(at(b, sill, -t), [O[0] * t, O[1] * t, 0], up(top - sill), J, 2, 5); flat(at(a, top, -t), u(b - a), [O[0] * t, O[1] * t, 0], J, 2, 4); flat(at(a, sill || 0.02), u(b - a), [-O[0] * t, -O[1] * t, 0], sill ? J : QUAY, 2, 5);
+                    slab(A, U, O, a - 0.13, a, sill, top + 0.13, 0.05, o.trim); slab(A, U, O, b, b + 0.13, sill, top + 0.13, 0.05, o.trim); slab(A, U, O, a, b, top, top + 0.13, 0.05, o.trim); if (sill) slab(A, U, O, a - 0.2, b + 0.2, sill - 0.08, sill, 0.12, o.trim);
+                }); both(from, L, 0, h);
+                // The tarred foot of the wall, left out where one walks in; the gable; the windows.
+                if (o.foot) { let q = 0; G.filter(g => !g[2]).concat([[L, L]]).forEach(([a, b]) => { if (a - 0.13 - q > 0.05) slab(A, U, O, q, a - (a < L ? 0.13 : 0), 0, 0.34, 0.025, o.foot); q = b + 0.13; }); }
+                if ((s === 'w' || s === 'e') === (ridge === 'x')) { side(0, L, h, h + rise, 0, o.wall, 4.5, L / 2); if (bare) side(L, 0, h, h + rise, -t, o.in || CREAM, 5, L / 2); }
+                (o.windows || []).filter(q => q[0] === s).forEach(([, c, z, W, H, name]) => { pic(at(c - W / 2, z, 0.02), u(W), up(H), name, '#FFFFFF', 6); slab(A, U, O, c - W / 2 - 0.1, c + W / 2 + 0.1, z - 0.09, z, 0.12, o.trim); slab(A, U, O, c - W / 2 - 0.09, c - W / 2, z, z + H + 0.09, 0.05, o.trim); slab(A, U, O, c + W / 2, c + W / 2 + 0.09, z, z + H + 0.09, 0.05, o.trim); slab(A, U, O, c - W / 2, c + W / 2, z + H, z + H + 0.09, 0.05, o.trim); if (o.see !== false) pic(at(c + W / 2, z, -t - 0.02), u(-W), up(H), name === 'win1' || name === 'win3' ? 'win0' : name, '#C8C8C8', 5); });
+            });
+            // Its roof: two slopes that stand out over the walls, boards along their edges, a cap on the ridge, chimneys.
+            const e = 0.32, g = 0.22, sl = 0.8, rx = ridge === 'x', L0 = (rx ? x0 : y0) - g, L1 = (rx ? x1 : y1) + g, c = rx ? (y0 + y1) / 2 : (x0 + x1) / 2, half = (rx ? y1 - y0 : x1 - x0) / 2, V = (l, d, z) => (rx ? [l, c + d, z] : [c + d, l, z]), zr = h + rise + 0.07, ze = h - e * sl + 0.07, len = Math.hypot(half + e, zr - ze);
+            [-1, 1].forEach(s => { const p = [V(L0, s * (half + e), ze), V(L1, s * (half + e), ze), V(L1, 0, zr), V(L0, 0, zr)], q = (s < 0) === rx ? p : [p[1], p[0], p[3], p[2]], a = (L1 - L0) / 2.4, b = len / 2.4, d = q.map(v => [v[0], v[1], v[2] - 0.1]); quad(q, o.roof, [[0, 0], [a, 0], [a, b], [0, b]], 3); quad([d[1], d[0], d[3], d[2]], bare ? PLANK : DARK, [[0, 0], [0, a], [b, a], [b, 0]], bare ? 3 : 1.5); quad([d[0], d[1], q[1], q[0]], o.trim, [[0, 0], [a, 0], [a, 0.05], [0, 0.05]], 2); [[1, 2], [3, 0]].forEach(([i, j]) => quad([d[i], d[j], q[j], q[i]], o.trim, [[0, 0], [1, 0], [1, 0.05], [0, 0.05]], 2)); pipe(V(L0, s * (half + e + 0.05), ze - 0.06), V(L1, s * (half + e + 0.05), ze - 0.06), 0.05, 0.05, 5, DARK); });
+            pipe(V(L0, 0, zr), V(L1, 0, zr), 0.09, 0.09, 6, o.cap || DARK); stacks.forEach(l => { const p = V(l, 0, 0); box(p[0] - 0.3, p[0] + 0.3, p[1] - 0.3, p[1] + 0.3, zr - 0.5, zr + 0.75, o.wall, { d: 3 }); box(p[0] - 0.36, p[0] + 0.36, p[1] - 0.36, p[1] + 0.36, zr + 0.75, zr + 0.85, STONE, { d: 2 }); [-0.13, 0.13].forEach(k => pipe([p[0] + k, p[1], zr + 0.85], [p[0] + k, p[1], zr + 1.15], 0.08, 0.07, 7, rkInk(4, '#B0673F'))); });
+            // Inside: the floor, the ceiling and its beams.
+            const X = [x1 - x0 - 2 * t, 0, 0], Y = [0, y1 - y0 - 2 * t, 0]; flat([x0 + t, y0 + t, 0.015], X, Y, o.floor || PLANK, 0, 6); if (!bare) { flat([x0 + t, y1 - t, h - 0.02], X, Y.map(v => -v), PLANK, 2, 3); for (let v = (rx ? x0 : y0) + 0.9; v < (rx ? x1 : y1) - 0.4; v += 1.25) rx ? box(v - 0.06, v + 0.06, y0 + t, y1 - t, h - 0.2, h - 0.02, TAR, { d: 3 }) : box(x0 + t, x1 - t, v - 0.06, v + 0.06, h - 0.2, h - 0.02, TAR, { d: 3 }); }
+        };
+        const H = RI_HOUSES, HOMES = Object.values(H), wood = c => rkInk(6, c);
+        house(H.inn, { wall: WHITE, in: rkInk(4, '#D8C49A'), foot: BLACK, trim: GREEN, roof: SLATE, windows: [['s', 1.9, 0.95, 0.95, 1.15, 'win1'], ['s', 6.6, 0.95, 0.95, 1.15, 'win1'], ['n', 1.3, 0.95, 0.9, 1.1, 'win0'], ['e', 2.6, 0.95, 0.9, 1.1, 'win3'], ['n', 6.9, 1.1, 0.7, 0.85, 'win2']] });
+        house(H.chapel, { wall: STONE, in: rkInk(4, '#EFEADB'), trim: rkInk(3, '#BDB6A6'), roof: SLATE, floor: rkInk(15, '#CFC8BA'), windows: [['s', 1.7, 1.1, 0.75, 1.5, 'glass'], ['n', 1.7, 1.1, 0.75, 1.5, 'glass'], ['n', 4.9, 1.1, 0.75, 1.5, 'glass'], ['e', 2.1, 1.35, 1.1, 1.9, 'rose']] });
+        house(H.cottage, { wall: rkInk(4, '#F1EBDD'), in: rkInk(4, '#C9D2CC'), foot: BLUE, trim: BLUE, roof: rkInk(5, '#BFB6A8'), windows: [['s', 1.6, 0.85, 0.85, 0.95, 'win1'], ['n', 1.4, 0.85, 0.85, 0.95, 'win3'], ['n', 2.9, 0.95, 0.6, 0.75, 'win5']] });
+        house(H.shed, { wall: wood('#7A4A3C'), in: wood('#9A8468'), trim: wood('#C9C2B2'), roof: TIN, floor: QUAY, cap: TIN, windows: [['w', 6.4, 1.2, 1.1, 0.95, 'win2'], ['e', 1.35, 1.2, 1, 0.95, 'win0'], ['e', 6.9, 1.2, 1.1, 0.95, 'win4']], see: false });
+        yield;
+        // Doors, open right back against the walls; the shed's slide beside its mouth.
+        const leaf = (x, y, a, W, h, name) => { stand(x, y, a); pic([0.02, 0, 0.03], [0, W, 0], up(h), name, '#FFFFFF', 7); pic([-0.03, W, 0.03], [0, -W, 0], up(h), name, '#D8D8D8', 7); leave(); };
+        const E = Math.PI / 2; leaf(10.44, 19.05, -E, 0.8, 2.08, 'door0'); leaf(12.21, 18.63, E, 0.8, 2.08, 'door0'); leaf(8.9, 23.35, -E, 1.5, 2.08, 'door2'); leaf(24.4, 25.93, 2 * E, 0.78, 2.25, 'arch'); leaf(24.4, 27.57, 0, 0.78, 2.25, 'arch'); leaf(27.9, 25, -E, 1.5, 2.25, 'arch'); leaf(41.4, 23.55, -E, 1.5, 2.05, 'door1'); leaf(41.1, 27.35, E, 1.45, 2.05, 'door1');
+        [[23.1, 24.86], [29.14, 30.9]].forEach(([a, b]) => { pic([b, 14.6, 0.05], [a - b, 0, 0], up(2.85), 'barn', '#FFFFFF', 6); box(a, b, 14.52, 14.59, 0.05, 2.9, wood('#6E4236'), { d: 4 }); }); box(23.1, 30.9, 14.5, 14.62, 2.98, 3.08, DARK, { d: 3 });
+        // Signs: over the inn's door (from the south) and hanging at its corner; the boatbuilder's (from the north).
+        pic([8.95, 18.66, 2.36], [4.6, 0, 0], up(0.42), 'inn', '#FFFFFF', 7); box(14.3, 14.36, 17.75, 18.7, 2.95, 3.0, DARK, { d: 3 }); pic([14.37, 17.8, 2.25], [0, 0.66, 0], up(0.66), 'anchor', '#FFFFFF', 7); pic([14.29, 18.46, 2.25], [0, -0.66, 0], up(0.66), 'anchor', '#FFFFFF', 7); pic([30.2, 14.66, 3.12], [-6.4, 0, 0], up(0.72), 'yard', '#FFFFFF', 6);
+        // Inside: the inn's bar with its shelf, the fire, tables; the chapel's pews, altar and board; the cottage's table, bed and stove; the shed's bench, timber, trusses.
+        const table = (x0, x1, y0, y1, h, ink = '#7C5638') => { const m = wood(ink); box(x0, x1, y0, y1, h - 0.06, h, m, { d: 7 }); [[x0 + 0.06, y0 + 0.06], [x1 - 0.06, y0 + 0.06], [x0 + 0.06, y1 - 0.06], [x1 - 0.06, y1 - 0.06]].forEach(([x, y]) => brick(x - 0.035, x + 0.035, y - 0.035, y + 0.035, 0, h - 0.06, m)); }, stool = (x, y) => { pipe([x, y, 0.42], [x, y, 0.47], 0.17, 0.17, 9, wood('#6A4630')); skin([x - 0.12, y - 0.12, 0.472], [0.24, 0, 0], [0, 0.24, 0], wood('#8A6040'), 2); [0, 1, 2].forEach(i => pipe([x + 0.17 * Math.cos(i * 2.1), y + 0.17 * Math.sin(i * 2.1), 0], [x + 0.08 * Math.cos(i * 2.1), y + 0.08 * Math.sin(i * 2.1), 0.43], 0.02, 0.02, 4, DARK)); }, cup = (x, y, z, c = '#8A5A20') => pipe([x, y, z], [x, y, z + 0.14], 0.035, 0.042, 6, rkInk(10, c));
+        box(12.7, 13.25, 19, 22, 0, 1, wood('#6A4630'), { d: 6 }); box(12.62, 13.33, 18.98, 22.06, 1, 1.06, wood('#8E5E3A'), { d: 6 }); pic([12.68, 22, 0.05], [0, -3, 0], up(0.92), 'bar', '#FFFFFF', 6); pic([14.68, 22.6, 1], [0, -3.3, 0], up(1.5), 'shelf', '#FFFFFF', 7); box(14.35, 14.7, 19.2, 22.7, 0, 0.95, wood('#6A4630'), { d: 4 }); pic([7.32, 21.7, 0.02], [0, 1.35, 0], up(1.35), 'hearth', '#FFFFFF', 7); pic([7.32, 19.45, 1.35], [0, 0.42, 0], up(0.42), 'frame1', '#FFFFFF', 6); box(7.3, 7.5, 21.65, 23.1, 1.38, 1.48, STONE, { d: 5 }); pic([9.6, 19.02, 1.2], [-0.8, 0, 0], up(0.8), 'dart', '#FFFFFF', 7); pic([10.75, 23.38, 1.25], [1.5, 0, 0], up(1), 'chart', '#FFFFFF', 6); pic([12.4, 23.38, 1.3], [0.7, 0, 0], up(0.7), 'frame0', '#FFFFFF', 6);
+        table(8, 9, 19.6, 20.3, 0.78); table(8.2, 9.1, 22.3, 23, 0.78); [[7.75, 19.95], [9.25, 20], [8.6, 22.05], [9.35, 22.7], [12.45, 19.5], [12.45, 20.4], [12.4, 21.4]].forEach(q => stool(...q)); [[8.3, 19.9, 0.78], [8.7, 20.05, 0.78], [8.6, 22.7, 0.78], [12.9, 19.6, 1.06], [13, 20.9, 1.06]].forEach(q => cup(...q)); pipe([13, 20.3, 1.06], [13, 20.3, 1.45], 0.03, 0.03, 6, rkInk(8, '#C8A24A'));
+        [[26.1, 27.6, 28.45], [27.3, 27.6, 28.45], [26.1, 24.95, 25.5]].forEach(([x, a, b]) => { const m = wood('#5E3E2A'); box(x - 0.2, x + 0.2, a, b, 0.4, 0.45, m, { d: 5 }); box(x - 0.2, x - 0.15, a, b, 0, 0.88, m, { d: 6 }); [a, b - 0.05].forEach(y => brick(x - 0.2, x + 0.2, y, y + 0.05, 0, 0.62, m)); }); box(30, 30.55, 25.9, 27.5, 0, 0.92, STONE, { d: 6 }); box(29.94, 30.62, 25.82, 27.58, 0.92, 0.98, rkInk(3, '#D8D2C4'), { d: 6 }); pic([29.98, 27.4, 0.2], [0, -1.4, 0], up(0.76), 'altar', '#FFFFFF', 7); [26.05, 26.4, 27, 27.35].forEach((y, i) => { const z = 1.14 + 0.07 * (i % 2); pipe([30.3, y, 0.98], [30.3, y, z], 0.022, 0.022, 5, rkInk(3, '#FFF6E0')); pic([30.29, y + 0.013, z + 0.005], [0, -0.026, 0], up(0.055), 'lamp', '#FFC870', 2); }); brick(30.27, 30.33, 26.66, 26.74, 0.98, 1.6, rkInk(8, '#C8A24A')); brick(30.27, 30.33, 26.5, 26.9, 1.33, 1.4, rkInk(8, '#C8A24A')); pic([26.9, 28.43, 1.2], [1, 0, 0], up(1), 'mem', '#FFFFFF', 7);
+        table(43.4, 44.6, 23.6, 24.3, 0.78, '#9A7A54'); [[43.15, 23.95], [44, 24.55]].forEach(q => stool(...q)); [[43.7, 23.9], [44.3, 24]].forEach(([x, y]) => { pipe([x, y, 0.78], [x, y, 0.8], 0.11, 0.12, 9, rkInk(3, '#E8E4DA')); cup(x + 0.2, y + 0.12, 0.78, '#5A8A9A'); }); box(38.4, 39.2, 26.4, 27.3, 0.05, 0.42, wood('#8A6A4A'), { d: 5 }); box(38.36, 39.24, 26.36, 27.34, 0.42, 0.58, rkInk(9, '#C8C0AE'), { d: 6 }); box(38.36, 38.7, 26.4, 27.3, 0.58, 0.7, rkInk(3, '#E2DCCC'), { d: 5 }); pipe([38.55, 23.75, 0], [38.55, 23.75, 0.8], 0.2, 0.2, 9, DARK); pipe([38.55, 23.75, 0.8], [38.55, 23.75, 2.4], 0.06, 0.06, 6, DARK); pic([44.5, 23.52, 1.2], [-0.9, 0, 0], up(0.62), 'chart', '#FFFFFF', 6); pic([42.6, 27.38, 1.4], [0.45, 0, 0], up(0.45), 'clock', '#FFFFFF', 7);
+        box(23.2, 23.9, 6.6, 9.6, 0.82, 0.92, wood('#8A7050'), { d: 6 }); [6.7, 8.1, 9.4].forEach(y => brick(23.25, 23.85, y, y + 0.1, 0, 0.82, PLANK)); [[23.5, 7.2, '#8E2E26'], [23.6, 8.6, '#2F5876']].forEach(([x, y, c]) => box(x - 0.14, x + 0.14, y - 0.22, y + 0.22, 0.92, 1.14, rkInk(8, c), { d: 6 })); for (let i = 0; i < 6; i++) brick(30.35 + 0.04 * i, 30.62 + 0.02 * i, 11.4, 13.9, 0.06 + 0.09 * i, 0.14 + 0.09 * i, wood(pick(['#C8A878', '#B8966A', '#D2B488'])), 2); for (let y = 7; y < 14; y += 1.75) { box(23.2, 30.8, y - 0.06, y + 0.06, 3.32, 3.5, PLANK, { d: 2 }); [[23.4, 27], [30.6, 27]].forEach(([a, b]) => pipe([a, y, 3.5], [b, y, 6.45], 0.05, 0.05, 4, PLANK)); }
+        // The bell over the chapel's west gable, a cross on the east one.
+        { const z = 4.68, m = STONE; [[-0.42, -0.2], [0.2, 0.42]].forEach(([a, b]) => box(23.98, 24.36, 26.7 + a, 26.7 + b, z - 0.3, z + 0.95, m, { d: 3 })); box(23.94, 24.4, 26.2, 27.2, z + 0.95, z + 1.15, m, { d: 3 }); pipe([24.17, 26.7, z + 0.42], [24.17, 26.7, z + 0.62], 0.19, 0.12, 9, rkInk(8, '#8E6E3A')); pipe([24.17, 26.7, z + 0.62], [24.17, 26.7, z + 0.92], 0.05, 0.02, 5, DARK); brick(30.96, 31.08, 26.64, 26.76, z, z + 0.95, m); brick(30.97, 31.07, 26.42, 26.98, z + 0.5, z + 0.62, m); }
+
+        yield;
+        // ── Huts ──
+        const hut = ([x, y, a, hx, hy, h, r], o) => { stand(x, y, a); const X = 2 * hx, Y = 2 * hy, e = 0.2, z = h - e * r / hx, k = Math.hypot(hx + e, h + r - z) / 2.4, l = (Y + 2 * e) / 2.4, g = [[0, 0], [1, 0], [0.5, 0.4], [0.5, 0.4]], uv = [[0, 0], [l, 0], [l, k], [0, k]]; flat([-hx, -hy, 0], [X, 0, 0], up(h), o.wall, 2, 4); flat([hx, hy, 0], [-X, 0, 0], up(h), o.wall, 2, 4); flat([-hx, hy, 0], [0, -Y, 0], up(h), o.wall, 2, 4); flat([hx, -hy, 0], [0, Y, 0], up(h), o.wall, 2, 4); quad([[-hx, -hy, h], [hx, -hy, h], [0, -hy, h + r], [0, -hy, h + r]], o.wall, g, 3); quad([[hx, hy, h], [-hx, hy, h], [0, hy, h + r], [0, hy, h + r]], o.wall, g, 3); quad([[hx + e, -hy - e, z], [hx + e, hy + e, z], [0, hy + e, h + r + 0.05], [0, -hy - e, h + r + 0.05]], o.roof, uv, 3); quad([[-hx - e, hy + e, z], [-hx - e, -hy - e, z], [0, -hy - e, h + r + 0.05], [0, hy + e, h + r + 0.05]], o.roof, uv, 3); o.on(hx, hy, h); leave(); };
+        hut(RI_HUTS[0], { wall: WHITE, roof: SLATE, on: (a, b) => { pic([a + 0.02, -0.55, 0.95], [0, 1.1, 0], up(1.15), 'win1', '#FFFFFF', 7); pic([0.55, b + 0.02, 0.02], [-1, 0, 0], up(2), 'door2', '#FFFFFF', 7); pic([-0.5, -b - 0.02, 1], [1, 0, 0], up(1.1), 'win3', '#FFFFFF', 6); box(-a - 0.03, a + 0.03, -b - 0.03, b + 0.03, 0, 0.3, BLACK, { d: 3 }); } }); pic([4.24, 12.5, 2.32], [0, 2.2, 0], up(0.34), 'port', '#FFFFFF', 7);
+        hut(RI_HUTS[1], { wall: STONE, roof: TIN, on: (a, b) => pic([-0.5, -b - 0.02, 0.02], [0.95, 0, 0], up(1.95), 'door2', '#C8D0C0', 6) }); hut(RI_HUTS[2], { wall: PLANK, roof: TIN, on: a => pic([a + 0.02, -0.5, 0.02], [0, 0.95, 0], up(1.9), 'door1', '#B8B0A0', 6) });
+        [3, 4].forEach(i => hut(RI_HUTS[i], { wall: TAR, roof: wood('#3A3836'), on: (a, b, h) => { for (let f = 0; f < 3; f++) { pic([-0.48, -b - 0.02, 0.05 + f * 2], [0.96, 0, 0], up(1.7), 'door2', ['#8E3A30', '#3F6A80', '#6E7A48'][(f + i) % 3], 5); if (f) box(-0.6, 0.6, -b - (f > 1 ? 0.1 : 0.7), -b, f * 2 - 0.06, f * 2, TAR, { d: 3 }); } box(-0.05, 0.05, -b - 0.9, -b + 0.2, h + 0.35, h + 0.47, TAR, { d: 3 }); pipe([0, -b - 0.8, h + 0.36], [0, -b - 0.8, 2.2], 0.012, 0.012, 3, PLANK); } }));
+
+        // ── Boats ──
+        // B half as wide, L half as long, D how high its side stands; o: { keel, side, rail, trim, inside: colours, open: you look into it, up: it lies upside down, stern: how wide }. Its bow is ahead.
+        const hull = (B, L, D, o = {}) => {
+            const n = 10, m = 4, F = o.up ? -1 : 1, base = o.up ? D : 0, wide = s => riWide(B, s, o.stern), top = s => riRail(D, s), low = s => (s > 0.35 ? D * 0.75 * Math.pow((s - 0.35) / 0.65, 2.2) : 0), P = (s, t, k = 1) => [Math.pow(Math.sin(Math.abs(t) * 1.5708), 0.72) * wide(s) * k * Math.sign(t || 1), s * L, base + F * mid(low(s), top(s), Math.pow(1 - Math.cos(Math.abs(t) * 1.5708), 0.9))];
+            const slope = (s, t, k) => { const e = 0.02, a = pcSub(P(Math.min(1, s + e), t, k), P(Math.max(-1, s - e), t, k)), b = pcSub(P(s, Math.min(1, t + e), k), P(s, Math.max(-1, t - e), k)); return pcNorm(pcCross(a, b).map(v => v * F)); };
+            for (const [k, g] of o.open ? [[1, 1], [0.93, -1]] : [[1, 1]]) for (let i = 0; i < n; i++) for (let j = -m; j < m; j++) { const s = [i / n * 2 - 1, (i + 1) / n * 2 - 1], t = [j / m, (j + 1) / m], q = [[s[0], t[0]], [s[0], t[1]], [s[1], t[1]], [s[1], t[0]]], u = Math.min(Math.abs(t[0]), Math.abs(t[1])); patch((g < 0 ? [q[1], q[0], q[3], q[2]] : q).map(([a, b]) => P(a, b, k)), wood(g < 0 ? o.inside || '#9A8468' : u < 0.45 ? o.keel || '#6E2A22' : u > 0.75 ? o.rail || '#E8E4D8' : o.side || '#3A5A6E'), (g < 0 ? [q[1], q[0], q[3], q[2]] : q).map(([a, b]) => [Math.abs(b) * 0.9, a * L / 2]), 3, (g < 0 ? [q[1], q[0], q[3], q[2]] : q).map(([a, b]) => slope(a, b, k).map(v => v * g))); }
+            const st = Array.from({ length: 9 }, (_, i) => P(-1, i / 4 - 1)); for (let i = 0; i < 4; i++) patch([st[i], st[i + 1], st[7 - i], st[8 - i]], wood(o.side || '#3A5A6E'), [[0, i / 9], [0, (i + 1) / 9], [0.6, (i + 1) / 9], [0.6, i / 9]], 3, Array(4).fill([0, -1, 0])); if (o.up) return;
+            for (const e of [1, -1]) for (let i = 0; i < n; i++) pipe(P(i / n * 2 - 1, e), P((i + 1) / n * 2 - 1, e), 0.045, 0.045, 5, wood(o.trim || '#C8B890'));
+            if (o.open) { for (const s of [-0.62, -0.1, 0.42]) brick(-wide(s) * 0.9, wide(s) * 0.9, s * L - 0.12, s * L + 0.12, D * 0.62, D * 0.62 + 0.05, wood('#B09468'), 2); skin([-B * 0.4, -L * 0.8, D * 0.16], [B * 0.8, 0, 0], [0, L * 1.4, 0], wood('#7A684E'), 2); } else for (let i = 0; i < n; i++) { const a = i / n * 2 - 1, b = (i + 1) / n * 2 - 1; soft([[-wide(a) * 0.96, a * L, top(a) - 0.12], [wide(a) * 0.96, a * L, top(a) - 0.12], [wide(b) * 0.96, b * L, top(b) - 0.12], [-wide(b) * 0.96, b * L, top(b) - 0.12]], wood('#9A9080'), [[0, a * L / 2], [wide(a), a * L / 2], [wide(b), b * L / 2], [0, b * L / 2]], [0, 0, 1], 0); }
+        };
+        const named = (B, L, D, name, y = 0.1, w = 0.42) => [1, -1].forEach(e => patch([[B * 1.01 * e, L * y - e * w, D * 0.80], [B * 1.01 * e, L * y + e * w, D * 0.80], [B * 1.02 * e, L * y + e * w, D * 0.80 + w * 0.46], [B * 1.02 * e, L * y - e * w, D * 0.80 + w * 0.46]], rkInk(16, '#FFFFFF'), [spot(name, 0, 0), spot(name, 1, 0), spot(name, 1, 1), spot(name, 0, 1)], 5, Array(4).fill([e, 0, 0.2])));
+        const block3 = (x0, x1, y0, y1, z0, z1, m) => { const f = (o, u, v, n) => patch(four(o, u, v), m, lies(m, Math.hypot(...u), Math.hypot(...v), sizes[m % 32] || 2), 3, Array(4).fill(n)), X = x1 - x0, Y = y1 - y0, Z = up(z1 - z0); f([x0, y0, z0], [X, 0, 0], Z, [0, -1, 0]); f([x1, y1, z0], [-X, 0, 0], Z, [0, 1, 0]); f([x0, y1, z0], [0, -Y, 0], Z, [-1, 0, 0]); f([x1, y0, z0], [0, Y, 0], Z, [1, 0, 0]); f([x0, y0, z1], [X, 0, 0], [0, Y, 0], [0, 0, 1]); };
+        const cabin = (y, W, L, z, h, m = rkInk(8, '#E6E2D6')) => { const g = rkInk(10, '#C8D4DA'), a = z + h * 0.5, b = z + h * 0.88; block3(-W, W, y - L, y + L, z, z + h, m); block3(-W - 0.08, W + 0.08, y - L - 0.08, y + L + 0.12, z + h, z + h + 0.07, rkInk(8, '#7C2E28')); [1, -1].forEach(s => { const x = (W + 0.01) * s; soft([[x, y - L * 0.8 * s, a], [x, y + L * 0.8 * s, a], [x, y + L * 0.8 * s, b], [x, y - L * 0.8 * s, b]], g, ZERO, [s, 0, 0.1]); }); soft([[W * 0.85, y + L + 0.01, a], [-W * 0.85, y + L + 0.01, a], [-W * 0.85, y + L + 0.01, b], [W * 0.85, y + L + 0.01, b]], g, ZERO, [0, 1, 0.1]); }, trestle = (y, W, h) => { [-1, 1].forEach(s => pipe([s * W, y, 0], [s * W * 0.72, y, h], 0.05, 0.05, 4, PLANK)); brick(-W, W, y - 0.07, y + 0.07, h - 0.02, h + 0.1, PLANK); };
+        { const [a, b, c, d] = RI_BOATS, [[za, ...A], [zb, ...E], [zc, ...F], [, ...G]] = RI_HULLS, size = q => q.slice(0, 3);
+            stand(a[0], a[1], a[2], za); hull(...size(A), { keel: '#7A2A22', side: '#2E5C74', rail: '#E9E5DA', trim: '#D8D2C2' }); named(...size(A), 'name0'); cabin(...A[3]); leave(); stand(a[0], a[1], a[2]); trestle(-1.7, 0.95, 0.62); trestle(1.2, 0.9, 0.62); leave();
+            stand(b[0], b[1], b[2], zb); hull(...E, { keel: '#2B2A2C', side: '#B8452E', open: true }); named(...E, 'name1'); leave(); stand(b[0], b[1], b[2]); trestle(-1.2, 0.8, 0.5); trestle(1, 0.75, 0.52); leave();
+            stand(c[0], c[1], c[2], zc); hull(...size(F), { side: '#4A5B42', rail: '#D8CFB4' }); named(...size(F), 'name2'); cabin(...F[3], rkInk(8, '#D2CDBE')); pipe([0, 0.9, 1.3], [0, 0.9, 4.6], 0.06, 0.035, 6, PLANK); pipe([0, 0.85, 1.9], [0, -1.7, 3.3], 0.035, 0.03, 5, PLANK); leave(); stand(c[0], c[1], c[2]); trestle(-1.6, 1, 0.7); trestle(1.2, 0.95, 0.72); leave();
+            stand(d[0], d[1], d[2]); hull(...G, { keel: '#5A5048', side: '#E2DCCB', rail: '#2E5C74', open: true }); leave(); }
+        yield;
+        // Upside down on a foot of stones, tarred, a door in its stern: the net man's shed. Afloat: two in the basin and one that burns, a trawler off the beach that will not sail again, buoys.
+        { const [x, y, a] = RI_HUTS[5]; stand(x, y, a); box(-1.12, 1.12, -1.62, 1.1, 0, 0.42, STONE, { d: 4 }); pic([-0.42, -1.99, 0.36], [0.84, 0, 0], up(1.45), 'door2', '#9AB8A6', 6); leave(); stand(x, y, a, 0.38); hull(1.28, 1.95, 1.72, { up: true, keel: '#7A736C', side: '#8A8279', rail: '#9A9186', stern: 0.86 }); leave(); }
+        stand(14.2, 7.2, 1.35, RI_SEA - 0.18); hull(0.72, 1.7, 0.62, { side: '#3E6E5A', open: true }); leave(); stand(16.6, 8.9, -0.25, RI_SEA - 0.18); hull(0.68, 1.6, 0.6, { side: '#C2B28C', rail: '#8E2E26', open: true }); leave(); stand(9.7, 7.8, 1.85, RI_SEA - 0.32); hull(0.8, 1.9, 0.66, { side: '#3A3430', rail: '#2A2624', keel: '#2A2624', trim: '#2A2624', inside: '#1E1A18', open: true }); leave();
+        { stand(33.6, -4.2, 1.1, RI_SEA - 0.9); const P = T; T = p => { const a = 0.2; return P([p[0] * Math.cos(a) + p[2] * Math.sin(a), p[1], p[2] * Math.cos(a) - p[0] * Math.sin(a)]); }; hull(1.9, 5.6, 2.5, { keel: '#5E241E', side: '#24465A', rail: '#D8D2C4', trim: '#B8B2A2' }); named(1.9, 5.6, 2.5, 'name3', 0.35, 0.95); cabin(-2.6, 1.15, 1.2, 2.5, 2.1); cabin(-2.5, 0.8, 0.8, 4.6, 1.2); pipe([0, 1.2, 2.4], [0, 1.2, 8.4], 0.09, 0.05, 6, STEEL); pipe([0, 1.1, 3.4], [0, -2.4, 7.2], 0.05, 0.04, 5, STEEL); [5.4, -5.2].forEach(y => pipe([0, 1.2, 8.2], [0, y, 3.1], 0.012, 0.012, 3, DARK)); leave(); }
+        [[24.4, 0.4, '#D8622A'], [41, -1.2, '#D8622A'], [-2.6, 8, '#C8322A'], [28, 1.2, '#E8E2D0'], [52.6, 19, '#D8622A']].forEach(([x, y, c]) => { stand(x, y, 0.3, RI_SEA); pipe([0, 0, -0.1], [0.04, 0, 0.32], 0.26, 0.2, 9, rkInk(8, c)); pipe([0.04, 0, 0.32], [0.05, 0, 0.42], 0.2, 0.04, 9, rkInk(8, c)); pipe([0.05, 0, 0.42], [0.08, 0, 0.85], 0.015, 0.015, 4, DARK); leave(); });
+
+        yield;
+        [[38.1, 2.3, 0.4], [38.5, 2.5, 1.5], [37.9, 2.6, 2.3], [38.3, 2.2, -0.7]].forEach(([x, y, a], i) => { stand(x, y, a, -0.12); block3(-0.09, 0.09, -0.75, 0.75, 0.08 * i, 0.08 * i + 0.07, wood('#4A3C32')); leave(); });
+        // ── The harbour ──
+        // Its face of stone, the two jetties on their piles, their kerbs, bollards, tyres, ladders.
+        flat([3, 10, -1.4], [18.5, 0, 0], up(1.4), rkInk(2, '#A8A49A'), 0, 3); flat([21.5, 5.4, -1.4], [0, 4.6, 0], up(1.4), rkInk(2, '#A8A49A'), 0, 2);
+        [[3, 6.5], [18, 21.5]].forEach(([a, b]) => { quad([[a, 1, 0], [b, 1, 0], [b, 10.2, 0], [a, 10.2, 0]], DECK, [[0, 0], [0, 1.75], [4.6, 1.75], [4.6, 0]], 7, [0, 0, 1]); flat([a, 1, -0.3], [b - a, 0, 0], up(0.3), TAR, 2, 3); flat([b, 1, -0.3], [0, 9, 0], up(0.3), TAR, 2, 3); flat([a, 10, -0.3], [0, -9, 0], up(0.3), TAR, 2, 3); for (let y = 1.2; y < 10; y += 2.15) [a + 0.12, b - 0.12].forEach(x => pipe([x, y, -1.6], [x, y, x < 5 || x > 20 ? 0.62 : 0.02], 0.12, 0.11, 7, TAR)); });
+        const kerb = (x0, y0, x1, y1) => box(Math.min(x0, x1) - 0.08, Math.max(x0, x1) + 0.08, Math.min(y0, y1) - 0.08, Math.max(y0, y1) + 0.08, 0, 0.16, wood('#7A7264'), { d: 5 }); [[3.08, 1.1, 3.08, 9.9], [6.42, 6.3, 6.42, 9.9], [18.08, 6.3, 18.08, 9.9], [21.42, 1.1, 21.42, 5.6], [3.1, 1.08, 6, 1.08], [18.6, 1.08, 21.4, 1.08]].forEach(q => kerb(...q)); box(6.5, 18, 9.98, 10.3, -0.02, 0.05, QUAY, { d: 5 });
+        [[7.4, 10.4], [12.4, 10.4], [17.4, 10.4], [3.5, 3.4], [21, 4.4], [3.5, 8.6]].forEach(([x, y]) => { pipe([x, y, 0], [x, y, 0.32], 0.13, 0.11, 8, DARK); pipe([x, y, 0.32], [x, y, 0.42], 0.17, 0.15, 8, DARK); }); [8.6, 10.4, 15.2].forEach(x => { for (let i = 0; i < 10; i++) { const a = i * 0.628, b = a + 0.628; pipe([x + 0.27 * Math.cos(a), 9.86, -0.25 + 0.27 * Math.sin(a)], [x + 0.27 * Math.cos(b), 9.86, -0.25 + 0.27 * Math.sin(b)], 0.09, 0.09, 5, rkInk(0, '#4C4C4E')); } }); [[13.6, 9.96, 0], [6.56, 8, 1]].forEach(([x, y, i]) => { const q = i ? [0, 0.4, 0] : [0.4, 0, 0]; for (let z = -0.95; z < 0; z += 0.24) pipe([x, y, z], add([x, y, z], q, 1), 0.018, 0.018, 4, STEEL); [0, 1].forEach(k => pipe(add([x, y, -1.1], q, k), add([x, y, 0.1], q, k), 0.02, 0.02, 4, STEEL)); });
+        // The fish market: a roof on posts, tables of slate, boxes of ice and fish, scales.
+        RI_POSTS.forEach(([x, y]) => { box(x - 0.09, x + 0.09, y - 0.09, y + 0.09, 0, 2.75, PLANK, { d: 5, open: 1 }); [-1, 1].forEach(s => { if (x + s > 8 && x + s < 14.4) pipe([x, y, 2.2], [x + s * 0.55, y, 2.75], 0.04, 0.04, 4, PLANK); }); }); [11, 13].forEach(y => box(8, 14.4, y - 0.08, y + 0.08, 2.75, 2.9, PLANK, { d: 4 }));
+        { const a = 10.45, b = 13.55, z0 = 2.7, z1 = 3.6, uv = [[0, 0], [3, 0], [3, 0.73], [0, 0.73]], uw = [[0, 0], [0, 3], [0.73, 3], [0.73, 0]]; quad([[7.6, a, z0], [14.8, a, z0], [14.8, 12, z1], [7.6, 12, z1]], TIN, uv, 4); quad([[14.8, b, z0], [7.6, b, z0], [7.6, 12, z1], [14.8, 12, z1]], TIN, uv, 4); quad([[7.6, 12, z1 - 0.03], [14.8, 12, z1 - 0.03], [14.8, a, z0 - 0.03], [7.6, a, z0 - 0.03]], PLANK, uw, 4); quad([[14.8, 12, z1 - 0.03], [7.6, 12, z1 - 0.03], [7.6, b, z0 - 0.03], [14.8, b, z0 - 0.03]], PLANK, uw, 4); pic([14.4, 13.58, 2.42], [-6.4, 0, 0], up(0.62), 'market', '#FFFFFF', 6); pic([8, 10.42, 2.42], [6.4, 0, 0], up(0.62), 'market', '#FFFFFF', 5); }
+        box(8.7, 13.7, 11.55, 12.45, 0.74, 0.82, rkInk(3, '#7C828A'), { d: 7 }); for (let x = 8.85; x < 13.7; x += 1.55) [11.7, 12.2].forEach(y => brick(x, x + 0.14, y, y + 0.14, 0, 0.74, PLANK)); [[9.1, 0], [9.95, 1], [10.9, 0], [11.9, 1], [12.75, 0], [13.3, 1]].forEach(([x, k]) => { const y = 11.68 + 0.14 * k, W = 0.6, D = 0.42; pic([x - W / 2, y, 0.975], [W, 0, 0], [0, D, 0], k ? 'fish' : 'ice', '#FFFFFF', 8); box(x - W / 2, x + W / 2, y, y + D, 0.82, 0.97, wood(k ? '#9A7E58' : '#5C7E8E'), { d: 6, open: 1 }); }); box(10.35, 10.55, 11.9, 12.1, 0.82, 1.2, rkInk(8, '#B8C0C4'), { d: 6 }); pipe([10.45, 12, 1.2], [10.45, 12, 1.24], 0.2, 0.2, 9, STEEL);
+        // The crane: a post that turns, its arm out over the basin.
+        { const Y = rkInk(8, '#C29A2E'); box(16.05, 16.95, 10.75, 11.65, 0, 0.3, QUAY, { d: 5 }); stand(16.5, 11.2, -2.75); pipe([0, 0, 0.3], [0, 0, 2.9], 0.16, 0.13, 9, Y); box(-0.3, 0.3, -0.5, 0.25, 1, 1.75, rkInk(8, '#8E6E1E'), { d: 5 }); pipe([0, 0.1, 2.3], [0, 3.1, 4.3], 0.08, 0.06, 6, Y); pipe([0, -0.1, 2.9], [0, 3.1, 4.3], 0.025, 0.025, 4, DARK); pipe([0, 3.1, 4.25], [0, 3.1, 1.6], 0.014, 0.014, 4, DARK); brick(-0.07, 0.07, 3.03, 3.17, 1.42, 1.62, rkInk(8, '#8E2E26')); leave(); }
+
+        // ── The ferry, across the harbour's mouth ──
+        { const [x0, x1, y0, y1] = RI_FERRY, HULL = rkInk(8, '#1E3446'), WH = rkInk(8, '#E9E6DC'), GOLD = rkInk(8, '#B8862E');
+            quad([[x0, y0, 0.01], [x1, y0, 0.01], [x1, y1, 0.01], [x0, y1, 0.01]], rkInk(8, '#4E6A58'), [[0, 0], [4, 0], [4, 1.7], [0, 1.7]], 7, [0, 0, 1]);
+            [[y0 - 0.18, -1], [y1 + 0.02, 1]].forEach(([y, s]) => { const a = x0 + 0.5, b = x1 - 0.5; box(a, b, y, y + 0.16, -1.2, -0.05, HULL, { d: 3 }); box(a, b, y, y + 0.16, -0.05, 0.92, WH, { d: 5 }); box(a - 0.02, b + 0.02, y - 0.03, y + 0.19, 0.92, 0.99, GOLD, { d: 4 }); for (let x = a + 0.7; x < b; x += 1.35) brick(x, x + 0.07, y - 0.05, y + 0.21, 0, 0.92, WH); if (s > 0) { pic([b - 1.6, y + 0.22, 0.18], [-2.9, 0, 0], up(0.62), 'tern', '#FFFFFF', 7); pic([a + 3.4, y + 0.22, 0.2], [-1.6, 0, 0], up(0.52), 'reg', '#FFFFFF', 6); } });
+            // Its ramps, down on the jetties; the arms that hold them.
+            [[x0, -1], [x1, 1]].forEach(([x, s]) => { const a = Math.min(x - s * 0.1, x + s * 1.05), b = Math.max(x - s * 0.1, x + s * 1.05), y = [1.75, 5.7]; quad([[a, y[0], 0.03], [b, y[0], 0.03], [b, y[1], 0.03], [a, y[1], 0.03]], rkInk(8, '#8A8E90'), [[0, 0], [0.4, 0], [0.4, 1.3], [0, 1.3]], 6, [0, 0, 1]); [y[0] - 0.12, y[1] + 0.1].forEach(q => { pipe([x - s * 0.7, q, 0.9], [x - s * 0.7, q, 2.5], 0.07, 0.06, 6, WH); pipe([x - s * 0.7, q, 2.45], [x + s * 0.95, q, 0.1], 0.02, 0.02, 4, DARK); }); });
+            // The deckhouse over its south side, the bridge on top, mast, funnel, lights, rings.
+            box(10.6, 13.4, -1.3, 1.9, 0, 2.55, WH, { d: 5 }); box(10.45, 13.55, -1.45, 2.15, 2.55, 2.65, GOLD, { d: 4 }); box(10.8, 13.2, -1.1, 1.6, 2.65, 4.45, WH, { d: 4 }); box(10.6, 13.4, -1.3, 1.85, 4.45, 4.55, rkInk(8, '#7C2E28'), { d: 3 }); pic([13.2, 1.62, 3.25], [-2.4, 0, 0], up(0.95), 'bridge', '#FFFFFF', 6); pic([10.78, 1.6, 3.25], [0, -2.7, 0], up(0.95), 'bridge', '#FFFFFF', 5); pic([13.22, -1.1, 3.25], [0, 2.7, 0], up(0.95), 'bridge', '#FFFFFF', 5); pic([12.95, 1.92, 0.04], [-0.95, 0, 0], up(2), 'door2', '#DDE6EA', 6); pic([11.75, 1.92, 0.9], [-1, 0, 0], up(1), 'keep', '#FFFFFF', 7); pic([10.58, 1.7, 1], [0, -2.6, 0], up(1.2), 'bulk', '#FFFFFF', 5); pic([13.42, -0.9, 1], [0, 2.6, 0], up(1.2), 'bulk', '#FFFFFF', 5);
+            pipe([12, 0.2, 4.5], [12, 0.2, 7.6], 0.07, 0.04, 6, WH); pipe([11.3, 0.2, 6.6], [12.7, 0.2, 6.6], 0.03, 0.03, 4, WH); brick(11.55, 12.45, 0.12, 0.28, 5.75, 5.87, WH); pipe([11.2, -0.7, 4.5], [11.2, -0.7, 5.5], 0.22, 0.2, 9, DARK); pipe([11.2, -0.7, 5.0], [11.2, -0.7, 5.25], 0.23, 0.225, 9, rkInk(8, '#C8322A')); [[12, 6.65, '#FFF2D0'], [10.75, 4.0, '#FF3A2A'], [13.25, 4.0, '#3AFF7A']].forEach(([x, z, c]) => pic([x + 0.07, 1.66, z], [-0.14, 0, 0], up(0.14), 'lamp', c, 3)); [7.6, 15, 16.4].forEach(x => card([x + 0.35, 1.03, 0.3], [-0.7, 0, 0], up(0.7), 'ring')); box(15.4, 16.9, 1.05, 1.55, 0, 0.5, rkInk(8, '#C8622A'), { d: 6 }); }
+
+        yield;
+        // ── The causeway, broken; the block across it ──
+        { const m = rkInk(3, '#8A8A8C'), side = rkInk(2, '#8E8A82'), y = x => 13.75 - (x - 49.5) * 0.17, W = 2.6; [[49.5, 51.2, 0, -0.12], [54.4, 60, -0.2, 0], [60, 90, 0, 0]].forEach(([a, b, za, zb]) => { quad([[a, y(a) - W, za], [b, y(b) - W, zb], [b, y(b) + W, zb], [a, y(a) + W, za]], m, [[a / 4, 0], [b / 4, 0], [b / 4, 1.3], [a / 4, 1.3]], b > 60 ? 0.6 : 5, [0, 0, 1]); const l = (b - a) / 2.4, uv = [[0, 0], [l, 0], [l, 0.7], [0, 0.7]]; quad([[a, y(a) - W, za - 1.8], [b, y(b) - W, zb - 1.8], [b, y(b) - W, zb], [a, y(a) - W, za]], side, uv, b > 60 ? 0.6 : 2); quad([[b, y(b) + W, zb - 1.8], [a, y(a) + W, za - 1.8], [a, y(a) + W, za], [b, y(b) + W, zb]], side, uv, b > 60 ? 0.6 : 2); });
+            for (let i = 0; i < 9; i++) { stand(51.4 + 3 * rnd(), 12 + 3 * rnd(), rnd() * 6, -0.95 + 0.25 * rnd()); brick(-0.5 - 0.4 * rnd(), 0.5, -0.4, 0.5, 0, 0.25, i % 2 ? m : side, 2); leave(); } for (let x = 54.5; x < 72; x += 3) [-2.5, 2.5].forEach(o => pipe([x, y(x) + o, -0.2], [x, y(x) + o, 0.75], 0.06, 0.06, 5, rkInk(3, '#E8E4D8'))); }
+        [[49.35, 12.2, 0.05], [49.4, 14.3, -0.05], [49.35, 16.1, 0.2]].forEach(([x, y, a], i) => { place(x, y, a); barrier(rkInk(3, i % 2 ? '#C8A090' : '#CFCAC0')); }); home(); card([49.3, 11.2, 0.72], [0, 2.8, 0], up(0.75), 'wire'); card([49.32, 14, 0.7], [0, 2.8, 0], up(0.75), 'wire'); [11.7, 14.9].forEach(y => pipe([49.6, y, 0], [49.6, y, 2.5], 0.05, 0.05, 6, STEEL)); pic([49.55, 14.95, 1.05], [0, -3.3, 0], up(1.5), 'guard', '#FFFFFF', 6);
+
+        // ── The lighthouse on its skerry ──
+        { const [x, y] = RI_TOWER, z0 = 2.4, A = 14, W = rkInk(4, '#F6F4EC'), R = rkInk(4, '#B83A2E'); [[-0.4, 0.3, 4.6, 4.2, 3.4], [2.2, -2, 2.2, 1.8, 2], [-3, -2.4, 1.8, 1.7, 1.8], [1.4, 3.2, 2.4, 2, 2.6], [3.6, -0.6, 1.2, 1.2, 1.3]].forEach(([a, b, ...r]) => rock(x + a, y + b, -0.8, ...r));
+            [[-1, 0.5, 2, 1.95, STONE], [0.5, 3.6, 1.8, 1.62, W], [3.6, 6.2, 1.62, 1.47, R], [6.2, 9.2, 1.47, 1.3, W], [9.2, 11, 1.3, 1.2, R], [11, 11.25, 1.35, 1.85, STONE], [11.25, 11.4, 1.85, 1.85, STONE], [11.4, 11.9, 1, 0.98, rkInk(8, '#C8C4B8')], [13.4, 13.55, 1.15, 1.12, rkInk(8, '#8E2E26')], [13.55, 14.2, 1.1, 0.3, rkInk(8, '#8E2E26')], [14.2, 14.5, 0.16, 0.12, DARK]].forEach(([a, b, ra, rb, m]) => ring(x, y, z0 + a, z0 + b, ra, rb, A, m, 3, 4)); pipe([x, y, z0 + 14.5], [x, y, z0 + 15.6], 0.03, 0.015, 4, DARK);
+            for (let i = 0; i < A; i++) { const P = (r, k, z) => [x + r * Math.cos(k / A * 6.2832), y + r * Math.sin(k / A * 6.2832), z0 + z]; quad([[x, y, z0 + 11.4], P(1.85, i, 11.4), P(1.85, i + 1, 11.4), [x, y, z0 + 11.4]], STONE, ZERO, 2, [0, 0, 1]); pipe(P(1.78, i, 11.4), P(1.78, i, 12.3), 0.025, 0.025, 4, DARK); [11.85, 12.3].forEach(h => pipe(P(1.78, i, h), P(1.78, i + 1, h), 0.022, 0.022, 4, DARK)); } for (let i = 0; i < 8; i++) { const P = k => [x + 0.95 * Math.cos(k * 0.7854), y + 0.95 * Math.sin(k * 0.7854), z0 + 11.9], p = P(i), q = P(i + 1); pic(p, pcSub(q, p), up(1.5), 'lantern', '#FFFFFF', 3); }
+            [[0.5, 1.82, -0.9, 0.9, 1.9, 'door0'], [2.9, 1.7, -0.9, 0.48, 0.75, 'win1'], [5.4, 1.56, -0.55, 0.48, 0.75, 'win1'], [8.2, 1.4, -0.2, 0.48, 0.75, 'win1']].forEach(([h, r, a, W, H, n]) => { const u = [-Math.sin(a), Math.cos(a), 0]; pic([x + r * Math.cos(a) - u[0] * W / 2, y + r * Math.sin(a) - u[1] * W / 2, z0 + h], u.map(v => v * W), up(H), n, '#FFFFFF', 4); });
+            // The way over to it: planks on iron posts, some of them gone.
+            const P = t => [mid(5.2, 0.2, t), mid(28.6, 29.3, t)]; for (let i = 0; i < 11; i++) { if (i === 4 || i === 5 || i === 8) continue; const t = i / 11; stand(...P(t), 1.43 + 0.1 * (rnd() - 0.5), 0.05 + 0.6 * t); brick(-0.19, 0.19, -0.55, 0.55, 0, 0.05, DECK, 2); leave(); } [0, 0.3, 0.62, 0.95].forEach(t => [-0.55, 0.55].forEach(o => pipe([P(t)[0], P(t)[1] + o, -1.4], [P(t)[0], P(t)[1] + o, 1 + 0.6 * t], 0.04, 0.04, 5, STEEL))); }
+
+        yield;
+        // ── Walls ──
+        RI_WALLS.forEach(([k, ...l]) => { let gone = rnd() * 9; const [t, h] = RI_WALL[k], dry = k === 'dry', A = t / 2, B = dry ? t * 0.37 : A, m = dry ? STONE : WHITE, su = dry ? 2.6 : 3, sv = dry ? 1.5 : 3; for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i]; if (!a || !b) continue; const bend = (p, q, r) => (p && r ? Math.tan(((Math.atan2(r[0] - q[0], r[1] - q[1]) - Math.atan2(q[0] - p[0], q[1] - p[1]) + 9.4248) % 6.2832 - 3.1416) / 2) : 0), S0 = bend(l[i - 2], a, b), S1 = bend(a, b, l[i + 1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = Math.atan2(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 3)), r = gone / su; gone += L; stand(a[0], a[1], yaw);
+            for (let j = 0; j < n; j++) { const y0 = j / n * L, y1 = (j + 1) / n * L, uv = [[y0 / su + r, 0], [y1 / su + r, 0], [y1 / su + r, h / sv], [y0 / su + r, h / sv]]; const f = j ? 0 : S0, g = j < n - 1 ? 0 : S1; quad([[A, y0 + A * f, 0], [A, y1 - A * g, 0], [B, y1 - B * g, h], [B, y0 + B * f, h]], m, uv, 4.5); quad([[-A, y1 + A * g, 0], [-A, y0 - A * f, 0], [-B, y0 - B * f, h], [-B, y1 + B * g, h]], m, uv, 4.5); }    // cut to meet the next piece
+            [[0, -1], [L, 1]].forEach(([y, s]) => (s < 0 ? i > 1 && l[i - 2] : l[i + 1]) || quad([[A * s, y, 0], [-A * s, y, 0], [-B * s, y, h], [B * s, y, h]], m, [[0, 0], [0.12, 0], [0.12, h / sv], [0, h / sv]], 5, [0, s, 0]));
+            if (dry) { const P = T; for (let y = 0.1; y < L - 0.1; ) { const q = 0.16 + 0.2 * rnd(), e = 0.1 + 0.13 * rnd(), c = (rnd() - 0.5) * 0.5, y_ = y; T = p => P([p[0], y_ + p[1] * Math.cos(c) - (p[2] - h) * Math.sin(c), h + p[1] * Math.sin(c) + (p[2] - h) * Math.cos(c)]); brick(-B - 0.02, B + 0.02, 0, q * 0.86, h - 0.05, h + e, COPE, 2.2); y += q; } } else box(-A - 0.07, A + 0.07, 0, L, h, h + 0.07, rkInk(5, '#9EA3AA'), { d: 4 }); leave(); } });
+        RI_PIERS.forEach(([x, y]) => { box(x - 0.24, x + 0.24, y - 0.24, y + 0.24, 0, 2.3, WHITE, { d: 4 }); const m = rkInk(5, '#B4B8BE'), c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + 0.31 * a, y + 0.31 * b]); box(x - 0.31, x + 0.31, y - 0.31, y + 0.31, 2.3, 2.37, m, { d: 4, open: 1 }); c.forEach((p, i) => { const q = c[(i + 1) % 4]; quad([[...p, 2.37], [...q, 2.37], [x, y, 2.62], [x, y, 2.62]], m, [[0, 0], [0.26, 0], [0.13, 0.17], [0.13, 0.17]], 4); }); });
+        // The churchyard: stones, some leaning, crosses among them; the gate with its roof; the cross for those who did not come back.
+        RI_GRAVES.forEach(([x, y], i) => { const lean = 0.16 * (rnd() - 0.5), tall = 0.72 + 0.26 * rnd(), m = rkInk(12, '#C2BFB7'), n = 'grave' + i % 4; stand(x, y, 0.12 * (rnd() - 0.5)); const P = T; T = p => P([p[0] + p[2] * lean, p[1] + p[2] * lean * 0.6, p[2]]); if (i % 4 === 2) { brick(-0.09, 0.09, -0.07, 0.07, 0, 1.25, m); brick(-0.34, 0.34, -0.065, 0.065, 0.78, 0.94, m); brick(-0.3, 0.3, -0.16, 0.16, 0, 0.14, m); } else { brick(-0.3, 0.3, -0.075, 0.075, 0, tall, m); [1, -1].forEach(s => soft([[0.3 * s, 0.079 * s, 0], [-0.3 * s, 0.079 * s, 0], [-0.3 * s, 0.079 * s, tall], [0.3 * s, 0.079 * s, tall]], rkInk(16, '#E8E4DA'), [spot(n, 0, 0), spot(n, 1, 0), spot(n, 1, 1), spot(n, 0, 1)], [0, s, 0])); } leave(); });
+        { const [x, y] = RI_GATE; [-1.02, 1.02].forEach(s => box(x + s - 0.09, x + s + 0.09, y - 0.28, y + 0.28, 0, 2.2, PLANK, { d: 4 })); [1, -1].forEach(s => { const p = [[x + 1.45 * s, y - 0.75 * s, 2.05], [x + 1.45 * s, y + 0.75 * s, 2.05], [x, y + 0.75 * s, 2.95], [x, y - 0.75 * s, 2.95]], q = p.map(v => [v[0], v[1], v[2] - 0.05]); quad(p, SLATE, [[0, 0], [0.62, 0], [0.62, 0.72], [0, 0.72]], 4); quad([q[1], q[0], q[3], q[2]], PLANK, [[0, 0], [0.75, 0], [0.75, 0.8], [0, 0.8]], 3); }); box(x - 1.1, x + 1.1, y - 0.06, y + 0.06, 2.08, 2.2, PLANK, { d: 3 }); }
+        { const [x, y] = RI_CROSS, m = rkInk(3, '#C6C0B2'); [[0.8, 0, 0.2], [0.6, 0.2, 0.4], [0.4, 0.4, 0.62], [0.17, 0.62, 3]].forEach(([r, a, b]) => box(x - r, x + r, y - r, y + r, a, b, m, { d: 6 })); box(x - 0.09, x + 0.09, y - 0.55, y + 0.55, 2.3, 2.55, m, { d: 5 }); for (let i = 0; i < 12; i++) { const a = i * 0.5236, b = a + 0.5236; pipe([x, y + 0.36 * Math.cos(a), 2.42 + 0.36 * Math.sin(a)], [x, y + 0.36 * Math.cos(b), 2.42 + 0.36 * Math.sin(b)], 0.05, 0.05, 5, m); } }
+
+        yield;
+        // ── What stands about ──
+        RI_CARS.forEach((c, i) => own(i, () => { car(...c); if (c[3] !== 'cop') return; place(c[0], c[1], c[2]); [1, -1].forEach(s => pic([0.888 * s, -1.05 * s, 0.63], [0, 2 * s, 0], up(0.235), 'patrol', c[4], 6)); home(); })); RI_BOMBS.forEach(([x, y], i) => own(20 + i, () => bomb(x, y, i))); RI_BARRELS.forEach(([x, y]) => drum(x, y, rkInk(8, '#6B4B38'), rkInk(7, '#4A2A1A')));
+        const bulb = (x, y, z, r) => quad([[x - r, y + r, z], [x + r, y + r, z], [x + r, y - r, z], [x - r, y - r, z]], LIT, [K.lamp, K.lamp, K.lamp, K.lamp], 2, [0, 0, -1]); RI_LAMPS.forEach(([x, y, z]) => { pipe([x, y, 0], [x, y, 0.5], 0.11, 0.09, 8, GREEN); pipe([x, y, 0.5], [x, y, z], 0.055, 0.045, 7, GREEN); pipe([x - 0.3, y, z - 0.35], [x + 0.3, y, z - 0.35], 0.02, 0.02, 4, GREEN); bulb(x, y, z - 0.02, 0.17); pipe([x, y, z], [x, y, z + 0.22], 0.34, 0.06, 10, DARK); }); RI_HANG.forEach(([x, y, z, a, b]) => { pipe([x, y, z], [x, y, z + 0.16], 0.2, 0.05, 9, a ? GREEN : DARK); bulb(x, y, z + 0.01, 0.09); if (!a) { pipe([x, y, z + 0.16], [x, y, y > 6 && y < 15 && x > 23 ? 3.4 + 0.8 * Math.min(x - 23, 31 - x, 2) : z + 0.3], 0.01, 0.01, 3, DARK); return; } pipe([x, y, z + 0.14], [x, y, z + 0.34], 0.018, 0.018, 4, DARK); pipe([x, y, z + 0.34], [a, b, z + 0.30], 0.018, 0.018, 4, DARK); pipe([a, b, z - 0.02], [mid(a, x, 0.7), mid(b, y, 0.7), z + 0.32], 0.012, 0.012, 3, DARK); });
+        // Lobster pots, fish boxes, coils of rope, floats.
+        const cord = wood('#B09468'), web = c => rkInk(11, c), pot = (x, y, z, a) => { stand(x, y, a, z); brick(-0.24, 0.24, -0.36, 0.36, 0, 0.04, PLANK, 1); const P = (k, r, y) => [r * Math.cos(k), y, 0.04 + r * 1.33 * Math.sin(k)]; [-0.33, 0, 0.33].forEach(k => { for (let i = 0; i < 5; i++) pipe(P(i * 0.6283, 0.24, k), P((i + 1) * 0.6283, 0.24, k), 0.014, 0.014, 3, cord); }); for (let i = 0; i < 4; i++) { const p = P(i * 0.7854, 0.235, -0.35), q = P((i + 1) * 0.7854, 0.235, -0.35); card(p, [0, 0.7, 0], pcSub(q, p), 0.5, '#FFFFFF', 0, web('#5E8272')); } leave(); };
+        const crate = (x, y, z, a, k = 0) => { stand(x, y, a, z); box(-0.32, 0.32, -0.21, 0.21, 0, 0.24, wood(['#8AA0A8', '#B09468', '#7E9A72'][k % 3]), { d: 5 }); [1, -1].forEach(s => pic([-0.3 * s, -0.215 * s, 0.03], [0.6 * s, 0, 0], up(0.19), 'crate', '#FFFFFF', 6)); leave(); }, coil = (x, y, r = 0.3) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) { const a = i * 0.698 + j, q = r - 0.045 * j, z = 0.04 + 0.055 * j; pipe([x + q * Math.cos(a), y + q * Math.sin(a), z], [x + q * Math.cos(a + 0.72), y + q * Math.sin(a + 0.72), z], 0.036, 0.036, 4, rkInk(9, '#C8B48A')); } }, ball = (x, y, z, r, c) => { const m = r < 0.1 ? 5 : 7, k = r < 0.1 ? 3 : 4, P = (i, j) => { const a = i / m * 6.2832, b = j / k * 3.1416 - 1.5708; return [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)]; }; for (let j = 0; j < k; j++) for (let i = 0; i < m; i++) { const q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; soft(q.map(v => [x + v[0] * r, y + v[1] * r, z + v[2] * r]), rkInk(8, c), ZERO, q); } };
+        RI_STACKS.forEach(([x, y, a, hx, hy, h], i) => { const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c + v * s, y - u * s + v * c]; if (i === 1 || i === 2 || i === 4) for (let z = 0, k = 0; z < h - 0.1; z += 0.25) for (let u = -hx + 0.33; u < hx + 0.05; u += 0.7) for (let v = -hy + 0.23; v < hy; v += 0.46) crate(...at(u, v), z, a + 0.08 * (rnd() - 0.5), k++); else for (let z = 0; z < h - 0.2; z += 0.37) for (let u = -hx + 0.25; u < hx; u += 0.52) for (let v = -hy + 0.38; v < hy; v += 0.78) if (z < 0.5 || rnd() < 0.8) pot(...at(u, v), z, a + 0.12 * (rnd() - 0.5)); });
+        [[18.9, 9.4, 0.32], [7.9, 13.4, 0.28], [21.9, 9.4, 0.3], [32.6, 14.2, 0.3], [5.7, 8.9, 0.26], [39.4, 12.4, 0.28], [30.6, 5.4, 0.3]].forEach(q => coil(...q)); [[38.95, 11.9, 0.3, 0.16, '#D8622A'], [39.1, 12.3, 0.2, 0.19, '#E8DCC0'], [34.9, 13.4, 0.17, 0.17, '#D8622A'], [44, 10.9, 0.2, 0.2, '#C8322A'], [22.7, 9.7, 0.9, 0.15, '#D8622A'], [22.85, 9.1, 1.1, 0.13, '#E8DCC0'], [22.8, 8.6, 0.85, 0.15, '#C8322A'], [31.18, 12, 1.5, 0.15, '#D8622A'], [31.2, 12.5, 1.3, 0.14, '#E8DCC0']].forEach(q => ball(...q));
+        yield;
+        // Nets on their rack by the beach, floats along them; nets in a heap; washing; fish hung up to dry.
+        RI_RACKS.forEach(([a, b, c, d]) => { const L = Math.hypot(c - a, d - b), yaw = Math.atan2(c - a, d - b); stand(a, b, yaw); [0, 0.5, 1].forEach(t => { pipe([0, t * L, 0], [0, t * L, 2.25], 0.05, 0.045, 6, PLANK); pipe([0.5, t * L, 0], [0, t * L, 1.5], 0.035, 0.035, 5, PLANK); }); [2.15, 1.25].forEach(z => pipe([0, -0.15, z], [0, L + 0.15, z], 0.035, 0.035, 5, PLANK)); for (let i = 0; i < 6; i++) card([0.05, i / 6 * L, 0.32 + 0.12 * (i % 2)], [0, L / 6, 0.12 * (i % 2 ? -1 : 1)], up(1.85 - 0.12 * (i % 2)), 0.9, '#FFFFFF', 0.03, web(i % 3 ? '#3F6A5C' : '#7A5A3A')); for (let i = 0; i < 9; i++) ball(0.03, (i + 0.4) / 9 * L, 0.4 + 0.1 * Math.sin(i * 2), 0.06, i % 2 ? '#D8622A' : '#E8DCC0'); leave(); });
+        const pile = (x, y, rx, ry, h, c) => { const n = 9, at = (i, j) => { const a = i / n * 2 - 1, b = j / n * 2 - 1, d = Math.max(0, 1 - a * a - b * b); return [x + a * rx, y + b * ry, d <= 0 ? -0.03 : h * Math.pow(d, 0.7) * (0.7 + 0.6 * noise(a * 3 + x, b * 3 + y))]; }; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; if (p.some(q => q[2] > 0)) soft(p, rkInk(9, c), p.map(q => [q[0] / 0.8 + q[2], q[1] / 0.8]), undefined, 0.3); } }; pile(41.9, 11.4, 0.75, 0.55, 0.42, '#3F6A5C'); pile(20.6, 9.6, 0.5, 0.5, 0.3, '#7A5A3A'); pile(33.4, 9.6, 0.5, 0.7, 0.36, '#5C7484');
+        [[41.3, 29.4], [44.9, 28.7]].forEach(([x, y]) => pipe([x, y, 0], [x, y, 2.15], 0.05, 0.04, 6, PLANK)); pipe([41.3, 29.4, 2.1], [44.9, 28.7, 2.1], 0.01, 0.01, 3, DARK); card([41.7, 29.32, 0.72], [2.8, -0.55, 0], up(1.38), 'wash', '#FFFFFF', 0.09); pipe([31.1, 6.9, 2.62], [33.78, 7.55, 2.5], 0.015, 0.015, 4, DARK); pipe([33.78, 7.55, 0], [33.78, 7.55, 2.6], 0.05, 0.045, 6, PLANK); card([31.5, 7, 1.95], [1.9, 0.46, 0], up(0.62), 'haul', '#FFFFFF', 0.03);
+        // In the yards: kegs, churns, peat, benches, a barrow.
+        const keg = (x, y) => { const m = wood('#8A6238'); [[0, 0.2, 0.25, 0.3], [0.2, 0.5, 0.3, 0.3], [0.5, 0.7, 0.3, 0.25]].forEach(([a, b, r, q]) => pipe([x, y, a], [x, y, b], r, q, 10, m)); [0.1, 0.24, 0.46, 0.6].forEach(h => pipe([x, y, h], [x, y, h + 0.03], 0.295, 0.295, 10, DARK)); skin([x - 0.2, y - 0.2, 0.69], [0.4, 0, 0], [0, 0.4, 0], m, 2); }; RI_KEGS.forEach(q => keg(...q)); [[15.35, 22.3], [38.8, 22.7], [39.15, 22.75]].forEach(([x, y]) => [[0, 0.45, 0.15, 0.15], [0.45, 0.62, 0.15, 0.08], [0.62, 0.7, 0.1, 0.1]].forEach(([a, b, r, q]) => pipe([x, y, a], [x, y, b], r, q, 9, STEEL)));
+        for (let i = 0; i < 33; i++) { stand(46.16 - 0.11 * (i % 11) * 0.24, 27.2 + (i % 11) * 0.24, -0.12 + 0.1 * (rnd() - 0.5), Math.floor(i / 11) * 0.17); brick(-0.24, 0.24, -0.11, 0.11, 0, 0.16, rkInk(7, pick(['#4A3428', '#5A4030', '#3E2C22'])), 0.8); leave(); } [[12.6, 18.32, 1.7], [39.9, 22.92, 1.4]].forEach(([x, y, L]) => { brick(x, x + L, y - 0.16, y + 0.2, 0.42, 0.47, PLANK, 2); [x + 0.1, x + L - 0.2].forEach(q => brick(q, q + 0.1, y - 0.14, y + 0.18, 0, 0.42, PLANK)); }); stand(17.1, 20.2, 0.5); brick(-0.3, 0.3, -0.45, 0.45, 0.3, 0.55, rkInk(8, '#5C7E6A'), 1); [-0.26, 0.26].forEach(x => pipe([x, -1, 0.5], [x, 0.4, 0.32], 0.025, 0.025, 4, PLANK)); wheel(0.02, 0.62, 0.2, 0.2, 1, '#8A8A8A'); wheel(-0.02, 0.62, 0.2, 0.2, -1, '#8A8A8A'); leave();
+        // A wall box for letters; gulls, wherever one can sit.
+        box(15, 15.14, 19.12, 19.5, 0.95, 1.52, rkInk(8, '#D23A2C'), { d: 6 }); box(15.14, 15.15, 19.19, 19.43, 1.36, 1.39, DARK, { d: 4 }); const gull = (x, y, z, a) => { const W = rkInk(3, '#FFFFFF'), G = rkInk(3, '#A8AEB6'); stand(x, y, a, z); pipe([0, -0.21, 0.15], [0, 0.02, 0.16], 0.022, 0.078, 7, W); pipe([0, 0.02, 0.16], [0, 0.13, 0.20], 0.078, 0.045, 7, W); pipe([0, 0.115, 0.19], [0, 0.155, 0.285], 0.045, 0.036, 6, W); pipe([0, 0.155, 0.285], [0, 0.165, 0.305], 0.036, 0.012, 6, W); pipe([0, 0.18, 0.277], [0, 0.255, 0.262], 0.013, 0.004, 4, rkInk(8, '#E0A030')); [1, -1].forEach(s => { soft([[0.082 * s, 0.06, 0.19], [0.05 * s, -0.33, 0.155], [0.004 * s, -0.24, 0.215], [0.02 * s, 0.05, 0.245]], G, ZERO, [0.7 * s, 0, 0.7]); pipe([0.03 * s, 0, 0.1], [0.03 * s, 0.01, 0], 0.006, 0.006, 3, rkInk(8, '#E0A030')); }); leave(); };
+        [[3.12, 3.35, 0.62, 2.1], [21.38, 7.65, 0.62, -1.2], [9.4, 12, 3.6, 0.6], [10.1, 12, 3.6, 2.4], [2.9, 13.2, 3.93, -0.8], [12.4, 10.4, 0.42, 3.4], [27, 7.1, 6.78, 1], [21.38, 5.5, 0.62, 0.4]].forEach(q => gull(...q));
+        // Boards: the ferry's times, keep off, the block's order; the road's sign; bills; a flag; wires along the road.
+        [[8.29, 12.02, -Math.PI / 2, 'times', 1.05, 1.4, 1.02], [44.68, 19.28, 3.405, 'guard', 1.7, 1.15, 1.08]].forEach(([x, y, a, name, W, h, z]) => { stand(x, y, a); [-W / 2 + 0.05, W / 2 - 0.05].forEach(u => pipe([u, 0, 0], [u, 0, z + h], 0.035, 0.035, 5, PLANK)); pic([W / 2, 0.05, z], [-W, 0, 0], up(h), name, '#FFFFFF', 7); flat([-W / 2, -0.05, z], [W, 0, 0], up(h), PLANK, 2, 5); leave(); }); pic([23.3, 5.97, 1.05], [0.9, 0, 0], up(0.9), 'keep', '#FFFFFF', 7); stand(24.82, 21.2, 0.25); pipe([0, 0, 0], [0, 0, 2.5], 0.045, 0.04, 6, rkInk(8, '#E8E4D8')); pic([1.15, 0.05, 2], [-1.25, 0, 0], up(0.42), 'road', '#FFFFFF', 7); pic([-0.1, -0.05, 2], [1.25, 0, 0], up(0.42), 'road', '#FFFFFF', 7); leave();
+        [['bill0', 15.02, 20.1, 1.0, 1], ['bill1', 22.98, 9.7, 1.1, -1], ['bill3', 31.02, 11.4, 1.1, 1]].forEach(([n, x, y, z, s]) => pic([x, y, z], [0, 0.62 * s, 0], up(0.8), n, '#FFFFFF', 6)); pic([43.5, 23.18, 1], [0.62, 0, 0], up(0.8), 'bill2', '#FFFFFF', 6); pipe([2.1, 14.5, 3.5], [2.1, 14.5, 7.4], 0.05, 0.03, 6, WHITE); card([2.12, 14.5, 6.4], [1.5, 0.5, -0.1], up(0.95), 'flag', '#C4B08C', 0.22); card([31.05, 13.2, 1.3], [0, 0.65, 0], up(0.65), 'ring');
+        [[[15, 21.2, 4.6], [21.2, 13.25, 4.35]], [[21.2, 13.25, 4.35], [32.4, 15.4, 4.35]], [[32.4, 15.4, 4.35], [42.2, 18.7, 4.35]], [[32.4, 15.4, 4.35], [38, 25.4, 4]]].forEach(([a, b]) => { const P = t => mix(a, b, t).map((v, k) => (k === 2 ? v - 2.4 * t * (1 - t) : v)); for (let i = 0; i < 8; i++) pipe(P(i / 8), P((i + 1) / 8), 0.008, 0.008, 3, DARK); });
+        yield;
+        // What grows: trees the wind has bent, tufts along walls and shore, reeds, fern.
+        const inHouse = (x, y, e = 0) => HOMES.some(({ at: q }) => x > q[0] - e && x < q[1] + e && y > q[2] - e && y < q[3] + e), bare = (x, y) => riGround.road(x, y) > 0.35 || (x > 1.5 && x < 22 && y > 10 && y < 18.4), GRASS = ['#8A8C58', '#777E4C', '#9A9060', '#6C7448'];
+        // Limbs of two lengths each, swept to leeward, leaves at their ends.
+        const BARK = rkInk(12, '#7E6A58'), tree = (x, y, h, r, z = 0) => { const ends = [], limb = (p, d, l, r, k) => { const q = pcNorm([d[0] + 0.36, d[1] - 0.13, d[2] + 0.08]), a = add(p, d, l * 0.5), b = add(a, q, l * 0.5), n = k > 1 ? 7 : 4; pipe(p, a, r, r * 0.8, n, BARK); pipe(a, b, r * 0.8, r * 0.58, n, BARK); if (!k) { ends.push(b); return; } for (let i = 0; i < (k > 1 ? 3 : 2); i++) { const t = i * (k > 1 ? 2.09 : 3.14) + rnd(), s = 0.55 + 0.3 * rnd(); limb(b, pcNorm([q[0] + s * Math.cos(t), q[1] + s * Math.sin(t), q[2] + 0.25 * rnd()]), l * (0.60 + 0.16 * rnd()), r * 0.56, k - 1); } }; limb([x, y, z - 0.05], pcNorm([0.14, -0.05, 1]), h, r, 2); ends.forEach((e, i) => { for (let j = 0; j < 2; j++) { const s = 0.95 + 0.6 * rnd(), a = rnd() * 6.28, u = Math.cos(a) * s, v = Math.sin(a) * s; card([e[0] - u / 2 - 0.12 * s, e[1] - v / 2, e[2] - 0.42 * s], [u, v, 0.1], [0.26 * s, -0.08 * s, 0.80 * s], 'leaf' + (i + j) % 2, pick(['#8E966E', '#828E68', '#98966E', '#A08C5C']), 0.05); } }); };
+        [[17.92, 28.7, 1.6, 0.13], [33.76, 26.8, 1.5, 0.11], [46.5, 18.98, 1.35, 0.10], [15.22, 23.3, 1.5, 0.11], [18.4, 35.1, 1.5, 0.12, 3.1], [30.4, 36.6, 1.7, 0.13, 3.2], [41.9, 36.2, 1.5, 0.12, 3.1]].forEach(q => tree(...q));    // where nobody walks: in corners, close to walls, up on the cliffs
+        [[[24.1, 24.57, 0], [1.15, 0, 0], 1.9], [[37.97, 27.68, 0], [0, -1.5, 0], 2.1], [[15.03, 21.9, 0], [0, 1.75, 0], 2.7], [[31.03, 27.3, 0], [0, 1.4, 0], 2.2], [[18.1, 24.8, 0], [0.05, 1.6, 0], 1.9], [[36.45, 15.02, 0], [0.1, -0.03, 0], 0.1]].forEach(([o, u, h]) => { if (h > 1) card(o, u, up(h), 'ivy', pick(['#7C8A64', '#74845E'])); });
+        const near = []; RI_WALLS.forEach(([, ...l]) => l.slice(1).forEach((b, i) => { const a = l[i]; if (!a || !b) return; const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / L, (a[0] - b[0]) / L]; for (let k = 0; k < L * 2.1; k++) { const u = rnd(), d = (rnd() < 0.5 ? 1 : -1) * (0.26 + 0.24 * rnd()); near.push([mid(a[0], b[0], u) + n[0] * d, mid(a[1], b[1], u) + n[1] * d]); } })); S.forEach(([x, y, , look], i) => { if (look !== 2 && look !== 4) return; const [a, b] = S[(i + 1) % S.length], q = dir(i); for (let k = 0; k < Math.hypot(a - x, b - y) * 1.6; k++) { const u = rnd(), d = 0.35 * rnd() - 0.45; near.push([mid(x, a, u) + q[0] * d, mid(y, b, u) + q[1] * d]); } });
+        near.forEach(([x, y]) => { if (bare(x, y) || inHouse(x, y)) return; const s = 0.34 + 0.36 * rnd(); rnd() < 0.1 ? plant(x, y, 'fern', 0.8, 0.5, pick(['#7E7A4A', '#8A6A3E']), 0.03) : plant(x, y, 'tuft' + Math.floor(rnd() * 4), s * 1.25, s, pick(GRASS)); }); for (let i = 0; i < 90; i++) { const x = 2 + 46 * rnd(), y = 6 + 27 * rnd(); if (w.at(Math.floor(x), Math.floor(y)) === ' ' || bare(x, y) || riGround.sand(x, y) > 0.3 || w.top(x, y) > 0.02 || inHouse(x, y, 0.2)) continue; plant(x, y, 'tuft' + Math.floor(rnd() * 4), 0.3 + 0.25 * rnd(), 0.16 + 0.16 * rnd(), pick(GRASS), 0.03); }
+        [[22.6, 4.6], [23.4, 4.5], [31.5, 4.6], [32.6, 4.9], [34.8, 28.1], [36.5, 29.4], [33.9, 29.4], [44.8, 5.9], [45.6, 7], [2.8, 22.6], [1.7, 18.6], [1.4, 16.7], [48.8, 19.6], [49, 21], [49.2, 23.4]].forEach(([x, y]) => { for (let i = 0; i < 3; i++) plant(x + rnd() - 0.5, y + 0.7 * (rnd() - 0.5), 'reed' + i % 2, 0.50, 0.95 + 0.5 * rnd(), pick(['#9A8E5A', '#857E4E', '#A89A66']), 0.12, -0.05); });
+
+        // For whoever wants up: boxes and a tomb to step on, the net sheds' ladders. A fence where the cliffs go on and nobody else does.
+        RI_STEPS.forEach(([x, y, a, hx, hy, h]) => { for (let z = 0, k = 0; z < h - 0.1; z += 0.25, k++) for (let v = -hy + 0.23; v < hy; v += 0.46) crate(x + v * Math.sin(a), y + v * Math.cos(a), z, a + 0.1 * (rnd() - 0.5), k + (v > 0 ? 1 : 0)); });
+        { const [x, y, a, b, h] = RI_TOMB; box(x - a + 0.08, x + a - 0.08, y - b + 0.08, y + b - 0.08, 0, h - 0.12, STONE, { d: 4, open: 1 }); box(x - a, x + a, y - b, y + b, h - 0.12, h, rkInk(12, '#C2BFB7'), { d: 5 }); }
+        [3, 4].forEach(i => { const [x, y, a, , hy, h] = RI_HUTS[i], m = wood('#6E5C4C'); stand(x, y, a); [0.58, 0.98].forEach(u => pipe([u, -hy - 0.24, 1.94], [u, -hy - 0.24, h + 1], 0.028, 0.028, 4, m)); for (let z = 2.3; z < h + 0.4; z += 0.31) pipe([0.58, -hy - 0.24, z], [0.98, -hy - 0.24, z], 0.02, 0.02, 3, m); leave(); });
+        S.forEach(([x, y, h], i) => { if (!h) return; const [a, b] = S[(i + 1) % S.length], l = Math.hypot(a - x, b - y), e = [(b - y) / l, (x - a) / l], n = Math.max(1, Math.round(l / 2.4)), at = t => [mid(x, a, t) + 1.62 * e[0], mid(y, b, t) + 1.62 * e[1]]; for (let k = 0; k < n; k++) { const p = at(k / n), q = at((k + 1) / n); pipe([...p, 2.9], [...p, 4.25], 0.05, 0.04, 4, PLANK); [3.62, 3.92, 4.18].forEach(z => pipe([...p, z], [...q, z], 0.007, 0.007, 3, DARK)); } });
+
+        yield;
+        // The light laid out; then what has none of its own is hung on the ground's, the ground's own first piece put out of sight, ceilings marked for the light (a door's is its lintel).
+        const R = rkDone(K, w, { box: RI_BOX, lamps: RI_LAMPS.map(([x, y, z]) => [x, y, z - 0.05]).concat(RI_HANG.map(l => l.slice(0, 3))), fires: RI_FIRES, glows: RI_GLOWS, haze: 0.0085, reach: 330, air: [0.078, 0.064, 0.080], look: 'isle', bakes: 'ibake', solid: riSolid, glow: riGlow,
+            sun: { dir: [-0.905, 0.155, 0.396], on: [0.235, 0.120, 0.082], air: [0.082, 0.090, 0.128], rim: [0.85, 0.40, 0.22], hand: [0.62, 0.46, 0.44], bake: [0.42, 0.205, 0.115, 22], shade: [0.104, 0.122, 0.184] } });
+        const f = R.floor, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); for (let i = 0; i < 6; i++) R.out.splice(i * 11, 3, 0, 0, -40); R.nets = cuts.length / 11; R.cuts = Float32Array.from(cuts.concat(nets));    // the nets last: another program
+        yield;
+        faces.forEach((q, i) => { if (q.ns) [0, 1, 2, 0, 2, 3].forEach((c, k) => { for (let j = 0; j < 3; j++) R.out[(i * 6 + k) * 11 + 3 + j] = R.bake[(i * 6 + k) * 9 + 3 + j] = q.ns[c][j]; }); });
+        // The height field, 8 a metre: what stands there, up to 8 m, and how low a roof hangs over it (0: none), a door's its lintel.
+        const g = R.grid.fill(0), lay = (x, y, yaw, hx, hy, at, h) => { const c = Math.cos(yaw), q = Math.sin(yaw), ex = Math.abs(hx * c) + Math.abs(hy * q), ey = Math.abs(hx * q) + Math.abs(hy * c); for (let j = Math.max(0, Math.floor((y - ey - Y0) * 8)); j < Math.min(R.gh, (y + ey - Y0) * 8); j++) for (let i = Math.max(0, Math.floor((x - ex - X0) * 8)); i < Math.min(R.gw, (x + ex - X0) * 8); i++) { const u = X0 + (i + 0.5) / 8 - x, v = Y0 + (j + 0.5) / 8 - y, k = (j * R.gw + i) * 2 + at; if (Math.abs(u * c - v * q) < hx && Math.abs(u * q + v * c) < hy) g[k] = at ? h / 8 * 255 : Math.max(g[k], Math.min(255, h / 8 * 255)); } }, block = (x0, x1, y0, y1, at, h) => lay((x0 + x1) / 2, (y0 + y1) / 2, 0, (x1 - x0) / 2, (y1 - y0) / 2, at, h);
+        w.casts.forEach(([x, y, a, hx, hy, h]) => { const b = RI_BOATS.concat([RI_HUTS[5]]).some(q => q[0] === x && q[1] === y); lay(x, y, a, b ? hx * 0.6 : hx, b ? hy * 0.85 : hy, 0, b ? h * 0.8 : h); }); w.solids.forEach(s => { if (!s.soft) block(s.x0, s.x1, s.y0, s.y1, 0, s.h); });
+        HOMES.forEach(({ at: [x0, x1, y0, y1], t, h, gaps, head = 2.15 }) => { block(x0 - 0.25, x1 + 0.25, y0 - 0.25, y1 + 0.25, 1, h); gaps.forEach(([s, a, b, sill]) => { const k = sill ? 2.05 : head, q = 0.03; if (s === 's' || s === 'n') block(a, b, s === 's' ? y0 - q : y1 - t - q, s === 's' ? y0 + t + q : y1 + q, 1, k); else block(s === 'w' ? x0 - q : x1 - t - q, s === 'w' ? x0 + t + q : x1 + q, a, b, 1, k); }); }); block(7.6, 14.8, 10.45, 13.55, 1, 2.75); block(25.95, 28.75, 20.45, 21.95, 1, 2.05);
+        yield;
+        // Borrowed light: from open ground, not from under what stands there. A piece that touches such a place has all of its light from one spot near by: on along its slope, else round about; if it looks up,
+        // from the west or south, where its shadow does not lie.
+        { const small = mesh, taken = (x, y) => x > X0 + 2 && x < X1 - 2 && y > Y0 + 2 && y < Y1 - 2 && R.grid[(Math.floor((y - Y0) * 8) * R.gw + Math.floor((x - X0) * 8)) * 2] > 3, about = l => l.flatMap(r => [4, 5, 3, 6, 2, 7, 1, 0].map(i => [r * Math.cos(i * 0.785), r * Math.sin(i * 0.785)])), ROUND = about([0.35, 0.65, 1, 1.5]), TOP = about([0.65, 1, 1.5, 2.1]).filter((q, i) => i % 8 < 4).concat(ROUND);
+            const put = (l, i, x, y) => { l[i + 7] = f[0] + (clamp(x, X0 + 0.3, X1 - 0.3) - X0) * f[2]; l[i + 8] = f[1] + (clamp(y, Y0 + 0.3, Y1 - 0.3) - Y0) * f[3]; };
+            for (const mesh of [small, bulk]) for (let i = 0; i < mesh.length; i += 66) { let x = 0, y = 0, on = false; for (const c of [0, 11, 22, 55]) { x += mesh[i + c + 7] / 4; y += mesh[i + c + 8] / 4; on = on || taken(mesh[i + c + 7], mesh[i + c + 8]); } if (on || taken(x, y)) { const n = [mesh[i + 3], mesh[i + 4]], q = [[0, 0]].concat(mesh[i + 5] > 0.45 ? TOP : [0.25, 0.5, 0.8].map(d => [n[0] * d, n[1] * d]).concat(ROUND)).find(([a, b]) => !taken(x + a, y + b)) || [0, 0]; for (let c = 0; c < 66; c += 11) put(mesh, i + c, x + q[0], y + q[1]); } else for (let c = 0; c < 66; c += 11) put(mesh, i + c, mesh[i + c + 7], mesh[i + c + 8]); }
+            for (let i = 0; i < land.length; i += 11) put(land, i, land[i + 7], land[i + 8]); R.land = Float32Array.from(land); R.out = Float32Array.from(R.out.concat(bulk)); }
+        // What borrows its light is drawn by itself, by squares of 9 m, so that only those in sight are worked through: [its first corner, how many, how many without the tiniest, its middle, how far it reaches].
+        { const by = new Map(), all = R.stuff = new Float32Array(mesh.length); let to = 0; for (let i = 0; i < mesh.length; i += 66) { const k = Math.floor((mesh[i] + mesh[i + 22] - 2 * X0) / 18) + 100 * Math.floor((mesh[i + 1] + mesh[i + 23] - 2 * Y0) / 18); if (!by.has(k)) by.set(k, []); by.get(k).push(i); } R.squares = [...by.keys()].sort((a, b) => a - b).map(k => { const from = to, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], P = (i, c) => [mesh[i + c * 11], mesh[i + c * 11 + 1], mesh[i + c * 11 + 2]], tiny = i => Math.hypot(...pcCross(pcSub(P(i, 2), P(i, 0)), pcSub(P(i, 5), P(i, 1)))) < 0.02, l = by.get(k), big = l.filter(i => !tiny(i)); big.concat(l.filter(tiny)).forEach(i => { for (let j = 0; j < 66; j++) all[to++] = mesh[i + j]; for (let c = 0; c < 6; c++) for (let q = 0; q < 3; q++) { const v = mesh[i + c * 11 + q]; if (v < lo[q]) lo[q] = v; if (v > hi[q]) hi[q] = v; } }); return [from / 11, (to - from) / 11, big.length * 6, ...lo.map((v, q) => (v + hi[q]) / 2), Math.hypot(...hi.map((v, q) => v - lo[q])) / 2]; }); }
+        const air = R.air; R.air = cam => { const a = (cam && cam.time || 0) * 0.42; R.sun[1][3] = Math.cos(a); R.sun[2][3] = Math.sin(a); return air(cam); };    // which way the lighthouse shines now
+        return R;
+    }
+    // Made ahead, a part a picture, among the steps that make the place; kept, so that coming back costs nothing.
+    const riWork = { steps: null, done: null };
+    function riNext(w) { if (riWork.done) return; const q = (riWork.steps = riWork.steps || riMake(w || riWorld())).next(); if (q.done) { riWork.done = q.value; riWork.steps = null; } }
+    function riBuild(w) { while (!riWork.done) riNext(w); return Object.assign({}, riWork.done); }
+
+    // ── What the ground is made of, and where ─────────────────────────
+    // road, sand: 0 to 1, for whoever plants something; the same, painted, is riShine.
+    const RI_SHOAL = [[30.6, 2.6], [32.4, 3.2], [36, 2.4], [41, 2.4], [43.4, 3.6]];
+    const riGround = (() => {
+        const line = (l, x, y) => { let d = 99; for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], u = l[i][0] - a, v = l[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v))); d = Math.min(d, Math.hypot(x - a - u * t, y - b - v * t)); } return d; }, soft = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+        return { road: (x, y) => soft(RI_WIDE / 2 + 0.5, RI_WIDE / 2 - 0.4, line(RI_ROAD, x, y)), sand: (x, y) => soft(4.4, 2.6, line(RI_SHOAL, x, y)) };
+    })();
+    // Three maps from above, 62 by 46 m each: road, sand, setts; how near the shore (over 6 m), where it is wet, where feet and wheels have been; lamps and fires, as wet ground mirrors them.
+    function riShine(mk) {
+        const W = 512, H = 384, cv = mk(W, 3 * H), c = cv.getContext('2d'), [X0, Y0, X1, Y1] = RI_BOX, rnd = ppRandom(12); c.fillStyle = '#000'; c.fillRect(0, 0, W, 3 * H); c.lineJoin = c.lineCap = 'round';
+        const half = (i, f) => { c.save(); c.beginPath(); c.rect(0, i * H, W, H); c.clip(); c.setTransform(W / (X1 - X0), 0, 0, H / (Y1 - Y0), -X0 * W / (X1 - X0), i * H - Y0 * H / (Y1 - Y0)); f(); c.restore(); }, way = (l, ink, w, blur) => { c.filter = 'blur(' + blur * 8.3 + 'px)'; c.strokeStyle = ink; c.lineWidth = w; c.beginPath(); l.forEach((p, k) => (k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); c.filter = 'none'; }, area = (l, ink, blur) => { c.filter = 'blur(' + blur * 8.3 + 'px)'; c.fillStyle = ink; c.beginPath(); l.forEach((p, k) => (k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.fill(); c.filter = 'none'; }, spot = (x, y, a, b, ink, turn = 0, blur = 0.22) => { c.filter = 'blur(' + blur * 8.3 + 'px)'; c.fillStyle = ink; c.beginPath(); c.ellipse(x, y, a, b, turn, 0, 7); c.fill(); c.filter = 'none'; };
+        half(0, () => { c.globalCompositeOperation = 'lighter'; way(RI_ROAD, '#f00', RI_WIDE + 0.1, 0.34); way(RI_SHOAL, '#0f0', 5.4, 0.7); area([[2.6, 9.6], [21.6, 9.6], [22.3, 13], [20.6, 15.2], [17, 17.3], [15.6, 18.95], [6.8, 18.95], [5.2, 18.2], [1.2, 16.8], [0.6, 12]], '#00f', 0.3); area([[27, 5.6], [27.9, 5.6], [29.8, 3], [25.2, 3]], '#400', 0.4); });
+        half(1, () => { const S = RI_SHORE.map(p => [p[0], p[1]]); S.push(S[0]); for (let i = 0; i < 20; i++) way(S, 'rgb(' + Math.round(255 * (i + 1) / 20) + ',0,0)', 12 * (1 - i / 20), 0.05); way([[6.5, 6], [6.5, 10], [18, 10], [18, 6]], '#a00', 0.5, 0.1); c.globalCompositeOperation = 'lighter';
+            // Wet: along the quay, before the market, where the road dips.
+            [[10.4, 10.4, 2.2, 0.35], [15.4, 13.7, 1.3, 0.5], [18.6, 13.4, 0.9, 0.5], [6.6, 13.2, 0.8, 1.2], [11.4, 14.6, 2.6, 0.45], [4.1, 11.4, 0.7, 0.9], [20.3, 11.7, 0.6, 1], [12.8, 17.4, 1.2, 0.35], [23.6, 17, 1.3, 0.5], [27.2, 19.4, 1.5, 0.42], [32.4, 19.6, 1.3, 0.45], [36.9, 16.7, 1.1, 0.4], [38.4, 18.6, 1.6, 0.5], [41.2, 15.3, 1.4, 0.45], [44.2, 16.6, 1.5, 0.4], [46.6, 13.6, 1.1, 0.5], [39.6, 17.1, 1.9, 0.34], [35, 19.2, 1.7, 0.4], [30, 16.9, 1.2, 0.4], [25.2, 18.4, 1.8, 0.4], [21.2, 17.8, 1.2, 0.4]].forEach(([x, y, a, b], i) => spot(x, y, a, b, '#0d0', x > 22 ? -0.32 + 0.1 * (i % 3) : 0.1, 0.2)); for (let i = 0; i < 40; i++) spot(5 + 42 * rnd(), 9 + 11 * rnd(), 0.25 + 0.6 * rnd(), 0.16 + 0.2 * rnd(), '#0' + '6789'[i % 4] + '0', rnd() * 3, 0.16);
+            // Trodden: two wheels along the road, a path to every door and gap, the lane along the north shore.
+            [-0.82, 0.82].forEach(o => way(RI_ROAD.map(([x, y], i) => { const [a, b] = RI_ROAD[Math.max(0, i - 1)], [d, e] = RI_ROAD[Math.min(RI_ROAD.length - 1, i + 1)], l = Math.hypot(d - a, e - b); return [x - (e - b) / l * o, y + (d - a) / l * o]; }), '#005', 0.5, 0.2));
+            [[1.5, [11.25, 16], [11.25, 19]], [1.3, [9.75, 23.4], [10.3, 25.9], [13.2, 28.6], [13.3, 31]], [1.1, [10.3, 25.9], [8, 25.6], [5.7, 25.6], [4.4, 25.4]], [1, [13, 26.6], [16.2, 24.3], [16.3, 22.4], [15.6, 19.6]], [1.5, [27.35, 19.4], [27.35, 21.6], [28.6, 23.4], [28.75, 25]], [1.1, [27.35, 21.6], [24, 23.4], [23, 25.6], [23.3, 26.75], [24.4, 26.75]], [1.1, [20, 26.8], [23.2, 26.75], [22.6, 29], [25.4, 30.3], [29, 30.2], [31, 28.6], [32.2, 28.3]], [1.6, [1.9, 14], [2.6, 18.5], [3.4, 21.4], [4.2, 25.4], [6, 28.9], [9.4, 30.8], [14, 31.6], [20.4, 31.9], [27, 32.6], [31.4, 31.4], [34.2, 31.3], [36.4, 31.3], [39.6, 32.4], [44.6, 32.1], [47.3, 29.2], [47.7, 24], [48, 19.4], [46.6, 16.4]], [1.5, [39.3, 18.6], [39.5, 21.4], [42, 22.4], [42.25, 23.6]], [1.2, [40.25, 27.4], [40.5, 28.9], [42.2, 30.2], [42.3, 32.2]], [1.1, [42.2, 22.4], [45.8, 22.6], [45.9, 25.3], [47.6, 25.2]], [1.1, [39.5, 21.6], [37, 22.8], [36.8, 25.8], [35, 26], [34.8, 22.6], [32.6, 20.8]], [2.8, [27, 14], [27, 16.6]], [1.4, [23.4, 11.5], [21, 11.6], [19.4, 12.4]], [1.4, [30.6, 9.5], [32.6, 9.6], [36.6, 13.2], [36.4, 15.6]], [1.4, [32.6, 9.6], [32.2, 6.2], [31, 4.6], [27, 4.6], [22.6, 5.4]], [1.4, [36.6, 13.2], [38.2, 12.2], [37.6, 9], [36.6, 6.6], [38.4, 4.6], [42.6, 5.4], [43, 8.8], [42, 11.2]]].forEach(([w, ...l]) => { way(l, '#006', w + 0.7, 0.45); way(l, '#008', w * 0.7, 0.35); }); [[19.6, 24.6, 1.6], [26.6, 28.9, 1.5], [44.6, 13.4, 1.4], [33.2, 24.4, 1.2], [40.3, 13.6, 1.2]].forEach(([x, y, r]) => spot(x, y, r, r * 0.6, '#007', 0.4, 0.6)); });
+        half(2, () => { c.globalCompositeOperation = 'lighter'; RI_LAMPS.concat(RI_HANG.filter(q => q[2] < 2.4 || q[3] || q[1] < 13)).forEach(([x, y]) => { spot(x, y, 0.42, 0.42, '#b00', 0, 0.12); spot(x, y, 0.9, 0.9, '#500', 0, 0.45); }); RI_FIRES.forEach(([x, y, , r]) => { spot(x, y, 0.7 * r, 0.7 * r, '#0b0', 0, 0.15); spot(x, y, 1.3 * r, 1.3 * r, '#050', 0, 0.5); }); });
+        return cv;
+    }
+    // What lies on the ground, is painted on it, runs down walls, or glows round a window.
+    function riMarks() {
+        const rnd = ppRandom(19), { out, dab, lay } = rkDabs(rkSpot(RI_CELL), (x, y) => (x > 6 && x < 18.5 && y < 6.1 ? 0.02 : (x < 6.5 || x > 18) && y < 10 ? 0.004 : 0));
+        // The quay: yellow lines along its edge, where to for the ferry; the ferry's lanes, the place to stand on it.
+        for (let x = 7; x < 17.4; x += 2.6) [10.55, 10.72].forEach(y => dab('line', x + 1.3, y, 2.5, 0.09)); dab('arrow', 19.9, 13.1, 3, 1.5, 1.45); dab('arrow', 5.1, 12.6, 2.7, 1.35, 1.7); for (let x = 7.4; x < 17; x += 2) [2.02, 3.92].forEach(y => dab('lane', x + 0.7, y, 1.5, 0.1)); [[12.6, 2.1, 0, 3.7], [15.8, 2.1, 0, 3.7], [12.6, 2.1, 3.2, 0], [12.6, 5.8, 3.2, 0]].forEach(([x, y, a, b]) => dab('line', x + a / 2, y + b / 2, a || 0.13, b || 0.13)); dab('bay', 14.2, 3, 1.7, 0.85); [5.36, 19.14].forEach(x => dab('stripe', x, 3.72, 3.9, 0.26, 1.5708, 0.034));
+        [[22.9, 16.1], [36.3, 19.3], [12.2, 15.8], [43.3, 13.9]].forEach(([x, y]) => dab('grate', x, y, 0.62, 0.62, 0.2)); [[21.9, 15.9, 5, 1.28], [36.9, 16.4, 5.4, 1.72], [38.6, 18.2, 4, 1.4], [46.3, 13.9, 4.4, 1.9]].forEach(([x, y, l, a]) => dab('track', x, y, l, 1.9, a - 1.5708, 0.009));
+        for (let i = 0; i < 15; i++) { const x = 25 + 18 * rnd(), y = 4.1 + 0.5 * Math.sin(x * 0.8) + 0.6 * rnd(); dab('weed', x, y, 1.5 + rnd(), 0.6 + 0.3 * rnd(), 0.5 * (rnd() - 0.5), 0.010); }
+        [[39.6, 16.6, 2.6], [31.2, 17.0, 1.9], [25.4, 17.9, 2.4], [28.7, 25.6, 1.8], [17.2, 15.3, 2.2], [11, 20.6, 1.7], [9.9, 14.1, 1.9], [19.4, 7.4, 2], [42.2, 24.4, 1.7], [27.2, 5, 2], [34.9, 30.4, 1.5], [45.4, 14.9, 1.8], [13.6, 26, 1.6]].forEach(([x, y, s], i) => dab('blood' + i % 4, x, y, s, s, rnd() * 6, 0.011));
+        for (let i = 0; i < 150; i++) { const p = [[27, 18.5, 20, 3.4], [11, 14.5, 8, 4], [11, 21, 3.4, 2], [28, 26.8, 3, 1.6], [41.5, 25.4, 3, 1.8], [44, 15, 5, 2.2]][i % 6], x = p[0] + p[2] * (rnd() - 0.5) * 2, y = p[1] + p[3] * (rnd() - 0.5) * 2, s = 0.16 + 0.2 * rnd(); if (x < 2 || x > 48 || (y < 10.4 && x < 22)) continue; dab('paper' + i % 6, x, y, s, s, rnd() * 6, 0.017 + 0.004 * rnd()); }
+        // Along a wall from a to b, seen with b to the right: its foot, damp; its top, run down; a scrawl, u of its length along.
+        const side = (a, b, f, off = 0.03) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [u[1], -u[0]], kind = 2 + (Math.atan2(n[1], n[0]) + 6.2832) % 6.2832; f(l, (name, s, z, w, h, k = 0) => lay(name, [a[0] + u[0] * s + n[0] * (off + k), a[1] + u[1] * s + n[1] * (off + k), z], [u[0] * w, u[1] * w, 0], [0, 0, h], kind)); }, foot = (l, put, h) => { const n = Math.max(1, Math.round(l / 2.2)); for (let i = 0; i < n; i++) { put('damp', i * l / n, 0, l / n, h * (0.7 + 0.5 * rnd())); if (rnd() < 0.8) put('drip', (i + 0.2 * rnd()) * l / n, 2.05 - h, l / n * 0.8, h); } };
+        RI_WALLS.forEach(([k, ...l]) => l.slice(1).forEach((b, i) => { const a = l[i]; if (k !== 'white' || !a || !b) return; side(a, b, (n, put) => foot(n, put, 0.95), 0.17); side(b, a, (n, put) => foot(n, put, 0.95), 0.17); }));
+        [RI_HOUSES.inn, RI_HOUSES.cottage].forEach(({ at: [x0, x1, y0, y1], h }) => [[[x0, y0], [x1, y0]], [[x1, y1], [x0, y1]]].forEach(([a, b]) => side(a, b, (l, put) => { for (let s = 0.2; s < l - 0.6; s += 1.1) put('drip', s, h - 1.15, 1, 1.1); })));
+        side([41, 13.4], [37.5, 14.5], (l, put) => put('graf0', 0.35, 0.72, 3, 0.62, 0.004), 0.17); side([12.2, 28.85], [5.2, 28.4], (l, put) => put('graf1', 1.4, 0.8, 2.8, 0.66, 0.004), 0.17); side([33.4, 15.6], [35.2, 15.2], (l, put) => put('graf2', 0.12, 0.9, 1.6, 0.52, 0.004), 0.17);
+        // Glows round lit windows and signs: a corner and two sides.
+        const halo = (k, x, y, z, w, h, along) => lay('halo' + k, along ? [x, y - w / 2, z - h / 2] : [x - w / 2, y, z - h / 2], along ? [0, w, 0] : [w, 0, 0], [0, 0, h], 1); halo(1, 8.9, 18.5, 1.5, 2.6, 2.6); halo(1, 13.6, 18.5, 1.5, 2.6, 2.6); halo(1, 15.2, 21.3, 1.5, 2.4, 2.6, true); halo(1, 39.6, 23, 1.3, 2.4, 2.4); halo(1, 31.25, 26.7, 2.3, 3, 3.6, true); halo(0, 4.45, 13.6, 1.5, 2.6, 2.6, true); halo(3, 12, 2.1, 3.7, 3.4, 2.6); halo(1, 25.7, 24.4, 1.9, 1.9, 2.6); [26.05, 26.4, 27, 27.35].forEach((y, i) => halo(0, 30.2, y, 1.17 + 0.07 * (i % 2), 0.55, 0.55, true));
+        return out;
+    }
+    // ── Its pictures ──────────────────────────────────────────────────
+    // The sheet, a group a step; the last steps build the place itself, ahead of its first picture.
+    function riSheet(b) {
+        const { c, g, rnd, pick, at, box, grey, lit, fade, shape, disc, words, dirt, star, hole, spray, pane } = b, OLD = 'Georgia, "Times New Roman", serif', both = (ink, p) => { shape(ink, p); shape('#fff', p, g); }, line = (ink, w, p, q = c) => { q.strokeStyle = ink; q.lineWidth = w; q.beginPath(); p.forEach((a, i) => (i ? q.lineTo(...a) : q.moveTo(...a))); q.stroke(); }, ringOf = (ink, w, x, y, r, q = c) => { q.strokeStyle = ink; q.lineWidth = w; q.beginPath(); q.arc(x, y, r, 0, 7); q.stroke(); };
+        // Planks n across, their joints and grain; paint coming off in flakes, the wood under it; rust running down from a nail or a seam.
+        const wood = (x, y, w, h, n, ink) => { for (let i = 0; i < n; i++) { const X = x + w * i / n, W = w / n; box(ink, X, y, W, h); box((rnd() < 0.5 ? 'rgba(255,255,255,' : 'rgba(0,0,0,') + 0.14 * rnd() + ')', X, y, W, h); for (let k = 0; k < 9; k++) box('rgba(12,9,6,' + 0.20 * rnd() + ')', X + W * rnd(), y + h * rnd() * 0.7, 1, h * 0.4 * rnd()); box('rgba(12,8,6,.62)', X, y, 1.6, h); } };
+        const flake = (x, y, w, h, n, ink = '#8E7E68', r = 7) => { for (let i = 0; i < n; i++) { const X = x + w * rnd(), Y = y + h * Math.pow(rnd(), 0.7), q = r * (0.25 + rnd() * rnd()), k = 5 + Math.floor(4 * rnd()), a0 = rnd() * 6; shape(ink, Array.from({ length: k }, (_, j) => { const a = a0 + j / k * 6.28, z = q * (0.55 + 0.6 * rnd()); return [X + Math.cos(a) * z * 1.5, Y + Math.sin(a) * z]; })); } }, rust = (x, y, l, w = 3) => fade([[0, 'rgba(116,62,28,.75)'], [1, 'rgba(116,62,28,0)']], x - w / 2, y, w, l);
+        const board = (w, h, ink, edge, n = 1) => { box(edge, 0, 0, w, h); box(ink, 5, 5, w - 10, h - 10); for (let i = 1; i < n; i++) box('rgba(0,0,0,.4)', 5, h * i / n, w - 10, 1.6); }, nails = (w, h) => [[9, 9], [w - 9, 9], [9, h - 9], [w - 9, h - 9]].forEach(([x, y]) => { disc('#2A2420', x, y, 2.6); rust(x, y, 14 + 20 * rnd()); });
+        // A sash window, 2 by n panes: its paint, what is behind each pane.
+        const sash = (w, h, paint, n, f) => { box(paint, 0, 0, w, h); box('rgba(0,0,0,.35)', 5, 5, w - 10, h - 10); const W = (w - 26) / 2, H = (h - 20 - 6 * (n - 1)) / n; for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) f(10 + i * (W + 6), 10 + j * (H + 6), W, H, i, j); }, bars = (w, h, paint, n) => { const W = (w - 26) / 2, H = (h - 20 - 6 * (n - 1)) / n; box(paint, 10 + W, 6, 6, h - 12); box('#000', 10 + W, 6, 6, h - 12, g); for (let j = 1; j < n; j++) { const y = 10 + j * H + (j - 1) * 6; box(paint, 6, y, w - 12, 6); box('#000', 6, y, w - 12, 6, g); } flake(0, 0, w, 9, 10, '#7C7060', 4); flake(0, h - 10, w, 10, 12, '#7C7060', 4); flake(0, 0, 8, h, 9, '#7C7060', 4); dirt(w, h, 8, 0.22); };
+        const dusky = (x, y, w, h) => { fade([[0, '#2A3442'], [0.55, '#141A22'], [1, '#0C0F14']], x, y, w, h); c.save(); c.globalAlpha = 0.20; shape('#C8865E', [[x, y + h], [x + w * 0.35, y], [x + w * 0.7, y], [x + w * 0.35, y + h]]); c.restore(); }, warm = (x, y, w, h, k = 0.7) => { fade([[0, '#F0B464'], [0.5, '#E89A48'], [1, '#A85C24']], x, y, w, h); fade([[0, grey(k)], [0.6, grey(k * 0.85)], [1, grey(k * 0.55)]], x, y, w, h, false, g); }, dark = (ink, p) => { shape(ink, p); shape('#000', p, g); };
+        // Blades, reeds: from the foot up, n of them, how far they lean, how tall.
+        const blades = (w, h, n, lean, wide, W0, tall, ears) => { box('#7E7C58', 0, 0, w, h); for (let i = 0; i < n; i++) { const x = w * (0.5 + wide * (rnd() - 0.5)), H = h * tall * (0.45 + 0.55 * rnd()), l = w * (lean + 0.42 * (rnd() - 0.5) + 0.5 * (x / w - 0.5)), W = W0 * (0.7 + 0.8 * rnd()), k = rnd(), ink = 'rgb(' + [150 + 80 * k, 148 + 70 * k, 100 + 60 * k].map(Math.round) + ')', p = [[x - W / 2, h], [x + l * 0.32 - W * 0.42, h - H * 0.55], [x + l * 0.8, h - H * 0.93], [x + l, h - H], [x + l * 0.32 + W * 0.42, h - H * 0.55], [x + W / 2, h]]; both(ink, p); if (ears && rnd() < 0.7) for (let e = 0; e < 7; e++) { const t = 0.72 + 0.26 * e / 7, X = x + l * t * t + (rnd() - 0.5) * 7, Y = h - H * t; both(e % 2 ? '#C9B98A' : '#A8926A', [[X - 3, Y + 7], [X, Y - 8], [X + 3, Y + 5]]); } } fade([[0, 'rgba(24,22,12,0)'], [1, 'rgba(24,22,12,.72)']], 0, h * 0.45, w, h * 0.55); };
+        const leaves = (w, h, n) => { box('#8A8C66', 0, 0, w, h); for (let k = 0; k < 9; k++) { const a = rnd() * 6.28, r = 0.40 * w * rnd(); line('#3A3026', 3, [[w * 0.3, h], [w / 2 + Math.cos(a) * r * 0.5, h * 0.55], [w / 2 + Math.cos(a) * r, h * 0.45 + Math.sin(a) * r]]); line('#fff', 3, [[w * 0.3, h], [w / 2 + Math.cos(a) * r * 0.5, h * 0.55], [w / 2 + Math.cos(a) * r, h * 0.45 + Math.sin(a) * r]], g); } for (let i = 0; i < n; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.46, x = w * (0.5 + r * Math.cos(a) * (0.92 + 0.08 * Math.sin(a * 5))), y = h * (0.46 + r * Math.sin(a) * 0.82), t = -0.5 + 1.8 * (rnd() - 0.5), l = 3.4 + 4 * rnd(), u = Math.cos(t), v = Math.sin(t), k = Math.max(0, Math.min(1, (1 - y / h) * 0.75 + 0.75 * (rnd() - 0.4))); both('rgb(' + [62 + 118 * k, 68 + 112 * k, 44 + 78 * k].map(Math.round) + ')', [[x - u * l, y - v * l], [x - v * 2, y + u * 2], [x + u * l, y + v * l], [x + v * 2, y - u * 2]]); } };
+        const cut = (w, h, ink) => box(ink, 0, 0, w, h), herring = (x, y, l, a, k = 0) => { c.save(); c.translate(x, y); c.rotate(a); const p = [[-l / 2, 0], [-l * 0.3, -l * 0.10], [l * 0.12, -l * 0.115], [l * 0.36, -l * 0.03], [l / 2, -l * 0.12], [l * 0.46, 0], [l / 2, l * 0.12], [l * 0.36, l * 0.03], [l * 0.12, l * 0.115], [-l * 0.3, l * 0.10]]; shape('rgba(10,14,18,.55)', p.map(([X, Y]) => [X + 1.5, Y + 2.5])); shape(['#8FA3AE', '#A8B4B8', '#7C8C98', '#B09A84'][k % 4], p); shape('rgba(230,238,240,.75)', [[-l * 0.44, l * 0.02], [-l * 0.25, l * 0.09], [l * 0.12, l * 0.10], [l * 0.3, l * 0.03]]); shape('rgba(24,34,44,.6)', [[-l * 0.42, -l * 0.03], [-l * 0.25, -l * 0.09], [l * 0.12, -l * 0.105], [l * 0.3, -l * 0.03]]); disc('#0C0E10', -l * 0.39, -l * 0.012, l * 0.022); c.restore(); }, crushed = (x, y, w, h) => { box('#5E7280', x, y, w, h); for (let i = 0; i < w * h / 22; i++) { const X = x + w * rnd(), Y = y + h * rnd(), r = 1.5 + 3 * rnd(); shape(pick(['#A9BCC6', '#6C8290', '#8BA0AC', '#CBD8DE']), [[X - r, Y], [X, Y - r * 0.8], [X + r, Y + r * 0.3], [X, Y + r]]); } };
+        return [
+            // Cars (the patrol's own paint over the plain one), lamps, windows, doors.
+            () => {
+                rkCarArt(b); at('cop', (w, h) => { const X = y => (y + 2.4) / 4.8 * 640, Y = z => (1 - (z - 0.16) / 1.32) * 176; box('#E6E4DC', X(-1.16), Y(0.88), X(0.98) - X(-1.16), Y(0.62) - Y(0.88)); shape('#D9641E', [[X(-1.16), Y(0.67)], [X(0.98), Y(0.67)], [X(0.98), Y(0.60)], [X(-1.16), Y(0.60)]]); box('rgba(20,20,20,.6)', X(-0.16), Y(0.9), 2, 60); for (let i = 0; i < 26; i++) box('rgba(96,54,28,' + (0.15 + 0.3 * rnd()) + ')', X(-2.2 + 4.3 * rnd()), Y(0.40 + 0.12 * rnd()), 26 * rnd(), 4 + 8 * rnd()); });
+                at('patrol', (w, h) => { box('#E6E4DC', 0, 0, w, h); words('HARBOUR PATROL', w / 2, 20, w - 44, 30, '#1B2C3C'); box('#D9641E', 0, 39, w, 9); flake(0, 0, w, h, 9, '#8A7A66', 4); dirt(w, h, 7, 0.3); }); at('lamp', (w, h) => lit('#FFFFFF', 1, 0, 0, w, h)); const W0 = '#CFCABC';
+                at('win0', (w, h) => { sash(w, h, W0, 3, (x, y, a, d, i) => { dusky(x, y, a, d); if (!i) fade([[0, 'rgba(178,170,150,.55)'], [1, 'rgba(120,112,98,.25)']], x, y, a * 0.55, d); }); bars(w, h, W0, 3); });
+                at('win1', (w, h) => { sash(w, h, W0, 3, (x, y, a, d) => warm(x, y, a, d, 0.80)); fade([[0, 'rgba(120,54,24,.85)'], [1, 'rgba(150,74,30,.55)']], 10, 10, 24, h - 20); fade([[0, 'rgba(120,54,24,.85)'], [1, 'rgba(150,74,30,.55)']], w - 34, 10, 24, h - 20); [[10, 24], [w - 34, 24]].forEach(([x, a]) => box(grey(0.28), x, 10, a, h - 20, g)); dark('#2A1609', [[48, h - 10], [50, h - 32], [60, h - 36], [70, h - 32], [72, h - 10]]); for (let i = 0; i < 9; i++) { const a = -2.6 + i * 0.26; dark('#24200F', [[60, h - 34], [60 + 30 * Math.cos(a), h - 36 + 34 * Math.sin(a)], [63 + 24 * Math.cos(a), h - 36 + 30 * Math.sin(a)]]); } bars(w, h, W0, 3); });
+                at('win2', (w, h) => { sash(w, h, '#8E8676', 2, dusky); bars(w, h, '#8E8676', 2); [[26, -0.05], [70, 0.06], [112, -0.03], [142, 0.04]].forEach(([y, a]) => { c.save(); c.translate(w / 2, y); c.rotate(a); fade([[0, '#9A8468'], [0.5, '#7E6A52'], [1, '#4E3F30']], -w * 0.52, -12, w * 1.04, 24); for (let k = 0; k < 6; k++) box('rgba(24,16,10,.35)', -w * 0.5 + w * rnd() * 0.5, -10 + 19 * rnd(), w * 0.45, 1.2); [-0.44, 0.44].forEach(k => disc('#241A12', w * k, 0, 2.6)); c.restore(); }); });
+                at('win3', (w, h) => { sash(w, h, W0, 2, (x, y, a, d) => warm(x, y, a, d, 0.50)); fade([[0, 'rgba(232,214,176,.50)'], [1, 'rgba(200,170,120,.10)']], 10, 10, w - 20, h * 0.42); for (let i = 0; i < 9; i++) disc('rgba(120,70,30,.35)', 17 + i * 12, 10 + h * 0.42, 4); const X = 84, Y = 104; [[0, 0, 11]].concat([0, 1, 2, 3].map(i => [-9 + i * 6, -19 - 3 * Math.sin(i + 0.6), 3.3])).concat([0, 1, 2, 3].map(i => [-8 + i * 5.4, -12, 3.6])).concat([[-15, -3, 3.4]]).forEach(([a, d, r]) => { disc('rgba(92,14,10,.92)', X + a, Y + d, r); disc(grey(0.10), X + a, Y + d, r, g); }); [-7, -1, 5].forEach((a, i) => { box('rgba(92,14,10,.75)', X + a, Y, 2.4, 22 + 9 * i); box(grey(0.12), X + a, Y, 2.4, 22 + 9 * i, g); }); bars(w, h, W0, 2); });
+                at('win4', (w, h) => { sash(w, h, '#A79E8C', 3, dusky); bars(w, h, '#A79E8C', 3); hole(36, 36, 27); hole(90, 82, 30); hole(38, 128, 18); box('#A79E8C', w / 2 - 3, 6, 6, h - 12); });
+                at('win5', (w, h) => { box('#8E8676', 0, 0, w, h); [[6, w / 2 - 8], [w / 2 + 2, w / 2 - 8]].forEach(([x, a]) => { wood(x, 6, a, h - 12, 4, '#41627A'); [28, h - 36].forEach(y => { box('#35506A', x, y, a, 10); box('rgba(0,0,0,.4)', x, y + 10, a, 2); }); flake(x, 6, a, h - 12, 22, '#8C8474', 5); }); rust(w / 2, 40, 30); });
+                // The chapel's: lead and coloured glass in dressed stone.
+                const lancet = (w, h, f, k) => { box('#A8A294', 0, 0, w, h); for (let i = 0; i < h; i += 26) { box(pick(['#B4AE9E', '#9C9686', '#A8A08C']), 0, i, w, 24); } const arch = q => { q.beginPath(); q.moveTo(w * 0.17, h * 0.97); q.lineTo(w * 0.17, h * 0.36); q.quadraticCurveTo(w * 0.20, h * 0.12, w * 0.5, h * 0.03); q.quadraticCurveTo(w * 0.80, h * 0.12, w * 0.83, h * 0.36); q.lineTo(w * 0.83, h * 0.97); q.closePath(); }; [c, g].forEach((q, i) => { q.save(); arch(q); q.clip(); q.fillStyle = i ? grey(k) : '#1A2430'; q.fillRect(0, 0, w, h); if (!i) f(); q.restore(); }); c.save(); arch(c); c.strokeStyle = '#57524A'; c.lineWidth = 5; c.stroke(); c.restore(); g.save(); arch(g); g.strokeStyle = '#000'; g.lineWidth = 5; g.stroke(); g.restore(); };
+                at('glass', (w, h) => { lancet(w, h, () => { const s = 17; for (let j = -1; j < h / s + 1; j++) for (let i = -1; i < w / s + 1; i++) { const X = i * s + (j % 2) * s / 2, Y = j * s, q = Math.abs(X - w / 2) < s * 0.9 && Y > h * 0.25; shape(q ? pick(['#E0A94C', '#D98A3A', '#E8C070']) : pick(['#3F6A8E', '#4C7FA0', '#35557A', '#5A7F72', '#6E8FA0']), [[X, Y - s * 0.62], [X + s * 0.55, Y], [X, Y + s * 0.62], [X - s * 0.55, Y]]); } for (let i = -9; i < 18; i++) { line('#15171A', 2, [[i * s, 0], [i * s + h * 0.8, h]]); line('#15171A', 2, [[i * s, 0], [i * s - h * 0.8, h]]); } [0.35, 0.6, 0.82].forEach(k => box('#15171A', 0, h * k, w, 3)); }, 0.42); dirt(w, h, 8, 0.3); });
+                at('rose', (w, h) => { lancet(w, h, () => { const X = w / 2; box('#28507C', 0, 0, w, h); for (let i = 0; i < 15; i++) { const a = i / 15 * 6.28; shape(i % 2 ? '#E8B048' : '#C96A2C', [[X, h * 0.27], [X + 120 * Math.cos(a), h * 0.27 + 120 * Math.sin(a)], [X + 120 * Math.cos(a + 0.42), h * 0.27 + 120 * Math.sin(a + 0.42)]]); } disc('#F4DC90', X, h * 0.27, 22); for (let j = 0; j < 6; j++) shape(['#2F6E8A', '#1F4E74', '#3E8A94', '#1B3F62', '#2C6484', '#173656'][j], Array.from({ length: 13 }, (_, i) => [i * 14, h * (0.62 + j * 0.065) + 7 * Math.sin(i * 1.1 + j * 1.9)]).concat([[w, h], [0, h]])); shape('#6E2A22', [[X - 38, h * 0.60], [X + 38, h * 0.60], [X + 24, h * 0.68], [X - 26, h * 0.68]]); shape('#EDE4CC', [[X + 2, h * 0.36], [X + 2, h * 0.585], [X + 33, h * 0.575]]); shape('#D8C9A4', [[X - 2, h * 0.40], [X - 2, h * 0.585], [X - 28, h * 0.575]]); box('#3A2418', X - 2, h * 0.34, 4, h * 0.27); for (let i = 1; i < 7; i++) box('#121417', w * i / 7, 0, 2.2, h); for (let j = 1; j < 11; j++) box('#121417', 0, h * j / 11, w, 2.2); }, 0.55); });
+            }, () => {
+                // Doors.
+                at('door0', (w, h) => { wood(0, 0, w, h, 3, '#2C5A48'); box('#1C3A30', 14, 16, w - 28, 96); warm(20, 22, w - 40, 84, 0.45); [[w / 2 - 2, 16, 4, 96], [14, 62, w - 28, 4]].forEach(q => { box('#24493C', ...q); box('#000', ...q, g); }); [[16, 132], [w / 2 + 4, 132]].forEach(([x, y]) => { box('rgba(0,0,0,.35)', x, y, w / 2 - 20, 92); box('#336552', x + 5, y + 5, w / 2 - 30, 82); }); box('#B08A3A', 8, h - 24, w - 16, 18); disc('#D8B458', w - 14, 124, 5); box('#C09A44', w - 17, 124, 6, 26); flake(0, 0, w, h, 26, '#7E7460', 5); dirt(w, h, 12, 0.28); });
+                at('door1', (w, h) => { wood(0, 0, w, h, 5, '#3B6484'); [30, 200].forEach(y => { box('#33587A', 0, y, w, 20); box('rgba(0,0,0,.4)', 0, y + 20, w, 2.4); box('#1E1E20', 0, y + 6, 74, 7); }); disc('#1A1A1C', w - 18, 128, 7); box('#1A1A1C', w - 21, 112, 6, 34); flake(0, 0, w, h, 40, '#9A9080', 6); fade([[0, 'rgba(30,26,18,0)'], [1, 'rgba(30,26,18,.6)']], 0, h - 60, w, 60); dirt(w, h, 10, 0.25); });
+                at('door2', (w, h) => { wood(0, 0, w, h, 6, '#8A7E6C'); [[26, 18], [118, 18], [212, 18]].forEach(([y, a]) => { box('#7A6E5C', 0, y, w, a); box('rgba(0,0,0,.42)', 0, y + a, w, 2.4); }); shape('#776B5A', [[2, 212], [w - 22, 136], [w - 2, 136], [22, 212]]); [34, 220].forEach(y => box('#2A2724', 0, y, 62, 6)); box('#2A2724', w - 34, 122, 30, 9); disc('#B89A50', w - 14, 138, 7); disc('#1A1816', w - 14, 140, 2.4); [34, 220, 122].forEach(y => rust(20 + 30 * rnd(), y + 6, 40)); dirt(w, h, 14, 0.3); });
+                at('barn', (w, h) => { wood(0, 0, w, h, 9, '#8C4A38'); const m = '#C6BCA6'; [[0, 0, w, 20], [0, h - 22, w, 22], [0, h / 2 - 9, w, 18], [0, 0, 18, h], [w - 18, 0, 18, h]].forEach(q => { box(m, ...q); box('rgba(0,0,0,.42)', q[0], q[1] + q[3], q[2], 2.4); }); [[20, h / 2 - 10], [h / 2 + 10, h - 23]].forEach(([a, d]) => shape(m, [[18, d], [w - 34, a], [w - 18, a], [34, d]])); flake(0, 0, w, h, 90, '#7A6A58', 7); [30, 90, 150, 220].forEach(x => rust(x, 12, 40)); fade([[0, 'rgba(26,20,14,0)'], [1, 'rgba(26,20,14,.65)']], 0, h - 80, w, 80); dirt(w, h, 16, 0.25); });
+                at('arch', (w, h) => { wood(0, 0, w, h, 6, '#5E4430'); [44, 196].forEach(y => { box('#1C1B1C', 0, y, w * 0.86, 11); shape('#1C1B1C', [[w * 0.84, y - 7], [w * 0.98, y + 5], [w * 0.84, y + 18]]); }); for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) disc('#221E1C', 14 + i * 26.5, 20 + j * 36, 2.6); ringOf('#1C1B1C', 5, w - 26, 130, 12); disc('#1C1B1C', w - 26, 117, 5); fade([[0, 'rgba(20,16,12,0)'], [1, 'rgba(20,16,12,.6)']], 0, h - 70, w, 70); dirt(w, h, 12, 0.3); });
+                // The inn's: bottles, bar, hearth, darts, what hangs on its walls.
+                at('shelf', (w, h) => { box('#3A2618', 0, 0, w, h); fade([[0, '#9A6A34'], [1, '#5A3A1E']], 8, 8, w - 16, h - 16); fade([[0, grey(0.34)], [1, grey(0.10)]], 8, 8, w - 16, h - 16, false, g); [50, 98, 146].forEach((y, r) => { for (let x = 14; x < w - 20;) { const a = 9 + 5 * rnd(), l = 22 + 14 * rnd(), ink = pick(['#2E5A34', '#6E3A16', '#8E9EA4', '#A8782C', '#274A5E', '#5A1E1A']); if (rnd() < 0.86) { box(ink, x, y - l, a, l); box(ink, x + a * 0.33, y - l - 9, a * 0.36, 10); box('rgba(255,240,200,.5)', x + 2, y - l + 3, 1.6, l - 6); box('#E4D8B8', x + 1, y - l * 0.6, a - 2, l * 0.32); box(grey(0.06), x, y - l, a, l, g); box(grey(0.05), x + a * 0.33, y - l - 9, a * 0.36, 10, g); } x += a + 3 + (rnd() < 0.12 ? 16 : 0); } box('#4E3420', 4, y, w - 8, 7); box('#000', 4, y, w - 8, 7, g); box('rgba(255,210,140,.35)', 4, y, w - 8, 1.4); }); [106, 212].forEach(x => { box('#4E3420', x, 0, 8, h); box('#000', x, 0, 8, h, g); }); box('#4E3420', 0, 0, w, 9); });
+                at('hearth', (w, h) => { box('#8E867A', 0, 0, w, h); for (let j = 0; j < 8; j++) for (let i = -1; i < 5; i++) { const x = i * 48 + (j % 2) * 24, y = j * 24; box(pick(['#9A9284', '#847C70', '#A89E8C', '#776F64']), x + 1.5, y + 1.5, 45, 21); } box('#5A4632', 8, 28, w - 16, 14); box('#0C0907', 40, 48, w - 80, h - 48); fade([[0, 'rgba(120,40,10,0)'], [1, 'rgba(255,130,40,.7)']], 40, 90, w - 80, h - 90); fade([[0, grey(0)], [1, grey(0.65)]], 40, 90, w - 80, h - 90, false, g); for (let i = 0; i < 22; i++) { const x = 58 + 76 * rnd(), l = 26 + 50 * rnd() * (1 - Math.abs(x - 96) / 60), p = [[x - 8, h - 16], [x - 3 + 4 * rnd(), h - 16 - l * 0.55], [x + 5 * (rnd() - 0.5), h - 16 - l], [x + 5, h - 16 - l * 0.5], [x + 8, h - 16]]; shape(pick(['rgba(255,150,40,.6)', 'rgba(255,205,96,.6)', 'rgba(255,96,24,.6)']), p); shape(grey(0.95), p, g); } [[62, -0.12], [92, 0.1], [118, -0.06]].forEach(([x, a]) => { c.save(); c.translate(x, h - 12); c.rotate(a); box('#2A160C', -22, -5, 44, 10); c.restore(); }); });
+                at('bar', (w, h) => { wood(0, 0, w, h, 16, '#7A5234'); for (let i = 0; i < 5; i++) { box('rgba(0,0,0,.4)', 8 + i * 62, 14, 52, 64); wood(12 + i * 62, 18, 44, 56, 3, '#8A5E3C'); } box('#5A3A22', 0, 0, w, 8); box('#B08A3A', 0, 84, w, 4); dirt(w, h, 14, 0.25); });
+                at('dart', (w, h) => { box('#2A2018', 0, 0, w, h); disc('#141210', 48, 48, 44); for (let i = 0; i < 20; i++) { const a = (i - 0.5) * 0.314, d = a + 0.314, p = (r0, r1) => [[48 + r0 * Math.cos(a), 48 + r0 * Math.sin(a)], [48 + r1 * Math.cos(a), 48 + r1 * Math.sin(a)], [48 + r1 * Math.cos(d), 48 + r1 * Math.sin(d)], [48 + r0 * Math.cos(d), 48 + r0 * Math.sin(d)]]; shape(i % 2 ? '#D8CCA8' : '#1E1C1A', p(5, 34)); shape(i % 2 ? '#2E6A3E' : '#A8302A', p(31, 34)); shape(i % 2 ? '#2E6A3E' : '#A8302A', p(18, 21)); } disc('#2E6A3E', 48, 48, 5); disc('#A8302A', 48, 48, 2.4); [[30, 60], [58, 38], [52, 52]].forEach(([x, y]) => { line('#D8B458', 2.4, [[x, y], [x + 8, y - 8]]); shape('#2F5876', [[x + 7, y - 7], [x + 14, y - 10], [x + 10, y - 14]]); }); });
+                at('frame0', (w, h) => { box('#6A4A28', 0, 0, w, h); box('#B08A4A', 4, 4, w - 8, h - 8); fade([[0, '#8E9A9A'], [0.55, '#C6B48E'], [1, '#3E5A5E']], 11, 11, w - 22, h - 22); shape('#2A221C', [[26, 62], [72, 60], [64, 70], [32, 70]]); shape('#E0D6BC', [[48, 24], [49, 58], [68, 56]]); shape('#CDBF9E', [[45, 30], [45, 58], [29, 57]]); for (let i = 0; i < 9; i++) box('rgba(220,226,214,.5)', 12 + rnd() * 60, 70 + rnd() * 12, 12, 1.4); });
+                at('frame1', (w, h) => { box('#2A2420', 0, 0, w, h); box('#D8CFB8', 5, 5, w - 10, h - 10); box('#6A6252', 16, 16, w - 32, h - 32); [32, 48, 63].forEach((x, i) => { disc('#C8BCA4', x, 40 - 3 * (i % 2), 6); shape('#2A2622', [[x - 9, 78], [x - 8, 52], [x, 47], [x + 8, 52], [x + 9, 78]]); }); dirt(w, h, 4, 0.3); });
+                at('clock', (w, h) => { box('#4A3222', 0, 0, w, h); disc('#2A1C14', 48, 48, 44); disc('#E8E0CA', 48, 48, 38); for (let i = 0; i < 12; i++) { const a = i * 0.5236; line('#1C1814', i % 3 ? 2 : 4, [[48 + 30 * Math.cos(a), 48 + 30 * Math.sin(a)], [48 + 36 * Math.cos(a), 48 + 36 * Math.sin(a)]]); } line('#1C1814', 4, [[48, 48], [62, 62]]); line('#1C1814', 3, [[48, 48], [48, 18]]); disc('#1C1814', 48, 48, 3.4); });
+                // Wrackholm itself, on a sea chart.
+                at('chart', (w, h) => { box('#D9CBA4', 0, 0, w, h); const k = 5.1, X = x => 62 + x * k, Y = y => 214 - y * k; for (let i = 0; i < 90; i++) words(String(2 + Math.floor(28 * rnd())), 12 + (w - 24) * rnd(), 12 + (h - 24) * rnd(), 9, 6, '#6A6456', undefined, { a: 0.55, style: '400', face: OLD }); [14, 7].forEach((l, i) => { c.lineJoin = 'round'; c.strokeStyle = ['#A9C4C2', '#8FB2B4'][i]; c.lineWidth = l; c.beginPath(); RI_SHORE.forEach((p, j) => (j ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])))); c.closePath(); c.stroke(); }); shape('#E6C988', RI_SHORE.map(p => [X(p[0]), Y(p[1])])); line('#5A4A34', 1.6, RI_SHORE.concat([RI_SHORE[0]]).map(p => [X(p[0]), Y(p[1])])); line('#8E3A28', 1.8, RI_ROAD.map(p => [X(p[0]), Y(p[1])])); Object.values(RI_HOUSES).forEach(({ at: [a, d, e, f] }) => box('#3A2E22', X(a), Y(f), (d - a) * k, (f - e) * k)); box('#A9C4C2', X(6.5), Y(10), 11.5 * k, 4 * k); disc('#8E1E16', X(-2), Y(30.4), 4); for (let i = 0; i < 8; i++) line('rgba(142,30,22,.6)', 1, [[X(-2), Y(30.4)], [X(-2) + 18 * Math.cos(i * 0.785), Y(30.4) + 18 * Math.sin(i * 0.785)]]); words('WRACKHOLM', 262, 22, 170, 17, '#2E2418', undefined, { face: OLD }); words('soundings in fathoms', 262, 38, 110, 8, '#4A3E2C', undefined, { face: OLD, style: 'italic 400' }); [0, 1.57, 3.14, 4.71].forEach(a => shape('#6A2A1E', [[346 + 24 * Math.sin(a), 218 - 24 * Math.cos(a)], [346 + 5 * Math.cos(a), 218 + 5 * Math.sin(a)], [346 - 5 * Math.cos(a), 218 - 5 * Math.sin(a)]])); ringOf('#4A3E2C', 1.4, 346, 218, 15); ringOf('rgba(120,80,40,.4)', 5, 118, 190, 22); [[w / 3, 0], [2 * w / 3, 0]].forEach(([x]) => box('rgba(80,60,30,.28)', x, 0, 2, h)); c.strokeStyle = '#4A3222'; c.lineWidth = 9; c.strokeRect(0, 0, w, h); dirt(w, h, 8, 0.2); });
+            }, () => {
+                // Signs.
+                at('inn', (w, h) => { board(w, h, '#173A30', '#B08A3A'); words("THE WRECKER'S REST", w / 2, 44, 500, 46, '#E2BE62', undefined, { face: OLD }); words('ALES · ROOMS · EST. 1788', w / 2, 80, 210, 12, '#CDB070', undefined, { face: OLD }); flake(8, 8, w - 16, h - 16, 44, '#6E6A58', 6); nails(w, h); dirt(w, h, 16, 0.25); });
+                at('anchor', (w, h) => { board(w, h, '#173A30', '#B08A3A'); const m = '#E2BE62'; ringOf(m, 5, 64, 28, 9); box(m, 61, 36, 6, 60); box(m, 44, 46, 40, 6); c.strokeStyle = m; c.lineWidth = 7; c.beginPath(); c.arc(64, 68, 31, 0.35, 2.79); c.stroke(); shape(m, [[26, 84], [38, 66], [44, 84]]); shape(m, [[102, 84], [90, 66], [84, 84]]); words('REST', 64, 113, 40, 12, m, undefined, { face: OLD }); flake(8, 8, w - 16, h - 16, 18, '#6E6A58', 5); dirt(w, h, 8, 0.3); });
+                at('yard', (w, h) => { board(w, h, '#D8D2C2', '#24405A', 3); words('HALE & DAUGHTER', 208, 42, 360, 44, '#1E3C58'); words('BOATBUILDERS', 512, 42, 206, 34, '#9A3226'); words('REPAIRS · RIGGING · WINTER STORAGE', w / 2, 78, 330, 14, '#3A3A38'); flake(8, 8, w - 16, h - 16, 70, '#8A7A64', 8); nails(w, h); dirt(w, h, 22, 0.28); });
+                at('market', (w, h) => { board(w, h, '#1F4C66', '#D8D2C2', 2); words('WRACKHOLM FISH MARKET', w / 2, 50, 440, 46, '#EDE7D6'); [30, w - 30].forEach((x, i) => herring(x, 50, 40, i ? 0 : 3.14, 1)); flake(8, 8, w - 16, h - 16, 60, '#8A8272', 7); nails(w, h); dirt(w, h, 18, 0.28); });
+                at('port', (w, h) => { board(w, h, '#E4DECE', '#1B2C3C'); words('HARBOUR OFFICE', w / 2, 50, 520, 54, '#1B2C3C'); flake(8, 8, w - 16, h - 16, 40, '#8A7A64', 7); nails(w, h); dirt(w, h, 16, 0.3); });
+                at('road', (w, h) => { box('#E8E4D6', 0, 0, w, h); c.strokeStyle = '#1C1C1C'; c.lineWidth = 5; c.strokeRect(5, 5, w - 10, h - 10); words('HARBOUR', 112, 38, 170, 34, '#1C1C1C'); words('LIGHT  ·  FERRY', 112, 70, 150, 16, '#1C1C1C'); shape('#1C1C1C', [[212, 34], [240, 48], [212, 62]]); flake(4, 4, w - 8, h - 8, 26, '#7E5A40', 5); [40, 216].forEach(x => rust(x, 10, 50)); dirt(w, h, 9, 0.35); });
+                at('times', (w, h) => { board(w, h, '#EDE8DA', '#1F4C66'); box('#1F4C66', 5, 5, w - 10, 46); words('FERRY', 62, 28, 82, 28, '#F4EFE2'); words('M.V. TERN', 142, 28, 66, 13, '#F4EFE2'); words('WRACKHOLM  –  MAINLAND', w / 2, 66, 158, 12, '#1B2C3C'); [['MON–SAT', '07.10'], ['', '12.30'], ['', '17.45'], ['SUNDAY', '10.00'], ['IN GALES', 'NONE']].forEach(([a, d], i) => { const y = 92 + i * 24; if (a) words(a, 56, y, 74, 12, '#24262A'); words(d, 142, y, 52, 15, '#24262A'); box('rgba(30,44,60,.3)', 14, y + 11, w - 28, 1.2); }); words('CARS WAIT ON THE QUAY', w / 2, 222, 140, 10, '#24262A'); box('rgba(237,232,218,.55)', 12, 118, w - 24, 84); spray('LAST BOAT', w / 2, 142, 150, 34, '#C22A1E', -0.10); spray('AT DAWN', w / 2, 180, 120, 32, '#C22A1E', -0.10); flake(6, 6, w - 12, h - 12, 26, '#7E6A54', 5); nails(w, h); dirt(w, h, 12, 0.3); });
+                at('guard', (w, h) => { box('#E2DDCE', 0, 0, w, h); box('#B5281E', 0, 0, w, 78); words('QUARANTINE', w / 2, 42, w - 44, 48, '#FFF6EA'); words('CAUSEWAY CLOSED', w / 2, 112, w - 70, 34, '#1E1C1A'); words('NO LANDING · NO EXCEPTIONS', w / 2, 150, w - 90, 18, '#1E1C1A'); words('BY ORDER OF THE HARBOUR MASTER', w / 2, 180, w - 130, 13, '#3A3632'); for (let i = 0; i < 20; i++) shape(i % 2 ? '#1A1A1A' : '#E0A92C', [[i * 24 - 24, h], [i * 24, h], [i * 24 + 24, h - 34], [i * 24, h - 34]]); [[70, 122], [262, 96], [318, 158]].forEach(([x, y]) => { ringOf('rgba(60,40,30,.8)', 3, x, y, 6); disc('#0A0A0A', x, y, 4.4); rust(x, y, 40); }); dirt(w, h, 26, 0.34); });
+                at('keep', (w, h) => { box('#E9B62C', 0, 0, w, h); c.strokeStyle = '#1A1816'; c.lineWidth = 6; c.strokeRect(5, 5, w - 10, h - 10); shape('#1A1816', [[64, 14], [96, 66], [32, 66]]); shape('#E9B62C', [[64, 25], [86, 61], [42, 61]]); box('#1A1816', 61.5, 34, 5, 15); disc('#1A1816', 64, 55, 2.8); words('KEEP CLEAR', 64, 84, 100, 18, '#1A1816'); words('DEEP WATER', 64, 107, 92, 13, '#1A1816'); flake(4, 4, w - 8, h - 8, 16, '#6E5238', 5); nails(w, h); dirt(w, h, 8, 0.35); });
+                at('stripe', (w, h) => { box('rgba(255,255,255,.9)', 0, 0, w, h, g); for (let i = -1; i < 9; i++) shape(i % 2 ? '#1A1A1A' : '#E0A92C', [[i * 32, h], [i * 32 + 32, h], [i * 32 + 64, 0], [i * 32 + 32, 0]]); flake(0, 0, w, h, 30, '#7E6A54', 6); });
+                // Bills on the walls.
+                const bill = (i, paper, f) => at('bill' + i, (w, h) => { box('#8A8272', 0, 0, w, h); box(paper, 3, 3, w - 6, h - 6); f(w, h); shape('rgba(120,112,98,1)', [[w, h], [w - 22 - 10 * rnd(), h], [w, h - 26]]); dirt(w, h, 8, 0.4); [[8, 8], [w - 8, 8]].forEach(([x, y]) => disc('#3A3430', x, y, 2)); });
+                bill(0, '#E8E0C8', (w, h) => { words('WHEN THE BELL', w / 2, 28, 104, 17, '#1C1A18'); words('RINGS', w / 2, 52, 84, 24, '#B5281E'); words('LOCK YOUR DOOR', w / 2, 78, 106, 15, '#1C1A18'); for (let k = 0; k < 4; k++) box('rgba(40,38,34,.6)', 16, 96 + k * 10, w - 32 - 22 * rnd(), 2.4); words('ISLAND COUNCIL', w / 2, 144, 76, 9, '#1C1A18'); });
+                bill(1, '#D9C28A', (w, h) => { words('REGATTA', w / 2, 26, 106, 26, '#1F4C66', undefined, { face: OLD }); shape('#EDE7D6', [[62, 44], [64, 104], [100, 98]]); shape('#B8452E', [[56, 52], [56, 104], [26, 98]]); shape('#24303A', [[22, 108], [106, 108], [92, 122], [36, 122]]); words('SAT 14 · TEAS · BAND', w / 2, 140, 106, 11, '#3A2E22'); });
+                bill(2, '#E4DED0', (w, h) => { words('MISSING', w / 2, 24, 100, 24, '#1C1A18'); box('#7A7466', 30, 42, 68, 66); disc('#B0A692', 64, 68, 15); shape('#3A3630', [[38, 108], [44, 90], [64, 84], [84, 90], [90, 108]]); words('LAST SEEN ON THE SLIP', w / 2, 122, 106, 10, '#1C1A18'); words('TELL THE OFFICE', w / 2, 140, 84, 10, '#1C1A18'); });
+                bill(3, '#C9D2D2', (w, h) => { words('LIFEBOAT', w / 2, 26, 106, 22, '#9A2A20'); words('CREW WANTED', w / 2, 48, 92, 13, '#1B2C3C'); shape('#1F4C66', [[20, 86], [108, 86], [92, 108], [34, 108]]); shape('#D8641E', [[20, 80], [108, 80], [108, 86], [20, 86]]); for (let i = 0; i < 5; i++) disc('#1B2C3C', 40 + i * 12, 74, 5); words('ASK AT THE INN', w / 2, 134, 88, 11, '#1B2C3C'); });
+                at('mem', (w, h) => { wood(0, 0, w, h, 1, '#4E3624'); box('#B08A4A', 6, 6, w - 12, 2); box('#B08A4A', 6, h - 8, w - 12, 2); words('LOST AT SEA', w / 2, 22, 90, 13, '#E2C67A', undefined, { face: OLD }); ['J. HALE  1881', 'T. HALE  1881', 'M. ROWE  1903', 'THE GANNET, ALL', 'P. SKERRY  1938', 'E. ROWE  1974'].forEach((t, i) => words(t, w / 2, 42 + i * 13, 86 - 6 * (i % 2), 8, '#D8C08A', undefined, { face: OLD, style: '400' })); });
+            }, () => {
+                // Boats and the ferry.
+                at('tern', (w, h) => { box('#E4E1D7', 0, 0, w, h); words('TERN', w / 2, 34, 190, 50, '#1E3446', undefined, { face: OLD }); flake(0, 0, w, h, 14, '#9A8E7A', 5); [30, 128, 214].forEach(x => rust(x, 0, 60)); dirt(w, h, 10, 0.2); }); at('reg', (w, h) => { box('#E4E1D7', 0, 0, w, h); words('WRACKHOLM', w / 2, 34, 220, 30, '#1E3446'); rust(70, 0, 50); rust(190, 6, 58); dirt(w, h, 8, 0.2); });
+                [['KITTIWAKE', '#5A3A22'], ['WK 114', '#2A2624'], ['GOOD INTENT', '#274A34'], ['NORTHERN STAR', '#1B2C3C']].forEach(([t, ink], i) => at('name' + i, (w, h) => { box('#D8C48C', 0, 0, w, h); wood(4, 4, w - 8, h - 8, 1, ink); words(t, w / 2, h / 2 + 1, w - 40, 34, '#EADFB8', undefined, { face: OLD }); flake(4, 4, w - 8, h - 8, 12, '#8A7A60', 5); dirt(w, h, 7, 0.3); }));
+                const steel = (w, h) => { box('#DEDBD0', 0, 0, w, h); for (let i = 0; i < 4; i++) box('rgba(60,54,46,.3)', w * i / 4, 0, 1.5, h); for (let i = 0; i < 26; i++) disc('rgba(90,84,74,.55)', 5 + (w - 10) * i / 25, 5, 1.5); }, port = (x, y, r, on) => { disc('#8E8A7E', x, y, r + 5); for (let i = 0; i < 8; i++) disc('#5A564E', x + (r + 2.6) * Math.cos(i * 0.785), y + (r + 2.6) * Math.sin(i * 0.785), 1.5); if (on) { disc('#F0B464', x, y, r); disc(grey(0.8), x, y, r, g); } else { disc('#12181F', x, y, r); shape('rgba(150,170,190,.25)', [[x - r * 0.6, y + r * 0.2], [x - r * 0.1, y - r * 0.8], [x + r * 0.3, y - r * 0.7], [x - r * 0.3, y + r * 0.6]]); } rust(x - 3, y + r + 4, 30, 4); };
+                at('bulk', (w, h) => { steel(w, h); port(44, 50, 18, false); port(128, 50, 18, true); port(212, 50, 18, false); box('#C8641E', 0, h - 16, w, 16); dirt(w, h, 14, 0.3); });
+                at('bridge', (w, h) => { steel(w, h); for (let i = 0; i < 4; i++) { const x = 10 + i * 93; box('#4A4A48', x, 16, 86, 84); if (i === 2) { warm(x + 5, 21, 76, 74, 0.55); dark('#1A130E', [[x + 24, 95], [x + 26, 66], [x + 40, 58], [x + 54, 66], [x + 56, 95]]); dark('#1A130E', [[x + 32, 58], [x + 33, 44], [x + 47, 44], [x + 48, 58]]); } else dusky(x + 5, 21, 76, 74); line('#15161A', 2.4, [[x + 43, 97], [x + 62, 44]]); if (i === 1) { star(x + 34, 54, 36); } } box('#C8641E', 0, h - 14, w, 14); dirt(w, h, 16, 0.25); });
+                at('lantern', (w, h) => { lit('#FFF6DC', 1, 0, 0, w, h); fade([[0, 'rgba(255,214,130,.8)'], [0.5, 'rgba(255,250,230,0)'], [1, 'rgba(255,200,110,.8)']], 0, 0, w, h); disc('#FFFFFF', w / 2, h / 2, 36); [[0, 0, 8, h], [w - 8, 0, 8, h], [0, 0, w, 7], [0, h - 7, w, 7]].forEach(q => { box('#3A2A26', ...q); box('#000', ...q, g); }); [[[0, 0], [w, h]], [[w, 0], [0, h]]].forEach(p => { line('#3A2A26', 5, p); line('#000', 5, p, g); }); });
+                at('ice', (w, h) => { crushed(0, 0, w, h); herring(46, 36, 84, 0.25, 0); herring(80, 70, 88, 0.42, 2); herring(46, 100, 80, 0.15, 3); }); at('fish', (w, h) => { crushed(0, 0, w, h); for (let i = 0; i < 9; i++) herring(15 + (i % 5) * 24, 26 + Math.floor(i / 5) * 42 + 8 * rnd(), 66, 1.35 + 0.3 * (rnd() - 0.5), i); });
+                at('crate', (w, h) => { wood(0, 0, w, h, 1, '#C2B08C'); box('rgba(0,0,0,.5)', 0, h / 2 - 1.5, w, 3); box('#1A1410', 46, 8, 36, 9); words('WRACKHOLM', w / 2, 44, 104, 15, '#5A2A1E'); flake(0, 0, w, h, 10, '#8A7452', 5); dirt(w, h, 8, 0.4); });
+                [['JOHN HALE', '1849 – 1881', 0], ['MARY ROWE', '1861 – 1903', 1], ['', '', 0], ['UNKNOWN', 'FOUND 1917', 2]].forEach(([a, d, k], i) => at('grave' + i, (w, h) => { box('#9E9A8E', 0, 0, w, h); for (let j = 0; j < 200; j++) disc((rnd() < 0.5 ? 'rgba(60,58,50,' : 'rgba(200,196,180,') + 0.3 * rnd() + ')', w * rnd(), h * rnd(), 1 + 3 * rnd()); const ink = 'rgba(40,38,32,.85)'; if (k === 0) { box(ink, 45, 12, 6, 30); box(ink, 36, 20, 24, 6); } else if (k === 1) { ringOf(ink, 3, 48, 20, 5); box(ink, 46, 24, 4, 20); c.strokeStyle = ink; c.lineWidth = 3; c.beginPath(); c.arc(48, 32, 12, 0.3, 2.84); c.stroke(); } else for (let j = 0; j < 3; j++) line(ink, 3, Array.from({ length: 9 }, (_, q) => [22 + q * 6.5, 20 + j * 9 + 3 * Math.sin(q * 1.6)])); words(a, 48, 62, 74, 12, ink, undefined, { face: OLD }); words(d, 48, 80, 66, 10, ink, undefined, { face: OLD }); for (let j = 0; j < 14; j++) disc('rgba(150,156,84,.42)', w * rnd(), h * (0.55 + 0.45 * rnd()), 2 + 7 * rnd()); fade([[0, 'rgba(40,44,24,0)'], [1, 'rgba(40,44,24,.75)']], 0, h - 40, w, 40); }));
+                at('altar', (w, h) => { box('#B4AE9E', 0, 0, w, h); for (let i = 0; i < 3; i++) { const x = 12 + i * 60; box('rgba(50,46,38,.5)', x, 14, 48, 68); box('#A49E8E', x + 4, 18, 40, 60); } box('#7A7466', 93, 26, 6, 44); box('#7A7466', 82, 38, 28, 6); dirt(w, h, 12, 0.3); });
+                // Nets' neighbours: what hangs in the wind, solid only where it is.
+                at('wash', (w, h) => { cut(w, h, '#C8C4B8'); const S = (p, ink) => { both(ink, p); }; S([[4, 6], [112, 6], [116, 138], [60, 144], [2, 136]], '#D8D4C8'); for (let i = 0; i < 6; i++) shape('rgba(90,88,82,.30)', [[14 + i * 17, 8], [20 + i * 17, 8], [18 + i * 18, 136], [10 + i * 18, 136]]); S([[132, 6], [198, 6], [218, 40], [204, 48], [196, 36], [198, 104], [132, 104], [134, 36], [126, 48], [112, 40]], '#5E7C94'); for (let i = 0; i < 6; i++) box('rgba(232,232,224,.55)', 132, 22 + i * 14, 66, 5); S([[232, 6], [282, 6], [288, 146], [266, 146], [258, 52], [250, 146], [228, 146]], '#B4563E'); S([[300, 6], [376, 6], [378, 84], [302, 80]], '#C6B27C'); for (let i = 0; i < 4; i++) box('rgba(120,60,40,.5)', 302 + i * 20, 8, 5, 74); fade([[0, 'rgba(0,0,0,0)'], [1, 'rgba(30,28,24,.4)']], 0, 0, w, h); [8, 108, 136, 194, 236, 278, 304, 372].forEach(x => both('#8A6A44', [[x - 2, 0], [x + 3, 0], [x + 3, 13], [x - 2, 13]])); });
+                at('haul', (w, h) => { cut(w, h, '#A89472'); for (let i = 0; i < 11; i++) { const x = 18 + i * 34.5, l = 66 + 18 * rnd(); [-1, 1].forEach(s => { both(s < 0 ? '#C2AE88' : '#A08A64', [[x, 4], [x + s * 11, 14], [x + s * 13, l * 0.6], [x + s * 5, l], [x + s * 2, l * 0.6]]); shape('rgba(90,64,40,.5)', [[x + s * 2, 12], [x + s * 7, 18], [x + s * 6, l * 0.7]]); }); both('#6E5A40', [[x - 2, 0], [x + 2, 0], [x + 2, 14], [x - 2, 14]]); } });
+                at('ring', (w, h) => { cut(w, h, '#E2DED2'); ringOf('#fff', 24, 64, 64, 44, g); ringOf('#E2DED2', 24, 64, 64, 44); [0, 1.571, 3.142, 4.712].forEach(a => { c.strokeStyle = '#D24A22'; c.lineWidth = 24; c.beginPath(); c.arc(64, 64, 44, a - 0.3, a + 0.3); c.stroke(); }); ringOf('rgba(40,30,24,.4)', 3, 64, 64, 33); ringOf('#fff', 3, 64, 64, 59, g); ringOf('#B8A070', 3, 64, 64, 59); [['TERN', 0], ['TERN', 3.14]].forEach(([t, a]) => { c.save(); c.translate(64, 64); c.rotate(a + 0.785); words(t, 0, -44, 32, 11, '#1C2A38'); c.restore(); }); dirt(w, h, 6, 0.35); });
+                at('wire', (w, h) => { cut(w, h, '#A09A92'); for (let i = -1; i < 9; i++) { c.strokeStyle = '#8E8A86'; c.lineWidth = 2.6; [c, g].forEach((q, k) => { if (k) { q.strokeStyle = '#fff'; q.lineWidth = 2.6; } q.beginPath(); q.ellipse(28 * i + 24, h / 2, 25, h / 2 - 5, 0.12, 0, 7); q.stroke(); }); for (let k = 0; k < 9; k++) { const a = k * 0.7 + i, x = 28 * i + 24 + 25 * Math.cos(a), y = h / 2 + (h / 2 - 5) * Math.sin(a); both('#B4AEA6', [[x - 5, y - 1], [x + 5, y + 1], [x + 1, y + 1]]); both('#B4AEA6', [[x, y - 5], [x + 1.4, y + 5], [x - 1, y + 1]]); } } });
+                at('flag', (w, h) => { cut(w, h, '#E8BE2E'); const p = [[0, 4], [150, 8], [186, 14], [178, 28], [190, 44], [176, 60], [188, 82], [172, 98], [184, 116], [140, 122], [0, 124]]; both('#E8BE2E', p); for (let i = 0; i < 7; i++) shape('rgba(120,80,10,' + (0.12 + 0.16 * (i % 2)) + ')', [[i * 28, 0], [i * 28 + 14, 0], [i * 28 + 20, h], [i * 28 + 4, h]]); hole(120, 64, 9, '#6A4A10'); });
+            }, () => {
+                // What grows.
+                [0, 1, 2, 3].forEach(i => at('tuft' + i, (w, h) => blades(w, h, 46 + 8 * i, 0.10, 0.62, 5.2, i % 2 ? 0.82 : 1))); [0, 1].forEach(i => at('reed' + i, (w, h) => blades(w, h, 24, 0.12, 0.55, 6.5, 1, true))); [0, 1].forEach(i => at('leaf' + i, (w, h) => leaves(w, h, 1050)));
+                at('fern', (w, h) => { cut(w, h, '#8C8A5C'); for (let i = 0; i < 9; i++) { const a = -2.75 + i * 0.32 + 0.1 * rnd(), l = 74 + 34 * rnd(); let x = w / 2, y = h, t = a; for (let k = 0; k < 15; k++) { const s = l / 15, X = x + Math.cos(t) * s, Y = y + Math.sin(t) * s, q = (1 - k / 15) * 17 + 2; [1, -1].forEach(e => both('rgb(' + [130 + 60 * k / 15, 128 + 62 * k / 15, 78 + 30 * k / 15].map(Math.round) + ')', [[x, y], [x + Math.cos(t + e * 1.15) * q, y + Math.sin(t + e * 1.15) * q], [X, Y]])); x = X; y = Y; t += (Math.cos(a) > 0 ? 1 : -1) * 0.075; } } fade([[0, 'rgba(20,20,10,0)'], [1, 'rgba(20,20,10,.6)']], 0, h * 0.5, w, h * 0.5); });
+at('ivy', (w, h) => { cut(w, h, '#4A5A3A'); const tall = Array.from({ length: 9 }, () => 0.42 + 0.55 * rnd()); for (let i = 0; i < 1500; i++) { const u = rnd(), k = u * 8, t = tall[Math.floor(k)] * (1 - k % 1) + tall[Math.min(8, Math.floor(k) + 1)] * (k % 1), v = Math.pow(rnd(), 1.25) * t * Math.min(1, 0.5 + 3 * Math.min(u, 1 - u)), x = 6 + u * (w - 12), y = h - v * (h - 8), r = (3 + 3.4 * rnd()) * (1 - 0.35 * v), a = rnd() * 6.28, z = 0.25 * rnd() + 0.75 * rnd() * (0.4 + 0.6 * v); both('rgb(' + [52 + 84 * z, 70 + 84 * z, 40 + 50 * z].map(Math.round) + ')', [0, 1, 2, 3, 4].map(j => { const q = r * (j % 2 ? 0.6 : 1.15); return [x + q * Math.cos(a + j * 1.257), y + q * Math.sin(a + j * 1.257)]; })); } });
+            }, () => {
+                // Marks: a colour, and in g how solid.
+                [0, 1, 2, 3].forEach(i => at('blood' + i, (w, h) => { box(i > 1 ? '#1D0706' : '#300908', 0, 0, w, h); for (let k = 0; k < 40; k++) disc('rgba(10,3,3,.35)', rnd() * w, rnd() * h, 6 + 20 * rnd()); for (let k = 0; k < 14; k++) disc('rgba(90,18,14,.25)', rnd() * w, rnd() * h, 4 + 14 * rnd()); const x = w / 2, y = h / 2; for (let k = 0; k < 26; k++) { const a = rnd() * 6.28, r = 54 * Math.sqrt(rnd()) * (0.6 + 0.4 * rnd()), s = (14 + 20 * rnd()) * (1 - r / 90); disc('rgba(255,255,255,' + (0.35 + 0.4 * rnd()) + ')', x + r * Math.cos(a), y + r * Math.sin(a) * 0.8, Math.max(2, s), g); } for (let k = 0; k < 40; k++) { const a = rnd() * 6.28, r = 40 + 50 * rnd(); disc('rgba(255,255,255,.8)', x + r * Math.cos(a), y + r * Math.sin(a), 1 + 4 * rnd() * rnd(), g); } if (i % 2) { g.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < 5; k++) g.fillRect(x - 90, y - 14 + k * 7, 120 + 30 * rnd(), 3 + 3 * rnd()); } }));
+                for (let i = 0; i < 6; i++) at('paper' + i, (w, h) => { box(pick(['#C9C4B4', '#B8B2A0', '#D6D2C6']), 0, 0, w, h); const p = [[14 + 10 * rnd(), 12 + 14 * rnd()], [w - 14 - 12 * rnd(), 10 + 10 * rnd()], [w - 10 - 14 * rnd(), h - 12 - 14 * rnd()], [12 + 14 * rnd(), h - 10 - 10 * rnd()]]; shape('rgba(255,255,255,.96)', p, g); for (let k = 0; k < 9; k++) box('rgba(40,38,34,.55)', 24, 24 + k * 6, 20 + 28 * rnd(), 2); if (i % 3 === 0) box('#3A3834', 26, 20, 40, 10); shape('rgba(0,0,0,.22)', [p[0], [w / 2, h / 2], p[3]]); });
+                const worn = (name, ink, f, k = 90) => at(name, (w, h) => { box(ink, 0, 0, w, h); f(w, h); for (let i = 0; i < w * h / k; i++) { g.fillStyle = 'rgba(0,0,0,' + (0.3 + 0.7 * rnd()) + ')'; g.fillRect(rnd() * w, rnd() * h, 1 + 6 * rnd(), 1 + 4 * rnd()); } });
+                worn('line', '#C79A2E', (w, h) => box('rgba(255,255,255,.86)', 0, 0, w, h, g), 46); worn('lane', '#CFCBBE', (w, h) => box('rgba(255,255,255,.80)', 0, 0, w, h, g), 46); worn('arrow', '#CFCBBE', (w, h) => { words('FERRY', 120, h / 2, 190, 92, '#CFCBBE', 0.9); shape('rgba(255,255,255,.88)', [[232, 74], [306, 74], [306, 40], [374, 96], [306, 152], [306, 118], [232, 118]], g); }); worn('bay', '#C79A2E', (w, h) => { words('CARS', w / 2, h / 2, w - 30, h * 0.7, '#C79A2E', 0.86); });
+                at('grate', (w, h) => { box('#2A2B2C', 0, 0, w, h); box('#fff', 6, 6, w - 12, h - 12, g); for (let i = 0; i < 9; i++) box('#0C0C0C', 14, 15 + i * 11.4, w - 28, 6); c.strokeStyle = '#4A4844'; c.lineWidth = 5; c.strokeRect(8, 8, w - 16, h - 16); dirt(w, h, 5, 0.4); });
+                at('weed', (w, h) => { box('#1E1C10', 0, 0, w, h); for (let i = 0; i < 46; i++) { let x = w * (0.06 + 0.86 * rnd()), y = h * (0.35 + 0.3 * rnd()), a = 3 * (rnd() - 0.5); const p = [[x, y]]; for (let k = 0; k < 9; k++) { x += 7 * Math.cos(a); y += 5 * Math.sin(a); a += 1.3 * (rnd() - 0.5); p.push([x, y]); } line(pick(['#3A3418', '#2C2A14', '#4A3A1C']), 4, p); line('rgba(255,255,255,.9)', 3 + 3 * rnd(), p, g); } });
+                at('track', (w, h) => { box('#120E0A', 0, 0, w, h); [24, 62].forEach(y => { for (let i = 0; i < 40; i++) { const a = 0.45 * Math.sin(i / 40 * 3.14); shape('rgba(255,255,255,' + (a + 0.12 * rnd()) + ')', [[i * 6.4, y], [i * 6.4 + 3.4, y], [i * 6.4 + 5.4, y + 13], [i * 6.4 + 2, y + 13]], g); } }); });
+                at('damp', (w, h) => { box('#20241A', 0, 0, w, h); for (let i = 0; i < 60; i++) { const x = w * rnd(), l = h * (0.25 + 0.7 * rnd() * rnd()), a = 0.30 * rnd() * Math.sin(3.14 * x / w), W = 4 + 16 * rnd(), d = g.createLinearGradient(0, h, 0, h - l); d.addColorStop(0, 'rgba(255,255,255,' + a + ')'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(x - W / 2, h - l, W, l); } });
+                at('drip', (w, h) => { box('#241A12', 0, 0, w, h); for (let i = 0; i < 26; i++) { const x = w * (0.08 + 0.84 * rnd()), l = h * (0.3 + 0.7 * rnd()), a = 0.5 * rnd() * Math.sin(3.14 * x / w), W = 2 + 5 * rnd(), d = g.createLinearGradient(0, 0, 0, l); d.addColorStop(0, 'rgba(255,255,255,' + a + ')'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(x - W / 2, 0, W, l); } });
+                [['#FFB765', 0], ['#FF9A4A', 1], ['#FF3A2A', 2], ['#CFE4FF', 3]].forEach(([ink, i]) => at('halo' + i, (w, h) => { box(ink, 0, 0, w, h); const d = g.createRadialGradient(32, 32, 0, 32, 32, 30); [[0, 0.8], [0.3, 0.42], [0.65, 0.12], [1, 0]].forEach(([t, a]) => d.addColorStop(t, grey(a))); box(d, 0, 0, w, h, g); }));
+                [['graf0', 'THEY COME OUT OF THE SEA', '#B5281E', 720, 78], ['graf1', "DON'T RING THE BELL", '#1C1A1A', 480, 74], ['graf2', 'STAY INLAND', '#D8D2C2', 340, 76]].forEach(([n, t, ink, a, d]) => at(n, (w, h) => { box(ink, 0, 0, w, h); for (let i = 0; i < 4; i++) words(t, w / 2 + 4 * (rnd() - 0.5), h / 2 - 8 + 4 * (rnd() - 0.5), a, d, ink, 0.72, { a: 0.62, turn: -0.012, face: '"Segoe Print", "Comic Sans MS", cursive', style: '700' }); for (let i = 0; i < 14; i++) { const x = w * (0.06 + 0.88 * rnd()); fade([[0, 'rgba(255,255,255,.55)'], [1, 'rgba(255,255,255,0)']], x, h * 0.62, 2.4, h * 0.34 * rnd(), false, g); } }));
+            }
+        ].concat(Array.from({ length: 17 }, () => () => riNext()));
+    }
+    // What lies round the horizon, 360 degrees across, 20 up: low islands in the west, the mainland and what is left of its town in the east, a ship that never came in.
+    function riSky(mk) {
+        const W = 2048, H = 128, cv = mk(W, H), c = cv.getContext('2d'), rnd = ppRandom(6), ridge = (x0, x1, h, ink, rough = 1) => { c.fillStyle = ink; c.beginPath(); c.moveTo(x0, H); const n = Math.ceil((x1 - x0) / 7); for (let i = 0; i <= n; i++) { const t = i / n; c.lineTo(x0 + (x1 - x0) * t, H - h * Math.pow(Math.sin(3.1416 * t), 0.6) * (0.62 + 0.38 * Math.sin(t * 9 + x0) * Math.sin(t * 23 + h) + 0.10 * rough * (rnd() - 0.5)) - 2); } c.lineTo(x1, H); c.fill(); };
+        // North is in the middle, east at three quarters, west at one.
+        ridge(330, 470, 16, '#4A2E30'); ridge(420, 520, 9, '#5E3732'); ridge(610, 640, 22, '#3E2A30', 3); ridge(646, 660, 11, '#3E2A30', 3); ridge(820, 990, 12, '#2C2C3C'); ridge(1290, 1960, 30, '#262A3C'); ridge(1380, 1800, 21, '#1D2130'); ridge(1500, 1690, 15, '#171A28');
+        for (let i = 0; i < 26; i++) { const x = 1470 + 250 * rnd(), h = 9 + 15 * rnd() * rnd(); c.fillStyle = '#12141F'; c.fillRect(x, H - 9 - h, 5 + 7 * rnd(), h + 9); if (rnd() < 0.5) { c.fillStyle = rnd() < 0.6 ? '#D8843A' : '#7E8CA0'; c.fillRect(x + 2, H - 12 - h * rnd(), 1.6, 2); } } [[1561, 40], [1655, 34]].forEach(([x, h]) => { c.fillStyle = '#12141F'; c.fillRect(x, H - h - 8, 2, h); c.fillStyle = '#FF4030'; c.fillRect(x - 0.5, H - h - 10, 3, 3); });
+        c.save(); c.translate(1130, H - 5); c.rotate(-0.10); c.fillStyle = '#1E2030'; c.beginPath(); c.moveTo(-46, -7); c.lineTo(52, -10); c.lineTo(42, 6); c.lineTo(-38, 6); c.fill(); c.fillRect(-40, -22, 15, 16); c.fillRect(-36, -28, 5, 8); [-14, 4, 22].forEach(x => c.fillRect(x, -19, 2.4, 12)); c.restore();
+        return cv;
+    }
+
+    // ── Its programs ──────────────────────────────────────────────────
+    // What all of them know. dusk: the sky's own colour in a direction, red low in the west, green-blue over it, night above; mist: the air between, warm towards the west; top: how high what stands there is;
+    // slope: a surface's own relief, k metres deep; beam: the lighthouse's light on a point, with the shadows it throws.
+    const RI_DUSK = `const vec3 LT=vec3(${RI_LIGHT.map(v => v.toFixed(2)).join()}),MOON=vec3(.545,-.640,.542);
+vec3 dusk(vec3 d){float h=max(d.z,0.),w=.5+.5*dot(normalize(d.xy+1e-5),vec2(-.966,.258)),k=w*w*w*w;vec3 c=mix(vec3(.052,.050,.078),vec3(.95,.300,.070),k*k);c=mix(c,mix(vec3(.036,.045,.080),vec3(.46,.235,.145),k),smoothstep(0.,.11,h));c=mix(c,mix(vec3(.022,.034,.070),vec3(.082,.135,.165),w*w),smoothstep(.06,.28,h));return mix(c,vec3(.0095,.017,.042),smoothstep(.20,.85,h));}
+vec3 mist(vec3 c,vec3 V,float d){float w=.5-.5*dot(normalize(V.xy+1e-5),vec2(-.966,.258));w*=w;return mix(c,mix(vec3(.040,.044,.068),vec3(.250,.115,.070),w*w),1.-exp(-d*La[0].w));}
+`;
+    const RI_WORLD = RI_DUSK + `uniform highp sampler3D tNoise;uniform sampler2DArray tTown;uniform sampler2D tGlow;
+float no(vec2 p){return texture(tNoise,vec3(p*.0625,.31)).y;}
+float top(vec2 p){return texelFetch(tGrid,ivec2((p-hall.xy)*8.),0).r*8.;}
+vec3 slope(vec3 P,vec3 n,float h,float k){vec3 a=dFdx(P),b=dFdy(P),r=cross(b,n),s=cross(n,a);float e=dot(a,r);return normalize(abs(e)*n-sign(e)*k*(dFdx(h)*r+dFdy(h)*s)+1e-9*n);}
+float beam(vec3 p,int n){vec2 e=p.xy-LT.xy;float r=length(e),k=smoothstep(.9950,.9993,abs(dot(e,vec2(Sun[1].w,Sun[2].w)))/r)*smoothstep(7.,13.,r);if(k>.01){vec3 d=(LT-p)/r;for(int i=0;i<n;i++){vec3 q=p+d*(.3+float(i*i)*.45);vec2 h=texelFetch(tGrid,ivec2((q.xy-hall.xy)*8.),0).rg*8.;if(q.z<h.x-.05||(h.y>.1&&q.z>h.y&&q.z<h.y+1.5)||(h.y>q.z+.05&&i<1))k=0.;}}return k*(.35+.65/(1.+r*.04));}
+vec3 spark(vec3 P,vec3 N,vec3 a){vec3 f=flash.xyz-P;float e=dot(f,f);return (a+.012)*vec3(1.,.66,.32)*flash.w*(max(dot(N,f*inversesqrt(e)),0.)*.8+.2)/(1.+e*.55);}
+`;
+    // A corner of a cut-out: its light, how the wind moves it.
+    const RI_CUT = RGL_HEAD + RI_DUSK + `uniform sampler2D tLight;layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;layout(location=3) in vec2 l;layout(location=4) in vec2 t;out vec3 L;out vec4 H;out vec2 T;flat out vec4 K;
+vec3 at(vec2 q){vec4 l=textureLod(tLight,floorUV.xy+(q-hall.xy)*floorUV.zw,0.);l*=l*4.;return l.rgb+Sun[6].rgb*l.a*Air.x;}
+void main(){float g=eye.w;vec3 P=p+vec3(.94,-.34,0.)*l.x*(sin(g*1.9+l.y)*.6+sin(g*3.7+l.y*2.3)*.25+.45),V=eye.xyz-P,w=vec3(-.960,.243,.141);float d=length(V);V/=d;T=t;float q=floor(m/32.);vec3 c=vec3(mod(q,32.),mod(floor(q/32.),32.),floor(q/1024.))/31.;K=vec4(c*c,m-q*32.);
+ vec3 a=max(at(p.xy+n.xy*.3),at(p.xy-n.xy*.3))*misc.w,f=flash.xyz-P;L=a*(.55+.25*smoothstep(0.,.5,P.z))+Sun[4].rgb*(.30+.45*abs(dot(n,w))+.9*pow(max(dot(-V,w),0.),6.))*smoothstep(.015,.11,dot(a,vec3(.4)))*misc.w+vec3(1.,.66,.32)*flash.w*.8/(1.+dot(f,f)*.55);
+ H=vec4(mist(vec3(0),V,d),d);gl_Position=M*vec4(P,1);}`;
+    const RI_SRC = {
+        // The surfaces, 512 px of each. u where on it, f, s, t a slow, a fine, the finest noise, k, j the stones, cracks or tufts of two sizes; c its colour, a how high it stands there (8, 10: how glossy, 11: how solid).
+        itile: [RKL_WHOLE, RKL_NOISE + `uniform int L;in vec2 Q;
+float hs(vec2 c,float s){return fract(sin(dot(c,vec2(127.1,311.7))+s*74.7)*43758.5453);}
+vec3 cell(vec2 p,vec2 n,vec2 z,float box){vec2 i=floor(p),f=p-i;float a=9.,b=9.,id=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 u=vec2(x,y),c=mod(i+u,n),d=u+.5+z*(vec2(hs(c,1.),hs(c,2.))-.5)-f,e=d*d;float l=mix(e.x+e.y,sqrt(e.x*e.x+e.y*e.y),box);if(l<a){b=a;a=l;id=hs(c,3.);}else if(l<b)b=l;}return vec3(sqrt(a),sqrt(b)-sqrt(a),id);}
+const vec4 A[16]=vec4[16](vec4(4,4,.6,0),vec4(15,15,.8,0),vec4(5,9,.22,1),vec4(4,4,.5,0),vec4(4,4,.6,0),vec4(4,4,.4,0),vec4(4,4,.4,0),vec4(17,17,.2,0),vec4(4,4,.4,0),vec4(4,4,.4,0),vec4(4,4,.4,0),vec4(4,4,.4,0),vec4(4,5,.9,0),vec4(20,20,.2,0),vec4(4,4,.4,0),vec4(11,14,.10,1));
+void main(){vec2 u=Q;vec3 c=vec3(.5);float a=.5,f=G(u*16.,1.+float(L)*3.),s=R(u*128.,2.+float(L)),t=R(u*256.,3.);vec3 k=vec3(1),j=k;
+ for(int i=0;i<2;i++){vec2 n=i==0?A[L].xy:vec2(L==0?52.:L==12?13.:L==1?36.:30.);vec3 q=cell(u*n+(i==0?A[L].z:.2)*(f-.5),n,L==2?vec2(.85,.45):L==15?vec2(.42,.34):vec2(1),i==0?A[L].w:0.);if(i==0)k=q;else j=q;}
+ if(L==0){float m=smoothstep(.40,.60,G(u*16.,5.));c=vec3(.350,.343,.336)*(.76+.34*f+.24*(s-.5));c*=.82+.40*j.z*smoothstep(.55,.15,j.x);c*=1.-.60*m*smoothstep(.050,.010,k.y+.05*(s-.5));vec2 b=abs(u-vec2(.31,.62))-vec2(.17,.11);c*=mix(.70,1.,smoothstep(-.003,.003,max(b.x,b.y)+.012*(f-.5)));a=.55+.35*(j.z-.5)*smoothstep(.55,.15,j.x)-.4*m*smoothstep(.06,.01,k.y);}
+ else if(L==1){float b=R(vec2(u.x*256.+12.*f,u.y*48.),1.),g=R(vec2(u.x*48.,u.y*256.+12.*f),5.),x=mix(b,g,smoothstep(.3,.7,G(u*32.,2.)));c=mix(vec3(.255,.285,.175),vec3(.500,.510,.350),smoothstep(.25,.90,.65*x+.35*s))*(.68+.52*f);c*=.66+.50*smoothstep(.75,.12,k.x);c=mix(c,vec3(.58,.51,.37),.6*step(.86,j.z)*smoothstep(.36,.12,j.x));a=.25+.45*x+.30*smoothstep(.8,.1,k.x);}
+ else if(L==2){float m=smoothstep(.02,.15,k.y+.05*(s-.5)),q=fract(k.z*7.3);c=mix(vec3(.60,.555,.47),vec3(.445,.460,.485),q)*(.60+.55*k.z)*(.76+.32*s+.22*(t-.5)+.30*(f-.5));c=mix(c,vec3(.70,.68,.54),.6*smoothstep(.61,.70,G(u*48.,7.)));c*=mix(.17,1.,m);a=m*(.55+.45*k.z)*(.85+.25*s);}
+ else if(L==3){float p=smoothstep(.19,.05,j.x+.35*(s-.5))*step(.70,j.z);c=vec3(.570,.560,.530)*(.74+.40*f+.20*(s-.5)+.14*(t-.5));c*=1.-.26*p;c=mix(c,vec3(.64,.62,.46),.42*smoothstep(.60,.72,G(u*48.,7.)));c*=1.-.30*smoothstep(.50,.74,G(vec2(u.x*48.,u.y*16.),6.));c*=1.-.3*smoothstep(.025,.005,k.y)*step(.5,f);a=.6+.3*(s-.5)-.25*p;}
+ else if(L==4){float w=G(u*16.,14.)+.035*(s-.5);c=vec3(.880,.862,.812)*(.86+.18*f+.05*(s-.5));c*=1.-.40*smoothstep(.018,.004,k.y+.01*(s-.5))*smoothstep(.42,.60,f);c*=1.-.22*smoothstep(.46,.74,G(vec2(u.x*64.,u.y*16.),6.));c=mix(c,c*vec3(.80,.86,.70),.45*smoothstep(.55,.75,G(u*32.,2.)));a=w;}
+ else if(L==5){float y=u.y*12.,r=floor(y),x=u.x*9.+.5*mod(r,2.);vec2 i=vec2(mod(floor(x),9.),r),q=vec2(fract(x),fract(y));float z=hs(i,4.),e=.07*hs(i,6.),g=smoothstep(.0,.045,q.x)*smoothstep(1.,.955,q.x);c=mix(vec3(.335,.355,.400),vec3(.480,.470,.475),z)*(.74+.36*f+.24*(s-.5));c*=mix(.32,1.,g)*(1.-.62*smoothstep(.86-e,1.,q.y))*(1.+.22*smoothstep(.09,.0,q.y));c=mix(c,vec3(.47,.49,.28)*(.7+.5*s),.60*smoothstep(.60,.72,G(u*32.,9.)));if(hs(i,9.)>.94)c*=.72;a=g*(1.-.75*q.y);}
+ else if(L==6){float x=u.x*8.,i=floor(x),q=fract(x),y=fract(u.y+hs(vec2(i),5.)),g=R(vec2(u.x*128.,u.y*16.),i*3.),m=smoothstep(.0,.055,q)*smoothstep(1.,.945,q)*smoothstep(.0,.006,min(y,1.-y));c=mix(vec3(.545,.490,.415),vec3(.370,.320,.270),hs(vec2(i),3.))*(.62+.58*g+.22*(s-.5)+.30*(f-.5));c*=1.-.6*smoothstep(.016,.008,length(vec2((abs(q-.5)-.32)*.125,min(y,1.-y)-.022)));c*=.13+.87*m;a=m*(.55+.45*g);}
+ else if(L==7){float m=smoothstep(.0,.13,k.y);c=mix(vec3(.43,.43,.44),vec3(.64,.58,.50),k.z)*(.42+.78*smoothstep(.80,.10,k.x))*(.80+.34*s);c*=.18+.82*m;a=m*smoothstep(.85,.1,k.x);}
+ else if(L==8){float w=G(u*16.,7.)+.07*(s-.5),r=smoothstep(.695,.735,w),d=smoothstep(.55,.85,G(vec2(u.x*64.,u.y*16.),3.));c=vec3(.840)*(.82+.24*f+.08*(t-.5));c=mix(c,c*vec3(.84,.70,.56),.55*d);c=mix(c,vec3(.46,.265,.165)*(.50+.95*s),r);c*=1.-.25*smoothstep(.66,.695,w)*(1.-r);c+=.10*smoothstep(.975,.99,R(vec2(u.x*32.,u.y*240.),9.));a=.5*(1.-r);}
+ else if(L==9){vec2 g=vec2(u.x+u.y,u.x-u.y)*13.+.5*(f-.5),q=abs(fract(g)-.5);float w=max(smoothstep(.30,.46,q.x),smoothstep(.30,.46,q.y));c=vec3(.70)*(.30+.70*w)*(.70+.55*f+.30*(s-.5));a=w;}
+ else if(L==10){c=vec3(.19,.20,.215)*(.6+.8*f);a=.8;}
+ else if(L==11){vec2 g=vec2(u.x+u.y,u.x-u.y)*8.,q=abs(fract(g)-.5);float w=smoothstep(.405,.445,max(q.x,q.y));c=vec3(.66)*(.65+.6*s);a=w;}
+ else if(L==12){float e=k.y+.07*(s-.5),w=G(u*48.,4.);c=mix(vec3(.385,.395,.415),vec3(.580,.555,.510),.55*k.z+.45*f)*(.60+.44*s+.36*(w-.5));c*=1.-.58*smoothstep(.085,.010,e);c*=1.-.40*smoothstep(.070,.010,j.y)*step(.45,j.z);c=mix(c,vec3(.66,.61,.40),.65*smoothstep(.635,.70,G(u*48.,11.)));c=mix(c,vec3(.72,.74,.70),.55*smoothstep(.665,.72,G(u*64.,2.)));a=.25+.35*w+.4*smoothstep(.01,.12,e);}
+ else if(L==13){float r=sin((u.y*13.+2.2*f+.7*G(u*32.,3.))*6.2832);c=vec3(.675,.610,.480)*(.78+.24*f+.12*(s-.5)+.16*(t-.5))*(1.+.055*r);float m=step(.84,k.z)*smoothstep(.21,.13,k.x);c=mix(c,mix(vec3(.34,.34,.35),vec3(.82,.80,.74),step(.5,fract(k.z*31.)))*(.7+.4*s),m);a=.45+.22*r+.4*m;}
+ else if(L==14){float w=.5+.5*cos(u.x*20.*6.2832),r=smoothstep(.42,.66,G(u*16.,8.)+.12*(s-.5)+.22*(G(vec2(u.x*32.,u.y*16.),4.)-.5)),y=fract(u.y*2.);c=mix(vec3(.600,.625,.640),mix(vec3(.500,.290,.185),vec3(.330,.195,.145),s),r)*(.56+.56*w)*(.82+.34*f);c*=1.-.55*smoothstep(.035,.0,y);c*=1.+.2*smoothstep(.975,1.,y);a=w;}
+ else{float m=smoothstep(.03,.19,k.y+.04*(s-.5)),d=smoothstep(1.,.2,k.x);c=mix(vec3(.385,.400,.430),vec3(.590,.555,.510),k.z)*(.70+.34*s+.26*(f-.5)+.18*d);c=mix(vec3(.235,.230,.190)*(.6+.7*s),c,m);a=m*(.62+.18*k.z+.20*d);}
+ o=vec4(clamp(c,0.,1.),a);}`],
+        // The light, once. The height field's first number: what stands there, up to 8 m; its second: how low a roof hangs over it (0: none), solid from there for as high as a roof is.
+        ibake: [RGL_WORLD + 'void main(){P=p;N=n;K=m;U=l;T=t;gl_Position=vec4(l*2.-1.,0,1);}', `in vec3 P,N;flat in float K;bool over;
+vec2 at(vec2 p){vec2 h=texelFetch(tGrid,clamp(ivec2((p-hall.xy)*8.),ivec2(0),ivec2(hall.zw*8.)-1),0).rg*8.;return vec2(h.x,h.y<.1||over?99.:h.y);}
+float clear(vec3 a,vec3 b){vec3 d=b-a;float n=clamp(ceil(length(d.xy)*6.),3.,96.);for(float i=0.;i<96.;i++){if(i>=n)break;vec3 q=a+d*((i+.6)/n);if(q.z>8.5&&d.z>0.)break;vec2 h=at(q.xy);if(q.z<h.x-.03||(q.z>h.y&&q.z<h.y+1.7))return 0.;}return 1.;}
+// From a point: near or all round, how much of it, softened by where it is seen from. lamp: only what hangs above.
+float reach(vec3 a,vec3 n,vec3 l,float fall,float soft,bool lamp){vec3 d=l-P;float d2=dot(d,d);if(d2>420.)return 0.;vec3 u=d*inversesqrt(d2);float w=(lamp?max(dot(n,u),0.)*smoothstep(.10,.60,u.z)+.05*max(dot(n,u)*.5+.5,0.):max(dot(n,u)*.82+.18,0.))/(1.+d2*fall);if(w<.002)return 0.;float v=0.;for(int k=0;k<6;k++){float g=float(k)*2.4;v+=clear(a,l+vec3(cos(g),sin(g),0.)*soft*sqrt((float(k)+.5)/6.));}return w*v/6.;}
+void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.03:.16),c=vec3(0);float f=0.;over=false;over=P.z>at(P.xy).y-.45;
+ int A=int(misc.x),B=A+int(Air.x);for(int i=0;i<B+8;i++){if(i<A){c+=vec3(1.,.77,.52)*5.2*reach(a,n,La[i].xyz,.13,.22,true);vec3 b=vec3(La[i].xy,.25)-P;float e=dot(b,b),w=max(dot(n,b*inversesqrt(e))*.7+.3,0.)/(1.+e*.45);if(w>.012&&n.z<.7)c+=vec3(1.,.70,.42)*.50*w*clear(a,vec3(La[i].xy,1.));}else if(i<B){vec4 l=La[i];f+=reach(a,n,l.xyz+vec3(0,0,l.w*.6),.30/max(l.w,.4),.35*l.w,false)*3.4*sqrt(l.w);}else{vec4 l=Mt[2*(i-B)],k=Mt[2*(i-B)+1];c+=k.rgb*l.w*reach(a,n,l.xyz,k.w,.3,false);}}
+ // The afterglow, wide and low: from six places; the moon, crisp.
+ for(int i=0;i<7;i++){bool m=i==6;float g=2.8806+.24*(float(i)-2.5),e=.13+.05*float((i*2)%5);vec3 d=m?vec3(.545,-.640,.542):normalize(vec3(cos(g),sin(g),e));float w=max(dot(n,d),0.);if(w<.01)continue;c+=(m?vec3(.112,.152,.222):Sun[4].rgb*(.8+.4*float(i&1))/6.)*w*clear(a,a+d*Sun[4].w);}
+ // The sky all round, between what stands before it and the roof above; warmer from the west.
+ vec3 s=vec3(0);for(int k=0;k<12;k++){float g=.5236*float(k)+.2;vec2 e=vec2(cos(g),sin(g));float lo=0.,hi=99.;for(int j=1;j<9;j++){float r=.12*float(j*j);vec2 h=at(P.xy+n.xy*.17+e*r);lo=max(lo,(h.x-P.z-.02)/(r+.10));if(h.y<90.)hi=min(hi,max(h.y-P.z,0.)/r);}lo/=sqrt(1.+lo*lo);hi/=sqrt(1.+hi*hi);
+  float w=n.z>.5?hi*hi-lo*lo:max(dot(n.xy,e)*.9+.1,0.)*1.7*(hi-lo)*(n.z<-.5?.4:1.);s+=(Sun[5].rgb+Sun[4].rgb*.30*pow(max(-e.x,0.),3.))*max(w,0.);}
+ c+=s/12.+vec3(.0125,.0125,.0155);if(abs(n.z)<.5&&!over)c*=1.-.35*exp(-P.z*5.);o=vec4(sqrt(c/4.),sqrt(f/4.));}`],
+        // Everything but the ground. Whitewash comes off where its tile says so, more of it in some places than in others; close to, all things have a grain.
+        isle: [RKL_VERT, RI_WORLD + `uniform sampler2D tFront;in vec3 P,N;in vec2 U,T;flat in vec4 K;
+void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec4 q=texture(tLight,U);q*=q*4.;vec3 l=q.rgb+Sun[6].rgb*q.a*Air.x,a,c,n=N;
+ // What has no light of its own has the ground's beside it: more of it above, the west's on what faces it.
+ vec2 z=floorUV.xy+hall.zw*floorUV.zw;if(U.x<z.x&&U.y<z.y){float k=smoothstep(.015,.11,dot(q.rgb,vec3(.4)));l=l*(.62+.38*N.z)+(Sun[4].rgb*1.1*max(dot(N,vec3(-.95,.24,.18)),0.)+vec3(.060,.085,.125)*max(dot(N,MOON),0.))*k;}
+ l*=misc.w;vec4 t=K.w>15.5?texture(tFront,T):texture(tTown,vec3(T,K.w));a=t.rgb*t.rgb*K.rgb;
+ if(K.w>15.5)c=a*l*(1.-t.a)+a*t.a*2.1;
+ else{bool shiny=K.w>7.5&&K.w<8.5,glass=K.w>9.5&&K.w<10.5;float h=t.a,near=smoothstep(7.,1.,d),g=near>0.?textureLod(tNoise,P*2.9,0.).y:.5,deep=shiny?.004:K.w>11.5&&K.w<12.5?.05:.022;
+  if(K.w>3.5&&K.w<4.5){float e=.80-.30*smoothstep(.42,.72,textureLod(tNoise,vec3(P.xy*.030+3.7,P.z*.042),0.).y),m=smoothstep(e,e+.014,h+.03*(g-.5)*near);a*=1.-.34*smoothstep(e-.05,e,h);h=.7-.45*m;if(m>0.){vec4 s=textureLod(tTown,vec3(T*1.2,2.),log2(max(d*.75,1.)));a=mix(a,(.35+.65*K.rgb)*s.rgb*s.rgb*vec3(.92,.80,.66)*.80,m);h+=.4*s.a*m;}}
+  if(!glass)n=slope(P,N,h+.35*(g-.5)*near,deep);a*=1.+1.1*(g-.5)*near;l*=clamp(1.+1.25*dot(n-N,vec3(-.42,-.12,.90)),.35,1.8);c=a*l;
+  if(shiny||glass){vec3 R=reflect(-V,n);float F=.03+.97*pow(clamp(1.-dot(n,V),0.,1.),5.);c+=dusk(normalize(vec3(R.xy,abs(R.z)+.05)))*F*(glass?.8:.45*t.a)*smoothstep(0.,.12,dot(l,vec3(.5)));}}
+ // The lighthouse's beam, as beam() has it for ground and sea, but with three looks and no loop: that is much cheaper here.
+ {vec2 e=P.xy-LT.xy;float r=dot(e,e),k=dot(e,vec2(Sun[1].w,Sun[2].w));if(k*k>.990*r&&r>49.){r=sqrt(r);vec3 L=(LT-P)/r,q=P+N*.1+L*.5;k=smoothstep(.9950,.9993,abs(k)/r)*smoothstep(7.,13.,r)*(.35+.65/(1.+r*.04));vec2 h=texelFetch(tGrid,ivec2((q.xy-hall.xy)*8.),0).rg*8.;if(q.z<h.x-.05||h.y>q.z+.05||(h.y>.1&&q.z>h.y&&q.z<h.y+1.5))k=0.;q+=L*1.6;if(q.z<top(q.xy)-.05)k=0.;q+=L*3.;if(q.z<top(q.xy)-.05)k=0.;c+=a*vec3(.62,.70,.78)*k*max(dot(n,normalize(L)),0.)*2.4;}}
+ if(flash.w>0.)c+=spark(P,n,a);o=vec4(fin(mist(c,V,d)),1);}`],
+        // Cut-outs: nets, washing, grass and leaves, their light worked out at their corners. Where others have their light: how far the wind moves this corner, and when.
+        icut: [RI_CUT, `uniform sampler2D tFront;in vec3 L;in vec4 H;in vec2 T;flat in vec4 K;
+void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.);if(k<.06)discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
+        inet: [RI_CUT, `uniform sampler2DArray tTown;in vec3 L;in vec4 H;in vec2 T;flat in vec4 K;
+void main(){vec4 t=texture(tTown,vec3(T,K.w));float k=mix(clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.),t.a*1.2,smoothstep(4.,11.,H.w));if(k<.06)discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
+        // The ground: turf, trodden earth, sand, road and setts, each up to where it stands higher than the next; puddles and wet sand with the sky and the lamps in them. tGlow: riShine's three maps.
+        iland: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=3) in vec2 l;out vec3 P,N;out vec2 U;void main(){P=p;N=n;U=l;gl_Position=M*vec4(p,1);}', RI_WORLD + `in vec3 P,N;in vec2 U;
+void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=clamp((P.xy-hall.xy)/hall.zw,.002,.998);vec3 g=texture(tGlow,vec2(m.x,m.y/3.)).rgb,e=texture(tGlow,vec2(m.x,(m.y+1.)/3.)).rgb;
+ vec2 dx=dFdx(P.xy),dy=dFdy(P.xy);const mat2 TB=mat2(.4067,-.0900,.0900,.4067);vec4 u=vec4(.5),r=u,s=u,b=u,l=texture(tLight,U);l*=l*4.;   // only the surfaces that can show
+ if(g.b<.93&&g.r<.93)u=textureGrad(tTown,vec3(P.xy*.4,1.),dx*.4,dy*.4);if(g.b<.93&&(g.r>.05||e.b>.05))r=textureGrad(tTown,vec3(P.xy*.25,0.),dx*.25,dy*.25);if(g.g>.03&&g.r<.93)s=textureGrad(tTown,vec3(P.xy*.3333,13.),dx*.3333,dy*.3333);if(g.b>.05)b=textureGrad(tTown,vec3(TB*P.xy,15.),TB*dx,TB*dy);
+ float n1=no(P.xy*1.1),n2=no(P.xy*.23+7.);
+ vec3 a=u.rgb*u.rgb*mix(vec3(.84,.94,.82),vec3(1.26,1.08,.80),smoothstep(.35,.68,n2))*(.72+.56*n1);float h=u.a,z=.045,k;
+ k=smoothstep(.34,.62,e.b*1.15+(.5-u.a)*.55+(n1-.5)*.45);a=mix(a,vec3(.150,.114,.080)*(.45+3.*r.g*r.g)*(.75+.5*n1),k);h=mix(h,r.a*.6,k);z=mix(z,.016,k);
+ k=smoothstep(.36,.64,g.g*1.1+(s.a-.5)*.35+(n1-.5)*.4);a=mix(a,s.rgb*s.rgb*(.80+.4*n1),k);h=mix(h,s.a,k);z=mix(z,.018,k);float sand=k;
+ k=smoothstep(.42,.58,g.r+(r.a-.5)*.35+(n1-.5)*.42);a=mix(a,r.rgb*r.rgb*(.78+.5*n2),k);h=mix(h,r.a,k);z=mix(z,.010,k);
+ k=smoothstep(.44,.56,g.b+(b.a-.5)*.30+(n1-.5)*.2);a=mix(a,b.rgb*b.rgb*(.80+.4*n1),k);h=mix(h,b.a,k);z=mix(z,.020,k);
+ float w=smoothstep(.46,.66,e.g+.55*(n1-.5)-.30*(h-.5))*smoothstep(.2,.6,max(g.r,g.b)),wet=max(w,sand*smoothstep(.10,-.45,P.z+.12*(n1-.5))),damp=max(wet,.45*g.b*smoothstep(.45,.7,n2)),near=smoothstep(6.,1.,d);
+ if(near>0.){float q=textureLod(tNoise,P*3.1,0.).y-.5;a*=1.+1.1*q*near;h+=.3*q*near;}vec3 n=slope(P,N,h,z*(1.-w)),q=(l.rgb+Sun[6].rgb*l.a*Air.x)*misc.w,c;a*=1.-.50*damp;c=a*q*clamp(1.+1.5*dot(n-N,vec3(-.60,-.10,.70)),.30,1.9);
+ if(wet>.05){vec3 R=reflect(-V,normalize(mix(n,N,w)+vec3((no(P.xy*3.+eye.w*.25)-.5)*.05*w,0.,0.)));R.z=abs(R.z)+.01;float F=(.03+.97*pow(clamp(1.-dot(N,V),0.,1.),5.))*mix(.35*wet,1.,w),x=1.;for(int i=1;i<7;i++){float t=.45*float(i*i);if(P.z+R.z*t<top(P.xy+R.xy*t)){x=.12;break;}}
+  vec2 y=(P.xy+R.xy*(3.2/max(R.z,.04))-hall.xy)/hall.zw,o2=y.x>0.&&y.x<1.&&y.y>0.&&y.y<1.?textureLod(tGlow,vec2(y.x,(y.y+2.)/3.),mix(2.5,.0,w)).rg:vec2(0);c+=(dusk(normalize(R))*x+vec3(1.,.77,.50)*o2.r*o2.r*4.+Sun[6].rgb*o2.g*o2.g*Air.x*5.)*F;}
+ float t=beam(P,6);if(t>0.)c+=a*t*vec3(.62,.70,.78)*1.5;
+ if(flash.w>0.)c+=spark(P,n,a);o=vec4(fin(mist(c,V,d)),1);}`],
+        // The sea: a swell of eight waves, each bending the next, the sky and the lights in it, foam where it meets the shore; still inside the harbour.
+        isea: [RGL_HEAD + `layout(location=0) in vec3 p;out vec3 P;void main(){P=vec3(hall.xy+hall.zw*.5+p.xy*310.,${RI_SEA.toFixed(2)});gl_Position=M*vec4(P,1);}`, RI_WORLD + `in vec3 P;
+void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.zw;float sh=1.,still=1.;bool in_=m.x>0.&&m.x<1.&&m.y>0.&&m.y<1.;if(in_)sh=1.-textureLod(tGlow,vec2(m.x,(m.y+1.)/3.),0.).r;if(P.x>6.&&P.x<18.4&&P.y>.8)still=.22;
+ vec2 q=P.xy,s=vec2(0);float f=.55,w=.55,t=eye.w;for(int i=0;i<8;i++){float a=float(i)*2.4+3.5;vec2 D=vec2(cos(a),sin(a));float x=dot(D,q)*f+t*(.5+.9*sqrt(f)),y=exp(sin(x)-1.)*cos(x)*w*exp(-d*f*.0075);s+=D*y*f;q-=D*y*.7;f*=1.55;w*=.63;}
+ vec3 n=normalize(vec3(-s*still*.75,1.)),R=reflect(-V,n);R.z=abs(R.z)+.02;R=normalize(R);float F=1.-max(dot(n,V),.03);F*=F*F*F*F;F=.02+.80*F;
+ vec3 c=mix(vec3(.0045,.0125,.0175),vec3(.010,.026,.027),smoothstep(.55,.05,sh))+dusk(R)*F;float x=dot(R,MOON);if(x>.9)c+=vec3(.55,.66,.80)*pow(x,220.)*1.6;
+ vec2 y=(P.xy+R.xy*(3.7/max(R.z,.05))-hall.xy)/hall.zw;if(d<60.&&y.x>0.&&y.x<1.&&y.y>0.&&y.y<1.){vec2 l=textureLod(tGlow,vec2(y.x,(y.y+2.)/3.),0.).rg;l*=l;c+=(vec3(1.,.77,.50)*l.r*5.+Sun[6].rgb*l.g*Air.x*6.)*(F+.06);}
+ float k=sh*6.-.25,z=no(P.xy*3.4+vec2(t*.10,-t*.07)),e=smoothstep(.62,.90,length(s)*.8)*smoothstep(.55,.7,z)*.5*smoothstep(80.,20.,d);if(in_){k+=.45*sin(t*.55+no(P.xy*.6)*9.);e=max(e,smoothstep(.75,.10,k)*smoothstep(.38,.62,z)+smoothstep(.16,.0,abs(k-1.35))*smoothstep(.52,.66,z)*.7);}e*=mix(.35,1.,still);
+ c=mix(c,vec3(.62,.66,.68)*(vec3(.10,.10,.12)+(in_?lightAt(P.xy)*.65:vec3(.05))),clamp(e,0.,.75));
+ float b=beam(P,0);if(b>0.)c+=b*(vec3(.02,.03,.035)+vec3(.5,.6,.7)*pow(max(dot(R,normalize(LT-P)),0.),12.)*.5);o=vec4(fin(mist(c,V,d)),1);}`],
+        // Behind it all: stars where it is dark, the moon, thin clouds lit from below in the west, far land. Each only worked out where it can be.
+        isky: [RKL_WHOLE, RI_DUSK + 'uniform sampler2D tSky;' + RKL_NOISE + `void main(){vec3 d=normalize(fw.xyz*fw.w+rt.xyz*(gl_FragCoord.x-rt.w*.5)+up.xyz*(gl_FragCoord.y-up.w*.5));float w=.5+.5*dot(normalize(d.xy+1e-5),vec2(-.966,.258)),w4=w*w*w*w;vec3 far=mix(vec3(.040,.044,.068),vec3(.250,.115,.070),w4);
+ if(d.z<-.004){o=vec4(fin(far),1);return;}float h=max(d.z,0.),k=w*w*w,m=dot(d,MOON);vec3 c=dusk(d);vec2 v=vec2(dot(d.xy,vec2(.26,.97)),dot(d.xy,vec2(-.97,.26)))/(h+.15);
+ // Clouds: long rags across the wind, their undersides red in the west.
+ float n=G(vec2(v.x*.50,v.y*1.35+eye.w*.003),3.);n=n*.50+G(vec2(v.x*1.7+3.,v.y*4.6+n*3.),7.)*.32+G(vec2(v.x*6.,v.y*13.+n*5.),5.)*.18;float cl=smoothstep(.485,.625,n)*smoothstep(.0,.06,h)*.92;
+ if(h>.10){vec2 u=d.xy/(1.+d.z)*70.,i=floor(u),j=fract(u)-.5;float r=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);if(r>.90){float x=fract(r*91.7),y=fract(r*37.3);c+=vec3(.75,.83,1.)*smoothstep(.10+.06*x,.0,length(j-.6*(vec2(x,y)-.5)))*(.25+1.1*x*x)*(.8+.2*sin(eye.w*(1.+3.*y)+r*90.))*smoothstep(.10,.45,h)*(1.-.9*k)*(1.-cl);}}
+ if(m>.6){vec3 a=normalize(cross(MOON,vec3(0,0,1))),b=cross(a,MOON);vec2 e=vec2(dot(d,a),dot(d,b))/.030;float q=length(e);c+=vec3(.55,.66,.85)*(pow(m,900.)*.22+pow(m,60.)*.050+pow(m,9.)*.020);if(q<1.05)c=mix(c,vec3(.80,.86,.92)*(.62+.55*G(e*2.1+5.,2.))*1.15,smoothstep(1.03,.95,q)*(1.-.7*cl));}
+ vec3 under=mix(vec3(.80,.27,.120),vec3(.200,.112,.110),smoothstep(.04,.30,h));c=mix(c,mix(vec3(.022,.026,.043)+vec3(.10,.12,.15)*(m>0.?pow(m,14.):0.),mix(under,under*.35,smoothstep(.56,.76,n)),k)*(.75+.5*n),cl*mix(.70,.88,k));
+ if(h<.35){float g=dot(normalize(d.xy+1e-5),vec2(.985,-.17));if(g>.8)c+=vec3(.24,.080,.020)*pow(g,30.)*exp(-h*16.)*(.8+.2*Air.x);vec4 s=textureLod(tSky,vec2(atan(d.x,d.y)*.15915+.5,1.-clamp(h*2.9,.01,1.)),0.);c=mix(c,s.rgb*s.rgb,s.a);c=mix(c,far,smoothstep(.030,-.004,d.z)*.70);}
+ o=vec4(fin(c),1);}`],
+        // The lighthouse's two beams as the damp air shows them, and its eye when one comes round to you.
+        ibeam: [RGL_HEAD + RI_DUSK + `layout(location=0) in vec3 p;out vec3 P;flat out vec3 B,S;void main(){float a=eye.w*.42+3.14159*float(gl_InstanceID);B=normalize(vec3(cos(a),sin(a),-.03));
+ float r=p.y>0.?85.:.9;vec3 c=LT+B*r;S=normalize(cross(B,eye.xyz-LT));P=c+S*p.x*(.30+r*.052);gl_Position=M*vec4(P,1);}`, RI_DUSK + `uniform highp sampler3D tNoise;in vec3 P;flat in vec3 B,S;void main(){
+ vec3 q=P-LT;float r=dot(q,B),x=dot(q,S)/(.30+r*.052),k=exp(-x*x*3.2)*smoothstep(1.,.8,abs(x))/(1.+r*.055)*smoothstep(85.,40.,r)*smoothstep(.6,2.,r);k*=.55+.9*texture(tNoise,vec3(P.xy*.012,P.z*.02+eye.w*.01)).y;k*=.7+1.6*pow(max(dot(normalize(eye.xyz-P),B),0.),4.);o=vec4(vec3(.80,.90,1.)*k*.30,0.);}`],
+        ieye: [RGL_HEAD + RI_DUSK + `layout(location=0) in vec3 p;out vec2 Q;flat out float S;void main(){float a=eye.w*.42;vec3 e=normalize(eye.xyz-LT);S=pow(abs(dot(e.xy/length(e.xy),vec2(cos(a),sin(a)))),220.);Q=p.xy;gl_Position=M*vec4(LT+e*1.4+(rt.xyz*p.x+up.xyz*p.y)*(2.2+5.6*S),1);}`, `in vec2 Q;flat in float S;void main(){float d=length(Q),k=max(1.-d,0.);o=vec4(vec3(1.,.94,.80)*(k*k*k*(.30+1.5*S)+S*pow(max(1.-abs(Q.y)*14.,0.),2.)*k*k*.8),0.);}`]
+    };
+    // The small things in sight, the smallest only near by, their shape first; the ground, the sea, the sky, each only where nothing stands before it; then the cut-outs.
+    function riSolid(G, use) {
+        const gl = G.gl, B = G.hall; if (!B.laid) { rglMesh(G, 'land', B.land, [[0, 3], [1, 3], [2, 1], [3, 2], [4, 2]]); rglMesh(G, 'stuff', B.stuff, [[0, 3], [1, 3], [2, 1], [3, 2], [4, 2]]); rglMesh(G, 'cuts', B.cuts, [[0, 3], [1, 3], [2, 1], [3, 2], [4, 2]]); B.laid = true; }
+        const D = G.data, seen = (x, y, z, r) => { const p = [x - D[16], y - D[17], z - D[18]], on = i => p[0] * D[i] + p[1] * D[i + 1] + p[2] * D[i + 2], d = on(28); return d > -r && [20, 24].every(i => { const t = D[i + 3] / 2 / D[31]; return Math.abs(on(i)) < Math.max(0, d) * t + r * Math.hypot(1, t); }); };
+        const list = B.squares.filter(q => seen(...q.slice(3))).map(([a, n, big, x, y, z, r]) => [a, Math.hypot(x - D[16], y - D[17]) > 23 + r ? big : n]), small = () => list.forEach(q => gl.drawArrays(gl.TRIANGLES, ...q));
+        gl.colorMask(false, false, false, false); use('depth', 'stuff'); small(); gl.colorMask(true, true, true, false); gl.depthMask(false); use(B.look, 'stuff'); small(); gl.depthMask(true);
+        use('iland', 'land'); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.land.n); use('isea', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(false); use('isky', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
+        gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('icut', 'cuts'); gl.drawArrays(gl.TRIANGLES, 0, B.nets); use('inet', 'cuts'); gl.drawArrays(gl.TRIANGLES, B.nets, G.mesh.cuts.n - B.nets); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    }
+    function riGlow(G, use, cam) { const gl = G.gl; rkGlow(G, use, cam); use('ibeam', 'whole'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 2); use('ieye', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+    Object.assign(RK_PLACES.isle, { build: riBuild, marks: riMarks, src: RI_SRC, tile: 'itile', tiles: 16, cells: RI_CELL, sheet: riSheet, sky: riSky, shine: riShine });
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE YARD (a freight yard in the late sun, for Team Deathmatch; a place of range-place.js)
+    // ═══════════════════════════════════════════════════════════════════
+    // Red starts in the west (small x), blue in the east. Turned half round its middle it is the same yard: what stands is written down once, for the west, and turned for the east (rwBoth);
+    // only colours, signs and dirt differ. Three ways: through the warehouse, and round it north and south; each side lane is tight at one side's end and open at the other's.
+    const RW_SIZE = [52, 32], rwTurn = ([x, y, yaw = 0, ...more]) => [52 - x, 32 - y, yaw + Math.PI, ...more], rwBoth = l => l.concat(l.map(rwTurn));
+    // Containers [x, y, yaw, half its length, open: 0 shut, 1 at both ends]; crates [x, y, yaw, half across, half along, how high]; barriers; sandbags [x, y, yaw, half along]; pallets [x, y, yaw, how high].
+    const RW_CANS = rwBoth([[10.6, 15.4, 0, 3.03, 0], [22.6, 27.75, 1.5708, 3.03, 1], [12, 28, 0.7854, 3.03, 0], [14, 6.9, 0.2, 3.03, 0]]);
+    const RW_CRATES = rwBoth([[17.3, 23.35, 0, 0.6, 0.7, 2.4], [16.9, 8.8, 0, 0.8, 0.7, 2.4], [13.2, 24.6, 0.3, 0.6, 0.6, 1.2], [15.2, 17.4, 0, 0.6, 0.6, 1.2], [20.8, 15.6, 0, 0.6, 0.6, 1.2], [28.9, 21.1, 0, 0.7, 1.25, 2.4]]).concat([[26, 16, -0.42, 0.75, 2.1, 2.5]]);
+    const RW_WALLS = rwBoth([[14.4, 20.4, 1.4], [9.4, 23.4, 1.1]]), RW_BAGS = rwBoth([[16.4, 26.6, -0.5, 1.1], [43.6, 24.6, 1.3, 1.2]]), RW_PALLETS = rwBoth([[28.2, 25, 0, 1.05], [21.2, 11, 0.2, 0.9]]), RW_REELS = rwBoth([[35.3, 28.3, 0, 0.45, 1.05]]);
+    const RW_DRUMS = rwBoth([[19.2, 23]]), RW_BOMBS = rwBoth([[29.9, 28.3], [14.2, 16.6], [6.2, 5]]), RW_CARS = rwBoth([[8, 3, 1.9]]);
+    // Racks; cabins (the lamp room by the side door); wagons [x, y, yaw, half across, half along]; the crane's four legs; cable drums (RW_REELS) stand on edge, 2.1 m across; the long containers, two high,
+    // that close the open corners (RW_ENDS), and the fence at the tight ones [x0, x1, y0, y1].
+    const RW_RACKS = rwBoth([[22.4, 19.4, 1.5708, 0.5, 2.7]]), RW_CABINS = rwBoth([[32, 24.4, 0, 1.2, 1.75]]), RW_WAGONS = rwBoth([[25.7, 30.55, 1.5708, 1.45, 5.3]]), RW_LEGS = rwBoth([[33.6, 29.3, 0, 0.5, 0.5], [18.4, 29.3, 0, 0.5, 0.5]]), RW_ENDS = rwBoth([[3.64, 3.64, 2.3562, 1.22, 6.1]]), RW_FENCE = [[6.85, 7.15, 22.65, 25.4], [7.15, 10.9, 25.2, 25.4], [13.2, 15.4, 31, 32]];
+    // Walls [x0, y0, x1, y1, [from, to] of each way through, along it].
+    const RW_ROOMS = [
+        [0, 9.5, 0, 22.5], [0, 22.5, 7, 22.5], [0, 9.5, 7, 9.5, [1.6, 3.4]], [7, 9.5, 7, 22.5, [1.5, 3.3], [9.9, 11.7]], [4.8, 12.6, 4.8, 19.5],
+        [18, 9.5, 18, 22.5, [2, 4.8]], [18, 22.5, 34, 22.5, [3.6, 6.3]]
+    ];
+    // Sheets gone from the hall's roof [column of 12, row: 0 at the eaves, 1 at the ridge, side: -1 south, 1 north, how much of it], each with its counterpart: one can climb out by them, and drop in.
+    const RW_GAPS = [[1, 1, -1, 1], [4, 0, -1, 1], [5, 0, -1, 0.55], [7, 1, -1, 1], [8, 1, -1, 1], [9, 0, -1, 0.7]].flatMap(([c, r, s, k]) => [[c, r, s, k], [11 - c, r, -s, k]]);
+
+    function rwWorld() {
+        const [W, H] = RW_SIZE, w = { W, H, solids: [], decks: [], casts: [], targets: [], call: {}, finish: [], start: [9, 21.8], face: 1.22, soft: true, first: [], gates: [] }, { solid, at, turned } = rkStand(w), slabs = [];
+        // Its corners are cut; outside is what lies wholly behind that.
+        const cut = (x, y) => x + y < 9 || (y > 23 && x < 7) || (y > 25.4 && y - x > 17.4); w.at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H || cut(x + 0.5, y + 0.5) || cut(W - x - 0.5, H - y - 0.5) ? ' ' : '.');
+        // As the light knows a thing, where that is not how high one stands on it; what hangs from lo to h; a board to stand on (w.decks): a middle, a yaw, half across, half along, how high, its rise a metre each way, how thick.
+        const cast = ([a, b, c, d], h) => w.casts.push([(a + b) / 2, (c + d) / 2, 0, (b - a) / 2, (d - c) / 2, h]), hang = (x0, x1, y0, y1, lo, h, kind = 'metal') => solid(x0, x1, y0, y1, h, kind, true, { lo, part: true }), deck = (x, y, a, hx, hy, z, sx, sy, t, kind) => w.decks.push({ x, y, a, hx, hy, z, sx, sy, t, kind });
+        // Round it a wall. Bullets pass over it, nobody gets over it.
+        [[-2, W + 2, -2, 0], [-2, W + 2, H, H + 2], [-2, 0, 0, H], [W, W + 2, 0, H]].forEach(q => { solid(...q, 2.6, 'stone', true); solid(...q, 40, 'stone', true, { open: true, part: true }); cast(q, 5); });
+        // The start buildings' walls end in a low parapet, the hall's under its eaves; over a way through the wall goes on.
+        const wall = ([x0, y0, x1, y1, ...ways], turn, i) => {
+            const flat = x1 > x0, long = flat ? x1 - x0 : y1 - y0, own = i < 5, h = own ? (i < 4 ? 3.89 : 3.35) : 4, put = (a, b, f) => { if (b - a < 0.01) return; const q = flat ? [x0 + a, x0 + b, y0 - 0.15, y0 + 0.15] : [x0 - 0.15, x0 + 0.15, y0 + a, y0 + b]; f(turn ? [W - q[1], W - q[0], H - q[3], H - q[2]] : q); }, full = q => { solid(...q, h, 'metal', own); if (own) cast(q, 4.5); };
+            let from = 0; ways.forEach(([a, b]) => { put(from, a, full); put(a, b, q => hang(...q, own ? 2.35 : 3.05, h)); from = b; }); put(from, long, full); if (!own) put(0, long, q => hang(...q, 4, 4.14));
+        };
+        RW_ROOMS.forEach((q, i) => { wall(q, false, i); wall(q, true, i); }); [[0, 7], [W - 7, W]].forEach(([a, b]) => hang(a, b, 9.5, 22.5, 3.35, 3.55, 'stone'));
+        // The hall's roof, in boards between what is gone of it; its gables, in steps under that.
+        [-1, 1].forEach(s => [0, 1].forEach(r => {
+            const board = (a, b, p, q) => { if (b > a) deck(17.6 + 0.7 * (a + b), 16 + s * 6.9 * (1 - (p + q) / 2), 0, 0.7 * (b - a), 3.45 * (q - p), 4.15 + 0.74 * (p + q), 0, -s * 1.48 / 6.9, 0.1, 'metal'); };
+            let from = 0; RW_GAPS.filter(q => q[1] === r && q[2] === s).sort((p, q) => p[0] - q[0]).forEach(([c, , , k]) => { board(from, c, r / 2, (r + 1) / 2); if (k < 1) board(c, c + 1, (r + k) / 2, (r + 1) / 2); from = c + 1; }); board(from, 12, r / 2, (r + 1) / 2);
+        }));
+        for (let i = 1; i < 8; i++) [18, 34].forEach(x => hang(x - 0.15, x + 0.15, 16 - (1.55 - 0.2 * i) * 4.66, 16 + (1.55 - 0.2 * i) * 4.66, 3.94 + 0.2 * i, 4.14 + 0.2 * i));
+        // At a right angle it is one box; else squares along its edge, for whoever walks into it, and bigger ones inside, so that no bullet finds a way between them.
+        const lay = (x, y, yaw, hx, hy, h, kind, thing) => {
+            const k = Math.round(yaw / 1.5708), c = Math.cos(yaw), s = Math.sin(yaw), more = thing === undefined ? {} : { thing }; if (Math.abs(yaw - k * 1.5708) < 0.02) return at(x, y, k % 2 ? hy : hx, k % 2 ? hx : hy, h, kind, false, more);
+            slabs.push([x, y, yaw, hx, hy, h]); w.casts.push(slabs[slabs.length - 1]); const put = (u, v, r) => at(x + u * c + v * s, y - u * s + v * c, r, r, h, kind, true, Object.assign({ part: true }, more)), big = Math.min(hx, hy) / (Math.abs(c) + Math.abs(s)), n = Math.ceil((hy - big) / big), r = 0.25, a = Math.ceil(hx / 0.5), b = Math.ceil(hy / 0.5);
+            for (let i = 0; i <= n; i++) put(0, (hy - big * (Math.abs(c) + Math.abs(s))) * (2 * i / Math.max(1, n) - 1), big); for (let i = 0; i <= a; i++) [-1, 1].forEach(e => put((hx - r) * (2 * i / a - 1), e * (hy - r), r)); for (let i = 1; i < b; i++) [-1, 1].forEach(e => put(e * (hx - r), (hy - r) * (2 * i / b - 1), r));
+        };
+        RW_ENDS.forEach(([x, y, a, hx, hy]) => { const c = Math.cos(a), s = Math.sin(a); slabs.push([x, y, a, hx, hy, 5.2]); w.casts.push(slabs[slabs.length - 1]); deck(x, y, a, hx, hy, 5.2, 0, 0, 0.2, 'metal'); for (let i = 0; i <= 17; i++) { const v = (hy - 0.35) * (2 * i / 17 - 1), u = -hx + 0.35; at(x + u * c + v * s, y - u * s + v * c, 0.35, 0.35, 5.1, 'metal', true, { part: true }); } });
+        RW_FENCE.forEach(([a, b, c, d]) => { solid(a, b, c, d, 3, 'fence', true); solid(W - b, W - a, H - d, H - c, 3, 'fence', true); });
+        RW_CANS.forEach(([x, y, a, l, open]) => { if (!open) return lay(x, y, a, 1.22, l, 2.6, 'metal'); const s = Math.sin(a), c = Math.cos(a); [-1.17, 1.17].forEach(u => lay(x + u * c, y - u * s, a, 0.05, l, 2.6, 'metal')); hang(x - l, x + l, y - 1.22, y + 1.22, 2.46, 2.6); deck(x, y, a, 1.22, l, 2.6, 0, 0, 0.14, 'metal'); });
+        RW_CRATES.forEach(([x, y, a, hx, hy, h]) => lay(x, y, a, hx, hy, h, 'crate')); RW_WALLS.forEach(([x, y, a]) => turned(x, y, a, 0.22, 1, 0.84, 'stone', 0.8)); RW_BAGS.forEach(([x, y, a, l]) => lay(x, y, a, 0.32, l, 1.02, 'bags')); RW_PALLETS.forEach(([x, y, a, h]) => lay(x, y, a, 0.5, 0.6, h, 'crate'));
+        RW_RACKS.forEach(([x, y, a, hx, hy]) => lay(x, y, a, hx, hy, 3.2, 'crate')); RW_CABINS.forEach(([x, y, a, hx, hy]) => lay(x, y, a, hx, hy, 2.7, 'metal'));
+        // A wagon's roof is a little round; so is a cable drum. The crane: its legs; what it carries, too high for anybody, stops bullets.
+        RW_WAGONS.forEach(([x, y, a, hx, hy]) => { at(x, y, hy, hx, 3.42, 'metal', true); cast([x - hy, x + hy, y - hx, y + hx], 3.7); deck(x, y, a, 0.62, hy + 0.06, 3.68, 0, 0, 0.26, 'metal'); [-1, 1].forEach(e => deck(x, y + e * 1.07, a, 0.45, hy + 0.06, 3.555, e * Math.sign(Math.sin(a)) * 0.23, 0, 0.13, 'metal')); });
+        RW_REELS.forEach(([x, y, a, hx, hy]) => { [[0.42, 1.76], [0.66, 1.5], [0.96, 1.15]].forEach(([k, h]) => at(x, y, hx, k, h, 'crate', true)); cast([x - hx, x + hx, y - hy, y + hy], 2.1); });
+        RW_LEGS.forEach(([x, y, a, hx, hy]) => { at(x, y, hx, 0.42, 0.92, 'metal', true); at(x, y, 0.47, 0.24, 7.6, 'metal', true, { lo: 0.92 }); cast([x - hx, x + hx, y - hy, y + hy], 5); }); [2.7, 29.3].forEach(y => hang(17.4, 34.6, y - 0.3, y + 0.3, 7.6, 8.3)); [22.6, 29.4].forEach(x => hang(x - 0.28, x + 0.28, 0.4, 31.6, 8.3, 9.5)); hang(22.97, 29.03, 4.88, 7.32, 5.02, 7.62); hang(30, 31.5, 9.4, 11, 7.1, 8.9);
+        RW_DRUMS.forEach(([x, y]) => at(x, y, 0.27, 0.27, 0.9, 'barrel')); RW_BOMBS.forEach(([x, y], i) => at(x, y, 0.27, 0.27, 0.9, 'barrel', false, { thing: 20 + i }));
+        RW_CARS.forEach(([x, y, a], i) => [[-1.6, 0.68, 0.98, 0.9], [-0.15, 0.78, 1.4, 1.36], [1.55, 0.74, 0.92, 0.82]].forEach(([t, l, h, c]) => turned(x + Math.sin(a) * t, y + Math.cos(a) * t, a, 0.8, l, h, 'metal', c, i)));
+        w.things = RW_CARS.map(([x, y, yaw], i) => ({ kind: 'car', i, x, y, yaw })).concat(RW_BOMBS.map(([x, y], i) => ({ kind: 'barrel', i: 20 + i, x, y, yaw: 0 })));
+        const red = [1.3, 3.1].flatMap(x => [13.2, 14.9, 16.6, 18.3].map(y => [x, y, 1.5708])); w.starts = { red, blue: red.map(rwTurn) };
+        w.spots = rwBoth([[3.4, 7.9, 0.9], [9, 21.8, 1.57], [8.2, 24.4, 1.57], [16.2, 30.9, 1.7], [12.6, 1.3, 1.2], [16.4, 15.6, 1.57], [20.4, 25, 1.57], [10.4, 8.6, 1.57]]); w.drops = rwBoth([[26.6, 25.2], [27, 27.6]]).map(q => q.slice(0, 2)); w.top = rkTop(w, { cars: RW_CARS, walls: RW_WALLS, slabs }); return w;
+    }
+    RK_PLACES.yard = { name: 'The Yard', world: rwWorld };
+
+    // ── What stands there ─────────────────────────────────────────────
+    // Tiles: 0 the yard's concrete, 1 ballast, 2 brick, 3 concrete, 4 a container's ribs, 5 corrugated sheet, 6 boards, 7 rubble, 8 painted metal, 9 painted blocks, 10 dark glass, 11 chain link, 12 canvas and sacking,
+    // 13 a wagon's boards, 14 the halls' floor, 15 tarmac. 4, 5 and 13: their fourth number is how their surface slopes along its own width; from 0 to 1 upwards they are as high as the wall they are on.
+    const RW_TILE = [4, 2, 2, 3, 2.224, 2, 2, 2, 3, 1.6, 2, 0.9, 1.2, 2, 4, 4];
+    const RW_RED = '#B4372A', RW_BLUE = '#2C6CB0', RW_SUN = pcNorm([-0.42, -0.76, 0.50]);
+    // What colour each container is, and whose: those of RW_CANS (the west's four, then the east's), then the long ones in the corners, below and above.
+    const RW_WHOSE = [['#C4513A', 0], ['#D39A3E', 3], ['#A8463E', 1], ['#D8763A', 2], ['#3F7CBC', 1], ['#3A9A9A', 3], ['#4668A4', 0], ['#96B6C8', 2]], RW_LONG = [['#A24239', 2], ['#D8843A', 0], ['#3E6CA4', 0], ['#72ABCB', 1]];
+    // Lamps [x, y, z]: four in the hall, two in each start building, one in each cabin.
+    const RW_LAMPS = [[21, 12.6, 3.75], [21.4, 20.9, 3.75], ...[[21, 12.6, 3.75], [21.4, 20.9, 3.75]].map(([x, y, z]) => [52 - x, 32 - y, z]), ...[[3.4, 11.4, 2.95], [3.4, 20.6, 2.95]].flatMap(([x, y, z]) => [[x, y, z], [52 - x, 32 - y, z]])];
+    // Sheets of the hall's roof that let light through, as RW_GAPS counts them.
+    const RW_PALE = [[2, 0, -1], [10, 1, -1], [6, 1, 1], [1, 0, 1], [10, 0, 1]];
+
+    function rwBuild(w) {
+        const [W, H] = RW_SIZE, K = rkKit({ seed: 41, round: true, cells: RW_CELL, lamp: [(RW_CELL.lamp[0] + 32) / 2048, (RW_CELL.lamp[1] + 32) / 2048], sizes: RW_TILE }), { faces, rnd, pick, add, place, home, quad, flat, pic, box, tube, cut, own, spot } = K, { barrier, bomb, car } = rkProps(K);
+        const YARD = rkInk(0, '#FFFFFF'), CEM = rkInk(3, '#C6C1B6'), STEEL = rkInk(8, '#6B7378'), DARK = rkInk(8, '#34383C'), CRANE = rkInk(8, '#EDB534'), WOOD = rkInk(6, '#E6CFA8'), GREY = rkInk(8, '#A9AFB1'), LAMP = rkInk(16, '#FFE8C4'), glow = (o, u, v, ink = '#FFE8C4') => quad([o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)], rkInk(16, ink), [0, 1, 2, 3].map(() => K.lamp), 2);
+        const mix = (hex, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+        // A wall of ribbed sheet, its picture as high as it is; the same with a slope at its head.
+        const ribs = (o, u, v, m, d = 3) => { const l = Math.hypot(...u) / RW_TILE[m % 32], s = Math.floor(rnd() * 8) / 8; quad([o, add(o, u, 1), add(add(o, u, 1), v, 1), add(o, v, 1)], m, [[s, 0], [s + l, 0], [s + l, 1], [s, 1]], d); };
+        // A round bar with its ends open; a flat round end.
+        const bar = (a, b, r, m, n = 5, d = 2) => tube(a, b, r, r, n, m, d);
+
+        // ── The ground ──
+        const x0 = -3, x1 = W + 3, y0 = -3, y1 = H + 3; quad([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], YARD, [[0, 0], [(x1 - x0) / 4, 0], [(x1 - x0) / 4, (y1 - y0) / 4], [0, (y1 - y0) / 4]], 8);
+        const lay = (a, b, c, e, z, m, d, s = RW_TILE[m % 32]) => quad([[a, c, z], [b, c, z], [b, e, z], [a, e, z]], m, [[a / s, c / s], [b / s, c / s], [b / s, e / s], [a / s, e / s]], d);
+        [[-90, x0, -60, H + 60], [x1, W + 90, -60, H + 60], [x0, x1, -60, y0], [x0, x1, y1, H + 60]].forEach(([a, b, c, e]) => lay(a, b, c, e, -0.02, rkInk(0, '#D8D2C4'), 0.12));
+        lay(18, 34, 9.5, 22.5, 0.006, rkInk(14, '#FFFFFF'), 7); [[0, 7], [45, 52]].forEach(([a, b], i) => lay(a, b, 9.5, 22.5, 0.006, rkInk(14, i ? '#D6E2EC' : '#EEDCD2'), 6));
+        // Rails let into the ground, for the wagons (1.44 m apart) and for the crane; ballast shows beside the first.
+        [[30.55, 0.72], [1.45, 0.72], [29.3, 0], [2.7, 0]].forEach(([y, g]) => { if (g) [[y - 1.35, y + 1.35]].forEach(([a, b]) => lay(x0, x1, a, b, 0.004, rkInk(1, '#CFC8BC'), 5)); (g ? [y - g, y + g] : [y]).forEach(q => { lay(x0, x1, q - 0.10, q + 0.10, 0.008, rkInk(8, '#4A3C32'), 2); lay(x0, x1, q - 0.036, q + 0.036, 0.012, rkInk(8, '#E4E2DC'), 2); }); });
+
+        // ── Containers ──
+        // Steel frame, ribbed sides set in a little, ribbed roof, doors with four bars at one end. o: z it stands at, name: whose (its picture is laid on by rwMarks), open: nothing at its ends, boards on its floor.
+        const can = (x, y, yaw, l, ink, o = {}) => {
+            place(x, y, yaw, o.z || 0); const w2 = 1.22, h = 2.6, p = 0.075, F = rkInk(8, mix(ink, 0.92)), R = rkInk(4, ink), in_ = rkInk(4, mix(ink, 0.8)), d = 3.5;
+            if (o.far) { for (const s of [1, -1]) { ribs([s * w2, -s * l, 0], [0, s * 2 * l, 0], [0, 0, h], R, 0.8); if (s > 0) ribs([w2, l, 0], [-2 * w2, 0, 0], [0, 0, h], R, 0.8); else pic([-w2, -l, 0], [2 * w2, 0, 0], [0, 0, h], 'doors', ink, 0.8); } flat([-w2, -l, h], [2 * w2, 0, 0], [0, 2 * l, 0], R, 0, 0.8); home(); return; }
+            for (const s of [1, -1]) {
+                for (const t of [1, -1]) box(Math.min(s * w2, s * (w2 - p * 1.6)), Math.max(s * w2, s * (w2 - p * 1.6)), Math.min(t * l, t * (l - p * 1.6)), Math.max(t * l, t * (l - p * 1.6)), 0, h, F, { d: 2 });
+                box(Math.min(s * w2, s * (w2 - p)), Math.max(s * w2, s * (w2 - p)), -l + p * 1.6, l - p * 1.6, h - 0.12, h, F, { d: 1.5 }); box(Math.min(s * w2, s * (w2 - p)), Math.max(s * w2, s * (w2 - p)), -l + p * 1.6, l - p * 1.6, 0.0, 0.17, F, { d: 1.5 });
+                const a = [s * (w2 - 0.035), -s * (l - p * 1.6), 0.17]; ribs(a, [0, s * 2 * (l - p * 1.6), 0], [0, 0, h - 0.29], R, d);
+                if (o.open) ribs([s * (w2 - 0.075), s * (l - p * 1.6), 0], [0, -s * 2 * (l - p * 1.6), 0], [0, 0, h - 0.12], in_, 4);
+                // The lashing pockets below, a plate at the corners.
+                for (const t of [1, -1]) for (const z of [0, h - 0.13]) box(Math.min(s * w2, s * (w2 + 0.012)), Math.max(s * w2, s * (w2 + 0.012)), t * l - (t > 0 ? 0.19 : 0), t * l + (t > 0 ? 0 : 0.19), z, z + 0.13, F, { d: 2 });
+            }
+            const top = (z, m, n) => { const u = 2 * l / RW_TILE[4]; quad(n > 0 ? [[w2, -l, z], [w2, l, z], [-w2, l, z], [-w2, -l, z]] : [[-w2, -l, z], [-w2, l, z], [w2, l, z], [w2, -l, z]], m, [[0, 0], [u, 0], [u, 1], [0, 1]], 2.5); }; top(h - 0.02, R, 1); if (o.open) top(h - 0.12, in_, -1); if (o.z > 3) top(0, in_, -1);
+            if (o.open) { lay2(-w2 + 0.07, w2 - 0.07, -l, l, 0.014, rkInk(6, '#B79C78')); for (const t of [1, -1]) { box(-w2, w2, Math.min(t * l, t * (l - 0.1)), Math.max(t * l, t * (l - 0.1)), h - 0.16, h, F, { d: 2 }); // its doors, folded back along its sides
+                for (const s of [1, -1]) { const a = s * (w2 + 0.045), b = s * (w2 + 0.02), D = [Math.min(a, b), Math.max(a, b)]; box(D[0], D[1], Math.min(t * l, t * (l - 1.16)), Math.max(t * l, t * (l - 1.16)), 0.12, h - 0.1, rkInk(8, mix(ink, 0.95)), { d: 3 }); [0.34, 0.86].forEach(q => bar([a + s * 0.03, t * (l - q), 0.14], [a + s * 0.03, t * (l - q), h - 0.14], 0.018, GREY, 5)); } } }
+            else {
+                pic([-w2 + p, -l + 0.02, 0.1], [2 * (w2 - p), 0, 0], [0, 0, h - 0.18], 'doors', ink, d + 1); [-0.86, -0.34, 0.34, 0.86].forEach((q, i) => { bar([q, -l - 0.02, 0.06], [q, -l - 0.02, h - 0.06], 0.017, GREY, 5); box(q - 0.03, q + (i % 2 ? 0.2 : 0.03), -l - 0.045, -l - 0.01, 1.02, 1.07, GREY, { d: 2 }); });
+                ribs([w2 - p * 1.6, l - 0.035, 0.12], [-2 * (w2 - p * 1.6), 0, 0], [0, 0, h - 0.24], R, d); for (const [z, k] of [[0, 0.17], [h - 0.12, 0.12]]) for (const t of [1, -1]) box(-w2 + p, w2 - p, Math.min(t * l, t * (l - p)), Math.max(t * l, t * (l - p)), z, z + k, F, { d: 1.5 });
+            }
+            home();
+        };
+        const lay2 = (a, b, c, e, z, m) => quad([[a, c, z], [b, c, z], [b, e, z], [a, e, z]], m, [[c / 2, a / 2], [c / 2, b / 2], [e / 2, b / 2], [e / 2, a / 2]], 5);
+        RW_CANS.forEach(([x, y, a, l, open], i) => can(x, y, a, l, RW_WHOSE[i][0], { open })); RW_ENDS.forEach(([x, y, a, , l], i) => [0, 1].forEach(k => can(x, y, a, l, RW_LONG[i * 2 + k][0], { z: k * 2.6 })));
+
+        // ── Walls ──
+        // Along RW_ROOMS, in their own space: x along the wall, y through it. f(from, to): a piece that stands; g(from, to): over a way through. out: which side of it is out of doors.
+        const along = ([X0, Y0, X1, Y1, ...ways], turn, f, g) => { const yaw = X1 > X0 ? 0 : -Math.PI / 2, long = Math.max(X1 - X0, Y1 - Y0), q = turn ? rwTurn([X0, Y0, yaw]) : [X0, Y0, yaw]; place(...q); let at = 0; ways.forEach(([a, b]) => { f(at, a, long); g(a, b); at = b; }); f(at, long, long); home(); };
+        const face = (s, a, b, z0, z1, m, kind, d = 4) => { const o = s > 0 ? [b, 0.15, z0] : [a, -0.15, z0], u = [s > 0 ? a - b : b - a, 0, 0], v = [0, 0, z1 - z0]; if (kind) ribs(o, u, v, m, d); else flat(o, u, v, m, 0, d); };
+        const ends = (a, b, z1, m) => { if (b) flat([b, -0.15, 0], [0, 0.3, 0], [0, 0, z1], m, 0, 4); if (a >= 0) flat([a, 0.15, 0], [0, -0.3, 0], [0, 0, z1], m, 0, 4); }, under = (a, b, z, m) => flat([a, 0.15, z], [b - a, 0, 0], [0, -0.3, 0], m, 0, 4);
+        // The hall: 16 m by 13, eaves at 4.2, ridge at 5.6 along x.
+        const EAVE = 4.2, RIDGE = 5.6, SKIN = rkInk(5, '#A9BDB6'), LINE = rkInk(5, '#99A39E'), DOOR = 3.05;
+        [5, 6].forEach(i => [false, true].forEach(turn => {
+            along(RW_ROOMS[i], turn, (a, b, long) => { [[1, SKIN], [-1, LINE]].forEach(([s, m]) => { face(s, a, b, 0, 0.55, CEM); face(s, a, b, 0.55, EAVE, m, true); }); ends(a || -1, b < long ? b : 0, DOOR, STEEL); },
+                (a, b) => { face(1, a, b, DOOR, EAVE, SKIN, true); face(-1, a, b, DOOR, EAVE, LINE, true); under(a, b, DOOR, STEEL); });
+            place(...(turn ? rwTurn([RW_ROOMS[i][0], RW_ROOMS[i][1], i === 5 ? -Math.PI / 2 : 0]) : [RW_ROOMS[i][0], RW_ROOMS[i][1], i === 5 ? -Math.PI / 2 : 0])); const [a, b] = RW_ROOMS[i][4], long = i === 5 ? 13 : 16;
+            // A steel frame round the way in, hazard stripes on it; the door pushed aside on its rail, beside the opening; a number over it.
+            for (const x of [a - 0.09, b + 0.09]) { box(x - 0.09, x + 0.09, 0.13, 0.27, 0, DOOR + 0.18, DARK, { d: 3 }); pic([x + 0.085, 0.275, 0], [-0.17, 0, 0], [0, 0, 1.5], 'stripes', '#FFFFFF', 4); } box(a - 0.18, b + 0.18, 0.13, 0.27, DOOR, DOOR + 0.18, DARK, { d: 3 });
+            box(a - 0.3, Math.min(long, b + (b - a) + 0.5), 0.2, 0.25, DOOR + 0.24, DOOR + 0.33, STEEL, { d: 2 }); const D0 = b + 0.22, D1 = Math.min(long - 0.1, D0 + b - a); box(D0, D1, 0.19, 0.25, 0.1, DOOR + 0.2, rkInk(8, turn ? '#4F7898' : '#93483A'), { d: 3 }); pic([D1, 0.256, 0.1], [D0 - D1, 0, 0], [0, 0, DOOR + 0.1], 'slide', turn ? '#6D9CC4' : '#C05A46', 5);
+            pic([(a + b) / 2 + 0.8, 0.29, DOOR + 0.3], [-1.6, 0, 0], [0, 0, 0.62], i === 5 ? (turn ? 'east' : 'west') : (turn ? 'south' : 'north'), '#FFFFFF', 4);
+            // Gables; gutters and downpipes.
+            if (i === 5) for (const s of [1, -1]) [[0, 6.5], [6.5, 13]].forEach(([p, q], j) => { const z = x => EAVE + (RIDGE - EAVE) * (1 - Math.abs(x - 6.5) / 6.5) + 0.002, P = (s > 0 ? [q, p] : [p, q]), m = s > 0 ? SKIN : LINE, v = x => (z(x) - EAVE) / 1.6; quad([[P[0], s * 0.15, EAVE], [P[1], s * 0.15, EAVE], [P[1], s * 0.15, z(P[1])], [P[0], s * 0.15, z(P[0])]], m, [[P[0] / 2, 0.3], [P[1] / 2, 0.3], [P[1] / 2, 0.3 + v(P[1]) * 0.6], [P[0] / 2, 0.3 + v(P[0]) * 0.6]], 3); });
+            else { box(-0.4, 16.4, 0.42, 0.56, EAVE - 0.16, EAVE - 0.03, rkInk(8, '#7E8788'), { d: 1.5 }); [0.3, 15.7].forEach(x => bar([x, 0.24, 0], [x, 0.24, EAVE - 0.1], 0.05, rkInk(8, '#7E8788'), 6)); }
+            home();
+        }));
+        // Its roof, sheet by sheet; from below too; trusses, purlins, posts, lamps.
+        const inks = Array.from({ length: 38 }, () => pick(['#93A29B', '#8A9A94', '#9CA8A0', '#8C8A78'])); let sheet = 0; for (const s of [-1, 1]) for (let c = 0; c < 12; c++) for (let r = 0; r < 2; r++) {
+            const gap = RW_GAPS.find(q => q[0] === c && q[1] === r && q[2] === s), pale = RW_PALE.some(q => q[0] === c && q[1] === r && q[2] === s), at = (u, v, dz) => [17.6 + 1.4 * u, 16 + s * 6.9 * (1 - v), 4.12 + 1.48 * v + dz], v0 = r / 2 + (gap ? gap[3] / 2 : 0), v1 = (r + 1) / 2; if (gap && gap[3] >= 1) continue;
+            const up = rkInk(5, pale ? '#D8D6B8' : inks[sheet++ % 38]), P = [[c, v0], [c + 1, v0], [c + 1, v1], [c, v1]], t = P.map(([u, v]) => [u * 0.7, v]); const q = dz => P.map(([u, v]) => at(u, v, dz)), o = q(0.03), i = q(0);
+            quad(s < 0 ? o : [o[1], o[0], o[3], o[2]], up, s < 0 ? t : [t[1], t[0], t[3], t[2]], 2); quad(s < 0 ? [i[1], i[0], i[3], i[2]] : i, pale ? rkInk(16, '#E9E2B4') : LINE, pale ? [0, 1, 2, 3].map(() => K.lamp) : s < 0 ? [t[1], t[0], t[3], t[2]] : t, 2.5);
+        }
+        box(17.6, 34.4, 15.86, 16.14, 5.58, 5.66, rkInk(8, '#7E8788'), { d: 1 });
+        for (const x of [19.4, 22.7, 26, 29.3, 32.6]) {
+            const z = y => 4.12 + 1.48 * (1 - Math.abs(y - 16) / 6.9) - 0.07, m = rkInk(8, '#7B5A48'), b = (a, c, r = 0.035) => tube(a, c, r, r, 4, m, 1.5); b([x, 9.65, 4.08], [x, 22.35, 4.08], 0.05); [-1, 1].forEach(s => b([x, 16 + s * 6.35, z(16 + s * 6.35)], [x, 16, z(16)], 0.05)); for (let i = -2; i <= 2; i++) b([x, 16 + i * 2.1, 4.08], [x, 16 + i * 2.1, z(16 + i * 2.1)], 0.028); [-2, -1, 1, 2].forEach(i => b([x, 16 + i * 2.1, 4.08], [x, 16 + (i - Math.sign(i)) * 2.1, z(16 + (i - Math.sign(i)) * 2.1)], 0.028));
+            [9.73, 22.27].forEach(y => { if (y > 16 && x > 21 && x < 24.5 || y < 16 && x > 27.5 && x < 31) return; box(x - 0.09, x + 0.09, y - 0.08, y + 0.08, 0, 4.1, m, { d: 2, open: 1 }); });
+        }
+        for (const s of [-1, 1]) for (const v of [0.18, 0.5, 0.82]) { const y = 16 + s * 6.9 * (1 - v), z = 4.12 + 1.48 * v - 0.045; box(17.7, 34.3, y - 0.03, y + 0.03, z - 0.05, z + 0.03, rkInk(8, '#8A6A55'), { d: 1 }); }
+        RW_LAMPS.slice(0, 4).forEach(([x, y, z]) => { bar([x, y, z + 0.2], [x, y, 4.5], 0.012, DARK, 3, 1); tube([x, y, z], [x, y, z + 0.2], 0.27, 0.06, 10, rkInk(8, '#3F5A50'), 3); glow([x - 0.13, y + 0.13, z + 0.01], [0.26, 0, 0], [0, -0.26, 0]); });
+
+        // ── The start buildings ── painted masonry, a flat roof, a band in their side's colour, high windows.
+        [false, true].forEach(turn => {
+            const ink = turn ? RW_BLUE : RW_RED, BAND = rkInk(9, ink), WASH = rkInk(9, turn ? '#DDE6EC' : '#F0E6D8'), IN = rkInk(9, '#F0EDE4'), T = 3.35, D = 2.35;
+            RW_ROOMS.slice(0, 5).forEach((q, i) => { const out = [1, 1, -1, -1, 0][i];
+                along(q, turn, (a, b, long) => { for (const s of [1, -1]) { const o = s === out; face(s, a, b, 0, 1.15, BAND); face(s, a, b, 1.15, o ? T + 0.45 : T, o ? WASH : IN); } if (i === 4) ends(a, b, T, CEM); else ends(a || -1, b < long ? b : 0, D, CEM); },
+                    (a, b) => { for (const s of [1, -1]) face(s, a, b, D, s === out ? T + 0.45 : T, s === out ? WASH : IN); under(a, b, D, CEM); const s = out; box(a - 0.1, a, -0.17, 0.17, 0, D + 0.1, rkInk(8, mix(ink, 0.8)), { d: 2 }); box(b, b + 0.1, -0.17, 0.17, 0, D + 0.1, rkInk(8, mix(ink, 0.8)), { d: 2 }); box(a - 0.1, b + 0.1, -0.17, 0.17, D, D + 0.1, rkInk(8, mix(ink, 0.8)), { d: 2 }); });
+            });
+            const at = (x, y) => (turn ? [W - x, H - y] : [x, y]), k = turn ? -1 : 1, rect = (a, b, c, e) => { const p = at(a, c), q = at(b, e); return [Math.min(p[0], q[0]), Math.max(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[1], q[1])]; };
+            { const [a, b, c, e] = rect(0, 7, 9.5, 22.5); quad([[a, e, T], [b, e, T], [b, c, T], [a, c, T]], rkInk(3, '#F2EFE6'), [[0, 0], [2.3, 0], [2.3, 4.3], [0, 4.3]], 3, [0, 0, -1]); quad([[a, c, T + 0.2], [b, c, T + 0.2], [b, e, T + 0.2], [a, e, T + 0.2]], rkInk(15, '#B8B4AC'), [[0, 0], [1.7, 0], [1.7, 3.2], [0, 3.2]], 1); [[a - 0.2, b + 0.2, c - 0.2, c + 0.17], [a - 0.2, b + 0.2, e - 0.17, e + 0.2], [a - 0.2, a + 0.17, c, e], [b - 0.17, b + 0.2, c, e]].forEach(q => box(...q, T + 0.42, T + 0.54, CEM, { d: 1.5 })); }
+            // Pictures on its walls: o a corner as the west's building has it, going right as you look at it.
+            const hang = (x, y, z, ux, uy, h, name, tint, d) => { const p = at(x, y); pic([p[0], p[1], z], [ux * k, uy * k, 0], [0, 0, h], name, tint, d); };
+            [10.4, 13.4, 16.4, 19.4].forEach(y => hang(0.165, y, 1.55, 0, 2.2, 1.25, 'panes', '#FFFFFF', 3)); [[0.7, 2.2], [3.6, 2.2]].forEach(([x, l]) => hang(x, 22.33, 1.55, l, 0, 1.25, 'panes', '#FFFFFF', 3)); [[5.4, 1.4]].forEach(([x, l]) => hang(x, 9.33, 1.5, l, 0, 1.2, 'dim', '#FFFFFF', 4));
+            [[13.3, 2.2], [16.1, 2.2]].forEach(([y, l]) => hang(7.17, y, 1.5, 0, l, 1.25, 'dim', '#FFFFFF', 4)); hang(7.18, 13.0, 2.92, 0, 6.2, 0.78, turn ? 'dispatch' : 'receiving', '#FFFFFF', 5);
+            [13.0, 14.6].forEach(y => hang(4.965, y, 0, 0, 1.5, 1.95, 'lockers', turn ? '#7FA3C0' : '#C08A7A', 5)); hang(4.965, 16.7, 1.0, 0, 1.9, 1.2, 'board', '#FFFFFF', 6); hang(4.635, 18.6, 0.9, 0, -2.6, 1.55, 'plan', '#FFFFFF', 6); hang(4.635, 15.2, 1.1, 0, -0.8, 1.1, 'poster', '#FFFFFF', 6);
+            hang(6.835, 18.9, 1.15, 0, -1.1, 0.8, 'notes', '#FFFFFF', 6); hang(6.835, 14.6, 1.5, 0, -0.5, 0.5, 'clock', '#FFFFFF', 6);
+        });
+        RW_LAMPS.slice(4).forEach(([x, y, z]) => { box(x - 0.6, x + 0.6, y - 0.1, y + 0.1, z + 0.28, z + 0.38, GREY, { d: 2 }); glow([x - 0.58, y + 0.08, z + 0.275], [1.16, 0, 0], [0, -0.16, 0], '#F4F2E4'); });
+
+        // ── Goods ──
+        // Boxes of boards, their battens painted on; the higher ones are two, the upper a little askew.
+        const crate = (x, y, a, hx, hy, h, k) => { const two = h > 2, parts = two ? [[0, h / 2, 0], [h / 2, h / 2, 0.05]] : [[0, h, 0]]; parts.forEach(([z, H1, t], j) => { place(x, y, a + (k % 2 ? t : -t), z); const c = 'crate' + (k + j) % 3, ink = pick(['#FFFFFF', '#EFE2CC', '#E2D6C4']), hx1 = hx - (j ? 0.02 : 0), hy1 = hy - (j ? 0.02 : 0); pic([-hx1, -hy1, 0.07], [2 * hx1, 0, 0], [0, 0, H1 - 0.07], c, ink, 5); pic([hx1, hy1, 0.07], [-2 * hx1, 0, 0], [0, 0, H1 - 0.07], c, ink, 5); pic([-hx1, hy1, 0.07], [0, -2 * hy1, 0], [0, 0, H1 - 0.07], c, ink, 5); pic([hx1, -hy1, 0.07], [0, 2 * hy1, 0], [0, 0, H1 - 0.07], c, ink, 5); pic([-hx1, -hy1, H1], [2 * hx1, 0, 0], [0, 2 * hy1, 0], 'lid', ink, 5); [-1, 1].forEach(s => box(-hx1 * 0.9, hx1 * 0.9, s * hy1 * 0.7 - 0.05, s * hy1 * 0.7 + 0.05, 0, 0.075, WOOD, { d: 2 })); }); home(); };
+        RW_CRATES.slice(0, -1).forEach((q, i) => crate(...q, i));
+        // The one in the hall's middle: a machine under a tarpaulin on two beams, tied down.
+        { const [x, y, a, hx, hy, h] = RW_CRATES[RW_CRATES.length - 1], m = rkInk(12, '#6F8163'), N = 7, prof = [[1, 0.16], [1.02, 0.9], [0.99, 1.7], [0.86, 2.32], [0.5, h - 0.02], [0, h]]; place(x, y, a); const wob = (i, j) => 0.028 * Math.sin(i * 2.7 + j * 1.9) * (j ? 1 : 1.6), P = (s, i, j) => { const [k, z] = prof[j], v = -hy + 2 * hy * i / N, e = i === 0 || i === N ? 0.985 : 1; return [s * (hx * k * e + (k ? wob(i, j) : 0)), v, z - (j > 2 ? 0.05 * Math.abs(Math.sin(i * 1.4)) : 0)]; };
+          for (const s of [1, -1]) for (let i = 0; i < N; i++) for (let j = 0; j < prof.length - 1; j++) { const p = [P(s, i, j), P(s, i + 1, j), P(s, i + 1, j + 1), P(s, i, j + 1)], t = [[i * 0.5, j * 0.4], [i * 0.5 + 0.5, j * 0.4], [i * 0.5 + 0.5, j * 0.4 + 0.4], [i * 0.5, j * 0.4 + 0.4]]; quad(s > 0 ? p : [p[1], p[0], p[3], p[2]], m, s > 0 ? t : [t[1], t[0], t[3], t[2]], 5); }
+          for (const e of [0, N]) for (let j = 0; j < prof.length - 1; j++) { const p = [P(-1, e, j), P(1, e, j), P(1, e, j + 1), P(-1, e, j + 1)]; quad(e ? [p[1], p[0], p[3], p[2]] : p, m, [[0, j * 0.4], [1.2, j * 0.4], [1.2, j * 0.4 + 0.4], [0, j * 0.4 + 0.4]], 5); }
+          [-0.55, 0.55].forEach(q => box(q - 0.1, q + 0.1, -hy - 0.12, hy + 0.12, 0, 0.17, WOOD, { d: 3 })); for (const v of [-1.35, -0.1, 1.2]) for (const s of [1, -1]) for (let j = 0; j < prof.length - 1; j++) { const g = q => [s * (hx * prof[q][0] + 0.035), v, prof[q][1] + (q > 3 ? 0.03 : 0)]; bar(g(j), g(j + 1), 0.014, rkInk(8, '#D8C08A'), 4, 2); } home(); }
+        // Pallets, one on the other; sandbags in layers; cable drums on edge.
+        RW_PALLETS.forEach(([x, y, a, h], i) => { const n = Math.round(h / 0.148); for (let j = 0; j < n; j++) { place(x + 0.02 * Math.sin(j * 5 + i), y + 0.02 * Math.cos(j * 3 + i), a + 0.05 * Math.sin(j * 7 + i * 2), j * 0.148); const c = rkInk(6, pick(['#D8BE94', '#C9AE86', '#B79F7C'])); [-0.46, 0, 0.46].forEach(u => box(u - 0.04, u + 0.04, -0.6, 0.6, 0.02, 0.12, c, { d: 3 })); for (let k = 0; k < 6; k++) { const v = -0.6 + 0.02 + k * 0.232; if (j === n - 1 || k === 0 || k === 5) box(-0.5, 0.5, v, v + 0.1, 0.12, 0.145, c, { d: 3 }); } } home(); });
+        RW_BAGS.forEach(([x, y, a, l], b) => { place(x, y, a); const R = [[0.03, 0.005], [0.30, 0.015], [0.355, 0.085], [0.31, 0.165], [0.05, 0.185]], V = [0, 0.09, 0.3, 0.7, 0.91, 1], pinch = t => 0.16 + 0.84 * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(2 * t - 1), 3.4)));
+            for (let j = 0; j < 6; j++) { const n = Math.round(2 * l / 0.55), k = 2 * l / n; for (let i = 0; i < n + (j % 2); i++) for (const s of [1, -1]) {
+                // Each a pillow drawn in at its ends, half of it seen; the next layer lies across the joints.
+                const c = -l + (i + (j % 2 ? 0 : 0.5)) * k, half = j % 2 && (i === 0 || i === n) ? 0.29 : 0.54, mid = j % 2 && i === 0 ? c + 0.22 * k : j % 2 && i === n ? c - 0.22 * k : c, z = j * 0.166 + 0.008 * Math.sin(i * 3 + j * 5 + s), o = 0.022 * Math.sin(i * 5 + j * 11 + s * 2), m = rkInk(12, pick(['#CDB78E', '#C0AA82', '#B6A27E', '#D3C09B'])), wob = 0.06 * Math.sin(i * 7 + j * 3 + s), at = (q, t) => { const f = pinch(t), [r, h] = R[q]; return [s * (0.19 + (r - 0.19) * (q === 0 || q === 4 ? 1 : f) + o), mid + half * k * (2 * t - 1) + wob * 0.2, z + 0.09 + (h - 0.09) * f - 0.012 * Math.sin(3.14 * t) * (q > 2 ? 1 : 0)]; };
+                for (let q = 0; q < 4; q++) for (let t = 0; t < 5; t++) { const p = [at(q, V[t]), at(q, V[t + 1]), at(q + 1, V[t + 1]), at(q + 1, V[t])], v = [[V[t], q / 4], [V[t + 1], q / 4], [V[t + 1], q / 4 + 0.25], [V[t], q / 4 + 0.25]].map(([e, g]) => [e * 0.42 + i * 0.31, g * 0.26 + j * 0.23]); const slope = (q, t) => { const e = 2 * t - 1; return pcNorm([s * [0.1, 0.75, 1, 0.75, 0.1][q], 0.9 * Math.sign(e) * Math.pow(Math.abs(e), 5), [-1, -0.6, 0, 0.75, 1][q]]); }, N = [[slope(q, V[t]), slope(q, V[t + 1])], [slope(q + 1, V[t]), slope(q + 1, V[t + 1])]]; quad(s > 0 ? p : [p[1], p[0], p[3], p[2]], m, s > 0 ? v : [v[1], v[0], v[3], v[2]], 4, (a, b) => N[b][s > 0 ? a : 1 - a]); } } }
+            quad([[-0.16, -l + 0.05, 0.965], [0.16, -l + 0.05, 0.965], [0.16, l - 0.05, 0.965], [-0.16, l - 0.05, 0.965]], rkInk(12, '#8A7A5C'), [[0, 0], [0.3, 0], [0.3, 2], [0, 2]], 5); for (const e of [1, -1]) quad([[-0.17 * e, e * (l - 0.06), 0], [0.17 * e, e * (l - 0.06), 0], [0.17 * e, e * (l - 0.06), 0.965], [-0.17 * e, e * (l - 0.06), 0.965]].reverse(), rkInk(12, '#6A5C44'), [[0, 0], [0.3, 0], [0.3, 0.8], [0, 0.8]], 4); home(); });
+        RW_REELS.forEach(([x, y, a, hx, r]) => { place(x, y, a); const N = 20, P = (i, q, X) => { const t = i / N * 6.2832; return [X, q * Math.cos(t), r + q * Math.sin(t)]; }, uv = i => { const t = i / N * 6.2832; return e => spot('reel', 0.5 + e * 0.49 * Math.cos(t), 0.5 + 0.49 * Math.sin(t)); }; for (const s of [1, -1]) for (const [X, n] of [[hx, 1], [hx - 0.07, -1]]) for (let i = 0; i < N; i += 2) { const f = s * n > 0, e = f ? 1 : -1, q = [[s * X, 0, r], P(i, r, s * X), P(i + 1, r, s * X), P(i + 2, r, s * X)], t = [spot('reel', 0.5, 0.5), uv(i)(e), uv(i + 1)(e), uv(i + 2)(e)]; quad(f ? q : [q[0], q[3], q[2], q[1]], rkInk(16, '#FFFFFF'), f ? t : [t[0], t[3], t[2], t[1]], 4); } for (const s of [1, -1]) for (let i = 0; i < N; i++) { const p = [P(i, r, s * (hx - 0.035) - 0.035), P(i, r, s * (hx - 0.035) + 0.035), P(i + 1, r, s * (hx - 0.035) + 0.035), P(i + 1, r, s * (hx - 0.035) - 0.035)]; quad([p[1], p[0], p[3], p[2]], WOOD, [[0, 0], [0.05, 0], [0.05, 0.2], [0, 0.2]], 4); } for (let j = 0; j < 9; j++) { const X = -hx + 0.07 + (2 * hx - 0.14) * j / 9, X2 = X + (2 * hx - 0.14) / 9; for (let i = 0; i < N; i++) { const g = 0.74; quad([P(i, g, X2), P(i, g, X), P(i + 1, g, X), P(i + 1, g, X2)], rkInk(8, j % 2 ? '#26282B' : '#33363A'), [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]], 3); } } home(); });
+        // Racks: blue posts, orange beams, three shelves of cartons.
+        RW_RACKS.forEach(([x, y, a, hx, hy]) => { place(x, y, a); const h = 3.2, B = rkInk(8, '#3E68A0'), O = rkInk(8, '#E07A2C'); for (const s of [1, -1]) { const o = [s * (hx - 0.05), -s * hy, 0.02]; pic(o, [0, s * 2 * hy, 0], [0, 0, h - 0.02], s > 0 ? 'goods0' : 'goods1', '#FFFFFF', 6); [0.98, 2.0, 3.02].forEach(z => box(Math.min(s * hx, s * (hx - 0.05)), Math.max(s * hx, s * (hx - 0.05)), -hy, hy, z, z + 0.11, O, { d: 3 })); pic([s * (hx - 0.05), s * hy * 0.995, 0.02], [-s * 2 * (hx - 0.05), 0, 0], [0, 0, h - 0.02], 'goodsend', '#FFFFFF', 5); } for (const v of [-hy, 0, hy]) for (const s of [1, -1]) box(s * hx - 0.045, s * hx + 0.045, v - 0.045, v + 0.045, 0, h + 0.06, B, { d: 3 }); flat([-hx, -hy, h - 0.05], [2 * hx, 0, 0], [0, 2 * hy, 0], rkInk(3, '#B49C78'), 0, 3); home(); });
+
+        // ── Cabins, wagons, the crane ──
+        RW_CABINS.forEach(([x, y, a, hx, hy], i) => { place(x, y, a); const h = 2.7, m = rkInk(5, i ? '#A9C0CC' : '#D8CBB4'), F = rkInk(8, i ? '#4F6E84' : '#8A6A4C'); [[[hx - 0.03, -hy, 0.12], [0, 2 * hy, 0]], [[-hx + 0.03, hy, 0.12], [0, -2 * hy, 0]], [[-hx, -hy + 0.03, 0.12], [2 * hx, 0, 0]], [[hx, hy - 0.03, 0.12], [-2 * hx, 0, 0]]].forEach(([o, u]) => ribs(o, u, [0, 0, h - 0.24], m, 4)); for (const p of [1, -1]) for (const q of [1, -1]) box(p * hx - 0.06, p * hx + 0.06, q * hy - 0.06, q * hy + 0.06, 0, h, F, { d: 2 }); [0, h - 0.14].forEach(z => { for (const p of [1, -1]) { box(p * hx - 0.05, p * hx + 0.05, -hy, hy, z, z + 0.14, F, { d: 2 }); box(-hx, hx, p * hy - 0.05, p * hy + 0.05, z, z + 0.14, F, { d: 2 }); } }); flat([-hx - 0.1, -hy - 0.1, h], [2 * hx + 0.2, 0, 0], [0, 2 * hy + 0.2, 0], rkInk(5, '#9AA29E'), 0, 2);
+            pic([1.0, hy - 0.018, 0.12], [-0.95, 0, 0], [0, 0, 2.1], 'door', '#FFFFFF', 5); pic([-0.1, hy - 0.018, 1.05], [-0.9, 0, 0], [0, 0, 0.95], 'blind', '#FFFFFF', 5); for (const p of [1, -1]) pic([p * (hx - 0.018), -p * 1.1, 1.05], [0, p * 2.2, 0], [0, 0, 0.95], p > 0 ? 'blind' : 'dim', '#FFFFFF', 4); home(); });
+        const wheel2 = (x, y, z, r, s, m) => { for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832, b = (i + 1) / 14 * 6.2832, p = [[x + r * Math.cos(a), y, z + r * Math.sin(a)], [x + r * Math.cos(b), y, z + r * Math.sin(b)]], c = [x, y + s * 0.03, z]; quad(s > 0 ? [c, p[1], p[0], c] : [c, p[0], p[1], c], m, [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0]], 4, [0, s, 0]); } tube([x, y - s * 0.13, z], [x, y, z], r, r, 14, m, 3); };
+        RW_WAGONS.forEach(([x, y, a, hx, hy], i) => { place(x, y, a - Math.PI / 2); const L = hy, w2 = hx, z0 = 1.12, h = 3.45, m = rkInk(13, i ? '#A3B4C2' : '#C97862'), F = rkInk(8, i ? '#76889A' : '#97584A'), IRON = rkInk(8, '#6A625C'); for (const s of [1, -1]) { ribs(s > 0 ? [L, w2, z0] : [-L, -w2, z0], [s > 0 ? -2 * L : 2 * L, 0, 0], [0, 0, h - z0], m, 3); pic(s > 0 ? [1.35, w2 + 0.06, z0 - 0.04] : [-1.35, -w2 - 0.06, z0 - 0.04], [s > 0 ? -2.7 : 2.7, 0, 0], [0, 0, h - z0 - 0.06], 'wagon', i ? '#AEBFCC' : '#D48A74', 4); box(-1.4, 1.4, Math.min(s * w2, s * (w2 + 0.055)), Math.max(s * w2, s * (w2 + 0.055)), z0 - 0.05, h - 0.1, F, { d: 2 }); box(-2.9, 2.9, Math.min(s * w2, s * (w2 + 0.09)), Math.max(s * w2, s * (w2 + 0.09)), h - 0.12, h - 0.04, IRON, { d: 1.5 }); for (const v of [-L + 0.04, -L * 0.62, -1.75, 1.75, L * 0.62, L - 0.04]) box(v - 0.05, v + 0.05, Math.min(s * w2, s * (w2 + 0.05)), Math.max(s * w2, s * (w2 + 0.05)), z0, h, F, { d: 2 }); box(-L, L, Math.min(s * (w2 - 0.12), s * w2), Math.max(s * (w2 - 0.12), s * w2), 0.86, z0, IRON, { d: 2 });
+                for (const v of [-L + 1.5, L - 1.5]) { wheel2(v, s * 0.86, 0.46, 0.46, s, rkInk(8, '#6A5E56')); box(v - 0.24, v + 0.24, s > 0 ? 0.92 : -1.12, s > 0 ? 1.12 : -0.92, 0.32, 0.62, IRON, { d: 3 }); for (let k = -2; k < 3; k++) box(v - 0.62 + 0.06 * Math.abs(k), v + 0.62 - 0.06 * Math.abs(k), s > 0 ? 0.97 : -1.05, s > 0 ? 1.05 : -0.97, 0.66 + 0.035 * (k + 2), 0.69 + 0.035 * (k + 2), IRON, { d: 1 }); } flat(s > 0 ? [L - 0.1, 0.55, 0] : [-L + 0.1, -0.55, 0], [s > 0 ? -2 * L + 0.2 : 2 * L - 0.2, 0, 0], [0, 0, 0.9], rkInk(8, '#231F1D'), 0, 2); }
+            for (const e of [1, -1]) { ribs(e > 0 ? [L, -w2, z0] : [-L, w2, z0], [0, e * 2 * w2, 0], [0, 0, h - z0], m, 3); for (const v of [-0.6, 0.6]) box(e * L - 0.03, e * L + 0.06, v - 0.06, v + 0.06, z0, h, F, { d: 2 }); box(Math.min(e * L, e * (L + 0.1)), Math.max(e * L, e * (L + 0.1)), -w2, w2, 0.82, z0, IRON, { d: 2 }); for (const v of [-0.88, 0.88]) { bar([e * (L + 0.1), v, 0.98], [e * (L + 0.42), v, 0.98], 0.07, IRON, 7); tube([e * (L + 0.42), v, 0.98], [e * (L + 0.48), v, 0.98], 0.2, 0.2, 10, IRON, 3); } }
+            // Its roof, a little round.
+            { const N = 5, A = j => { const t = j / N * 2 - 1; return [t * (w2 + 0.07), h + 0.25 * (1 - t * t)]; }; for (let j = 0; j < N; j++) { const [p, z] = A(j), [q, t] = A(j + 1); quad([[-L - 0.06, p, z], [L + 0.06, p, z], [L + 0.06, q, t], [-L - 0.06, q, t]], rkInk(8, '#8C8A84'), [[0, j / 5], [3.5, j / 5], [3.5, j / 5 + 0.2], [0, j / 5 + 0.2]], 1.5); } } home(); });
+        // The crane over the yard: four legs on bogies, beams along the rails, two girders across, a crab with a container on its ropes over the south lane.
+        RW_LEGS.forEach(([x, y]) => { const s = y > 16 ? 1 : -1, B = rkInk(8, '#C48E22'); box(x - 0.5, x + 0.5, y - 0.42, y + 0.42, 0.18, 0.92, B, { d: 4 }); [-0.28, 0.28].forEach(k => tube([x + k, y - 0.2, 0.2], [x + k, y + 0.2, 0.2], 0.2, 0.2, 10, DARK, 3)); pic([x - 0.5, y - s * 0.425, 0.2].map((v, i) => (i === 0 && s < 0 ? x + 0.5 : v)), [s > 0 ? 1 : -1, 0, 0], [0, 0, 0.7], 'stripes2', '#FFFFFF', 5); for (const k of [-0.33, 0.33]) box(x + k - 0.14, x + k + 0.14, y - 0.24, y + 0.24, 0.9, 7.6, CRANE, { d: 2 }); for (let z = 1.6; z < 7.2; z += 1.4) { box(x - 0.3, x + 0.3, y - 0.05, y + 0.05, z, z + 0.1, CRANE, { d: 1.5 }); bar([x - 0.28, y, z + 0.05], [x + 0.28, y, z + 1.45], 0.035, CRANE, 4, 1); } });
+        [2.7, 29.3].forEach(y => box(17.4, 34.6, y - 0.3, y + 0.3, 7.6, 8.3, CRANE, { d: 1.2 })); [22.6, 29.4].forEach(x => { box(x - 0.28, x + 0.28, 0.4, 31.6, 8.3, 9.5, CRANE, { d: 1 }); for (let y = 1.6; y < 31; y += 3) box(x - 0.3, x + 0.3, y - 0.04, y + 0.04, 8.3, 9.5, rkInk(8, '#C48E22'), { d: 0.7 }); const s = x < 26 ? -1 : 1; for (let y = 1; y < 31.5; y += 1.7) bar([x + s * 0.8, y, 9.4], [x + s * 0.8, y, 10.4], 0.02, CRANE, 3, 0.7); [9.95, 10.4].forEach(z => bar([x + s * 0.8, 0.6, z], [x + s * 0.8, 31.4, z], 0.022, CRANE, 3, 0.4)); box(Math.min(x + s * 0.28, x + s * 0.85), Math.max(x + s * 0.28, x + s * 0.85), 0.5, 31.5, 9.36, 9.4, DARK, { d: 0.6 }); });
+        { const y = 6.1; box(22.2, 29.8, y - 1.5, y + 1.5, 9.55, 9.75, DARK, { d: 1 }); box(24, 27.4, y - 1.1, y + 0.9, 9.75, 10.9, rkInk(8, '#D6D2C4'), { d: 1 }); [[24.2, -0.9], [27.8, -0.9], [24.2, 0.9], [27.8, 0.9]].forEach(([x, v]) => bar([x, y + v, 9.6], [x, y + v, 7.95], 0.018, DARK, 3, 0.5)); box(23.1, 28.9, y - 0.5, y + 0.5, 7.7, 7.95, CRANE, { d: 1 }); [[23.2, -1.15], [28.8, -1.15], [23.2, 1.15], [28.8, 1.15]].forEach(([x, v]) => box(x - 0.1, x + 0.1, y + Math.min(v, 0), y + Math.max(v, 0), 7.62, 7.8, CRANE, { d: 1 })); can(26, y, Math.PI / 2, 3.03, '#4F7F5C', { z: 5.02 });
+          // The driver's cabin.
+          box(30.0, 31.5, 9.4, 11, 7.1, 8.9, rkInk(8, '#E8E4D8'), { d: 1.5 }); box(29.98, 31.52, 9.38, 11.02, 7.6, 8.5, rkInk(10, '#B8CCD4'), { d: 1.5, open: 1 }); }
+
+        // ── What else stands about ──
+        RW_WALLS.forEach(([x, y, a], i) => { place(x, y, a); barrier(rkInk(3, i % 2 ? '#DAD5CA' : '#D0CABD')); }); home(); RW_DRUMS.forEach(([x, y], i) => { const m = rkInk(8, i ? '#5A8FC0' : '#6A9C78'), at = (k, r) => [x + r * Math.cos(k * 0.3927), y + r * Math.sin(k * 0.3927), 0.85]; tube([x, y, 0], [x, y, 0.88], 0.29, 0.29, 16, m, 5); [0.01, 0.29, 0.57, 0.85].forEach(z => tube([x, y, z], [x, y, z + 0.035], 0.302, 0.302, 16, m, 3)); for (let k = 0; k < 16; k += 2) quad([[x, y, 0.85], at(k, 0.29), at(k + 1, 0.29), at(k + 2, 0.29)], m, [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]], 4, [0, 0, 1]); }); RW_BOMBS.forEach(([x, y], i) => own(20 + i, () => bomb(x, y, i))); RW_CARS.forEach(([x, y, a], i) => own(i, () => car(x, y, a, 'sedan', i ? '#6F8FA6' : '#A8553F')));
+
+        // ── Round it ── concrete panels between posts, wire on top; where the corners are cut, a fence of sheet.
+        const hedge = (a, b, y, s) => { for (let x = a; x < b; x += 3) { const q = Math.min(b, x + 3); flat(s > 0 ? [q, y, 0] : [x, y, 0], [s > 0 ? x - q : q - x, 0, 0], [0, 0, 2.5], rkInk(3, pick(['#C9C2B4', '#BDB6A8', '#D2CBBC'])), 0, 4); flat(s > 0 ? [x, y - 0.12, 0] : [q, y + 0.12, 0], [s > 0 ? q - x : x - q, 0, 0], [0, 0, 2.5], rkInk(3, '#A8A294'), 0, 1); flat([x, Math.min(y, y - s * 0.12), 2.5], [q - x, 0, 0], [0, 0.12, 0], CEM, 0, 2); box(x - 0.09, x + 0.09, y - 0.13, y + 0.13, 0, 2.62, CEM, { d: 2 }); bar([x, y, 2.6], [x, y + s * 0.34, 3.1], 0.025, DARK, 4, 1); } [2.74, 2.9, 3.06].forEach((z, i) => box(a, b, y + s * (0.1 + 0.11 * i) - 0.006, y + s * (0.1 + 0.11 * i) + 0.006, z, z + 0.012, DARK, { d: 0.4 })); };
+        hedge(8.2, 53, 0.0, 1); hedge(-1, 43.8, H, -1);
+        const plank = (a, b, c, e, m) => { const lx = b - a > e - c; [[1, lx ? [b, e, 0] : [b, c, 0], lx ? [a - b, 0, 0] : [0, e - c, 0]], [-1, lx ? [a, c, 0] : [a, e, 0], lx ? [b - a, 0, 0] : [0, c - e, 0]]].forEach(([, o, u]) => ribs(o, u, [0, 0, 3], m, 4)); flat([a, c, 3], [b - a, 0, 0], [0, e - c, 0], STEEL, 0, 2); const n = Math.ceil((lx ? b - a : e - c) / 2.2); for (let i = 0; i <= n; i++) { const x = lx ? a + (b - a) * i / n : (a + b) / 2, y = lx ? (c + e) / 2 : c + (e - c) * i / n; box(x - 0.17, x + 0.17, y - 0.17, y + 0.17, 0, 3.08, STEEL, { d: 2 }); } };
+        RW_FENCE.forEach(([a, b, c, e]) => { plank(a, b, c, e, rkInk(5, '#B08A62')); plank(W - b, W - a, H - e, H - c, rkInk(5, '#7C98A8')); });
+
+        // Weeds where nobody walks: along the walls, round what has stood there for years.
+        const weed = (x, y, s) => { const n = 'grass' + Math.floor(rnd() * 3), a = rnd() * 3, m = rkInk(16, pick(['#FFFFFF', '#E8E4C8', '#D2DCB8'])); [a, a + 1.6].forEach(q => { const c = Math.cos(q) * s, e = Math.sin(q) * s, p = [[x - c, y - e, 0], [x + c, y + e, 0], [x + c, y + e, 1.9 * s], [x - c, y - e, 1.9 * s]], t = [spot(n, 0, 0), spot(n, 1, 0), spot(n, 1, 1), spot(n, 0, 1)]; [0, 1, 2, 0, 2, 3].forEach(i => K.cuts.push(...p[i], 0, 0, 1, m, 0, 0, ...t[i])); }); };
+        const row = (x, y, u, v, l, n) => { for (let i = 0; i < n; i++) { const k = rnd() * l, e = 0.16 * rnd(), q = [[x + u * k - v * e, y + v * k + u * e], [W - x - u * k + v * e, H - y - v * k - u * e]]; q.forEach(p => weed(...p, 0.12 + 0.15 * rnd() * rnd() + 0.05 * rnd())); } };
+        row(9, 0.14, 1, 0, 11, 14); row(32, 0.14, 1, 0, 6, 6); row(17.8, 14.8, 0, 1, 7, 8); row(18, 22.75, 1, 0, 3.2, 5); row(24.8, 22.75, 1, 0, 5.4, 6); row(7.3, 9.6, 0, 1, 1.2, 3); row(7.3, 13, 0, 1, 6, 6); row(7.35, 22.8, 0, 1, 2.4, 5); row(9.25, 12.3, 0, 1, 6, 5); row(20, 30.0, 1, 0, 12, 12); row(3.4, 9.2, 1, 0, 3.4, 4); row(17.7, 29.8, 0, 1, 1.4, 3);
+
+        // The heads of the hall's long walls, where the roof over them is gone.
+        RW_GAPS.filter(q => !q[1]).forEach(([c, , s]) => flat([17.6 + 1.4 * c, 16 + s * 6.5 - 0.15, 4.16], [1.4, 0, 0], [0, 0.3, 0], STEEL, 0, 2));
+
+        // ── Beyond ── stacks of containers, two sheds, light masts: nobody gets there.
+        const heapOf = (x, y, a, n, hs) => hs.forEach((h, i) => { for (let k = 0; k < h; k++) { const c = Math.cos(a), s = Math.sin(a); can(x + i * 2.7 * c, y - i * 2.7 * s, a + (rnd() < 0.5 ? Math.PI : 0), n, pick(['#8C3B2F', '#2F5F8E', '#C08A34', '#3F6B4E', '#8A9298', '#B65A2C', '#2B4570', '#6F7F6A']), { z: k * 2.6, far: 1 }); } });
+        heapOf(9, 39, 0, 6.1, [2, 3, 3, 2, 4, 3, 1]); heapOf(33, 41, 0, 6.1, [3, 4, 2, 3, 3, 2, 3, 1]); heapOf(12, -9, 0, 6.1, [1, 2, 3, 2, 2, 3]); heapOf(34, -10, 0, 6.1, [2, 3, 3, 4, 2, 2, 1]); heapOf(-13, 8, 1.57, 6.1, [2, 3, 2]); heapOf(-14, 34, 1.2, 6.1, [3, 2, 3]); heapOf(60, 30, 1.57, 6.1, [2, 3, 3, 2]); heapOf(64, 10, 1.4, 6.1, [2, 1, 3]);
+        [[-28, -12, 12, 26, 7.5, '#A3A79C'], [64, 84, 14, 34, 8.5, '#9DB0AE']].forEach(([a, b, c, e, h, ink]) => { const m = rkInk(5, ink); ribs([a, c, 0], [b - a, 0, 0], [0, 0, h], m, 0.5); ribs([b, c, 0], [0, e - c, 0], [0, 0, h], m, 0.5); ribs([b, e, 0], [a - b, 0, 0], [0, 0, h], m, 0.5); ribs([a, e, 0], [0, c - e, 0], [0, 0, h], m, 0.5); const y = (c + e) / 2; quad([[a - 0.5, c - 0.6, h - 0.1], [b + 0.5, c - 0.6, h - 0.1], [b + 0.5, y, h + 2.4], [a - 0.5, y, h + 2.4]], rkInk(5, '#8E9892'), [[0, 0], [8, 0], [8, 1], [0, 1]], 0.4); quad([[b + 0.5, e + 0.6, h - 0.1], [a - 0.5, e + 0.6, h - 0.1], [a - 0.5, y, h + 2.4], [b + 0.5, y, h + 2.4]], rkInk(5, '#8E9892'), [[0, 0], [8, 0], [8, 1], [0, 1]], 0.4); for (const x of [a, b]) for (const s of [1, -1]) quad(s > 0 ? [[x, c, h], [x, e, h], [x, y, h + 2.3], [x, y, h + 2.3]] : [[x, e, h], [x, c, h], [x, y, h + 2.3], [x, y, h + 2.3]], m, [[0, 0], [6, 0], [3, 0.5], [3, 0.5]], 0.5); });
+        [[6.2, 34.6], [45.8, -2.6], [27, 35], [25, -3.4]].forEach(([x, y]) => { tube([x, y, 0], [x, y, 14], 0.17, 0.09, 7, rkInk(8, '#9AA0A2'), 0.6); box(x - 1.1, x + 1.1, y - 0.12, y + 0.12, 13.8, 14, DARK, { d: 0.6 }); [-0.8, 0, 0.8].forEach(k => box(x + k - 0.24, x + k + 0.24, y - 0.2, y + 0.2, 14, 14.35, rkInk(8, '#C9CDCE'), { d: 0.6 })); });
+
+        return rkDone(K, w, { box: [x0, y0, x1, y1], lamps: RW_LAMPS, fires: [], glows: [[3.4, 16, 2.7, 0.5, 1, 0.42, 0.32, 0.12], [48.6, 16, 2.7, 0.5, 0.36, 0.62, 1, 0.12]], air: [0.50, 0.54, 0.585], haze: 0.0062, reach: 130, look: 'yard', sky: 'yardsky', cut: 'yardcut', decals: 'yardmark', glow: rwGlow,
+            sun: { dir: RW_SUN, on: [2.25, 1.66, 1.06], bake: [2.25, 1.66, 1.06] }, day: { top: 11.5, sky: rwSky, ground: [0.38, 0.345, 0.30], least: [0.052, 0.054, 0.060], lamps: 6 } });
+    }
+    // What the sky gives from a direction, as the programs draw it but for its clouds.
+    const rwSky = d => { const m = Math.max(0, pcDot(d, RW_SUN)), k = Math.pow(Math.max(0, d[2]), 0.45), g = 0.22 * Math.pow(m, 5) + 0.5 * Math.pow(m, 24); return [0.60 + (0.19 - 0.60) * k + g, 0.65 + (0.33 - 0.65) * k + 0.62 * g, 0.72 + (0.60 - 0.72) * k + 0.3 * g].map(v => v * 1.5); };
+
+    // What is painted on the ground and lies on it, and the names on the containers.
+    function rwMarks() {
+        const [W, H] = RW_SIZE, rnd = ppRandom(12), { out, dab, lay } = rkDabs(rkSpot(RW_CELL)), both = (name, x, y, w, h, a = 0) => { dab(name, x, y, w, h, a); dab(name, W - x, H - y, w, h, a + Math.PI); };
+        // Old stains first, then the lines, then what the wind left.
+        for (let i = 0; i < 46; i++) { const x = 1 + 50 * rnd(), y = 1 + 30 * rnd(), s = 0.7 + 2.2 * rnd() * rnd(); dab('stain' + i % 4, x, y, s, s * (0.7 + 0.5 * rnd()), rnd() * 6, 0.013); }
+        [[8.6, 8.2, 4.2, 0.35, 0.5], [16, 13, 5, 0.4, 1.5], [15.6, 25.2, 6, 0.4, 1.4], [30.5, 27.4, 5, 0.4, 1.62], [22, 7.4, 6, 0.4, 1.5], [10, 25.4, 3.2, 0.4, 0.9]].forEach(([x, y, l, w, a]) => both('tyres', x, y, l, w * 4, a - 1.5708));
+        const line = (x, y, l, a, name = 'line') => { for (let k = 0; k < Math.round(l / 2); k++) both(name, x + Math.cos(a) * (2 * k + 1), y + Math.sin(a) * (2 * k + 1), 2, 0.12, -a); };
+        line(8.2, 23.9, 8, 0, 'white'); line(19, 24.1, 10, 0); line(8.4, 10.2, 8, 0); line(16.9, 9.9, 4, 1.5708); line(16.9, 14.6, 8, 1.5708); line(9, 7.2, 4, 0.2, 'white');
+        for (let k = 0; k < 5; k++) both('hatch', 17.05, 11.7 + k * 0.62, 1.5, 0.36, 0); both('bay1', 15.6, 12.9, 1.5, 1.5, 1.5708); both('arrow', 13.6, 10.9, 1.5, 0.75, 0); both('arrow', 11.4, 24.6, 1.5, 0.75, -0.1); both('stopline', 27.6, 28.7, 3, 0.75, 0); for (let x = 9; x < 43; x += 2.1) both('edge', x + 1, 28.72, 2.1, 0.2, 0);
+        both('bay2', 23, 23.9, 1.4, 1.4, 0); [[20.4, 14.2, 0.2], [30.9, 18.2, 0.4]].forEach(([x, y, a]) => dab('bay3', x, y, 1.2, 1.2, a, 0.013)); [[24.4, 10.9, 3.2, 0], [27.6, 21.1, 3.2, 0]].forEach(([x, y, l, a]) => dab('hatch', x, y, l, 0.5, a, 0.013));
+        for (let i = 0; i < 90; i++) { const x = 1 + 50 * rnd(), y = 1 + 30 * rnd(), s = 0.10 + 0.16 * rnd(); dab('scrap' + Math.floor(rnd() * 8), x, y, s, s, rnd() * 6, 0.015 + 0.004 * rnd()); }
+        // Whose container it is, along both its sides, painted over its ribs (a mark's last number: how many ribs along, from 1; 0: a flat wall).
+        const name = (x, y, yaw, l, who, z, size = 0.95) => { const c = Math.cos(yaw), s = Math.sin(yaw); for (const k of [1, -1]) { const w = Math.min(4.6, l * 1.5), o = [x + c * k * 1.2 - s * k * w / 2, y - s * k * 1.2 - c * k * w / 2, z + 1.25], from = l - 0.12 - w / 2, i = out.length; lay('name' + who, o, [s * k * w, c * k * w, 0], [0, 0, size], 2 + Math.atan2(-s * k, c * k)); for (let j = 0; j < 6; j++) out[i + j * 7 + 6] = 1 + (from + (j === 0 || j === 3 || j === 5 ? 0 : w)) / 0.278; } };
+        RW_CANS.forEach(([x, y, a, l], i) => name(x, y, a, l, RW_WHOSE[i][1], 0)); RW_ENDS.forEach(([x, y, a, , l], i) => [0, 1].forEach(k => name(x, y, a, l, RW_LONG[i * 2 + k][1], k * 2.6))); name(26, 6.1, Math.PI / 2, 3.03, 3, 5.02);
+        lay('wash0', [18 - 0.17, 21.6, 0.6], [0, -2.6, 0], [0, 0, 1.3], 2 + Math.PI); lay('wash1', [34.17, 11.2, 0.6], [0, 2.6, 0], [0, 0, 1.3], 2);
+        return out;
+    }
+
+    // ── What it is made of ────────────────────────────────────────────
+    // Places on its sheet, px of 2048: [x, y, w, h].
+    const RW_CELL = Object.assign({ doors: [0, 0, 384, 400], slide: [384, 0, 384, 400], goods0: [768, 0, 640, 384], goods1: [1408, 0, 640, 384], crate0: [0, 400, 256, 256], crate1: [256, 400, 256, 256], crate2: [512, 400, 256, 256], lid: [768, 400, 256, 256], reel: [1024, 400, 256, 256], wagon: [1280, 400, 384, 344], door: [1664, 400, 152, 336], lockers: [1816, 400, 232, 336],
+        panes: [0, 656, 352, 200], dim: [352, 656, 352, 200], blind: [704, 656, 256, 200], goodsend: [960, 656, 128, 352], plan: [1088, 744, 416, 248], board: [1504, 744, 304, 192], poster: [1808, 736, 128, 176], notes: [1936, 736, 112, 88], clock: [1936, 824, 96, 96], sedan: [0, 1008, 640, 176], cop: [640, 1008, 640, 176], wreck: [1280, 1008, 640, 176], nose: [0, 1184, 256, 128], tail: [256, 1184, 256, 128], wheel: [512, 1184, 128, 128], flam: [640, 1184, 128, 128], lamp: [1984, 960, 64, 64],
+        receiving: [768, 1184, 512, 72], dispatch: [1280, 1184, 512, 72], north: [768, 1256, 256, 96], south: [1024, 1256, 256, 96], west: [1280, 1256, 256, 96], east: [1536, 1256, 256, 96], stripes: [1792, 1184, 32, 256], stripes2: [1824, 1184, 128, 88], tyres: [0, 1312, 512, 128], line: [512, 1312, 256, 16], white: [512, 1328, 256, 16], edge: [512, 1344, 256, 32], hatch: [512, 1376, 256, 64], stopline: [768, 1352, 512, 128], arrow: [1280, 1352, 256, 128], bay1: [1536, 1352, 128, 128], bay2: [1664, 1352, 128, 128], bay3: [1824, 1272, 128, 128],
+        wash0: [0, 1440, 256, 128], wash1: [256, 1440, 256, 128], leaf: [512, 1440, 128, 128], grass0: [640, 1480, 128, 128], grass1: [768, 1480, 128, 128], grass2: [896, 1480, 128, 128] },
+        ...[0, 1, 2, 3].map(i => ({ ['name' + i]: [(i & 1) * 512, 1616 + (i >> 1) * 112, 512, 112], ['stain' + i]: [1024 + i * 192, 1488, 192, 192] })), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ ['scrap' + i]: [1024 + i * 64, 1680, 64, 64] })));
+    // Its pictures, a group a step. Light ones are coloured by what they are laid on.
+    function rwSheet(b) {
+        const { c, g, rnd, pick, at, box, grey, lit, fade, shape, disc, words, dirt, hole, pane, shutter } = b, both = (ink, x, y, w, h, k = 1) => { box(ink, x, y, w, h); box(grey(k), x, y, w, h, g); };
+        const rust = (w, h, n, a = 0.5) => { for (let i = 0; i < n; i++) { const x = rnd() * w, y = rnd() * h, r = 2 + 10 * rnd() * rnd(); disc('rgba(98,50,26,' + a * (0.4 + 0.6 * rnd()) + ')', x, y, r); fade([[0, 'rgba(110,60,34,' + a * 0.8 * rnd() + ')'], [1, 'rgba(110,60,34,0)']], x - r * 0.5, y, r, 10 + 50 * rnd()); } };
+        const edge = (x, y, w, h, up = 'rgba(255,255,255,.45)', low = 'rgba(0,0,0,.45)', k = 3) => { box(up, x, y, w, k); box(up, x, y, k, h); box(low, x, y + h - k, w, k); box(low, x + w - k, y, k, h); };
+        // A stencil: an ink, and the letters' own worn shape as what is solid.
+        const worn = (w, h, n = 1) => { for (let i = 0; i < w * h / 60 * n; i++) disc('rgba(0,0,0,' + (0.2 + 0.6 * rnd()) + ')', rnd() * w, rnd() * h, 0.4 + 0.9 * rnd(), g); for (let i = 0; i < w * h / 2600 * n; i++) { const x = rnd() * w, y = rnd() * h; for (let k = 0; k < 6; k++) disc('rgba(0,0,0,.75)', x + 9 * (rnd() - 0.5), y + 7 * (rnd() - 0.5), 0.8 + 1.9 * rnd(), g); } for (let i = 0; i < w / 14 * n; i++) box('rgba(0,0,0,' + 0.4 * rnd() + ')', rnd() * w, rnd() * h * 0.5, 0.8 + rnd(), h * 0.5 * rnd(), g); }, sten = (name, ink, f, n) => at(name, (w, h) => { box(ink, 0, 0, w, h); f(w, h); worn(w, h, n); });
+        return [
+            () => {
+                at('doors', (w, h) => { box('#D8D8D6', 0, 0, w, h); for (const x of [0, w / 2]) { edge(x + 3, 3, w / 2 - 6, h - 6); for (let i = 0; i < 5; i++) { const y = 14 + i * 76; fade([[0, '#9C9C9A'], [0.2, '#E4E4E2'], [0.8, '#CFCFCD'], [1, '#8A8A88']], x + 14, y, w / 2 - 28, 66); } } box('#4A4A4A', w / 2 - 2, 0, 4, h); for (const x of [30, 128, 256, 354]) { [24, 150, 250, 372].forEach(y => box('#8E9090', x - 9, y, 18, 10)); }
+                    for (const x of [6, w - 18]) [40, 130, 230, 330].forEach(y => box('#7E8080', x, y, 12, 26)); words('KFSU 270 418 6', 288, 46, 128, 18, '#26282A'); words('22G1', 288, 70, 40, 14, '#26282A'); ['MAX. GR.  30 480 KG', 'TARE       2 230 KG', 'NET       28 250 KG', 'CU. CAP.    33.2 CU.M'].forEach((t, i) => words(t, 288, 270 + i * 17, 126, 11, '#2A2C2E', undefined, { style: '700' })); shape('#D9B23A', [[60, 300], [88, 350], [32, 350]]); words('!', 60, 336, 8, 28, '#1A1A1A'); box('#E8E6DE', 40, 200, 50, 34); for (let i = 0; i < 4; i++) box('#555', 45, 206 + i * 7, 40, 2); rust(w, h, 34, 0.4); dirt(w, h, 26, 0.3); });
+                at('slide', (w, h) => { box('#D6D4CE', 0, 0, w, h); for (let i = 0; i < 16; i++) { const x = i * 24; fade([[0, 'rgba(0,0,0,.34)'], [0.18, 'rgba(255,255,255,.30)'], [0.6, 'rgba(255,255,255,.05)'], [1, 'rgba(0,0,0,.28)']], x, 0, 24, h, true); } [[0, 0, w, 26], [0, h - 34, w, 34], [0, 190, w, 24], [0, 0, 22, h], [w - 22, 0, 22, h]].forEach(q => { box('#BEBCB6', ...q); edge(...q); }); shape('#BEBCB6', [[22, h - 34], [40, h - 34], [w - 22, 214], [w - 40, 214]]); box('#3A3C3E', 36, 236, 12, 60); edge(36, 236, 12, 60); rust(w, h, 30, 0.45); dirt(w, h, 34, 0.35); });
+            }, () => {
+                // Three shelves of cartons, each a little different; some shrink-wrapped, a gap here and there with the dark behind.
+                [0, 1].forEach(q => at('goods' + q, (w, h) => { box('#15171A', 0, 0, w, h); [h - 4, h - 126, h - 248].forEach((y0, r) => { let x = 16; box('#6B4F33', 8, y0 - 9, w - 16, 9); while (x < w - 60) { const W1 = 70 + 40 * rnd(), n = r === 2 ? 2 : pick([2, 3]), H1 = (92 + 14 * rnd()) / n, ink = pick(['#B98F5E', '#A97F50', '#C4A070', '#9C7A56', '#B7A78C']); if (rnd() < 0.10) { x += 50; continue; } for (let j = 0; j < n; j++) { const y = y0 - 9 - (j + 1) * H1, cols = pick([1, 2, 2]); for (let i = 0; i < cols; i++) { const X = x + i * W1 / cols, a = W1 / cols - 2; fade([[0, ink], [1, 'rgba(70,46,26,.9)']], X, y, a, H1 - 1.5); box(ink, X + 1, y + 1, a - 2, H1 * 0.8); box('rgba(222,196,150,.75)', X + a * 0.42, y, a * 0.16, H1 - 2); box('rgba(255,240,210,.35)', X, y, a, 1.5); if (rnd() < 0.55) { box('#EDE8DC', X + a * 0.08, y + H1 * 0.42, a * 0.28, H1 * 0.34); for (let k = 0; k < 4; k++) box('#333', X + a * 0.1, y + H1 * (0.47 + 0.07 * k), a * 0.2, 1); } if (rnd() < 0.35) words(pick(['FRAGILE', 'THIS SIDE UP', 'KESTREL', '12 PCS', 'LOT 7']), X + a * 0.68, y + H1 * 0.62, a * 0.42, 7, '#5A2A1C'); } } if (rnd() < 0.3) { c.save(); c.globalAlpha = 0.22; box('#DDEBF0', x - 2, y0 - 9 - n * H1, W1 + 4, n * H1); for (let k = 0; k < 9; k++) shape('#FFFFFF', [[x + W1 * rnd(), y0 - 9 - n * H1], [x + W1 * rnd(), y0 - 9]], c, 1.4); c.restore(); } x += W1 + 5; } }); dirt(w, h, 18, 0.35); }));
+                at('goodsend', (w, h) => { box('#1A1C1F', 0, 0, w, h); [h - 4, h - 116, h - 228].forEach(y0 => { box('#6B4F33', 4, y0 - 8, w - 8, 8); for (let j = 0; j < 2; j++) { const y = y0 - 8 - (j + 1) * 46; box('#B08655', 14, y, w - 28, 44.5); box('rgba(222,196,150,.7)', 52, y, 20, 44); } }); for (let i = 0; i < 3; i++) shape('#3E68A0', [[8, 20 + i * 112], [w - 8, 100 + i * 112]], c, 6); dirt(w, h, 10, 0.35); });
+            }, () => {
+                // Crates: boards, a frame of battens, a brace, nails, what is in them.
+                const batten = (p, ink = '#C9A878') => { shape('rgba(30,18,8,.55)', p.map(([x, y]) => [x + 3, y + 4])); shape(ink, p); shape('rgba(255,235,200,.5)', [p[0], p[1]], c, 2); }, boards = (w, h, n) => { for (let i = 0; i < n; i++) { const x = i * w / n; box(pick(['#B08D62', '#A5825A', '#BA986C', '#9C7A52', '#B39468']), x, 0, w / n - 2, h); for (let k = 0; k < 7; k++) box('rgba(60,38,18,' + 0.25 * rnd() + ')', x + rnd() * w / n, rnd() * h * 0.5, 1.2, h * (0.2 + 0.5 * rnd())); box('rgba(20,12,6,.8)', x + w / n - 2, 0, 2, h); } };
+                [0, 1, 2].forEach(i => at('crate' + i, (w, h) => { boards(w, h, 8); const e = 26; if (i !== 1) batten([[e, h - e - 26], [w - e - 26, e], [w - e, e], [w - e, e + 14], [e + 26, h - e], [e, h - e]]); [[[0, 0], [w, 0], [w, e], [0, e]], [[0, h - e], [w, h - e], [w, h], [0, h]], [[0, e], [e, e], [e, h - e], [0, h - e]], [[w - e, e], [w, e], [w, h - e], [w - e, h - e]]].forEach(p => batten(p)); if (i === 1) batten([[w / 2 - 13, e], [w / 2 + 13, e], [w / 2 + 13, h - e], [w / 2 - 13, h - e]]); for (const [x, y] of [[13, 13], [w - 13, 13], [13, h - 13], [w - 13, h - 13], [w / 2, 13], [w / 2, h - 13], [13, h / 2], [w - 13, h / 2]]) disc('#4A3A2C', x, y, 2.6);
+                    if (i === 0) { words('KESTREL', 74, 74, 76, 17, 'rgba(30,20,12,.75)'); words('PUMP No 4', 74, 96, 72, 12, 'rgba(30,20,12,.7)'); } if (i === 1) { words('THIS WAY UP', 74, 176, 68, 13, 'rgba(30,20,12,.75)'); [[52, 150], [92, 150]].forEach(([x, y]) => { shape('rgba(30,20,12,.75)', [[x, y - 30], [x + 12, y - 14], [x + 5, y - 14], [x + 5, y], [x - 5, y], [x - 5, y - 14], [x - 12, y - 14]]); }); words('GROSS 840 KG', 184, 74, 74, 12, 'rgba(120,24,16,.8)'); } if (i === 2) words('27', 190, 184, 40, 44, 'rgba(30,20,12,.7)'); dirt(w, h, 16, 0.4); }));
+                at('lid', (w, h) => { boards(w, h, 7); [[0, 24], [h - 24, h], [h / 2 - 12, h / 2 + 12]].forEach(([a, e]) => batten([[0, a], [w, a], [w, e], [0, e]])); dirt(w, h, 14, 0.5); });
+                at('reel', (w, h) => { box('#6A5038', 0, 0, w, h); for (let i = 0; i < 11; i++) { const x = i * w / 11; box(pick(['#A8875E', '#B4946A', '#9A7A54', '#AE8C62']), x, 0, w / 11 - 2, h); for (let k = 0; k < 5; k++) box('rgba(60,38,18,' + 0.3 * rnd() + ')', x + rnd() * 20, rnd() * 120, 1.2, 130 * rnd()); } c.strokeStyle = '#7A7D80'; c.lineWidth = 9; c.beginPath(); c.arc(w / 2, h / 2, 121, 0, 7); c.stroke(); disc('rgba(20,12,6,.5)', w / 2 + 3, h / 2 + 4, 44); disc('#8C9094', w / 2, h / 2, 42); disc('#5A5E62', w / 2, h / 2, 32); disc('#101113', w / 2, h / 2, 17); for (let i = 0; i < 6; i++) { const a = i * 1.047; disc('#3A3D40', w / 2 + 80 * Math.cos(a), h / 2 + 80 * Math.sin(a), 6); disc('#C9CCCE', w / 2 + 80 * Math.cos(a) - 1, h / 2 + 80 * Math.sin(a) - 1, 3); } words('ARDEN CABLE', w / 2, 62, 120, 17, 'rgba(24,16,10,.8)'); words('3 × 95 mm²   500 m', w / 2, 200, 118, 12, 'rgba(24,16,10,.75)'); dirt(w, h, 16, 0.4); });
+            }, () => {
+                at('wagon', (w, h) => { box('#D4CDC6', 0, 0, w, h); for (let i = 0; i < 18; i++) { const x = i * w / 18; fade([[0, 'rgba(0,0,0,.5)'], [0.1, 'rgba(255,255,255,.12)'], [0.9, 'rgba(0,0,0,.05)'], [1, 'rgba(0,0,0,.4)']], x, 0, w / 18, h, true); } [[0, 0, w, 20], [0, h - 22, w, 22], [0, 0, 18, h], [w - 18, 0, 18, h], [0, h * 0.48, w, 18]].forEach(q => { box('#B9B2AB', ...q); edge(...q); }); shape('#B9B2AB', [[18, h - 22], [40, h - 22], [w - 18, h * 0.48 + 18], [w - 40, h * 0.48 + 18]]); box('#4A4643', 28, h * 0.52, 14, 74); words('KF 41 807', 250, 92, 170, 30, '#F0EBDD'); words('LOAD 28 t   TARE 12.4 t', 250, 122, 170, 13, '#F0EBDD'); words('G', 88, 100, 44, 62, '#F0EBDD'); rust(w, h, 26, 0.45); dirt(w, h, 34, 0.4); });
+                at('door', (w, h) => { box('#5E6A66', 0, 0, w, h); box('#8E9C94', 12, 12, w - 24, h - 12); edge(12, 12, w - 24, h - 14); pane(38, 44, w - 76, 104, '#6E8894', '#2A363C'); edge(36, 42, w - 72, 108, 'rgba(0,0,0,.5)', 'rgba(255,255,255,.35)'); box('#7E8C84', 30, 178, w - 60, 130); edge(30, 178, w - 60, 130, 'rgba(0,0,0,.3)', 'rgba(255,255,255,.3)', 2); box('#C9CCCE', w - 36, 176, 14, 34); box('#8A8D90', w - 46, 188, 22, 7); dirt(w, h, 16, 0.4); });
+                at('lockers', (w, h) => { box('#C9CCCB', 0, 0, w, h); for (let i = 0; i < 4; i++) { const x = i * 58; box('#DADDDC', x + 2, 4, 54, h - 14); edge(x + 2, 4, 54, h - 14); for (let k = 0; k < 6; k++) { box('rgba(0,0,0,.45)', x + 14, 28 + k * 8, 30, 3); box('rgba(0,0,0,.35)', x + 14, h - 70 + k * 8, 30, 3); } box('#6A6D70', x + 44, 160, 6, 26); box('#F0EDE2', x + 14, 90, 30, 13); words(String(11 + i), x + 29, 97, 16, 9, '#2A2C2E'); } dirt(w, h, 14, 0.3); });
+            }, () => {
+                // Windows: with the day behind them, from outside, with a blind.
+                at('panes', (w, h) => { box('#6E7478', 0, 0, w, h); for (let i = 0; i < 4; i++) { const x = 8 + i * 86; fade([[0, '#DCE8F0'], [0.6, '#F2E9D6'], [1, '#D8C6A4']], x, 8, 78, h - 16); fade([[0, grey(0.62)], [1, grey(0.42)]], x, 8, 78, h - 16, false, g); box('#6E7478', x, 92, 78, 6); box('#000', x, 92, 78, 6, g); for (let k = 0; k < 5; k++) { box('rgba(120,120,110,.18)', x + 78 * rnd(), 8, 10 * rnd(), h - 16); } } box('#8E9498', 0, h - 9, w, 9); });
+                at('dim', (w, h) => { box('#8A8F90', 0, 0, w, h); for (let i = 0; i < 4; i++) { const x = 8 + i * 86; pane(x, 8, 78, h - 16, '#7E99A8', '#34434C'); shape('rgba(255,255,255,.16)', [[x + 8, h - 8], [x + 44, 8], [x + 60, 8], [x + 24, h - 8]]); box('#8A8F90', x, 92, 78, 6); } box('#A6ABAC', 0, h - 9, w, 9); dirt(w, h, 14, 0.35); });
+                at('blind', (w, h) => { box('#8A8F90', 0, 0, w, h); pane(8, 8, w - 16, h - 16, '#6E8894', '#38464E'); for (let i = 0; i < 11; i++) box('rgba(226,220,204,.82)', 12, 12 + i * 10, w - 24, 7); box('#8A8F90', w / 2 - 3, 8, 6, h - 16); dirt(w, h, 8, 0.3); });
+                // The yard from above, on the wall you leave by.
+                at('plan', (w, h) => { box('#E9E4D4', 0, 0, w, h); edge(0, 0, w, h, '#7A6248', '#5A4632', 6); const X = x => 26 + x * 7, Y = y => 16 + (32 - y) * 6.2, r = (ink, x, y, a, q) => box(ink, X(x), Y(y + q), a * 7, q * 6.2); r('#D8D0BC', 0, 0, 52, 32); r('#B8B2A2', 18, 9.5, 16, 13); r('#C46A5A', 0, 9.5, 7, 13); r('#5E8FC0', 45, 9.5, 7, 13); RW_CANS.forEach(([x, y, a, l]) => { c.save(); c.translate(X(x), Y(y)); c.rotate(a); box('#7E8A90', -1.22 * 7, -l * 6.4, 2.44 * 7, 2 * l * 6.4); c.restore(); }); RW_CRATES.forEach(([x, y, a, hx, hy]) => r('#A8875E', x - hx, y - hy, 2 * hx, 2 * hy)); words('YARD 7', X(26), Y(30), 90, 17, '#2A2C2E'); words('HALL', X(26), Y(16), 44, 13, '#2A2C2E'); words('RECEIVING', X(3.5), Y(16), 44, 9, '#FFF'); words('DISPATCH', X(48.5), Y(16), 44, 9, '#FFF'); shape('#C4301E', [[X(9), Y(17)], [X(16), Y(17)]], c, 3); shape('#C4301E', [[X(9), Y(23)], [X(20), Y(27)], [X(34), Y(27)]], c, 3); dirt(w, h, 12, 0.2); });
+                at('board', (w, h) => { box('#A9ACAE', 0, 0, w, h); box('#F2F3F0', 8, 8, w - 16, h - 16); words('SHIFT B', 70, 30, 90, 17, '#2A4E86'); ['06:10  hall A   2 × 20 ft', '07:30  crane – look up!', '09:00  wagon 41 807', '11:15  reels to bay 3', '14:00  fire drill'].forEach((t, i) => words(t, 150, 60 + i * 23, 210, 12, i === 1 ? '#C22A22' : '#3A3C40', undefined, { style: '600', face: '"Segoe Print", "Comic Sans MS", cursive' })); box('#6A6D70', 0, h - 8, w, 8); });
+                at('poster', (w, h) => { box('#E3B93A', 0, 0, w, h); words('LOOK', w / 2, 30, 90, 26, '#1C1A18'); words('UP', w / 2, 62, 50, 26, '#1C1A18'); shape('#1C1A18', [[64, 82], [104, 146], [24, 146]]); shape('#E3B93A', [[64, 94], [94, 141], [34, 141]]); words('!', 64, 126, 8, 32, '#1C1A18'); words('LOADS OVERHEAD', w / 2, 161, 104, 11, '#1C1A18'); dirt(w, h, 6, 0.3); });
+                at('notes', (w, h) => { box('#8A6242', 0, 0, w, h); for (let i = 0; i < 6; i++) { const x = 6 + (i % 3) * 34, y = 6 + (i > 2 ? 40 : 0); box(pick(['#F2EEDF', '#E8DDB0', '#D6E4EA']), x, y, 28, 34); for (let k = 0; k < 5; k++) box('rgba(40,38,34,.5)', x + 3, y + 6 + k * 5, 14 + 8 * rnd(), 1.6); disc('#C22A22', x + 14, y + 3, 2); } });
+                at('clock', (w, h) => { box('#E2DED2', 0, 0, w, h); disc('#2A2C2E', 48, 48, 46); disc('#F6F4EC', 48, 48, 40); for (let i = 0; i < 12; i++) { const a = i * 0.5236; box('#2A2C2E', 48 + 34 * Math.sin(a) - 1.5, 48 - 34 * Math.cos(a) - 3, 3, 6); } shape('#1A1A1A', [[48, 48], [34, 34]], c, 5); shape('#1A1A1A', [[48, 48], [66, 20]], c, 3); });
+                at('lamp', (w, h) => both('#FFFFFF', 0, 0, w, h));
+            }, () => {
+                rkCarArt(b);
+                const sign = (name, t, a, ink, more) => at(name, (w, h) => { box(a, 0, 0, w, h); edge(0, 0, w, h, 'rgba(255,255,255,.4)', 'rgba(0,0,0,.4)', 3); words(t, w / 2 + (more ? 30 : 0), h / 2, w - (more ? 110 : 60), h * 0.6, ink); if (more) more(w, h); rust(w, h, 5, 0.4); dirt(w, h, 8, 0.3); });
+                sign('receiving', 'RECEIVING', '#8E2A20', '#F4EADB'); sign('dispatch', 'DISPATCH', '#1F4F88', '#EAF1F6'); [['north', 'NORTH'], ['south', 'SOUTH'], ['west', 'WEST'], ['east', 'EAST']].forEach(([n, t], i) => sign(n, t, '#E2DED0', '#22262A', (w, h) => { box(i === 2 ? '#B4372A' : i === 3 ? '#2C6CB0' : '#3E5A48', 8, 8, 52, h - 16); words(String(i + 1), 34, h / 2, 26, 46, '#FFFFFF'); }));
+                [['stripes', 22], ['stripes2', 24]].forEach(([n, k]) => at(n, (w, h) => { box('#E0A92C', 0, 0, w, h); for (let i = -w; i < h + w; i += 2 * k) shape('#1B1B1C', [[0, i], [w, i - w], [w, i - w + k], [0, i + k]]); rust(w, h, 6, 0.4); dirt(w, h, 8, 0.4); }));
+            }, () => {
+                // On the ground and on walls: an ink, and in g how solid.
+                sten('line', '#D8A62E', (w, h) => box(grey(0.8), 0, 1, w, h - 2, g)); sten('white', '#D9D7CF', (w, h) => box(grey(0.75), 0, 1, w, h - 2, g)); sten('edge', '#E0A92C', (w, h) => { for (let i = 0; i < 9; i++) shape(grey(0.8), [[i * 32 - 16, h], [i * 32, h], [i * 32 + 16, 0], [i * 32, 0]], g); }); sten('hatch', '#D8A62E', (w, h) => { for (let i = -2; i < 9; i++) shape(grey(0.75), [[i * 32, h], [i * 32 + 14, h], [i * 32 + 46, 0], [i * 32 + 32, 0]], g); });
+                sten('stopline', '#D9D7CF', (w, h) => { box(grey(0.8), 0, 0, w, 18, g); words('LOOK OUT FOR WAGONS', w / 2, 72, w - 40, 44, '#D9D7CF', 0.8); }); sten('arrow', '#D9D7CF', (w, h) => shape(grey(0.8), [[8, 52], [150, 52], [150, 20], [246, 64], [150, 108], [150, 76], [8, 76]], g)); ['1', '2', '3'].forEach((t, i) => sten('bay' + (i + 1), '#D8A62E', (w, h) => { words(t, w / 2, h / 2, 46, 88, '#D8A62E', 0.8); g.strokeStyle = grey(0.8); g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); }));
+                [['ORBANE', '#F2ECDD', 0], ['HALVOR LINE', '#EFE9DA', 1], ['MERIDIA', '#ECE7DB', 2], ['SUNDLINE', '#F4EEE0', 3]].forEach(([t, ink, i]) => sten('name' + i, ink, (w, h) => { words(t, w / 2 + (i === 1 ? 30 : 0), h / 2 + 4, i === 1 ? 380 : 440, 74, ink, 0.86); if (i === 1) shape(grey(0.86), [[14, 92], [60, 20], [60, 92]], g); if (i === 3) box(grey(0.86), 36, 100, 440, 7, g); }, 0.8));
+                sten('wash0', '#B8402E', (w, h) => words('KEEP LEFT', w / 2, 62, 220, 46, '#B8402E', 0.6, { turn: -0.05, face: '"Segoe Print", "Comic Sans MS", cursive', style: '700' })); sten('wash1', '#2F5F9A', (w, h) => words('LATE AGAIN', w / 2, 62, 220, 42, '#2F5F9A', 0.6, { turn: 0.04, face: '"Segoe Print", "Comic Sans MS", cursive', style: '700' }));
+                at('tyres', (w, h) => { box('#1C1B1A', 0, 0, w, h); [22, 84].forEach(y => { for (let x = 0; x < w; x += 7) { const k = 0.42 * Math.sin(Math.PI * x / w) * (0.6 + 0.4 * rnd()); for (let j = 0; j < 4; j++) box(grey(k), x, y + j * 6 + (j % 2 ? 1 : 0), 4.5, 4.4, g); } }); });
+                [0, 1, 2, 3].forEach(i => at('stain' + i, (w, h) => { box(['#1A1714', '#2A1C12', '#17181A', '#221C16'][i], 0, 0, w, h); for (let k = 0; k < 26; k++) { const a = rnd() * 6.28, r = 58 * Math.sqrt(rnd()), s = 10 + 26 * rnd(), X = w / 2 + r * Math.cos(a), Y = h / 2 + r * Math.sin(a), d = g.createRadialGradient(X, Y, 0, X, Y, s); d.addColorStop(0, grey(0.34)); d.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'lighten'; box(d, X - s, Y - s, 2 * s, 2 * s, g); } g.globalCompositeOperation = 'source-over'; for (let k = 0; k < 18; k++) { const a = rnd() * 6.28, r = 50 + 38 * rnd(); disc(grey(0.4), w / 2 + r * Math.cos(a), h / 2 + r * Math.sin(a), 1 + 3 * rnd(), g); } }));
+                [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => at('scrap' + i, (w, h) => { const paper = i < 3; box(paper ? '#CFC8B6' : pick(['#8A6A3C', '#7A5A34', '#9A7A44']), 0, 0, w, h); if (paper) shape(grey(0.95), [[10 + 8 * rnd(), 12], [52, 8 + 8 * rnd()], [54, 50], [12, 54 - 6 * rnd()]], g); else { const p = []; for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28; p.push([32 + (k % 2 ? 24 : 13) * Math.cos(a), 32 + (k % 2 ? 13 : 8) * Math.sin(a)]); } shape(grey(0.95), p, g); } }));
+                [0, 1, 2].forEach(i => at('grass' + i, (w, h) => { fade([[0, '#B7A85E'], [0.5, '#8C8E46'], [1, '#4E5A2A']], 0, 0, w, h); for (let k = 0; k < 34; k++) { const x = 64 + 34 * (rnd() - 0.5), l = 50 + 74 * rnd(), q = (rnd() - 0.5) * 90, s = 1.6 + 1.6 * rnd(); shape(grey(1), [[x - s, h], [x - s * 0.7 + q * 0.4, h - l * 0.55], [x + q, h - l], [x + s * 0.7 + q * 0.42, h - l * 0.55], [x + s, h]], g); } if (i === 1) for (let k = 0; k < 5; k++) { const x = 30 + 68 * rnd(), y = 14 + 40 * rnd(); disc('#D9C25A', x, y, 4); disc('#fff', x, y, 4, g); } }));
+            }
+        ];
+    }
+    // What stands round the port, low over the walls: cranes, tanks, sheds, a chimney; 360 degrees across, 20 up. Blue with distance.
+    function rwRound(mk) {
+        const W = 2048, H = 128, cv = mk(W, H), c = cv.getContext('2d'), rnd = ppRandom(8), box = (ink, x, y, w, h) => { c.fillStyle = ink; c.fillRect(x, y, w, h); }, bar = (ink, a, b, x, y, l) => { c.strokeStyle = ink; c.lineWidth = l; c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); };
+        for (let r = 0; r < 3; r++) { const ink = ['#A9B6BE', '#8E9EA9', '#738591'][r]; for (let x = 0; x < W;) { const w = 18 + 60 * rnd(), h = 5 + (r < 2 ? 16 : 10) * rnd(); box(ink, x, H - h, w, h); if (rnd() < 0.3) { c.beginPath(); c.moveTo(x, H - h); c.lineTo(x + w / 2, H - h - 6); c.lineTo(x + w, H - h); c.fill(); } x += w + 14 * rnd(); }
+            for (let k = 0; k < 5; k++) { const x = rnd() * W, s = 0.7 + 0.25 * r; const h = (44 + 22 * rnd()) * s; if (k < 3) { for (const q of [0, 15 * s]) bar(ink, x + q, H, x + q + 2, H - h, 2.4 * s); bar(ink, x - 6 * s, H - h * 0.62, x + 26 * s, H - h * 0.62, 2.4 * s); bar(ink, x - 34 * s, H - h * 0.98, x + 40 * s, H - h * 0.98, 3 * s); bar(ink, x + 8 * s, H - h * 1.28, x + 9 * s, H - h * 0.9, 2.4 * s); bar(ink, x + 8 * s, H - h * 1.28, x - 32 * s, H - h, 1.1); bar(ink, x + 8 * s, H - h * 1.28, x + 38 * s, H - h, 1.1); } else if (k === 3) { box(ink, x, H - h * 1.3, 6 * s, h * 1.3); box('#B4847A', x, H - h * 1.3, 6 * s, 5); } else { c.fillStyle = ink; c.beginPath(); c.arc(x + 16, H - 20 * s, 15 * s, Math.PI, 0); c.fill(); box(ink, x + 16 - 15 * s, H - 20 * s, 30 * s, 20 * s); } } }
+        return cv;
+    }
+
+    // ── Its programs ──────────────────────────────────────────────────
+    const RWL_TILES = [
+        // The yard's concrete in slabs of 2 m: joints, cracks here and there, oil; a: where water stands.
+        `{vec2 q=abs(fract(u*2.)-.5),i=floor(u*2.);float j=smoothstep(.4925,.4985,max(q.x,q.y));vec3 k=cell(u*4.+.45*(f-.5),4.);float r=smoothstep(.030,.004,k.y+.035*(s-.5))*step(.55,hs(i,5.)+.25*f);c=vec3(.60,.585,.55)*(.70+.36*f+.16*(s-.5)+.24*(t-.5));c*=1.-.09*hs(i,2.);c*=1.-.55*j;c*=1.-.5*r;c*=1.-.30*smoothstep(.58,.74,G(u*16.,9.));a=G(u*16.,5.);}`,
+        `{vec3 k=cell(u*38.+.3*(f-.5),38.),j=cell(u*71.+2.,71.);c=mix(vec3(.46,.43,.40),vec3(.68,.65,.60),k.z)*(.42+.66*smoothstep(0.,.22,k.y))*(.78+.3*s);c*=.70+.30*smoothstep(0.,.18,j.y)+.12*(j.z-.5);c=mix(c,c*vec3(1.05,.84,.64),.55*f);}`,
+        RKL_TILE.brick,
+        `{vec2 q=abs(fract(u*vec2(1.,2.))-.5);c=vec3(.56,.55,.52)*(.70+.42*f+.16*(s-.5)+.10*(t-.5));c*=1.-.30*smoothstep(.489,.496,max(q.x,q.y));c*=1.-.18*smoothstep(.50,.80,G(vec2(u.x*48.,u.y*16.),6.));vec3 k=cell(u*40.,40.);c*=1.-.24*smoothstep(.14,.08,k.x)*step(.84,k.z);}`,
+        // Eight ribs a tile, 36 mm deep.
+        `{float x=fract(u.x*8.),w=smoothstep(.24,.30,x)*smoothstep(1.02,.94,x)*smoothstep(.0,.06,1.-x),n=smoothstep(.46,.52,x)*smoothstep(.80,.74,x);a=.5-.5*smoothstep(.24,.29,x)*smoothstep(.52,.47,x)+.5*smoothstep(.74,.79,x)*smoothstep(1.02,.97,x);
+ c=vec3(.84)*(.84+.24*f+.06*(t-.5))*(1.-.20*n-.05*w);float d=R(vec2(u.x*64.,u.y*2.),4.);c*=1.-.24*smoothstep(.58,.92,d)*(.4+.6*u.y);
+ float r=smoothstep(.735,.80,G(u*32.,7.)*.72+R(u*128.,5.)*.26+.27*exp(-u.y*15.)+.15*exp(-(1.-u.y)*24.));c=mix(c,vec3(.44,.27,.18)*(.6+.8*s),r*.85);c=mix(c,c*vec3(.84,.70,.58),smoothstep(.70,.95,R(vec2(u.x*96.,u.y*4.),13.))*smoothstep(1.,.2,u.y)*.55);c*=1.-.20*exp(-u.y*9.);}`,
+        // Sheet with ten folds a tile, laps, screws, rust running from them.
+        `{float x=fract(u.x*10.),p=fract(u.x*2.);a=.5+.46*(smoothstep(.0,.10,x)*smoothstep(.32,.22,x)-smoothstep(.50,.60,x)*smoothstep(.82,.72,x));c=vec3(.80)*(.82+.24*f+.08*(t-.5));c*=1.-.16*smoothstep(.60,.70,x)*smoothstep(1.,.9,x);c*=1.-.40*smoothstep(.012,.0,p)-.10*smoothstep(.03,.0,p);
+ float d=R(vec2(u.x*80.,u.y*3.),4.);c=mix(c,c*vec3(.86,.70,.56),smoothstep(.55,.92,d)*.8);vec2 g=vec2(u.x*10.+.35,u.y*4.),e=(fract(g)-.5)*vec2(.2,.9);c*=1.-.5*smoothstep(.0115,.0075,length(e));c=mix(c,vec3(.46,.29,.19),smoothstep(.013,.0,abs(e.x))*smoothstep(0.,.03,-e.y)*smoothstep(.34,.03,-e.y)*.5*step(.45,hs(floor(g),4.)));
+ float q=smoothstep(.75,.82,G(u*32.,12.)*.72+R(u*128.,5.)*.26+.24*exp(-u.y*14.)+.12*exp(-(1.-u.y)*26.));c=mix(c,vec3(.43,.26,.17)*(.6+.8*s),q*.85);}`,
+        `{float x=u.x*8.,i=floor(x),q=fract(x);c=mix(vec3(.60,.47,.33),vec3(.46,.36,.26),hs(vec2(i),3.))*(.66+.5*R(vec2(u.x*128.,u.y*16.),i*3.)+.2*(s-.5));c*=smoothstep(.0,.05,q)*smoothstep(1.,.95,q)*.8+.2;}`,
+        RKL_TILE.rubble,
+        `{float r=smoothstep(.735,.80,G(u*16.,7.)*.74+R(u*64.,5.)*.26);c=vec3(.86)*(.82+.24*f+.08*(t-.5));c=mix(c,vec3(.42,.25,.16)*(.55+.9*s),r);c*=1.-.20*smoothstep(.70,.9,R(vec2(u.x*64.,u.y*16.),4.));c+=.12*smoothstep(.97,.99,R(vec2(u.x*32.,u.y*240.),9.));a=.5*(1.-r);}`,
+        // Painted blocks, 40 cm by 20.
+        `{vec2 g=u*vec2(4.,8.);g.x+=.5*mod(floor(g.y),2.);vec2 i=vec2(mod(floor(g.x),4.),floor(g.y)),e=(.5-abs(fract(g)-.5))*vec2(.4,.2);float j=smoothstep(.010,.003,min(e.x,e.y)+.002*(s-.5));c=vec3(.86)*(.80+.24*f+.06*(t-.5)+.05*(hs(i,3.)-.5));c*=1.-.30*j;c*=1.-.12*smoothstep(.55,.8,G(vec2(u.x*32.,u.y*8.),6.));c=mix(c,vec3(.52,.49,.45)*(.7+.5*s),smoothstep(.76,.80,G(u*32.,2.)*.75+R(u*128.,8.)*.25)*.8);}`,
+        RKL_TILE.glass, RKL_TILE.link,
+        // Sacking, canvas: its threads, folds, dust.
+        `{float w=R(vec2(u.x*256.,u.y*64.),3.),v=R(vec2(u.x*64.,u.y*256.),5.);c=vec3(.74)*(.66+.40*f+.22*(w-.5)+.22*(v-.5));c*=1.-.26*smoothstep(.52,.76,G(u*16.,8.));c*=.94+.06*sin(u.x*402.)*sin(u.y*402.);}`,
+        // A wagon's upright boards, their paint going.
+        `{float x=u.x*14.,i=floor(x),q=fract(x);a=.5+.5*smoothstep(.07,.0,q)-.5*smoothstep(.93,1.,q);vec3 b=vec3(.80,.78,.76)*(.80+.22*hs(vec2(i),3.))*(.86+.22*f);float g=R(vec2(u.x*224.,u.y*10.),i*3.),r=smoothstep(.60,.72,G(vec2(u.x*32.,u.y*12.),i)*.7+.3*g+.10*exp(-u.y*7.));c=mix(b,vec3(.56,.47,.40)*(.6+.7*g),r);c*=(smoothstep(.0,.05,q)*smoothstep(1.,.95,q)*.75+.25);c*=1.-.20*exp(-u.y*6.);}`,
+        // The halls' floor: smooth, tyre marks, oil.
+        `{vec2 q=abs(fract(u)-.5);c=vec3(.50,.49,.465)*(.74+.34*f+.08*(s-.5)+.12*(t-.5));c*=1.-.5*smoothstep(.4965,.499,max(q.x,q.y));vec2 d=abs(fract(u-vec2(.3,.4)+.5)-.5),e=abs(fract(u-vec2(.8,.75)+.5)-.5);float m=smoothstep(.013,.004,abs(length(d)-.36+.012*(f-.5)))+smoothstep(.011,.004,abs(length(e)-.27+.012*(f-.5)));c*=1.-.34*m*smoothstep(.25,.65,R(u*32.,9.));c*=1.-.30*smoothstep(.58,.72,G(u*16.,3.));a=.55+.4*f;}`,
+        RKL_TILE.tarmac
+    ];
+    const RWL_SKY = `vec3 skyOf(vec3 d){float m=max(dot(d,Sun[0].xyz),0.),g=.22*pow(m,5.)+.5*pow(m,24.);return mix(vec3(.60,.65,.72),vec3(.19,.33,.60),pow(max(d.z,0.),.45))+vec3(1.,.62,.3)*g;}
+`;
+    // What a ray from the ground meets: something that stands there (its height from the grid), or the sky.
+    const RWL_MEET = `float meet(vec3 P,vec3 R){ivec2 z=textureSize(tGrid,0);float t=.35;for(int i=0;i<11;i++){vec3 q=P+R*t;if(q.z>4.2)break;float h=texelFetch(tGrid,clamp(ivec2((q.xy-hall.xy)/hall.zw*vec2(z)),ivec2(0),z-1),0).r*4.;if(q.z<h)return 1.;t*=1.38;}return 0.;}
+`;
+    const RW_SRC = {
+        ...RKL_DAY,
+        yardtile: rkTiles(RWL_TILES),
+        // A surface in daylight. q: the sky and what the ground throws back (the light map), its fourth number how open it is to the sky; s: the sun, past everything between.
+        yard: [RKL_VERT, `uniform sampler2DArray tTown;uniform sampler2D tFront;in vec3 P,N;in vec2 U,T;flat in vec4 K;
+` + RWL_SKY + RWL_MEET + `void main(){vec4 t=K.w<15.5?texture(tTown,vec3(T,K.w)):texture(tFront,T);vec3 a=t.rgb*t.rgb*K.rgb,V=eye.xyz-P,n=N;float d=length(V);V/=d;
+ // Ribs and boards bend the light: the fourth number of their tile is a slope along its width.
+ if((K.w>3.5&&K.w<5.5)||(K.w>12.5&&K.w<13.5)){vec3 x=dFdx(P),y=dFdy(P);vec2 u=dFdx(T),v=dFdy(T);vec3 r=x*v.y-y*u.y;r*=sign(u.x*v.y-u.y*v.x);n=normalize(N-normalize(r+vec3(1e-9))*(t.a-.5)*1.5);}
+ vec4 q=texture(tLight,U);q*=q*4.;float open=min(q.a*2.6,1.),ks=max(dot(n,Sun[0].xyz),0.),s=0.,nv=max(dot(N,V),0.),F=.04+.96*pow(1.-nv,5.);
+ if(dot(N,Sun[0].xyz)>-.35&&ks>0.){vec3 w=sunOf(P+N*.02);s=sunBy(w);if(s>0.)s*=menBy(w);}
+ vec3 sun=Sun[4].rgb*s,l=q.rgb*(1.+.45*dot(n-N,vec3(-.3,-.55,.6))),c;
+ if(K.w>15.5)c=a*(l+sun*ks)*(1.-t.a)+a*t.a*2.1;
+ else if(N.z>.7&&(K.w<1.5||K.w>13.5)){
+  // The ground: lighter and darker in wide patches; in its hollows water, that mirrors the sky.
+  vec3 m=textureLod(tTown,vec3(P.xy*.031+.21,0.),3.5).rgb;float g=textureLod(tTown,vec3(P.yx*.043+.6,0.),3.).a,w=K.w<.5?smoothstep(.605,.66,g+.05*(t.g-.5))*step(.35,open):0.;a*=.55+.85*m.g;a*=mix(1.,.45,smoothstep(.55,.64,g)*step(K.w,.5)*open);c=a*(l+sun*ks);vec3 R=reflect(-V,normalize(vec3((t.rg-.5)*.02,1.)));
+  if(w>.01)c=mix(c*mix(1.,.55,w),mix(skyOf(R)*(.30+.62*open),vec3(.10,.105,.11)*(.4+q.rgb),meet(P,R))+sun*pow(max(dot(R,Sun[0].xyz),0.),420.)*5.,w*(.05+.90*pow(1.-nv,3.6)));c+=sun*(1.-w)*pow(max(dot(normalize(V+Sun[0].xyz),n),0.),18.)*.035;}
+ else{c=a*(l+sun*ks);float gl=K.w>9.5&&K.w<10.5?.9:(K.w>7.5&&K.w<8.5)?.42*t.a*2.:(K.w>3.5&&K.w<5.5)?.20:0.;if(gl>0.){vec3 R=reflect(-V,n),h=normalize(V+Sun[0].xyz);c+=gl*(F*skyOf(R)*smoothstep(-.12,.10,R.z)*open*.8+sun*(pow(max(dot(n,h),0.),60.)*.9+pow(max(dot(n,h),0.),12.)*.10));}}
+ vec3 f=flash.xyz-P;float e2=dot(f,f);c+=(a+.012)*vec3(1.,.66,.32)*flash.w*(max(dot(N,f*inversesqrt(e2)),0.)*.8+.2)/(1.+e2*.55);
+ o=vec4(fin(haze(c*misc.w,d)),1);}`],
+        // Paint on the ground and on walls; over a container's ribs it bends as they do (W: how many ribs along).
+        yardmark: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;out vec3 P,T;out float W;void main(){P=p;T=n;W=m;gl_Position=M*vec4(p,1);}', `uniform sampler2D tFront;in vec3 P,T;in float W;void main(){vec4 s=texture(tFront,T.xy);float a=s.a,x=fract(W);if(a<.01)discard;vec3 n=T.z>1.5?vec3(cos(T.z-2.),sin(T.z-2.),0.):vec3(0,0,1),N=n;float shade=1.;
+ if(W>.5){float far=smoothstep(.5,.15,fwidth(W));n=normalize(N+far*vec3(N.y,-N.x,0.)*-(.75*smoothstep(.74,.79,x)*smoothstep(1.02,.97,x)-.75*smoothstep(.24,.29,x)*smoothstep(.52,.47,x)));shade=1.-.20*far*smoothstep(.46,.52,x)*smoothstep(.80,.74,x);}
+ vec3 l=mapAt(P.xy+.5*N.xy);float k=dot(n,Sun[0].xyz);if(k>0.){vec3 q=sunOf(P+N*.02);k*=sunBy(q);if(k>0.)k*=menBy(q);l+=Sun[4].rgb*k;}o=vec4(fin(haze(s.rgb*s.rgb*l*shade*misc.w,distance(eye.xyz,P)))*a,a);}`],
+        // Weeds: cut out, the light through them.
+        yardcut: [RKL_VERT, `uniform sampler2D tFront;in vec3 P,N;in vec2 U,T;flat in vec4 K;void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.05)+.5,0.,1.);if(k<.05)discard;vec3 q=sunOf(P+vec3(0,0,.04));float s=sunBy(q);if(s>0.)s*=menBy(q);vec3 a=t.rgb*t.rgb*K.rgb,c=a*(mapAt(P.xy)*1.1+Sun[4].rgb*s*.62)*misc.w;o=vec4(fin(haze(c,distance(eye.xyz,P))),k);}`],
+        // Late light: warm round the sun, blue overhead, long thin clouds and a few heaped ones, lit from its side.
+        yardsky: [RKL_WHOLE, `uniform sampler2D tSky;${RKL_NOISE}
+` + RWL_SKY + `void main(){vec3 d=normalize(fw.xyz*fw.w+rt.xyz*(gl_FragCoord.x-rt.w*.5)+up.xyz*(gl_FragCoord.y-up.w*.5));float h=max(d.z,0.),m=max(dot(d,Sun[0].xyz),0.);vec3 c=skyOf(d);
+ vec2 q=d.xy/(h+.20),w=normalize(Sun[0].xy);vec2 r=vec2(dot(q,vec2(.94,.34)),dot(q,vec2(-.34,.94)));float n=G(vec2(r.x*.7,r.y*2.6)+eye.w*.002,3.)*.65+G(vec2(r.x*2.,r.y*6.)+4.,9.)*.35,k=smoothstep(.50,.72,n)*smoothstep(.02,.20,h);
+ c=mix(c,vec3(.92,.86,.80)+vec3(1.,.62,.32)*pow(m,4.)*.6,k*.62);
+ float b=G(q*1.5+vec2(eye.w*.004,3.),6.)*.62+G(q*4.4+8.,12.)*.38,e=G((q+w*.16)*1.5+vec2(eye.w*.004,3.),6.)*.62+G((q+w*.16)*4.4+8.,12.)*.38,z=smoothstep(.545,.63,b)*smoothstep(.03,.12,h)*smoothstep(1.,.45,h);
+ vec3 lit=mix(vec3(.50,.54,.61),vec3(1.12,.98,.84),clamp((b-e)*7.+.55,0.,1.))+vec3(1.,.6,.3)*pow(m,6.)*.5;c=mix(c,lit,z*.9);
+ c+=vec3(1.,.86,.64)*(smoothstep(.99935,.9997,m)*5.+pow(m,900.)*.9)*(1.-.8*z);
+ vec4 s=textureLod(tSky,vec2(atan(d.x,d.y)*.15915+.5,1.-clamp(h*2.9,.01,1.)),0.);vec3 f=s.rgb*s.rgb;c=mix(c,f*(.9+.5*pow(m,3.)),s.a*step(h,.34));c=mix(c,Air.yzw,smoothstep(.075,-.01,d.z)*.75);o=vec4(fin(c*misc.w),1);}`],
+        // The light that falls through the hall's roof, as the dust shows it: a ribbon turned to you for each hole, cut to shape by the sun's own picture. Be: where the hole is, how wide.
+        shaft: [RGL_HEAD + `layout(location=0) in vec3 p;uniform vec4 Be[8];out vec2 Q;out vec3 P;void main(){vec4 b=Be[gl_InstanceID];vec3 s=Sun[0].xyz,e=b.xyz-s*(b.z/s.z);float v=p.y*.5+.5;vec3 c=mix(e,b.xyz,v);P=c+normalize(cross(s,eye.xyz-c))*p.x*b.w;Q=vec2(p.x,v);gl_Position=M*vec4(P,1);}`,
+            RKL_NOISE + `in vec2 Q;in vec3 P;void main(){float k=smoothstep(1.,.7,abs(Q.x))*smoothstep(0.,.10,Q.y)*smoothstep(1.02,.9,Q.y)*smoothstep(.4,1.6,distance(eye.xyz,P));if(k<.01)discard;k*=sunBy(sunOf(P));k*=.55+.9*G(P.xy*.55+vec2(eye.w*.03,P.z*.4),eye.w*.02);o=vec4(Sun[4].rgb*k*.045*misc.w,0);}`]
+    };
+    // The shafts among what you can see through, besides fires and blasts; the weeds need no more than rkSolid gives them.
+    const RW_BEAMS = RW_GAPS.filter(q => q[2] < 0).map(([c, r, s, k]) => { const v = (r + k / 2) / 2; return [17.6 + 1.4 * (c + 0.5), 16 + s * 6.9 * (1 - v), 4.12 + 1.48 * v, 1.9]; });
+    function rwGlow(G, use, cam) {
+        rkGlow(G, use, cam); const gl = G.gl, p = G.prog.shaft; if (!p) return; if (p.Be === undefined) p.Be = gl.getUniformLocation(p.p, 'Be');
+        use('shaft', 'whole'); gl.uniform4fv(p.Be, RW_BEAMS.flat()); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, RW_BEAMS.length);
+    }
+    Object.assign(RK_PLACES.yard, { build: rwBuild, marks: rwMarks, src: RW_SRC, tile: 'yardtile', tiles: 16, cells: RW_CELL, sheet: rwSheet, sky: rwRound });
+
+    // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — THE MATCH (zombies: who is there, what hits them, what they do to you; no drawing, no DOM)
     // ═══════════════════════════════════════════════════════════════════
     // It moves in steps of RM_TICK; the picture goes between the last two (rmShow), and a shot meets what the picture showed. m: the match; r or p: a player, a run of
@@ -19361,7 +20927,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // The brute, every fifth wave: his skull, or this much of anything else; he charges from this far, at this speed, for so long; what his blow takes.
     const RM_BRUTE = { every: 5, head: 792, hp: 1500, far: [5, 13], speed: 6, wind: 0.9, run: 1.5, hurt: 32, push: 7 };
     // A bite, in seconds and metres: how near it starts, when it lands, when it is over, the rest before the next, what it takes. One that crawls bites lower and for less.
-    const RM_BITE = { reach: 1.25, wind: 0.42, over: 0.95, rest: 0.5, hurt: 20 }, RM_HP = 100;
+    const RM_BITE = { reach: 1.25, wind: 0.42, over: 0.95, rest: 0.5, hurt: 20 }, RM_HP = 100, RM_HEAL = [7, 1.6];    // health comes back by itself: s after the last hit, a second
     // Blood thirst: below this health you smell of it, this far; how likely one that can turn does so in a second; how fast it runs then; how long at least; how many
     // of those alive at most.
     const RM_THIRST = { hp: 60, far: 12, odds: 0.3, speed: 3.9, last: 7, share: 0.34 };
@@ -19374,39 +20940,41 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         ...[1, -1].flatMap(s => { const b = s > 0 ? 0 : 3, m = v => [v[0] * s, v[1], v[2]]; return [[6 + b, m([0.19, -0.012, 1.405]), m([0.381, -0.022, 1.213]), 0.064, 0], [7 + b, m([0.381, -0.022, 1.213]), m([0.553, 0.008, 1.032]), 0.052, 0], [8 + b, m([0.565, 0.01, 1.018]), m([0.625, 0.022, 0.95]), 0.05, 0], [12 + b, m([0.094, -0.006, 0.88]), m([0.112, 0.006, 0.49]), 0.092, 0], [13 + b, m([0.112, 0.006, 0.49]), m([0.118, -0.018, 0.1]), 0.076, 0], [14 + b, m([0.116, -0.03, 0.045]), m([0.13, 0.13, 0.04]), 0.05, 0]]; })];
 
     // ── The floor ─────────────────────────────────────────────────────
+    // For somebody on foot; the dead go by rmField (range-climb.js).
     function rmWays(w) {
         const W = w.W * 2, H = w.H * 2, at = (x, y) => Math.floor(x * 2) + W * Math.floor(y * 2), shut = new Uint8Array(W * H), far = new Int32Array(W * H), flat = new Int32Array(W * H), row = Array.from({ length: 16 }, () => []);
         // 0 open, 1 shut, 2 something to climb, 3 rubble to walk over.
-        const cell = (i, j) => { const x = i / 2 + 0.25, y = j / 2 + 0.25; let k = w.at(i >> 1, j >> 1) === ' ' ? 1 : 0; for (const b of w.solids) { if (k === 1) break; const e = Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))); if (e >= 0.27) continue; k = b.h > RG_CLIMB ? 1 : b.kind === 'heap' ? Math.max(k, 3) : 2; } shut[i + W * j] = k; };
+        const cell = (i, j) => { const x = i / 2 + 0.25, y = j / 2 + 0.25; let k = w.at(i >> 1, j >> 1) === ' ' ? 1 : 0; for (const b of w.solids) { if (k === 1) break; const e = Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))); if (e >= 0.27 || b.lo > 1.7) continue; k = b.h > RG_CLIMB ? 1 : b.kind === 'heap' ? Math.max(k, 3) : 2; } shut[i + W * j] = k; };
         for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) cell(i, j);
         // Something at (x, y) is gone: only the squares round it are looked at again.
         const redo = (x, y) => { const a = Math.floor(x * 2), b = Math.floor(y * 2); for (let j = Math.max(0, b - 2); j <= Math.min(H - 1, b + 2); j++) for (let i = Math.max(0, a - 2); i <= Math.min(W - 1, a + 2); i++) cell(i, j); };
-        // From (x, y) outwards: how far it is from everywhere, climbing dear; low: for one that crawls, dearer still. In a corner your own square counts as shut: it starts from every open one you could touch. more: other places to start from.
-        const COST = [[1, 0, 3, 2], [1, 0, 9, 2]], flood = (x, y, low, more) => {
-            const f = low ? flat : far, cost = COST[low ? 1 : 0], put = (x, y) => { const s = at(x, y); if (!(s >= 0 && s < W * H)) return; f[s] = 0; row[0].push(s); left++;
+        // From (x, y) outwards: how far it is from everywhere, climbing dear; low: for one that crawls, dearer still. In a corner your own square counts as shut: it starts from every open one you could touch. more: other places to start from; f: a list of its own to write that to.
+        const COST = [[1, 0, 3, 2], [1, 0, 9, 2]], flood = (x, y, low, more, f = low ? flat : far) => {
+            const cost = COST[low ? 1 : 0], put = (x, y) => { const s = at(x, y); if (!(s >= 0 && s < W * H)) return; f[s] = 0; row[0].push(s); left++;
             if (shut[s] === 1) for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) { const a = Math.floor(x * 2) + i, b = Math.floor(y * 2) + j, e = a + W * b; if (a < 0 || b < 0 || a >= W || b >= H || shut[e] === 1 || !rmClear(w, [x, y, 1.6], [a / 2 + 0.25, b / 2 + 0.25, 1.6])) continue; f[e] = 1; row[1].push(e); left++; } };
             let left = 0; f.fill(1e6); row.forEach(q => { q.length = 0; }); put(x, y); if (more) more.forEach(q => put(q[0], q[1]));
             for (let d = 0; left > 0; d++) { const q = row[d & 15]; for (let n = 0; n < q.length; n++) { const c = q[n]; left--; if (f[c] !== d) continue; for (const o of [1, -1, W, -W]) { const e = c + o; if (e < 0 || e >= W * H) continue; const k = shut[e]; if (k === 1) continue; const v = d + cost[k]; if (v < f[e]) { f[e] = v; row[v & 15].push(e); left++; } } } q.length = 0; }
         };
         // Which way is down from here: the best of the eight squares round it, never across a corner.
-        const down = (x, y, low) => { const f = low ? flat : far, q = at(x, y), no = e => shut[e] === 1; const in_ = !no(q); let best = in_ ? f[q] : 1e6, o = null; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const e = q + i + W * j; if ((i || j) && !no(e) && (!in_ || (!no(q + i) && !no(q + W * j))) && f[e] < best) { best = f[e]; o = [Math.floor(x * 2) / 2 + 0.25 + i / 2 - x, Math.floor(y * 2) / 2 + 0.25 + j / 2 - y]; } } return o; };
+        const down = (x, y, low, f = low ? flat : far) => { const q = at(x, y), no = e => shut[e] === 1; const in_ = !no(q); let best = in_ ? f[q] : 1e6, o = null; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const e = q + i + W * j; if ((i || j) && !no(e) && (!in_ || (!no(q + i) && !no(q + W * j))) && f[e] < best) { best = f[e]; o = [Math.floor(x * 2) / 2 + 0.25 + i / 2 - x, Math.floor(y * 2) / 2 + 0.25 + j / 2 - y]; } } return o; };
         return { at, shut, far, flat, flood, down, redo };
     }
     // Out of what stands there, r wide.
-    function rmFree(w, b, r) { for (const q of w.solids) { if (q.kind === 'heap' || b.x <= q.x0 - r || b.x >= q.x1 + r || b.y <= q.y0 - r || b.y >= q.y1 + r) continue; const px = Math.max(q.x0, Math.min(q.x1, b.x)), py = Math.max(q.y0, Math.min(q.y1, b.y)), e = Math.hypot(b.x - px, b.y - py); if (e < r && e > 1e-6) { b.x = px + (b.x - px) / e * r; b.y = py + (b.y - py) / e * r; } } }
-    const rmIn = (w, x, y) => w.at(Math.floor(x), Math.floor(y)) === ' ' || w.solids.some(q => q.kind !== 'heap' && x > q.x0 && x < q.x1 && y > q.y0 && y < q.y1);
+    // step: what it goes over, at its own height.
+    function rmFree(w, b, r, step = 0.45) { const z = b.z || 0; for (const q of w.soft ? rgIndex(w).at(b.x, b.y).s : w.solids) { if (q.kind === 'heap' || q.h <= z + step || (q.lo || 0) > z + 1.5 || b.x <= q.x0 - r || b.x >= q.x1 + r || b.y <= q.y0 - r || b.y >= q.y1 + r) continue; const px = Math.max(q.x0, Math.min(q.x1, b.x)), py = Math.max(q.y0, Math.min(q.y1, b.y)), e = Math.hypot(b.x - px, b.y - py); if (e < r && e > 1e-6) { b.x = px + (b.x - px) / e * r; b.y = py + (b.y - py) / e * r; } } }
+    const rmIn = (w, x, y, z = 0) => rgStand(w, x, y, z + 0.45) < -9 || rgIndex(w).at(x, y).s.some(q => q.kind !== 'heap' && q.h > z + 0.45 && (q.lo || 0) < z + 1.5 && x > q.x0 && x < q.x1 && y > q.y0 && y < q.y1);
     // Where a seat begins: side by side across the street, clear of what stands there.
     const rmSpot = (w, seat) => { const [x, y] = w.start, a = w.face || 0, s = [0, -1, 1, -2][seat] || 0, b = { x: x + Math.cos(a) * s, y: y - Math.sin(a) * s }; rmFree(w, b, 0.36); return [b.x, b.y]; };
     // Is nothing in the way between two points at these heights?
-    const rmClear = (w, a, b) => { const d = pcSub(b, a), l = Math.hypot(...d); return rgCast(w, a, d.map(v => v / l)).d > l - 0.02; };
+    const rmClear = (w, a, b, all) => { const d = pcSub(b, a), l = Math.hypot(...d); return rgCast(w, a, d.map(v => v / l), all).d > l - 0.02; };
 
     // ── Who is there ──────────────────────────────────────────────────
     // w: the street; o: { officer: the wave the first riot officer comes in }.
-    function rmNew(w, rnd, o = {}) { const m = { w, o, rnd, players: [], t: 0, acc: 0, flood: 0, id: 0, wave: 0, all: 0, due: 0, next: 0, calm: 0.4, foes: [], hats: [], ways: rmWays(w), brutes: 0, lift: false, over: false, lost: 0 }; rxNew(m); return m; }
+    function rmNew(w, rnd, o = {}) { const m = { w, o, rnd, players: [], t: 0, acc: 0, flood: 0, id: 0, wave: 0, all: 0, due: 0, next: 0, calm: 0.4, foes: [], hats: [], ways: rmField(w), brutes: 0, lift: false, over: false, lost: 0 }; rxNew(m); rlNew(m); return m; }
     // state: up; down: no health left, he lies there for RM_DOWN s (bleed) unless a mate holds him up (help); out: he watches until the wave is over; gone: out by the lift, or left. away: his line is dead, he stands there and nothing touches him.
     const RM_DOWN = 30, RM_HELP = 3, RM_NEAR = 1.4, RM_MANY = [1, 1, 2.3, 3.6, 5];
     function rmJoin(m, p, seat = m.players.length) {
-        Object.assign(p, { match: m, seat, state: 'up', bleed: 0, help: 0, hp: RM_HP, most: RM_HP, arms: (p.C.arms || []).slice(), guns: {}, sore: 0, dying: 0, hand: null, draws: 3, cards: {}, board: 0, won: false, tally: { down: 0, heads: 0, officers: 0, bossed: 0, helped: 0 } }); rxJoin(p); m.players.push(p); return p;
+        Object.assign(p, { match: m, seat, state: 'up', bleed: 0, help: 0, hp: RM_HP, most: RM_HP, arms: (p.C.arms || []).slice(), guns: {}, sore: 0, dying: 0, hand: null, draws: 3, cards: {}, board: 0, won: false, tally: { down: 0, heads: 0, officers: 0, bossed: 0, helped: 0 } }); rxJoin(p); rlPack(p); p.kits = { n: 1 }; p.mend = null; m.players.push(p); return p;
     }
     // Those who stand; how many play at all; telling everyone.
     const rmUp = m => m.players.filter(p => p.state === 'up' && !p.dying && !p.away), rmMany = m => Math.max(1, m.players.filter(p => p.state !== 'gone').length), rmSay = (m, k, o) => { for (const p of m.players) if (p.state !== 'gone') rgSay(p, k, o); };
@@ -19417,18 +20985,19 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         const id = ++m.id, n = Math.max(1, m.wave), brute = kind === 'brute', boss = kind === 'officer' || brute, low = kind === 'crawler', gait = boss ? 'heavy' : low ? 'shamble' : Object.keys(RB_GAITS)[Math.floor(m.rnd() * 5)], S = rbStyle(id * 3 + 1, gait), k = m.rnd(), lost = low ? RM_LEGS[Math.floor(m.rnd() * RM_LEGS.length)] : !boss && m.rnd() < 0.13 ? RM_ARMS[Math.floor(m.rnd() * RM_ARMS.length)] : 0;
         if (brute) Object.assign(S, { size: 1.27, wide: 1.2, step: 0.92, lean: 0.34, beat: 0.8, up: [0.3, 0.3] }); const tier = Math.max(1, Math.round(n / RM_BRUTE.every)), many = brute ? rmMany(m) / (rmMany(m) > 2 ? 2 : 1) * 1.2 - 0.2 : 1;
         const b = { id, kind, brute, charge: 3, x, y, z: 0, yaw, S, hp: Math.round((100 + 15 * Math.min(9, n - 1)) * Math.pow(1.1, Math.max(0, n - 10)) * (brute ? 0 : boss ? 1.3 : 1)) + (brute ? RM_BRUTE.hp * (0.6 + 0.4 * tier) * many : 0), head: brute ? (RM_BRUTE.head + 264 * (tier - 1)) * many : RM_HEAD, hat: boss && !brute ? RM_HAT : 0, lost, low, hot: !boss && !lost && gait !== 'limp' && gait !== 'stiff' && m.rnd() < 0.5, rage: 0, wild: 0, bold: !low && !brute && !lost && m.rnd() < 0.55, climb: null, ph: m.rnd(), skin: brute ? 2 : boss ? 4 : Math.floor(m.rnd() * 4), dye: Math.floor(m.rnd() * 4), legs: 0.7 * m.rnd() - 0.45, worn: boss && !brute ? 2 : 0,
-            v: low ? (0.62 + 0.3 * k) * (1 + 0.02 * n) : (boss ? 1.1 : 1.15 + 0.45 * k) * S.step * S.size * S.beat * (1 + 0.03 * Math.min(10, n)) * (1 + 0.08 * (rmMany(m) - 1)), way: 3 * m.rnd(), t: 20 * m.rnd(), go: 0, st: 'walk', at: 0, rest: 0.4, jolt: [0, 0, 0], push: [0, 0], bite: 0, sore: 0, fall: null, gone: 0, cuts: [], torn: [0, 0, 0, 0], lame: false, trip: 0, sees: false, say: 1 + 5 * m.rnd(), look: {} };
+            v: low ? (0.62 + 0.3 * k) * (1 + 0.02 * n) : (boss ? 1.1 : 1.15 + 0.45 * k) * S.step * S.size * S.beat * (1 + 0.03 * Math.min(10, n)) * (1 + 0.08 * (rmMany(m) - 1)), way: 3 * m.rnd(), t: 20 * m.rnd(), go: 0, st: 'walk', at: 0, rest: 0.4, wall: null, tilt: 0, flat: low ? 1 : 0, vz: 0, jolt: [0, 0, 0], push: [0, 0], bite: 0, sore: 0, fall: null, gone: 0, cuts: [], torn: [0, 0, 0, 0], lame: false, trip: 0, sees: false, say: 1 + 5 * m.rnd(), look: {} };
         b.full = b.hp; b.heads = b.head; b.was = rmMark(b); m.foes.push(b); return b;
     }
-    const rmMark = b => ({ x: b.x, y: b.y, z: b.z, yaw: b.yaw, way: b.way, t: b.t, go: b.go, bite: b.bite, jolt: b.jolt.slice(), u: b.fall ? b.fall.u : 0, ph: b.ph, rage: b.rage, c: b.climb ? b.climb.t : 0, trip: b.trip });
-    // Where the next one comes in: out of everyone's sight and not on top of anybody; if every way in is seen, the furthest.
+    const rmMark = b => ({ x: b.x, y: b.y, z: b.z, yaw: b.yaw, way: b.way, t: b.t, go: b.go, bite: b.bite, jolt: b.jolt.slice(), u: b.fall ? b.fall.u : 0, ph: b.ph, rage: b.rage, c: b.climb ? b.climb.t : 0, trip: b.trip, tilt: b.tilt, flat: b.flat });
+    // Where the next one comes in: out of everyone's sight and not on top of anybody; if every way in is seen, the furthest. Where they could come from all round (w.sides: how far off the middle, of
+    // the place's length), each wave keeps to a side of its own, or whoever is new to it is surrounded.
     function rmGate(m, low, all) {
-        const far = g => Math.min(...all.map(r => Math.hypot(g[0] - r.x, g[1] - r.y))), open = m.w.gates.filter(g => far(g) > 8 && !m.foes.some(b => !b.fall && Math.hypot(b.x - g[0], b.y - g[1]) < 0.8)), dark = open.filter(g => !all.some(r => rmClear(m.w, [r.x, r.y, 1.6], [g[0], g[1], 1.3])));
+        const side = g => !m.from || (g[0] - m.w.W / 2) * m.from[0] / m.w.W + (g[1] - m.w.H / 2) * m.from[1] / m.w.H > m.w.sides, far = g => Math.min(...all.map(r => Math.hypot(g[0] - r.x, g[1] - r.y))), open = m.w.gates.filter(g => far(g) > 8 && !m.foes.some(b => !b.fall && Math.hypot(b.x - g[0], b.y - g[1]) < 0.8)), dark = open.filter(g => !all.some(r => rmClear(m.w, [r.x, r.y, r.z + 1.6], [g[0], g[1], 1.3]))), here = dark.filter(side); if (here.length) dark.splice(0, dark.length, ...here);
         if (low && dark.length) return dark.sort((a, b) => far(a) - far(b))[0];
         return dark.length ? dark[Math.floor(m.rnd() * dark.length)] : open.sort((a, b) => far(b) - far(a))[0] || null;
     }
     function rmWave(m) {
-        m.wave++; m.due = m.all = Math.round(rmSize(m.wave) * RM_MANY[rmMany(m)]); m.bosses = rmOfficers(m, m.wave); m.next = 0; m.brutes = m.wave % RM_BRUTE.every ? 0 : (m.wave >= 20 ? 2 : 1) + (rmMany(m) > 2 ? 1 : 0); m.lift = false; m.players.forEach(p => { p.hand = null; }); rmSay(m, 'wave', { n: m.wave, all: m.all, bosses: m.bosses, brute: m.brutes });
+        m.wave++; if (m.w.sides) { const a = 6.2832 * m.rnd(); m.from = [Math.cos(a), Math.sin(a)]; } m.all = Math.round(rmSize(m.wave) * RM_MANY[rmMany(m)]); m.due = m.all - m.early; m.early = m.air = 0; m.bosses = rmOfficers(m, m.wave); m.next = 0; m.brutes = m.wave % RM_BRUTE.every ? 0 : (m.wave >= 20 ? 2 : 1) + (rmMany(m) > 2 ? 1 : 0); m.lift = false; m.players.forEach(p => { p.hand = null; }); rmSay(m, 'wave', { n: m.wave, all: m.all, bosses: m.bosses, brute: m.brutes });
         // The first ones stand in the street already, the officer among them.
         if (m.wave === 1 && m.w.first) m.w.first.slice(0, m.due).forEach(([x, y, who]) => { const r = rmNear(m.players, x, y), on = who === 'officer' && m.bosses > 0; if (on) m.bosses--; rmFoe(m, on ? 'officer' : who === 'crawler' ? who : 'walker', x, y, Math.atan2(r.x - x, r.y - y)); m.due--; });
     }
@@ -19441,9 +21010,11 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             const mate = m.players.find(q => q !== p && q.state === 'up' && !q.dying && q.helps && !q.act && Math.hypot(q.x - p.x, q.y - p.y) < RM_NEAR); p.by = mate ? mate.seat : -1; if (mate) { p.help += dt; if (p.help >= RM_HELP) { mate.tally.helped++; mate.score += 100; rmRise(m, p, 50); rmSay(m, 'raised', { seat: p.seat, by: mate.seat }); } } else { p.help = Math.max(0, p.help - 2 * dt); p.bleed -= dt; if (p.bleed <= 0) { p.state = 'out'; rmSay(m, 'lost', { seat: p.seat }); } }
         } else if (p.state !== 'up') return false;
         else if (p.dying) { p.dying -= dt; if (p.dying <= 0) { rgEnd(p); m.over = true; return true; } }
-        else { p.sore = Math.max(0, p.sore - dt); if (!p.sore && p.hp < p.most) p.hp = Math.min(p.most, p.hp + 15 * dt); }
+        else { p.sore = Math.max(0, p.sore - dt); if (!p.sore && p.hp < p.most) p.hp = Math.min(p.most, p.hp + RM_HEAL[1] * dt); }
         return false;
     }
+    // A pack put on, a fall too deep: for the matches' C.
+    const rmHealed = r => { r.hp = Math.min(r.most, r.hp + RG_KIT.gives); r.sore = 0; }, rmFell = (r, v) => rmHurt(r, 11 * (v - RG_HURTS) + 6, [r.x, r.y, r.z], 'fell');
     const rmRise = (m, p, hp) => Object.assign(p, { state: 'up', hp: Math.min(p.most, hp), help: 0, bleed: 0, sore: 2, act: null });
     function rmTick(m, dt) {
         m.t += dt; m.foes.forEach(b => { b.was = rmMark(b); }); m.hats.forEach(h => { h.was = [h.x, h.y, h.z]; });
@@ -19455,19 +21026,25 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         else if (m.due > 0) { m.next -= dt; if (m.next <= 0 && stand.length && rmLiving(m) < Math.min(RM_ALIVE + 3 * (rmMany(m) - 1), (8 + 2.4 * m.wave) * RM_MANY[rmMany(m)])) if (stand.every(r => r.hp < 40 && m.foes.filter(b => !b.fall && Math.hypot(b.x - r.x, b.y - r.y) < 5).length > 3)) m.next = 1; else { const brute = m.brutes > 0 && m.due < m.all * 0.7, boss = !brute && m.bosses > 0 && m.rnd() < 0.4, low = !brute && !boss && m.rnd() < 0.16, g = rmGate(m, low, stand); if (g) { const r = rmNear(stand, g[0], g[1]); if (boss) m.bosses--; if (brute) { m.brutes--; rmSay(m, 'brute', { p: [g[0], g[1], 1.8] }); } rmFoe(m, brute ? 'brute' : boss ? 'officer' : low ? 'crawler' : 'walker', g[0] + 0.3 * (m.rnd() - 0.5), g[1] + 0.3 * (m.rnd() - 0.5), Math.atan2(r.x - g[0], r.y - g[1])); m.due--; } m.next = (0.35 + 0.75 * m.rnd()) / RM_MANY[rmMany(m)]; } }
         else if (!rmLiving(m)) {
             m.lift = m.wave >= RM_OUT; m.calm = m.lift ? 20 : RM_REST;
-            for (const p of m.players) { if (p.state === 'gone') continue; if (p.state !== 'up') { const w = m.w.start, back = p.state === 'out'; if (back) { [p.x, p.y] = rmSpot(m.w, p.seat); p.z = p.vx = p.vy = p.vz = 0; } rmRise(m, p, back ? p.most : 50); rmSay(m, 'back', { seat: p.seat }); } p.sore = 0; p.hand = rmDeal(p); if (p.nades.n < p.nades.most) p.nades.n++; }
-            rmSay(m, 'clear', { n: m.wave, lift: m.lift });
+            for (const p of m.players) { if (p.state === 'gone') continue; if (p.state !== 'up') { const w = m.w.start, back = p.state === 'out'; if (back) { [p.x, p.y] = rmSpot(m.w, p.seat); p.z = p.vx = p.vy = p.vz = 0; } rmRise(m, p, back ? p.most : 50); rmSay(m, 'back', { seat: p.seat }); } p.sore = 0; p.hand = rmDeal(p); }
+            rmSay(m, 'clear', { n: m.wave, lift: m.lift }); rlCache(m);
         }
+        rlPlan(m); rlTick(m, dt);
         // In the lift, while it stands open: two seconds and you are out.
         if (m.lift && m.calm > 0) for (const r of stand) {
             if (r.dying) continue; const L = m.w.lift, on = L && r.x > L[0] && r.x < L[1] && r.y > L[2] && r.y < L[3]; r.board = on ? (r.board || 0) + dt : 0; if (on) m.calm = Math.max(m.calm, 1); if (r.board < 2) continue;
             r.won = true; r.score = Math.round(r.score * 1.25); rgSay(r, 'out'); rgEnd(r); if (!many) { m.over = true; return; } r.state = 'gone'; rmSay(m, 'left', { seat: r.seat, won: true }); if (m.players.every(p => p.state === 'gone')) { m.over = true; return; }
         }
-        if ((m.flood -= dt) <= 0 && stand.length) { const [r, ...more] = stand, on = more.map(p => [p.x, p.y]); m.flood = 0.2; m.ways.flood(r.x, r.y, false, on); if (m.foes.some(b => b.low && !b.fall)) m.ways.flood(r.x, r.y, true, on); for (const p of stand) rmSmell(p, m); }
+        if ((m.flood -= dt) <= 0 && stand.length) { m.flood = 0.2; m.ways.flood(stand.map(p => [p.x, p.y, p.z])); for (const p of stand) rmSmell(p, m); }
         for (const b of m.foes) if (b.fall) rmLie(m, b, dt); else rmWalk(rmPrey(m, b, stand), m, b, dt);
+        // Lost behind something: 12 s and hardly a step, nobody near it, nobody who sees it: it comes in once more, elsewhere, or the wave would not end.
+        for (const b of m.foes) {
+            if (b.fall || b.climb || b.wall || b.lure) { b.here = null; continue; } const q = b.here; if (!q || Math.hypot(b.x - q[0], b.y - q[1]) > 0.8) { b.here = [b.x, b.y, m.t]; continue; } if (m.t - q[2] < 12) continue; b.here = null;
+            if (stand.length && stand.every(r => Math.hypot(r.x - b.x, r.y - b.y) > 5 && !rmClear(m.w, [r.x, r.y, r.z + 1.6], [b.x, b.y, b.z + (b.low ? 0.4 : 1.3)]))) { const g = rmGate(m, b.low, stand); if (g) { [b.x, b.y] = g; b.z = 0; b.was = rmMark(b); } }
+        }
         // The dead go when there are too many, or after a while; they sink.
         const dead = m.foes.filter(b => b.fall); dead.forEach((b, i) => { b.gone += dt; if ((b.gone > 14 || i < dead.length - RM_DEAD) && b.fall.u >= 1) { b.sink = true; } if (b.sink) b.z -= 0.16 * dt; });
-        m.foes = m.foes.filter(b => b.z > -0.45); m.hats = m.hats.filter(h => rmRoll(m, h, dt));
+        m.foes = m.foes.filter(b => b.z > (b.floor || 0) - 0.45); m.hats = m.hats.filter(h => rmRoll(m, h, dt));
     }
     // Whom it is after: the nearest who stands; it does not change its mind for a step's difference. Nobody left: it goes for who lies there, and only looks.
     function rmPrey(m, b, stand) {
@@ -19478,50 +21055,52 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     function rmTurn(m, b) { if (b.wild > 0 || !b.hot || b.fall) return false; const all = m.foes.filter(q => !q.fall); if (all.filter(q => q.wild > 0).length >= Math.max(1, Math.round(all.length * RM_THIRST.share))) return false; b.wild = RM_THIRST.last + 5 * m.rnd(); rmSay(m, 'thirst', { p: [b.x, b.y, 1.6], first: !m.wild }); m.wild = true; return true; }
     function rmSmell(r, m) { if (r.dying || r.hp >= RM_THIRST.hp) return; for (const b of m.foes) if (b.hot && !b.wild && !b.fall && Math.hypot(b.x - r.x, b.y - r.y) < RM_THIRST.far && m.rnd() < RM_THIRST.odds * 0.2 * (r.faint || 1)) rmTurn(m, b); }
     function rmWalk(r, m, b, dt) {
-        const dx = r.x - b.x, dy = r.y - b.y, d = Math.hypot(dx, dy) || 1e-6, S = b.S, fade = Math.exp(-7 * dt); b.t += dt * (1 + b.rage); b.rest = Math.max(0, b.rest - dt); b.sore = Math.max(0, b.sore - 70 * dt); b.jolt = b.jolt.map(v => v * fade);
+        const dx = r.x - b.x, dy = r.y - b.y, rise = r.z - b.z, d = Math.hypot(dx, dy) || 1e-6, S = b.S, fade = Math.exp(-7 * dt); b.t += dt * (1 + b.rage); b.rest = Math.max(0, b.rest - dt); b.sore = Math.max(0, b.sore - 70 * dt); b.jolt = b.jolt.map(v => v * fade);
         // The thirst lasts while you bleed, and a while longer.
         if (b.wild > 0) { b.wild -= dt; if (b.wild <= 0) b.wild = r.hp < RM_THIRST.hp + 15 && !r.dying ? 2 : 0; } b.rage += ((b.wild > 0 || (b.st === 'charge' && b.at > RM_BRUTE.wind) ? 1 : 0) - b.rage) * Math.min(1, 3 * dt);
-        if (b.climb) return rmClimb(m, b, dt); if (b.lame && !b.low) return rmTrip(m, b, dt); if (b.brute && b.st !== 'stagger') b.charge -= dt;
-        if ((Math.floor(m.t / dt) + b.id) % 8 === 0) { const h = b.bold && !b.no ? 1.5 : 0.6; b.sees = [-0.3, 0.3].every(s => rmClear(m.w, [b.x + dy / d * s, b.y - dx / d * s, h], [r.x, r.y, h])); }
+        if (b.climb) return rmClimb(m, b, dt); if (b.wall && rmScaled(m, b, dt)) return; b.tilt *= Math.exp(-8 * dt); b.flat += Math.max(-2.2 * dt, Math.min(2.2 * dt, (b.low ? 1 : 0) - b.flat)); if (b.lame && !b.low) return rmTrip(m, b, dt); if (b.brute && b.st !== 'stagger') b.charge -= dt;
+        if ((Math.floor(m.t / dt) + b.id) % 8 === 0) { const h = b.bold && !b.no ? 1.5 : 0.6; b.sees = [-0.3, 0.3].every(s => rmClear(m.w, [b.x + dy / d * s, b.y - dx / d * s, b.z + h], [r.x, r.y, r.z + h], true)); } const led = b.lure ? rlLed(m, b, r, d, dt) : null; if (led && led.stay) b.past = null;
         // One that gets nowhere: a bold one goes round after all, and any may climb what it would not have.
         if (Math.floor(m.t) !== b.sec) { b.sec = Math.floor(m.t); const p = b.past; b.stuck = !!p && b.st === 'walk' && d > 1.6 && Math.hypot(b.x - p[0], b.y - p[1]) < (b.low ? 0.12 : 0.25); b.no = b.stuck && b.bold ? 4 : Math.max(0, (b.no || 0) - 1); b.past = [b.x, b.y]; }
-        const to = b.sees || d < 1.6 ? [dx, dy] : m.ways.down(b.x, b.y, b.low) || [dx, dy], turn = Math.atan2(to[0], to[1]) - b.yaw, a = Math.atan2(Math.sin(turn), Math.cos(turn)), quick = (b.st === 'charge' ? (b.at > RM_BRUTE.wind ? 0.5 : 4) : b.st === 'bite' ? 3.2 : b.low ? 1.3 : 2.3) * (1 + 1.6 * b.rage), reach = b.low ? 1.1 : b.brute ? 1.6 : RM_BITE.reach, wind = RM_BITE.wind * (1 - 0.42 * b.rage), over = RM_BITE.over * (1 - 0.4 * b.rage);
+        // Straight at you, if you are as high and nothing is between; else by the field, which knows the walls.
+        const next = led || (Math.abs(rise) < 0.5 && (b.sees || d < 1.6)) ? null : m.ways.down(b.x, b.y, b.z), to = led ? led.to : next ? [next.x, next.y] : [dx, dy], goal = led ? led.z || 0 : next ? next.z : r.z, turn = Math.atan2(to[0], to[1]) - b.yaw, a = Math.atan2(Math.sin(turn), Math.cos(turn)), quick = (b.st === 'charge' ? (b.at > RM_BRUTE.wind ? 0.5 : 4) : b.st === 'bite' ? 3.2 : b.low ? 1.3 : 2.3) * (1 + 1.6 * b.rage), reach = b.low ? 1.1 : b.brute ? 1.6 : RM_BITE.reach, wind = RM_BITE.wind * (1 - 0.42 * b.rage), over = RM_BITE.over * (1 - 0.4 * b.rage);
         let v = 0;
         if (b.st === 'stagger') { b.at -= dt; if (b.at <= 0) b.st = 'walk'; }
         else if (b.st === 'charge') {
             // He plants himself and roars, then runs straight on; he hardly turns. Whoever is in his way flies; a wall stops him and leaves him dazed.
-            b.at += dt; const on = b.at > RM_BRUTE.wind; b.rage = on ? 1 : 0.4; b.bite = on ? 0 : Math.sin(Math.PI * b.at / RM_BRUTE.wind) * 0.7; if (on) v = RM_BRUTE.speed; if (on && d < 1.5 && !b.hit && Math.abs(a) < 0.9) { b.hit = true; if (r.z < 0.6 && !(r.act && (r.act.k === 'roll' || r.act.k === 'vault'))) rmBitten(r, b, d); }
+            b.at += dt; const on = b.at > RM_BRUTE.wind; b.rage = on ? 1 : 0.4; b.bite = on ? 0 : Math.sin(Math.PI * b.at / RM_BRUTE.wind) * 0.7; if (on) v = RM_BRUTE.speed; if (on && d < 1.5 && !b.hit && Math.abs(a) < 0.9 && Math.abs(rise) < 1.4) { b.hit = true; if (rise < 0.6 && !(r.act && (r.act.k === 'roll' || r.act.k === 'vault'))) rmBitten(r, b, d); }
             if (b.at > RM_BRUTE.wind + RM_BRUTE.run || (b.hit && d > 1.6)) { b.st = 'walk'; b.charge = 5 + 3 * m.rnd(); b.rest = 0.6; }
         }
         else if (b.st === 'bite') {
             const was = b.at; b.at += dt; b.bite = Math.max(0, b.at < wind ? pcEase(b.at / wind) : 1 - Math.max(0, (b.at - 0.6 * over) / (0.4 * over))); if (b.at < wind && d > 0.8) v = b.low ? 0.7 : 1.5 + 1.8 * b.rage;
-            if (was < wind && b.at >= wind && d < reach + 0.3 && Math.abs(a) < 0.9 && r.z < (b.low ? 0.25 : 0.5) && !(r.act && (r.act.k === 'roll' || r.act.k === 'vault')) && rmClear(m.w, [b.x, b.y, b.low ? 0.5 : 1.2], [r.x, r.y, b.low ? 0.5 : 1.2])) { rmBitten(r, b, d); rmTurn(m, b); }
+            if (was < wind && b.at >= wind && d < reach + 0.3 && Math.abs(a) < 0.9 && rise < (r.aloft ? b.low ? 0.25 : 0.5 : b.low ? 0.6 : 1.15) && rise > -1.2 && !(r.act && (r.act.k === 'roll' || r.act.k === 'vault')) && rmClear(m.w, [b.x, b.y, b.z + (b.low ? 0.5 : 1.2)], [r.x, r.y, Math.max(b.z, r.z) + (b.low ? 0.5 : 1.2)])) { rmBitten(r, b, d); rmTurn(m, b); }
             if (b.at >= over) { b.st = 'walk'; b.bite = 0; b.rest = (RM_BITE.rest + 0.4 * m.rnd()) * (1 - 0.7 * b.rage); }
         } else {
-            v = (b.v + (RM_THIRST.speed - b.v) * b.rage) * Math.max(0.15, Math.cos(a)) * (d < 5 && b.sees && !b.rage ? 1.25 : 1); if (d < 0.95) v = 0;
+            v = (b.v + (RM_THIRST.speed - b.v) * b.rage) * Math.max(0.15, Math.cos(a)) * (d < 5 && b.sees && !b.rage ? 1.25 : led ? 1.2 : 1); if ((d < 0.95 && Math.abs(rise) < 1.15) || (led && led.stay)) v = 0;
             // The lurching one stops and goes; one on its belly moves by pulls.
             if (S.surge && !b.rage) v *= 0.75 + 0.6 * Math.max(0, Math.sin(12.566 * (b.ph + S.ph))); if (b.low) v *= 0.55 + 0.9 * Math.pow(Math.sin(6.283 * (b.ph + S.ph)), 2);
-            if (d < reach && Math.abs(a) < 0.6 && !b.rest && !r.dying && r.state === 'up') { b.st = 'bite'; b.at = 0; rmSay(m, 'snarl', { p: [b.x, b.y, b.low ? 0.5 : 1.6], wild: b.wild > 0 }); }
-            else if (b.brute && b.charge <= 0 && b.sees && !r.dying && r.state === 'up' && d > RM_BRUTE.far[0] && d < RM_BRUTE.far[1] && Math.abs(a) < 0.5) { b.st = 'charge'; b.at = 0; b.hit = false; rmSay(m, 'roar', { p: [b.x, b.y, 2] }); }
-            else if (v > 0.1) rmMount(m, b, to, d);
+            if (d < reach && Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dy) - b.yaw), Math.cos(Math.atan2(dx, dy) - b.yaw))) < 0.6 && rise < (b.low ? 0.6 : 1.15) && rise > -1.2 && !b.rest && !r.dying && r.state === 'up') { b.st = 'bite'; b.at = 0; rmSay(m, 'snarl', { p: [b.x, b.y, b.z + (b.low ? 0.5 : 1.6)], wild: b.wild > 0 }); }
+            else if (b.brute && b.charge <= 0 && b.sees && Math.abs(rise) < 0.5 && !r.dying && r.state === 'up' && d > RM_BRUTE.far[0] && d < RM_BRUTE.far[1] && Math.abs(a) < 0.5) { b.st = 'charge'; b.at = 0; b.hit = false; rmSay(m, 'roar', { p: [b.x, b.y, 2] }); }
+            else if (v > 0.1) rmMount(m, b, to, d, goal);
             // The last few of a wave do not dawdle.
             if (m.due === 0 && d > 9 && rmLiving(m) < 4) v *= 1.5;
         }
         b.yaw += Math.max(-quick * dt, Math.min(quick * dt, a)); b.go += ((v > 0.05 ? 1 : 0) - b.go) * Math.min(1, 6 * dt);
         const x = b.x, y = b.y, k = Math.exp(-6 * dt); b.x += (Math.sin(b.yaw) * v + b.push[0]) * dt; b.y += (Math.cos(b.yaw) * v + b.push[1]) * dt; b.push = b.push.map(p => p * k);
         // Apart from each other, off you, out of the walls.
-        for (const o of m.foes) { if (o === b || o.fall || o.climb) continue; const ex = b.x - o.x, ey = b.y - o.y, e = Math.hypot(ex, ey), g = b.low || o.low ? 0.6 : 0.74; if (e < g && e > 1e-4) { b.x += ex / e * (g - e) * 0.22; b.y += ey / e * (g - e) * 0.22; } }
-        for (const p of m.players) { if (p.state === 'gone' || p.state === 'out') continue; const e = Math.hypot(b.x - p.x, b.y - p.y); if (e < 0.72 && e > 1e-4) { b.x += (b.x - p.x) / e * (0.72 - e); b.y += (b.y - p.y) / e * (0.72 - e); } } rmFree(m.w, b, b.brute ? 0.4 : 0.28); if (b.low) { const h = { x: b.x + Math.sin(b.yaw) * 0.62, y: b.y + Math.cos(b.yaw) * 0.62 }, x0 = h.x, y0 = h.y; rmFree(m.w, h, 0.2); b.x += h.x - x0; b.y += h.y - y0; } if (rmIn(m.w, b.x, b.y) && !rmIn(m.w, x, y)) { b.x = x; b.y = y; } if (b.st === 'charge' && b.at > RM_BRUTE.wind + 0.15 && Math.hypot(b.x - x, b.y - y) < v * dt * 0.35) { b.st = 'stagger'; b.at = 1.6; b.charge = 6; b.jolt = [-0.6, 0, 0]; rmSay(m, 'crash', { p: [b.x, b.y, 1.2] }); }
-        const went = Math.max(0, (b.x - x) * Math.sin(b.yaw) + (b.y - y) * Math.cos(b.yaw)); b.way += went; b.ph += went / (b.low ? 0.62 : S.step * S.size * (1 + 1.05 * b.rage)); const heap = m.w.solids.some(q => q.kind === 'heap' && b.x > q.x0 && b.x < q.x1 && b.y > q.y0 && b.y < q.y1); b.z += ((heap ? 0.45 : 0) - b.z) * Math.min(1, 5 * dt);
-        if ((b.say -= dt * (1 + 2 * b.rage)) <= 0) { b.say = 3.5 + 7 * m.rnd(); rmSay(m, b.wild > 0 ? 'snarl' : 'groan', { p: [b.x, b.y, b.low ? 0.4 : 1.6], deep: b.kind === 'officer' || b.brute, wild: b.wild > 0 }); }
+        for (const o of m.foes) { if (o === b || o.fall || o.climb || o.wall || Math.abs(o.z - b.z) > 1) continue; const ex = b.x - o.x, ey = b.y - o.y, e = Math.hypot(ex, ey), g = b.low || o.low ? 0.6 : 0.74; if (e < g && e > 1e-4) { b.x += ex / e * (g - e) * 0.22; b.y += ey / e * (g - e) * 0.22; } }
+        for (const p of m.players) { if (p.state === 'gone' || p.state === 'out' || Math.abs(p.z - b.z) > 1.2) continue; const e = Math.hypot(b.x - p.x, b.y - p.y); if (e < 0.72 && e > 1e-4) { b.x += (b.x - p.x) / e * (0.72 - e); b.y += (b.y - p.y) / e * (0.72 - e); } } rmFree(m.w, b, b.brute ? 0.4 : 0.28); if (b.low) { const h = { x: b.x + Math.sin(b.yaw) * 0.62, y: b.y + Math.cos(b.yaw) * 0.62, z: b.z }, x0 = h.x, y0 = h.y; rmFree(m.w, h, 0.2); b.x += h.x - x0; b.y += h.y - y0; } if (rmIn(m.w, b.x, b.y, b.z) && !rmIn(m.w, x, y, b.z)) { b.x = x; b.y = y; } if (b.st === 'charge' && b.at > RM_BRUTE.wind + 0.15 && Math.hypot(b.x - x, b.y - y) < v * dt * 0.35) { b.st = 'stagger'; b.at = 1.6; b.charge = 6; b.jolt = [-0.6, 0, 0]; rmSay(m, 'crash', { p: [b.x, b.y, 1.2] }); }
+        const went = Math.max(0, (b.x - x) * Math.sin(b.yaw) + (b.y - y) * Math.cos(b.yaw)); b.way += went; b.ph += went / (b.low ? 0.62 : S.step * S.size * (1 + 1.05 * b.rage)); rmFooted(m, b, dt);
+        if ((b.say -= dt * (1 + 2 * b.rage)) <= 0) { b.say = 3.5 + 7 * m.rnd(); rmSay(m, b.wild > 0 ? 'snarl' : 'groan', { p: [b.x, b.y, b.z + (b.low ? 0.4 : 1.6)], deep: b.kind === 'officer' || b.brute, wild: b.wild > 0 }); }
     }
-    // Something low in its way: over it, slowly. The way across that leaves it nearest to where it is headed, with nothing more to climb behind it.
-    function rmMount(m, b, to, d) {
-        const l = Math.hypot(to[0], to[1]) || 1, u = [to[0] / l, to[1] / l], probe = b.low ? 0.95 : b.brute ? 0.55 : 0.42, x = b.x + u[0] * probe, y = b.y + u[1] * probe, on = m.w.solids.some(q => q.h <= RG_CLIMB && q.kind !== 'heap' && Math.hypot(x - Math.max(q.x0, Math.min(q.x1, x)), y - Math.max(q.y0, Math.min(q.y1, y))) < 0.16); if (!on) return;
+    // Something in its way. To the top of it or over what is higher than its chest: up the wall (rmScale). Low, and the ground goes on behind it: over it, slowly, the way across that leaves it nearest to where it is headed, with nothing more to climb behind it.
+    function rmMount(m, b, to, d, level) {
+        const l = Math.hypot(to[0], to[1]) || 1, u = [to[0] / l, to[1] / l], probe = b.low ? 0.95 : b.brute ? 0.55 : 0.42, x = b.x + u[0] * probe, y = b.y + u[1] * probe, ahead = rgIndex(m.w).at(x, y).s.filter(q => q.h > b.z + 0.45 && q.kind !== 'heap' && !(q.lo > b.z + 1.5) && Math.hypot(x - Math.max(q.x0, Math.min(q.x1, x)), y - Math.max(q.y0, Math.min(q.y1, y))) < 0.16), high = Math.max(0, ...ahead.map(q => q.h)); if (level > b.z + 0.4 && !ahead.length) { const D = rgIndex(m.w).at(x, y).d.map(q => rgDeck(q, x, y)).filter(z => z > b.z + 0.45 && z < level + 0.5); if (D.length) rmScale(m, b, u, Math.min(...D), level); return; }
+        if (!ahead.length || ahead.some(q => q.kind === 'sea')) return; if (b.z > 0.1 || high > RG_CLIMB || level > b.z + 0.4) { rmScale(m, b, u, high, level); return; }
         const a = Math.atan2(u[0], u[1]), far = Math.max(3, Math.min(8, l)), goal = [b.x + u[0] * far, b.y + u[1] * far], ways = []; for (const t of b.stuck ? [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.5, -1.5] : [0, 0.35, -0.35, 0.7, -0.7]) { const q = [Math.sin(a + t), Math.cos(a + t)], o = rgAcross(m.w, b.x, b.y, q, 4.4, 0.27); if (!o) continue; const X = b.x + q[0] * o.d, Y = b.y + q[1] * o.d, gx = goal[0] - X, gy = goal[1] - Y, g = Math.hypot(gx, gy) || 1e-6, cost = 2 * o.d + g + (rgAcross(m.w, X, Y, [gx / g, gy / g], Math.min(1.6, g), 0.27) ? 2.5 : 0); ways.push(Object.assign(o, { q, cost })); }
         // Of those, the first that really leads over something, not just past its corner: how high it is every 4 cm, from where to where.
         let best = null; for (const o of ways.sort((a, b) => a.cost - b.cost)) { const h = []; let e0 = -1, e1 = 0; for (let i = 0; i * 0.04 < o.d + 1.2; i++) { const P = i * 0.04, z = m.w.top ? m.w.top(b.x + o.q[0] * P, b.y + o.q[1] * P) : P > o.at + 0.27 && P < o.d - 0.32 ? o.h : 0; h.push(z > 2 ? 0 : z); if (z > 0.25 && z < 2 && P < o.d) { if (e0 < 0) e0 = P; e1 = P; } } if (e0 >= 0 && e1 - e0 > 0.1 && (b.stuck || (e1 - e0 < 2.4 && e0 < o.at + 0.6))) { best = Object.assign(o, { e0, e1: e1 + 0.04, tops: P => h[Math.max(0, Math.round(P / 0.04))] || 0 }); break; } } if (!best) return;
-        const X = b.x + best.q[0] * best.d, Y = b.y + best.q[1] * best.d; if (m.foes.some(o => o !== b && o.climb && Math.hypot(o.climb.to[0] - X, o.climb.to[1] - Y) < 0.7)) return;
+        const X = b.x + best.q[0] * best.d, Y = b.y + best.q[1] * best.d; if (m.foes.some(o => o !== b && o.climb && Math.hypot(o.climb.to[0] - X, o.climb.to[1] - Y) < 0.7)) return; if (rgStand(m.w, X, Y, 0.4) < -0.1) return;
         b.climb = { t: 0, O: rbOver(best.d, best.e0, best.e1, best.tops, b.S.side > 0 ? 0 : 1, b.low, b.S.size), h: best.h, from: [b.x, b.y], q: best.q, to: [X, Y], yaw: Math.atan2(best.q[0], best.q[1]) }; b.bite = 0; b.st = 'walk';
     }
     function rmClimb(m, b, dt) {
@@ -19534,8 +21113,8 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // On one leg nobody walks: over onto its face, and on from there by its arms.
     function rmTrip(m, b, dt) {
         const was = rbTrip(b.trip); if (!b.trip) Object.assign(b, { st: 'walk', wild: 0, hot: false, bold: false }); b.trip = Math.min(1, b.trip + dt / RM_TRIP); const now = rbTrip(b.trip), s = 0.49 * b.S.size * (now[1] - was[1]), k = Math.exp(-6 * dt);
-        b.x += Math.sin(b.yaw) * s + b.push[0] * dt; b.y += Math.cos(b.yaw) * s + b.push[1] * dt; b.push = b.push.map(v => v * k); b.go *= k; b.bite *= k; b.rage *= k; b.z *= k; rmFree(m.w, b, 0.28); if (was[0] < 0.9 && now[0] >= 0.9) rmSay(m, 'thump', { p: [b.x, b.y, 0.1] });
-        if (b.trip >= 1) Object.assign(b, { low: true, trip: 0, rest: 0.5, v: (0.62 + 0.3 * m.rnd()) * (1 + 0.02 * m.wave) * (b.lost & rmBits(7, 10) ? 0.7 : 1) });
+        b.x += Math.sin(b.yaw) * s + b.push[0] * dt; b.y += Math.cos(b.yaw) * s + b.push[1] * dt; b.push = b.push.map(v => v * k); b.go *= k; b.bite *= k; b.rage *= k; rmFooted(m, b, dt); rmFree(m.w, b, 0.28); if (was[0] < 0.9 && now[0] >= 0.9) rmSay(m, 'thump', { p: [b.x, b.y, b.z + 0.1] });
+        if (b.trip >= 1) Object.assign(b, { low: true, flat: 1, trip: 0, rest: 0.5, v: (0.62 + 0.3 * m.rnd()) * (1 + 0.02 * m.wave) * (b.lost & rmBits(7, 10) ? 0.7 : 1) });
     }
     // n: the bones that come off; d: which way the blow went, f 0–1: how hard. Told with where, so that every tab can let the piece fly.
     function rmTear(r, m, b, n, d, f) {
@@ -19543,17 +21122,17 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         if (j > 11 && !b.fall && !b.low) { b.lame = true; const c = b.climb; if (c && c.t < c.O.tb) c.back = true; }
     }
     function rmLie(m, b, dt) {
-        const f = b.fall, was = f.u, k = Math.exp(-3.5 * dt); f.u = Math.min(1, f.u + dt / f.T); b.x += b.push[0] * dt; b.y += b.push[1] * dt; b.push = b.push.map(v => v * k); b.jolt = b.jolt.map(v => v * Math.exp(-6 * dt)); b.bite = Math.max(0, b.bite - 4 * dt); b.rage = Math.max(0, b.rage - 3 * dt); if (b.on !== undefined) { if (!b.sink) b.z = b.z0 + (b.on - b.z0) * pcEase(Math.min(1, f.u * 1.1)); } else if (!b.sink && b.z > 0) { b.v3 = (b.v3 || 0) + 9 * dt; b.z = Math.max(0, b.z - b.v3 * dt); } if (b.slide) { const s = pcEase(f.u) - pcEase(was), left = Math.max(1e-6, 1 - pcEase(was)); b.x += (b.slide[0] - b.x) * s / left; b.y += (b.slide[1] - b.y) * s / left; if (f.u >= 1) b.slide = null; } else if (f.u < 1 && b.on === undefined) rmFree(m.w, b, 0.3); if (was < 0.82 && f.u >= 0.82) f.thud = true;
+        const f = b.fall, was = f.u, k = Math.exp(-3.5 * dt); f.u = Math.min(1, f.u + dt / f.T); b.x += b.push[0] * dt; b.y += b.push[1] * dt; b.push = b.push.map(v => v * k); b.jolt = b.jolt.map(v => v * Math.exp(-6 * dt)); b.bite = Math.max(0, b.bite - 4 * dt); b.rage = Math.max(0, b.rage - 3 * dt); if (b.on !== undefined) { if (!b.sink) b.z = b.z0 + (b.on - b.z0) * pcEase(Math.min(1, f.u * 1.1)); } else if (!b.sink) { b.tilt *= Math.exp(-7 * dt); const g = Math.max(0, rgStand(m.w, b.x, b.y, b.z + 0.3, 0.1)); if (b.z > g + 0.01) { b.v3 = (b.v3 || 0) + 9 * dt; b.z = Math.max(g, b.z - b.v3 * dt); } else { b.v3 = 0; b.z = g; } b.floor = g; } if (b.slide) { const s = pcEase(f.u) - pcEase(was), left = Math.max(1e-6, 1 - pcEase(was)); b.x += (b.slide[0] - b.x) * s / left; b.y += (b.slide[1] - b.y) * s / left; if (f.u >= 1) b.slide = null; } else if (f.u < 1 && b.on === undefined) rmFree(m.w, b, 0.3); if (was < 0.82 && f.u >= 0.82) f.thud = true;
     }
     function rmBitten(r, b, d) {
         if (r.dying) return; if (b.brute) { const k = RM_BRUTE.push / d; r.vx += (r.x - b.x) * k; r.vy += (r.y - b.y) * k; r.vz = 1.6; }
-        rmHurt(r, RM_BITE.hurt * (b.brute ? RM_BRUTE.hurt / RM_BITE.hurt : b.kind === 'officer' ? 1.4 : b.low ? 0.6 : 1) * (r.tough || 1), [b.x, b.y, 1.5], 'bitten');
+        rmHurt(r, RM_BITE.hurt * (b.brute ? RM_BRUTE.hurt / RM_BITE.hurt : b.kind === 'officer' ? 1.4 : b.low ? 0.6 : 1) * (r.tough || 1), [b.x, b.y, b.z + 1.5], 'bitten');
     }
     // n of your health, from p; what to tell of it.
     function rmHurt(r, n, p, k) {
-        if (r.dying || r.over || r.state !== 'up' || r.away) return; r.hp -= n; r.sore = 5; rgSay(r, k, { p, n, side: ((p[0] - r.x) * Math.cos(r.yaw) - (p[1] - r.y) * Math.sin(r.yaw)) / (Math.hypot(p[0] - r.x, p[1] - r.y) || 1) });
+        if (r.dying || r.over || r.state !== 'up' || r.away) return; r.hp -= n; r.sore = RM_HEAL[0]; rgSay(r, k, { p, n, side: ((p[0] - r.x) * Math.cos(r.yaw) - (p[1] - r.y) * Math.sin(r.yaw)) / (Math.hypot(p[0] - r.x, p[1] - r.y) || 1) });
         if (r.hp <= 0 && r.spare > 0) { r.spare--; r.hp = 50; r.sore = 1; r.match.foes.forEach(q => { const e = Math.hypot(q.x - r.x, q.y - r.y); if (!q.fall && !q.climb && e < 3.5) { q.st = 'stagger'; q.at = 1.6; q.bite = 0; q.push = [(q.x - r.x) / e * 5, (q.y - r.y) / e * 5]; } }); rgSay(r, 'spare'); return; }
-        if (r.hp <= 0 && r.match.players.length > 1) { Object.assign(r, { hp: 0, state: 'down', bleed: RM_DOWN, help: 0, act: { k: 'down', t: 0, T: 1e9 }, toss: null, reload: 0, load: null, vx: 0, vy: 0 }); rmSay(r.match, 'fallen', { seat: r.seat, p: [r.x, r.y, 0.6] }); return; }
+        if (r.hp <= 0 && r.match.players.length > 1) { Object.assign(r, { hp: 0, state: 'down', bleed: RM_DOWN, help: 0, act: { k: 'down', t: 0, T: 1e9 }, toss: null, mend: null, reload: 0, load: null, vx: 0, vy: 0 }); rmSay(r.match, 'fallen', { seat: r.seat, p: [r.x, r.y, 0.6] }); return; }
         if (r.hp <= 0) { r.hp = 0; r.dying = 1.6; r.act = { k: 'dead', t: 0, T: 99 }; rgSay(r, 'overrun'); }
     }
     // A helmet on its way: it flies, bounces, lies there a while.
@@ -19567,7 +21146,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // Between the last two steps. Answers what is to be drawn: rblCrowd's list. Each keeps its own look from picture to picture.
     function rmShow(m) {
         const k = Math.min(1, m.acc / RM_TICK), mix = (a, b) => a + (b - a) * k; m.pic = (m.pic || 0) + 1;
-        m.foes.forEach(b => { const w = b.was, turn = Math.atan2(Math.sin(b.yaw - w.yaw), Math.cos(b.yaw - w.yaw)); Object.assign(b.look, { x: mix(w.x, b.x), y: mix(w.y, b.y), z: mix(w.z, b.z), yaw: w.yaw + turn * k, way: mix(w.way, b.way), t: mix(w.t, b.t), go: mix(w.go, b.go), bite: mix(w.bite, b.bite), jolt: b.jolt.map((v, i) => mix(w.jolt[i], v)), fall: b.fall ? { u: mix(w.u, b.fall.u), way: b.fall.way, s: b.fall.s } : null, S: b.S, ph: mix(w.ph, b.ph), rage: mix(w.rage, b.rage), crawl: b.trip > 0 ? mix(w.trip, b.trip) : b.low ? 1 : 0, lost: b.lost, climb: b.climb ? { O: b.climb.O, t: mix(w.c, b.climb.t) } : b.hung || null, skin: b.skin, dye: b.dye, legs: b.legs, worn: b.worn, cuts: b.cuts }); });
+        m.foes.forEach(b => { const w = b.was, turn = Math.atan2(Math.sin(b.yaw - w.yaw), Math.cos(b.yaw - w.yaw)); Object.assign(b.look, { x: mix(w.x, b.x), y: mix(w.y, b.y), z: mix(w.z, b.z), yaw: w.yaw + turn * k, way: mix(w.way, b.way), t: mix(w.t, b.t), go: mix(w.go, b.go), bite: mix(w.bite, b.bite), jolt: b.jolt.map((v, i) => mix(w.jolt[i], v)), fall: b.fall ? { u: mix(w.u, b.fall.u), way: b.fall.way, s: b.fall.s } : null, S: b.S, ph: mix(w.ph, b.ph), rage: mix(w.rage, b.rage), crawl: b.trip > 0 ? mix(w.trip, b.trip) : b.low ? 1 : b.wall || w.flat > 0.01 ? mix(w.flat, b.flat) : 0, tilt: mix(w.tilt, b.tilt), lost: b.lost, climb: b.climb ? { O: b.climb.O, t: mix(w.c, b.climb.t) } : b.hung || null, skin: b.skin, dye: b.dye, legs: b.legs, worn: b.worn, cuts: b.cuts }); });
         m.hats.forEach(h => Object.assign(h.look, { x: mix(h.was[0], h.x), y: mix(h.was[1], h.y), z: mix(h.was[2], h.z), m: h.m, skin: 4 }));
         return m.foes.map(b => b.look).concat(m.hats.map(h => h.look));
     }
@@ -19575,7 +21154,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // ── Cards ─────────────────────────────────────────────────────────
     // After each wave three are dealt, you take one (1–3), 4 deals anew, three times a run. RM_CARDS: { name, say, most: how often, wave: from which on, put(r): what it does, or tune(G): what it
     // changes in every gun }.
-    const RM_OUT = 10, RM_REST = 13, rmTune = (r, f) => r.arms.forEach(a => { r.guns[a] = Object.assign({}, rgGun(r, a), f(rgGun(r, a))); }), rmArm = (r, a) => { r.guns[a] = Object.assign({}, RG_GUNS[a]); r.tuned = r.tuned || []; r.tuned.forEach(f => Object.assign(r.guns[a], f(r.guns[a]))); r.arms.push(a); rgTake(r, a); };
+    const RM_OUT = 10, RM_REST = 13, rmTune = (r, f) => r.arms.forEach(a => { r.guns[a] = Object.assign({}, rgGun(r, a), f(rgGun(r, a))); }), rmArm = (r, a) => { r.guns[a] = Object.assign({}, RG_GUNS[a]); r.tuned = r.tuned || []; r.tuned.forEach(f => Object.assign(r.guns[a], f(r.guns[a]))); r.arms.push(a); r.bag[a] = RG_GUNS[a].gets; rgTake(r, a); };
     const rmAll = (r, f) => { rmTune(r, f); (r.tuned = r.tuned || []).push(f); r.gun = rgGun(r, r.arm); };
     const RM_CARDS = {
         shotgun: { name: 'Shotgun', say: 'A round cloud of pellets. Close by, one blast drops several.', most: 1, wave: 1, gun: true, put: r => rmArm(r, 'shotgun') },
@@ -19588,7 +21167,8 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         heart:   { name: 'Strong heart', say: '35 more health.', most: 3, put: r => { r.most += 35; r.hp += 35; } },
         coat:    { name: 'Padded sleeves', say: 'Bites take a quarter less.', most: 2, put: r => { r.tough = (r.tough || 1) * 0.75; } },
         feed:    { name: 'Adrenaline', say: 'Everyone you put down gives you 4 health.', most: 2, put: r => { r.feed = (r.feed || 0) + 4; } },
-        pouch:   { name: 'Grenade pouch', say: 'Two more grenades, and room for them.', most: 2, put: r => { r.nades.most += 2; r.nades.n = Math.min(r.nades.most, r.nades.n + 2); } },
+        pouch:   { name: 'Grenade pouch', say: 'Three grenades now, and one more wherever you find some.', most: 2, put: r => { r.pins = (r.pins || 0) + 1; r.nades.n = Math.min(r.nades.most, r.nades.n + 3); } },
+        pockets: { name: 'Deep pockets', say: 'You take half as much again from every bag and box.', most: 2, put: r => { r.more = (r.more || 1) + 0.5; } },
         spare:   { name: 'Second wind', say: 'Once, you get back up at half health.', most: 1, wave: 2, put: r => { r.spare = 1; } },
         legs:    { name: 'Light boots', say: 'You move 12% faster.', most: 2, put: r => { r.fleet = (r.fleet || 1) * 1.12; } },
         blade:   { name: 'Long blade', say: 'The knife reaches further and cuts twice as deep.', most: 1, put: r => { r.blade = 2; } },
@@ -19618,7 +21198,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         for (const b of m.foes) {
             const L = b.look; if (L.x === undefined || (L.fall && L.fall.u > 0.5) || (but && but.includes(b))) continue;
             // Nowhere near?
-            const cx = L.x - ox, cy = L.y - oy, cz = (L.crawl > 0.5 ? 0.3 : 0.95) + L.z - oz, s = cx * dx + cy * dy + cz * dz; if (s < -1.2 || s > far + 1.2 || (cx - dx * s) ** 2 + (cy - dy * s) ** 2 + (cz - dz * s) ** 2 > 1.8225) continue;
+            const cx = L.x - ox, cy = L.y - oy, cz = (L.crawl > 0.5 ? L.tilt > 0.5 ? 0.1 : 0.3 : 0.95) + L.z - oz, s = cx * dx + cy * dy + cz * dz; if (s < -1.2 || s > far + 1.2 || (cx - dx * s) ** 2 + (cy - dy * s) ** 2 + (cz - dz * s) ** 2 > 1.8225) continue;
             // An arm before the face does not save the head, nor a chest it was just thrown back behind.
             const C = rmParts(m, b); let near = -1, at = 0, face = -1, fat = 0;
             for (let k = 0, i = 0; k < RM_PARTS.length; k++, i += 8) {
@@ -19650,24 +21230,24 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         return head && what === 'flesh';
     }
     function rmKill(r, m, b, d, ahead, head, big) {
-        const back = ahead < -0.25 ? (head || big ? 0.8 : 0.45) : ahead > 0.25 ? 0 : 0.4, [over, flat] = rbTrip(b.trip); b.st = 'dead'; if (b.trip) { b.trip = 0; b.low = b.low || flat > 0; } if (b.climb) { const c = b.climb, O = c.O, p = O.at(Math.min(c.t, O.T)).p; b.hung = c; if (O.e1 - O.e0 > 0.9 && p > O.e0 + 0.15 && p < O.e1 - 0.1) { b.on = O.top(p); b.z0 = b.z; } else { const over = p >= (O.e0 + O.e1) / 2, P = over ? O.end : Math.max(0, Math.min(p, O.e0 - 0.32)); b.off = over ? 1 : -1; b.slide = [c.from[0] + c.q[0] * P, c.from[1] + c.q[1] * P]; } } b.climb = null; b.wild = 0; b.fall = { u: 0, T: 0.85 + 0.3 * m.rnd(), way: b.off || (m.rnd() < back ? -1 : 1), s: m.rnd() < 0.5 ? -1 : 1 }; if (over && !b.low) Object.assign(b.fall, { u: 0.9 * over, way: 1, s: b.S.side > 0 ? 1 : -1 }); b.push = [d[0], d[1]].map(v => v * (big ? 3.4 : 1.5)); const y = r.tally; y.down++; if (r.feed && !r.dying && r.state === 'up') r.hp = Math.min(r.most, r.hp + r.feed); if (b.brute) y.bossed++; if (head) y.heads++; if (b.kind === 'officer') y.officers++;
-        const pts = Math.round((r.pay || 1) * (b.brute ? 1000 : b.kind === 'officer' ? 250 : b.rage > 0.5 ? 90 : b.low ? 40 : 50) * (head ? 2 : 1) * rgMult(r.streak, 8)); r.score += pts; rmSay(m, 'down', { by: r.seat, b, head, pts });
+        const back = ahead < -0.25 ? (head || big ? 0.8 : 0.45) : ahead > 0.25 ? 0 : 0.4, [over, flat] = rbTrip(b.trip); b.st = 'dead'; if (b.trip) { b.trip = 0; b.low = b.low || flat > 0; } if (b.climb) { const c = b.climb, O = c.O, p = O.at(Math.min(c.t, O.T)).p; b.hung = c; if (O.e1 - O.e0 > 0.9 && p > O.e0 + 0.15 && p < O.e1 - 0.1) { b.on = O.top(p); b.z0 = b.z; } else { const over = p >= (O.e0 + O.e1) / 2, P = over ? O.end : Math.max(0, Math.min(p, O.e0 - 0.32)); b.off = over ? 1 : -1; b.slide = [c.from[0] + c.q[0] * P, c.from[1] + c.q[1] * P]; } } if (b.wall) { b.x -= b.wall.u[0] * 0.25; b.y -= b.wall.u[1] * 0.25; b.wall = null; } b.climb = null; b.wild = 0; b.fall = { u: 0, T: 0.85 + 0.3 * m.rnd(), way: b.off || (m.rnd() < back ? -1 : 1), s: m.rnd() < 0.5 ? -1 : 1 }; if (over && !b.low) Object.assign(b.fall, { u: 0.9 * over, way: 1, s: b.S.side > 0 ? 1 : -1 }); b.push = [d[0], d[1]].map(v => v * (big ? 3.4 : 1.5)); const y = r.tally; y.down++; if (r.feed && !r.dying && r.state === 'up') r.hp = Math.min(r.most, r.hp + r.feed); if (b.brute) y.bossed++; if (head) y.heads++; if (b.kind === 'officer') y.officers++;
+        const pts = Math.round((r.pay || 1) * (b.brute ? 1000 : b.kind === 'officer' ? 250 : b.rage > 0.5 ? 90 : b.low ? 40 : 50) * (head ? 2 : 1) * rgMult(r.streak, 8)); r.score += pts; rmSay(m, 'down', { by: r.seat, b, head, pts }); rlSpill(m, b);
     }
     // An explosion: k 0–1 how near, n what it takes there, from where. The helmet goes, whoever is left reels; who dies of it flies, and close by not in one piece. 1: that was the end.
     function rmBlast(r, m, b, k, n, from) {
         const l = Math.hypot(b.x - from[0], b.y - from[1]) || 1, d = [(b.x - from[0]) / l, (b.y - from[1]) / l, 0.3], f = [Math.sin(b.yaw), Math.cos(b.yaw)], ahead = d[0] * f[0] + d[1] * f[1]; if (b.fall) { b.push = b.push.map((v, i) => v + d[i] * 5 * k); return 0; }
         b.jolt = [0.9 * ahead, 0.9 * (d[0] * f[1] - d[1] * f[0]), 0.8 * (m.rnd() - 0.5)]; if (b.hat > 0 && k > 0.3) { b.hat = 0; b.worn = 1; rmFling(m, b, d); } b.hp -= n * (b.worn ? 0.6 : 1); if (b.brute) b.head = Math.min(b.head, Math.max(1, Math.ceil(b.heads * b.hp / b.full)));
         const L = [rmBits(7, 8), rmBits(10, 11), rmBits(13, 14), rmBits(16, 17), rmBits(6, 7, 8), rmBits(9, 10, 11), rmBits(12, 13, 14), rmBits(4, 5)], off = most => { for (let i = 0; i < most; i++) rmTear(r, m, b, L[Math.floor(m.rnd() * (b.hp > 0 ? 7 : 8))], d, 0.4 + 0.6 * k); };
-        if (b.hp > 0) { if (!b.climb) b.push = b.push.map((v, i) => v + d[i] * (2 + 7 * k) * (b.brute ? 0.3 : 1)); b.st = 'stagger'; b.at = 0.5 + 1.1 * k; b.bite = 0; if (k > 0.25 && !b.brute && m.rnd() < 0.45) off(1); return 0; }
-        if (k > 0.3 && !b.brute) { off(k > 0.6 ? 3 : 1); rmSay(m, 'gore', { p: [b.x, b.y, 1], d }); }
-        rmKill(r, m, b, d, ahead, false, true); b.push = [d[0], d[1]].map(v => v * (2.5 + 8 * k)); b.z = Math.max(b.z, 0.02); b.v3 = -(1 + 4 * k); return 1;
+        if (b.hp > 0) { if (b.wall && k > 0.2) { b.x -= b.wall.u[0] * 0.4; b.y -= b.wall.u[1] * 0.4; b.wall = null; } if (!b.climb) b.push = b.push.map((v, i) => v + d[i] * (2 + 7 * k) * (b.brute ? 0.3 : 1)); b.st = 'stagger'; b.at = 0.5 + 1.1 * k; b.bite = 0; if (k > 0.25 && !b.brute && m.rnd() < 0.45) off(1); return 0; }
+        if (k > 0.3 && !b.brute) { off(k > 0.6 ? 3 : 1); rmSay(m, 'gore', { p: [b.x, b.y, b.z + 1], d }); }
+        rmKill(r, m, b, d, ahead, false, true); b.push = [d[0], d[1]].map(v => v * (2.5 + 8 * k)); b.z += 0.02; b.v3 = -(1 + 4 * k); return 1;
     }
     // The helmet comes off the way the shot went, spinning.
     function rmFling(m, b, d) { rbPose(RM_ROW, 0, b.look.S ? b.look : b); const h = RB.head * 12, s = b.S.size, p = rmPut(RB.head, [0, 0, 1.7]); m.hats.push({ w: m.w, x: p[0], y: p[1], z: p[2], was: p.slice(), v: [d[0] * 2.2 + m.rnd() - 0.5, d[1] * 2.2 + m.rnd() - 0.5, 2.6 + m.rnd()], spin: [(m.rnd() - 0.3) * 16, (m.rnd() - 0.5) * 14, (m.rnd() - 0.5) * 9], m: [0, 1, 2, 4, 5, 6, 8, 9, 10].map(i => RM_ROW[h + i]), t: 0, still: false, look: {}, size: s }); if (m.hats.length > 4) m.hats.shift(); }
     // The knife: who stands before you, near enough. It fells a walker, only shakes an officer.
     function rmCut(r, m) {
-        const f = [Math.sin(r.yaw), Math.cos(r.yaw)]; let near = null, best = 1.75 + (r.blade ? 0.35 : 0); for (const b of m.foes) { const x = b.x - r.x, y = b.y - r.y, d = Math.hypot(x, y); if (!b.fall && d < best && x * f[0] + y * f[1] > 0.5 * d) { near = b; best = d; } } if (!near) return null;
-        const d = [f[0], f[1], 0], p = [near.x - f[0] * 0.16, near.y - f[1] * 0.16, near.low ? 0.3 : 1.32]; rbPose(RM_ROW, 0, near.look); const q = { b: near, part: [2, 0, 0, 0, 1], p, rest: rmBack(2, p) }; rmHit(r, m, q, d, 'knife'); if (!near.fall && !near.brute) { near.st = 'stagger'; near.at = 0.9; near.bite = 0; if (!near.climb) near.push = [f[0] * 2.4, f[1] * 2.4]; } return q;
+        const f = [Math.sin(r.yaw), Math.cos(r.yaw)]; let near = null, best = 1.75 + (r.blade ? 0.35 : 0); for (const b of m.foes) { const x = b.x - r.x, y = b.y - r.y, d = Math.hypot(x, y); if (!b.fall && d < best && Math.abs(b.z - r.z) < 1.5 && x * f[0] + y * f[1] > 0.5 * d) { near = b; best = d; } } if (!near) return null;
+        const d = [f[0], f[1], 0], p = [near.x - f[0] * 0.16, near.y - f[1] * 0.16, near.z + (near.low ? 0.3 : 1.32)]; rbPose(RM_ROW, 0, near.look); const q = { b: near, part: [2, 0, 0, 0, 1], p, rest: rmBack(2, p) }; rmHit(r, m, q, d, 'knife'); if (!near.fall && !near.brute) { near.st = 'stagger'; near.at = 0.9; near.bite = 0; if (!near.climb) near.push = [f[0] * 2.4, f[1] * 2.4]; } return q;
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -19680,7 +21260,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // r.nades { n, most }, r.toss { k, t, T, low }: the grenades you have, and what your hands do with one (range-ui.js draws that). r.air: those thrown.
     // m.things: { kind: 'barrel' | 'car', i, x, y, yaw, hp, fuse: s left once it burns, gone }.
     // Seconds and metres: pulling the pin, the throw, the empty hand down again before your gun comes back; how fast it leaves the hand, overarm and low; how much higher than you look; how long it burns.
-    const RX_NADE = { most: 3, pull: 0.45, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 2.2 };
+    const RX_NADE = { gets: 3, most: 8, pull: 0.45, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 2.2 };
     // How far each reaches, what it does in the middle, how much of that to you: next to a car that goes up you are badly hurt, not dead.
     const RX_BLAST = { nade: { r: 5.5, hurt: 340, own: 0.27 }, barrel: { r: 5, hurt: 320, own: 0.27 }, car: { r: 7.5, hurt: 640, own: 0.12 } };
     // What a barrel and a car take, in a bullet's damage; how long a car burns; damage that takes a second off that.
@@ -19689,7 +21269,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     function rxNew(m) {
         m.things = (m.w.things || []).map(t => Object.assign({ hp: t.kind === 'car' ? RX_CAR : RX_BARREL, fuse: 0, gone: false, say: 0 }, t)); m.booms = []; m.burns = [];
     }
-    function rxJoin(p) { p.nades = { n: RX_NADE.most, most: RX_NADE.most }; p.toss = null; p.air = []; }
+    function rxJoin(p) { p.nades = { n: RX_NADE.gets, most: RX_NADE.most }; p.toss = null; p.air = []; }
     function rxHands(r, dt, inp) {
         const m = r.match; rxToss(r, dt, inp || {});
         r.air = r.air.filter(g => { rxFly(r, g, dt); if ((g.fuse -= dt) > 0) return true; (m.boom || rxBoom)(r, m, g.p, 'nade'); return false; });    // m.boom: what a blast does where it is not the dead who are hit
@@ -19698,7 +21278,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         for (const t of m.things) {
             if (t.gone || !(t.fuse > 0)) continue; t.fuse -= dt;
             if (t.kind === 'car' && t.fuse > 0) { if ((t.say -= dt) <= 0) { t.say = 0.42; rmSay(m, 'blaze', { p: [t.x, t.y, 1], u: rxHeat(t) }); } if (t.fuse < 1.1 && !t.whine) { t.whine = true; rmSay(m, 'whine', { p: [t.x, t.y, 1] }); } }
-            if (t.fuse <= 0) { t.gone = true; if (t.kind === 'barrel') { m.w.solids = m.w.solids.filter(s => s.thing !== t.i); m.ways.redo(t.x, t.y); m.flood = 0; } (m.boom || rxBoom)(t.by || m.players[0], m, [t.x, t.y, 0.5], t.kind); }
+            if (t.fuse <= 0) { t.gone = true; if (t.kind === 'barrel') { m.w.solids = m.w.solids.filter(s => s.thing !== t.i); m.ways.redo(t.x, t.y); m.flood = 0; m.loot.forEach(l => { l.far = null; }); } (m.boom || rxBoom)(t.by || m.players[0], m, [t.x, t.y, 0.5], t.kind); }
         }
         m.booms = m.booms.filter(b => (b.t += dt) < 3); m.burns.forEach(b => { b.t += dt; });
     }
@@ -19720,14 +21300,14 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     }
     // Where it leaves the hand, and how: so that it comes down where you look, as hard as that takes and no harder; at your feet it is let drop. Further than you can throw: as far as you can.
     function rxAim(r, low) {
-        const e = rgEye(r), o = [r.x, r.y, e], d = rgDir(r.yaw, r.pitch), hit = rgCast(r.w, o, d), far = hit.kind === 'roof' ? 40 : Math.min(40, hit.d), near = Math.min(1, far * Math.hypot(d[0], d[1]) / 1.6), s = Math.sin(r.yaw), c = Math.cos(r.yaw), at = [r.x + (0.2 * c + 0.45 * s) * near + 0.3 * s * (1 - near), r.y + (0.45 * c - 0.2 * s) * near + 0.3 * c * (1 - near), e + (low ? -0.5 : 0.05) - 0.3 * (1 - near)], p = r.w.top(at[0], at[1]) > at[2] - 0.05 ? [r.x, r.y, e - 0.1] : at;
+        const e = rgEye(r), o = [r.x, r.y, e], d = rgDir(r.yaw, r.pitch), hit = rgCast(r.w, o, d), far = hit.kind === 'roof' ? 40 : Math.min(40, hit.d), near = Math.min(1, far * Math.hypot(d[0], d[1]) / 1.6), s = Math.sin(r.yaw), c = Math.cos(r.yaw), at = [r.x + (0.2 * c + 0.45 * s) * near + 0.3 * s * (1 - near), r.y + (0.45 * c - 0.2 * s) * near + 0.3 * c * (1 - near), e + (low ? -0.5 : 0.05) - 0.3 * (1 - near)], p = rgTop(r.w, at[0], at[1], at[2]) > at[2] - 0.05 ? [r.x, r.y, e - 0.1] : at;
         const x = r.x + d[0] * far - p[0], y = r.y + d[1] * far - p[1], z = e + d[2] * far - p[2], l = Math.hypot(x, y), most = low ? RX_NADE.slow : RX_NADE.fast, up = Math.max(Math.min(0.32, (low ? 0.05 : 0.024) * l), r.pitch + 0.12), t = Math.tan(Math.min(1.35, up)), drop = l * t - z, v = drop > 0.05 ? Math.min(most, Math.sqrt(4.9 * l * l * (1 + t * t) / drop)) : most, q = v / Math.sqrt(1 + t * t), k = 0.5 * Math.min(1, l / 5);
         return { p, v: l < 0.35 ? [0.3 * r.vx * near, 0.3 * r.vy * near, 0] : [x / l * q + k * r.vx, y / l * q + k * r.vy, q * t] };
     }
     // ── In the air ────────────────────────────────────────────────────
     // Falls, bounces off what stands there and off the living, and lies soon: a pound of steel on a road, not a ball. Answers what it struck in this step: how fast, or 0.
     function rxFly(r, g, dt) {
-        let struck = 0; const w = r.w, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, top = w.top; if (g.still) return 0;
+        let struck = 0; const w = r.w, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, top = (x, y) => rgTop(w, x, y, g.p[2]); if (g.still) return 0;
         for (let i = 0; i < n && !g.still; i++) {
             const [x, y, z] = g.p, v = g.v; v[2] -= 9.8 * h; const X = x + v[0] * h, Y = y + v[1] * h, Z = z + v[2] * h, t = top(X, Y) + 0.04;
             if (Z >= t) { g.p = [X, Y, Z]; continue; }
@@ -19785,7 +21365,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             // A barrel that was hit spits where the hole is.
             if (q.kind === 'barrel' && !q.gone && q.hp < RX_BARREL) G.blaze.push([q.x, q.y, 0.84, -0.3]);
         });
-        m.burns.forEach(b => { const a = 0.86 * Math.min(1, b.t * 8), z = Math.max(0.014, b.p[2] < 0.3 ? 0.014 : 0.014); puffs.push([b.p[0], b.p[1], z, b.s, 0.006, 0.006, 0.007, a, 0, 0, 1, 0], [b.p[0], b.p[1], z + 0.001, b.s * 1.25, 0.008, 0.008, 0.009, a * 0.7, 0, 0, 1, 5 + b.turn]); });
+        m.burns.forEach(b => { const a = 0.86 * Math.min(1, b.t * 8), z = 0.014 + (b.on === undefined ? (b.on = Math.max(0, rgTop(r.w, b.p[0], b.p[1], b.p[2]))) : b.on); puffs.push([b.p[0], b.p[1], z, b.s, 0.006, 0.006, 0.007, a, 0, 0, 1, 0], [b.p[0], b.p[1], z + 0.001, b.s * 1.25, 0.008, 0.008, 0.009, a * 0.7, 0, 0, 1, 5 + b.turn]); });
         // Those in the air; and while one is aimed, its way and where it comes down.
         cam.things = m.players.flatMap(q => q.air || []).map(g => ({ mesh: 'nade', p: g.p, m: g.m, s: 1 }));
         if (r.toss && r.toss.k === 'hold') {
@@ -19810,6 +21390,592 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         if (e.k === 'blaze') { sndPlay('crackle', 0.4 + 0.6 * e.u, '', ear); return true; }
         if (e.k === 'whine') { sndPlay('whine', 1, '', ear); return true; }
         return false;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — SUPPLIES (the ammunition you carry, what lies about, and who else comes for it; for the matches of range-match.js and range-teams.js)
+    // ═══════════════════════════════════════════════════════════════════
+    // p.bag: { gun: rounds }: what a player carries besides those in his guns; p.open 0–1: how far he is with opening a box. m.loot: what lies about: { id, kind, x, y, z, t: s since it was laid down or let go,
+    // lit: s its flare still burns, who: a bit for each seat that has had his share, open: somebody has opened it, done: s since there is nothing more in it (under 0: it still stands there), gift: the special gun in a box from a plane, or with whoever fell with one: left: its rounds }.
+    //   rlNew, rlPack, rlGive     nothing there yet; a bag to begin with; a share of everything into it
+    //   rlLay, rlSpill            something is left somewhere; what one of the dead leaves
+    //   rlCache, rlAir            the box after a wave; one from a plane
+    //   rlTick, rlTake            all of it on by dt: landed, burnt down, walked over, opened; what whoever took it gets
+    //   rlCall, rlLed             a flare calls the dead; where one it has called goes
+    //   rlRow, rlFrom             one of them as it is sent, and back (range-net.js)
+    //   rlEvent, rlHear, rlPrint  how it sounds and reads; how it looks: range-cargo.js
+    // share: of the most each of your guns has room for, by how much you have: 1.4 of that with nothing left, 0.3 of it with plenty (rlPart); nades, kits: with it; lasts: s it lies there; burns: s its flare calls them. A box is opened by hand, the rest you walk over.
+    const RL_KINDS = {
+        bag: { share: 0.08, nades: 0, kits: 0, lasts: 35 }, med: { share: 0, nades: 0, kits: 1, lasts: 45 }, kit: { share: 0.14, nades: 1, kits: 0, lasts: 50 }, sack: { share: 0.3, nades: 2, kits: 1, lasts: 90 }, fallen: { share: 0.3, nades: 0, kits: 0, lasts: 30 },
+        cache: { box: true, share: 0.22, nades: 1, kits: 1, lasts: 600, burns: 50 }, drop: { box: true, share: 0.4, nades: 2, kits: 1, lasts: 150, burns: 55 }
+    }, RL_NAMES = Object.keys(RL_KINDS), RL_MOST = 5;
+    // Metres: you walk over one, you open one; s that takes; how long a box falls, from how high; how far off they still notice a flare; how near you may come before those round it turn on you.
+    const RL_NEAR = 1, RL_HAND = 1.7, RL_OPEN = 1.4, RL_FALL = 9, RL_HIGH = 34, RL_HEARD = 27, RL_WAKE = 7;
+    const rlHigh = l => (l.kind === 'drop' && l.t < RL_FALL ? RL_HIGH * (1 - l.t / RL_FALL) : 0), rlHad = (l, p) => !!(l.who >> p.seat & 1), rlAble = p => p.state === 'up' && !p.dying && !p.away && !p.over, rlFar = (l, p) => Math.hypot(p.x - l.x, p.y - l.y);
+
+    // ── What you carry ────────────────────────────────────────────────
+    function rlPack(p) { p.bag = {}; p.open = 0; p.arms.forEach(a => { if (!RG_GUNS[a].nade) p.bag[a] = RG_GUNS[a].gets; }); }
+    // Answers what went in: [[gun or nade, how many]]; null: there is no room for any of it. p.more: a card's (RM_CARDS): how much more he finds, p.pins: how many grenades more. Special guns get theirs from planes only.
+    function rlGive(p, share, nades, kits = 0) {
+        const got = []; for (const a in p.bag) { if (RG_SPECIAL.includes(a)) continue; const G = RG_GUNS[a], n = Math.min(G.keep - p.bag[a], Math.round(G.keep * share * (p.more || 1))); if (n > 0) { p.bag[a] += n; got.push([a, n]); } }
+        const n = Math.min(p.nades.most - p.nades.n, nades && nades + (p.pins || 0)); if (n > 0) { p.nades.n += n; got.push(['nade', n]); } const k = Math.min(RG_KIT.most - p.kits.n, kits); if (k > 0) { p.kits.n += k; got.push(['kit', k]); } return got.length ? got : null;
+    }
+    // The special gun of a box: in his hands at once, in place of the last one. Three to draw from, not the one he has.
+    const rlGift = (m, p) => { const l = RG_SPECIAL.filter(a => !p || !p.arms.includes(a)); return l[Math.floor(m.rnd() * l.length)]; };
+    // left: how many rounds are still with it; without it, all it comes with.
+    function rlArm(p, a, left) {
+        const old = p.arms.find(b => RG_SPECIAL.includes(b)); p.arms = p.arms.filter(b => b !== old).concat(a); p.guns = p.guns || {}; p.guns[a] = Object.assign({}, RG_GUNS[a]); (p.tuned || []).forEach(f => Object.assign(p.guns[a], f(p.guns[a]))); if (old) { delete p.bag[old]; delete p.mags[old]; }
+        p.mags[a] = Math.min(p.guns[a].mag, left === undefined ? 1e9 : left); p.bag[a] = left === undefined ? RG_GUNS[a].gets : left - p.mags[a]; if (p.arm === old) p.arm = p.arms[0]; if (p.gun.nade || p.toss) return; rgTake(p, a);
+    }
+    // How badly he wants some: 0 with seven magazines or more, all his guns together, 1 with none; one of the pistol's counts for a third.
+    const rlNeed = p => 1 - Math.min(1, Object.keys(p.bag || {}).reduce((s, a) => s + rgRounds(p, a) / rgGun(p, a).mag * (a === 'pistol' ? 0.33 : 1), 0) / 7), rlPart = p => 0.3 + 1.1 * rlNeed(p);
+    // The same of all who stand: half the one who has least, half everybody.
+    const rlWant = m => { const l = rmUp(m).map(rlNeed); return l.length ? (Math.max(...l) + l.reduce((s, v) => s + v, 0) / l.length) / 2 : 0; };
+
+    // ── What lies about ───────────────────────────────────────────────
+    const rlNew = m => { m.loot = []; m.loots = 0; m.air = 0; m.early = 0; m.spot = -1; };
+    // A level, free place as near to (x, y) as there is, on what is under z.
+    function rlSpot(w, x, y, z = 0) {
+        const z0 = Math.max(0, rgStand(w, x, y, z + 0.3)), free = (x, y) => Math.abs(rgStand(w, x, y, z0 + 1, 0) - z0) < 0.12; for (let i = 0; i < 60; i++) { const a = 2.4 * i, r = 0.07 * i, X = x + r * Math.cos(a), Y = y + r * Math.sin(a); if (free(X, Y) && [0, 1, 2, 3, 4, 5].every(k => free(X + 0.26 * Math.cos(k * 1.047), Y + 0.26 * Math.sin(k * 1.047)))) return [X, Y, z0]; } return null;
+    }
+    function rlLay(m, kind, x, y, more) {
+        const l = Object.assign({ id: ++m.loots, kind, x, y, z: 0, t: 0, lit: RL_KINDS[kind].burns || 0, who: 0, open: false, done: undefined }, more), bags = m.loot.filter(q => !RL_KINDS[q.kind].box); if (bags.length >= RL_MOST) m.loot.splice(m.loot.indexOf(bags[0]), 1); m.loot.push(l); return l;
+    }
+    // The brute always leaves something, a riot officer every third time, the rest hardly ever: more often, the less somebody has left. Whoever is badly hurt and has nothing to put on it finds that instead.
+    function rlSpill(m, b) {
+        const kind = b.brute ? 'sack' : b.kind === 'officer' ? 'kit' : 'bag'; const want = rlWant(m); const sick = rmUp(m).some(p => p.hp < 45 && !p.kits.n) && m.rnd() < 0.10, k = sick && kind === 'bag' ? 'med' : kind; if (k !== 'med' && m.rnd() > { sack: 1, kit: 0.35 + 0.5 * want, bag: 0.012 + 0.09 * want }[kind]) return; const at = rlSpot(m.w, b.x, b.y, b.z); if (at) { rlLay(m, k, at[0], at[1], { z: at[2] }); rmSay(m, 'laid', { p: [at[0], at[1], at[2] + 0.2] }); }
+    }
+    // Somewhere for a box: one of these places, not too near anybody nor across the whole map; else the furthest. hid: best where nobody sees it.
+    function rlPick(m, list, near, hid) {
+        const all = rmUp(m), far = q => Math.min(60, ...all.map(p => Math.hypot(p.x - q[0], p.y - q[1]))), one = l => (l.length ? l[Math.floor(m.rnd() * l.length)] : null), ok = list.filter(q => far(q) > near && far(q) < 30), dark = hid ? ok.filter(q => !all.some(p => rmClear(m.w, [p.x, p.y, p.z + 1.6], [q[0], q[1], 0.6]))) : [];
+        return one(dark) || one(ok) || list.slice().sort((a, b) => far(b) - far(a))[0];
+    }
+    // After a wave a box stands somewhere, its flare lit; the last one is gone, and this is another place.
+    function rlCache(m) { const l = m.w.caches; if (!l || !l.length) return; const q = rlPick(m, l.filter((_, i) => i !== m.spot || l.length < 2), 9, true); m.spot = l.indexOf(q); m.loot = m.loot.filter(o => o.kind !== 'cache'); rlLay(m, 'cache', q[0], q[1]); rmSay(m, 'cache', { p: [q[0], q[1], 0.5] }); }
+    function rlAir(m, near = 8) { const l = m.w.drops; if (!l || !l.length) return; const q = near ? rlPick(m, l, near) : l[Math.floor(m.rnd() * l.length)]; rlLay(m, 'drop', q[0], q[1], { gift: rlGift(m) }); rmSay(m, 'plane', { p: [q[0], q[1], 20] }); }
+    // In every third wave a plane comes over once some of them are down; in the others only if somebody has next to nothing left.
+    function rlPlan(m) { if (m.air || m.calm > 0 || m.wave < 2 || Math.floor(2 * m.t) === m.asked) return; m.asked = Math.floor(2 * m.t); if (m.wave % 3 ? m.due + rmLiving(m) > 5 && rlWant(m) > 0.72 : m.due < 0.65 * m.all) { m.air = 1; rlAir(m); } }
+
+    // ── A step ────────────────────────────────────────────────────────
+    function rlTick(m, dt) {
+        for (const l of m.loot) {
+            const K = RL_KINDS[l.kind], high = rlHigh(l); l.t += dt; if (l.done !== undefined) { l.done += dt; continue; } if (l.t > K.lasts - 2) { l.done = l.lit = 0; continue; }
+            if (high > 0) { if (!rlHigh(l)) rmSay(m, 'landed', { p: [l.x, l.y, 0.3] }); continue; }
+            if (l.lit > 0) { l.lit = Math.max(0, l.lit - dt); if (m.foes && m.kind !== 'teams') rlCall(m, l, dt); }
+            if (!K.box) { const p = m.players.find(p => rlAble(p) && Math.abs(p.z - l.z) < 0.9 && rlFar(l, p) < RL_NEAR && rlTake(m, p, l)); if (p) l.done = 9; }
+        }
+        // With E held, standing still beside a box, it takes a moment; not while he holds up a mate.
+        for (const p of m.players) { const l = rlAble(p) && p.helps && !p.act && !p.mend && p.z < 0.5 && Math.hypot(p.vx, p.vy) < 1.2 && !m.players.some(q => q.state === 'down' && q.by === p.seat) ? rlReach(m, p) : null; if (!l) p.open = Math.max(0, (p.open || 0) - 3 * dt); else if ((p.open = (p.open || 0) + dt / RL_OPEN) >= 1) { p.open = 0; rlTake(m, p, l); } }
+        m.loot = m.loot.filter(l => !(l.done > 2));
+    }
+    // The box within his reach that still has something for him.
+    const rlReach = (m, p) => (m.loot || []).find(l => RL_KINDS[l.kind].box && l.done === undefined && !rlHad(l, p) && !rlHigh(l) && rlFar(l, p) < RL_HAND) || null;
+    // A bag is his who comes first; in a box there is a share for everybody. Between two sides it is his who opens it, and a little for each of his own.
+    function rlTake(m, p, l) {
+        const K = RL_KINDS[l.kind], sides = m.kind === 'teams', own = p.arms.find(a => RG_SPECIAL.includes(a)), gift = l.gift && (K.box || !own || rgRounds(p, own) < l.left) ? l.gift : null, got = rlGive(p, K.share * (sides ? 1 : rlPart(p)), K.nades + (l.nades || 0), K.kits + (l.kits || 0)) || (gift ? [] : null); if (!got) { if (K.box) rgSay(p, 'full'); return false; } if (gift && !l.open) { rlArm(p, gift, l.left); got.unshift([gift, 1]); } else if (gift) { const a = rlGift(m, p); rlArm(p, a); got.unshift([a, 1]); } l.who |= 1 << p.seat; l.open = true; rgSay(p, 'got', { kind: l.kind, list: got });
+        if (sides && K.box) { for (const q of m.players) { const g = q !== p && q.side === p.side && rlAble(q) && rlGive(q, 0.3, 1); if (g) rgSay(q, 'got', { kind: 'mate', list: g }); } rmSay(m, 'taken', { side: p.side, by: p.seat }); }
+        if (K.box && (sides || m.players.every(q => rlHad(l, q) || q.state === 'gone' || q.away))) { l.done = -4; l.lit = 0; } return true;
+    }
+
+    // ── Who else comes ────────────────────────────────────────────────
+    // A flare calls them, one after the other: those not yet at somebody's throat, the nearest first, up to so many. Between two waves some of the next one come early, by the way in that is nearest to it.
+    function rlCall(m, l, dt) {
+        if ((l.call = (l.call === undefined ? 2.5 : l.call) - dt) > 0) return; l.call = 0.9 + 1.5 * m.rnd(); const all = rmUp(m), many = RM_MANY[rmMany(m)], live = m.foes.filter(b => !b.fall), led = live.filter(b => b.lure === l.id).length, far = (x, y) => Math.min(99, ...all.map(p => Math.hypot(p.x - x, p.y - y))); if (!all.length || led >= Math.min(9, 3 + Math.floor(m.wave / 2)) * Math.min(2, many)) return;
+        if (m.calm > 0) {
+            if (m.early >= Math.min(6, Math.ceil(m.wave / 2)) * Math.min(2, many)) return; const near = g => Math.hypot(g[0] - l.x, g[1] - l.y), g = m.w.gates.filter(g => far(g[0], g[1]) > 8 && !all.some(p => rmClear(m.w, [p.x, p.y, p.z + 1.6], [g[0], g[1], 1.3]))).sort((a, b) => near(a) - near(b))[Math.floor(2 * m.rnd())]; if (!g) return;
+            m.early++; rmFoe(m, m.rnd() < 0.16 ? 'crawler' : 'walker', g[0], g[1], Math.atan2(l.x - g[0], l.y - g[1])).lure = l.id; return;
+        }
+        if (led > 0.45 * live.length) return; const b = live.filter(b => !b.lure && b.free !== l.id && !b.climb && !b.brute && !b.trip && !(b.wild > 0) && b.st === 'walk' && Math.hypot(b.x - l.x, b.y - l.y) < RL_HEARD && far(b.x, b.y) > RL_WAKE).sort((a, b) => Math.hypot(a.x - l.x, a.y - l.y) - Math.hypot(b.x - l.x, b.y - l.y))[0]; if (b) b.lure = l.id;
+    }
+    // One that was called: { to: which way, stay: it is there and waits }. Null: it goes for r after all, d away: he is near, it was hurt, one beside it has seen him, or nothing burns there any more.
+    function rlLed(m, b, r, d, dt) {
+        const l = m.loot.find(l => l.id === b.lure), near = d < 3 || (d < RL_WAKE && b.sees); if (b.stir > 0) b.stir -= dt;
+        if (!l || !(l.lit > 0) || near || b.sore > 0 || b.wild > 0 || b.stir < 0) {
+            if (l && near) { const pack = m.foes.filter(q => !q.fall && q.lure === l.id).length; if (pack > 2 && !l.sprung) { l.sprung = true; rgSay(r, 'ambush', { n: pack, p: [b.x, b.y, 1.5] }); } }
+            if (l && (near || b.sore > 0)) m.foes.forEach(q => { if (q !== b && q.lure === l.id && !q.stir && Math.hypot(q.x - b.x, q.y - b.y) < 6) q.stir = 0.15 + 0.8 * m.rnd(); }); b.free = b.lure; b.lure = b.stir = 0; b.here = b.past = null; return null;
+        }
+        const x = l.x - b.x, y = l.y - b.y, e = Math.hypot(x, y); if (e < 1.25 + 1.2 * (b.id * 0.37 % 1)) return { to: [x, y], stay: true };
+        if (!l.far) m.ways.flood([[l.x, l.y, 0]], l.far = new Int32Array(m.ways.far.length)); const o = e < 2.6 ? null : m.ways.down(b.x, b.y, b.z, l.far); return { to: o ? [o.x, o.y] : [x, y], z: o ? o.z : 0 };
+    }
+
+    // ── As it is sent ─────────────────────────────────────────────────
+    // k: the tick it is now; l.k: the one it was laid down in.
+    const rlRow = (l, k) => [l.id, RL_NAMES.indexOf(l.kind), Math.round(l.x * 100), Math.round(l.y * 100), l.k === undefined ? (l.k = k - Math.round(l.t * 30)) : l.k, (l.lit > 0 ? 1 : 0) | (l.open ? 2 : 0) | (l.done === undefined ? 0 : l.done < 0 ? 4 : 8), l.who, Math.round(l.z * 100)];
+    const rlFrom = ([id, kind, x, y, k, f, who, z], old) => Object.assign(old || { id }, { kind: RL_NAMES[kind], x: x / 100, y: y / 100, z: z / 100, k, lit: f & 1, open: !!(f & 2), who, done: f & 12 ? (old && old.done !== undefined ? old.done : f & 4 ? -4 : 0) : undefined });
+
+    // ── To the eye and the ear ────────────────────────────────────────
+    function rlEvent(e, S) {
+        const r = S.run, ear = e.p ? rgEar(e.p) : null, teams = !!r.match && r.match.kind === 'teams', box = e.kind && RL_KINDS[e.kind] && RL_KINDS[e.kind].box;
+        if (e.k === 'dry') { sndPlay('dry', 1); if (e.all) S.say = { text: 'Out of ammunition', sub: 'The knife still cuts (F). Look for bags and red flares', hot: true, t: 0, life: 2.6 }; return true; }
+        if (e.k === 'got') { S.got = { list: e.list, at: r.t }; const g = e.list.find(q => RG_SPECIAL.includes(q[0])); if (g) S.say = { text: RG_GUNS[g[0]].name, sub: 'What is in it is all there is', t: 0, life: 2.6 }; if (box) sndPlay('lid', 1); sndPlay('gear', box ? 0.8 : 0.6, '', box ? { at: 260 } : undefined); return true; }
+        if (e.k === 'full') { S.got = { list: null, at: r.t }; sndPlay('refuse', 1); return true; }
+        if (e.k === 'laid') { sndPlay('gear', 0.25, '', ear); return true; }
+        if (e.k === 'cache') { sndPlay('fizz', 1, '', ear); return true; }
+        if (e.k === 'plane') { S.say = { text: 'Supply drop', sub: teams ? 'A special weapon, at the red smoke. First come, first served' : 'A special weapon, at the red smoke. They will come for it too', t: 0, life: 3 }; sndPlay('plane', 1); return true; }
+        if (e.k === 'landed') { S.jolt = Math.max(S.jolt || 0, 0.9 * (1 - ear.far)); sndPlay('crate', 1, '', ear); for (let i = 0; i < 9; i++) { const a = i * 0.7; rgPuff({ p: [e.p[0] + 0.5 * Math.cos(a), e.p[1] + 0.5 * Math.sin(a), 0.12], v: [1.3 * Math.cos(a), 1.3 * Math.sin(a), 0.4], s: 0.16, grow: 0.9, c: [0.24, 0.21, 0.18], a: 0.32, life: 0.9 }); } return true; }
+        if (e.k === 'ambush') { S.say = { text: 'Ambush', sub: e.n + ' of them were waiting there', hot: true, t: 0, life: 1.9 }; sndPlay('scream', 0.8, '', ear); return true; }
+        if (e.k === 'taken') { S.say = { text: RA_NAME[e.side] + ' has the supplies', hot: e.side !== r.side, t: 0, life: 1.8 }; return true; }
+        return false;
+    }
+    // A flare hisses as long as it burns, from where it lies: the nearest one.
+    function rlHear(S) {
+        const r = S.run, l = (r.match.loot || []).filter(l => l.lit > 0 && !rlHigh(l)).sort((a, b) => rlFar(a, r) - rlFar(b, r))[0]; if (!l || S.state !== 'run' || rlFar(l, r) > 30 || (r.t < S.fizz && S.fizz - r.t < 2)) return; S.fizz = r.t + 0.8; sndPlay('fizz', 0.7, '', rgEar([l.x, l.y, 0.4]));
+    }
+    // On the print: over each box how far it is, at the picture's edge when it lies beyond; what E would do; what you have just taken; that there is nothing left. P: how to print.
+    function rlPrint(S, r, m, P) {
+        const { c, u, W, H, X, T, put, plate } = P, I = RD_INK, small = !!r.hand; if (r.state !== 'up' || S.keys.list) return; const l = rlReach(m, r);
+        if (S.eyes) m.loot.forEach(q => {
+            if (!RL_KINDS[q.kind].box || q === l || q.done !== undefined || rlHad(q, r)) return; const high = rlHigh(q), [x0, y0, z, side] = S.eyes([q.x, q.y, high + 1.1]), pad = 34 * u, on = z > 0.3, x = on ? Math.max(pad, Math.min(W - pad, x0)) : side < 0 ? pad : W - pad, y = on ? Math.max(96 * u, Math.min(H * 0.8, y0)) : H * 0.46;
+            const mid = Math.hypot((x - X) / u, (y - H / 2) / u), a = Math.min(1, 0.25 + mid / 150) * (1 - 0.6 * r.ads), ink = q.lit > 0 ? I.flare : I.loot; c.globalAlpha = a; rdBox(c, x, y, 11 * u, ink); c.globalAlpha = 1; put(Math.round(Math.hypot(rlFar(q, r), high - r.z)) + ' m', x, y + 21 * u, 13, ink, null, a);
+            if (on && x === x0) return; const f = side < 0 ? -1 : 1; if (!on || x !== x0) { c.globalAlpha = a; c.fillStyle = ink; c.beginPath(); c.moveTo(x + f * 12 * u, y - 5 * u); c.lineTo(x + f * 19 * u, y); c.lineTo(x + f * 12 * u, y + 5 * u); c.fill(); c.globalAlpha = 1; }
+        });
+        if (l && !m.players.some(q => q !== r && q.state === 'down' && Math.hypot(q.x - r.x, q.y - r.y) < RM_NEAR)) { const w = 190 * u, y = H * (small ? 0.5 : 0.64) + (small ? 60 * u : 0); put(r.open > 0 ? 'Opening' : 'Hold E to open', X, y, 19); plate(X - w / 2, y + 10 * u, w, 6 * u, 'rgba(255,255,255,.22)'); plate(X - w / 2, y + 10 * u, w * Math.min(1, r.open || 0), 6 * u, I.loot); }
+        else if (r.mend || (r.kits && r.kits.n && r.hp < 40 && !r.gun.nade)) { const w = 190 * u, y = H * (small ? 0.5 : 0.64) + (small ? 60 * u : 0), M = r.mend; put(M ? 'Healing' : 'H to put on a healing pack', X, y, M ? 19 : 16, null, null, M ? 1 : 0.85); if (M) { plate(X - w / 2, y + 10 * u, w, 6 * u, 'rgba(255,255,255,.22)'); plate(X - w / 2, y + 10 * u, w * Math.min(1, M.t / M.T), 6 * u, RD_INK.heal); } }
+        const g = S.got, t = g ? r.t - g.at : 9; if (t >= 0 && t < 2.6) put(g.list ? g.list.filter(q => !RG_SPECIAL.includes(q[0])).map(([k, n]) => '+' + n + ' ' + (k === 'nade' ? (n > 1 ? 'grenades' : 'grenade') : k === 'kit' ? (n > 1 ? 'healing packs' : 'healing pack') : RG_GUNS[k].name)).join('    ') : 'Your bag is full', X, H * (small ? 0.42 : 0.73), 18, g.list ? I.loot : null, null, Math.min(1, t * 9, (2.6 - t) * 3));
+        else if (!r.gun.nade && !r.ammo && !(rgLeft(r) > 0)) put('Empty', X, H / 2 + 46 * u, 15, T.hot);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — CARGO (what ammunition lies about in: bags, boxes, the parachute one comes down on, its flare and red smoke; on range-world.js and range-gl.js)
+    // ═══════════════════════════════════════════════════════════════════
+
+    // ── The things ────────────────────────────────────────────────────
+    // rgClay, told in metres and built k times smaller, so that its light and its cloth fit things half a metre long: they are drawn with s: k.
+    function rlClay(k, seed = 7) {
+        const C = rgClay(), rnd = ppRandom(seed), P = p => p.map(v => v / k), size = r => (Array.isArray(r) ? r.map(v => v / k) : r / k), L = { C, k, rnd, some: (a, b) => a + (b - a) * rnd(), pick: l => l[Math.floor(rnd() * l.length)] };
+        // A colour, lighter or darker; by chance as well.
+        L.tint = (hex, f = 1, by = 0) => { const h = typeof hex === 'number' ? hex : parseInt(hex.slice(1), 16), g = f * (1 + by * (2 * rnd() - 1)); return [16, 8, 0].reduce((s, i) => s * 256 + Math.max(0, Math.min(255, Math.round((h >> i & 255) * g))), 0); };
+        L.box = (x0, x1, y0, y1, z0, z1, ink, g = 'poly', b = 0.004) => C.bar([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(P), y0 / k, y1 / k, ink, g, b / k);
+        L.bar = (pts, y0, y1, ink, g = 'poly', b = 0.003) => C.bar(pts.map(P), y0 / k, y1 / k, ink, g, b / k);
+        L.plate = (pts, x0, x1, ink, g = 'poly', b = 0.003) => C.plate(pts.map(P), (x1 - x0) / k, ink, g, (x0 + x1) / 2 / k, b / k);
+        L.rod = (a, b, r0, r1, ink, g = 'poly', n = 8, c = 0) => C.rod(P(a), P(b), r0 / k, r1 / k, ink, g, n, c / k);
+        L.tube = (path, r, o) => C.tube(path.map(P), (q, i) => size(typeof r === 'function' ? r(q, i) : r), Object.assign({}, o, o.bulge ? { bulge: (q, t) => o.bulge(q, t) / k } : {}));
+        L.skin = (rows, o) => C.skin(rows.map(r => r.map(P)), o.inn ? Object.assign({}, o, { inn: P(o.inn) }) : o);
+        L.face = (a, b, c, d, n, ink, g = 'poly') => C.face(P(a), P(b), P(c), P(d), n, ink, g);
+        // The same with a slope of its own at each corner.
+        L.quad = (a, b, c, d, N, ink, g = 'poly') => { L.face(a, b, c, d, N[0], ink, g); const r = C.raw(), f = g === 'steel' ? 2 : 1, n = C.count() - 6; [0, 1, 2, 0, 2, 3].forEach((q, i) => N[q].forEach((v, j) => { r[(n + i) * 7 + 3 + j] = v * f; })); };
+        // The sides of an oblong, those named only: w e (x), s n (y), b t (z). Cheap: two triangles each.
+        L.sides = (x0, x1, y0, y1, z0, z1, ink, g = 'poly', of = 'wesnt') => [...of].forEach(s => { const i = 'wesnbt'.indexOf(s), a = i >> 1, lo = [x0, y0, z0], hi = [x1, y1, z1], n = [0, 0, 0], [b, c] = [[1, 2], [0, 2], [0, 1]][a], at = (p, q) => { const o = []; o[a] = i & 1 ? hi[a] : lo[a]; o[b] = p; o[c] = q; return o; }; n[a] = i & 1 ? 1 : -1; L.face(at(lo[b], lo[c]), at(hi[b], lo[c]), at(hi[b], hi[c]), at(lo[b], hi[c]), n, ink, g); });
+        // A board or a plate that looks towards a side (as above): its face, and the rounded edges round it, b wide. o: g its stuff; deep: its sides too; wear 0–1: along how much of its edges the paint is off, bare: what shows there; edge: how much lighter the rest of them is.
+        L.pad = (side, x0, x1, y0, y1, z0, z1, b, ink, o = {}) => {
+            const i = 'wesnbt'.indexOf(side), a = i >> 1, s = i & 1 ? 1 : -1, W = [[1, 2], [0, 2], [0, 1]][a], lo = [x0, y0, z0], hi = [x1, y1, z1], f = s > 0 ? hi[a] : lo[a], end = s > 0 ? lo[a] : hi[a], ax = (k, v) => { const n = [0, 0, 0]; n[k] = v; return n; }, at = (p, x, y, h) => { const o = []; o[a] = h; o[p] = x; o[W[0] + W[1] - p] = y; return o; }, F = ax(a, s), g = o.g, [u, v] = W;
+            L.quad(at(u, lo[u] + b, lo[v] + b, f), at(u, hi[u] - b, lo[v] + b, f), at(u, hi[u] - b, hi[v] - b, f), at(u, lo[u] + b, hi[v] - b, f), [F, F, F, F], ink, g);
+            for (const [p, q] of [[u, v], [v, u]]) for (const e of [0, 1]) {
+                const n = ax(q, e ? 1 : -1), out = e ? hi[q] : lo[q], inn = out + (e ? -b : b), l = hi[p] - lo[p], m = o.wear ? Math.max(1, Math.round(l / 0.13)) : 1; let c = 0;
+                for (let j = 1; j <= m; j++) { const d = j < m ? (j + L.some(-0.35, 0.35)) / m : 1, X = t => lo[p] + l * t, I = t => lo[p] + b + (l - 2 * b) * t; L.quad(at(p, I(c), inn, f), at(p, I(d), inn, f), at(p, X(d), out, f - s * b), at(p, X(c), out, f - s * b), [F, F, n, n], o.wear && rnd() < o.wear ? L.tint(o.bare || RL_WOOD, 0.85, 0.2) : L.tint(ink, o.edge || 1.12, 0.06), g); c = d; }
+                if (o.deep) L.quad(at(p, lo[p], out, f - s * b), at(p, hi[p], out, f - s * b), at(p, hi[p], out, end), at(p, lo[p], out, end), [n, n, n, n], ink, g);
+            }
+        };
+        // A flat patch of any outline, painted on: at(u, v) where that is on the thing.
+        L.patch = (pts, at, n, ink, g) => { for (let i = 1; i + 1 < pts.length; i += 2) { const q = [pts[0], pts[i], pts[i + 1], pts[Math.min(i + 2, pts.length - 1)]].map(p => at(...p)); L.face(q[0], q[1], q[2], q[3], n, ink, g); } };
+        // Done: tone(p, n) says how much of the light gets there besides what the builder found out (in the thing's own metres).
+        L.done = (tone, bare) => {
+            if (!bare) C.shade(0, [0]); const m = C.done(), a = m.all; m.k = k; if (tone) for (let i = 0; i < a.length; i += m.wide) { const ao = a[i + 10] % 2, l = Math.hypot(a[i + 3], a[i + 4], a[i + 5]) || 1; a[i + 10] += Math.max(0.03, Math.min(1, ao * tone([a[i] * k, a[i + 1] * k, a[i + 2] * k], [a[i + 3] / l, a[i + 4] / l, a[i + 5] / l]))) - ao; } return m;
+        };
+        return L;
+    }
+    // 0–1, always the same for the same numbers.
+    const rlHash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+    // What of an outline lies between two heights (v).
+    const rlSlice = (pts, v0, v1) => [[v0, 1], [v1, -1]].reduce((p, [v, s]) => p.flatMap((a, i) => { const b = p[(i + 1) % p.length], x = (a[1] - v) * s, y = (b[1] - v) * s, m = [a[0] + (b[0] - a[0]) * x / (x - y), v]; return x >= 0 ? (y >= 0 ? [b] : [m]) : y >= 0 ? [m, b] : []; }), pts);
+    // Stencils: each letter as pieces with the bridges a stencil needs, 1 high; its width first.
+    const RL_CUT = {
+        A: [0.82, [0, 0, 0.215, 0, 0.385, 1, 0.28, 1], [0.605, 0, 0.82, 0, 0.54, 1, 0.435, 1], [0.29, 0.22, 0.53, 0.22, 0.497, 0.39, 0.323, 0.39]],
+        M: [1, [0, 0, 0.2, 0, 0.2, 1, 0, 1], [0.8, 0, 1, 0, 1, 1, 0.8, 1], [0.24, 0.62, 0.475, 0.12, 0.475, 0.5, 0.24, 1], [0.525, 0.12, 0.76, 0.62, 0.76, 1, 0.525, 0.5]],
+        O: [0.86, ...[1, -1].flatMap(s => { const a = [[0.03, 0], [0.24, 0], [0.43, 0.2], [0.43, 0.8], [0.24, 1], [0.03, 1]], b = [[0.03, 0.2], [0.155, 0.2], [0.22, 0.27], [0.22, 0.73], [0.155, 0.8], [0.03, 0.8]]; return [0, 1, 2, 3, 4].map(i => [a[i], a[i + 1], b[i + 1], b[i]].flatMap(([x, y]) => [0.43 + s * x, y])); })],
+        // A cartridge standing: its case, its bullet.
+        '|': [0.3, [0, 0, 0.3, 0, 0.3, 0.07, 0, 0.07], [0.02, 0.1, 0.28, 0.1, 0.28, 0.6, 0.02, 0.6], [0.05, 0.66, 0.25, 0.66, 0.25, 0.8, 0.05, 0.8], [0.05, 0.8, 0.25, 0.8, 0.19, 0.94, 0.11, 0.94], [0.11, 0.94, 0.19, 0.94, 0.15, 1, 0.15, 1]]
+    };
+    // Small print: strokes on a field 1 wide, 2 high.
+    const RL_PEN = { 0: [[0, 0, 1, 0], [1, 0, 1, 2], [1, 2, 0, 2], [0, 2, 0, 0]], 2: [[0, 2, 1, 2], [1, 2, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0]], 4: [[0, 2, 0, 1], [0, 1, 1, 1], [1, 2, 1, 0]], 5: [[1, 2, 0, 2], [0, 2, 0, 1.1], [0, 1.1, 1, 1.1], [1, 1.1, 1, 0], [1, 0, 0, 0]], 6: [[1, 2, 0, 2], [0, 2, 0, 0], [0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1]], 7: [[0, 2, 1, 2], [1, 2, 0.4, 0]], 8: [[0, 0, 1, 0], [1, 0, 1, 2], [1, 2, 0, 2], [0, 2, 0, 0], [0, 1, 1, 1]], M: [[0, 0, 0, 2], [0, 2, 0.5, 1], [0.5, 1, 1, 2], [1, 2, 1, 0]], R: [[0, 0, 0, 2], [0, 2, 1, 2], [1, 2, 1, 1], [1, 1, 0, 1], [0.4, 1, 1, 0]], D: [[0, 0, 0, 2], [0, 2, 0.6, 2], [0.6, 2, 1, 1.5], [1, 1.5, 1, 0.5], [1, 0.5, 0.6, 0], [0.6, 0, 0, 0]], S: [[1, 2, 0, 2], [0, 2, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]], P: [[0, 0, 0, 2], [0, 2, 1, 2], [1, 2, 1, 1], [1, 1, 0, 1]], O: [[0, 0, 1, 0], [1, 0, 1, 2], [1, 2, 0, 2], [0, 2, 0, 0]], L: [[0, 2, 0, 0], [0, 0, 1, 0]], I: [[0.5, 0, 0.5, 2]], C: [[1, 2, 0, 2], [0, 2, 0, 0], [0, 0, 1, 0]], E: [[1, 2, 0, 2], [0, 2, 0, 0], [0, 0, 1, 0], [0, 1, 0.8, 1]], '.': [[0.35, 0.1, 0.65, 0.1]] };
+    // Painted on: at(u, v) where on the thing, u to the reader's right from the middle, v up; h how high the letters are, v where they stand; boards: the heights between which there is something to paint on.
+    const rlStencil = (L, text, at, n, h, v, ink, boards) => { const w = [...text].map(c => (RL_CUT[c][0] + 0.2) * h), all = w.reduce((s, q) => s + q, 0) - 0.2 * h; let x = -all / 2; [...text].forEach((c, i) => { RL_CUT[c].slice(1).forEach(q => { const p = [0, 2, 4, 6].map(j => [x + q[j] * h, v + q[j + 1] * h]); (boards || [[-9, 9]]).forEach(([a, b]) => { const s = rlSlice(p, a, b); if (s.length > 2) L.patch(s, at, n, L.tint(ink, 1, 0.06)); }); }); x += w[i]; }); };
+    const rlSmall = (L, text, at, n, h, v, ink, bold = 0.16) => { const k = h / 2, all = text.length * 1.5 - 0.5; [...text].forEach((c, i) => (RL_PEN[c] || []).forEach(([a, b, c, d]) => { const l = Math.hypot(c - a, d - b), e = [(c - a) / l * bold, (d - b) / l * bold], x = i * 1.5 - all / 2, P = (p, q, s, m) => at((x + p - e[1] * s + e[0] * m) * k, v + (q + e[0] * s + e[1] * m) * k); L.face(P(a, b, -1, -1), P(c, d, -1, 1), P(c, d, 1, 1), P(a, b, 1, -1), n, ink); })); };
+    // Years of use on a board: thin cracks along it, and patches where the paint is off, down to `bare`. u along the board.
+    const rlWorn = (L, at, n, [u0, u1], [v0, v1], cracks, chips, ink = '#262915', bare = RL_WOOD) => {
+        for (let i = 0; i < cracks; i++) { const l = L.some(0.05, 0.3), u = L.some(u0, Math.max(u0, u1 - l)), v = L.some(v0 + 0.006, v1 - 0.006), w = L.some(0.0006, 0.0014), d = L.some(-0.002, 0.002), e = Math.min(u1, u + l); L.face(at(u, v - w), at(e, v + d), at(e, v + d), at(u + 0.01, v + w), n, L.tint(ink, 1, 0.2)); }
+        for (let i = 0; i < chips; i++) { const l = L.some(0.012, 0.045), h = L.some(0.002, 0.007), u = L.some(u0 + l, u1 - l), v = L.some(v0 + h, v1 - h); L.patch([[u - l, v], [u - 0.4 * l, v - h], [u + 0.5 * l, v - h * 0.7], [u + l, v + 0.2 * h], [u + 0.3 * l, v + h], [u - 0.5 * l, v + 0.5 * h]], at, n, L.tint(bare, 0.8, 0.25)); }
+    };
+
+    // The supply box, of boards: half across, half along, the tub's rim, the lid's top. Its front is towards -x; the lid turns about the back edge of the rim.
+    const RL_BOX = { x: 0.275, y: 0.475, rim: 0.332, top: 0.45, k: 3 };
+    const RL_OLIVE = '#474D2B', RL_WHITE = '#DBD7C7', RL_IRON = '#4B4D50', RL_WOOD = '#96784D', RL_ROPE = '#9C875C', RL_BRASS = '#C2923E', RL_COPPER = '#A5603A';
+    const RL_BOARDS = [[0.036, 0.132], [0.135, 0.232], [0.235, 0.328]], rlBoth = f => [-1, 1].forEach(f);
+    function rlBox(fine) {
+        const L = rlClay(RL_BOX.k, 11), { pad, face, tint } = L, X = RL_BOX.x, Y = RL_BOX.y, Z = RL_BOX.rim, w = 0.016, iron = '#35373A', board = { wear: fine ? 0.2 : 0 }, thick = { wear: fine ? 0.25 : 0, deep: true };
+        const side = (s, a, b, ...q) => pad(s < 0 ? 'w' : 'e', ...(s < 0 ? [-b, -a] : [a, b]), ...q), end = (s, a, b, x0, x1, ...q) => pad(s < 0 ? 's' : 'n', x0, x1, ...(s < 0 ? [-b, -a] : [a, b]), ...q);
+        // Runners; the walls, three boards each, no two alike; bare wood within.
+        rlBoth(s => { const x = s * 0.18; L.sides(x - 0.03, x + 0.03, -Y + 0.012, Y - 0.012, 0, 0.034, tint('#5A482F', 1, 0.1), 'poly', 'wesn'); });
+        rlBoth(s => { L.sides(...(s < 0 ? [-X + 0.0045, -X + w] : [X - w, X - 0.0045]), -Y + 0.004, Y - 0.004, 0.034, Z - 0.004, '#17180E', 'poly', s < 0 ? 'w' : 'e'); L.sides(-X + w, X - w, ...(s < 0 ? [-Y + 0.0085, -Y + w] : [Y - w, Y - 0.0085]), 0.034, Z - 0.004, '#17180E', 'poly', s < 0 ? 's' : 'n'); });
+        RL_BOARDS.forEach(([a, b], i) => rlBoth(s => {
+            const j = L.some(0, 0.0025); side(s, X - w, X - j, -Y + 0.002, Y - 0.002, a, b, 0.0045, tint(RL_OLIVE, 1, 0.11), board); end(s, Y - w, Y - 0.004 - j, -X + 0.006, X - 0.006, a, b, 0.0045, tint(RL_OLIVE, 0.95, 0.11), board);
+            const c = a - (i ? 0.001 : 0), d = b + 0.001; L.sides(...(s < 0 ? [-X, -X + w] : [X - w, X]), -Y + w, Y - w, c, d, tint(RL_WOOD, 0.8, 0.12), 'poly', s < 0 ? 'e' : 'w'); L.sides(-X + w, X - w, ...(s < 0 ? [-Y, -Y + w] : [Y - w, Y]), c, d, tint(RL_WOOD, 0.8, 0.12), 'poly', s < 0 ? 'n' : 's');
+        }));
+        L.sides(-X + 0.004, X - 0.004, -Y + 0.004, Y - 0.004, 0.034, 0.05, '#4A3C28', 'poly', 'bt'); rlBoth(s => { L.sides(...(s < 0 ? [-X + 0.0045, -X + w] : [X - w, X - 0.0045]), -Y + 0.004, Y - 0.004, 0, 0.3285, RL_WOOD, 'poly', 't'); L.sides(-X + w, X - w, ...(s < 0 ? [-Y + 0.008, -Y + w] : [Y - w, Y - 0.008]), 0, 0.3285, RL_WOOD, 'poly', 't'); });
+        // Upright battens at the ends, nails in them; a grip across each end, its rope out of one hole and into the other.
+        rlBoth(s => rlBoth(t => {
+            side(s, X - 0.005, X + 0.013, t * 0.437 - 0.036, t * 0.437 + 0.036, 0.034, Z - 0.002, 0.004, tint(RL_OLIVE, 0.86, 0.06), thick); end(t, Y - 0.009, Y + 0.013, s * 0.245 - 0.031, s * 0.245 + 0.031, 0.034, Z - 0.002, 0.004, tint(RL_OLIVE, 0.86, 0.06), thick);
+            if (fine) RL_BOARDS.forEach(([a, b]) => [0.3, 0.7].forEach((q, i) => { const z = a + (b - a) * q, y = t * 0.437 + (i ? 0.013 : -0.013), x = s * (X + 0.0142); L.face([x, y - 0.004, z], [x, y, z - 0.004], [x, y + 0.004, z], [x, y, z + 0.004], [s, 0, 0], tint('#2A2723', 1, 0.2)); }));
+        }));
+        rlBoth(t => {
+            end(t, Y - 0.006, Y + 0.022, -0.2, 0.2, 0.205, 0.262, 0.006, tint(RL_OLIVE, 0.9, 0.05), thick); rlBoth(s => { const y = t * (Y + 0.0228), p = (i, r) => [s * 0.115 + r * Math.cos(i * 1.0472), y, 0.233 + r * Math.sin(i * 1.0472)]; [0, 2, 4].forEach(i => face(p(0, 0), p(i, 0.0155), p(i + 1, 0.0155), p(i + 2, 0.0155), [0, t, 0], '#0C0B08')); });
+            const N = 17; L.tube(Array.from({ length: N }, (_, i) => { const q = i / (N - 1) * 2 - 1, h = 1 - q * q; return [0.115 * q * (1 + 0.14 * h), t * (Y + 0.014 + 0.038 * Math.pow(h, 0.45)), 0.235 - 0.100 * Math.pow(h, 0.8)]; }), 0.0108, { side: [0, 0, 1], n: 6, g: (i, j) => [(i + j) % 3 ? tint(RL_ROPE, 1, 0.08) : tint(RL_ROPE, 0.5), 'knit'], ends: 0 });
+        });
+        // The catches' lower halves; the hinges'.
+        rlBoth(t => {
+            const y = t * 0.2; pad('w', -X - 0.004, -X + 0.002, y - 0.02, y + 0.02, 0.284, Z - 0.003, 0.0015, iron, { g: 'steel', deep: true }); if (fine) { L.bar([[-X - 0.004, 0.291], [-X - 0.016, 0.292], [-X - 0.0115, Z + 0.012], [-X - 0.0055, Z + 0.012]], y - 0.012, y + 0.012, RL_IRON, 'steel', 0.0015); rlBoth(e => L.rod([-X - 0.012, y + e * 0.016, 0.302], [-X - 0.0135, y + e * 0.016, Z + 0.03], 0.0022, 0.0022, '#77797B', 'steel', 5)); L.rod([-X - 0.0135, y - 0.018, Z + 0.03], [-X - 0.0135, y + 0.018, Z + 0.03], 0.0022, 0.0022, '#77797B', 'steel', 5); }
+            pad('e', X - 0.002, X + 0.004, t * 0.25 - 0.022, t * 0.25 + 0.022, 0.262, Z - 0.004, 0.0015, iron, { g: 'steel', deep: true }); if (fine) L.rod([X + 0.006, t * 0.25 - 0.03, Z], [X + 0.006, t * 0.25 + 0.03, Z], 0.0065, 0.0065, RL_IRON, 'steel', 7);
+        });
+        // What is in it, to be read from either side; the years, over the letters too.
+        rlBoth(s => { const at = h => (u, v) => [s * (X + h), s * u, v], n = [s, 0, 0]; rlStencil(L, 'AMMO', at(0.0017), n, 0.150, 0.141, RL_WHITE, RL_BOARDS.map(([a, b]) => [a + 0.004, b - 0.004])); if (fine) { rlSmall(L, '5.56 MM  840 RDS', at(0.0017), n, 0.027, 0.074, tint(RL_WHITE, 0.9)); RL_BOARDS.forEach(b => { rlWorn(L, at(0.0011), n, [-0.39, 0.39], b, 5, 2); rlWorn(L, at(0.0026), n, [-0.33, 0.33], b, 3, 3, RL_OLIVE, '#4F5530'); }); } });
+        if (fine) rlBoth(t => RL_BOARDS.forEach(b => rlWorn(L, (u, v) => [u, t * (Y - 0.0028), v], [0, t, 0], [-0.21, 0.21], b, 2, 1)));
+        return L.done(p => (0.42 + 0.58 * Math.min(1, Math.max(0, p[2] - 0.005) / 0.13)) * (0.80 + 0.20 * rlHash(Math.round(p[1] * 60), Math.round(p[2] * 40 + p[0] * 90))));
+    }
+    // Its lid, told from the hinge: the box's front edge lies at -2 (x + 6 mm).
+    function rlLid(fine) {
+        const L = rlClay(RL_BOX.k, 23), { pad, face, tint } = L, X = 2 * RL_BOX.x + 0.012, Y = RL_BOX.y + 0.012, H = RL_BOX.top - RL_BOX.rim, w = 0.016, iron = '#35373A', top = H - 0.013, board = { wear: fine ? 0.22 : 0 }, thick = { wear: fine ? 0.25 : 0, deep: true };
+        // A frame of four boards, five more over it, a batten across them near each end.
+        rlBoth(s => { pad(s < 0 ? 'w' : 'e', ...(s < 0 ? [-X, -X + w] : [-w, 0]), -Y, Y, 0.003, H - 0.029, 0.0045, tint(RL_OLIVE, 1, 0.08), board); pad(s < 0 ? 's' : 'n', -X, 0, ...(s < 0 ? [-Y, -Y + w] : [Y - w, Y]), 0.003, H - 0.029, 0.0045, tint(RL_OLIVE, 0.95, 0.08), board); });
+        const cuts = [0, 0.19, 0.415, 0.6, 0.815, 1].map(q => -X - 0.004 + q * (X + 0.008)), boards = cuts.slice(1).map((b, i) => [cuts[i] + 0.0014, b - 0.0014]);
+        L.sides(-X, 0, -Y, Y, H - 0.031, top - 0.005, '#17180E', 'poly', 't');
+        boards.forEach(([a, b]) => pad('t', a, b, -Y - 0.004 + L.some(0, 0.005), Y + 0.004 - L.some(0, 0.005), H - 0.031, top - L.some(0, 0.0025), 0.005, tint(RL_OLIVE, 1.03, 0.11), thick));
+        rlBoth(t => { pad('t', -X + 0.012, -0.012, t * 0.37 - 0.034, t * 0.37 + 0.034, top - 0.003, H, 0.005, tint(RL_OLIVE, 0.88, 0.05), thick); if (fine) boards.forEach(([a, b]) => [0.3, 0.7].forEach((q, i) => { const x = a + (b - a) * q, y = t * 0.37 + (i ? 0.013 : -0.013), z = H + 0.0012; face([x - 0.004, y, z], [x, y - 0.004, z], [x + 0.004, y, z], [x, y + 0.004, z], [0, 0, 1], tint('#2A2723', 1, 0.2)); })); });
+        // Corners shod with iron; catches and hinges, their upper halves.
+        rlBoth(s => rlBoth(t => { const x = s < 0 ? -X : 0, o = { g: 'steel', deep: true }; pad(t < 0 ? 's' : 'n', ...(s < 0 ? [x - 0.003, x + 0.045] : [x - 0.045, x + 0.003]), ...(t < 0 ? [-Y - 0.0055, -Y] : [Y, Y + 0.0055]), 0.012, H - 0.034, 0.0015, tint(iron, 1, 0.1), o); pad(s < 0 ? 'w' : 'e', ...(s < 0 ? [x - 0.0045, x] : [x, x + 0.0045]), ...(t < 0 ? [-Y - 0.003, -Y + 0.045] : [Y - 0.045, Y + 0.003]), 0.012, H - 0.034, 0.0015, tint(iron, 1, 0.1), o); }));
+        rlBoth(t => { pad('w', -X - 0.005, -X, t * 0.2 - 0.02, t * 0.2 + 0.02, 0.008, 0.062, 0.0015, iron, { g: 'steel', deep: true }); if (fine) L.bar([[-X - 0.005, 0.024], [-X - 0.017, 0.026], [-X - 0.017, 0.032], [-X - 0.005, 0.036]], t * 0.2 - 0.016, t * 0.2 + 0.016, RL_IRON, 'steel', 0.001); pad('e', 0, 0.005, t * 0.25 - 0.022, t * 0.25 + 0.022, 0.006, 0.066, 0.0015, iron, { g: 'steel', deep: true }); });
+        // On top five cartridges, so that it says the same from above.
+        const at = h => (u, v) => [-X / 2 + v, -u, top + h], n = [0, 0, 1], on = boards.map(([a, b]) => [a + X / 2 + 0.006, b + X / 2 - 0.006]); rlStencil(L, '|||||', at(0.0016), n, 0.27, -0.135, RL_WHITE, on);
+        if (fine) { on.forEach(b => { rlWorn(L, at(0.0009), n, [-0.33, 0.33], b, 6, 3); rlWorn(L, at(0.0025), n, [-0.24, 0.24], b, 3, 3, RL_OLIVE, '#4F5530'); }); rlWorn(L, (u, v) => [-X - 0.0011, u, v], [-1, 0, 0], [-0.44, 0.44], [0.003, H - 0.03], 5, 3); rlWorn(L, (u, v) => [0.0011, u, v], [1, 0, 0], [-0.44, 0.44], [0.003, H - 0.03], 5, 3); }
+        // Its inside: bare wood, two battens.
+        boards.forEach(([a, b]) => L.sides(Math.max(-X + w, a - 0.0014), Math.min(-w, b + 0.0014), -Y + w, Y - w, H - 0.033, H - 0.03, tint(RL_WOOD, 0.75, 0.14), 'poly', 'b')); rlBoth(t => { pad('b', -X + 0.03, -0.03, t * 0.28 - 0.03, t * 0.28 + 0.03, H - 0.046, H - 0.031, 0.003, tint(RL_WOOD, 0.95), { deep: true }); });
+        L.sides(-X + w, -w, -Y + w, Y - w, 0.003, H - 0.03, tint(RL_WOOD, 0.7), 'poly', ''); rlBoth(s => { L.sides(...(s < 0 ? [-X, -X + w] : [-w, 0]), -Y + w, Y - w, 0.003, H - 0.03, tint(RL_WOOD, 0.75, 0.1), 'poly', s < 0 ? 'e' : 'w'); L.sides(-X + w, -w, ...(s < 0 ? [-Y, -Y + w] : [Y - w, Y]), 0.003, H - 0.03, tint(RL_WOOD, 0.75, 0.1), 'poly', s < 0 ? 'n' : 's'); L.sides(...(s < 0 ? [-X + 0.0045, -X + w] : [-w, -0.0045]), -Y, Y, 0.003, H, RL_WOOD, 'poly', 'b'); L.sides(-X + w, -w, ...(s < 0 ? [-Y + 0.0045, -Y + w] : [Y - w, Y - 0.0045]), 0.003, H, RL_WOOD, 'poly', 'b'); });
+        return L.done(p => 0.82 + 0.18 * rlHash(Math.round(p[1] * 60), Math.round(p[0] * 90 + p[2] * 40)));
+    }
+
+    // Half of something round that lies about, the half you see: from a along d, up the way it faces; prof: [how far along, how thick, colour of the piece up to there, its stuff].
+    const rlHalf = (L, a, d, up, prof, m = 4) => { const s = rgTurn(d, up); L.skin(prof.map(([h, r]) => Array.from({ length: m + 1 }, (_, i) => { const t = i / m * Math.PI; return a.map((v, j) => v + d[j] * h + r * (Math.cos(t) * s[j] + Math.sin(t) * up[j])); })), { open: true, inn: a.map((v, j) => v + d[j] * prof[prof.length >> 1][0] - up[j]), g: i => [prof[i][2], prof[i][3] || 'steel'] }); };
+    const RL_ROUND = [[0, 0.0100], [0.088, 0.0096, RL_BRASS], [0.098, 0.0067, RL_BRASS], [0.112, 0.0060, RL_COPPER], [0.131, 0.0006, RL_COPPER]];
+    // What lies in it, seen once the lid is up: magazines in rows, a belt folded twice, grenades, shotgun shells; the cords that hold the lid. How far that swings back.
+    const RL_SWING = 1.85;
+    function rlLoad() {
+        const L = rlClay(RL_BOX.k, 5), { sides, tint, some } = L, X = RL_BOX.x - 0.017, Y = RL_BOX.y - 0.017, dark = '#26282B', poly = '#33342F';
+        sides(-X, X, -Y, Y, 0.1, 0.21, '#15120D', 'poly', 't'); [-0.158, 0.162].forEach(y => sides(-X, X, y - 0.006, y + 0.006, 0.05, 0.305, tint(RL_WOOD, 0.9, 0.06), 'poly', 'snt'));
+        // Magazines on end, close together; some have been taken.
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) {
+            const x = -0.19 + i * 0.127 + some(-0.003, 0.003), y = -0.436 + j * 0.0355, z = 0.282 + some(-0.007, 0.007); if (i === 1 && j > 5 || i === 2 && j === 7 || i === 3 && j > 6) continue;
+            sides(x - 0.052, x + 0.052, y - 0.0155, y + 0.0155, 0.18, z, tint(j % 3 ? poly : dark, 1, 0.12), 'guard', 'wst'); L.face([x - 0.047, y - 0.0105, z + 0.0008], [x + 0.044, y - 0.0105, z + 0.0008], [x + 0.044, y + 0.0105, z + 0.0008], [x - 0.047, y + 0.0105, z + 0.0008], [0, 0, 1], '#08080A');
+            rlHalf(L, [x + 0.042, y, z - 0.001], [-1, 0, 0], [0, 0, 1], [[0, 0.0088], [0.062, 0.0085, RL_BRASS], [0.070, 0.0055, RL_BRASS], [0.088, 0.0008, RL_COPPER]], 3);
+        }
+        // The belt: its rounds side by side, points to the front, in a bow from one layer to the next.
+        for (let i = 0; i < 22; i++) { const back = i > 10, q = back ? 21 - i : i, y = -0.133 + q * 0.0262 + some(-0.0015, 0.0015), z = (back ? 0.272 : 0.262) + 0.010 * Math.sin(q * 0.9 + (back ? 2 : 0)), x = back ? 0.236 : 0.082, t = some(-0.03, 0.03); rlHalf(L, [x, y, z], pcNorm([-1, t, some(-0.03, 0.03)]), [0, 0, 1], RL_ROUND, 3); if (i % 2) L.face([x - 0.030, y - 0.014, z + 0.0085], [x - 0.052, y - 0.014, z + 0.0085], [x - 0.052, y + 0.014, z + 0.0085], [x - 0.030, y + 0.014, z + 0.0085], [0, 0, 1], '#2B2C2F', 'steel'); }
+        // Grenades.
+        [[-0.195, 0.222], [-0.10, 0.222], [-0.195, 0.318], [-0.10, 0.318], [-0.195, 0.412], [-0.10, 0.412]].forEach(([x, y], i) => {
+            if (i === 3) return; const z = 0.235, r = 0.040, a = some(0, 6), c = Math.cos(a), s = Math.sin(a); L.skin([0, 0.55, 1.0, 1.3].map(f => Array.from({ length: 9 }, (_, j) => { const t = j / 9 * 6.2832; return [x + r * Math.cos(f) * Math.cos(t), y + r * Math.cos(f) * Math.sin(t), z + r * Math.sin(f)]; })), { ink: tint('#4E5230', 1, 0.08), g: 'poly' });
+            L.rod([x, y, z + 0.036], [x, y, z + 0.056], 0.0145, 0.0135, '#6C6E66', 'steel', 6); L.quad([x - s * 0.0065, y + c * 0.0065, z + 0.060], [x + s * 0.0065, y - c * 0.0065, z + 0.060], [x + c * 0.034 + s * 0.006, y + s * 0.034 - c * 0.006, z + 0.043], [x + c * 0.034 - s * 0.006, y + s * 0.034 + c * 0.006, z + 0.043], [[0, 0, 1], [0, 0, 1], [c * 0.6, s * 0.6, 0.8], [c * 0.6, s * 0.6, 0.8]], '#7C8062', 'steel');
+        });
+        // Shotgun shells in their carton.
+        sides(-0.045, 0.245, 0.176, 0.452, 0.19, 0.258, '#8C7750', 'poly', 'wt'); for (let j = 0; j < 9; j++) for (let i = 0; i < 2; i++) { if (i === 1 && j > 6) continue; const y = 0.196 + j * 0.0293, x = i ? 0.232 : 0.092; rlHalf(L, [x, y, 0.259 + some(0, 0.002)], [-1, 0, 0], [0, 0, 1], [[0, 0.0135], [0.026, 0.0132, RL_BRASS], [0.118, 0.0126, tint('#A32018', 1, 0.12), 'poly'], [0.124, 0.006, '#7A1812', 'poly']], 3); }
+        // The lid's cords.
+        const c = Math.cos(RL_SWING), s = Math.sin(RL_SWING), lid = [RL_BOX.x + 0.006 - 0.36 * c + 0.03 * s, RL_BOX.rim + 0.36 * s + 0.03 * c]; rlBoth(t => L.tube([0, 0.3, 0.65, 1].map(q => [-0.02 + (lid[0] + 0.02) * q, t * (Y - 0.004), 0.318 + (lid[1] - 0.318) * q - 0.05 * Math.sin(Math.PI * q)]), 0.0042, { side: [0, 1, 0], n: 5, ink: tint(RL_ROPE, 0.85), g: 'knit', ends: 0 }));
+        return L.done(p => Math.min(1, 0.25 + 0.75 * Math.max(0, (p[2] - 0.2) / 0.075)) * (0.55 + 0.45 * Math.min(1, (X + 0.01 - Math.abs(p[0])) / 0.05, (Y + 0.01 - Math.abs(p[1])) / 0.05)));
+    }
+
+    // Two straps round it, for the parachute's four risers; below it the cord its flare hangs on while it falls.
+    function rlStraps() {
+        const L = rlClay(RL_BOX.k, 3), X = RL_BOX.x + 0.0145, x = RL_BOX.x + 0.021, Z = RL_BOX.top + 0.0025, ink = '#7E7350';
+        rlBoth(t => { L.tube([[-X, 0.004], [-X, 0.31], [-x, 0.336], [-x, 0.425], [-x + 0.012, Z], [x - 0.012, Z], [x, 0.425], [x, 0.336], [X, 0.31], [X, 0.004]].map(([a, b]) => [a, t * 0.37, b]), [0.019, 0.0018], { side: [0, 1, 0], n: 4, ink, g: 'web', ends: 0 }); rlBoth(s => { L.sides(s * 0.235 - 0.024, s * 0.235 + 0.024, t * 0.37 - 0.024, t * 0.37 + 0.024, Z, Z + 0.006, RL_IRON, 'steel'); L.tube([[-0.016, 0], [-0.016, 0.03], [0.016, 0.03], [0.016, 0]].map(([a, b]) => [s * 0.235, t * 0.37 + a, Z + b]), 0.003, { side: [1, 0, 0], n: 4, ink: '#6E7072', g: 'steel', ends: 0 }); }); });
+        L.tube([[0, 0, 0.03], [0, 0, -0.26]], 0.004, { side: [1, 0, 0], n: 3, ink: RL_ROPE, g: 'knit', ends: 0 }); return L.done(null);
+    }
+    // The parachute, told from the middle of the box's floor: a round one of twelve gores, taut between its seams, a hole at the top; its lines to a ring, from there four risers to the box.
+    const RL_DOME = { gores: 12, r: 1.5, hem: 3.75, ring: 1.45, k: 4 }, RL_CLOTH = '#B4AD93';
+    const rlGore = (i, u, f) => { const a = 0.13 + 1.68 * f, s = Math.sin(a), h = 4 * u * (1 - u), r = RL_DOME.r * Math.pow(s, 0.88) * (0.985 + 0.075 * h * s), t = (i + u) / RL_DOME.gores * 6.2832; return [r * Math.cos(t), r * Math.sin(t), RL_DOME.hem + 0.14 + 1.05 * Math.cos(a) + (0.05 + 0.11 * f * f) * h * f]; };
+    function rlDome() {
+        const L = rlClay(RL_DOME.k, 9), N = RL_DOME.gores, ring = [0, 0, RL_DOME.ring], top = [0, 0, 4.2];
+        for (let i = 0; i < N; i++) {
+            const ink = L.tint(i % 3 ? RL_CLOTH : '#7D7A55', 1, 0.05), rows = [0, 0.14, 0.32, 0.52, 0.73, 0.9, 1].map(f => [0, 0.33, 0.67, 1].map(u => rlGore(i, u, f)));
+            L.skin(rows, { open: true, inn: top.map((v, j) => (j < 2 ? 0 : v - 1.2)), ink, g: 'knit' }); L.skin(rows.map(r => r.map(p => [p[0] * 0.993, p[1] * 0.993, p[2] - 0.006])), { open: true, inn: [9 * rows[3][1][0], 9 * rows[3][1][1], 14], ink: L.tint(ink, 0.92), g: 'knit' });
+            const hem = rlGore(i, 0, 1); L.tube([hem, [hem[0] * 0.03, hem[1] * 0.03, ring[2] + 0.03]], 0.0055, { side: [0, 0, 1], n: 3, ink: '#8F8970', g: 'knit', ends: 0 });
+        }
+        L.rod([0, 0, ring[2] - 0.02], [0, 0, ring[2] + 0.05], 0.05, 0.05, RL_IRON, 'steel', 8); rlBoth(s => rlBoth(t => L.tube([[s * 0.03, t * 0.03, ring[2]], [s * 0.235, t * 0.37, RL_BOX.top + 0.03]], [0.013, 0.004], { side: [0, 1, 0], n: 4, ink: '#7E7350', g: 'web', ends: 0 })));
+        return L.done((p, n) => (n[2] < 0 || p[0] * n[0] + p[1] * n[1] < 0 ? 0.72 : 1), true);
+    }
+    // The same when it has come down, lying away from the box towards +x: a mound of cloth in folds that run out from where its top is, its lines back to the ring.
+    function rlHeap() {
+        const L = rlClay(RL_DOME.k, 31), N = RL_DOME.gores, M = N * 3, top = [2.72, 0.06], dark = '#7D7A55', put = (t, q) => {
+            const r = 1.18 * (1 - 0.30 * Math.cos(t)) * (1 + 0.07 * Math.sin(3 * t + 1) + 0.05 * Math.sin(5 * t + 2)) * Math.pow(q, 0.85), x = top[0] + r * Math.cos(t), y = top[1] + r * Math.sin(t), pleat = Math.pow(Math.abs(Math.sin(t * N / 2)), 0.75), slow = 0.5 + 0.5 * Math.sin(x * 2.9 + 1.4 * Math.sin(y * 2.1 + 0.6)) * Math.cos(y * 2.3 + 0.4 * x);
+            return [x, y, q > 0.99 ? -0.02 : (0.05 + 0.13 * slow) * (1 - 0.72 * q * q) + pleat * (0.025 + 0.085 * q * (1.15 - q)) * (0.6 + 0.7 * slow) + 0.05 * Math.exp(-((q / 0.22) ** 2))];
+        };
+        L.skin([0.05, 0.14, 0.27, 0.42, 0.57, 0.72, 0.85, 0.95, 1].map(q => Array.from({ length: M }, (_, j) => put((j + 0.0) / M * 6.2832, q))), { inn: [2.4, 0, -3], g: (i, j) => [i === 1 ? '#5E5C44' : L.tint(Math.floor(j / 3) % 3 ? RL_CLOTH : dark, 1, 0.04), 'knit'] }); L.sides(top[0] - 0.05, top[0] + 0.05, top[1] - 0.05, top[1] + 0.05, 0, 0.10, '#23241A', 'knit', 't');
+        // Its lines, gathered towards the ring that lies by the box.
+        for (let i = 0; i < 7; i++) { const a = put((4 + i * 1.02 / 1) / N * 6.2832 * 1.0, 0.97), o = [0.64, 0.016 * (i - 3)]; L.tube([0, 0.22, 0.45, 0.72, 1].map(q => [a[0] + (o[0] - a[0]) * q, a[1] + (o[1] - a[1]) * q + 0.075 * Math.sin(q * 7 + i * 1.7) * (1 - q), q ? 0.010 : 0.03]), 0.0055, { side: [0, 0, 1], n: 3, ink: '#8F8970', g: 'knit', ends: 0 }); }
+        L.tube(Array.from({ length: 9 }, (_, j) => [0.60 + 0.045 * Math.cos(j / 8 * 6.2832), 0.045 * Math.sin(j / 8 * 6.2832), 0.012]), 0.007, { side: [0, 0, 1], n: 4, ink: '#6E7072', g: 'steel', ends: 0 });
+        return L.done((p, n) => { const t = Math.atan2(p[1] - top[1], p[0] - top[0]); return p[0] < 1.2 ? 1 : (0.45 + 0.55 * Math.pow(Math.abs(Math.sin(t * N / 2)), 0.6)) * (0.55 + 0.45 * Math.min(1, Math.max(0, p[2]) / 0.09)); }, true);
+    }
+    // How steeply the flare stands; where its hot end is.
+    const RL_STICK = 0.56, RL_TIP = [0, Math.cos(RL_STICK) * 0.272 - 0.17, Math.sin(RL_STICK) * 0.272 + 0.016];
+    // A hand flare on its wire stand, its hot end towards +y and up; told from where the stand is on the ground.
+    function rlFlare() {
+        const L = rlClay(1, 2), e = RL_STICK, at = h => [0, Math.cos(e) * h - 0.17, Math.sin(e) * h + 0.016];
+        [[0, 0.028, 0.0150, '#1C1C1E'], [0.028, 0.075, 0.0138, '#A81F18'], [0.075, 0.125, 0.0141, '#D8D2C2'], [0.125, 0.225, 0.0138, '#A81F18'], [0.225, 0.240, 0.0143, '#D8D2C2'], [0.240, 0.262, 0.0146, '#8E8C84'], [0.262, 0.272, 0.0118, '#140C0A']].forEach(([a, b, r, ink], i) => L.rod(at(a), at(b), r, r, ink, i === 5 ? 'steel' : 'poly', 8));
+        rlBoth(s => L.tube([at(0.19), [s * 0.050, at(0.19)[1] + 0.020, 0.002], [s * 0.056, at(0.19)[1] + 0.055, 0.002]], 0.0016, { side: [1, 0, 0], n: 3, ink: '#8A8C8E', g: 'steel', ends: 0 })); return L.done(null);
+    }
+
+    // ── Bags ──────────────────────────────────────────────────────────
+    // How cloth buckles at an angle t and a height z, -1 to 1: long soft folds with sharp crests.
+    const rlCrease = (t, z, i = 0) => { const f = v => 1 - 2 * Math.abs(Math.sin(v)) ** 0.7, a = f(t * 1.5 + z * 17 + i) * 0.55 + f(t * 3.5 - z * 29 + 1.3 * i) * 0.45; return a; };
+    // A sewn bag's wall: rings from the floor up, [height, half across (x), half along (y), leans by], n corners round, how square (e: 2 round); folds: how far the cloth buckles; sag: how much lower its rim hangs between the corners.
+    const rlWall = (L, rings, n, e, folds, look, sag = 0) => L.skin(rings.map(([z, a, b, lean = 0], i) => Array.from({ length: n }, (_, j) => { const t = (j + 0.5) / n * 6.2832, c = Math.cos(t), s = Math.sin(t), w = (Math.abs(c) ** e + Math.abs(s) ** e) ** (-1 / e), q = i / (rings.length - 1), f = folds * Math.sin(Math.PI * Math.min(1, 0.12 + q)) * rlCrease(t, z, 0); return [lean + (a + f) * c * w, (b + f) * s * w, z - sag * q * q * (1 - Math.abs(s * w) ** 3) * (1 + 0.4 * Math.sin(3 * t + 1))]; })), look);
+    // A flat band: path of [x, y, z, which way its width lies (3)], half as wide as w; seen from both sides.
+    const rlBand = (L, path, w, ink, g = 'web') => { const P = path.map(([x, y, z, a, b, c], i) => { const l = Math.hypot(a, b, c) || 1, d = [a, b, c].map(v => v / l * w); return [[x - d[0], y - d[1], z - d[2]], [x + d[0], y + d[1], z + d[2]]]; }), mid = i => rgAdd(P[i][0], P[i][1]).map(v => v / 2), n = P.map((q, i) => { const f = rgAdd(mid(Math.min(P.length - 1, i + 1)), mid(Math.max(0, i - 1)), -1), s = rgOne(rgTurn(f, rgAdd(q[1], q[0], -1))); return s; }), put = (k, h) => { for (let i = 1; i < P.length; i++) { const o = (j, e) => rgAdd(P[j][e], n[j], h * k), N = [i - 1, i].map(j => n[j].map(v => v * k)); L.quad(o(i - 1, 0), o(i - 1, 1), o(i, 1), o(i, 0), [N[0], N[0], N[1], N[1]], L.tint(ink, 1, 0.05), g); } }; put(1, 0.0012); put(-1, 0.0012); };
+    // Points and the way the band lies there, bent softly from one to the next.
+    const rlSoft = (pts, k = 3) => { const out = []; for (let i = 0; i + 1 < pts.length; i++) { const [a, b, c, d] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(pts.length - 1, i + 2)]]; for (let j = 0; j < k; j++) { const t = j / k; out.push(b.map((v, m) => 0.5 * (2 * v + (c[m] - a[m]) * t + (2 * a[m] - 5 * v + 4 * c[m] - d[m]) * t * t + (3 * v - a[m] - 3 * c[m] + d[m]) * t * t * t))); } } out.push(pts[pts.length - 1]); return out; };
+    // A magazine for a rifle, its broad side to the front (-x), leaning by a: x its middle, [y, z] its foot, so high; its topmost round.
+    const rlClip = (L, x, y, z, high, a, ink = '#2A2C2F') => {
+        const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [y + u * c + v * s, z - u * s + v * c], w = 0.031, d = 0.0125; L.plate([at(-w, 0), at(w, 0), at(w, high), at(-w, high)], x - d, x + d, L.tint(ink, 1, 0.12), 'guard', 0.003);
+        [-0.012, 0.012].forEach(u => { const q = [at(u - 0.0022, high * 0.4), at(u + 0.0022, high * 0.4), at(u + 0.0022, high * 0.93), at(u - 0.0022, high * 0.93)]; rlBoth(t => L.face(...q.map(p => [x + t * (d + 0.0006), ...p]), [t, 0, 0], '#101113', 'guard')); });
+        rlHalf(L, [x, ...at(w - 0.005, high + 0.003)], [0, -c, s], [0, s, c], [[0, 0.0068], [0.044, 0.0066, RL_BRASS], [0.050, 0.0042, RL_BRASS], [0.0545, 0.0036, RL_COPPER], [0.063, 0.0006, RL_COPPER]], 3);
+    };
+    // Rounds in loops along a band: at(u) a point of the cloth and the way it looks there, u from -1 to 1.
+    const rlLoops = (L, n, at, z, ink) => {
+        for (let i = 0; i < n; i++) { const [p, d] = at((i + 0.5) / n * 2 - 1); rlHalf(L, [p[0] + d[0] * 0.003, p[1] + d[1] * 0.003, z - 0.030 + L.some(-0.002, 0.002)], [0, 0, 1], d, [[0, 0.0088], [0.052, 0.0084, RL_BRASS], [0.059, 0.0056, RL_BRASS], [0.066, 0.0050, RL_COPPER], [0.079, 0.0006, RL_COPPER]], 4); }
+        const m = n * 4, row = (h, o) => Array.from({ length: m + 1 }, (_, j) => { const [p, d] = at(j / m * 2 - 1), k = o + 0.0095 * Math.abs(Math.sin(j / m * n * Math.PI)); return [p[0] + d[0] * k, p[1] + d[1] * k, h]; }); L.skin([row(z - 0.012, 0.0015), row(z - 0.010, 0.0032), row(z + 0.010, 0.0032), row(z + 0.012, 0.0015)], { open: true, inn: [0, 0, z], ink, g: 'web' });
+    };
+    // How cloth takes the light: less near the ground, less in its folds.
+    const rlShady = (p, from = 0.5, high = 0.09) => (from + (1 - from) * Math.min(1, p[2] / high)) * (0.86 + 0.14 * rlCrease(Math.atan2(p[1], p[0]), p[2]));
+    // The satchel a zombie drops, stood where it fell, its flap thrown back: magazines in it, rounds in loops across its front, its strap trailing. o: its cloth, its webbing; police: whose it was, on its front.
+    function rlSatchel(o) {
+        const L = rlClay(2, 17), { tint } = L, H = 0.215, cloth = o.cloth, web = o.web, N = 26, E = 3.2, sag = 0.022;
+        // The wall, a stouter foot, its hem, its dark inside.
+        rlWall(L, [[0, 0.052, 0.148], [0.007, 0.068, 0.166], [0.032, 0.078, 0.175], [0.072, 0.085, 0.181, -0.002], [0.112, 0.086, 0.180, -0.004], [0.15, 0.081, 0.174, -0.006], [0.185, 0.074, 0.168, -0.008], [H, 0.071, 0.166, -0.009]], N, E, 0.0052, { g: i => [tint(cloth, i < 3 ? 0.70 : 1, 0.03), 'knit'] }, sag);
+        L.skin([[-0.014, 0.0735], [0.002, 0.0745], [0.004, 0.069], [-0.13, 0.066]].map(([z, a], k) => Array.from({ length: N }, (_, j) => { const t = (j + 0.5) / N * 6.2832, c = Math.cos(t), s = Math.sin(t), w = (Math.abs(c) ** E + Math.abs(s) ** E) ** (-1 / E); return [-0.009 + a * c * w, (a + 0.0955) * s * w, H + z - sag * (1 - Math.abs(s * w) ** 3) * (1 + 0.4 * Math.sin(3 * t + 1))]; })), { g: i => (i < 3 ? [web, 'web'] : ['#0D0D0A', 'knit']) });
+        L.sides(-0.06, 0.045, -0.145, 0.145, 0.1, H - 0.10, '#0A0A08', 'knit', 't');
+        // Magazines, no two straight.
+        [[-0.040, -0.104, -0.10, 0.300], [-0.036, -0.018, 0.05, 0.312], [-0.041, 0.078, 0.16, 0.294], [0.008, -0.062, 0.07, 0.330], [0.006, 0.034, -0.06, 0.322], [0.012, 0.118, 0.10, 0.306]].forEach(([x, y, a, top]) => rlClip(L, x, y - a * 0.2, 0.12, top - 0.12, a));
+        // The front: rounds in their loops, and on the officer's whose bag it was.
+        const at = u => { const y = u * 0.128; return [[-0.0885 * Math.pow(1 - Math.pow(Math.abs(y) / 0.182, E), 1 / E) - 0.0035, y], pcNorm([-1, 0.5 * u ** 3, 0])]; };
+        rlLoops(L, 9, at, o.police ? 0.066 : 0.106, web);
+        if (o.police) { const q = (u, v) => [-0.0925 + 0.07 * Math.max(0, v - 0.13), -u, v], n = [-1, 0, 0.05]; L.face(q(-0.112, 0.116), q(0.112, 0.116), q(0.112, 0.172), q(-0.112, 0.172), n, '#15171B', 'web'); rlSmall(L, 'POLICE', (u, v) => { const p = q(u, v); return [p[0] - 0.0015, p[1], p[2]]; }, n, 0.038, 0.125, '#D9DBDE', 0.24); }
+        // The flap, thrown back over it and down behind; its two straps and their buckles.
+        const flap = [[0.060, H - 0.012], [0.072, H + 0.012], [0.095, H + 0.014], [0.114, H - 0.012], [0.121, H - 0.058], [0.125, H - 0.107], [0.130, H - 0.152], [0.137, H - 0.184]].map(([x, z], i) => Array.from({ length: 9 }, (_, j) => { const u = j / 4 - 1, q = i / 7; return [x + (0.007 * Math.sin(u * 5 + i * 0.8) + 0.004 * Math.sin(u * 11 - i)) * q, u * (0.161 + 0.010 * q), z - 0.020 * u * u * q - 0.012 * (1 - q) * (1 - u * u)]; }));
+        L.skin(flap, { open: true, inn: [0.02, 0, 0.02], ink: tint(cloth, 1.12), g: 'knit' }); L.skin(flap.map(r => r.map(p => [p[0] - 0.004, p[1], p[2] - 0.004])), { open: true, inn: [0.4, 0, 0.3], ink: tint(cloth, 0.8), g: 'knit' });
+        rlBoth(s => { rlBand(L, flap.slice(1).map(r => [r[4][0] + 0.005, s * 0.088, r[s < 0 ? 2 : 6][2] + 0.003, 0, 1, 0]).concat([[0.152, s * 0.090, 0.010, 0, 1, 0], [0.195, s * 0.096, 0.004, 0.2 * s, 1, 0]]), 0.014, web); L.box(0.1395, 0.1465, s * 0.0885 - 0.018, s * 0.0885 + 0.018, 0.028, 0.050, '#77705A', 'steel', 0.0015); });
+        // The strap: from one side, up, over and along the ground to the other, turning over once.
+        rlBand(L, rlSoft([[-0.005, -0.170, H - 0.045, 1, 0, 0], [0, -0.183, H + 0.004, 1, 0, 0.1], [-0.018, -0.215, H - 0.025, 0.9, -0.2, 0.4], [-0.045, -0.236, 0.105, 0.8, -0.5, 0.2], [-0.085, -0.262, 0.022, 0.6, -0.8, 0.3], [-0.15, -0.265, 0.004, 0.55, 0.85, 0], [-0.222, -0.185, 0.004, 0.9, 0.4, 0], [-0.205, -0.07, 0.006, 1, -0.2, 0.05], [-0.238, 0.05, 0.020, 0.5, 0.2, 0.8], [-0.225, 0.165, 0.005, 0.95, 0.35, 0], [-0.150, 0.252, 0.004, 0.5, 0.85, 0], [-0.07, 0.262, 0.022, 0.6, 0.8, 0.2], [-0.025, 0.228, 0.112, 0.9, 0.3, 0], [0, 0.186, H - 0.004, 1, 0, 0], [-0.005, 0.170, H - 0.045, 1, 0, 0]], 2), 0.0175, web);
+        return L.done(p => rlShady(p));
+    }
+    // The brute's: a duffel on its side along y, stuffed till it will not shut: magazines, a belt of large rounds that hangs out of it and across the ground.
+    function rlDuffel() {
+        const L = rlClay(3, 41), { tint, some } = L, cloth = '#4C5136', web = '#7E7350', R = 0.165, half = 0.36, N = 22, gape = 0.62;
+        // Its skin: open along the top between the ends (gape: half that gap, as an angle), flat where it lies.
+        const ring = (y, k, i) => Array.from({ length: N + 1 }, (_, j) => { const q = j / N * 2 - 1, open = gape * Math.pow(Math.max(0, 1 - (y / 0.27) ** 2), 0.5), t = q * (Math.PI - open), f = 0.008 * k * rlCrease(t * 1.4, y * 1.3, 2), x = Math.sin(t) * (R * k * 1.12 + f), z = -Math.cos(t) * (R * k + f); return [x, y, Math.max(0.002, z + R * 0.86 * (0.35 + 0.65 * k) - 0.02 * (1 - (y / half) ** 2) * (Math.cos(t) < -0.3 ? 1 : 0))]; });
+        const rows = [[-half - 0.004, 0.30], [-half - 0.002, 0.72], [-half + 0.012, 0.93], [-0.30, 1], [-0.24, 1.02], [-0.16, 1.03], [-0.08, 1.0], [0, 1.02], [0.08, 1.03], [0.16, 1.0], [0.24, 1.03], [0.30, 1], [half - 0.012, 0.93], [half + 0.002, 0.72], [half + 0.004, 0.30]].map(([y, k], i) => ring(y, k, i));
+        L.skin(rows, { open: true, inn: [0, 0, 0.12], g: i => [tint(cloth, i < 4 || i > 11 ? 0.72 : 1, 0.04), 'knit'] }); rlBoth(s => L.face(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * 0.048, s * (half + 0.0035), 0.10 + b * 0.045]), [0, s, 0], tint(cloth, 0.7), 'knit'));
+        L.sides(-0.12, 0.12, -0.27, 0.27, 0.1, 0.17, '#0B0B09', 'knit', 't'); rlBoth(s => L.skin([rows.slice(2, 13).map(r => r[s < 0 ? 0 : N]).map(p => [p[0] - s * 0.003, p[1], p[2] - 0.002]), rows.slice(2, 13).map(r => [s * 0.15, r[0][1], 0.15])], { open: true, inn: [s * 3, 0, 0.3], ink: '#14150F', g: 'knit' }));
+        // The two lips of the opening, with their zip.
+        rlBoth(s => rlBand(L, rows.slice(3, 12).map(r => { const p = r[s < 0 ? 0 : N]; return [p[0] - s * 0.004, p[1], p[2] + 0.002, s * 0.8, 0, 0.6]; }), 0.012, '#26261F'));
+        // What is in it.
+        [[-0.045, -0.175, -0.32, 0.15], [0.03, -0.15, 0.30, 0.165], [-0.02, -0.10, 0.12, 0.17], [0.05, 0.14, -0.35, 0.16], [-0.05, 0.175, 0.32, 0.155]].forEach(([x, y, a, h]) => rlClip(L, x, y, 0.135, h, a));
+        // The belt: out over the front, down and away.
+        const way = rlSoft([[0.03, 0.015, 0.215], [-0.02, 0.01, 0.262], [-0.085, 0.005, 0.274], [-0.150, 0, 0.222], [-0.200, -0.005, 0.135], [-0.222, -0.012, 0.05], [-0.262, -0.03, 0.016], [-0.33, -0.07, 0.013], [-0.39, -0.14, 0.013], [-0.41, -0.22, 0.013]].map(p => p), 6), seg = []; let left = 0; for (let i = 1; i < way.length; i++) { const l = Math.hypot(...rgAdd(way[i], way[i - 1], -1)); while (left < l) { seg.push([way[i - 1].map((v, m) => v + (way[i][m] - v) * left / l), pcNorm(rgAdd(way[i], way[i - 1], -1))]); left += 0.0215; } left -= l; }
+        seg.forEach(([p, d], i) => { const up = pcNorm(rgTurn([0, 1, 0.12 * d[0]], d)).map(v => v), u = up[2] < 0 && Math.abs(d[2]) < 0.9 ? up.map(v => -v) : up, side = pcNorm(rgTurn(u, d)), w = side[1] < 0 ? side : side.map(v => -v), a = p.map((v, m) => v - w[m] * 0.066 + u[m] * 0.002); rlHalf(L, a, w, u, RL_ROUND, 3); if (i % 2) { const c = p.map((v, m) => v - w[m] * 0.022 + u[m] * 0.0122); L.quad(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([e, f]) => c.map((v, m) => v + w[m] * 0.011 * e + d[m] * 0.013 * f)), [u, u, u, u], '#2B2C2F', 'steel'); } });
+        // Its handles, one fallen each way; the strap round it.
+        rlBoth(s => { const x = R * 1.12; rlBand(L, rlSoft([[s * x * 0.72, -0.135, 0.255, 0, 1, 0], [s * x * 0.98, -0.125, 0.235, 0, 1, 0.2], [s * (x + 0.055), -0.075, 0.150, 0, 0.8, 0.6], [s * (x + 0.075), 0.01, 0.115, 0, 0.1, 1], [s * (x + 0.055), 0.085, 0.155, 0, -0.8, 0.6], [s * x * 0.98, 0.128, 0.235, 0, -1, 0.2], [s * x * 0.72, 0.135, 0.255, 0, -1, 0]], 2), 0.017, web); });
+        rlBoth(t => rlBand(L, Array.from({ length: 13 }, (_, j) => { const a = -2.35 + 4.7 * j / 12, k = R * 1.12 + 0.012; return [Math.sin(a) * k, t * 0.135, Math.max(0.002, R * 0.86 - Math.cos(a) * (R + 0.012)), 0, 1, 0]; }), 0.019, web));
+        return L.done(p => rlShady(p, 0.42, 0.11));
+    }
+    // A fallen player's pack, sat on the ground against nothing, its lid open: magazines, a roll tied on top.
+    function rlRuck() {
+        const L = rlClay(2, 29), { tint } = L, web = '#3E4130', H = 0.34, N = 24, E = 3.0, sag = 0.014;
+        rlWall(L, [[0, 0.062, 0.118], [0.008, 0.082, 0.140], [0.05, 0.094, 0.152], [0.12, 0.098, 0.156, 0.004], [0.19, 0.093, 0.152, 0.010], [0.26, 0.084, 0.146, 0.018], [0.31, 0.078, 0.141, 0.024], [H, 0.075, 0.138, 0.027]], N, E, 0.0050, { g: i => (i < 2 ? ['#2E3124', 'knit'] : ['#4B5038', 'camo']) }, sag);
+        L.skin([[-0.012, 0.0785], [0.003, 0.0795], [0.005, 0.073], [-0.15, 0.069]].map(([z, a]) => Array.from({ length: N }, (_, j) => { const t = (j + 0.5) / N * 6.2832, c = Math.cos(t), s = Math.sin(t), w = (Math.abs(c) ** E + Math.abs(s) ** E) ** (-1 / E); return [0.028 + a * c * w, (a + 0.063) * s * w, H + z - sag * (1 - Math.abs(s * w) ** 3) * (1 + 0.4 * Math.sin(3 * t + 1))]; })), { g: i => (i < 3 ? [web, 'web'] : ['#0C0D09', 'knit']) });
+        L.sides(-0.02, 0.075, -0.115, 0.115, 0.1, H - 0.11, '#0A0A08', 'knit', 't');
+        [[0.002, -0.070, -0.12, 0.405], [0.0, 0.012, 0.04, 0.418], [0.004, 0.082, 0.14, 0.398], [0.046, -0.035, 0.05, 0.430], [0.048, 0.050, -0.07, 0.425]].forEach(([x, y, a, top]) => rlClip(L, x, y - a * 0.2, 0.22, top - 0.22, a));
+        // Pockets: one across the front, one at each side; their lids.
+        const pocket = (x0, x1, y0, y1, z0, z1, side) => { L.pad(side, x0, x1, y0, y1, z0, z1, 0.012, tint('#4B5038', 1), { g: 'camo', deep: true, edge: 1 }); };
+        pocket(-0.142, -0.05, -0.098, 0.098, 0.045, 0.195, 'w'); L.pad('w', -0.149, -0.06, -0.103, 0.103, 0.150, 0.205, 0.008, web, { g: 'knit', deep: true }); L.box(-0.156, -0.147, -0.014, 0.014, 0.132, 0.160, '#1B1C18', 'guard', 0.003);
+        rlBoth(s => { L.pad(s < 0 ? 's' : 'n', -0.045, 0.06, ...(s < 0 ? [-0.190, -0.1] : [0.1, 0.190]), 0.04, 0.20, 0.014, '#4B5038', { g: 'camo', deep: true, edge: 1 }); L.pad(s < 0 ? 's' : 'n', -0.050, 0.065, ...(s < 0 ? [-0.196, -0.1] : [0.1, 0.196]), 0.165, 0.21, 0.008, web, { g: 'knit', deep: true }); });
+        // Its lid, thrown back; what holds it on a back: two padded straps, one lying out to the side.
+        const lid = [[0.095, H - 0.004], [0.112, H + 0.012], [0.136, H - 0.004], [0.150, H - 0.045], [0.156, H - 0.10], [0.160, H - 0.15]].map(([x, z], i) => Array.from({ length: 7 }, (_, j) => { const u = j / 3 - 1, q = i / 5; return [x + 0.006 * Math.sin(u * 5 + i) * q, u * (0.132 + 0.008 * q), z - 0.016 * u * u * q]; })); L.skin(lid, { open: true, inn: [0.02, 0, 0.1], ink: '#4B5038', g: 'camo' }); L.skin(lid.map(r => r.map(p => [p[0] - 0.005, p[1], p[2] - 0.004])), { open: true, inn: [0.5, 0, 0.4], ink: '#2E3124', g: 'knit' });
+        rlBoth(s => rlBand(L, rlSoft([[0.108, s * 0.055, 0.275, 0, 1, 0], [0.155, s * 0.070, 0.235, 0, 1, 0], [0.190, s * 0.098, 0.13, 0.1, 1, 0], [0.205, s * 0.130, 0.035, 0.3, 1, 0.1], [0.190, s * 0.165, 0.006, 0.7, 0.7, 0], [0.120, s * 0.178, 0.022, 1, 0.3, 0.2]], 2), 0.024, web));
+        rlBand(L, rlSoft([[-0.02, -0.196, 0.10, 0.2, 0, 1], [-0.05, -0.235, 0.03, 0.9, 0.2, 0.3], [-0.12, -0.265, 0.004, 0.8, -0.6, 0], [-0.21, -0.235, 0.004, 0.6, -0.8, 0], [-0.26, -0.15, 0.005, 1, 0, 0]], 2), 0.013, web);
+        // The roll, tied across under its lid.
+        L.tube([-0.172, -0.165, -0.08, 0.02, 0.10, 0.165, 0.172].map(y => [-0.106, y, 0.262 + 0.004 * Math.sin(y * 31)]), (q, i) => (i === 0 || i === 6 ? 0.030 : 0.046 + 0.002 * Math.sin(i * 2.6)), { side: [0, 0, 1], n: 10, ink: '#5B5D3E', g: 'knit', ends: 0 }); rlBoth(s => { L.rod([-0.106, s * 0.171, 0.262], [-0.106, s * 0.1735, 0.262], 0.030, 0.030, '#33351F', 'knit', 10); L.tube(Array.from({ length: 9 }, (_, j) => { const a = -1.9 + 3.8 * j / 8; return [-0.106 - Math.cos(a) * 0.0495, s * 0.075, 0.262 + Math.sin(a) * 0.0495]; }), [0.0095, 0.0014], { side: [0, 1, 0], n: 4, ink: web, g: 'web', ends: 0 }); });
+        return L.done(p => rlShady(p));
+    }
+
+    // For the sun: the corners of each mesh's larger triangles, kept as it is made (rlShade).
+    // A healing pack: a green pouch with a white cross on its lid and its front, a grey zip, a handle.
+    function rlMedic() {
+        const L = rgClay(), green = '#1D7A4E', white = '#F1EEE4', web = '#33363A'; L.bar(L.round(-0.098, 0.098, 0.002, 0.108, 0.022, 4), -0.066, 0.066, green, 'web', 0.012); [-1, 1].forEach(s => L.bar(L.round(-0.060, 0.060, 0.016, 0.070, 0.014, 3), s * 0.066, s * 0.082, '#176140', 'web', 0.006));
+        L.bar([[-0.0995, 0.080], [0.0995, 0.080], [0.0995, 0.086], [-0.0995, 0.086]], -0.068, 0.068, '#8E9094', 'steel', 0.001); L.tube([[-0.034, 0, 0.106], [-0.030, 0, 0.126], [0, 0, 0.133], [0.030, 0, 0.126], [0.034, 0, 0.106]], () => [0.010, 0.004], { side: [0, 1, 0], n: 8, ink: web, g: 'web' });
+        const cross = (o, u, v, n) => [[0.034, 0.011], [0.011, 0.034]].forEach(([a, b]) => { const p = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([i, j]) => [0, 1, 2].map(k => o[k] + u[k] * i + v[k] * j + n[k] * 0.0012)); L.face(p[0], p[1], p[2], p[3], n, white, 'poly'); }); cross([0, 0, 0.1085], [1, 0, 0], [0, 1, 0], [0, 0, 1]); [-1, 1].forEach(s => cross([0, s * 0.0822, 0.043], [s, 0, 0], [0, 0, 0.72], [0, s, 0]));
+        L.shade(0, [0]); return Object.assign(L.done(), { k: 2 });
+    }
+    const RL_CAST = {}, rlKeep = (name, m) => { const a = m.all, w = m.wide, k = m.k, out = []; for (let i = 0; i < m.at.length; i += 3) { const [p, q, r] = [0, 1, 2].map(j => m.at[i + j] * w), n = rgTurn([a[q] - a[p], a[q + 1] - a[p + 1], a[q + 2] - a[p + 2]], [a[r] - a[p], a[r + 1] - a[p + 1], a[r + 2] - a[p + 2]]); if (Math.hypot(...n) * k * k > 0.0005) out.push(a[p], a[p + 1], a[p + 2], a[q], a[q + 1], a[q + 2], a[r], a[r + 1], a[r + 2]); } RL_CAST[name] = new Float32Array(out); return m; };
+    const RL_MADE = { 'rl-box': () => rlBox(true), 'rl-lid': () => rlLid(true), 'rl-box-far': () => rlBox(false), 'rl-lid-far': () => rlLid(false), 'rl-load': rlLoad, 'rl-strap': rlStraps, 'rl-dome': rlDome, 'rl-heap': rlHeap, 'rl-flare': rlFlare, 'rl-bag': () => rlSatchel({ cloth: '#5A5A38', web: '#7E7350' }), 'rl-kit': () => rlSatchel({ cloth: '#2A2E35', web: '#3B4048', police: true }), 'rl-sack': rlDuffel, 'rl-med': rlMedic, 'rl-pack': rlRuck }, RL_GOODS = Object.keys(RL_MADE); RL_GOODS.forEach(k => { const f = RL_MADE[k]; RL_MADE[k] = () => rlKeep(k, f()); });
+
+    // ── To the eye ────────────────────────────────────────────────────
+    // What each kind looks like: its mesh, how large it is drawn; how high it stands (for its shadow, and to sink out of sight).
+    const RL_LOOKS = { med: ['rl-med', 2, 0.3], bag: ['rl-bag', 2, 0.32], kit: ['rl-kit', 2.55, 0.42], sack: ['rl-sack', 3, 0.33], fallen: ['rl-pack', 2.1, 0.45] };
+    // The wind, as the fires' smoke has it. How a flare burns at a moment, about 1: never twice the same, all but still if less motion is wanted.
+    const RL_WIND = [0.963, 0.268], rlBurn = (t, i, calm) => (calm ? 0.95 + 0.05 * Math.sin(t * 1.7 + i) : 0.88 + 0.09 * Math.sin(t * 31 + i) * Math.sin(t * 17.3 + 2 * i) + 0.08 * Math.sin(t * 53 + 3 * i) * Math.sin(t * 4.1));
+    const rlRamp = (v, a, b) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
+    // Which way the eye looks: to the right, up, ahead.
+    const rlSight = cam => { const a = Math.sin(cam.yaw), b = Math.cos(cam.yaw), p = Math.cos(cam.pitch), q = Math.sin(cam.pitch), k = Math.cos(cam.roll || 0), l = Math.sin(cam.roll || 0), r = [b, -a, 0], u = [-a * q, -b * q, p]; return { r: r.map((v, i) => v * k + u[i] * l), u: u.map((v, i) => v * k - r[i] * l), f: [a * p, b * p, q] }; };
+
+    // How one lies, worked out once: n a number of its own, m its turn, way: where its parachute falls (as much down the wind as there is room), flare: where that burns, as far from the cloth as it goes, turned outwards.
+    function rlSite(S, l) {
+        const M = S.run.match; if (!S.cargo || S.cargo.of !== M) S.cargo = { of: M, all: new Map() }; const all = S.cargo.all, had = all.get(l.id); if (had && had.x === l.x && had.y === l.y) return had; if (all.size > 80) all.clear();
+        const n = typeof l.id === 'number' ? l.id % 9973 : [...String(l.id)].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7), top = S.run.w.top || (() => 0), blocked = (a, list) => { const c = Math.cos(a), s = Math.sin(a); return list.filter(([u, v]) => top(l.x + u * c - v * s, l.y + u * s + v * c) > 0.12).length; };
+        const best = (from, cost) => { let b = [1e9, from]; for (let i = 0; i < 16; i++) { const a = from + (i & 1 ? 1 : -1) * ((i + 1) >> 1) * 0.3927, c = cost(a, i); if (c < b[0]) b = [c, a]; } return b[1]; };
+        const wind = Math.atan2(RL_WIND[1], RL_WIND[0]), way = best(wind, (a, i) => blocked(a, [[1.5, 0], [2.4, 0], [3.4, 0], [2.4, 1.1], [2.4, -1.1], [1.8, 0.7], [1.8, -0.7]]) * 2 + 0.25 * i), off = way + 2.2 + 1.6 * rlHash(n, 3), at = best(off, (a, i) => blocked(a, [[0.7, 0], [0.95, 0], [1.25, 0]]) * 3 + 0.3 * i), c = Math.cos(at), s = Math.sin(at), yaw = 6.2832 * rlHash(n, 1);
+        const q = { x: l.x, y: l.y, n, yaw, m: rbTurn(0, 0, yaw), way, flare: { p: [l.x + 0.86 * c, l.y + 0.86 * s, 0], m: rbTurn(0, 0, Math.atan2(c, s) + 0.5), }, open: undefined, lit: undefined }; all.set(l.id, q); return q;
+    }
+    // A point of a thing where that stands.
+    const rlPlace = (p, m, v) => rglMul(m, v).map((q, i) => q + p[i]);
+
+    // How much light there is in the air at a point: the sky's, the lamps'.
+    function rlAirlight(G, p) { const B = G.hall, s = B.sun || []; if (B.day) return 1; const sky = s[5] ? (s[5][0] + s[5][1] + s[5][2]) / 3 : 0.06; return Math.min(1, 0.20 + 1.2 * sky + (B.lamps || []).reduce((q, l) => { const d = (l[0] - p[0]) ** 2 + (l[1] - p[1]) ** 2 + (l[2] - p[2]) ** 2; return q + (d < 160 ? 0.5 / (1 + d * 0.16) : 0); }, 0)); }
+    // One sheet of red smoke: at, R how wide, al how thick, a how long it has been in the air, own: how much of the flare's light it holds; seed: its shape. Two pieces: a soft one, and on the light's side one with an outline, which turns over slowly.
+    // It is a signal: by night it takes more light the further off you are, and the haze swallows half as much of it.
+    function rlSheet(E, at, R, al, a, own, seed, tall = 1) {
+        const d = Math.hypot(at[0] - E.eye[0], at[1] - E.eye[1], at[2] - E.eye[2]), k = al * rlRamp(d - 0.35 * R, 0.6, 2.6); if (k < 0.008) return; const L = rlAirlight(E.G, at) * (0.8 + 0.4 * rlHash(seed, 5)) * (E.day ? 1 : 1 + 1.1 * rlRamp(d, 10, 26)), far = 1 - Math.exp(-0.5 * d * E.thick), col = [0.82 * L + 0.95 * own, 0.062 * L + 0.10 * own, 0.060 * L + 0.075 * own], ink = f => col.map((v, i) => v * f * (1 - far) + E.air[i + 1] * far);
+        const ex = E.eye[0] - at[0], ey = E.eye[1] - at[1], l = Math.hypot(ex, ey) || 1, N = tall > 1.1 ? [ex / l * tall, ey / l * tall, 0] : [0, 0, 0], edge = k * (E.day ? 0.25 : 0.34) * rlRamp(R, 0.30, 0.62) * (1 - 0.6 * rlRamp(R, 0.9, 1.6)); E.out.push([...at, R * 1.15, ...ink(0.70), k * 0.86, ...N, 0]);
+        // Never one of thickness 0: that would be all light.
+        if (edge > 0.01) E.out.push([...at.map((v, i) => v + E.sun[i] * 0.27 * R), R * 0.88, ...ink(1.12), edge, 0, 0, 0, 6 + (rlHash(seed, 9) * 0.9 + a * E.stir) % 0.99]);
+    }
+    // The column over a flare that lies there: s how long it has burnt, over: how long ago it went out. Each sheet is let go at its own moment and is somewhere by its age alone.
+    function rlSmoke(E, p, s, over, many, n) {
+        const T = 7.4, dt = T / many, last = Math.floor(s / dt); for (let i = Math.max(0, last - many + 1); i <= last; i++) {
+            const a = s - i * dt; if (a < 0.02 || a < over) continue; const h = j => rlHash(i + n, j), q = a / T, z = 8.4 * Math.pow(q, 1.25), sway = 0.04 + 0.075 * z, lean = 0.030 * z * z + 0.02 * z;
+            rlSheet(E, [p[0] + RL_WIND[0] * lean + sway * (0.8 * Math.sin(i * 2.4) + 0.4 * Math.sin(a * 1.3 + h(1) * 6.3)), p[1] + RL_WIND[1] * lean + sway * (0.8 * Math.cos(i * 2.4) + 0.4 * Math.cos(a * 1.1 + h(2) * 6.3)), p[2] + z], (0.18 + 0.175 * z) * (0.85 + 0.35 * h(3)), rlRamp(a, 0, 0.3) * Math.pow(1 - q, 0.7) * (0.85 + 0.3 * h(4)), a, Math.exp(-z / 1.5) * (over ? 0 : E.day ? 0.4 : 0.9), i + n, 1 + 1.6 * Math.exp(-z / 0.8));
+        }
+    }
+    // The trail of one that falls: where it burnt a moment ago, carried off by the wind since. back(a): where that was.
+    function rlTrail(E, t, back, n) { const T = 3.4, dt = 0.30; for (let i = Math.floor(t / dt), k = 0; k < 11; k++, i--) { const a = t - i * dt; if (a < 0.03 || i < 0) continue; const p = back(a); if (!p) continue; const b = 0.10 * a; rlSheet(E, [p[0] + RL_WIND[0] * 0.55 * a + b * Math.sin(i * 2.4), p[1] + RL_WIND[1] * 0.55 * a + b * Math.cos(i * 2.4), p[2] + 0.35 * a], 0.21 + 0.17 * a, 0.85 * Math.pow(Math.max(0, 1 - a / T), 0.9) * rlRamp(a, 0, 0.15), a, 0.7 * Math.exp(-a * 1.6), i + n, 1.15 + 2.6 * Math.exp(-a * 0.8)); } }
+    // The flame: p its hot end, d which way it spits; its light on the ground (low) and round it; its sparks.
+    function rlGlare(E, low, p, d, t, n, calm) {
+        const f = rlBurn(t, n, calm), D = Math.hypot(p[0] - E.eye[0], p[1] - E.eye[1], p[2] - E.eye[2]), big = (s, k) => Math.max(s, D * k), dim = E.day ? 0.5 : 1, put = (h, s, r, g, b, k = 0) => E.out.push([p[0] + d[0] * h, p[1] + d[1] * h, p[2] + d[2] * h, s, r * f, g * f, b * f, 0, 0, 0, 0, k]);
+        if (p[2] < 3) { const k = f * (1 - p[2] / 3) * dim; [[3.1, 0.150], [1.15, 0.36], [0.40, 0.75]].forEach(([R, a], i) => low.push([p[0], p[1], 0.018 + 0.002 * i, R, a * k, a * a * 0.22 * k, a * a * 0.15 * k, 0, 0, 0, 1, 0])); }
+        // Round it the air is red: wider than high near the ground, so that no line shows where the two meet.
+        const R = big(1.25, 0.032), e = [E.eye[0] - p[0], E.eye[1] - p[1]], l = Math.hypot(...e) || 1, k = p[2] < R ? Math.max(0.34, Math.min(1, p[2] / R + 0.42)) : 1; E.out.push([p[0], p[1], Math.max(p[2], R * k * 0.92), R, 0.17 * f, 0.010 * f, 0.007 * f, 0, ...(k < 1 ? [e[0] / l * k, e[1] / l * k, 0] : [0, 0, 0]), 0]);
+        put(0.075, big(0.21, 0.013), 0.72, 0.085, 0.060); put(0.055, big(0.115, 0.0085), 1.0, 0.34, 0.24); put(0.03, big(0.21, 0.016) * (0.75 + 0.35 * f), 0.62, 0.26, 0.20, 1 + (calm ? 0.1 : (Math.floor(t * 23) * 0.37 + n * 0.1) % 0.99)); put(0.055, big(0.050, 0.0045), 1.1, 0.92, 0.82); put(0.018, big(0.038, 0.0045), 1.2, 1.1, 1.0);
+        if (!calm && D < 14) for (let j = 0; j < 6; j++) {
+            const T = 0.34 + 0.07 * j, u = t / T + 0.17 * j, i = Math.floor(u), a = (u - i) * T, h = k => rlHash(i * 1.7 + k, j + n), v = [0, 1, 2].map(k => 2.5 * (d[k] * (0.4 + 0.8 * h(1)) + (h(2 + k) - 0.5) * 1.0)); v[2] += 0.5; const q = p.map((w, k) => w + v[k] * a - (k === 2 ? 4.9 * a * a : 0)); if (q[2] < 0.01) continue;
+            v[2] -= 9.8 * a; const x = rgDot3(v, E.r), y = rgDot3(v, E.u), g = 1 - a / T; E.out.push([...q, 0.020 + 0.010 * Math.hypot(x, y), g * 1.3, g * 0.55, g * 0.26, 0, 0, 0, 0, 4 + (((Math.atan2(-x, y) / 6.2832) % 1 + 1) % 1) * 0.99]);
+        }
+    }
+    // The parachute from the moment its box has landed, q 0–1: it goes over the way it falls, its lines slack, its round folding flat. Its place and its turn (rl-dome's own ring stays by the box).
+    function rlTopple(q, x, y, yaw, way) {
+        const e = q * q * (3 - 2 * q), a = 1.52 * q * q * (1.6 - 0.6 * q), long = 1 - 0.36 * e, flat = 1 - 0.88 * e, c = Math.cos(way), s = Math.sin(way), up = [c * Math.sin(a), s * Math.sin(a), Math.cos(a)], over = [c * Math.cos(a), s * Math.cos(a), -Math.sin(a)], beside = [-s, c, 0], r = -yaw - way, k = Math.cos(r), l = Math.sin(r);    // r: from the way it falls to how it hung
+        const m = [0, 1, 2].flatMap(i => { const u = over[i] * flat, v = beside[i] * (1 + 0.06 * e); return [u * k + v * l, v * k - u * l, up[i] * long]; }), ring = [0, 0, RL_DOME.ring], at = [x + c * 0.62 * e, y + s * 0.62 * e, RL_DOME.ring * (1 - e) + 0.05 * e]; return { p: rlPlace(at, m.map(v => -v), ring), m };
+    }
+    // By day what lies there throws a shadow as the place does: put into the sun's picture of it, anew whenever something has come or gone (sorted, for they come by how far off they are). list: [mesh, place, turn, size].
+    function rlShade(G, list) {
+        const B = G.hall, D = G.day, gl = G.gl; if (!B.day || !D || !D.sun || !G.prog.suncast || !G.mesh.world) return; list = list.filter(q => RL_CAST[q[0]]); const key = list.map(q => q[0] + q[1].map(v => v.toFixed(2)) + q[2][8].toFixed(2)).sort().join(' '); if (key === (B.cargo || '') && !(B.stale && key)) return; B.cargo = key; B.stale = false;
+        const out = new Float32Array(list.reduce((s, q) => s + RL_CAST[q[0]].length, 0)); let n = 0; list.forEach(([k, p, m, s]) => { const v = RL_CAST[k]; for (let i = 0; i < v.length; i += 3) for (let j = 0; j < 3; j++) out[n++] = p[j] + s * (m[j * 3] * v[i] + m[j * 3 + 1] * v[i + 1] + m[j * 3 + 2] * v[i + 2]); });
+        if (out.length) rglMesh(G, 'rl-cast', out, [[0, 3]]); rkShade(G, D.sun, RK_DAY.sun, () => { gl.useProgram(G.prog.suncast.p); ['world', 'rl-cast'].forEach((k, i) => { if (i && !out.length) return; gl.bindVertexArray(G.mesh[k].vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh[k].n); }); });
+    }
+
+    // Everything of the supplies in one picture: the things to cam.things, shadows and glows to puffs, what lies over all else (smoke, sparks) to S.haze.
+    function rlPaint(S, G, cam, puffs) {
+        const r = S.run, loot = r && r.match && r.match.loot, haze = S.haze = [], things = cam.things || (cam.things = []); if (!loot || !G || !G.hall || G.at !== G.want) return;
+        const B = G.hall, now = r.t, calm = !!S.calm, sight = rlSight(cam), wide = S.W && cam.focal ? Math.hypot(S.W, S.H) / 2 / cam.focal : 1.3, E = Object.assign({ out: haze, G, eye: cam.eye, air: B.air ? B.air(cam) : RGL_AIR, thick: B.haze || 0.02, day: !!B.day, sun: B.day ? B.sun[0] : [0.25, -0.15, 0.95], stir: calm ? 0.0006 : 0.0016 }, sight), office = G.body && G.body.ease >= 1;
+        // Is a ball of that size about p in the picture? In a somersault everything may be.
+        const seen = (p, R) => { if (cam.spin) return true; const d = rgAdd(p, cam.eye, -1), z = rgDot3(d, sight.f); return z > -R && Math.sqrt(Math.max(0, rgDot3(d, d) - z * z)) < Math.max(0, z) * wide + R * Math.hypot(1, wide); };
+        const add = (mesh, p, m, s) => { if (things.length < 28) things.push({ mesh, p, m, s }); }, far = l => Math.hypot(l.x - cam.eye[0], l.y - cam.eye[1]), ground = (x, y, R, c, a, z = 0.012) => puffs.push([x, y, z, R, ...c, a, 0, 0, 1, 0]), cast = []; let fires = 0, bags = 0;
+        // A soft amber light: a pool on the ground, and low over it a haze that is wider than high, so that no line shows where it meets the ground.
+        const amber = (l, R, a, w, b, d) => { const e = [cam.eye[0] - l.x, cam.eye[1] - l.y], q = Math.hypot(...e) || 1, W = Math.max(w, d * 0.017); ground(l.x, l.y, R, [a, 0.44 * a, 0.055 * a], 0, (l.z || 0) + 0.006); haze.push([l.x, l.y, (l.z || 0) + 0.42 * W, W, b, 0.44 * b, 0.055 * b, 0, e[0] / q * 0.45, e[1] / q * 0.45, 0, 0]); };
+        // The flare on its cord under a box that hangs there: its hot end straight down.
+        const hangs = (m, on) => { const q = rbTurn(1.5708 + RL_STICK, 0, 0), end = rglMul(q, [0, -0.17, 0.016]); return { m: rbMul(m, q), p: on([-end[0], -end[1], -0.25 - end[2]]) }; };
+        loot.map(l => [far(l), l]).sort((a, b) => a[0] - b[0]).forEach(([d, l]) => {
+            const Q = rlSite(S, l), gone = l.done >= 0 ? l.done : 0, fade = 1 - rlRamp(gone, 0, 1.7), kind = RL_LOOKS[l.kind], low = l.z || 0, at = [l.x, l.y, low]; if (l.done >= 1.9) return;
+            if (kind) {
+                // A bag: let go, it turns over once and lies; it glows softly, and blinks when its time is nearly up.
+                if (d > 45 || !seen(at, 0.8)) { if (!gone && l.t > 0.6) cast.push([kind[0], at, Q.m, kind[1]]); return; } const [mesh, s, high] = kind, T = 0.42, air = l.t < T ? 0.86 * (1 - (l.t / T) ** 2) : l.t < T + 0.2 ? 0.05 * Math.sin((l.t - T) / 0.2 * Math.PI) : 0, turn = calm ? 0 : 1 - rlRamp(l.t, 0, T + 0.05), lasts = ((typeof RL_KINDS === 'object' && RL_KINDS[l.kind]) || {}).lasts || 1e9, left = lasts - l.t;
+                if (d < 32) add(mesh, [l.x, l.y, low + air - high * 1.1 * (1 - fade)], turn ? rbMul(Q.m, rbTurn(1.9 * turn, 1.1 * turn, 0)) : Q.m, s * (0.4 + 0.6 * fade)); if (!gone && l.t > 0.6) cast.push([mesh, at, Q.m, s]);
+                const w = high + 0.12; ground(l.x, l.y, w * 1.25, [0.003, 0.003, 0.004], (E.day ? 0.45 : 0.62) * fade * (1 - air), low + 0.012);
+                if (bags++ < 9) { const blink = left > 9 || calm ? 1 : (left * (left < 4 ? 2.6 : 1.5)) % 1 < 0.55 ? 1.15 : 0.18, g = fade * blink * (0.84 + 0.16 * Math.sin(now * 2.6 + Q.n)) * rlRamp(l.t, 0.3, 0.9) * (l.done === undefined || l.done >= 0 ? 1 : 0) * (E.day ? 0.36 : 1); if (g > 0.02) { amber(l, 0.55 + high, 0.30 * g, 0.42 + 0.5 * high, (d < 6 ? 0.05 + 0.10 * rlRamp(d, 2, 6) : 0.15) * g, d); } }
+                return;
+            }
+            // A box: in the air, or s seconds on the ground.
+            const z = Math.max(0, rlHigh(l)), drop = l.kind === 'drop', fell = drop ? RL_FALL : 0, s = l.t - fell, down = z <= 0, lit = l.lit > 0 && l.done === undefined, stir = calm || down ? 0 : 0.10 * Math.min(1, z / 4), hang = (t, h) => { const k = calm ? 0 : 0.10 * Math.min(1, h / 4); return rbTurn(k * Math.sin(t * 2.05 + Q.n), 0.8 * k * Math.sin(t * 1.63 + 2 * Q.n), Q.yaw + 0.05 * h); };
+            // Where it is t seconds after it was let go: it swings from a point in its parachute.
+            const where = (t, h) => { const m = h > 0 ? hang(t, h) : Q.m, P = [0, 0, 4.4]; return { m, p: rlPlace([l.x, l.y, h + P[2]], m, [0, 0, -P[2]]) }; }, now_ = where(l.t, z), m = now_.m, p = down ? [l.x, l.y, -1.0 * (1 - fade) + (s < 0.32 && drop && !calm ? 0.05 * Math.sin(s / 0.32 * Math.PI) : 0)] : now_.p, up = z + 2, k = RL_BOX.k, on = (v, o = p, q = m) => rlPlace(o, q, v);
+            // How far its lid is up: swung open when somebody does it, long since open for who comes later.
+            if (Q.open === undefined) Q.open = l.open ? -9 : null; else if (l.open && Q.open === null) Q.open = now; const lid = l.open ? RL_SWING * (calm ? 1 : Math.min(1, 1.06 * rlRamp(now - Q.open, 0, 0.42) - 0.06 * rlRamp(now - Q.open, 0.42, 0.6))) : 0;
+            const plain = d > 15 || office && d > 10 ? '-far' : '';
+            if (d < 45 && seen([p[0], p[1], p[2] + 0.4], 0.9)) { add('rl-box' + plain, p, m, k); add('rl-lid' + plain, on([RL_BOX.x + 0.006, 0, RL_BOX.rim]), rbMul(m, rbTurn(0, lid, 0)), k); if (lid) add('rl-load', p, m, k); else if (drop && d < 26) add('rl-strap', p, m, k); }
+            if (down && !gone) { cast.push(['rl-box', at, Q.m, k], ['rl-lid', rlPlace(at, Q.m, [RL_BOX.x + 0.006, 0, RL_BOX.rim]), rbMul(Q.m, rbTurn(0, l.open ? RL_SWING : 0, 0)), k]); }
+            if (down) { const a = (E.day ? 0.36 : 0.52) * fade; [-0.27, 0, 0.27].forEach(v => { const q = on([0, v, 0]); ground(q[0], q[1], 0.60, [0.003, 0.003, 0.004], a); }); }
+            else if (z < 14) { const o = E.day ? E.sun : [0, 0, 1], h = z / o[2]; ground(l.x - o[0] * h, l.y - o[1] * h, 0.5 + 0.06 * z, [0.004, 0.004, 0.006], (E.day ? 0.6 : 0.5) * (1 - z / 14)); }
+            // Its parachute: over it, going over beside it, a heap of cloth.
+            if (drop) {
+                const c = Math.cos(Q.way), q = Math.sin(Q.way), D = RL_DOME.k; if (!down) { if (seen(on([0, 0, 3.6]), 2.4)) add('rl-dome', p, m, D); }
+                else if (seen([l.x + 2.2 * c, l.y + 2.2 * q, 0.4], 2.4) && d < 45) { const e = calm ? 1 : s / 1.75; if (e < 1) { const o = rlTopple(e, l.x, l.y, Q.yaw, Q.way); add('rl-dome', o.p, o.m, D); } if (e > 0.62) { const f = rlRamp(e, 0.62, 1.15) * fade; add('rl-heap', [l.x, l.y, -0.02], [c, -q, 0, q, c, 0, 0, 0, Math.max(0.02, f)], D); ground(l.x + 2.35 * c, l.y + 2.35 * q, 1.75, [0.003, 0.003, 0.004], (E.day ? 0.30 : 0.45) * f); } }
+            }
+            // Its flare: under it on a cord while it falls, thrown clear when it lands; the stick lies on when it has burnt out.
+            const slide = drop && down ? rlRamp(s, 0, 0.4) : 1, F = down ? { m: Q.flare.m, p: [0, 1, 2].map(i => p[i] + (Q.flare.p[i] - p[i]) * slide + (i === 2 ? 0.35 * Math.sin(Math.PI * slide) - (1 - fade) * 0.2 : 0)) } : hangs(m, on), tip = on(RL_TIP, F.p, F.m), jet = rglMul(F.m, [0, Math.cos(RL_STICK), Math.sin(RL_STICK)]);
+            if (d < 18 && seen(F.p, 0.3)) add('rl-flare', F.p, F.m, 1);
+            if (lit) Q.lit = now; const over = lit ? 0 : Q.lit === undefined ? 1e9 : now - Q.lit, first = fires;
+            if (over < 7.4 && fires < 4) {
+                const many = Math.round((office ? 9 : 11) * (fires ? 0.6 : 1) * (d > 30 ? 0.8 : 1)); if (down && seen([l.x + 0.9, l.y + 0.2, 4.2], 5.5)) rlSmoke(E, tip, s, over, many, Q.n); if (drop && s < 3.4 && seen([l.x, l.y, z + 4], 7 + Math.min(8, z))) rlTrail(E, l.t, a => { const t = l.t - a; if (t < 0 || t >= RL_FALL || a < over) return null; const h = rlHigh(Object.assign({}, l, { t })), w = where(t, h); return rlPlace(w.p, w.m, [0, 0, -0.55]); }, Q.n); fires++;
+            }
+            if (lit && first < 4 && seen(tip, 3)) { rlGlare(E, puffs, tip, jet, now, Q.n, calm); const e = Math.hypot(tip[0] - cam.eye[0], tip[1] - cam.eye[1], tip[2] - cam.eye[2]), w = 1.1 * rlBurn(now, Q.n, calm) * rlRamp(e, 1.7, 2.8) * (1 - rlRamp(e, 8, 12)) * (E.day ? 0.4 : 1); if (w > 0.02 && !(cam.flash && cam.flash[3] > w)) cam.flash = [tip[0], tip[1], tip[2] + 0.12, w]; }
+            // No flare: a faint glow for as long as something is in it.
+            if (!lit && l.done === undefined && down && d < 45 && seen(at, 1.2)) { const g = (0.85 + 0.15 * Math.sin(now * 2.1 + Q.n)) * (E.day ? 0.4 : 0.85); amber(l, 1.15, 0.24 * g, 0.85, 0.11 * g, d); }
+            // Dust as it comes down.
+            if (drop && down && s < 1 && !calm) for (let i = 0; i < 6; i++) { const a = i * 1.047 + Q.n, R = 0.35 + 1.1 * (1 - Math.exp(-s * 4)), g = [0.17, 0.155, 0.14].map(v => v * (E.day ? 2.2 : 0.7)); haze.push([l.x + Math.cos(a) * R, l.y + Math.sin(a) * R, 0.24 + 0.5 * s, 0.30 + 0.55 * s, ...g, 0.42 * (1 - s) * rlRamp(s, 0, 0.06), 0, 0, 0, 0]); }
+        });
+        if (B.day) rlShade(G, cast);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SHOOTING RANGE — THE MAP (the place round you from above, bottom left over your health; on the print)
+    // ═══════════════════════════════════════════════════════════════════
+    // It turns with you: ahead is up. What matters further off than it shows stands at its edge.
+    //   rdMake     a place from above, drawn once, when you come to it (rgPaint): its ground, what stands on it
+    //   rdPrint    the piece of it round you, and the marks: you, your mates, who is after you, what lies about, the way out
+    const RD_PX = 10, RD_WIDE = 36;    // px a metre of the picture; metres across the map
+    const RD_INK = { out: '#17191F', sea: '#1A3040', floor: '#5D6472', low: '#3E434E', high: '#1E2128', edge: 'rgba(214,222,238,.34)', foe: '#FF4B3E', loot: '#FFC95C', flare: '#FF5A44', way: '#7CF0A0', aim: '#FF9A62', leave: '#5AA9FF', heal: '#4FD08C' };
+    // w.land: where one can walk, as outlines (off: what is no land in it); without it, its squares. What stands about: the boxes the light knows, for they are not cut into squares.
+    function rdMake(w) {
+        const cv = Object.assign(document.createElement('canvas'), { width: Math.ceil(w.W * RD_PX), height: Math.ceil(w.H * RD_PX) }), c = cv.getContext('2d'), k = RD_PX, I = RD_INK, X = x => x * k, Y = y => (w.H - y) * k; c.fillStyle = w.wet ? I.sea : I.out; c.fillRect(0, 0, cv.width, cv.height);
+        const area = (l, ink) => { c.fillStyle = ink; c.beginPath(); l.forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)))); c.fill(); }; c.fillStyle = I.floor; if (w.land) { w.land.on.forEach(l => area(l, I.floor)); w.land.off.forEach(l => area(l, I.sea)); } else for (let y = 0; y < w.H; y++) for (let x = 0; x < w.W; x++) if (w.at(x, y) !== ' ') c.fillRect(X(x), Y(y + 1), k + 0.5, k + 0.5);
+        const all = (w.casts || []).map(([x, y, a, hx, hy, h]) => ({ x, y, a, hx, hy, h })).concat(w.solids.filter(s => !s.soft && !s.open && !s.part).map(s => ({ x: (s.x0 + s.x1) / 2, y: (s.y0 + s.y1) / 2, a: 0, hx: (s.x1 - s.x0) / 2, hy: (s.y1 - s.y0) / 2, h: s.h })));
+        // What is low first; then walls and all else you cannot see over, a light line round them.
+        [0, 1, 2].forEach(n => all.forEach(b => { const tall = b.h > RG_CLIMB; if (tall === !n) return; c.save(); c.translate(X(b.x), Y(b.y)); c.rotate(b.a); const x = Math.max(b.hx, 0.09) * k, y = Math.max(b.hy, 0.09) * k; if (n === 1) { c.strokeStyle = I.edge; c.lineWidth = 3; c.strokeRect(-x, -y, 2 * x, 2 * y); } else { c.fillStyle = tall ? I.high : I.low; c.fillRect(-x, -y, 2 * x, 2 * y); } c.restore(); }));
+        return cv;
+    }
+    // An ammunition box in a few strokes, s px high, its middle at (x, y).
+    function rdBox(c, x, y, s, ink) { const w = 1.3 * s, h = s; c.fillStyle = 'rgba(6,4,10,.8)'; c.fillRect(x - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3); c.fillStyle = ink; c.fillRect(x - w / 2, y - h / 2, w, h * 0.3); c.fillRect(x - w / 2, y - h * 0.12, w, h * 0.62); c.fillStyle = 'rgba(6,4,10,.8)'; c.fillRect(x - w * 0.1, y - h * 0.26, w * 0.2, h * 0.3); }
+    // A healing pack: a cross s px high.
+    function rdCross(c, x, y, s) { [['rgba(6,4,10,.8)', 1.5], [RD_INK.heal, 0]].forEach(([k, e]) => { c.fillStyle = k; c.fillRect(x - s / 2 - e, y - s / 6 - e, s + 2 * e, s / 3 + 2 * e); c.fillRect(x - s / 6 - e, y - s / 2 - e, s / 3 + 2 * e, s + 2 * e); }); }
+    // P: how to print (range-hud.js). r: you; m: the match, if there is one.
+    function rdPrint(P, r, m) {
+        const { c, u, W, H, e } = P, S = rgS, w = r.w; if (!S.map || S.mapOf !== S.at || S.keys.list || (r.hand && W < 640 * u)) return; const I = RD_INK, bw = Math.min(165 * u, W * 0.36), bh = Math.round(bw * 0.7), x0 = e, y0 = H - e - (m ? 50 * u : 0) - bh, X = x0 + bw / 2, Y = y0 + bh * 0.62, s = bw / RD_WIDE, q = Math.cos(r.yaw), n = Math.sin(r.yaw), now = r.t;
+        S.mapBox = [x0, x0 + bw, y0, H]; c.save(); c.beginPath(); c.roundRect(x0, y0, bw, bh, 4 * u); c.globalAlpha = 0.86; c.fillStyle = w.wet ? I.sea : I.out; c.fill(); c.clip(); c.translate(X, Y); c.rotate(-r.yaw); c.scale(s / RD_PX, s / RD_PX); c.drawImage(S.map, -r.x * RD_PX, -(w.H - r.y) * RD_PX); c.restore();
+        c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = Math.max(1, 1.2 * u); c.beginPath(); c.roundRect(x0, y0, bw, bh, 4 * u); c.stroke();
+        // A point of the world on it; keep: at its edge, if it lies beyond.
+        const at = (x, y, keep, pad = 6 * u) => { const a = x - r.x, b = y - r.y; let p = X + (a * q - b * n) * s, t = Y - (a * n + b * q) * s; const off = p < x0 + pad || p > x0 + bw - pad || t < y0 + pad || t > y0 + bh - pad; if (off) { if (!keep) return null; const k = Math.min(p === X ? 9 : ((p > X ? x0 + bw - pad : x0 + pad) - X) / (p - X), t === Y ? 9 : ((t > Y ? y0 + bh - pad : y0 + pad) - Y) / (t - Y)); p = X + (p - X) * k; t = Y + (t - Y) * k; } return [p, t, off]; };
+        const dot = (p, R, ink, al = 1) => { if (!p) return; c.globalAlpha = al; c.fillStyle = 'rgba(6,4,10,.75)'; c.beginPath(); c.arc(p[0], p[1], R + 1.2, 0, 7); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(p[0], p[1], R, 0, 7); c.fill(); c.globalAlpha = 1; };
+        const man = (p, yaw, R, ink, al = 1) => { if (!p) return; c.save(); c.globalAlpha = al; c.translate(p[0], p[1]); c.rotate(yaw - r.yaw); c.beginPath(); c.moveTo(0, -1.35 * R); c.lineTo(R, R); c.lineTo(0, 0.5 * R); c.lineTo(-R, R); c.closePath(); c.lineJoin = 'round'; c.strokeStyle = 'rgba(6,4,10,.85)'; c.lineWidth = 2.4 * u; c.stroke(); c.fillStyle = ink; c.fill(); c.restore(); };
+        if (m) {
+            // The way out while it stands open; what lies about: bags near by, a box wherever it is, its flare a ring that spreads.
+            if (m.lift && m.calm > 0 && w.lift) { const p = at((w.lift[0] + w.lift[1]) / 2, (w.lift[2] + w.lift[3]) / 2, true, 8 * u), R = 5 * u; c.fillStyle = I.way; c.beginPath(); c.moveTo(p[0], p[1] - R); c.lineTo(p[0] + R, p[1]); c.lineTo(p[0], p[1] + R); c.lineTo(p[0] - R, p[1]); c.closePath(); c.strokeStyle = 'rgba(6,4,10,.85)'; c.lineWidth = 2.4 * u; c.stroke(); c.fill(); }
+            (m.loot || []).forEach(l => {
+                const K = RL_KINDS[l.kind], mine = l.done !== undefined || rlHad(l, r); if (mine) return; const p = at(l.x, l.y, K.box, 9 * u); if (!p) return; if (l.kind === 'med') { rdCross(c, p[0], p[1], 8 * u); return; } if (!K.box) { rdBox(c, p[0], p[1], 5 * u, I.loot); return; }
+                if (l.lit > 0) { const g = now * 0.9 % 1; c.globalAlpha = 1 - g; c.strokeStyle = I.flare; c.lineWidth = 2 * u; c.beginPath(); c.arc(p[0], p[1], (5 + 11 * g) * u, 0, 7); c.stroke(); c.globalAlpha = 1; } rdBox(c, p[0], p[1], 7.5 * u, l.lit > 0 ? I.flare : I.loot);
+            });
+            // The dead: those near by; the last three wherever they are.
+            const live = m.foes.filter(b => !b.fall && b.x !== undefined), last = m.due === 0 && live.length < 4 && !(m.calm > 0); live.forEach(b => { const p = at(b.look && b.look.x !== undefined ? b.look.x : b.x, b.look && b.look.y !== undefined ? b.look.y : b.y, last || b.brute); if (p) dot(p, (b.brute ? 4 : b.kind === 'officer' ? 3 : 2.2) * u, I.foe, p[2] ? 0.8 : 1); });
+            // The others: your side always, the other for a moment when he has fired; one who is down beats.
+            m.players.forEach(p => { if (!p || p === r || p.state === 'gone' || p.state === 'out' || p.state === 'dead') return; if (p.side && p.side !== r.side) { const a = p.spot ? 1 - (now - p.spot[2]) / 1.8 : 0; if (a > 0 && a <= 1) dot(at(p.spot[0], p.spot[1]), 3 * u, RA_INK[p.side], Math.min(1, 1.6 * a)); return; } const z = at(p.x, p.y, true, 8 * u), ink = p.side ? RA_INK[p.side] : RH_SEAT[p.seat]; if (p.state === 'down') { const R = (3.6 + 1.2 * Math.sin(now * 6)) * u; c.fillStyle = '#FF7D8E'; c.fillRect(z[0] - R, z[1] - R / 3, 2 * R, 2 * R / 3); c.fillRect(z[0] - R / 3, z[1] - R, 2 * R / 3, 2 * R); } else man(z, p.yaw, 4 * u, ink); });
+        } else {
+            // A course: its finish, and the boards that stand.
+            const f = w.finish; if (f && f.length) { const g = f.reduce((a, b) => [a[0] + b[0] / f.length, a[1] + b[1] / f.length], [0.5, 0.5]), p = at(g[0], g[1], true, 8 * u); c.fillStyle = I.way; c.fillRect(p[0] - 3.5 * u, p[1] - 3.5 * u, 7 * u, 7 * u); } w.targets.forEach(t => { if (t.st === 'up') dot(at(t.x, t.y), 2.2 * u, t.no ? I.leave : I.aim); });
+        }
+        if (r.state === undefined || r.state === 'up') man([X, Y], r.yaw, 4.6 * u, '#FFFFFF');
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -19903,18 +22069,31 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     });
     Object.assign(SND_LEVEL, { flesh: [0.5, 0.35], steel: [0.42, 0.6], plate: [0.42, 0.45], hatoff: [0.5, 0.7], groan: [0.34, 0.8], snarl: [0.46, 0.55], scream: [0.6, 0.85], bitten: [0.7, 0.3], fall: [0.36, 0.5], roar: [0.7, 0.8], crash: [0.6, 0.6], heart: [0.5, 0], horn: [0.4, 0.9], tear: [0.5, 0.35], flop: [0.4, 0.4],
         boom: [1.25, 1], ring: [0.3, 0], leak: [0.26, 0.4], flare: [0.6, 0.6], crackle: [0.3, 0.4], whine: [0.33, 0.6], gear: [0.42, 0.35], shuffle: [0.36, 0.3], refuse: [0.56, 0.3], lift: [0.3, 0.6], away: [0.36, 0.6], begin: [0.26, 0.9], climb: [0.36, 0.5] });
-    Object.assign(SND_KEEP, { snarl: 4, flesh: 4, plate: 3, fall: 3, boom: 3, leak: 3, climb: 3 }); SND_ROOMS.street = { size: [15, 60, 16], low: 1.5, high: 0.55, wet: 0.55 };
+    Object.assign(SND_KEEP, { snarl: 4, flesh: 4, plate: 3, fall: 3, boom: 3, leak: 3, climb: 3 }); SND_ROOMS.street = { size: [15, 60, 16], low: 1.5, high: 0.55, wet: 0.55 }; SND_ROOMS.yard = { size: [18, 52, 32], low: 1.1, high: 0.45, wet: 0.4 };
 
-    // ── The street ────────────────────────────────────────────────────
-    // At night, 40 s: a wind that crosses it from left to right, in the wires and in a dead tree; a barrel burning near, a car further off; what the gusts move; and in the lulls, a long way away, something else.
-    // All of it comes round after those 40 s. It is started 2 s early and cut there, so its end runs into its start.
-    SND_LOOPS.street = async () => {
-        const secs = 40, pre = 2, all = secs + pre, { ac, rate: r, rnd, node, out } = sndStage(all, 131, 0.55), rest = () => new Promise(f => setTimeout(f, 0)), of = (a, b) => a + (b - a) * rnd(), pow = Math.pow, N = secs * r, R = sndS.ac.sampleRate, side = p => node('createStereoPanner', { pan: p }, out);
+    // ── Out of doors ──────────────────────────────────────────────────
+    // What goes on in a place, `secs` long; fill puts it together from the pieces it is handed. All of it comes round: it is started 2 s early and cut there, so its end runs into its start.
+    async function sndPlace(secs, seed, level, fill) {
+        const pre = 2, all = secs + pre, { ac, rate: r, rnd, node, out } = sndStage(all, seed, level), rest = () => new Promise(f => setTimeout(f, 0)), of = (a, b) => a + (b - a) * rnd(), pow = Math.pow, N = secs * r, R = sndS.ac.sampleRate, side = p => node('createStereoPanner', { pan: p }, out);
         // Noise, 8 s that come round: white, and dark as wind and flame are.
         const white = ac.createBuffer(1, 8 * r, r), dark = ac.createBuffer(1, 8 * r, r), W = white.getChannelData(0), D = dark.getChannelData(0), n = W.length; for (let i = 0; i < n; i++) W[i] = rnd() * 2 - 1; for (let i = -6000, y = 0, z = 0; i < n; i++) { y += (W[(i + n) % n] - y) * 0.055; z += (y - z) * 0.008; if (i >= 0) D[i] = 5.9 * (y - z); } await rest();
         // Comes and goes, 0–1, and is back where it began after the loop: from the knots given, or `slow` seconds to a swing, with `more` smaller and quicker ones on it.
         const sway = (slow, more, knots) => { const w = [], M = secs * 20, T = new Float32Array(M); let sum = 0; for (let s = slow, a = 1, j = 0; j < more; j++, s *= 0.43, a *= 0.55) { w.push([!j && knots || Array.from({ length: Math.max(3, Math.round(secs / s)) }, rnd), a]); sum += a; } for (let i = 0; i < M; i++) { let y = 0; for (const [v, a] of w) { const x = i / M * v.length, k = Math.floor(x), u = x - k; y += a * (v[k] + (v[(k + 1) % v.length] - v[k]) * u * u * (3 - 2 * u)); } T[i] = Math.max(0, Math.min(1, 0.5 + 1.7 * (y / sum - 0.5))); } return t => T[((Math.round(t * 20) % M) + M) % M]; };
         const draw = (p, f) => p.setValueCurveAtTime(Float32Array.from({ length: all * 20 + 1 }, (_, i) => f(i / 20 - pre)), 0, all), play = (b, at, to) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; if (to) s.connect(to); s.start(0, at); return s; }, band = (s, type, q, to, f, a) => { const g = node('createGain', { gain: 0 }, to), b = node('createBiquadFilter', { type, Q: q }, g); b.frequency.automationRate = 'k-rate'; draw(b.frequency, f); draw(g.gain, a); s.connect(b); };
+        // All else is put in by hand. d: n samples, q of them to one of the loop's; from t s on; on side p, on its way to go; how loud; wet: how much the houses give back, worked out by itself at half the rate.
+        const A = new Float32Array(N), B = new Float32Array(N), E = new Float32Array(N / 2), put = (d, n, q, t, p, a, wet, go = p) => { n = Math.floor((n - 1) / q); for (let i = 0, j = Math.round(t * r) % N, l = 0, g = 0; i < n; i++) { if (!(i & 255)) { const u = 0.7854 * (1 + p + (go - p) * i / n); l = a * Math.cos(u); g = a * Math.sin(u); } const x = i * q, k = x | 0, y = d[k] + (d[k + 1] - d[k]) * (x - k); A[j] += l * y; B[j] += g * y; if (wet) E[j >> 1] += a * wet * y; if (++j === N) j = 0; } };
+        const far = async (d, t, p, a, cut, wet, go) => { sndDull(d, cut); put(d, d.length, R / r, t, p, a, wet, go); await rest(); };
+        await fill({ secs, r, rnd, out, rest, of, side, white, dark, sway, play, band, put, far });
+        // Between the houses: a bounce or two, then a wash that loses its top.
+        const h = r / 2, hall = new OfflineAudioContext(2, all * h, h), echo = hall.createConvolver(), ir = hall.createBuffer(2, 1.4 * h, h), back = hall.createBuffer(1, N / 2, h), dry = ac.createBuffer(2, N, r), from = hall.createBufferSource();
+        for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0, y = 0; i < d.length; i++) { const t = i / h; y += (rnd() * 2 - 1 - y) * (0.1 + 0.8 * Math.exp(-7 * t)); d[i] = y * Math.exp(-3.6 * t) * Math.min(1, t / 0.05); } [0.046, 0.089, 0.137, 0.181].forEach((t, j) => { d[Math.round((t + (ch ^ (j & 1) ? 0.004 : 0)) * h)] += 0.7 / (1 + j); }); dry.copyToChannel(ch ? B : A, ch); }
+        back.copyToChannel(E, 0); echo.buffer = ir; echo.connect(hall.destination); from.buffer = back; from.loop = true; from.connect(echo); from.start(0, secs - pre); play(dry, secs - pre, ac.destination);
+        const [b, e] = await Promise.all([ac.startRendering(), hall.startRendering()]), loop = ac.createBuffer(2, N, r);
+        for (let ch = 0; ch < 2; ch++) { const o = loop.getChannelData(ch), x = b.getChannelData(ch), y = e.getChannelData(ch); for (let i = 0, j = pre * r, k = pre * h; i < N; i += 2, j += 2, k++) { const u = y[k], v = k + 1 < y.length ? y[k + 1] : y[pre * h]; o[i] = x[j] + u; o[i + 1] = x[j + 1] + (u + v) / 2; } await rest(); } return loop;
+    }
+    // The street at night, 40 s: a wind that crosses it from left to right, in the wires and in a dead tree; a barrel burning near, a car further off; what the gusts move; and in the lulls, a long way away, something else.
+    SND_LOOPS.street = () => sndPlace(40, 131, 0.55, async ({ secs, r, rnd, out, rest, of, side, white, dark, sway, play, band, put, far }) => {
+        const pow = Math.pow;
         // The wind, each gust a moment later on the right. Faster, it is louder and higher: the air itself, round the houses, over their edges, in the wires, in the twigs.
         const gust = sway(2.5, 4, [0.25, 0.4, 0.7, 0.9, 0.35, 0.15, 0.1, 0.3, 0.6, 0.25, 0.08, 0.25, 0.75, 1, 0.5, 0.2]), buffet = sway(0.45, 2), wail = [sway(3.4, 3), sway(2.8, 3)], blow = [0, 1].map(i => { const own = sway(5, 3); return t => 0.1 + 0.9 * (0.75 * gust(t - 0.9 * i) + 0.25 * own(t)); });
         band(play(dark, 1), 'lowpass', 0, out, t => 75 + 110 * blow[0](t), t => 0.056 * blow[0](t) * (0.6 + 0.6 * buffet(t)));
@@ -19923,11 +22102,9 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         // Flames: they lick, the larger the slower, and the wind fans them.
         const up = [sway(4, 3), sway(5, 3)], lick = [sway(0.24, 2), sway(0.55, 2)], fan = (i, t) => (0.4 + 0.35 * up[i](t) + 0.35 * gust(t)) * (0.2 + 0.9 * lick[i](t)), near = play(dark, 6), a = side(-0.45);
         band(near, 'lowpass', 0, a, t => 80 + 70 * lick[0](t), t => 0.058 * fan(0, t)); band(near, 'bandpass', 0.6, a, t => 190 + 130 * lick[0](t), t => -0.032 * fan(0, t) * lick[0](t)); band(play(dark, 3.5), 'lowpass', 0, side(0.5), t => 90 + 120 * lick[1](t), t => 0.044 * fan(1, t)); await rest();
-        // All else is put in by hand. d: n samples, q of them to one of the loop's; from t s on; on side p, on its way to go; how loud; wet: how much the houses give back, worked out by itself at half the rate.
-        const A = new Float32Array(N), B = new Float32Array(N), E = new Float32Array(N / 2), put = (d, n, q, t, p, a, wet, go = p) => { n = Math.floor((n - 1) / q); for (let i = 0, j = Math.round(t * r) % N, l = 0, g = 0; i < n; i++) { if (!(i & 255)) { const u = 0.7854 * (1 + p + (go - p) * i / n); l = a * Math.cos(u); g = a * Math.sin(u); } const x = i * q, k = x | 0, y = d[k] + (d[k + 1] - d[k]) * (x - k); A[j] += l * y; B[j] += g * y; if (wet) E[j >> 1] += a * wet * y; if (++j === N) j = 0; } };
         // The crackle of both, and of each snap what the wall opposite says to it.
         const soft = (d, n, k) => { for (let i = 0, y = 0; i < n; i++) d[i] = y += (d[i] - y) * k; }; for (const [i, p, rate, a, f, k] of [[0, -0.45, 20, 0.18, 1900, 0.95], [1, 0.5, 11, 0.13, 1200, 0.5]]) { const live = sway(2.7, 3); sndSnaps(r, secs, rate, f, (d, n, t) => { const at = p + of(-0.12, 0.12); soft(d, n, k); put(d, n, 1, t, at, a, 0); soft(d, n, 0.35); put(d, n, 1, t + 0.047, -p, 0.3 * a, 0); put(d, n, 1, t + 0.131, -0.3 * p, 0.16 * a, 0); }, t => 0.1 + 0.9 * pow(live(t), 1.5) * (0.6 + 0.4 * up[i](t)), rnd); await rest(); }
-        const far = async (d, t, p, a, cut, wet, go) => { sndDull(d, cut); put(d, d.length, R / r, t, p, a, wet, go); await rest(); }, tin = sndSheet(74, 18, 170, 0.5);
+        const tin = sndSheet(74, 18, 170, 0.5);
         // In the gusts: loose tin, paper along the ground, a tarpaulin; a dead branch.
         for (const [t, p, a] of [[6.8, -0.75, 1], [31.5, 0.65, 0.8]]) { const d = sndNew(1700); for (let i = 0, u = 60; i < 5; i++, u += of(90, 330)) { sndRings(d, tin, 0.3 * of(0.3, 1), u); sndHiss(d, 160, 1400, 50, 0.7 * of(0.3, 1), u); } sndBody(d, sndCatch(1200, 9, 16, 0.9), tin, 0.03, 100); await far(d, t, p, 0.09 * a, 1500, 0.6); }
         for (const [t, ms, p, go] of [[5.6, 1500, -0.7, 0.4], [19.4, 1000, 0.7, 0.2], [30.2, 2000, -0.6, 0.8]]) sndSnaps(r, ms / 1000, 170, 3200, (d, n, u) => put(d, n, 1, t + u, p + (go - p) * u * 1000 / ms, 0.12, 0), x => 0.8 * pow(sndHump(x * 1000 / ms), 2) * (0.5 + 0.5 * Math.sin(x * 21)), rnd);
@@ -19939,31 +22116,77 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         { const d = sndNew(2200); sndHiss(d, 24, 95, 900, 3, 0); sndThump(d, 50, 27, 380, 1, 0); sndHiss(d, 60, 300, 260, 0.8, 0); sndHiss(d, 24, 80, 1000, 1.4, 410); sndHiss(d, 24, 70, 1200, 0.8, 870); await far(d, 22.6, -0.5, 0.027, 300, 1); }
         { const d = sndNew(1900); [[0, 1], [330, 0.9], [1050, 1], [1390, 0.7]].forEach(([t, a]) => { t *= sndVary(0.03); const f = 175 * sndVary(0.06), v = [[560, 3, 1, 720], [1150, 3, 0.75, 1380], [2500, 4, 0.4]]; sndThroat(d, f, f * 1.7, 70, 1.5 * a, t, v, 0.8); sndThroat(d, f * 1.7, f * 0.8, 150, 1.7 * a, t + 45, v, 1); }); await far(d, 24.3, 0.75, 0.035, 1700, 1); }
         { const d = sndNew(4200); sndBody(d, sndCatch(700, 60, 30, 0.6), RG_WOOD.map(([f, ms, v]) => [f * 0.6, ms, v]), 0.5, 0); sndJet(d, 60, 38, 3000, 9, 550, 0.7, x => pow(sndHump(pow(x, 0.6)), 1.5)); await rest(); for (let i = 0; i < 46; i++) sndHiss(d, 60, of(200, 900), of(30, 90), of(0.2, 1.4), 700 + 3200 * pow(rnd(), 1.6)); await far(d, 35.1, 0.6, 0.012, 600, 1); }
-        // Between the houses: a bounce or two, then a wash that loses its top.
-        const h = r / 2, hall = new OfflineAudioContext(2, all * h, h), echo = hall.createConvolver(), ir = hall.createBuffer(2, 1.4 * h, h), back = hall.createBuffer(1, N / 2, h), dry = ac.createBuffer(2, N, r), from = hall.createBufferSource();
-        for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0, y = 0; i < d.length; i++) { const t = i / h; y += (rnd() * 2 - 1 - y) * (0.1 + 0.8 * Math.exp(-7 * t)); d[i] = y * Math.exp(-3.6 * t) * Math.min(1, t / 0.05); } [0.046, 0.089, 0.137, 0.181].forEach((t, j) => { d[Math.round((t + (ch ^ (j & 1) ? 0.004 : 0)) * h)] += 0.7 / (1 + j); }); dry.copyToChannel(ch ? B : A, ch); }
-        back.copyToChannel(E, 0); echo.buffer = ir; echo.connect(hall.destination); from.buffer = back; from.loop = true; from.connect(echo); from.start(0, secs - pre); play(dry, secs - pre, ac.destination);
-        const [b, e] = await Promise.all([ac.startRendering(), hall.startRendering()]), loop = ac.createBuffer(2, N, r);
-        for (let ch = 0; ch < 2; ch++) { const o = loop.getChannelData(ch), x = b.getChannelData(ch), y = e.getChannelData(ch); for (let i = 0, j = pre * r, k = pre * h; i < N; i += 2, j += 2, k++) { const u = y[k], v = k + 1 < y.length ? y[k + 1] : y[pre * h]; o[i] = x[j] + u; o[i + 1] = x[j + 1] + (u + v) / 2; } await rest(); } return loop;
-    };
+    });
+    // The yard by day, 44 s: a light wind over steel, and what it moves: a loose sheet, a tarpaulin, a rope against the crane; the murmur of a port, a lorry going by; far off something heavy set down, wagons pushed together, somebody at work on iron.
+    SND_LOOPS.yard = () => sndPlace(44, 207, 0.5, async ({ secs, r, rnd, out, rest, of, side, white, dark, sway, play, band, put, far }) => {
+        const pow = Math.pow, gust = sway(3.4, 4, [0.3, 0.5, 0.35, 0.7, 0.9, 0.4, 0.2, 0.35, 0.6, 0.3, 0.15, 0.4, 0.8]), buffet = sway(0.5, 2), blow = [0, 1].map(i => { const own = sway(5, 3); return t => 0.12 + 0.88 * (0.7 * gust(t - 0.7 * i) + 0.3 * own(t)); });
+        band(play(dark, 1), 'lowpass', 0, out, t => 85 + 90 * blow[0](t), t => 0.040 * blow[0](t) * (0.6 + 0.6 * buffet(t)));
+        blow.forEach((v, i) => { const to = side(i ? 0.8 : -0.8), s = play(dark, 2 + 3 * i); band(s, 'bandpass', 0.6, to, t => 210 + 260 * v(t), t => 0.021 * pow(v(t), 2)); band(s, 'bandpass', 0.8, to, t => 520 + 700 * v(t), t => -0.018 * pow(v(t), 3)); });
+        band(play(white, 5), 'bandpass', 0.5, side(0.3), t => 2100 + 900 * blow[1](t), t => 0.0022 * pow(blow[1](t), 3) * (0.5 + 0.8 * buffet(t))); await rest();
+        // The port's murmur, and a lorry on the road behind the wall, from the left to the right.
+        const hum = [sway(6, 3), sway(5, 3)]; [[-0.6, 4], [0.6, 7]].forEach(([p, at], i) => band(play(dark, at), 'lowpass', 0, side(p), t => 150 + 90 * hum[i](t), t => 0.020 * (0.5 + 0.7 * hum[i](t))));
+        const pass = (t, a, b) => { const x = (t - a) / (b - a); return x > 0 && x < 1 ? pow(sndHump(x), 1.6) : 0; }; [[-0.7, 19, 28, 1], [0.7, 22, 32, 0.9]].forEach(([p, a, b, k]) => { const s = play(dark, 2.5 + p), to = side(p); band(s, 'bandpass', 0.7, to, t => 95 + 70 * pass(t, a, b), t => 0.060 * k * pass(t, a, b) * (0.7 + 0.5 * buffet(t))); band(s, 'bandpass', 0.6, to, t => 500 + 500 * pass(t, a, b), t => 0.012 * k * pow(pass(t, a, b), 2)); }); await rest();
+        // In the gusts: a sheet of the roof, the tarpaulin, grit along the ground, a rope and its hook.
+        const tin = sndSheet(96, 16, 120, 0.5); for (const [t, p, a] of [[9.6, 0.5, 0.8], [16.9, -0.6, 0.55], [40.3, 0.7, 0.9]]) { const d = sndNew(1500); for (let i = 0, u = 40; i < 4; i++, u += of(110, 340)) { sndRings(d, tin, 0.22 * of(0.3, 1), u); sndHiss(d, 160, 1300, 46, 0.7 * of(0.3, 1), u); } await far(d, t, p, 0.075 * a, 1300, 0.6); }
+        for (const [t, ms, p] of [[10.6, 1900, -0.5], [15.4, 1200, -0.5], [38.6, 2600, -0.4]]) { const d = sndNew(ms); for (let u = 0; u < ms - 130; u += of(90, 230)) sndHiss(d, 120, of(600, 1500), of(40, 120), of(0.2, 1) * sndHump(u / ms), u); await far(d, t, p, 0.2, 1400, 0.4); }
+        for (const [t, ms, p, go] of [[8.8, 1600, -0.7, 0.3], [37.9, 1500, -0.2, 0.8]]) sndSnaps(r, ms / 1000, 150, 3000, (d, n, u) => put(d, n, 1, t + u, p + (go - p) * u * 1000 / ms, 0.09, 0), x => 0.7 * pow(sndHump(x * 1000 / ms), 2), rnd);
+        for (const [t, n, p] of [[4.2, 3, 0.35], [11.8, 6, 0.35], [26.4, 2, 0.35], [41.2, 5, 0.35]]) { const d = sndNew(n * 620 + 400); for (let i = 0, u = 20; i < n; i++, u += of(260, 610)) { const a = of(0.35, 1); sndRings(d, sndSheet(of(390, 470), 9, 46, 0.35), 0.10 * a, u); sndHiss(d, 700, 3800, 9, 0.8 * a, u); if (rnd() < 0.5) sndHiss(d, 700, 3000, 8, 0.4 * a, u + of(50, 110)); } await far(d, t, p, 0.055, 2200, 0.5); }
+        // A long way off: a box set down on another; wagons, one after the other; three blows on iron.
+        for (const [t, p, a] of [[2.0, -0.7, 1], [33.6, 0.6, 0.8]]) { const d = sndNew(2600), box = sndSheet(58, 16, 260, 0.35); sndThump(d, 70, 30, 380, 1.4, 20); sndRings(d, box, 0.3, 24); sndHiss(d, 60, 700, 180, 1.4, 20); sndRings(d, box, 0.12, 170); sndHiss(d, 60, 500, 120, 0.6, 170); await far(d, t, p, 0.05 * a, 420, 1); }
+        { const d = sndNew(3400), buf = sndSheet(120, 12, 90, 0.4); for (let i = 0, u = 30, a = 1; i < 8; i++, u += of(190, 290), a *= 0.86) { sndThump(d, 120, 52, 110, 0.9 * a, u); sndRings(d, buf, 0.16 * a, u); sndHiss(d, 120, 1500, 60, 0.9 * a, u); } await far(d, 13.2, -0.8, 0.045, 700, 1, 0.1); }
+        { const d = sndNew(3600); for (let i = 0, u = 20; i < 4; i++, u += of(620, 860)) { const a = of(0.6, 1); sndRings(d, sndSheet(310, 10, 70, 0.3), 0.14 * a, u); sndHiss(d, 300, 2400, 16, 0.9 * a, u); sndThump(d, 160, 90, 50, 0.4 * a, u); } await far(d, 29.6, 0.75, 0.034, 900, 1); }
+    });
+    // The island at dusk, 48 s: the sea on both sides, wave after wave, and the pebbles it takes back with it; the wind off it, a rope against a mast, a boat that rubs on the jetty; far out thunder, and now and then one of the dead.
+    SND_ROOMS.isle = { size: [34, 60, 14], low: 0.9, high: 0.35, wet: 0.3 };
+    SND_LOOPS.isle = () => sndPlace(48, 311, 0.6, async ({ secs, r, rnd, out, rest, of, side, white, dark, sway, play, band, put, far }) => {
+        const pow = Math.pow, gust = sway(4.2, 4), buffet = sway(0.5, 2), blow = [0, 1].map(i => { const own = sway(5, 3); return t => 0.15 + 0.85 * (0.7 * gust(t - 0.9 * i) + 0.3 * own(t)); });
+        band(play(dark, 1), 'lowpass', 0, out, t => 80 + 95 * blow[0](t), t => 0.036 * blow[0](t) * (0.6 + 0.6 * buffet(t)));
+        blow.forEach((v, i) => { const to = side(i ? 0.8 : -0.8), s = play(dark, 2 + 3 * i); band(s, 'bandpass', 0.6, to, t => 190 + 270 * v(t), t => 0.018 * pow(v(t), 2)); band(s, 'bandpass', 0.8, to, t => 480 + 720 * v(t), t => -0.014 * pow(v(t), 3)); }); await rest();
+        // Each wave: from when, on which side, how big. It heaves, breaks, runs up; then back, with the pebbles.
+        const waves = [[0.4, -0.7, 1], [5.3, 0.6, 0.7], [9.7, -0.5, 0.85], [15.1, 0.75, 1], [20.2, -0.8, 0.6], [24.8, 0.4, 0.9], [30.2, -0.6, 1], [35.5, 0.7, 0.75], [39.9, -0.4, 0.8], [44.1, 0.6, 0.95]];
+        const sum = (i, how) => t => waves.reduce((q, [t0, p, a]) => { const u = ((t - t0) % secs + secs) % secs; return u < 8 ? q + a * (0.5 + (i ? 0.5 : -0.5) * p) * how(u) : q; }, 0), heave = u => (u < 4.6 ? pow(sndHump(u / 4.6), 1.5) : 0), crash = u => (u < 2 ? 0 : u < 2.7 ? pow((u - 2) / 0.7, 2) : Math.exp(-(u - 2.7) * 0.85)), back = u => (u > 3.8 && u < 7.8 ? pow(sndHump((u - 3.8) / 4), 1.4) : 0);
+        for (const i of [0, 1]) { const to = side(i ? 0.85 : -0.85), s = play(dark, 3 + 2 * i), w = play(white, 1 + 3 * i), h = sum(i, heave), c = sum(i, crash), b = sum(i, back); band(s, 'lowpass', 0, to, t => 95 + 60 * h(t), t => 0.075 * h(t)); band(s, 'bandpass', 0.5, to, t => 420 + 420 * c(t), t => 0.060 * c(t) * (0.75 + 0.5 * buffet(t))); band(w, 'bandpass', 0.4, to, t => 1700 + 900 * c(t), t => 0.0075 * pow(c(t), 1.3)); band(w, 'bandpass', 0.6, to, () => 3600, t => 0.0026 * b(t)); await rest(); }
+        for (const [t0, p, a] of waves) sndSnaps(r, 3, 60, 2600, (d, n, u) => put(d, n, 1, t0 + 4.3 + u, p * 0.8 + of(-0.2, 0.2), 0.05 * a, 0), x => 0.8 * pow(sndHump(x / 3), 1.5), rnd); await rest();
+        // Near: a rope and its hook, the boat on the jetty.
+        for (const [t, n, p] of [[3.4, 4, 0.55], [12.6, 7, 0.55], [22.0, 3, 0.55], [32.8, 6, 0.55], [42.2, 3, 0.55]]) { const d = sndNew(n * 700 + 400); for (let i = 0, u = 20; i < n; i++, u += of(230, 690)) { const a = of(0.3, 1); sndHiss(d, 500, 2600, 11, 1.1 * a, u); sndRings(d, sndSheet(of(340, 420), 7, 34, 0.3), 0.07 * a, u); } await far(d, t, p, 0.05, 2000, 0.4); }
+        for (const [t, p, k] of [[7.2, -0.45, 0.66], [18.3, -0.4, 0.74], [28.4, -0.5, 0.62], [37.6, -0.45, 0.7]]) { const d = sndNew(1500); sndBody(d, sndCatch(980, 58, 30, 0.5), RG_WOOD.map(([f, ms, v]) => [f * k, ms * 0.9, v]), 0.34, 0); await far(d, t, p, 0.075, 1300, 0.4); }
+        // Far: thunder over the sea; two of the dead.
+        for (const u of [0, 2.1]) { const d = sndNew(4200); for (let i = 0, t = 0; i < 5; i++, t += of(240, 720)) sndJet(d, of(36, 72), of(26, 48), of(900, 1700), of(4, 10) * (u ? 1 - i / 7 : 0.3 + i / 5), t, 0.8, x => pow(1 - x, 1.6) * Math.min(1, x * 5)); await far(d, 26 + u, 0.3, 0.020, 230, 0.8); }
+        await far(SND_MAKE.groan(0.2).slice(), 13.9, -0.7, 0.05, 560, 1); await far(SND_MAKE.groan(0.5).slice(), 34.2, 0.6, 0.045, 520, 1);
+    });
+    // A bullet into the water.
+    Object.assign(SND_MAKE, { plop() { const o = sndNew(420); sndHiss(o, 420, 4200, 90, 0.9, 0); sndThump(o, 230, 95, 70, 0.7, 8); sndHiss(o, 700, 2600, 170, 0.4, 50); sndThump(o, 160, 240, 50, 0.3, 120); return o; } }); SND_LEVEL.plop = [0.26, 0.35];
+    // Supplies: a flare that burns on the ground; the plane, low, from left to right, the beat of its engines never quite even; the box coming down, all that is in it shaken; its catches and its lid.
+    Object.assign(SND_MAKE, {
+        fizz(k) { const o = sndNew(1150); sndJet(o, 3600 * sndVary(0.1), 4300, 1100, 0.5, 0, 1, sndHump); sndJet(o, 1100, 1300 * sndVary(0.1), 1100, 0.5, 0, 0.9, sndHump); sndJet(o, 210, 260, 1100, 0.5, 0, 0.8, sndHump); sndSnaps(sndS.ac.sampleRate, 1, 44, 2600, sndInto(o, 0.42), sndHump); return sndLoud(o, k); },
+        plane() {
+            const ms = 8200, r = sndS.ac.sampleRate, c = sndNew(ms), L = sndNew(ms), R = sndNew(ms), near = x => Math.pow(sndHump(Math.pow(x, 0.85)), 1.7); sndJet(c, 104, 74, ms - 60, 5.2, 0, 0.9, near); sndJet(c, 215, 150, ms - 60, 2.4, 0, 0.8, near); sndJet(c, 760, 420, ms - 60, 0.9, 0, 0.7, x => Math.pow(near(x), 1.6)); sndDull(c, 1500, 700);
+            for (let i = 0, p = 0, q = 0, w = 0; i < c.length; i++) { const x = i / c.length; if (!(i & 63)) w += (Math.random() - 0.5 - w) * 0.06; p += (27 - 5 * x) * (1 + 0.6 * w) / r; q += (24.6 - 4.4 * x) * (1 - 0.5 * w) / r; const y = c[i] * (1 + 0.34 * Math.sin(6.2832 * p) + 0.26 * Math.sin(6.2832 * q)), s = 0.7854 * (1 + 0.85 * Math.sin(3 * (x - 0.5))); L[i] = y * Math.cos(s); R[i] = y * Math.sin(s); } return [L, R];
+        },
+        crate() { const o = sndNew(1100), S = sndSheet(150, 14, 120, 0.5); sndPush(o, 0.9, 0.8, 0); sndThump(o, 92, 34, 210, 1.5, 0); sndHiss(o, 110, 1700, 90, 1.3, 0); sndRings(o, S, 0.2, 3); sndThump(o, 120, 55, 90, 0.7, 118 * sndVary(0.1)); sndRings(o, S, 0.1, 120); for (let i = 0; i < 14; i++) sndRings(o, sndSheet(1500 + 1900 * Math.random(), 6, 26, 0.3), 0.05 * sndVary(0.6), 20 + 330 * Math.random()); sndHiss(o, 260, 2200, 560, 0.4, 300, true); return o; },
+        lid(k) { const o = sndNew(720), S = sndSheet(210, 12, 70, 0.4); [[0, 0.9], [130 * sndVary(0.12), 1]].forEach(([t, a]) => { sndTock(o, t, a, 700, 9, 0.8); sndRings(o, S, 0.07 * a, t); }); sndBody(o, sndCatch(250, 13, 7, 0.5), sndSheet(330, 9, 34, 0.4), 0.16, 215); sndThump(o, 130, 62, 70, 0.8, 480); sndRings(o, S, 0.14, 480); sndHiss(o, 240, 2000, 70, 0.6, 480); return sndLoud(o, k); }
+    });
+    Object.assign(SND_LEVEL, { fizz: [0.2, 0.4], plane: [0.38, 0.35], crate: [0.6, 0.6], lid: [0.4, 0.35] }); SND_KEEP.fizz = 4;
 
     // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — LAST SHIFT (how the match of range-match.js looks, sounds and reads; an event for RG_MORE)
     // ═══════════════════════════════════════════════════════════════════
     const RG_BLOOD = [0.026, 0.0014, 0.0014], rhClean = () => rgS.set && rgS.set.blood === false, rgSplash = (p, n, s, a = 0.92) => { const S = rgS; if (rhClean()) return; S.holes.push([...rgOff(p, n, n[2] ? 0.014 : 0.034), s, ...RG_BLOOD, a, ...n, 5 + Math.random() * 0.99]); if (S.holes.length > 150) S.holes.shift(); };
-    Object.assign(RG_HIT, { stone: RG_HIT.floor, metal: RG_HIT.barrel, pole: RG_HIT.barrel, cage: RG_HIT.barrel, fence: { spark: true, snd: 'steel' }, step: RG_HIT.floor, heap: RG_HIT.floor, flesh: {}, armour: {} });
+    Object.assign(RG_HIT, { stone: RG_HIT.floor, metal: { spark: true, snd: 'sheet' }, pole: { spark: true, snd: 'steel' }, cage: { spark: true, snd: 'steel' }, fence: { spark: true, snd: 'steel' }, step: RG_HIT.floor, heap: RG_HIT.floor, flesh: {}, armour: {} });
     // More than one with a single pull of the trigger.
     const rhVolley = r => { const v = r.volley; if (!v || v.shot !== r.shots || v.told) return; v.told = true; if (v.down > 1) { const pts = 25 * v.down * (v.down - 1); r.score += pts; r.multi = Math.max(r.multi || 0, v.down); rgSay(r, 'multi', { n: v.down, pts }); } };
+    // Where the zombies can be met. Alone it is your choice, in a squad the one of the table; the street, if there is no such place here.
+    const RH_PLACES = ['town', 'isle'].filter(k => RK_PLACES[k]), rhAt = k => (RH_PLACES.includes(k) ? k : RH_PLACES[0]), rhPlace = () => { const T = rgS.pick === 'squad' && typeof rnNet === 'object' && rnNet.table; return rhAt(T ? T.place : rgS.set && rgS.set.place); };
     RG_MORE.horde = {
-        name: 'Last Shift', gun: 'smg', arms: ['smg', 'pistol'], with: 'SMG, pistol, grenades', tag: 'Zombies', par: [40000, 15000, 5000], room: 'street', hall: 'town', world: rtWorld, officer: 6, guns: ['smg', 'pistol', 'shotgun', 'rifle'], proud: 0.034,    // proud: how far its house fronts stand before the walls the rules know
-        say: 'Aim for the head. The riot officer’s helmet has to go first.', about: 'They come in waves. Take a card after each. From wave 10 the lift is open: leave with a quarter more points, or stay.',
+        name: 'Last Shift', gun: 'smg', arms: ['smg', 'pistol'], with: 'SMG, pistol, grenades', tag: 'Zombies', par: [40000, 15000, 5000], place: rhPlace, places: RH_PLACES, world: k => RK_PLACES[rhAt(k)].world(), officer: 6, guns: ['smg', 'pistol', 'shotgun', 'rifle'], proud: 0.034,    // proud: how far its house fronts stand before the walls the rules know
+        say: 'Aim for the head. The riot officer’s helmet has to go first.', about: 'They come in waves, and ammunition is short. A box waits at a red flare after each wave, but the flare calls them too. From wave 10 there is a way out: leave with a quarter more points, or stay.',
         // What it needs is made on its first visit: a few seconds.
-        ready(G) { if (!G) return false; rzReady(G); if (!G.body) rblInit(G); if (!G.town) rtInit(G); return G.body.ready && G.at === 'town'; },
+        ready: G => rkReady(G, rhPlace()),
         input(r, inp) {
             if (r.hand !== r.saw) { r.saw = r.hand; r.sawAt = r.t; } const fresh = r.hand && r.t - r.sawAt < 0.8;
             if (r.match && r.hand && typeof inp.arm === 'number') { if (!fresh) rmPick(r, inp.arm); if (!fresh || r.match.players.length > 1) inp.arm = undefined; }
             // Down, or out of it: you can only look. Holding a mate up you stand still.
-            r.helps = !!inp.help && r.state === 'up'; if (r.match && (r.state !== 'up' || r.dying)) Object.assign(inp, { f: 0, s: 0, run: false, duck: false, ads: false, fire: false, trig: false, reload: false, jump: false, roll: false, melee: false, nade: false, arm: undefined }); else if (r.helps && r.match && r.match.players.some(p => p.by === r.seat && p.state === 'down')) Object.assign(inp, { f: 0, s: 0, fire: false, trig: false, jump: false });
+            r.helps = !!inp.help && r.state === 'up'; if (r.match && (r.state !== 'up' || r.dying)) Object.assign(inp, { f: 0, s: 0, run: false, duck: false, ads: false, fire: false, trig: false, reload: false, jump: false, roll: false, melee: false, nade: false, heal: false, arm: undefined }); else if (r.helps && r.match && r.match.players.some(p => p.by === r.seat && p.state === 'down')) Object.assign(inp, { f: 0, s: 0, fire: false, trig: false, jump: false });
         },
         begin(r) { rmJoin(rmNew(r.w, r.rnd, { officer: r.C.officer }), r); },
         step(r, dt, inp) { rhVolley(r); rmStep(r.match, dt); if (!r.over) { rxHands(r, dt, inp); rxWorld(r.match, dt); } },
@@ -19978,15 +22201,16 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             if (!first) { if (wall.d < 90) rxShot(r, m, o.map((v, i) => v + d[i] * wall.d), G, wall.d); return null; }
             if (head && r.headed !== r.shots) { r.headed = r.shots; r.heads++; } return { p: first.p, t: first.b, head };
         },
+        healed: rmHealed, fell: rmFell,
         blow(r) { const q = r.match && rmCut(r, r.match); if (q) rgSay(r, 'cut', { p: q.p }); return !!q; },
-        result(r) { const m = r.match; return { lines: (r.won ? [['Out by the lift', '+25%']] : []).concat([['Wave', String(m.wave)], ['Put down', String(r.tally.down)], ['By the head', String(r.tally.heads)]].concat(r.tally.officers ? [['Riot officers', String(r.tally.officers)]] : [], r.tally.bossed ? [['Brutes', String(r.tally.bossed)]] : [], m.players.length > 1 ? [['Picked up', String(r.tally.helped)], ['The squad', m.players.reduce((s, p) => s + p.score, 0).toLocaleString('en-US') + ' pts']] : [])) }; },
+        result(r) { const m = r.match; return { lines: (r.won ? [['Out by the ' + r.w.out.name, '+25%']] : []).concat([['Wave', String(m.wave)], ['Put down', String(r.tally.down)], ['By the head', String(r.tally.heads)]].concat(r.tally.officers ? [['Riot officers', String(r.tally.officers)]] : [], r.tally.bossed ? [['Brutes', String(r.tally.bossed)]] : [], m.players.length > 1 ? [['Picked up', String(r.tally.helped)], ['The squad', m.players.reduce((s, p) => s + p.score, 0).toLocaleString('en-US') + ' pts']] : [])) }; },
 
         // For the XP and the badges: how far, out by the lift, the most with one blast. B: the bests kept, where the badges can be proved from.
         award(r, B) { const m = r.match, a = { wave: m.wave, won: !!r.won, blast: r.blown || 0, helped: r.tally.helped }; if (a.helped >= 5) B.medic = 1; if (a.won) B.out = 1; if (a.wave >= 15) B.late = 1; if (a.blast >= 6) B.chain = 1; return a; },
 
         // ── To the eye and the ear ──
         event(e, S) {
-            const r = S.run, ear = e.p ? rgEar(e.p) : null; if (rxEvent(e, S)) return true;
+            const r = S.run, ear = e.p ? rgEar(e.p) : null; if (rxEvent(e, S) || rlEvent(e, S)) return true;
             if (e.k === 'mate') { rhHeard(S, r, r.match.players[e.seat], e.e); return true; }
             // Whose shot, whose kill: only yours is marked and counted on your screen.
             const mine = e.by === undefined || e.by === r.seat, name = i => (r.match && r.match.players[i] || {}).name || 'A mate';
@@ -19999,7 +22223,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
                     rgPuff({ p: rgOff(p, back, 0.03), v: back.map(v => v * 0.7), s: 0.05, grow: 0.7, c: rhClean() ? [0.12, 0.11, 0.10] : [0.16, 0.008, 0.008], a: 0.5, life: 0.32 }); rgPuff({ p: rgOff(p, d, 0.16), v: d.map((v, i) => v * 2.2 + (i === 2 ? 0.4 : 0)), s: 0.05, grow: e.head ? 1.5 : 0.9, c: rhClean() ? [0.10, 0.09, 0.08] : [0.13, 0.006, 0.006], a: 0.45, life: 0.36 });
                     for (let i = 0; i < (e.head ? 14 : 8); i++) rgPuff({ p: rgOff(p, d, 0.1), v: d.map((v, j) => v * (1.2 + 2.6 * Math.random()) + rgRnd(1) + (j === 2 ? 0.9 : 0)), s: 0.008 + 0.014 * Math.random(), c: ink, a: 1, k: 3, g: 9, life: 0.7 });
                     // What went through him lands on the wall behind, or the ground.
-                    const w = rgCast(r.w, p, d); if (w.d < 3.4 && w.kind !== 'roof' && w.kind !== 'none') rgSplash(p.map((v, i) => v + d[i] * w.d), w.n, (e.head ? 0.34 : 0.2) * (0.7 + 0.6 * Math.random()), 0.9); else for (let i = 0; i < 2; i++) { const l = 0.4 + 1.3 * Math.random(); rgSplash([p[0] + d[0] * l + rgRnd(0.25), p[1] + d[1] * l + rgRnd(0.25), 0.006], [0, 0, 1], 0.06 + 0.14 * Math.random()); }
+                    const w = rgCast(r.w, p, d); if (w.d < 3.4 && w.kind !== 'roof' && w.kind !== 'none') rgSplash(p.map((v, i) => v + d[i] * w.d), w.n, (e.head ? 0.34 : 0.2) * (0.7 + 0.6 * Math.random()), 0.9); else for (let i = 0; i < 2; i++) { const l = 0.4 + 1.3 * Math.random(), x = p[0] + d[0] * l + rgRnd(0.25), y = p[1] + d[1] * l + rgRnd(0.25); rgSplash([x, y, Math.max(0, rgStand(r.w, x, y, p[2], 0)) + 0.006], [0, 0, 1], 0.06 + 0.14 * Math.random()); }
                 } else {
                     if (mine) S.mark = { t: 0, steel: true }; sndPlay(what === 'vest' ? 'plate' : what === 'off' ? 'hatoff' : 'steel', 1, '', ear);
                     for (let i = 0; i < (what === 'off' ? 16 : 7); i++) rgPuff({ p: rgOff(p, back, 0.03), v: back.map(v => v * 1.6 * Math.random() + rgRnd(1.8)), s: 0.018, c: what === 'vest' ? [0.5, 0.42, 0.3] : [1, 0.62, 0.24], a: what === 'vest' ? 0.7 : 0, k: what === 'vest' ? 3 : 0, g: 7, life: 0.14 + 0.2 * Math.random() }); if (what !== 'vest') rgPuff({ p: rgOff(p, back, 0.04), s: 0.12, c: [1, 0.75, 0.4], life: 0.06 });
@@ -20012,15 +22236,15 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             if (e.k === 'groan') { if (ear.far < 0.95) sndPlay('groan', e.deep ? 0.2 : 0.4 + 0.5 * Math.random(), '', ear); return true; }
             if (e.k === 'snarl') { sndPlay('snarl', e.wild ? 1 : 0.6, '', ear); return true; }
             if (e.k === 'thirst') { sndPlay('scream', 1, '', ear); if (e.first) S.say = { text: 'They smell your blood', hot: true, t: 0, life: 2 }; return true; }
-            if (e.k === 'scrape') { sndPlay('climb', e.metal ? 1 : 0.05, '', ear); return true; } if (e.k === 'thump') { if (ear.far < 0.8) sndPlay('land', 0.8, '', ear); return true; }
+            if (e.k === 'scrape') { if (ear.far < 0.8 && !(r.t - S.scrape < 0.14 && r.t >= S.scrape)) { S.scrape = r.t; sndPlay('climb', e.metal ? 1 : 0.05, '', ear); } return true; } if (e.k === 'thump') { if (ear.far < 0.8) sndPlay('land', 0.8, '', ear); return true; }
             if (e.k === 'tink') { sndPlay('steel', 0.2 + 0.1 * Math.min(4, e.v), '', ear); return true; }
             if (e.k === 'cut') { S.jolt = 1; sndPlay('slash', 1); return true; }
-            if (e.k === 'bitten') { S.hurt = 1; S.jolt = 1.6; S.side = e.side; sndPlay('bitten', 1, '', { pan: 0.4 * e.side }); return true; }
+            if (e.k === 'fell') { S.hurt = 0.7; S.jolt = 1.4; sndPlay('fall', 1); return true; } if (e.k === 'bitten') { S.hurt = 1; S.jolt = 1.6; S.side = e.side; sndPlay('bitten', 1, '', { pan: 0.4 * e.side }); return true; }
             if (e.k === 'blast') { S.hurt = Math.min(1, 0.3 + e.n / 60); S.side = e.side; return true; }
             if (e.k === 'tear') { rhTear(S, r.match, e); sndPlay(SND_MAKE.tear ? 'tear' : 'flesh', 0.55 + 0.45 * e.f, '', ear); if (mine && e.by === r.seat && e.n < 48 && !e.b.fall) rgTally('Head off', 'gold'); return true; }
-            if (e.k === 'gore') { if (rhClean()) return true; for (let i = 0; i < 6; i++) { const l = 0.3 + 1.8 * Math.random(); rgSplash([e.p[0] + e.d[0] * l + rgRnd(0.7), e.p[1] + e.d[1] * l + rgRnd(0.7), 0.012], [0, 0, 1], 0.1 + 0.24 * Math.random()); } for (let i = 0; i < 12; i++) rgPuff({ p: e.p, v: e.d.map((v, j) => v * (1 + 4 * Math.random()) + rgRnd(2) + (j === 2 ? 1.6 : 0)), s: 0.012 + 0.03 * Math.random(), c: RG_BLOOD.map(v => v * 3), a: 1, k: 3, g: 9, life: 0.9 }); sndPlay('flesh', 1, '', ear); return true; }
+            if (e.k === 'gore') { if (rhClean()) return true; for (let i = 0; i < 6; i++) { const l = 0.3 + 1.8 * Math.random(); rgSplash([e.p[0] + e.d[0] * l + rgRnd(0.7), e.p[1] + e.d[1] * l + rgRnd(0.7), Math.max(0, e.p[2] - 1) + 0.012], [0, 0, 1], 0.1 + 0.24 * Math.random()); } for (let i = 0; i < 12; i++) rgPuff({ p: e.p, v: e.d.map((v, j) => v * (1 + 4 * Math.random()) + rgRnd(2) + (j === 2 ? 1.6 : 0)), s: 0.012 + 0.03 * Math.random(), c: RG_BLOOD.map(v => v * 3), a: 1, k: 3, g: 9, life: 0.9 }); sndPlay('flesh', 1, '', ear); return true; }
             if (e.k === 'wave') { S.say = { text: 'Wave ' + e.n, sub: e.all + ' of them' + (e.bosses ? ', ' + (e.bosses > 1 ? e.bosses + ' riot officers' : 'a riot officer') + ' too' : ''), hot: !!e.brute, t: 0, life: 2.6 }; sndPlay('horn', 1); return true; }
-            if (e.k === 'clear') { S.say = e.lift ? { text: 'The lift is open', sub: 'Leave with 25% more points, or stay', t: 0, life: 4 } : { text: 'The street is clear', sub: 'Take a card', t: 0, life: 2.4 }; if (e.lift) sndPlay('lift', 1, '', rgEar([26, 27.6, 1])); return true; }
+            if (e.k === 'clear') { S.say = e.lift ? { text: r.w.out.open, sub: 'Leave with 25% more points, or stay', t: 0, life: 4 } : { text: r.w.out.clear, sub: 'Take a card. Ammunition at the red flare', t: 0, life: 2.8 }; if (e.lift) sndPlay('lift', 1, '', rgEar([...r.w.out.at, 1])); return true; }
             if (e.k === 'brute') { S.say = { text: 'The brute', sub: 'Step aside when he charges', hot: true, t: 0, life: 2.6 }; sndPlay('roar', 0.7, '', ear); return true; }
             if (e.k === 'roar') { sndPlay('roar', 1, '', ear); return true; }
             if (e.k === 'crash') { S.jolt = Math.max(S.jolt || 0, 1.2 * (1 - ear.far)); sndPlay('crash', 1, '', ear); for (let i = 0; i < 10; i++) rgPuff({ p: e.p, v: [rgRnd(1.6), rgRnd(1.6), 1.2 * Math.random()], s: 0.12, grow: 1.1, c: [0.2, 0.18, 0.16], a: 0.4, k: 2, life: 0.8 }); return true; }
@@ -20032,14 +22256,14 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             if (e.k === 'raised') { S.say = { text: e.seat === r.seat ? name(e.by) + ' picked you up' : e.by === r.seat ? 'You picked up ' + name(e.seat) : name(e.seat) + ' is up again', t: 0, life: 2 }; if (mine && e.by === r.seat) rgTally('+100', 'gold'); sndPlay('gear', 0.6); return true; }
             if (e.k === 'lost') { S.say = { text: e.seat === r.seat ? 'You are out' : name(e.seat) + ' is out', sub: 'Back when the wave is over', hot: true, t: 0, life: 3 }; return true; }
             if (e.k === 'back') { if (e.seat === r.seat) S.say = { text: 'You are back', t: 0, life: 1.6 }; return true; }
-            if (e.k === 'left') { if (e.seat !== r.seat) S.say = { text: name(e.seat) + (e.won ? ' got out by the lift' : ' has left'), t: 0, life: 2.4 }; return true; }
+            if (e.k === 'left') { if (e.seat !== r.seat) S.say = { text: name(e.seat) + (e.won ? ' got out by the ' + r.w.out.name : ' has left'), t: 0, life: 2.4 }; return true; }
             if (e.k === 'overrun') { S.fire = S.ads = false; sndPlay('bitten', 0.5); return true; }
             // No beeps out here: a shift starts with a heavy door, and ends without a bell.
             if (e.k === 'count') { sndPlay('shuffle', 0.4); return true; } if (e.k === 'go') { sndPlay('begin', 1); return true; } if (e.k === 'end') { rgFinish(); return true; }
             return false;
         },
         draw(S, cam, puffs) {
-            const r = S.run, G = S.G, m = r.match || rmJoin(Object.assign(rmNew(r.w, r.rnd, { officer: 1 }), { calm: 0 }), r).match; if (!G.body || !G.body.ready || G.at !== 'town') return null;
+            const r = S.run, G = S.G, m = r.match || rmJoin(Object.assign(rmNew(r.w, r.rnd, { officer: 1 }), { calm: 0 }), r).match; if (!G.body || !G.body.ready || G.at !== rhPlace()) return null;
             // Behind the menu they stand in the street and wait.
             if (S.state === 'menu' && !m.foes.length) { m.wave = 0; rmWave(m); }
             rblEase(G); if (r.dying || r.act && r.act.k === 'dead') { const q = Math.min(1, 1 - (r.dying || 0) / 1.6), e = q * q * (3 - 2 * q); cam.eye[2] += (0.32 - cam.eye[2]) * e; cam.roll = (cam.roll || 0) + 0.9 * e; cam.pitch += 0.25 * e; if (cam.gun) cam.gun.o[2] -= 0.5 * e; }
@@ -20047,24 +22271,24 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             if (r.state === 'out' || r.state === 'gone') { const q = rhMate(r); cam.gun = null; if (q) { const s = Math.sin(q.yaw), k = Math.cos(q.yaw), at = [q.x - 2.4 * s + 0.6 * k, q.y - 2.4 * k - 0.6 * s, q.z + 1.95], w = rgCast(r.w, [q.x, q.y, q.z + 1.6], pcNorm(pcSub(at, [q.x, q.y, q.z + 1.6]))), u = Math.min(1, (w.d - 0.2) / 2.5); cam.eye = [q.x, q.y, q.z + 1.6].map((v, i) => v + (at[i] - v) * Math.max(0.1, u)); cam.yaw = q.yaw; cam.pitch = (q.pitch || 0) - 0.08; } }
             const mates = m.players.length > 1 && G.squad && G.squad.ready ? m.players.filter(p => p !== r && (p.state === 'up' || p.state === 'down')).map(p => rhFigure(r, p)) : [], list = rmShow(m).concat(rhPieces(S, m, puffs), mates), seen = rblCrowd(G, r.w, list, cam.eye, cam.yaw, cam.focal, S.W, S.H, S.spent || 0.016);
             // Under the dead it spreads.
-            if (!rhClean()) m.foes.forEach(b => { if (!b.fall || b.fall.u < 0.8 || b.on !== undefined) return; const s = Math.min(1, b.gone / 5), f = b.fall.way, x = b.x + Math.sin(b.yaw) * f * 0.95, y = b.y + Math.cos(b.yaw) * f * 0.95; if (b.sink && !b.left) { b.left = true; S.holes.push([x, y, 0.02, 0.62, ...RG_BLOOD, 0.9, 0, 0, 1, 6 + (b.id * 0.37) % 0.99]); if (S.holes.length > 150) S.holes.shift(); } if (!b.left) puffs.push([x, y, 0.02, 0.14 + 0.48 * Math.sqrt(s), ...RG_BLOOD, 0.9, 0, 0, 1, 6 + (b.id * 0.37) % 0.99]); });
+            if (!rhClean()) m.foes.forEach(b => { if (!b.fall || b.fall.u < 0.8 || b.on !== undefined) return; const z = (b.pool === undefined ? (b.pool = Math.max(0, b.look.z || 0)) : b.pool) + 0.02, s = Math.min(1, b.gone / 5), f = b.fall.way, x = b.x + Math.sin(b.yaw) * f * 0.95, y = b.y + Math.cos(b.yaw) * f * 0.95; if (b.sink && !b.left) { b.left = true; S.holes.push([x, y, z, 0.62, ...RG_BLOOD, 0.9, 0, 0, 1, 6 + (b.id * 0.37) % 0.99]); if (S.holes.length > 150) S.holes.shift(); } if (!b.left) puffs.push([x, y, z, 0.14 + 0.48 * Math.sqrt(s), ...RG_BLOOD, 0.9, 0, 0, 1, 6 + (b.id * 0.37) % 0.99]); });
             // Blood-thirsty eyes glow; crawlers leave a trail.
-            m.foes.forEach(b => { const L = b.look; if (b.fall) return; if (b.low) { const g = b.trail || (b.trail = [b.x, b.y]); if (!rhClean() && Math.hypot(b.x - g[0], b.y - g[1]) > 0.7) { b.trail = [b.x, b.y]; S.holes.push([b.x - Math.sin(b.yaw) * 0.75, b.y - Math.cos(b.yaw) * 0.75, 0.016, 0.16 + 0.1 * Math.random(), ...RG_BLOOD, 0.62, 0, 0, 1, 5 + Math.random() * 0.99]); if (S.holes.length > 150) S.holes.shift(); } } if (L.rage < 0.15 || L.x === undefined) return; rbPose(RM_ROW, 0, L); [-1, 1].forEach(s => { const p = rmPut(RB.head, [0.0312 * s, 0.092, 1.6635]); puffs.push([...p, 0.03, 0.9 * L.rage, 0.05 * L.rage, 0.02 * L.rage, 0, 0, 0, 0, 0], [...p, 0.011, 1.6 * L.rage, 0.5 * L.rage, 0.3 * L.rage, 0, 0, 0, 0, 0]); }); });
-            if (m.lift && m.calm > 0) for (let i = 0; i < 4; i++) { const g = 0.7 + 0.3 * Math.sin(r.t * 4 + i); puffs.push([24.8 + 0.8 * i, 28.35, 2.45, 0.42, 0.03 * g, 0.34 * g, 0.12 * g, 0, 0, 0, 0, 0]); }
+            m.foes.forEach(b => { const L = b.look; if (b.fall) return; if (b.low && !(L.tilt > 0.1)) { const g = b.trail || (b.trail = [b.x, b.y]); if (!rhClean() && Math.hypot(b.x - g[0], b.y - g[1]) > 0.7) { b.trail = [b.x, b.y]; S.holes.push([b.x - Math.sin(b.yaw) * 0.75, b.y - Math.cos(b.yaw) * 0.75, b.z + 0.016, 0.16 + 0.1 * Math.random(), ...RG_BLOOD, 0.62, 0, 0, 1, 5 + Math.random() * 0.99]); if (S.holes.length > 150) S.holes.shift(); } } if (L.rage < 0.15 || L.x === undefined) return; rbPose(RM_ROW, 0, L); [-1, 1].forEach(s => { const p = rmPut(RB.head, [0.0312 * s, 0.092, 1.6635]); puffs.push([...p, 0.03, 0.9 * L.rage, 0.05 * L.rage, 0.02 * L.rage, 0, 0, 0, 0, 0], [...p, 0.011, 1.6 * L.rage, 0.5 * L.rage, 0.3 * L.rage, 0, 0, 0, 0, 0]); }); });
+            if (m.lift && m.calm > 0) r.w.out.lamps.forEach((l, i) => { const g = 0.7 + 0.3 * Math.sin(r.t * 4 + i); puffs.push([...l, 0.42, 0.03 * g, 0.34 * g, 0.12 * g, 0, 0, 0, 0, 0]); });
             if (S.state !== 'menu' && !r.over && !r.dying && r.hp > 0 && r.hp < 40 && r.t > (S.beat || 0)) { S.beat = r.t + 0.55 + r.hp / 90; sndPlay('heart', 1 - r.hp / 80); } if (r.t < 1) S.beat = 0;
-            rxPaint(S, G, cam, puffs); S.mates = mates; if (mates.length) { cam.things = (cam.things || []).concat(rsThings(mates, cam.eye, G.body.ease)); S.shows = rsView(cam, S.W, S.H); } m.things.forEach(t => { const W = G.hall.wrecked || (G.hall.wrecked = {}); if (!!W[t.i] !== t.gone) { W[t.i] = t.gone; rtWreck(G, t, t.gone); } });
+            rxPaint(S, G, cam, puffs); rlPaint(S, G, cam, puffs); rlHear(S); S.eyes = rsView(cam, S.W, S.H); S.mates = mates; if (mates.length) { cam.things = (cam.things || []).concat(rsThings(mates, cam.eye, G.body.ease)); S.shows = S.eyes; } m.things.forEach(t => { const W = G.hall.wrecked || (G.hall.wrecked = {}); if (!!W[t.i] !== t.gone) { W[t.i] = t.gone; rtWreck(G, t, t.gone); } });
             return (cw, ch, port) => rblDraw(G, seen.length, cw, ch, port);
         },
         // Wave and how many are left above; your health below on the left; red at the edges when it hurts.
-        print({ c, u, e, W, H, X, T, top, put, wide }) {
+        print({ c, u, e, W, H, X, T, top, put, wide, cap }) {
             const S = rgS, r = S.run, m = r.match; if (!m) return; const gone = r.state === 'out' || r.state === 'gone', low = gone ? 0 : r.state === 'down' ? 0.5 + 0.12 * Math.sin(r.t * 4) : r.hp < 35 ? 0.35 + 0.2 * Math.sin(r.t * 7) : 0, a = gone ? 0 : Math.max(S.hurt * 0.75, low, r.dying ? 0.9 : 0);
             rhRed(c, W, H, a);
             const left = m.due + rmLiving(m); if (m.wave) { put('WAVE ' + m.wave, X, top - 18 * u, 17, T.lite); put(m.calm > 0 ? 'Next in ' + Math.ceil(m.calm) : left + ' left', X, top + 12 * u, 27); }
             const boss = m.foes.find(b => b.brute && !b.fall), plate = (x, y, w, h, ink) => { c.fillStyle = ink; c.fillRect(x, y, w, h); };
             if (boss) { const w = Math.min(320 * u, W * 0.5), y = top + 42 * u, q = Math.max(0, Math.min(boss.hp / boss.full, boss.head / boss.heads)); put('THE BRUTE', X, y, 14, T.lite); plate(X - w / 2 - 1, y + 9 * u - 1, w + 2, 6 * u + 2, 'rgba(6,4,10,.6)'); plate(X - w / 2, y + 9 * u, w * q, 6 * u, T.hot); }
             // Which way the lift is, and how far.
-            if (m.lift && m.calm > 0) { const L = r.w.lift, dx = (L[0] + L[1]) / 2 - r.x, dy = L[2] + 0.8 - r.y, a = Math.atan2(Math.sin(Math.atan2(dx, dy) - r.yaw), Math.cos(Math.atan2(dx, dy) - r.yaw)), x = X + Math.max(-1, Math.min(1, a / 0.9)) * Math.min(W * 0.36, 420 * u), y = H * 0.4, s = 8 * u; c.fillStyle = '#7CF0A0'; c.beginPath(); if (Math.abs(a) < 0.9) { c.moveTo(x - s, y - s); c.lineTo(x + s, y - s); c.lineTo(x, y + s * 0.6); } else { const f = Math.sign(a); c.moveTo(x - f * s, y - s); c.lineTo(x - f * s, y + s); c.lineTo(x + f * s, y); } c.fill(); put(r.board > 0 ? 'Doors closing' : 'Lift ' + Math.round(Math.hypot(dx, dy)) + ' m', x, y + 24 * u, 15, '#7CF0A0'); }
-            const P = { c, u, W, H, X, e, T, put, wide, plate }; if (S.mates && S.mates.length && !S.keys.list) rsSigns(c, S.mates, S.shows, r.ads, r.t); if (r.hand) rhHand(r, P); else rhTaken(S, r, P);
+            if (m.lift && m.calm > 0) { const L = r.w.lift, dx = (L[0] + L[1]) / 2 - r.x, dy = (L[3] - L[2] > 3.2 ? (L[2] + L[3]) / 2 : L[2] + 0.8) - r.y, a = Math.atan2(Math.sin(Math.atan2(dx, dy) - r.yaw), Math.cos(Math.atan2(dx, dy) - r.yaw)), x = X + Math.max(-1, Math.min(1, a / 0.9)) * Math.min(W * 0.36, 420 * u), y = H * 0.4, s = 8 * u; c.fillStyle = '#7CF0A0'; c.beginPath(); if (Math.abs(a) < 0.9) { c.moveTo(x - s, y - s); c.lineTo(x + s, y - s); c.lineTo(x, y + s * 0.6); } else { const f = Math.sign(a); c.moveTo(x - f * s, y - s); c.lineTo(x - f * s, y + s); c.lineTo(x + f * s, y); } c.fill(); put(r.board > 0 ? r.w.out.leave : r.w.out.name[0].toUpperCase() + r.w.out.name.slice(1) + ' ' + Math.round(Math.hypot(dx, dy)) + ' m', x, y + 24 * u, 15, '#7CF0A0'); }
+            const P = { c, u, W, H, X, e, T, put, wide, plate, cap }; S.mapBox = null; if (!gone) { rdPrint(P, r, m); rlPrint(S, r, m, P); } if (S.mates && S.mates.length && !S.keys.list) rsSigns(c, S.mates, S.shows, r.ads, r.t); if (r.hand) rhHand(r, P); else rhTaken(S, r, P);
             if (m.players.length > 1) rhSquad(S, r, m, P); if (S.keys.list) rhKit(r, P, m.players.length > 1 ? H * 0.2 + 40 * u * m.players.length + 72 * u : H * 0.26);
             const s = r.score.toLocaleString('en-US'), k = rgMult(r.streak, 8); put(s, W - e, top - 14 * u, 24, null, 'right'); if (k > 1) put('×' + k, W - e - wide(s, 24) - 10 * u, top - 14 * u, 17, T.lite, 'right');
             if (!gone) rhHealth(r, P);
@@ -20073,8 +22297,10 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // Red at the picture's edges, a 0–1; your health, below on the left.
     function rhRed(c, W, H, a) { if (!(a > 0)) return; const X = W / 2, g = c.createRadialGradient(X, H / 2, Math.min(W, H) * 0.28, X, H / 2, Math.hypot(W, H) * 0.56); g.addColorStop(0, 'rgba(120,0,0,0)'); g.addColorStop(1, 'rgba(120,4,4,' + a.toFixed(3) + ')'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     function rhHealth(r, P) {
-        const { u, H, e, T, put, wide, plate } = P, x = e, y = H - e, w = Math.min(150 * u, P.W * 0.36), h = 7 * u, q = Math.max(0, Math.min(1, r.hp / (r.most || RM_HP))), ink = r.hp < 35 ? T.hot : '#FFFFFF'; put(String(Math.ceil(r.hp)), x, y - 14 * u, 30, ink, 'left'); put('HEALTH', x + wide(String(Math.ceil(r.hp)), 30) + 7 * u, y - 14 * u, 13, null, 'left', 0.75);
+        const { u, H, e, T, put, wide, plate } = P, x = e, y = H - e, w = Math.min(165 * u, P.W * 0.36), h = 7 * u, q = Math.max(0, Math.min(1, r.hp / (r.most || RM_HP))), ink = r.hp < 35 ? T.hot : '#FFFFFF'; put(String(Math.ceil(r.hp)), x, y - 14 * u, 30, ink, 'left'); if (!r.kits || w > wide(String(Math.ceil(r.hp)), 30) + wide('HEALTH', 13) + 64 * u) put('HEALTH', x + wide(String(Math.ceil(r.hp)), 30) + 7 * u, y - 14 * u, 13, null, 'left', 0.75);
         plate(x - 1, y - 6 * u - 1, w + 2, h + 2, 'rgba(6,4,10,.55)'); plate(x, y - 6 * u, w, h, 'rgba(255,255,255,.22)'); plate(x, y - 6 * u, w * q, h, ink);
+        // Healing packs and their key; it beats when you need one.
+        if (r.kits) { const c = P.c, n = r.kits.n, k = String(n), low = n > 0 && r.hp < 45 && !r.mend; let X = x + w; put(k, X, y - 14 * u, 16, null, 'right', n ? 0.95 : 0.4); X -= wide(k, 16) + 11 * u; c.globalAlpha = n ? 1 : 0.35; rdCross(c, X, y - 19.5 * u, 13 * u); X -= 33 * u; c.globalAlpha = !n ? 0.3 : low ? 0.75 + 0.25 * Math.sin(r.t * 8) : 0.75; P.cap('H', X, y - 14 * u, 12); c.globalAlpha = 1; }
     }
     // ── What comes off ────────────────────────────────────────────────
     // A limb or a head as it was at that moment: the same body once more, of which only those bones are left (gone() in range-body.js). It flies the way of the blow, tumbles, drops, lies
@@ -20096,14 +22322,14 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         if (wet && dt) (m.spurts || []).forEach(q => {
             const beat = Math.pow(Math.max(0, Math.sin(9.5 * q.t + 1.2)), 2) * Math.exp(-0.9 * q.t) * q.k, on = RB_BONES[q.j][0]; if (beat < 0.12) return; rbPose(RM_ROW, 0, q.b.look); const p = rmPut(on, RB_BONES[q.j].slice(1)), d = pcNorm(pcSub(p, rmPut(on, RB_BONES[on].slice(1))));
             for (let i = 0; i < 3; i++) if (Math.random() < 60 * dt * beat) rgPuff({ p: rgOff(p, d, 0.02, 0.012), v: d.map((v, k) => v * (0.5 + 2.1 * beat) + rgRnd(0.28) + (k === 2 ? 0.7 * beat : 0)), s: 0.009 + 0.016 * Math.random(), c: red, a: 1, k: 3, g: 9, life: 0.85 });
-            if (q.t > q.next) { q.next = q.t + 0.2; const l = 0.15 + 0.7 * beat * Math.random(); rgSplash([p[0] + d[0] * l + rgRnd(0.2), p[1] + d[1] * l + rgRnd(0.2), w.top(p[0], p[1]) > 0.3 ? -1 : 0.007], [0, 0, 1], 0.05 + 0.1 * Math.random(), 0.85); }
+            if (q.t > q.next) { q.next = q.t + 0.2; const l = 0.15 + 0.7 * beat * Math.random(); rgSplash([p[0] + d[0] * l + rgRnd(0.2), p[1] + d[1] * l + rgRnd(0.2), Math.max(0, rgTop(w, p[0], p[1], p[2])) + 0.007], [0, 0, 1], 0.05 + 0.1 * Math.random(), 0.85); }
         });
         m.parts = (m.parts || []).filter(q => (q.t += dt) < RH_LIE + 0.9);
         return m.parts.map(q => {
             const n = Math.ceil(dt * 100), h = dt / Math.max(1, n);
             for (let s = 0; s < n && q.still < 0.3; s++) {
                 const was = pcNorm(pcSub(q.p[1], q.p[0])), old = q.p.map(p => p.slice()); let on = 0, wall = 0; q.p.forEach((p, i) => { q.v[i][2] -= 9.8 * h; for (let k = 0; k < 3; k++) p[k] += q.v[i][k] * h; });
-                for (let i = 0; i < 2; i++) { const u = pcSub(q.p[1], q.p[0]), l = Math.hypot(...u) || 1e-6, g = (l - q.l) / l / 2; for (let k = 0; k < 3; k++) { q.p[0][k] += u[k] * g; q.p[1][k] -= u[k] * g; } q.p.forEach((p, i) => { const z = w.top(p[0], p[1]); if (z > old[i][2] + 0.25) { p[0] = old[i][0]; p[1] = old[i][1]; wall |= 1 << i; } else if (p[2] < z + q.r) { p[2] = z + q.r; on |= 1 << i; } }); }
+                for (let i = 0; i < 2; i++) { const u = pcSub(q.p[1], q.p[0]), l = Math.hypot(...u) || 1e-6, g = (l - q.l) / l / 2; for (let k = 0; k < 3; k++) { q.p[0][k] += u[k] * g; q.p[1][k] -= u[k] * g; } q.p.forEach((p, i) => { const z = rgTop(w, p[0], p[1], old[i][2]); if (z > old[i][2] + 0.25) { p[0] = old[i][0]; p[1] = old[i][1]; wall |= 1 << i; } else if (p[2] < z + q.r) { p[2] = z + q.r; on |= 1 << i; } }); }
                 // As fast as they really went; what lands stays down, near enough, and drags.
                 let fast = 0; q.p.forEach((p, i) => { const fall = -q.v[i][2], v = p.map((x, k) => (x - old[i][k]) / h); if (on >> i & 1) { const hard = fall > 1.1, k = hard ? 0.5 : Math.exp(-(q.j < 6 ? 3 : 10) * h); v[0] *= k; v[1] *= k; v[2] = hard ? 0.2 * fall : Math.min(0, v[2]); if (hard && !q.down) { q.down = true; sndPlay(SND_MAKE.flop ? 'flop' : 'land', Math.min(1, 0.25 + fall / 6), '', rgEar(p)); if (wet) rgSplash([p[0], p[1], p[2] - q.r + 0.008], [0, 0, 1], 0.1 + 0.14 * Math.random()); } } if (wall >> i & 1) { v[0] = -0.2 * q.v[i][0]; v[1] = -0.2 * q.v[i][1]; } q.v[i] = v; fast = Math.max(fast, Math.hypot(...v)); });
                 q.still = on && fast < 0.16 ? q.still + h : 0; q.roll *= on ? Math.exp(-8 * h) : 1;
@@ -20114,23 +22340,23 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             }
             const c = q.p[0].map((v, i) => (v + q.p[1][i]) / 2), sink = pcEase(Math.max(0, Math.min(1, (q.t - RH_LIE) / 0.9)));
             // The puddle it lies in.
-            if (wet && q.down && !sink) puffs.push([q.p[0][0], q.p[0][1], w.top(q.p[0][0], q.p[0][1]) + 0.016, 0.05 + 0.13 * Math.min(1, q.t / 2.5), ...RG_BLOOD, 0.9, 0, 0, 1, 6 + (q.l * 7.7) % 0.99]);
+            if (wet && q.down && !sink) puffs.push([q.p[0][0], q.p[0][1], rgTop(w, q.p[0][0], q.p[0][1], q.p[0][2]) + 0.016, 0.05 + 0.13 * Math.min(1, q.t / 2.5), ...RG_BLOOD, 0.9, 0, 0, 1, 6 + (q.l * 7.7) % 0.99]);
             return Object.assign(q.look, { x: c[0], y: c[1], z: c[2] - (2.4 * q.r + 0.06) * sink, part: q });
         });
     }
     // A mate as range-squad.js wants him, one object for all his life: it moves him on smoothly from picture to picture.
     function rhFigure(r, p) {
-        const q = p.figure || (p.figure = { mate: p.seat }), G = p.gun, k = p.act && p.act.k; return Object.assign(q, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, vx: p.vx, vy: p.vy, duck: p.duck, act: k === 'roll' || k === 'vault' || k === 'blow' ? p.act : null, arm: p.arm, ads: p.ads, reload: p.reload > 0 ? 1 - p.reload / (p.load ? p.load.T : G.reload) : -1, toss: p.toss,
-            kick: Math.max(0, 1 - (r.t - (p.flash === undefined ? -9 : p.flash)) / 0.12), down: p.state === 'down' ? 1 : 0, help: p.helps && p.state === 'up' && r.match.players.some(o => o.state === 'down' && o.by === p.seat) ? 1 : 0, dead: 0, t: r.t, w: r.w, name: p.name || 'Player', hp: p.hp, most: p.most, bleed: p.bleed, help3: p.help / RM_HELP });
+        const q = p.figure || (p.figure = { mate: p.seat }), G = p.gun, k = p.act && p.act.k; return Object.assign(q, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, vx: p.vx, vy: p.vy, duck: p.duck, off: Math.max(0, p.z - Math.max(0, rgStand(r.w, p.x, p.y, p.z + 0.15))), act: k === 'roll' || k === 'vault' || k === 'climb' || k === 'blow' ? p.act : null, arm: p.arm, ads: p.ads, reload: p.reload > 0 ? 1 - p.reload / (p.load ? p.load.T : G.reload) : -1, toss: p.toss,
+            kick: Math.max(0, 1 - (r.t - (p.flash === undefined ? -9 : p.flash)) / 0.12), down: p.state === 'down' ? 1 : 0, help: p.helps && p.state === 'up' && (p.open > 0 || r.match.players.some(o => o.state === 'down' && o.by === p.seat)) ? 1 : 0, dead: 0, t: r.t, w: r.w, name: p.name || 'Player', hp: p.hp, most: p.most, bleed: p.bleed, help3: p.help / RM_HELP });
     }
     // What a mate does, heard and seen where he is: his shots with their flash and what they strike, his reloads, his steps. Quieter than yours, so you know which is which.
     function rhHeard(S, r, p, e) {
         if (!p || !e) return; const z = p.z + 1.42 - 0.5 * (p.duck || 0), ear = rgEar([p.x, p.y, z]), at = k => Object.assign({}, ear, { at: (ear.at || 0) + k }), gun = RG_GUNS[p.arm] || RG_GUNS.smg;
         if (e.k === 'shot' || e.k === 'pellet') {
-            if (e.k === 'shot') { sndPlay(p.arm, 0.75, '', ear); const s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = Math.cos(p.pitch || 0), held = p.figure && p.figure.held ? rsMuzzle(p.figure) : null, tip = held ? held.p : [p.x + 0.14 * c + 0.85 * s * k, p.y - 0.14 * s + 0.85 * c * k, z + 0.85 * Math.sin(p.pitch || 0)], big = gun.pellets ? 1.5 : 1; p.flash = r.t; rgPuff({ p: tip, s: 0.2 * big, c: [1, 0.5, 0.14], k: 1, life: 0.06 }); rgPuff({ p: tip, s: 0.1 * big, c: [1, 0.85, 0.5], life: 0.05 }); }
+            if (e.k === 'shot') { sndPlay(p.arm, 0.75, '', ear); const s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = Math.cos(p.pitch || 0), held = p.figure && p.figure.held ? rsMuzzle(p.figure) : null, tip = held ? held.p : [p.x + 0.14 * c + 0.85 * s * k, p.y - 0.14 * s + 0.85 * c * k, z + 0.85 * Math.sin(p.pitch || 0)], big = gun.pellets ? 1.5 : 1; p.flash = r.t; p.spot = [p.x, p.y, r.t]; rgPuff({ p: tip, s: 0.2 * big, c: [1, 0.5, 0.14], k: 1, life: 0.06 }); rgPuff({ p: tip, s: 0.1 * big, c: [1, 0.85, 0.5], life: 0.05 }); }
             if (e.kind && e.kind !== 'flesh' && e.kind !== 'armour' && e.p && e.n) { S.near = S.nearAt === r.t ? S.near + 1 : 1; S.nearAt = r.t; if (S.near < 5) rgImpact(e, false); } return;
         }
-        const say = { reload: ['mag', 0.5], shell: ['shell', 0.5], arm: ['pick', 0.5], vault: ['vault', 0.5], land: ['land', 0.4], roll: ['roll', 0.6], swing: ['swing', 0.6], cut: ['slash', 0.7], pin: ['pin', 0.6], toss: ['toss', 0.6], step: ['step', e.run ? 0.7 : 0.3] }[e.k];
+        const say = { reload: ['mag', 0.5], shell: ['shell', 0.5], arm: ['pick', 0.5], vault: ['vault', 0.5], climb: ['climb', 0.5], land: ['land', 0.4], roll: ['roll', 0.6], swing: ['swing', 0.6], cut: ['slash', 0.7], pin: ['pin', 0.6], toss: ['toss', 0.6], step: ['step', e.run ? 0.7 : 0.3] }[e.k];
         if (say && ear.far < (e.k === 'step' ? 0.35 : 0.8)) sndPlay(SND_MAKE[say[0]] ? say[0] : 'cloth', say[1], '', ear);
     }
     // Whom one who is out watches: a mate who stands, else one who lies there.
@@ -20183,7 +22409,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // While Tab is held: every gun you have, as your cards made it, and the cards.
     function rhKit(r, P, y) {
         const { u, W, H, X, T, put, wide, plate } = P, all = r.arms.length, n = (W - 40 * u) / all - 10 * u < 120 * u ? 2 : all, w = Math.min(204 * u, (W - 28 * u) / n - 10 * u), x0 = X - (n * w + (n - 1) * 10 * u) / 2, top = y, rows_ = Math.ceil(all / n), had = Object.keys(r.cards); if (w < 110 * u || y + rows_ * 120 * u > H) return;
-        r.arms.forEach((a, i) => { const G = rgGun(r, a), x = x0 + i % n * (w + 10 * u), y = top + Math.floor(i / n) * 120 * u; plate(x, y, w, 112 * u, 'rgba(8,6,12,.8)'); plate(x, y, w, 2 * u, a === r.arm ? T.lite : 'rgba(255,255,255,.3)'); put(G.name, x + 11 * u, y + 22 * u, 16, a === r.arm ? T.lite : null, 'left'); put(G.mag + (G.pump ? ' shells' : ' rounds'), x + w - 11 * u, y + 22 * u, 12, null, 'right', 0.75); put(rgStyle(G).split(' · ').slice(0, 2).join(' · '), x + 11 * u, y + 38 * u, 11, null, 'left', 0.7); rhBars(P, G, RG_GUNS[a], x + 11 * u, y + 49 * u, w - 22 * u); });
+        r.arms.forEach((a, i) => { const G = rgGun(r, a), x = x0 + i % n * (w + 10 * u), y = top + Math.floor(i / n) * 120 * u; plate(x, y, w, 112 * u, 'rgba(8,6,12,.8)'); plate(x, y, w, 2 * u, a === r.arm ? T.lite : 'rgba(255,255,255,.3)'); put(G.name, x + 11 * u, y + 22 * u, 16, a === r.arm ? T.lite : null, 'left'); put(r.bag ? rgLeft(r, a) + ' of ' + RG_GUNS[a].keep : G.mag + (G.pump ? ' shells' : ' rounds'), x + w - 11 * u, y + 22 * u, 12, r.bag && !rgLeft(r, a) ? T.hot : null, 'right', 0.75); put(rgStyle(G).split(' · ').slice(0, 2).join(' · '), x + 11 * u, y + 38 * u, 11, null, 'left', 0.7); rhBars(P, G, RG_GUNS[a], x + 11 * u, y + 49 * u, w - 22 * u); });
         if (!had.length) return; const list = had.map(k => RM_CARDS[k].name + (r.cards[k] > 1 ? ' ' + 'I'.repeat(r.cards[k]) : '')), rows = ['']; for (const t of list) { const q = rows[rows.length - 1], s = q ? q + '  ·  ' + t : t; if (wide(s, 14) > n * w && q) rows.push(t); else rows[rows.length - 1] = s; } rows.forEach((t, i) => put(t, X, y + (134 + 120 * (rows_ - 1) + i * 18) * u, 14, null, null, 0.9));
     }
     // The gun you have just taken, for two seconds over its ammunition.
@@ -20200,22 +22426,22 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     //   rvBody, rvShot          a player's body as a few round shapes, from his state alone; the first of the others on a bullet's way
     //   rvHurt, rvCut, rvBoom   what a hit does; the knife; a blast
     //   rvPlace                 where one comes back
-    // Kills to win, by the size of the bigger side; how long at most; s before it begins; how long one is out, how much longer while every place is watched, how long safe when he is back; s without a hit until health returns, and how fast; from when on a game counts; how long a side may be empty.
-    const RV_TO = [15, 15, 20, 25, 30], RV_TIME = 480, RV_WAIT = 3, RV_BACK = 4, RV_MORE = 2, RV_SAFE = 2, RV_HP = 100, RV_REST = [5, 15], RV_COUNTS = 120, RV_EMPTY = 15, RV_PICK = ['smg', 'shotgun', 'rifle'], RV_OTHER = { red: 'blue', blue: 'red' };
+    // Kills to win, by the size of the bigger side; how long at most; s before it begins; how long one is out, how much longer while every place is watched, how long safe when he is back; s without a hit until health returns, and how fast; from when on a game counts; how long a side may be empty; when the first box comes down, and how long after one is gone the next.
+    const RV_TO = [15, 15, 20, 25, 30], RV_TIME = 480, RV_WAIT = 3, RV_BACK = 4, RV_MORE = 2, RV_SAFE = 2, RV_HP = 100, RV_REST = [6, 4], RV_COUNTS = 120, RV_EMPTY = 15, RV_AIR = [40, 75], RV_PICK = ['smg', 'shotgun', 'rifle'], RV_OTHER = { red: 'blue', blue: 'red' };
     // What a gun does to a person: its RG_GUNS.hurt times the first number, a head times the second, a leg times the third; range: in place of its own. The knife: from the front, from behind. A grenade: of RX_BLAST's.
-    const RV_GUNS = { smg: { k: 0.86, head: 2.3, leg: 0.85 }, rifle: { k: 0.44, head: 5.2, leg: 0.85 }, shotgun: { k: 0.24, head: 1.3, leg: 0.9, range: [5, 13, 0.25] }, pistol: { k: 0.82, head: 2.2, leg: 0.85 } }, RV_KNIFE = [50, 100], RV_BLAST = 0.36;
+    const RV_GUNS = { smg: { k: 0.86, head: 2.3, leg: 0.85 }, rifle: { k: 0.44, head: 5.2, leg: 0.85 }, shotgun: { k: 0.24, head: 1.3, leg: 0.9, range: [5, 13, 0.25] }, pistol: { k: 0.82, head: 2.2, leg: 0.85 }, saw: { k: 0.5, head: 3.6, leg: 0.85 }, bolt: { k: 0.62, head: 3, leg: 0.6 }, lynx: { k: 0.36, head: 3, leg: 0.7 } }, RV_KNIFE = [50, 100], RV_BLAST = 0.36;
 
     // ── Who plays ─────────────────────────────────────────────────────
     // state: up; dead: he lies there, and is back in p.back s; gone: he has left. p.safe: s in which nothing hurts him; p.wait: s till he may move; p.pick: the gun he comes back with.
-    function rvNew(w, rnd, o = {}) { const m = { kind: 'teams', w, o, rnd, players: [], t: 0, acc: 0, score: { red: 0, blue: 0 }, to: RV_TO[1], left: RV_TIME, sudden: false, calm: RV_WAIT, empty: { red: 0, blue: 0 }, win: null, over: false, foes: [], hats: [], ways: { redo() {} }, boom: rvBoom }; rxNew(m); return m; }
+    function rvNew(w, rnd, o = {}) { const m = { kind: 'teams', w, o, rnd, players: [], t: 0, acc: 0, score: { red: 0, blue: 0 }, to: RV_TO[1], left: RV_TIME, sudden: false, calm: RV_WAIT, empty: { red: 0, blue: 0 }, win: null, over: false, foes: [], hats: [], ways: { redo() {} }, boom: rvBoom }; rxNew(m); rlNew(m); m.air = RV_AIR[0]; return m; }
     function rvJoin(m, p, seat, side) {
         Object.assign(p, { match: m, seat, side, state: 'up', hp: RV_HP, most: RV_HP, sore: 0, back: 0, safe: 0, wait: m.calm > 0 ? m.calm : 0, pick: 'smg', guns: {}, cards: {}, hand: null, draws: 0, won: false, blown: 0, tally: { kills: 0, deaths: 0, heads: 0 } }); rxJoin(p); m.players = m.players.filter(q => q.seat !== seat).concat(p).sort((a, b) => a.seat - b.seat); m.to = Math.max(m.to, RV_TO[Math.max(...['red', 'blue'].map(s => rvSide(m, s).length))] || 30);
         rvSet(p, rvPlace(m, p)); rvArm(p); if (m.t > 0) Object.assign(p, { state: 'dead', back: RV_BACK, act: { k: 'dead', t: 0, T: 99 } }); return p;    // late: he waits out one return
     }
     const rvSide = (m, side) => m.players.filter(p => p.side === side && p.state !== 'gone'), rvUp = p => p.state === 'up' && !p.away;
     // Set down somewhere, and what he then has in his hands.
-    const rvSet = (p, [x, y, yaw]) => Object.assign(p, { x, y, z: 0, yaw, pitch: 0, vx: 0, vy: 0, vz: 0, act: null, duck: 0, leap: 0, wish: 0, state: 'up', hp: RV_HP, sore: 0, back: 0 });
-    function rvArm(p) { const arms = p.pick === 'pistol' ? ['pistol'] : [p.pick, 'pistol'], arm = arms[0]; Object.assign(p, { arms, arm, gun: rgGun(p, arm), before: arm, ammo: rgGun(p, arm).mag, mags: {}, reload: 0, load: null, cool: 0.3, bloom: 0, kick: [0, 0], ads: 0, work: false, toss: null }); p.nades = { n: 1, most: 1 }; }
+    const rvSet = (p, [x, y, yaw]) => Object.assign(p, { x, y, z: 0, yaw, pitch: 0, vx: 0, vy: 0, vz: 0, act: null, duck: 0, leap: 0, lag: 0, state: 'up', hp: RV_HP, sore: 0, back: 0 });
+    function rvArm(p) { const arms = p.pick === 'pistol' ? ['pistol'] : [p.pick, 'pistol'], arm = arms[0]; Object.assign(p, { arms, arm, gun: rgGun(p, arm), before: arm, ammo: rgGun(p, arm).mag, mags: {}, reload: 0, load: null, cool: 0.3, bloom: 0, kick: [0, 0], ads: 0, work: false, toss: null, mend: null, kits: { n: 1 } }); p.nades = { n: 1, most: RX_NADE.most }; rlPack(p); }
 
     // ── Where one comes back ──────────────────────────────────────────
     // At his own end, out of everybody's sight, as far from them as can be, and nobody standing there. Is all of it watched, one of the other spots; are those too, the furthest at his end; strict: then none.
@@ -20237,6 +22463,8 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             if (p.state === 'dead') { const to = !p.away && (p.back -= dt) <= 0 && rvPlace(m, p, p.back > -RV_MORE); if (to) { rvSet(p, to); p.safe = RV_SAFE; rvArm(p); rmSay(m, 'back', { seat: p.seat, yaw: p.yaw }); } continue; }
             p.safe = Math.max(0, p.safe - dt); p.sore = Math.max(0, p.sore - dt); if (!p.sore && p.hp < p.most) p.hp = Math.min(p.most, p.hp + RV_REST[1] * dt);
         }
+        // What lies about; a box from a plane, one at a time.
+        rlTick(m, dt); if (!m.loot.some(l => l.kind === 'drop' && l.done === undefined) && (m.air -= dt) <= 0) { m.air = RV_AIR[1]; rlAir(m, 0); }
         // One side has nobody any more: the other has won, if there was enough of a game.
         for (const s of ['red', 'blue']) { const l = rvSide(m, s); m.empty[s] = l.some(p => !p.away) ? 0 : m.empty[s] + dt; if (!l.length || m.empty[s] > RV_EMPTY) { rvEnd(m, m.t >= RV_COUNTS && rvSide(m, RV_OTHER[s]).some(p => !p.away) ? RV_OTHER[s] : null); return; } }
         if (m.left > 0 || m.sudden) return; const { red, blue } = m.score; if (red !== blue) rvEnd(m, red > blue ? 'red' : 'blue'); else { m.sudden = true; rmSay(m, 'sudden'); }
@@ -20276,7 +22504,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // n of q's health, by r (or nobody) with what, from where. The pellets of one shot are told as one hit. True: that was the end of him.
     function rvHurt(m, q, n, r, gun, head, from) {
         if (q.state !== 'up' || q.safe > 0 || q.away || m.over || m.calm > 0 || !(n > 0)) return false; q.hp -= n; q.sore = RV_REST[0]; const dead = q.hp <= 0, had = r && r.told; if (had && had.who === q && had.shot === r.shots && had.gun === gun) { had.felt.n += n; if (head) had.felt.head = true; } else { rgSay(q, 'struck', { n, from: from.slice(), head, by: r ? r.seat : -1 }); if (r) r.told = { who: q, shot: r.shots, gun, felt: q.ev[q.ev.length - 1] }; if (r && r !== q && !RG_GUNS[gun] && gun !== 'knife') rgSay(r, 'hit', { by: r.seat, who: q.seat, head }); }
-        if (!dead) return false; q.hp = 0; Object.assign(q, { state: 'dead', back: RV_BACK, act: { k: 'dead', t: 0, T: 99 }, toss: null, reload: 0, load: null, vx: 0, vy: 0, helps: false }); q.tally.deaths++; const own = !r || r === q || r.side === q.side; rmSay(m, 'kill', { by: own ? -1 : r.seat, who: q.seat, gun, head }); rgSay(q, 'died', { by: own ? -1 : r.seat, gun }); if (own) return true;
+        if (!dead) return false; q.hp = 0; const at = rlSpot(m.w, q.x, q.y, q.z), a = q.arms.find(a => RG_SPECIAL.includes(a)), left = a ? rgRounds(q, a) : 0; if (at) rlLay(m, 'fallen', at[0], at[1], { z: at[2], nades: Math.min(2, q.nades.n), kits: Math.min(1, q.kits.n), gift: left ? a : undefined, left }); Object.assign(q, { state: 'dead', back: RV_BACK, act: { k: 'dead', t: 0, T: 99 }, toss: null, mend: null, reload: 0, load: null, vx: 0, vy: 0, helps: false }); q.tally.deaths++; const own = !r || r === q || r.side === q.side; rmSay(m, 'kill', { by: own ? -1 : r.seat, who: q.seat, gun, head }); rgSay(q, 'died', { by: own ? -1 : r.seat, gun }); if (own) return true;
         r.tally.kills++; if (head) r.tally.heads++; r.score += head ? 125 : 100; const s = ++m.score[r.side]; rmSay(m, 'point', { side: r.side, score: s }); if (s >= m.to || m.sudden) rvEnd(m, r.side); else if (s === m.to - 1) rmSay(m, 'last', { side: r.side }); return true;
     }
     // The knife: who stands before you, near enough. From behind it is the end of him.
@@ -20290,16 +22518,17 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
 
     // ── The event ─────────────────────────────────────────────────────
     // What a player may do is asked here on both sides, the server's and his own tab's: so it goes by his own state only. Without a yard there is no such event.
-    const rvIdle = { f: 0, s: 0, run: false, duck: false, ads: false, fire: false, trig: false, reload: false, jump: false, roll: false, melee: false, nade: false, help: false, arm: undefined };
+    const rvIdle = { f: 0, s: 0, run: false, duck: false, ads: false, fire: false, trig: false, reload: false, jump: false, roll: false, melee: false, nade: false, help: false, heal: false, arm: undefined };
     if (typeof rwWorld === 'function') RG_MORE.teams = {
-        gun: 'smg', arms: ['smg', 'pistol'], room: 'street', hall: 'yard', world: rwWorld,
+        gun: 'smg', arms: ['smg', 'pistol'], guns: ['smg', 'pistol', 'shotgun', 'rifle', 'nade'], room: 'yard', hall: 'yard', world: rwWorld,
         ready(G) { const ok = rkReady(G, 'yard'); if (G && G.body) rsInit(G); return ok && !!G.squad && G.squad.ready; },
-        input(r, inp) { if (!r.match || (r.state === 'up' && !(r.wait > 0))) return; const i = inp.arm; if (typeof i === 'number' && RV_PICK[i]) { r.pick = RV_PICK[i]; if (r.state === 'up') rvArm(r); } Object.assign(inp, rvIdle); },
+        input(r, inp) { r.helps = !!inp.help && r.state === 'up' && !(r.wait > 0); if (!r.match || (r.state === 'up' && !(r.wait > 0))) return; const i = inp.arm; if (typeof i === 'number' && RV_PICK[i]) { r.pick = RV_PICK[i]; if (r.state === 'up') rvArm(r); } Object.assign(inp, rvIdle); },
         step(r, dt, inp) { if (r.wait > 0) r.wait = Math.max(0, r.wait - dt); if (!r.over && r.match) rxHands(r, dt, inp); if (r.toss && r.toss.k === 'throw') r.safe = 0; },
         shot(r, o, d, wall, more) {
             const m = r.match, h = rvShot(m, r, o, d, wall.d); r.safe = 0; if (!h) { if (wall.d < 90) rxShot(r, m, o.map((v, i) => v + d[i] * wall.d), r.gun, wall.d); return null; } if (r.landed !== r.shots) { r.landed = r.shots; r.hits++; }
             rgSay(r, more ? 'pellet' : 'shot', { p: h.p, n: d.map(v => -v), kind: h.q.safe > 0 ? 'armour' : 'flesh', d: h.t }); if (!(h.q.safe > 0)) rmSay(m, 'hit', { by: r.seat, who: h.q.seat, head: h.part === 2, p: h.p, d }); rvHurt(m, h.q, rvForce(r.arm, h.t, h.part), r, r.arm, h.part === 2, o); return { p: h.p, t: h.q, head: h.part === 2 };
         },
+        healed: rmHealed, fell(r, v) { rvHurt(r.match, r, 11 * (v - RG_HURTS) + 6, null, 'fall', false, [r.x, r.y, r.z]); },
         blow(r) { const m = r.match, h = rvReach(m, r); r.safe = 0; if (!h) return false; rgSay(r, 'cut', { p: h.p }); if (!(h.q.safe > 0)) rmSay(m, 'hit', { by: r.seat, who: h.q.seat, head: false, p: h.p, d: [Math.sin(r.yaw), Math.cos(r.yaw), 0] }); rvHurt(m, h.q, RV_KNIFE[h.back ? 1 : 0], r, 'knife', false, [r.x, r.y, 1.2]); return true; }
     };
 
@@ -20315,7 +22544,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
 
     // ── To the eye and the ear ────────────────────────────────────────
     function raEvent(e, S) {
-        const r = S.run, m = r.match; if (!m) return false; if (rxEvent(e, S)) return true; const me = r.seat, who = m.players[e.who], by = m.players[e.by];
+        const r = S.run, m = r.match; if (!m) return false; if (rxEvent(e, S) || rlEvent(e, S)) return true; const me = r.seat, who = m.players[e.who], by = m.players[e.by];
         if (e.k === 'mate') { rhHeard(S, r, m.players[e.seat], e.e); return true; }
         // A hit: blood where it struck; your own is marked, one on you says from where.
         if (e.k === 'hit') {
@@ -20341,8 +22570,9 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         // Fallen: you see it from the ground, turned to who it was.
         const dead = r.state === 'dead', dt = S.spent || 0.016; S.feet = (S.feet === undefined ? 1 : S.feet) + ((dead ? 0 : 1) - (S.feet === undefined ? 1 : S.feet)) * Math.min(1, 7 * dt); const down = 1 - S.feet;
         if (down > 0.01) { cam.eye[2] += (0.36 - cam.eye[2]) * down; cam.roll = (cam.roll || 0) + 0.55 * down; if (cam.gun) cam.gun.o[2] -= 0.6 * down; const q = m.players[S.by]; if (dead && q && q !== r && q.state === 'up') { const a = Math.atan2(q.x - r.x, q.y - r.y), t = Math.atan2(Math.sin(a - r.yaw), Math.cos(a - r.yaw)); S.look = (S.look || 0) + (t - (S.look || 0)) * Math.min(1, 5 * dt); cam.yaw += S.look * down; } } else S.look = 0;
-        const all = m.players.filter(p => p && p !== r && (p.state === 'up' || p.state === 'dead')).map(p => Object.assign(rhFigure(r, p), { mate: raLook(p), down: 0, dead: p.state === 'dead' ? 1 : 0 })), seen = rblCrowd(G, r.w, all, cam.eye, cam.yaw, cam.focal, S.W, S.H, dt);
-        rxPaint(S, G, cam, puffs); cam.things = (cam.things || []).concat(rsThings(all, cam.eye, G.body.ease)); S.mates = m.players.filter(p => p && p !== r && p.side === r.side && p.state === 'up').map(p => p.figure).filter(Boolean); S.shows = rsView(cam, S.W, S.H);
+        const all = m.players.filter(p => p && p !== r && (p.state === 'up' || p.state === 'dead')).map(p => Object.assign(rhFigure(r, p), { mate: raLook(p), down: 0, dead: p.state === 'dead' ? 1 : 0 })), me = G.hall.day && r.state === 'up' ? Object.assign(rhFigure(r, r), { mate: raLook(r), down: 0, dead: 0, ghost: true }) : null, seen = rblCrowd(G, r.w, me ? all.concat(me) : all, cam.eye, cam.yaw, cam.focal, S.W, S.H, dt);
+        if (me) cam.unseen = (me.held || []).filter(h => h.gun);    // your own shadow
+        rxPaint(S, G, cam, puffs); rlPaint(S, G, cam, puffs); rlHear(S); cam.things = (cam.things || []).concat(rsThings(all, cam.eye, G.body.ease)); S.mates = m.players.filter(p => p && p !== r && p.side === r.side && p.state === 'up').map(p => p.figure).filter(Boolean); S.shows = S.eyes = rsView(cam, S.W, S.H);
         // One who has just come back cannot be hurt: a shimmer round him.
         all.forEach((q, i) => { const p = m.players.find(o => o && o.figure === q); if (p && p.safe > 0) for (let k = 0; k < 5; k++) { const a = r.t * 3 + k * 1.257, c = p.side === 'red' ? [0.9, 0.2, 0.15] : [0.15, 0.4, 1]; puffs.push([p.x + 0.42 * Math.cos(a), p.y + 0.42 * Math.sin(a), p.z + 0.3 + 0.32 * k, 0.05, ...c.map(v => v * 0.7), 0, 0, 0, 0, 0]); } });
         return (cw, ch, port) => rblDraw(G, seen.length, cw, ch, port);
@@ -20350,16 +22580,16 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // Which soldier: his side's colours, his seat's mask (range-squad.js, RS_LOOK).
     const raLook = p => (typeof rsSide === 'function' ? rsSide(p.side, p.seat) : p.side === 'red' ? 1 : 0);
     // The score above, who shot whom on the right, your health below; when you are down, by whom and what you come back with.
-    function raPrint({ c, u, e, W, H, X, Y, T, top, put, wide }) {
-        const S = rgS, r = S.run, m = r.match; if (!m) return; const plate = (x, y, w, h, ink) => { c.fillStyle = ink; c.fillRect(x, y, w, h); }, P = { c, u, W, H, X, e, T, put, wide, plate }, dead = r.state === 'dead', net = m.net && typeof rnState === 'function' ? rnState() : null;
+    function raPrint({ c, u, e, W, H, X, Y, T, top, put, wide, cap }) {
+        const S = rgS, r = S.run, m = r.match; if (!m) return; const plate = (x, y, w, h, ink) => { c.fillStyle = ink; c.fillRect(x, y, w, h); }, P = { c, u, W, H, X, e, T, put, wide, plate, cap }, dead = r.state === 'dead', net = m.net && typeof rnState === 'function' ? rnState() : null;
         rhRed(c, W, H, dead ? 0.75 : Math.max(S.hurt * 0.75, r.hp < 35 ? 0.35 + 0.2 * Math.sin(r.t * 7) : 0));
         // Where the shot came from: an arc round the middle.
         if (S.from && !dead) { const t = r.t - S.from.at; if (t > 1.3 || t < 0) S.from = null; else { const a = Math.atan2(S.from.p[0] - r.x, S.from.p[1] - r.y) - r.yaw - Math.PI / 2, R = Math.min(W, H) * 0.19; c.globalAlpha = Math.min(1, (1.3 - t) * 2); c.strokeStyle = T.hot; c.lineWidth = 6 * u; c.lineCap = 'round'; c.beginPath(); c.arc(X, Y, R, a - 0.24, a + 0.24); c.stroke(); c.lineCap = 'butt'; c.globalAlpha = 1; } }
         const w = 54 * u, h = 31 * u, y = top - 33 * u; [['red', X - 36 * u - w], ['blue', X + 36 * u]].forEach(([s, x]) => { plate(x, y, w, h, RA_INK[s]); put(String(m.score[s]), x + w / 2, y + 23.5 * u, 24); if (s === r.side) plate(x, y + h + 3 * u, w, 3 * u, '#FFFFFF'); });
         put(m.sudden ? 'NEXT KILL' : raClock(Math.max(0, m.left)), X, y + 17 * u, m.sudden ? 13 : 20, m.sudden || m.left < 30 ? T.hot : null); put('to ' + m.to, X, y + 31 * u, 12, null, null, 0.7);
         // Who shot whom, the last five seconds.
-        const right = W - e; let line = top + (W > 640 * u ? 12 : 42) * u; (S.feed || []).filter(q => r.t - q.at < 5).slice(-4).forEach(q => { const a = m.players[q.by], b = m.players[q.who], bits = [[raName(b), b && RA_INK[b.side]], [' ' + (q.head ? '◎ ' : '') + ((RG_GUNS[q.gun] || {}).name || (q.gun === 'knife' ? 'Knife' : q.gun === 'car' || q.gun === 'barrel' ? 'Blast' : 'Grenade')) + ' ', null]].concat(a && a !== b ? [[raName(a), RA_INK[a.side]]] : []); let x = right; const al = Math.min(1, (5 - (r.t - q.at)) * 2); bits.forEach(([t, ink]) => { put(t, x, line, 14, ink, 'right', ink ? al : 0.8 * al); x -= wide(t, 14); }); line += 19 * u; });
-        if (S.mates && S.mates.length && !S.keys.list) rsSigns(c, S.mates, S.shows, r.ads, r.t);
+        const right = W - e; let line = top + (W > 640 * u ? 12 : 42) * u; (S.feed || []).filter(q => r.t - q.at < 5).slice(-4).forEach(q => { const a = m.players[q.by], b = m.players[q.who], bits = [[raName(b), b && RA_INK[b.side]], [' ' + (q.head ? '◎ ' : '') + ((RG_GUNS[q.gun] || {}).name || (q.gun === 'knife' ? 'Knife' : q.gun === 'fall' ? 'Fall' : q.gun === 'car' || q.gun === 'barrel' ? 'Blast' : 'Grenade')) + ' ', null]].concat(a && a !== b ? [[raName(a), RA_INK[a.side]]] : []); let x = right; const al = Math.min(1, (5 - (r.t - q.at)) * 2); bits.forEach(([t, ink]) => { put(t, x, line, 14, ink, 'right', ink ? al : 0.8 * al); x -= wide(t, 14); }); line += 19 * u; });
+        S.mapBox = null; if (!dead || W > 900 * u) rdPrint(P, r, m); rlPrint(S, r, m, P); if (S.mates && S.mates.length && !S.keys.list) rsSigns(c, S.mates, S.shows, r.ads, r.t);
         if (net && net.line !== 'open') { put('Reconnecting …', X, H * 0.42, 22, T.hot); put('Your seat is kept for 3 minutes', X, H * 0.42 + 20 * u, 14, null, null, 0.85); }
         if (dead) { const q = m.players[S.by]; if (!S.keys.list) { put(q && q !== r ? raName(q) + ' got you' : 'That was your own', X, H * 0.3, 32, q && q !== r ? RA_INK[q.side] : T.hot); put('Back in ' + Math.max(1, Math.ceil(r.back || 0)), X, H * 0.3 + 28 * u, 18); } raPicks(r, P); }
         else if (m.calm > 0) { put('Starts in ' + Math.ceil(m.calm), X, H * 0.3, 32); put(RA_NAME[r.side] + ', first to ' + m.to, X, H * 0.3 + 26 * u, 16, RA_INK[r.side]); raPicks(r, P); rhHealth(r, P); }
@@ -20383,7 +22613,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     }
     // For XP and badges: fair: it counted (people on both sides, two minutes of it); under: won with fewer than they were.
     function raAward(r, B) { const m = r.match, won = m.win === r.side, a = { won, fair: !!m.win, kills: r.tally.kills, under: won && raOf(m, r.side).length < raOf(m, raOther(r.side)).length }; if (a.under) B.under = 1; return a; }
-    if (RG_MORE.teams) Object.assign(RG_MORE.teams, { name: 'Team Deathmatch', tag: 'Teams', kind: 'teams', unit: 'wins', with: 'online, 1 to 4 a side', about: 'Red against blue. The first side to its kills wins, or whoever leads after eight minutes.', say: 'Stay in cover. You choose your gun each time you come back.', par: [50, 20, 5], lobby: true, leave: 'Leave the game', again: 'To the teams', event: raEvent, draw: raDraw, print: raPrint, result: raResult, award: raAward });
+    if (RG_MORE.teams) Object.assign(RG_MORE.teams, { name: 'Team Deathmatch', tag: 'Teams', kind: 'teams', unit: 'wins', with: 'online, 1 to 4 a side', about: 'Red against blue. The first side to its kills wins, or whoever leads after eight minutes. The fallen leave ammunition; planes drop more.', say: 'Stay in cover. You choose your gun each time you come back.', par: [50, 20, 5], lobby: true, leave: 'Leave the game', again: 'To the teams', event: raEvent, draw: raDraw, print: raPrint, result: raResult, award: raAward });
 
     // ── The lobby's part ──────────────────────────────────────────────
     // T: your table, or none. h: the lobby's own pieces (range-lobby.js).
@@ -20428,8 +22658,8 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         if (!st.tables) return note + sub('Looking for squads. If nothing appears, the server needs the latest version.') + '<div class="rg-foot">' + btn('ry:off', 'Disconnect') + '</div>';
         if (teams) return rySides(st, null, h);
         const others = (N.lobby || []).length, open = st.tables.filter(t => t.kind !== 'teams' && t.names.length < t.size);
-        return note + (open.length ? list(open.map(t => row(ryEsc(t.host), t.names.length + ' of ' + t.size + (t.live ? ', on wave ' + (t.wave || 1) : ', waiting to start'), btn('ry:join:' + t.id, 'Join', 1))).join('')) : sub('No open squads. ' + (others ? others + ' colleague' + (others > 1 ? 's' : '') + ' online.' : 'Nobody else is online yet.'))) +
-            '<div class="rg-foot"><div class="rg-opts" role="radiogroup" aria-label="Seats">' + [2, 3, 4].map(n => '<button type="button" class="rg-opt" role="radio" data-act="ry:size:' + n + '" aria-checked="' + (ryS.size === n) + '" aria-pressed="' + (ryS.size === n) + '">' + n + '</button>').join('') + '</div>' + btn('ry:host', 'Open a squad', !open.length) + '</div>';
+        return note + (open.length ? list(open.map(t => row(ryEsc(t.host), (rhAt(t.place) === t.place && RH_PLACES.length > 1 ? RK_PLACES[t.place].name + ', ' : '') + t.names.length + ' of ' + t.size + (t.live ? ', on wave ' + (t.wave || 1) : ', waiting to start'), btn('ry:join:' + t.id, 'Join', 1))).join('')) : sub('No open squads. ' + (others ? others + ' colleague' + (others > 1 ? 's' : '') + ' online.' : 'Nobody else is online yet.'))) +
+            rgWhere(C) + '<div class="rg-foot"><div class="rg-opts" role="radiogroup" aria-label="Seats">' + [2, 3, 4].map(n => '<button type="button" class="rg-opt" role="radio" data-act="ry:size:' + n + '" aria-checked="' + (ryS.size === n) + '" aria-pressed="' + (ryS.size === n) + '">' + n + '</button>').join('') + '</div>' + btn('ry:host', 'Open a squad', !open.length) + '</div>';
     }
     // Drawn again when something changed, never under a half-typed address; the focus stays where it was.
     function ryShow() {
@@ -20437,13 +22667,13 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         const act = had && had.dataset.act; rgUi(); if (act) { const b = [...S.ui.querySelectorAll('[data-act]')].find(q => q.dataset.act === act); if (b) b.focus({ preventScroll: true }); }
     }
     const ryId = () => { const T = typeof rnState === 'function' && rnState().table; return T && T.kind === 'teams' ? 'teams' : 'squad'; };
-    function ryOn(what) { const S = rgS; if (what === 'begin') { if (S.on && S.state !== 'run') rgPlay(ryId()); } else if (rgOnline() && !rnRun()) rgMenu(); else ryShow(); }
+    function ryOn(what) { const S = rgS; if (what === 'begin') { if (S.on && S.state !== 'run') rgPlay(ryId()); } else if (rgOnline() && !rnRun()) rgMenu(); else if (S.on && S.state === 'menu' && rgCard(S.pick).lobby && rgHallOf(S.pick) !== S.at) rgMenu(); else ryShow(); }    // the table's place is another: there at once, so that it is made before it begins
     function ryGo() { const st = typeof rnState === 'function' ? rnState() : null, T = st && st.table; if (!T) return; if (T.live) { if (st.on) rgPlay(ryId()); } else if (T.you === T.host && (T.kind === 'teams' ? ['red', 'blue'].every(s => T.seats.some(q => q && q.name && q.side === s)) : T.seats.length > 1)) rnBegin(); }
     function ryAct(rest) {
         const i = rest.indexOf(':'), a = i < 0 ? rest : rest.slice(0, i), v = i < 0 ? '' : rest.slice(i + 1);
         if (a === 'connect') { const el = document.getElementById('rg-server'); userPreferences.poolNetServer = String((el && el.value) || '').trim(); userPreferences.poolNetAuto = true; rySave(); if (el) el.blur(); poolNetConnect(userPreferences.poolNetServer); }
         else if (a === 'srv') { userPreferences.poolNetServer = v; userPreferences.poolNetAuto = true; rySave(); poolNetConnect(v); } else if (a === 'find') poolNetFind(true); else if (a === 'trust') { poolNetTrust(); return; }
-        else if (a === 'off') { userPreferences.poolNetAuto = false; rySave(); poolNetDisconnect(); } else if (a === 'size') ryS.size = +v; else if (a === 'host') { if (rgCard(rgS.pick).kind === 'teams') rnHost(8, 'teams'); else rnHost(ryS.size); } else if (a === 'sit') rnSit(v.split(':')[0], +v.split(':')[1]); else if (a === 'join') rnJoin(v); else if (a === 'begin') rnBegin(); else if (a === 'leave') rnLeave(); else if (a === 'play') { ryGo(); return; }
+        else if (a === 'off') { userPreferences.poolNetAuto = false; rySave(); poolNetDisconnect(); } else if (a === 'size') ryS.size = +v; else if (a === 'host') { if (rgCard(rgS.pick).kind === 'teams') rnHost(8, 'teams'); else rnHost(ryS.size, 'squad', rhPlace()); } else if (a === 'sit') rnSit(v.split(':')[0], +v.split(':')[1]); else if (a === 'join') rnJoin(v); else if (a === 'begin') rnBegin(); else if (a === 'leave') rnLeave(); else if (a === 'play') { ryGo(); return; }
         ryShow();
     }
 
@@ -20457,47 +22687,47 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     //   rnRun, rnFrame                           your player in the running game; on by dt
     // First what both sides do alike: the server reads this file too, through rules.js.
     const RN_STEP = 1 / 60, RN_TICK = 1000 / 30, RN_GUNS = Object.keys(RG_GUNS), RN_STATES = ['up', 'down', 'out', 'gone', 'dead'], rnFine = v => Math.round(v * 1e4) / 1e4, rnCent = v => Math.round(v * 100);
-    // A step as it is sent: [what is held and pressed, a bit each: forward, back, left, right, then RN_KEYS; yaw and pitch, ten-thousandths of a radian; the gun's key: 0 none, 1–4, 5 the next one].
-    const RN_KEYS = ['run', 'duck', 'ads', 'fire', 'trig', 'reload', 'jump', 'roll', 'melee', 'nade', 'help'];
-    const rnPress = (inp, yaw, pitch) => [RN_KEYS.reduce((b, k, i) => (inp[k] ? b | 16 << i : b), (inp.f > 0 ? 1 : inp.f < 0 ? 2 : 0) | (inp.s < 0 ? 4 : inp.s > 0 ? 8 : 0)), Math.round((yaw - 2 * Math.PI * Math.round(yaw / (2 * Math.PI))) * 1e4), Math.round(pitch * 1e4), inp.arm === 'next' ? 5 : inp.arm >= 0 ? inp.arm + 1 : 0];
+    // A step as it is sent: [what is held and pressed, a bit each: forward, back, left, right, then RN_KEYS; yaw and pitch, ten-thousandths of a radian; the gun's key: 0 none, 1–5, 6 the next one].
+    const RN_KEYS = ['run', 'duck', 'ads', 'fire', 'trig', 'reload', 'jump', 'roll', 'melee', 'nade', 'help', 'heal'];
+    const rnPress = (inp, yaw, pitch) => [RN_KEYS.reduce((b, k, i) => (inp[k] ? b | 16 << i : b), (inp.f > 0 ? 1 : inp.f < 0 ? 2 : 0) | (inp.s < 0 ? 4 : inp.s > 0 ? 8 : 0)), Math.round((yaw - 2 * Math.PI * Math.round(yaw / (2 * Math.PI))) * 1e4), Math.round(pitch * 1e4), inp.arm === 'next' ? 6 : inp.arm >= 0 ? inp.arm + 1 : 0];
     // Step n of a player. Chance comes from the game's seed, his seat and n, and what is left is rounded: so both sides have the very same numbers.
     function rnStep(p, q, seed, n) {
-        const b = q[0], inp = { f: (b & 1) - (b >> 1 & 1), s: (b >> 3 & 1) - (b >> 2 & 1), arm: q[3] > 4 ? 'next' : q[3] ? q[3] - 1 : undefined }; RN_KEYS.forEach((k, i) => { inp[k] = !!(b >> 4 + i & 1); });
+        const b = q[0], inp = { f: (b & 1) - (b >> 1 & 1), s: (b >> 3 & 1) - (b >> 2 & 1), arm: q[3] > 5 ? 'next' : q[3] ? q[3] - 1 : undefined }; RN_KEYS.forEach((k, i) => { inp[k] = !!(b >> 4 + i & 1); });
         p.yaw = q[1] / 1e4; p.pitch = q[2] / 1e4; p.t = (n - 1) / 60; p.rnd = ppRandom(seed + Math.imul(n, 0x9E3779B1) + Math.imul(p.seat + 1, 0x85EBCA6B)); rgStep(p, RN_STEP, inp); rnRound(p);
     }
     // All that a step goes by: these, his kick, his magazines, what he is doing.
-    const RN_OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'bloom', 'cool', 'ads', 'leap', 'wish', 'rest', 'spent', 'duck', 'walked', 'reload', 'lung', 'gasp', 'amp', 'wait'], RN_BUSY = ['act', 'load', 'toss'], RN_MES = RN_OWN.length + 14;
+    const RN_OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'bloom', 'cool', 'ads', 'leap', 'lag', 'rest', 'spent', 'duck', 'walked', 'reload', 'lung', 'gasp', 'amp', 'wait'], RN_BUSY = ['act', 'load', 'toss', 'mend'], RN_MES = RN_OWN.length + 17;
     function rnRound(p) {
         for (const k of RN_OWN) p[k] = rnFine(p[k] || 0); p.kick = p.kick.map(rnFine);
         for (const k of RN_BUSY) { const o = p[k]; if (o) for (const i in o) o[i] = typeof o[i] === 'number' ? rnFine(o[i]) : Array.isArray(o[i]) ? o[i].map(rnFine) : o[i]; }
     }
     // The same as a list, to be compared and sent; and back into a player.
-    const rnMe = p => [...RN_OWN.map(k => p[k]), ...p.kick, p.ammo, RN_GUNS.indexOf(p.arm), RN_GUNS.indexOf(p.before), p.nades.n, p.nades.most, (p.work ? 1 : 0) | (p.low ? 2 : 0) | (p.sprint ? 4 : 0) | (p.held ? 8 : 0) | (p.over ? 16 : 0), RN_STATES.indexOf(p.state), p.shots, ...RN_BUSY.map(k => (p[k] ? JSON.stringify(p[k]) : 0)), JSON.stringify(p.mags)];
+    const rnMe = p => [...RN_OWN.map(k => p[k]), ...p.kick, p.ammo, RN_GUNS.indexOf(p.arm), RN_GUNS.indexOf(p.before), p.nades.n, p.nades.most, (p.work ? 1 : 0) | (p.low ? 2 : 0) | (p.sprint ? 4 : 0) | (p.held ? 8 : 0) | (p.over ? 16 : 0), RN_STATES.indexOf(p.state), p.shots, ...RN_BUSY.map(k => (p[k] ? JSON.stringify(p[k]) : 0)), JSON.stringify(p.mags), JSON.stringify(p.bag), p.kits.n];
     function rnPut(p, v) {
-        RN_OWN.forEach((k, i) => { p[k] = v[i]; }); const [a, b, ammo, arm, was, n, most, f, state, shots, act, load, toss, mags] = v.slice(RN_OWN.length), un = t => (t ? JSON.parse(t) : null);
-        Object.assign(p, { kick: [a, b], ammo, arm: RN_GUNS[arm], before: RN_GUNS[was], nades: { n, most }, work: !!(f & 1), low: !!(f & 2), sprint: !!(f & 4), held: !!(f & 8), over: !!(f & 16), state: RN_STATES[state], shots, act: un(act), load: un(load), toss: un(toss), mags: un(mags) || {} }); p.gun = rgGun(p, p.arm);
+        RN_OWN.forEach((k, i) => { p[k] = v[i]; }); const [a, b, ammo, arm, was, n, most, f, state, shots, act, load, toss, mend, mags, bag, kits] = v.slice(RN_OWN.length), un = t => (t ? JSON.parse(t) : null);
+        Object.assign(p, { kick: [a, b], ammo, arm: RN_GUNS[arm], before: RN_GUNS[was], nades: { n, most }, work: !!(f & 1), low: !!(f & 2), sprint: !!(f & 4), held: !!(f & 8), over: !!(f & 16), state: RN_STATES[state], shots, act: un(act), load: un(load), toss: un(toss), mend: un(mend), kits: { n: kits }, mags: un(mags) || {}, bag: un(bag) || {} }); p.gun = rgGun(p, p.arm);
     }
     // What is new in list B since A: [id, B's first k, then place and value of whatever else changed], or null. Without A: since nothing but zeros. rnAdd puts it on A again; n: how long a list is.
     function rnDiff(id, A, B, k) { let d = null; for (let i = 0; i < B.length; i++) if (B[i] !== (A ? A[i] : 0)) { if (!d) d = [id, ...B.slice(0, k)]; if (i >= k) d.push(i, B[i]); } return d; }
     function rnAdd(A, d, k, n) { const B = A ? A.slice() : Array(n).fill(0); for (let i = 0; i < k; i++) B[i] = d[i + 1]; for (let i = k + 1; i < d.length; i += 2) B[d[i]] = d[i + 1]; return B; }
     // One of the dead, a tick: x, y, yaw, steps, time, always; z, going, bite, three of its jolt, rage, how far over something or into its fall onto its belly, how far fallen, bits (fallen, on its face, to the right, hung, lies on something, sinks, low, going low), worn, lost,
-    // the brute's strength; its wounds, and its way over something as numbers: lists, the same ones until they change.
-    const RN_FOE = 5, RN_FOES = 20, rnTrips = b => b.trip > 0 && b.trip < 1;
+    // the brute's strength; its wounds, and its way over something as numbers: lists, the same ones until they change; how flat it lies and how upright that is, on a wall.
+    const RN_FOE = 5, RN_FOES = 22, rnTrips = b => b.trip > 0 && b.trip < 1;
     function rnFoe(b) {
         const f = b.fall, c = b.climb || b.hung, last = b.cuts[b.cuts.length - 1]; if (last !== b.cut) { b.cut = last; b.wire = b.cuts.map(q => q.map(v => Math.round(v * 1000) / 1000)); } if (c && !c.wire) c.wire = [...c.from, ...c.q, c.O.end, c.O.e0, c.O.e1].map(rnFine);
-        return [rnCent(b.x), rnCent(b.y), rnCent(b.yaw), Math.round(b.ph * 200), Math.round(b.t * 50), rnCent(b.z), rnCent(b.go), rnCent(b.bite), ...b.jolt.map(rnCent), rnCent(b.rage), c ? rnCent(c.t) : rnTrips(b) ? rnCent(b.trip) : 0, f ? rnCent(f.u) : 0, (f ? 1 | (f.way > 0 ? 2 : 0) | (f.s > 0 ? 4 : 0) : 0) | (b.hung ? 8 : 0) | (b.on !== undefined ? 16 : 0) | (b.sink ? 32 : 0) | (b.low ? 64 : 0) | (!c && rnTrips(b) ? 128 : 0), b.worn, b.lost, b.brute ? Math.ceil(100 * Math.max(0, Math.min(b.hp / b.full, b.head / b.heads))) : 0, b.wire || 0, c ? c.wire : 0];
+        return [rnCent(b.x), rnCent(b.y), rnCent(b.yaw), Math.round(b.ph * 200), Math.round(b.t * 50), rnCent(b.z), rnCent(b.go), rnCent(b.bite), ...b.jolt.map(rnCent), rnCent(b.rage), c ? rnCent(c.t) : rnTrips(b) ? rnCent(b.trip) : 0, f ? rnCent(f.u) : 0, (f ? 1 | (f.way > 0 ? 2 : 0) | (f.s > 0 ? 4 : 0) : 0) | (b.hung ? 8 : 0) | (b.on !== undefined ? 16 : 0) | (b.sink ? 32 : 0) | (b.low ? 64 : 0) | (!c && rnTrips(b) ? 128 : 0), b.worn, b.lost, b.brute ? Math.ceil(100 * Math.max(0, Math.min(b.hp / b.full, b.head / b.heads))) : 0, b.wire || 0, c ? c.wire : 0, b.low || rnTrips(b) ? 0 : rnCent(b.flat), rnCent(b.tilt)];
     }
     // It between two such lists, as rmShow has it: place and pose on their way from A to B, all else B's. way(numbers): what climbing it that is.
     function rnMix(A, B, q, way) {
         const v = i => (A[i] + (B[i] - A[i]) * q) / 100, F = B[14], on = had => { const a = had ? A[12] : 0; return (a + (B[12] - a) * q) / 100; }, trip = F & 128 ? on(A[14] & 128) : 0;
-        return { x: v(0), y: v(1), z: v(5), yaw: v(2), way: 0, t: v(4) * 2, go: v(6), bite: v(7), jolt: [v(8), v(9), v(10)], fall: F & 1 ? { u: v(13), way: F & 2 ? 1 : -1, s: F & 4 ? 1 : -1 } : null, ph: v(3) / 2, rage: v(11), lost: B[16], climb: B[19] ? { O: way(B[19]), t: on(A[19]) } : null, low: !!(F & 64), trip, crawl: trip || (F & 64 ? 1 : 0), worn: B[15], cuts: B[18] || [] };
+        return { x: v(0), y: v(1), z: v(5), yaw: v(2), way: 0, t: v(4) * 2, go: v(6), bite: v(7), jolt: [v(8), v(9), v(10)], fall: F & 1 ? { u: v(13), way: F & 2 ? 1 : -1, s: F & 4 ? 1 : -1 } : null, ph: v(3) / 2, rage: v(11), lost: B[16], climb: B[19] ? { O: way(B[19]), t: on(A[19]) } : null, low: !!(F & 64), trip, flat: F & 64 ? 1 : v(20), tilt: v(21), wall: B[21] > 50, vz: 0, crawl: trip || (F & 64 ? 1 : v(20)), worn: B[15], cuts: B[18] || [] };
     }
     // A player, a tick: x, y, yaw, pitch, metres walked, his steps, always; then how he stands, his gun, what he is doing; then how he is doing (RN_FATE and his tally).
-    const RN_MAN = 6, RN_ACTS = ['', 'vault', 'roll', 'blow', 'down', 'dead'], RN_HANDS = ['', 'pull', 'hold', 'throw', 'next'], RN_FATE = [['hp', 1], ['most', 1], ['bleed', 10], ['help', 100], ['score', 1], ['streak', 1], ['board', 100], ['dying', 100], ['hits', 1], ['heads', 1], ['blown', 1], ['multi', 1], ['back', 10], ['safe', 10]], RN_TALLY = ['down', 'heads', 'officers', 'bossed', 'helped', 'kills', 'deaths'], RN_POSE = 22, RN_MEN = RN_POSE + 3 + RN_FATE.length + RN_TALLY.length;
+    const RN_MAN = 6, RN_ACTS = ['', 'vault', 'roll', 'blow', 'down', 'dead', 'climb'], RN_HANDS = ['', 'pull', 'hold', 'throw', 'next'], RN_FATE = [['hp', 1], ['most', 1], ['bleed', 10], ['help', 100], ['score', 1], ['streak', 1], ['board', 100], ['dying', 100], ['hits', 1], ['heads', 1], ['blown', 1], ['multi', 1], ['back', 10], ['safe', 10], ['open', 100]], RN_TALLY = ['down', 'heads', 'officers', 'bossed', 'helped', 'kills', 'deaths'], RN_POSE = 22, RN_MEN = RN_POSE + 3 + RN_FATE.length + RN_TALLY.length;
     function rnMan(p, n) {
-        const A = p.act, T = p.toss, to = A && (A.k === 'vault' ? [A.to[0] - A.from[0], A.to[1] - A.from[1]] : A.way), load = p.reload ? Math.max(1, rnCent(1 - p.reload / (p.load ? p.load.T : p.gun.reload))) : 0;
+        const A = p.act, T = p.toss, to = A && (A.k === 'vault' || A.k === 'climb' ? [A.to[0] - A.from[0], A.to[1] - A.from[1]] : A.way), load = p.reload ? Math.max(1, rnCent(1 - p.reload / (p.load ? p.load.T : p.gun.reload))) : 0;
         return [rnCent(p.x), rnCent(p.y), rnCent(p.yaw), rnCent(p.pitch), rnCent(p.walked), n, rnCent(p.z), rnCent(p.vx), rnCent(p.vy), rnCent(p.vz), rnCent(p.duck), rnCent(p.ads), (p.sprint ? 1 : 0) | (p.low ? 2 : 0) | (p.helps ? 4 : 0) | (p.work ? 8 : 0) | (p.load ? 16 : 0) | (p.away ? 32 : 0) | (p.won ? 64 : 0) | (p.over ? 128 : 0), RN_GUNS.indexOf(p.arm), load,
-            A ? Math.max(0, RN_ACTS.indexOf(A.k)) : 0, A ? rnCent(Math.min(99, A.t)) : 0, A ? rnCent(Math.min(99, A.T)) : 0, to ? rnCent(Math.atan2(to[0], to[1])) : 0, A && A.lift ? rnCent(A.lift) : 0, T ? RN_HANDS.indexOf(T.k) + (T.low ? 8 : 0) : 0, T ? rnCent(Math.min(99, T.t)) : 0,
+            A ? Math.max(0, RN_ACTS.indexOf(A.k)) : 0, A ? rnCent(Math.min(99, A.t)) : 0, A ? rnCent(Math.min(99, A.T)) : 0, to ? rnCent(Math.atan2(to[0], to[1])) : 0, A && A.lift ? rnCent(A.lift) : A && A.k === 'climb' ? rnCent(A.z1) : 0, T ? RN_HANDS.indexOf(T.k) + (T.low ? 8 : 0) : 0, T ? rnCent(Math.min(99, T.t)) : 0,
             RN_STATES.indexOf(p.state), (p.by === undefined ? -1 : p.by) + 1, ...RN_FATE.map(([k, u]) => Math.ceil((p[k] || 0) * u)), ...RN_TALLY.map(k => p.tally[k] || 0), p.pick ? RN_GUNS.indexOf(p.pick) : 0];
     }
     // Among somebody's last places L the two that his step n lies between, and how far on; and how he is there: for the picture, and for the server to look back.
@@ -20505,16 +22735,16 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     function rnPlace([a, b, u]) {
         const far = Math.hypot(b[0] - a[0], b[1] - a[1]) > 300, v = k => (a[k] + (b[k] - a[k]) * (far ? 1 : u)) / 100, turn = Math.atan2(Math.sin((b[2] - a[2]) / 100), Math.cos((b[2] - a[2]) / 100)), F = b[12], act = RN_ACTS[b[15]], hand = RN_HANDS[b[20] & 7], arm = RN_GUNS[b[13]] || 'smg', G = RG_GUNS[arm], on = b[18] / 100;
         return { x: v(0), y: v(1), z: v(6), yaw: a[2] / 100 + turn * u, pitch: v(3), walked: v(4), vx: v(7), vy: v(8), vz: v(9), duck: v(10), ads: v(11), sprint: !!(F & 1), low: !!(F & 2), helps: !!(F & 4), work: !!(F & 8), arm, gun: G, reload: b[14] ? (1 - b[14] / 100) * (F & 16 ? G.shell || 0.5 : G.reload) || 0.01 : 0, load: F & 16 ? { i: 0, n: 1, T: G.shell || 0.5 } : null,
-            act: act ? { k: act, t: a[15] === b[15] && b[16] >= a[16] ? v(16) : b[16] / 100, T: b[17] / 100, way: [Math.sin(on), Math.cos(on)], lift: b[19] / 100 } : null, toss: hand ? { k: hand, low: !!(b[20] & 8), t: a[20] === b[20] && b[21] >= a[21] ? v(21) : b[21] / 100, T: { pull: RX_NADE.pull, throw: RX_NADE.throw, next: RX_NADE.next }[hand] || 0 } : null };
+            act: act ? { k: act, t: a[15] === b[15] && b[16] >= a[16] ? v(16) : b[16] / 100, T: b[17] / 100, way: [Math.sin(on), Math.cos(on)], lift: b[19] / 100, z1: b[19] / 100 } : null, toss: hand ? { k: hand, low: !!(b[20] & 8), t: a[20] === b[20] && b[21] >= a[21] ? v(21) : b[21] / 100, T: { pull: RX_NADE.pull, throw: RX_NADE.throw, next: RX_NADE.next }[hand] || 0 } : null };
     }
     // Told by a player's own steps: his tab said them already. All but the last few his mates see or hear.
-    const RN_SEEN = ['shot', 'pellet', 'reload', 'loaded', 'shell', 'arm', 'vault', 'jump', 'land', 'roll', 'swing', 'blow', 'cut', 'pin', 'toss', 'step'], RN_FELT = RN_SEEN.concat('clink', 'thump', 'duck', 'inhale', 'exhale', 'none');
+    const RN_SEEN = ['shot', 'pellet', 'reload', 'loaded', 'shell', 'arm', 'vault', 'jump', 'land', 'roll', 'swing', 'blow', 'cut', 'pin', 'toss', 'step', 'climb'], RN_FELT = RN_SEEN.concat('clink', 'thump', 'duck', 'inhale', 'exhale', 'none', 'dry', 'mend', 'unmend', 'mended');
     // What a tab runs on its own must read the same on both sides, or it would be set right all the time: this number is made of the words of those rules, so any change to them shows by itself.
     const rnWords = (l, h) => l.reduce((h, f) => { const s = typeof f === 'function' ? String(f).replace(/\/\/.*$/gm, '').replace(/\s+/g, '') : JSON.stringify(f); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h; }, h);
-    const RG_RULES = rnWords([rgStep, rgReload, rgLoaded, rgArms, rgGun, rgHas, rgTake, rgBreathe, rgMove, rgSlide, rgEye, rgAcross, rgOver, rgSpread, rgFire, rgDir, rxToss, rxAim, rxFly, RG_MORE.squad.input, RG_MORE.squad.arms, rtWorld, rtTop, rkStand, rkTop, rnPress, rnStep, rnRound, rnMe, rnPut, rnDiff, rnFoe, rnMix, rnMan, rnFind, rnPlace, rnPlan, RN_KEYS, RN_OWN, RN_ACTS, RN_FATE, RN_TALLY, RG_GUNS, RX_NADE, RG_ROLL, RG_BLOW, [RG_EYE, RG_BODY, RG_LOW, RG_CLIMB, RG_LEAP, RG_FALL, RG_DUCK], RT_CARS, RT_WALLS, RT_BINS, RT_BARRELS, RT_BOMBS, RT_HEAPS], 0x811C9DC5);
+    const RG_RULES = rnWords([rgStep, rgReload, rgLoaded, rgLeft, rgRounds, rgFill, rgDry, rgMend, RG_KIT, RG_SPECIAL, rlPack, rlRow, rlFrom, RL_NAMES, rgArms, rgGun, rgHas, rgTake, rgBreathe, rgMove, rgSlide, rgEye, rgAcross, rgOver, rgSpread, rgFire, rgDir, rxToss, rxAim, rxFly, RG_MORE.squad.input, RG_MORE.squad.arms, rtWorld, rtTop, rkStand, rkTop, rgIndex, rgDeck, rgOwn, rgStand, rgFits, rgCeil, rgGo, rgSettle, rgRise, rgClimb, rgRising, [RG_STEP, RG_MAN, RG_SOLE, RG_GRAB], rnPress, rnStep, rnRound, rnMe, rnPut, rnDiff, rnFoe, rnMix, rnMan, rnFind, rnPlace, rnPlan, RN_KEYS, RN_OWN, RN_ACTS, RN_FATE, RN_TALLY, RG_GUNS, RX_NADE, RG_ROLL, RG_BLOW, [RG_EYE, RG_BODY, RG_LOW, RG_CLIMB, RG_LEAP, RG_FALL, RG_DUCK], RT_CARS, RT_WALLS, RT_BINS, RT_BARRELS, RT_BOMBS, RT_HEAPS], 0x811C9DC5);
     // The same for the teams, with their own rules and the yard as it is built; made when it is first asked for. 0: they are not there.
-    const rnYard = { n: 0 }, rnRules = kind => (kind !== 'teams' ? RG_RULES : !RG_MORE.teams ? 0 : rnYard.n || (rnYard.n = rnWords([RG_MORE.teams.input, rvArm, rvBody, rvShot, rvMeet, rvReach, RV_LEGS, RV_PICK, rnBuilt(RG_MORE.teams.world())], RG_RULES)));
-    function rnBuilt(w) { const h = []; for (let x = 0.25; x < w.W; x += 0.5) for (let y = 0.25; y < w.H; y += 0.5) h.push(w.top(x, y)); return JSON.stringify([w.W, w.H, w.solids, w.starts, w.spots, w.things, h], (k, v) => (typeof v === 'number' ? Math.round(v * 1e3) : v)); }
+    const rnYard = { n: 0, squad: 0 }, rnRules = kind => (kind !== 'teams' ? rnYard.squad || (rnYard.squad = rnWords(RH_PLACES.map(k => rnBuilt(RK_PLACES[k].world())), RG_RULES)) : !RG_MORE.teams ? 0 : rnYard.n || (rnYard.n = rnWords([RG_MORE.teams.input, rvArm, rvBody, rvShot, rvMeet, rvReach, RV_LEGS, RV_PICK, rnBuilt(RG_MORE.teams.world())], RG_RULES)));
+    function rnBuilt(w) { const h = []; for (let x = 0.25; x < w.W; x += 0.5) for (let y = 0.25; y < w.H; y += 0.5) h.push(w.top(x, y)); return JSON.stringify([w.W, w.H, w.solids, (w.decks || []).map(d => [d.x, d.y, d.a, d.hx, d.hy, d.z, d.sx, d.sy, d.t]), w.starts, w.spots, w.things, w.start, w.first, w.gates, w.lift, h], (k, v) => (typeof v === 'number' ? Math.round(v * 1e3) : v)); }
     // How one gets over something, worked out again from those numbers, as rmMount did it.
     function rnPlan(w, b, [x, y, u, v, end, e0, e1]) { const h = []; for (let i = 0; i * 0.04 < end + 1.2; i++) { const z = w.top(x + u * i * 0.04, y + v * i * 0.04); h.push(z > 2 ? 0 : z); } return rbOver(end, e0, e1, P => h[Math.max(0, Math.round(P / 0.04))] || 0, b.S.side > 0 ? 0 : 1, b.low, b.S.size); }
 
@@ -20530,10 +22760,10 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // note; on: a game runs; said: what each seat last said, for 4 s; ping: ms until the server's answer to a step; rev: another number whenever something here changed }.
     function rnState() {
         const N = rnNet, P = typeof poolNet === 'object' ? poolNet : { state: 'off', rev: 0 }, T = N.table, now = Date.now(), said = {}; Object.keys(N.said).forEach(i => { if (now - N.said[i].at < 4000) said[i] = N.said[i].text; });
-        return { rev: N.rev + P.rev, line: P.state, servers: P.servers || [], tables: N.tables, table: T && { id: T.id, kind: T.kind || 'squad', size: T.size, host: T.host, you: T.you, live: T.live, seats: T.seats, last: T.last }, note: N.note, on: !!rnRun(), said, ping: N.run ? Math.round(N.run.ping) : 0 };
+        return { rev: N.rev + P.rev, line: P.state, servers: P.servers || [], tables: N.tables, table: T && { id: T.id, kind: T.kind || 'squad', place: T.place, size: T.size, host: T.host, you: T.you, live: T.live, seats: T.seats, last: T.last }, note: N.note, on: !!rnRun(), said, ping: N.run ? Math.round(N.run.ping) : 0 };
     }
     // quit: the table you have left. What the server had already sent of it, or still thinks after a lost line, does not bring you back.
-    const rnHost = (size, kind = 'squad') => { rnNet.note = rnNet.quit = ''; rnTell('host', { size, kind, rules: rnRules(kind) }); }, rnJoin = id => { rnNet.note = rnNet.quit = ''; const t = (rnNet.tables || []).find(t => t.id === id); rnTell('join', { id, rules: rnRules(t && t.kind) }); }, rnBegin = () => rnTell('begin'), rnSit = (side, i) => rnTell('sit', { side, seat: i });
+    const rnHost = (size, kind = 'squad', place) => { rnNet.note = rnNet.quit = ''; rnTell('host', { size, kind, place, rules: rnRules(kind) }); }, rnJoin = id => { rnNet.note = rnNet.quit = ''; const t = (rnNet.tables || []).find(t => t.id === id); rnTell('join', { id, rules: rnRules(t && t.kind) }); }, rnBegin = () => rnTell('begin'), rnSit = (side, i) => rnTell('sit', { side, seat: i });
     function rnLeave() { if (rnNet.table) rnNet.quit = rnNet.table.id; rnTell('leave'); rnDrop(); rnBump(); }
     function rnSay(text) { const N = rnNet, now = Date.now(); if (!N.table || now - N.sayAt < 1200 || !String(text || '').trim()) return false; N.sayAt = now; rnTell('say', { text }); return true; }
     function rnDrop() { const N = rnNet; N.table = null; N.said = {}; N.run = null; if (typeof poolNet === 'object') poolNet.hold = false; }
@@ -20562,8 +22792,8 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // p: your player as the game shows him; sim: as he is after your last step; m: the match as it is shown. n: that step's number; steps: those the server has not answered; out: not sent yet; snaps: the server's pictures
     // from the one shown on, got: the newest; V: the time shown, in ticks; acc: s since the last step; err: what is left to see of a correction.
     function rnStart(T) {
-        const kind = T.kind || 'squad', teams = kind === 'teams', p = rgNew('more', kind, Math.random), w = p.w, m = { kind, w, net: true, o: {}, rnd: Math.random, players: [], t: 0, acc: 0, pic: 0, wave: 0, all: 0, due: 0, calm: 3, foes: [], hats: [], lift: false, over: false, ways: { redo() {}, flood() {}, down: () => null } }; if (teams) Object.assign(m, { score: { red: 0, blue: 0 }, to: 0, left: RV_TIME, sudden: false, feed: [], win: null }); rxNew(m);
-        p.C = Object.assign({}, RG_MORE[kind], teams ? RN_SIDES : RN_CARD); p.phase = 'run'; rmJoin(m, p, T.you); m.players.length = 0; p.side = T.seats[T.you].side; if (teams) { p.pick = 'smg'; [p.x, p.y, p.yaw] = w.starts[p.side][T.you % 4]; } else [p.x, p.y] = rmSpot(w, T.you); const sim = Object.assign({}, p, { ev: [], air: [], kick: [0, 0], mags: {}, nades: Object.assign({}, p.nades) });
+        const kind = T.kind || 'squad', teams = kind === 'teams', p = rgNew('more', kind, Math.random, T.place), w = p.w, m = { kind, w, net: true, o: {}, rnd: Math.random, players: [], t: 0, acc: 0, pic: 0, wave: 0, all: 0, due: 0, calm: 3, foes: [], hats: [], lift: false, over: false, ways: { redo() {}, flood() {}, down: () => null } }; if (teams) Object.assign(m, { score: { red: 0, blue: 0 }, to: 0, left: RV_TIME, sudden: false, feed: [], win: null }); rxNew(m); rlNew(m);
+        p.C = Object.assign({}, RG_MORE[kind], teams ? RN_SIDES : RN_CARD); p.phase = 'run'; rmJoin(m, p, T.you); m.players.length = 0; p.side = T.seats[T.you].side; if (teams) { p.pick = 'smg'; [p.x, p.y, p.yaw] = w.starts[p.side][T.you % 4]; } else [p.x, p.y] = rmSpot(w, T.you); const sim = Object.assign({}, p, { ev: [], air: [], kick: [0, 0], mags: {}, bag: Object.assign({}, p.bag), kits: Object.assign({}, p.kits), nades: Object.assign({}, p.nades) });
         const R = rnNet.run = { id: T.id, teams, see: null, game: T.game, seed: T.seed, m, p, sim, n: T.n || 0, steps: [], out: [], first: 0, at: -1, snaps: [], got: null, me: null, fresh: true, quiet: false, foes: new Map(), air: [], V: 0, seen: 0, late: [], lead: [], acc: 0, tap: {}, was: [p.x, p.y, p.z], err: [0, 0, 0], ping: 0, last: 0, done: false, fix: { n: 0, far: 0, most: 0, any: 0 } }; rnSeats(R, T); return R;
     }
     // Everyone by seat, you among them.
@@ -20576,6 +22806,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     const rnRun = () => { const R = rnNet.run; return R && !R.done ? R.p : null; };
     // How your steps differ here from the server's: a shot is told at once, what it does waits; a card is taken there.
     const RN_CARD = {
+        healed: null, fell: null,
         input(r, inp) { if (r.hand && typeof inp.arm === 'number' && !(r.match.players.length < 2 && (r.hand !== r.saw || r.t - r.sawAt < 0.8))) inp.arm = undefined; RG_MORE.squad.input(r, inp); },
         step(r, dt, inp) { rxToss(r, dt, inp); },
         shot(r, o, d, wall, more) {
@@ -20594,6 +22825,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
 
     // With two sides: whom a bullet or the knife meets is a player, and that is told at once; what it does to him is the server's to say.
     const RN_SIDES = {
+        healed: null, fell: null,
         step(r, dt, inp) { if (r.wait > 0) r.wait = Math.max(0, r.wait - dt); rxToss(r, dt, inp); },
         shot(r, o, d, wall, more) {
             if (rnNet.run.quiet) return { p: o }; const h = rvShot(r.match, r, o, d, wall.d); if (!h) return null; const head = h.part === 2, first = r.landed !== r.shots; if (first) { r.landed = r.shots; r.hits++; r.wet = 0; }
@@ -20607,7 +22839,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         const old = s.full ? null : R.got, { m, p, sim } = R, now = rnNet.now(); if (!old && !s.full) return;
         const f = new Map(old ? old.f : []), men = old ? old.p.slice() : [], q = old ? old.q.slice() : []; (s.w || []).forEach(([id, kind, S, skin, dye, legs]) => { if (!R.foes.has(id)) R.foes.set(id, { id, kind, S, skin, dye, legs, low: false, trip: 0, brute: kind === 'brute', full: 100, heads: 100, gone: 0, look: {} }); });
         (s.x || []).forEach(id => f.delete(id)); (s.f || []).forEach(d => f.set(d[0], rnAdd(old && old.f.get(d[0]), d, RN_FOE, RN_FOES))); (s.p || []).forEach(d => { men[d[0]] = rnAdd(men[d[0]], d, RN_MAN, RN_MEN); }); (s.q || []).forEach(d => { q[d[0]] = d; });
-        const S = { k: s.k, f, p: men, q, m: s.m || (old && old.m), g: s.g || [], e: s.e || [], full: s.full }; if (s.full) R.snaps = R.snaps.slice(0, 1); R.got = S; R.snaps.push(S);
+        const S = { k: s.k, f, p: men, q, m: s.m || (old && old.m), g: s.g || [], l: s.l || (old && old.l) || [], e: s.e || [], full: s.full }; if (s.full) R.snaps = R.snaps.slice(0, 1); R.got = S; R.snaps.push(S);
         // Nobody looks (a hidden tab draws nothing): only the last few are kept, and of what they told only what must not be missed.
         while (R.snaps.length > 12) { const gone = R.snaps.shift(), S = R.snaps[0]; S.full = S.full || gone.full; S.e.unshift(...gone.e.filter(e => ['end', 'hat', 'burn'].includes(e.k))); }
         // A barrel that is gone no longer stands in your way.
@@ -20625,7 +22857,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         S.e = S.e.filter(e => { if (e.k === 'back' ? !R.teams || e.seat !== p.seat : !RN_NOW.includes(e.k) || (e.k === 'hit' && e.p)) return true; if (e.k === 'back') { p.yaw = e.yaw; p.pitch = 0; } if (e.k === 'kill') { m.feed.push(Object.assign({ t: m.t }, e)); if (m.feed.length > 6) m.feed.shift(); } p.ev.push(e); return false; });
         if (s.me) { R.me = rnAdd(s.full ? null : R.me, s.me, 0, RN_MES); rnMend(R, s.me[0], R.me, !!s.kit); }
     }
-    const RN_NOW = ['card', 'deal', 'nocard', 'hit', 'struck', 'died', 'kill', 'point', 'last', 'sudden', 'begun'];
+    const RN_NOW = ['card', 'deal', 'nocard', 'got', 'full', 'hit', 'struck', 'died', 'kill', 'point', 'last', 'sudden', 'begun'];
     const rnGoal = (R, now) => { const a = Math.min(...R.late), b = Math.max(...R.late); return (now - a - Math.max(RN_LAG[0], Math.min(RN_LAG[1], b - a + 45))) / RN_TICK; };
     // Your steps up to n are done there, and that is how you stood after it. If it is not how you stood here, the later ones are made again from there, silently.
     function rnMend(R, n, v, force) {
@@ -20641,9 +22873,9 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // On by dt: your steps, what the server's pictures show by now, and you between two steps. { p, m }: your player and the match, or null. inp: as rgStep's; what is pressed counts for the first step.
     function rnFrame(dt, inp) {
         const R = rnNet.run; if (!R) return null; const { p, m } = R; inp = inp || {}; dt = Math.max(0, Math.min(0.25, dt)); if (!R.got || !rnUp()) return { p, m };
-        const T = R.tap; ['trig', 'reload', 'jump', 'roll', 'melee', 'nade', 'arm'].forEach(k => { if (inp[k] || inp[k] === 0) T[k] = inp[k]; });
+        const T = R.tap; ['trig', 'reload', 'jump', 'roll', 'melee', 'nade', 'heal', 'arm'].forEach(k => { if (inp[k] || inp[k] === 0) T[k] = inp[k]; });
         if (!R.sim.over && R.steps.length < 240) {
-            const held = Object.assign({}, inp, { trig: false, reload: false, jump: false, roll: false, melee: false, nade: false, arm: undefined }), one = () => { rnOne(R, Object.assign({}, held, R.tap)); R.tap = {}; }; let made = 0;
+            const held = Object.assign({}, inp, { trig: false, reload: false, jump: false, roll: false, melee: false, nade: false, heal: false, arm: undefined }), one = () => { rnOne(R, Object.assign({}, held, R.tap)); R.tap = {}; }; let made = 0;
             for (R.acc += dt; R.acc >= RN_STEP; R.acc -= RN_STEP) { one(); made++; } if (!made && R.acc >= 0 && Object.keys(T).length) { one(); R.acc -= RN_STEP; }    // pressed: not a moment later than it can be seen
         } else R.tap = {};
         rnShow(R, dt); rnSee(R, inp, dt); return { p, m };
@@ -20667,11 +22899,13 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         });
         if (R.foes.size > R.got.f.size + 24) R.foes.forEach((b, id) => { if (!A.f.has(id) && !R.got.f.has(id)) R.foes.delete(id); });
         m.players.forEach((q, i) => { if (!A.p[i]) return; rnFate(q, (q === p && R.teams ? R.got : A).p[i]); if (q !== p) { rnMate(R, q, i, dt); q.air = rnAir(R, q, A, B, u, dt); } });
+        m.loot.forEach(l => { l.t = Math.max(0, (R.seen - l.k) / 30); if (l.done !== undefined) l.done += dt; });
         m.hats = m.hats.filter(h => { const on = rmRoll(m, h, dt); h.was = [h.x, h.y, h.z]; return on; }); m.booms = m.booms.filter(b => (b.t += dt) < 3); m.burns.forEach(b => { b.t += dt; }); m.things.forEach(t => { if (t.fuse > 0) t.fuse = Math.max(0.01, t.fuse - dt); }); if (m.calm > 0) m.calm = Math.max(0.01, m.calm - dt); rmShow(m);
     }
-    // One of the server's pictures is reached: the wave, the barrels, and what has happened since the last one.
+    // One of the server's pictures is reached: the wave, the barrels, what lies about, and what has happened since the last one.
     function rnPlay(R, S) {
         const { p, m } = R; if (S.full) { m.burns = []; m.hats = []; } if (S.m && R.teams) { const [red, blue, to, left, sudden, calm] = S.m; Object.assign(m, { score: { red, blue }, to, left, sudden: !!sudden, calm: calm / 10 }); } else if (S.m) { const [wave, due, calm, lift, all] = S.m; Object.assign(m, { wave, due, calm: calm / 10, lift: !!lift, all }); } S.q.forEach(([i, hp, fuse, gone]) => { const t = m.things[i]; if (t) Object.assign(t, { hp, fuse: fuse / 10, gone: !!gone }); });
+        if (S.l !== m.rows) { const had = new Map(m.loot.map(l => [l.id, l])); m.rows = S.l; m.loot = S.l.map(q => rlFrom(q, had.get(q[0]))); }
         for (const e of S.e) {
             if (e.k === 'hat') { const v = e.v; m.hats.push({ w: m.w, x: v[0], y: v[1], z: v[2], was: v.slice(0, 3), v: v.slice(3, 6), spin: v.slice(6, 9), m: v.slice(9, 18), t: v[18], still: !!v[19], size: v[20], look: {} }); if (m.hats.length > 4) m.hats.shift(); continue; }
             if (e.k === 'burn') { m.burns.push({ p: e.p, s: e.s, t: 9, turn: Math.random() * 0.99 }); continue; }
@@ -20693,7 +22927,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     // You, as you are right now: after your last step, and on by what has passed since; of a correction what is left, less with every picture.
     const RN_KEEP = new Set(['yaw', 'pitch', 'ev', 'rnd', 'C', 'match', 'air', 'name', 'seat', 'tally', 'by', 'away', 'won', 'phase', 'over', 'side', 'pick', ...RN_FATE.map(q => q[0])]);
     function rnSee(R, inp, dt) {
-        const { p, sim: s } = R, ev = p.ev, copy = o => (o ? Object.assign({}, o) : null); for (const k in s) if (!RN_KEEP.has(k)) p[k] = s[k]; p.kick = s.kick.slice(); p.nades = copy(s.nades); p.mags = copy(s.mags); RN_BUSY.forEach(k => { p[k] = copy(s[k]); });
+        const { p, sim: s } = R, ev = p.ev, copy = o => (o ? Object.assign({}, o) : null); for (const k in s) if (!RN_KEEP.has(k)) p[k] = s[k]; p.kick = s.kick.slice(); p.nades = copy(s.nades); p.mags = copy(s.mags); p.bag = copy(s.bag); p.kits = copy(s.kits); RN_BUSY.forEach(k => { p[k] = copy(s[k]); });
         if (R.acc > 1e-4 && !p.over) { p.ev = []; p.air = []; R.quiet = true; try { rgStep(p, R.acc, { f: inp.f, s: inp.s, run: inp.run, duck: inp.duck, ads: inp.ads, fire: inp.fire && p.gun.nade, help: inp.help }); } finally { R.quiet = false; p.ev = ev; } }
         else if (R.acc < 0) { const u = 1 + R.acc / RN_STEP; ['x', 'y', 'z'].forEach((k, i) => { p[k] = R.was[i] + (s[k] - R.was[i]) * u; }); }
         const k = Math.exp(-11 * dt); R.err = R.err.map(v => (Math.abs(v) < 5e-4 ? 0 : v * k)); p.x += R.err[0]; p.y += R.err[1]; p.z += R.err[2]; p.t = s.t + R.acc; p.air = R.air;
@@ -24209,7 +26443,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             snookerCentury: snookerHigh >= 100, snookerMaximum: snookerHigh >= 147,
             ludoChamp: lsInt('ludoGamesWon') >= 100,
             rangeAlley: medals[0] === 3, rangeClean: !!range.clean, rangeLong: !!range.far, rangeDraw: rgMedal('draw', range.draw) === 3, rangeMedals: medals.every(m => m > 0), rangeMaster: medals.every(m => m === 3),
-            hordeOut: !!range.out, hordeLate: !!range.late, hordeChain: !!range.chain, hordeMedic: !!range.medic,
+            hordeOut: !!range.out, hordeLate: !!range.late, hordeChain: !!range.chain, hordeMedic: !!range.medic, teamUnder: !!range.under,
             teamPlayer: lbRegistered, picturePerfect: !!localStorage.getItem('customImageURL'),
             meditative: lsInt('prayerCount') >= 1000
         }, true);
@@ -24231,7 +26465,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             typist: { typistFast: p.tier !== 'easy' && (p.wpm || 0) >= 60 && (p.accuracy || 0) >= 95, typistBlaze: p.tier === 'hard' && (p.wpm || 0) >= 100 && (p.accuracy || 0) >= 95 },
             tetris: { tetrisMaster: (p.lines || 0) >= 50 },
             aim: { rangeAlley: p.mode === 'alley' && p.medal === 3, rangeClean: p.mode === 'depot' && p.clean, rangeLine: p.mode === 'line' && p.value >= 1900 && p.accuracy >= 90, rangeLong: p.mode === 'long' && !!p.far, rangeDraw: p.mode === 'draw' && p.medal === 3,
-                   rangeMedals: (p.medals || [0]).every(m => m > 0), rangeMaster: (p.medals || [0]).every(m => m === 3), hordeOut: !!p.won, hordeLate: (p.wave || 0) >= 15, hordeChain: (p.blast || 0) >= 6, hordeMedic: (p.helped || 0) >= 5 },
+                   rangeMedals: (p.medals || [0]).every(m => m > 0), rangeMaster: (p.medals || [0]).every(m => m === 3), hordeOut: !!p.won, hordeLate: (p.wave || 0) >= 15, hordeChain: (p.blast || 0) >= 6, hordeMedic: (p.helped || 0) >= 5, teamUnder: !!p.under },
             breakout: { brickBuster: (p.level || 0) >= 30 },
             // Pro is the one tier that cannot be farmed: it calls every shot, both seats.
             pool: { poolShark: typeof poolGamesWon === 'number' && poolGamesWon >= 100, calledIt: p.vsCPU && p.won && p.tier === 'pro' },
@@ -24255,7 +26489,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         snakeEndless: 80, snakeWalled: 90, snakeGourmand: 100,
         snakeCampaign: 110, snakeConqueror: 200, snakeLong: 90,
         sharpshooter: 100, lightning: 120, aimSprinter: 120, aimSurvivor: 100, aimGiantSlayer: 150, aimCampaigner: 200,
-        rangeAlley: 100, rangeClean: 120, rangeLine: 120, rangeLong: 120, rangeDraw: 150, rangeMedals: 100, rangeMaster: 250, hordeOut: 200, hordeLate: 250, hordeChain: 120, hordeMedic: 150, brickBuster: 100, poolShark: 150, calledIt: 120,
+        rangeAlley: 100, rangeClean: 120, rangeLine: 120, rangeLong: 120, rangeDraw: 150, rangeMedals: 100, rangeMaster: 250, hordeOut: 200, hordeLate: 250, hordeChain: 120, hordeMedic: 150, teamUnder: 200, brickBuster: 100, poolShark: 150, calledIt: 120,
         snookerCentury: 150, snookerMaximum: 300,
         ludoChamp: 150, ludoFlawless: 120, ludoHunter: 80,
         curator: 40, picturePerfect: 40, meditative: 200, teamPlayer: 60
@@ -24543,6 +26777,8 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
                 const p = performance;
                 // A shift is ten minutes, not one: paid by the wave, and for getting out.
                 if (p.mode === 'horde' || p.mode === 'squad') { xpGained = Math.min(40, 8 * (p.helped || 0)) + Math.min(200, 10 * Math.max(0, (p.wave || 1) - 1)) + Math.min(10, p.hits || 0) + (p.won ? 50 : 0) + (p.isHighScore && p.hits ? 20 : 0); message = `+${xpGained} XP (${p.name}: wave ${p.wave}, ${p.text}${p.won ? ' · Got out' : ''}${p.isHighScore ? ' · New best!' : ''})`; break; }
+                // Red against blue: for kills and the win, and only when it counted.
+                if (p.mode === 'teams') { xpGained = p.fair ? Math.min(60, 4 * (p.kills || 0)) + (p.won ? 40 : 10) : 0; message = xpGained ? `+${xpGained} XP (${p.name}: ${p.kills || 0} kills${p.won ? ' · Won' : ''})` : ''; break; }
                 xpGained = (p.medal ? [0, 35, 60, 90][p.medal] : Math.min(15, p.hits || 0)) + (p.medal ? { loop: 8, long: 10, depot: 15 }[p.mode] || 0 : 0) + (p.isHighScore && p.hits ? 20 : 0);
                 message = `+${xpGained} XP (${p.name}: ${p.text}${p.medal ? ' · ' + RG_RANK[p.medal] : ''}${p.isHighScore ? ' · New best!' : ''})`;
                 break;
@@ -28864,9 +31100,12 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             .rg-h { font-size: 38px; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
             .rg-col { display: grid; gap: 6px; width: 220px; margin-top: 18px; }
             .rg-col .rg-b { justify-content: flex-start; }
-            .rg-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; max-width: 460px; margin-top: 22px; font-size: 14px; font-weight: 600; opacity: 0.9; }
-            .rg-keys span { display: inline-flex; align-items: center; gap: 6px; }
-            .rg-keys kbd { padding: 0.25em 0.45em; border-radius: 4px; background: #ffffff; color: #141119; font: 700 12px/1 var(--rg-font); font-stretch: condensed; text-shadow: none; }
+            .rg-halt { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 14px; padding: 20px; } .rg-halt .rg-mid { position: static; transform: none; align-self: center; }
+            /* The keys: along the foot, a column a group; keys and words each in a straight line. */
+            .rg-keys { display: flex; justify-content: center; gap: 0 44px; box-sizing: border-box; max-width: 100%; padding: 12px 24px 14px; border-radius: 8px; background: rgba(9, 6, 13, 0.55); font-size: 14px; font-weight: 600; line-height: 1; text-align: left; text-shadow: var(--rg-ink); }
+            .rg-keys section { display: grid; grid-template-columns: max-content max-content; gap: 7px 9px; align-content: start; align-items: center; }
+            .rg-keys b { grid-column: 2; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--rg-lite); }
+            .rg-keys kbd { justify-self: end; min-width: 20px; box-sizing: border-box; padding: 3px 6px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 4px; background: rgba(255, 255, 255, 0.13); color: #ffffff; font: 700 12.5px/1 var(--rg-font); font-stretch: condensed; text-align: center; text-shadow: none; white-space: nowrap; } .rg-keys span { white-space: nowrap; }
             .rg-big { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
             .rg-big b { font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
             .rg-big u { align-self: flex-end; padding-bottom: 7px; font-size: 24px; text-decoration: none; opacity: 0.85; }
@@ -28886,7 +31125,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
             .rg-set input { accent-color: var(--rg-lite); margin: 0; cursor: pointer; }
             .rg-set input[type="range"] { width: 100%; height: 20px; }
             .rg-set input[type="checkbox"] { width: 20px; height: 20px; }
-            .rg-opts { display: flex; gap: 6px; }
+            .rg-opts { display: flex; gap: 6px; } .rg-where { margin: 12px 10px 0; } .rg-where .rg-opt { flex: 1; min-height: 34px; font-weight: 700; }
             .rg-ui .rg-opt { flex: 1; min-height: 36px; display: grid; place-items: center; border-radius: 6px; background: rgba(255, 255, 255, 0.1); }
             .rg-ui .rg-opt:hover { background: rgba(255, 255, 255, 0.2); }
             .rg-ui .rg-opt[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--rg-lite); }
@@ -28919,6 +31158,16 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
                 .rg-sheet .rg-top { padding: 14px 0 6px; } .rg-sheet .rg-top b { font-size: 24px; }
             }
             /* The widget's column, as narrow as 294 px: tighter, and Cyberpunk's wide face still fits. */
+            /* Two columns, what is left below them, in line with both. */
+            @container rg (max-width: 640px) {
+                .rg-halt { padding: 12px; gap: 6px; }
+                .rg-keys { display: grid; grid-template-columns: max-content max-content 10px max-content max-content; gap: 0 7px; padding: 10px 12px 11px; font-size: 13px; }
+                .rg-keys section { grid-template-columns: subgrid; grid-column: 1 / span 2; gap: 6px 7px; } .rg-keys section:nth-child(2) { grid-column: 4 / span 2; } .rg-keys section:nth-child(3) { grid-column: 1 / -1; margin-top: 10px; }
+                .rg-keys section:nth-child(3) b { grid-column: 2 / -1; } .rg-keys section:nth-child(3) kbd:nth-of-type(even) { grid-column: 4; } .rg-keys kbd { padding: 2px 5px; font-size: 12px; }
+            }
+            @container rg (max-height: 500px) {
+                .rg-halt { padding: 8px; gap: 2px; } .rg-keys { font-size: 12px; padding: 7px 9px 8px; } .rg-keys section { gap: 3px 6px; } .rg-keys b { display: none; } .rg-keys section:nth-child(3) { margin-top: 3px; } .rg-halt .rg-h { font-size: 30px; } .rg-halt .rg-col { margin-top: 8px; gap: 4px; } .rg-ui .rg-halt .rg-b { height: 36px; }
+            }
             @container rg (max-width: 420px) {
                 .rg-hud[data-state="done"] .rg-top { display: none; }
                 .rg-big b { font-size: 56px; } .rg-big u { font-size: 21px; padding-bottom: 5px; } .rg-m.is-big { width: 38px; height: 38px; }
@@ -31260,7 +33509,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 </div>
                 ${sel('gameFps', 'VSync', [['60', 'Full (60 FPS)'], ['30', 'Half (30 FPS)']], { id: 'fps-selector', icon: 'monitor' })}
                 ${sel('gameSound', 'Game Sounds', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off']], { def: 'medium', icon: 'g-pool' })}
-                ${sel('gameAmbience', 'Room Sounds', [['on', 'On — the pub, the range'], ['off', 'Off']], { def: 'on', icon: 'g-pool' })}
+                ${sel('gameAmbience', 'Room Sounds', [['on', 'On — pub music, the range'], ['off', 'Off']], { def: 'on', icon: 'g-pool' })}
             </div>
             <div class="settings-group" role="tabpanel" data-settings-group="theme" hidden>
                 <div class="settings-subhead">Look</div>${sel('displayTheme', 'Display Theme', [['glassmorphic', 'Glassmorphic Aurora'], ['liquid', 'Liquid Glass'], ['retro-futuristic', 'Cyberpunk HUD'], ['business', 'Just Business'], ['material', 'Material You']], { id: 'theme-selector', icon: 'f-theme' })}

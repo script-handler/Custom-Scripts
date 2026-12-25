@@ -285,7 +285,7 @@
     }
     // What a body is made from; the zombies' own, a teammate's is in range-squad.js. part, patch: as above, worn: the first patch of what it wears; solid(g): parts of one number melt into one another; layer(g): which of the programs in
     // paint does part g; kind(g): what the picture's shader is told of it (0 a face, 1 dyed by colour, 2 and 3 by brightness, 4 gear, 5 glass; the gear has a sheet of its own);
-    // over(g, q): lump q does not shade part g; hides(g, x, y, z): part g is never seen there; face: the parts with more of the sheet for what looks ahead; cast: it has a mesh for its shadow.
+    // over(g, q): lump q does not shade part g; hides(g, x, y, z): part g is never seen there; face: the parts with more of the sheet for what looks ahead; cast: it has a mesh for its shadow: true, or which parts are in it (then a finer one, for a low sun).
     const RB_KIT = { sculpt: rbSculpt, part: RB_PART, patch: RB_PATCH, worn: RB_WORN, cast: true, face: [0], hides: (g, x, y, z) => g === 1 && z < (y > 0.02 ? 1.3 : 1.42), solid: RB_SOLID, layer: RB_LAYER, paint: ['skin', 'cloth', 'legs', 'hide', 'gear'], kind: g => (g === 40 ? 5 : g ? RB_LAYER(g) || 0.5 : 0),
         // Clothes worn over a part do not shade it: where it shows, they are open or torn.
         over: (g, q) => { const k = RB_LAYER(g), l = RB_LAYER(q.g); return k < 4 && (l === 4 || (k === 0 ? l > 0 : k === 2 ? l === 1 : g !== 30 && q.g === 30 && q.m === 1)); } };
@@ -317,7 +317,7 @@
         [[0, 4, 1], [4, K.worn, 1], [K.worn, n, 1], [0, K.worn, 2], [K.worn, n, 2]].forEach(([a, b, far]) => steps.push(() => { for (let j = a; j < b; j++) B.nets[j + n * far] = patch(j, far); }));
         // For the shadow: all of it in one, coarse.
         if (K.cast) steps.push(() => {
-            const h = 0.05, all = P.map((q, i) => i).filter(i => P[i].g < 31 && !P[i].cut && !P[i].fine && P[i].r > 0.0125), box = bounds(all, 0.06), L = all.map(i => i * 16), { p, q, bone } = rbBind(F, rbNet(F, L, box.slice(0, 3), box.slice(3), h), h, L, () => 0), v = [], ix = [];
+            const pick = K.cast.call, h = pick ? 0.04 : 0.05, all = P.map((q, i) => i).filter(i => (pick ? K.cast(P[i].g) : P[i].g < 31) && !P[i].cut && !P[i].fine && P[i].r > 0.0125), box = bounds(all, 0.06), L = all.map(i => i * 16), { p, q, bone } = rbBind(F, rbNet(F, L, box.slice(0, 3), box.slice(3), h), h, L, () => 0), v = [], ix = [];
             for (let i = 0; i < p.length; i += 3) v.push(p[i], p[i + 1], p[i + 2], 0, 0, 1, bone[i], bone[i + 1], bone[i + 2], 0, 0, 0); for (let i = 0; i < q.length; i += 4) ix.push(q[i], q[i + 1], q[i + 2], q[i], q[i + 2], q[i + 3]);
             B.cast = { v: new Float32Array(v), i: new Uint16Array(ix) };
         });
@@ -431,7 +431,7 @@
     // Writes a body's bones, 12 numbers each, to o from place at. q: { x, y, yaw, way: metres walked, t: seconds, S: its style, go: 0 stands, 1 walks }.
     // Besides: jolt [forward, aside, round]: a blow it is still taking; bite 0–1; fall { u: 0–1, way: -1 onto its back, 1 onto its face, s: to which side };
     // ph: how many double steps so far, if the way alone does not tell; rage 0–1: runs, arms out; climb { O: rbOver's plan, t: s since it began }; crawl 1: on its
-    // belly, by its arms, between them (rbTrip): going over onto it; lost: bones that are gone, a bit each (its limbs end there).
+    // belly, by its arms, between them (rbTrip): going over onto it; tilt 1: that belly on a wall, its head up; lost: bones that are gone, a bit each (its limbs end there).
     const RB_TRIP = [0, 1].map(() => new Float32Array(216)), rbTrip = t => [Math.min(1, t / 0.55), pcEase(Math.max(0, (t - 0.55) / 0.45))];
     function rbPose(o, at, q) {
         if (q.crawl > 0 && q.crawl < 1) { const [u, w] = rbTrip(q.crawl), [A, B] = RB_TRIP; if (q.fall) return rbPose(o, at, Object.assign({}, q, { crawl: w > 0 ? 1 : 0 })); rbPose(A, 0, Object.assign({}, q, { crawl: 0, fall: { u: 0.9 * u, way: 1, s: q.S.side > 0 ? 1 : -1 } })); if (w > 0) rbPose(B, 0, Object.assign({}, q, { crawl: 1 })); for (let i = 0; i < 216; i++) o[at + i] = w > 0 ? A[i] + (B[i] - A[i]) * w : A[i]; return; }
@@ -445,6 +445,7 @@
             const roll = u < st ? -0.18 * Math.max(0, 1 - u / 0.09) + 0.5 * Math.pow(Math.max(0, (u / st - 0.72) / 0.28), 2) : 0.5 * (1 - (u - st) / (1 - st)) * drag + (i === bad ? 0.35 * S.limp * lift : -0.1 * lift);
             // Dead, the feet stay about where they are and turn up, or under.
             // On its belly they trail.
+            if (prone && q.tilt > 0.02) { const w = Math.min(1, q.tilt), g = Math.sin(tau * (ph + (i ? half : 0))); return { y: -0.79 + w * (0.17 + 0.17 * g), z: -0.02 + 0.03 * w, roll: 1.35 - 0.5 * w, on: 0, out: (i ? -1 : 1) * (0.35 + 0.75 * w), u }; }
             if (prone) return { y: -0.79 + 0.04 * Math.sin(tau * ph + 2 * i) - 0.03 * i, z: -0.02, roll: 1.35, on: 0, out: (i ? -1 : 1) * 0.35, u };
             return { y: w * st * L * k * alive + (over < 0 ? 0.1 + 0.05 * i : -0.12 - 0.06 * i) * drop, z: ((0.075 * (S.knee || 1) + 0.13 * rage) * lift * drag + 0.055 * Math.max(0, roll)) * k + (over > 0 ? 0.02 : 0) * drop, roll: roll * k + (over < 0 ? -0.75 : 1.15) * tip, on: u < st ? 1 : 0, out: (i ? -1 : 1) * (0.1 + (i === bad ? 0.35 * S.limp * (S.out || 1) : 0)), u };
         });
@@ -487,7 +488,7 @@
             M[g] = rbAim(pcSub(kn, jt(g)), fwd, pcSub(knee, hip), out); F[g] = jt(g); T[g] = hip; M[g + 1] = rbAim(pcSub(an, kn), fwd, pcSub(ankle, knee), out); F[g + 1] = kn; T[g + 1] = knee; M[g + 2] = rbTurn(turn, 0, f.out); F[g + 2] = an; T[g + 2] = ankle;
         });
         // Out into the hall.
-        const Y = rbTurn(0, 0, q.yaw), z = S.size, W = Y.map((v, i) => v * z * (i % 3 ? 1 : S.wide));
+        const Y = q.tilt > 0.001 ? rbMul(rbTurn(0, 0, q.yaw), rbTurn(-1.5708 * q.tilt, 0, 0)) : rbTurn(0, 0, q.yaw), z = S.size, W = Y.map((v, i) => v * z * (i % 3 ? 1 : S.wide));
         for (let b = 0; b < J.length; b++) put(b, rbMul(W, M[b]), F[b], rbVec(W, T[b]).map((v, i) => v + [q.x, q.y, q.z || 0][i]));
     }
 
@@ -662,7 +663,7 @@ void main(){ivec2 z=textureSize(tSheet,0),q=ivec2(gl_FragCoord.xy);o=texelFetch(
 float deep(){vec3 p=R.xyz;if(R.w>.1||abs(p.x)>.031||p.z<1.568||p.z>1.61)return 0.;float y=.0835-23.*p.x*p.x-p.y;return max(smoothstep(.003,.0065,y),smoothstep(.0088,.0062,abs(p.z-1.5922))*smoothstep(-.002,.001,y));}
 void main(){vec4 V=texelFetch(tPose,ivec2(54,B),0),L0=texelFetch(tPose,ivec2(55,B),0),L1=texelFetch(tPose,ivec2(56,B),0),Fl=texelFetch(tPose,ivec2(57,B),0);float y=R.w>3.5?float(textureSize(tBody,0).z-2):V.w*2.;vec4 a=texture(tBody,vec3(U,y)),b=texture(tBody,vec3(U,y+1.));float k=clamp((a.a-.4)/max(fwidth(a.a),.02)+.5,0.,1.);if(C>.01)k=1.;if(k<.1)discard;if(R.w>4.5&&a.a>.93)k*=.42;
  vec3 n=b.xyz*2.-1.;n=normalize(vec3(dot(X,n),dot(Y,n),dot(Z,n)));float ao=b.a,gl=clamp((a.a-.55)/.45,0.,1.),dist=distance(eye.xyz,P);if(!gl_FrontFacing){n=-n;ao*=.35;}
- float in_=deep(),dye=R.w<.8||R.w>3.5?0.:smoothstep(.45,.8,a.g/max(a.r,.01));vec3 c=mix(a.rgb*a.rgb*mix(vec3(1),R.w<1.5?V.rgb:vec3(1.+Fl.w),dye),vec3(.022,.004,.004),in_),v=(eye.xyz-P)/dist;ao*=1.-.6*in_;gl*=1.-in_;Fl.rgb=lightAt(Fl.xy);
+ float in_=deep(),dye=R.w<.8||R.w>3.5?0.:smoothstep(.45,.8,a.g/max(a.r,.01))*(R.w>1.2&&R.w<1.4?Fl.w:1.);vec3 c=a.rgb*a.rgb;if(R.w>1.2&&R.w<1.4)c=mix(c,vec3(dot(c,vec3(.4,.45,.15))*1.12),Fl.w);c=mix(c*mix(vec3(1),R.w<1.5?V.rgb:vec3(1.+Fl.w),dye),vec3(.022,.004,.004),in_);vec3 v=(eye.xyz-P)/dist;ao*=1.-.6*in_;gl*=1.-in_;bool day=Sun[0].w>1.5;vec3 sk=day?max(mapAt(Fl.xy),vec3(.03)):vec3(0);Fl.rgb=lightAt(Fl.xy);
  // Where a limb ends: torn skin, flesh, the bone.
  if(C>.01){float q=fract(sin(dot(floor(R.xyz*190.),vec3(12.9,78.2,37.7)))*43758.5);c=mix(c,mix(vec3(.105,.008,.007),vec3(.028,.0015,.0015),q),smoothstep(.02,.16,C+.05*q));c=mix(c,vec3(.36,.29,.19)*(.7+.4*q),smoothstep(.80,.88,C+.03*q));gl=mix(gl,.5,smoothstep(.02,.2,C));vec3 f=normalize(cross(dFdx(P),dFdy(P))+1e-9);if(dot(f,v)<0.)f=-f;n=normalize(mix(n,f,smoothstep(0.,.2,C))+.35*(q-.5));ao=max(ao,.7);}
  for(int i=0;i<3;i++){vec4 w=texelFetch(tPose,ivec2(58+i,B),0);if(w.w==0.||(w.w<0.)!=(R.w>3.5))continue;vec3 q=R.xyz-w.xyz;float d=length(q)/abs(w.w)+.22*sin(atan(q.z,q.x+q.y)*5.+w.x*90.)+.12*sin(atan(q.z,q.x+q.y)*11.+w.z*70.);
@@ -670,23 +671,26 @@ void main(){vec4 V=texelFetch(tPose,ivec2(54,B),0),L0=texelFetch(tPose,ivec2(55,
   else{float s=smoothstep(1.15,.75,d),r=smoothstep(.0,-.02,q.z)*smoothstep(1.,.6,abs(q.x+.004*sin(q.z*60.))/(abs(w.w)*.34))*smoothstep(-9.*w.w,-1.5*w.w,q.z);s=max(s,r*.9);c=mix(c,vec3(.050,.0012,.0012),s*.94);c=mix(c,vec3(.006,.0005,.0005),smoothstep(.42,.2,d));gl=mix(gl,.72,s);}}n=normalize(n-v*min(dot(n,v)-.04,0.));float nv=max(dot(n,v),0.),ro=mix(.72,.2,gl),r2=ro*ro*ro*ro,F=pow(1.-nv,5.);
  // Under a roof its neon from both sides; in the open the moon.
  bool sky=Sun[0].w>0.;vec3 l=Sun[2].rgb*(.7+.5*n.z)+Fl.rgb*vec3(.34,.29,.25)*(.55-.45*n.z)*.7,sp=vec3(0);
- if(sky){float m=dot(n,Sun[0].xyz);l+=Sun[1].rgb*(m*.5+.5);sp+=Sun[3].rgb*F*ao*(.25+.75*gl)*smoothstep(-.6,.6,m);}
+ if(day){l=sk*(.74+.36*n.z+.55*pow(1.-nv,3.))+Fl.rgb*vec3(.36,.32,.28)*(.5-.5*n.z);sp+=sk*F*ao*(.25+.75*gl)*smoothstep(-.5,.4,reflect(-v,n).z);}
+ else if(sky){float m=dot(n,Sun[0].xyz);l+=Sun[1].rgb*(m*.5+.5);sp+=Sun[3].rgb*F*ao*(.25+.75*gl)*smoothstep(-.6,.6,m);}
  else for(int s=0;s<2;s++){vec3 t=vec3(s==0?hall.x+.16:hall.x+hall.z-.16,P.y,4.43)-P;float d=length(t);vec3 e=(s==0?vec3(1.,.13,.40):vec3(.08,.55,1.))*.85/(1.+d*d*.09);l+=e*max(dot(n,t/d)*.8+.2,0.);sp+=e*F*ao*(.2+.8*gl)*max(dot(reflect(-v,n),t/d),0.);}
- l*=ao;for(int i=0;i<2;i++){vec4 L=i==0?L0:L1;vec3 t=L.xyz-P;float d2=dot(t,t);vec3 u=t*inversesqrt(d2);vec3 e=L.w>1.5?FIRE*3.6*(L.w-2.)*Air.x/(1.+d2*.35):vec3(1.,.77,.52)*4.1*smoothstep(.16,.6,u.z)/(1.+d2*.13)*L.w*misc.w;float nl=dot(n,u);
+ l*=ao;if(day){float m=dot(n,Sun[0].xyz);if(m>0.){vec3 q=sunOf(P+n*.03+Sun[0].xyz*.05);float s=sunBy(q);if(s>0.)s*=menBy(q);vec3 e=Sun[1].rgb*s,h=normalize(Sun[0].xyz+v);float nh=max(dot(n,h),0.),lh=max(dot(v,h),.05),D=nh*nh*(r2-1.)+1.;l+=e*m*mix(ao,1.,.5);sp+=e*m*r2/(D*D)*.04/(4.*lh*lh*(ro*ro+.5))*ao;}}
+ for(int i=0;i<2;i++){vec4 L=i==0?L0:L1;vec3 t=L.xyz-P;float d2=dot(t,t);vec3 u=t*inversesqrt(d2);vec3 e=L.w>1.5?FIRE*3.6*(L.w-2.)*Air.x/(1.+d2*.35):vec3(1.,.77,.52)*4.1*smoothstep(.16,.6,u.z)/(1.+d2*.13)*L.w*misc.w;float nl=dot(n,u);
   vec3 h=normalize(u+v);float nh=max(dot(n,h),0.),lh=max(dot(u,h),.05),D=nh*nh*(r2-1.)+1.;l+=e*smoothstep(-.18,1.,nl)*smoothstep(-.18,.25,nl)*mix(ao,1.,.35);sp+=e*max(nl,0.)*r2/(D*D)*.04/(4.*lh*lh*(ro*ro+.5))*ao;}
  vec3 f=flash.xyz-P;float d2=dot(f,f);l+=vec3(1.,.66,.32)*flash.w*(max(dot(n,f*inversesqrt(d2)),0.)*.8+.2)/(1.+d2*.55);
  o=vec4(fin(haze(c*l+sp*mix(.3,1.,gl),dist)),k);}`],
-        speck: [RGL_HEAD + `uniform highp sampler2D tPose;uniform sampler2D tLight;uniform highp sampler2DArray tBody;uniform int who[40];layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 s;layout(location=3) in vec2 u;out vec3 L;out vec3 U;flat out vec4 Y;out float Z,C;
+        speck: [RGL_HEAD + `uniform highp sampler2D tPose;uniform sampler2D tLight;uniform highp sampler2DArray tBody;uniform int who[40];layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 s;layout(location=3) in vec2 u;out vec3 L;out vec3 U;flat out vec4 Y;out float Z,C;out vec4 Dy;
 `+RBL_LOST+`void main(){int r=who[gl_InstanceID],a=int(s.x)*3,b=int(s.y)*3;vec4 x=mix(texelFetch(tPose,ivec2(b,r),0),texelFetch(tPose,ivec2(a,r),0),s.z),y=mix(texelFetch(tPose,ivec2(b+1,r),0),texelFetch(tPose,ivec2(a+1,r),0),s.z),z=mix(texelFetch(tPose,ivec2(b+2,r),0),texelFetch(tPose,ivec2(a+2,r),0),s.z),V=texelFetch(tPose,ivec2(54,r),0),W=texelFetch(tPose,ivec2(57,r),0);
  vec3 P=vec3(dot(x,vec4(p,1)),dot(y,vec4(p,1)),dot(z,vec4(p,1))),m=normalize(vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)));vec4 g=gone(r,int(s.x),p.z);C=g.w;if(g.w>.5)P=g.xyz;vec4 f=textureLod(tLight,floorUV.xy+(W.xy-hall.xy)*floorUV.zw,0.);f*=f*4.;bool sky=Sun[0].w>0.;
  L=Sun[2].rgb*(.7+.5*m.z)+(f.rgb+Sun[6].rgb*f.a*Air.x)*vec3(.34,.29,.25)*(.55-.45*m.z)*.7;
- if(sky)L+=Sun[1].rgb*(dot(m,Sun[0].xyz)*.5+.5);else for(int i=0;i<2;i++){vec3 t=vec3(i==0?hall.x+.16:hall.x+hall.z-.16,P.y,4.43)-P;float d=length(t);L+=(i==0?vec3(1.,.13,.40):vec3(.08,.55,1.))*.85/(1.+d*d*.09)*max(dot(m,t/d)*.8+.2,0.);}
+ Dy=vec4(P+(m+Sun[0].xyz)*.05,Sun[0].w>1.5?max(dot(m,Sun[0].xyz),0.):0.);if(Sun[0].w>1.5)L=max(f.rgb,vec3(.03))*(.78+.34*m.z)+(f.rgb+Sun[4].rgb*Sun[0].z*.45)*vec3(.34,.30,.26)*(.5-.5*m.z);else if(sky)L+=Sun[1].rgb*(dot(m,Sun[0].xyz)*.5+.5);else for(int i=0;i<2;i++){vec3 t=vec3(i==0?hall.x+.16:hall.x+hall.z-.16,P.y,4.43)-P;float d=length(t);L+=(i==0?vec3(1.,.13,.40):vec3(.08,.55,1.))*.85/(1.+d*d*.09)*max(dot(m,t/d)*.8+.2,0.);}
  for(int i=0;i<2;i++){vec4 l=texelFetch(tPose,ivec2(55+i,r),0);vec3 t=l.xyz-P;float d=dot(t,t);t*=inversesqrt(d);float k=dot(m,t);L+=(l.w>1.5?vec3(1.,.40,.11)*3.6*(l.w-2.)*Air.x/(1.+d*.35):vec3(1.,.77,.52)*4.1*smoothstep(.16,.6,t.z)/(1.+d*.13)*l.w*misc.w)*smoothstep(-.18,1.,k)*smoothstep(-.18,.25,k);}
  vec3 t=flash.xyz-P;float d=dot(t,t);L+=vec3(1.,.66,.32)*flash.w*(max(dot(m,t*inversesqrt(d)),0.)*.8+.2)/(1.+d*.55);
- U=vec3(u,s.w>3.5?float(textureSize(tBody,0).z-2):V.w*2.);Y=s.w<.8||s.w>3.5?vec4(1,1,1,s.w>4.5?2:0):vec4(s.w<1.5?V.rgb:vec3(1.+W.w),1);Z=distance(eye.xyz,P);gl_Position=M*vec4(P,1);}`,
-            `uniform highp sampler2DArray tBody;in vec3 L,U;flat in vec4 Y;in float Z,C;
+ U=vec3(u,s.w>3.5?float(textureSize(tBody,0).z-2):V.w*2.);Y=s.w<.8||s.w>3.5?vec4(1,1,1,s.w>4.5?2:0):vec4(s.w<1.5?V.rgb:vec3(1.+W.w),s.w>1.2&&s.w<1.4?W.w:1.);Z=distance(eye.xyz,P);gl_Position=M*vec4(P,1);}`,
+            `uniform highp sampler2DArray tBody;in vec3 L,U;flat in vec4 Y;in float Z,C;in vec4 Dy;
 void main(){vec4 a=texture(tBody,U);float k=clamp((a.a-.4)/max(fwidth(a.a),.02)+.5,0.,1.);if(C>.01)k=1.;if(k<.1)discard;if(Y.w>1.5&&a.a>.93)k*=.42;
- vec3 c=a.rgb*a.rgb*mix(vec3(1),Y.rgb,Y.w>1.5?0.:Y.w*smoothstep(.45,.8,a.g/max(a.r,.01)))*L*mix(texture(tBody,U+vec3(0,0,1)).a,1.,.3);c=mix(c,vec3(.08,.005,.005)*L,smoothstep(.05,.3,C));o=vec4(fin(haze(c,Z)),k);}`],
+ vec3 l=L;if(Dy.w>0.){vec3 q=sunOf(Dy.xyz);float s=sunBy(q);if(s>0.)s*=menBy(q);l+=Sun[1].rgb*Dy.w*s;}
+ vec3 c=a.rgb*a.rgb;if(Y.w<.95)c=mix(c,vec3(dot(c,vec3(.4,.45,.15))*1.12),Y.w);c*=mix(vec3(1),Y.rgb,Y.w>1.5?0.:Y.w*smoothstep(.45,.8,a.g/max(a.r,.01)))*l*mix(texture(tBody,U+vec3(0,0,1)).a,1.,.3);c=mix(c,vec3(.08,.005,.005)*l,smoothstep(.05,.3,C));o=vec4(fin(haze(c,Z)),k);}`],
         shade: [RGL_HEAD + `uniform highp sampler2D tPose;layout(location=0) in vec3 p;layout(location=2) in vec4 s;flat out vec4 C;uniform int per;
 float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.5?0.:L.w*smoothstep(.16,.6,t.z*inversesqrt(d))/(1.+d*.13);}
 `+RBL_LOST+`void main(){int r=gl_InstanceID/per,j=gl_InstanceID%per*(4/per),a=int(s.x)*3,b=int(s.y)*3;vec4 q=vec4(p,1),L=texelFetch(tPose,ivec2(55+(j>>1),r),0),O=texelFetch(tPose,ivec2(56-(j>>1),r),0),F=texelFetch(tPose,ivec2(57,r),0);float e=much(L,F.xy);vec3 P;for(int i=0;i<3;i++)P[i]=dot(mix(texelFetch(tPose,ivec2(b+i,r),0),texelFetch(tPose,ivec2(a+i,r),0),s.z),q);vec4 h=gone(r,int(s.x),p.z);if(h.w>.5)P=h.xyz;
@@ -733,7 +737,8 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     const RB_OFFICE = /Intel|Iris|UHD|Radeon\(TM\) (Vega |R\d |)\d* ?Graphics|Mali|Adreno|SwiftShader|Basic Render/i;
     function rblEase(G) {
         const B = G.body, now = performance.now(); if (B.keep !== undefined) { B.ease = B.keep; return; }
-        if (G.late > 0.12 && G.n > 14 && B.ease < 2) { B.ease++; B.until = now + (B.rose ? 120000 : 25000); B.rose = false; G.n = G.late = 0; }
+        // Only when it is the chip that is busy: over Remote Desktop every picture is late, and it idles.
+        if (G.late > 0.12 && G.n > 14 && B.ease < 2 && !(G.timer && G.ms < 0.7 * G.gap)) { B.ease++; B.until = now + (B.rose ? 120000 : 25000); B.rose = false; G.n = G.late = 0; }
         else if (G.late < 0.01 && G.n > 500 && B.ease > B.least && G.q === 1 && now > B.until) { B.ease--; B.rose = true; G.n = 0; }
     }
     // A body's meshes, name-near and so on; the table its painters read; its sheets, a colour and a slope for each of n skins, the gear's last. How large those are; strips: in how many they are painted.
@@ -799,7 +804,7 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     // { x, y, z, m: its turn, 9 numbers }, or a piece that came off { part: { M: the bones as they were, from its middle, R: its turn since, j: the joint it came off at }, lost: all the other bones }, or a teammate { mate: which look (RS_LOOK), … as rsPose wants him }. eye, yaw, focal (px), W, H: where from. Those in sight come first, near before far. dt: seconds since the last, none: a still.
     function rblCrowd(G, w, list, eye, yaw, focal, W, H, dt) {
         const B = G.body, f = [Math.sin(yaw), Math.cos(yaw)], half = W / 2 / focal, side = Math.sqrt(1 + half * half);
-        list.forEach(b => { const x = b.x - eye[0], y = b.y - eye[1], a = x * f[0] + y * f[1]; b.d = Math.hypot(x, y) * (b.part ? 2.2 : 1); b.in = a > -1.2 && Math.abs(x * f[1] - y * f[0]) < a * half + 1.3 * side; });
+        list.forEach(b => { const x = b.x - eye[0], y = b.y - eye[1], a = x * f[0] + y * f[1]; b.d = Math.hypot(x, y) * (b.part ? 2.2 : 1); b.in = !b.ghost && a > -1.2 && Math.abs(x * f[1] - y * f[0]) < a * half + 1.3 * side; });
         const seen = list.slice().sort((p, q) => q.in - p.in || p.d - q.d).slice(0, RBL_ROWS), c = RB_BONES[RB.head]; B.rows.fill(0);
         seen.forEach((b, i) => {
             const k = i * RBL_WIDE * 4;
@@ -808,18 +813,18 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
             else { const mate = b.mate !== undefined; if (b.rest) for (let j = 0; j < 18; j++) B.rows.set([1, 0, 0, b.x, 0, 1, 0, b.y, 0, 0, 1, 0], k + j * 12); else if (mate) rsPose(B.rows, k, b); else rbPose(B.rows, k, b); B.worn[i] = mate ? 4 + b.mate : b.worn || 0; }
             const dyes = RB_SKINS[b.skin || 0].dyes; B.rows.set(b.mate !== undefined ? [...RS_LOOK[b.mate].ink, 0] : [...dyes[(b.dye || 0) % dyes.length], b.skin || 0], k + 216); rblLight(G, w, i, b, dt); (b.cuts || []).slice(-3).forEach((q, j) => B.rows.set(q, k + 232 + j * 4)); B.rows[k + 244] = b.lost || 0; B.rows[k + 245] = b.part ? b.part.j + 1 : 0;
         });
-        B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal / Math.max(0.1, b.d) > px).length); return seen;
+        B.many = seen.length; B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal / Math.max(0.1, b.d) > px).length); return seen;
     }
     // The bodies, after the hall (its depth is still there) and before the light in its air: the first B.split[0] in the near mesh, up to B.split[1] in the second, up to
     // B.seen in the far one; those after that only cast a shadow. B.worn, a row each: 1 the vest and guards, 2 the helmet too, 3 a helmet without anybody, 4 and more a teammate (rsDraw). port: the picture is cut to a scope.
     function rblDraw(G, bodies, cw, ch, port) {
         const B = G.body, gl = G.gl, n = Math.min(bodies, RBL_ROWS), use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); }; if (!B || !B.ready || !n) return;
         gl.activeTexture(gl.TEXTURE0 + rblUnit('tPose')); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RBL_WIDE, n, gl.RGBA, gl.FLOAT, B.rows.subarray(0, n * RBL_WIDE * 4));
-        // Their shadows, from above, a channel a lamp's edge.
-        if (port) gl.disable(gl.SCISSOR_TEST);
+        // Their shadows, from above, a channel a lamp's edge; by day the sun has them already (rkCast).
+        if (!G.hall.day) { if (port) gl.disable(gl.SCISSOR_TEST);
         gl.bindFramebuffer(gl.FRAMEBUFFER, B.fShade); gl.viewport(0, 0, RBL_FLOOR, RBL_FLOOR); gl.disable(gl.DEPTH_TEST); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
         const per = [4, 2, 2][B.ease], q = G.prog.shade; if (q.per === undefined) q.per = gl.getUniformLocation(q.p, 'per'); use('shade', 'body-cast'); gl.uniform1i(q.per, per); gl.drawElementsInstanced(gl.TRIANGLES, G.mesh['body-cast'].count, gl.UNSIGNED_SHORT, 0, Math.min(n, [40, 40, 12][B.ease]) * per); gl.blendEquation(gl.FUNC_ADD);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); if (port) gl.enable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST); gl.colorMask(true, true, true, false); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); use('floor', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.POLYGON_OFFSET_FILL);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); if (port) gl.enable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST); gl.colorMask(true, true, true, false); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); use('floor', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.POLYGON_OFFSET_FILL); }
         gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); ['body', 'speck'].forEach(k => { const p = G.prog[k]; if (p.who === undefined) p.who = gl.getUniformLocation(p.p, 'who'); });
         // Their bodies, then the gear of those who wear it; the helmet is its first part. Far off nobody looks into a sleeve: only what faces you, simply lit.
         const put = (m, who, from, to) => { if (!who.length || to <= from) return; const far = /far/.test(m), k = far ? 'speck' : 'body'; if (far || B.ease) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE); use(k, m); gl.uniform1iv(G.prog[k].who, who); gl.drawElementsInstanced(gl.TRIANGLES, to - from, gl.UNSIGNED_SHORT, from * 2, who.length); };

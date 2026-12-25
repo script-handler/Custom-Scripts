@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8"><title>Last Shift</title>
-<!-- The zombies, as far as they go: the real game with this one event, large. ?office=1 as an office PC shows it, &officer=6 the wave his first riot officer comes in, &w=368 in the panel. F2: how fast it runs.
+<!-- The zombies, as far as they go: the real game with this one event, large. ?office=1 as an office PC shows it, &officer=6 the wave his first riot officer comes in, &w=368 in the panel, &place=isle the island. F2: how fast it runs.
      The squad: &name=Ali&server=ws://127.0.0.1:7790 (a server without a certificate) or an address as in ⚙️; another name is another player, so two windows will do. squad-local.js starts all of it, with bots for mates. -->
 <style>
     :root { --aurora-3: #f093fb; } body { margin: 0; background: #2b2740; color: #fff; font: 14px system-ui; } #aim-root { width: 368px; margin: 12px; }
@@ -22,10 +22,10 @@
 </script>
 <script src="../pool-dev/pool-physics.js"></script><script src="../pool-dev/pool-camera.js"></script><script src="../pool-dev/pool-render.js"></script><script src="../pool-dev/pool-gpu.js"></script><script src="../pool-dev/pool-sound.js"></script><script src="../pool-dev/pool-net.js"></script>
 <script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-sound.js"></script><script src="range-ui.js"></script><script src="range-hud.js"></script>
-<script src="range-body.js"></script><script src="range-squad.js"></script><script src="range-place.js"></script><script src="range-town.js"></script><script src="range-match.js"></script><script src="range-blast.js"></script><script src="range-noise.js"></script><script src="range-horde.js"></script><script src="range-teams.js"></script><script src="range-sides.js"></script><script src="range-lobby.js"></script><script src="range-net.js"></script>
+<script src="range-climb.js"></script><script src="range-body.js"></script><script src="range-squad.js"></script><script src="range-saw.js"></script><script src="range-place.js"></script><script src="range-town.js"></script><script src="range-isle.js"></script><script src="range-yard.js"></script><script src="range-match.js"></script><script src="range-blast.js"></script><script src="range-supply.js"></script><script src="range-cargo.js"></script><script src="range-map.js"></script><script src="range-noise.js"></script><script src="range-horde.js"></script><script src="range-teams.js"></script><script src="range-sides.js"></script><script src="range-lobby.js"></script><script src="range-net.js"></script>
 <script>
     RG_LIST.length = 0; if (Q.has('officer')) RG_MORE.horde.officer = +Q.get('officer'); if (Q.has('arms')) RG_MORE.horde.arms = Q.get('arms').split(','); if (Q.has('office')) RB_OFFICE.test = () => true;
-    localStorage.setItem('rangeSettings', JSON.stringify(Object.assign(lsJSON('rangeSettings', {}), { pick: 'horde' })));
+    localStorage.setItem('rangeSettings', JSON.stringify(Object.assign(lsJSON('rangeSettings', {}), { pick: 'horde' }, Q.has('place') ? { place: Q.get('place') } : {})));
     const errs = window.__errs = []; window.onerror = (m, s, l) => errs.push(m + ' ' + l); ['warn', 'error'].forEach(k => { const f = console[k]; console[k] = (...a) => { errs.push(a.map(String).join(' ').slice(0, 900)); f.apply(console, a); }; });
     if (Q.has('name')) { const n = [...Q.get('name')].map(c => c.charCodeAt(0).toString(36)).join('-'); Object.assign(poolNet, { id: ('dev-player-' + n).slice(0, 64), key: 'dev-key-of-player-' + n }); }
     initRange(); if (!Q.has('w')) rgToggleMax(); if (Q.has('server')) rgPick(RG_MORE[Q.get('pick')] ? Q.get('pick') : 'squad');

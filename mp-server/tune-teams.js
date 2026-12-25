@@ -3,7 +3,7 @@
 //   "/c/Program Files/nodejs/node.exe" mp-server/tune-teams.js 2 3 8 fair good [seed]   # 8 games, 2 against 3, and how good each side's bots are
 //   … tune-teams.js guns [tries]     # each gun at each distance, on one who strafes: s to the end of him (and how many shots hit); the shotgun: how often one blast does it / shots
 const { performance } = require('perf_hooks'), { mind } = require('./bots-teams');
-const X = require('../aim-dev/rules')(['rmWays', 'rmClear', 'rgEye', 'rvBody', 'rvArm', 'RV_GUNS', 'RG_GUNS', 'rgDir', 'rnPress']), mid = l => l.slice().sort((a, b) => a - b)[l.length >> 1], pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
+const X = require('../aim-dev/rules')(['rmWays', 'rmClear', 'rgEye', 'rvBody', 'rvArm', 'RV_GUNS', 'RG_GUNS', 'rgDir', 'rnPress', 'rlNeed', 'rlHigh', 'rlHad', 'RL_KINDS', 'rgRounds']), mid = l => l.slice().sort((a, b) => a - b)[l.length >> 1], pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
 if (!X.rnRules('teams')) { console.log('No yard on this disk (aim-dev/range-yard.js), so nothing to tune.'); process.exit(0); }
 
 // Other numbers for a try: GUNS='{"rifle":{"k":0.47}}' node …

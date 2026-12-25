@@ -3,7 +3,7 @@
 //
 //   "/c/Program Files/nodejs/node.exe" mp-server/test-range.js             # every part but the long shifts, about a minute
 //   … test-range.js squad 3 50 [seed] [last wave]                          # one shift: 3 bots, 50 ms there and back
-//   … test-range.js clean table line rubbish hidden two live               # single parts
+//   … test-range.js clean supplies table line rubbish hidden two live      # single parts
 //
 // Time is made here: the server's match and the tabs run on a clock of this file, every message waits its delay on
 // it, and nothing goes on before the sockets have carried what was sent. So a shift of ten minutes takes one or two.
@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path');
 const sockets = require('./ws'), accept = sockets.upgrade, ends = new Map();
 sockets.upgrade = (req, socket) => { const c = accept(req, socket), f = c && ends.get((/tab=(\d+)/.exec(req.url) || [])[1]); if (f) f(c); return c; };
 const { createServer } = require('./server');
-const { source } = require('../aim-dev/rules');
+const { source } = require('../aim-dev/rules'), fetch = require('./bots-fetch');
 if (typeof WebSocket !== 'function') { console.log('SKIP: needs Node 22, found ' + process.versions.node); process.exit(0); }
 
 let passes = 0, fails = 0;
@@ -22,7 +22,7 @@ const gen = s => () => (s = (s * 48271) % 2147483647) / 2147483647;
 
 // ── A tab ──
 const GIVE = ['poolNet', 'poolNetConnect', 'poolNetDisconnect', 'poolNetRaw', 'poolNetChallenge', 'poolNetAnswer', 'poolNetMove', 'rnNet', 'rnInit', 'rnState', 'rnHost', 'rnJoin', 'rnBegin', 'rnLeave', 'rnSay', 'rnRun', 'rnFrame', 'rnPress', 'rnMe', 'RG_RULES',
-    'rbPose', 'RM_ROW', 'rmPut', 'RB', 'rgEye', 'rmClear', 'rmWays', 'rmLiving', 'rnSit', 'rvBody', 'rnRules'];
+    'rbPose', 'RM_ROW', 'rmPut', 'RB', 'rgEye', 'rmClear', 'rmWays', 'rmLiving', 'rnSit', 'rvBody', 'rnRules', 'rlNeed', 'rlHigh', 'rlHad', 'RL_KINDS', 'RG_GUNS', 'rgRounds'];
 const LENT = ['localStorage', 'userPreferences', 'poolMe', 'ryOn', 'setInterval', 'clearInterval'];
 const compiled = new Function(...LENT, '"use strict";\n' + fs.readFileSync(path.join(__dirname, '../pool-dev/pool-net.js'), 'utf8') + '\n' + source() + '\nreturn { ' + GIVE.join(', ') + ' };');
 
@@ -81,7 +81,7 @@ async function world(opts = {}) {
     return W;
 }
 
-// ── A bot ── It sees what its tab shows and presses what a player would. It picks up whoever is down and takes cards.
+// ── A bot ── It sees what its tab shows and presses what a player would. It picks up whoever is down, takes cards and fetches ammunition.
 // o: lift: true, it leaves by it; 'after', only when somebody who is no bot is there or has left; near: it stays within so many metres of the others; roam: it walks about; wild: it never stands still, jumps, vaults, rolls,
 // throws grenades.
 const bots = new Set(), SKILL = { fair: [1.4, 0.32, 0.55], good: [0.7, 0.2, 0.85], best: [0.3, 0.1, 0.97] };
@@ -95,11 +95,14 @@ function mind(tab, seed, skill = 'good', o = {}) {
         if (p.hand && m.calm < 9) { const w = ['rifle', 'shotgun', 'heart', 'feed', 'hands', 'mags']; const i = w.map(k => p.hand.indexOf(k)).find(i => i >= 0); inp.arm = i === undefined ? 0 : i; }
         const near = live.filter(b => d(b) < 3.2), mate = m.players.filter(o => o !== p && o.state === 'down' && (o.by < 0 || o.by === p.seat)).sort((a, b) => d(a) - d(b))[0];
         const L = m.w.lift, led = () => m.players.some(q => q !== p && !bots.has(q.name) && (q.won || (q.state === 'up' && q.x > L[0] - 1.5 && q.x < L[1] + 1.5 && q.y > L[2] - 3)));
-        if (o.lift && m.lift && m.calm > 0 && !p.hand && (o.lift !== 'after' || led())) return to(25.3, 28.3);
+        if (o.lift && m.lift && m.calm > 0 && !p.hand && (o.lift !== 'after' || led())) return to(L[0] + 0.9, L[3] - 0.7);
         if (mate && near.length < 3) { if (d(mate) < 1.2) { inp.help = true; p.yaw = Math.atan2(mate.x - p.x, mate.y - p.y); return inp; } return to(mate.x, mate.y); }
+        // Its bag runs low: to what lies nearest, if nobody is at its throat; at a box it stands and holds E.
+        const want = !near.length && !(B.foe && d(B.foe) < 7) && fetch(X, p, m, !live.some(b => d(b) < 9)); if (want) { if (!want.near) return to(want.x, want.y); if (want.box) { inp.help = true; return inp; } }
+        if (!near.length && !(B.foe && d(B.foe) < 6)) { if (fetch.hurt(p, true)) inp.heal = true; if (inp.heal || fetch.busy(p)) { inp.f = B.foe ? -1 : 0; return inp; } }
         const far = o.near && !near.length && m.players.filter(q => q !== p && q.state === 'up').sort((a, b) => d(a) - d(b))[0]; if (far && d(far) > (B.back ? 0.6 : 1) * o.near) { B.back = true; return to(far.x, far.y, d(far) > 1.3 * o.near); } B.back = false;
         const f = B.foe; if (f) {
-            if (!p.hand) { const best = d(f) < 7 && p.arms.includes('shotgun') && !(f.worn > 1) ? 'shotgun' : p.arms.includes('rifle') ? 'rifle' : 'smg'; if (p.arm !== best && !p.reload && B.T > B.sw && !p.gun.nade) { inp.arm = p.arms.indexOf(best); B.sw = B.T + 2; } }
+            if (!p.hand) { const has = a => p.arms.includes(a) && X.rgRounds(p, a) > 0, best = fetch.best(X, p, d(f)) || d(f) < 7 && has('shotgun') && !(f.worn > 1) ? 'shotgun' : has('rifle') ? 'rifle' : has('smg') ? 'smg' : has('pistol') ? 'pistol' : p.arms.find(has) || 'pistol'; if (p.arm !== best && !p.reload && B.T > B.sw && !p.gun.nade) { inp.arm = p.arms.indexOf(best); B.sw = B.T + 2; } }
             B.wait -= dt; X.rbPose(X.RM_ROW, 0, f.look); const g = X.rmPut(...(B.high ? [X.RB.head, [0, 0.01, 1.69]] : [2, [0, 0, 1.3]])), e = [p.x, p.y, X.rgEye(p)], v = g.map((a, i) => a - e[i]), l = Math.hypot(...v), w = off * Math.PI / 180, k = 2.1 * B.T + p.seat;
             p.yaw = Math.atan2(v[0], v[1]) - p.kick[1] * 0.6 + w * Math.sin(k * 1.7); p.pitch = Math.max(-1.3, Math.min(1.3, Math.asin(v[2] / l) - p.kick[0] * 0.6 + w * 0.7 * Math.sin(k * 2.3))); inp.ads = l > 5; inp.fire = B.wait <= 0 && X.rmClear(m.w, [p.x, p.y, 1.62], [f.x, f.y, f.low ? 0.4 : 1.5]); inp.trig = inp.fire && !p.gun.auto && !p.reload;
         } else if ((o.roam || o.wild) && !live.length) { const a = 0.35 * B.T + 2 * p.seat; p.yaw = a; inp.f = 1; inp.run = Math.sin(B.T) > 0; if (q() < 0.01) inp.jump = true; }
@@ -413,6 +416,37 @@ const PARTS = {
             const t0 = Date.now(); await W.run(60); const T = W.table(); ok(T && T.live, 'a minute on it still runs');
             for (const t of tabs) { const R = t.rnNet.run, F = R.fix, odd = await agree(W, t); console.log('  ' + t.name, 'wave', R.m.wave, 'hp', R.p.hp, 'points', R.p.score, '· corrections', F.n, 'of', F.any, 'most', F.most.toFixed(3), '· jumps', JSON.stringify(t.jump), '·', JSON.stringify(t.ev)); ok(!odd && !F.n, t.name + ' sees what the server has, and was never set right', odd); }
             console.log('  ', n, 'tab(s), 60 s in', Date.now() - t0, 'ms real'); await W.close();
+        }
+    },
+    // Up onto things and down again, the dead after you; packs that heal; the special gun out of a plane.
+    async body() {
+        const X = require('../aim-dev/rules')(['rgStep', 'rgStand', 'rgFits', 'rmFoe', 'rmHurt', 'rmTick', 'rlLay', 'rlArm', 'rlAir', 'RG_SPECIAL', 'RG_KIT', 'RG_GUNS']), make = place => { let s = 11; const r = X.rgNew('more', 'horde', () => (s = (s * 48271) % 2147483647) / 2147483647, place); r.count = 0; X.rgStep(r, 0.01, {}); const m = r.match; m.calm = 0; m.due = 1; m.next = 1e9; m.foes.length = 0; m.loot = []; r.ev.length = 0; return [r, m]; }, run = (r, s, inp = {}) => { const ev = []; for (let i = 0; i < Math.round(s * 60); i++) { r.match.next = 1e9; X.rgStep(r, 1 / 60, typeof inp === 'function' ? inp(i) : inp); ev.push(...r.ev.splice(0)); } return ev; }, told = (l, k) => l.filter(e => e.k === k);
+        // Space before every car, from all four sides: you stand on its roof, or on the lower end of it.
+        for (const place of X.RH_PLACES) { let n = 0, on = 0; for (const b of make(place)[0].w.solids.filter(b => b.kind === 'metal' && b.h > 0.9 && b.h < 1.7)) for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { const [r] = make(place), off = (dx ? b.x1 - b.x0 : b.y1 - b.y0) / 2 + 0.36; r.x = (b.x0 + b.x1) / 2 - dx * off; r.y = (b.y0 + b.y1) / 2 - dy * off; if (!X.rgFits(r.w, r.x, r.y, 0, 1.7, 0.31, 0.1) || X.rgStand(r.w, r.x, r.y, 0.4) > 0.1) continue; r.yaw = Math.atan2(dx, dy); n++; run(r, 1.6, i => ({ jump: !i })); if (r.z > 0.8 && Math.abs(r.z - X.rgStand(r.w, r.x, r.y, r.z + 0.1)) < 0.05) on++; } ok(n > 8 && on > 0.9 * n, place + ': up onto cars and the like', on + ' of ' + n); }
+        // Up there you are not safe.
+        for (const [place, x, y] of [['town', 26.2, 17.4], ['isle', 35.9, 11.9]]) { const [r, m] = make(place); r.x = x; r.y = y; r.z = X.rgStand(m.w, x, y, 9); const all = m.w.gates.slice(0, 8).map(q => X.rmFoe(m, 'walker', q[0], q[1], 0)), came = new Set(); let bitten = 0; for (let i = 0; i < 1800; i++) { r.hp = 1e6; r.vx = r.vy = 0; m.next = 1e9; X.rmTick(m, 1 / 30); r.ev.splice(0).forEach(e => { if (e.k === 'bitten') bitten++; }); all.forEach(b => { if (Math.hypot(b.x - x, b.y - y) < 2.2 && Math.abs(b.z - r.z) < 1.3) came.add(b); }); } ok(came.size > 4 && bitten > 0, place + ': they come up after you, to ' + r.z.toFixed(1) + ' m', came.size + ' of 8, bites ' + bitten); }
+        let [r, m] = make('town'); X.rmHurt(r, 60, [r.x, r.y + 1, 1], 'bitten'); run(r, 6.5); const low = r.hp; run(r, 10); ok(low === 40 && r.hp > 50 && r.hp < 62, 'by itself health comes late and slowly', [low, r.hp.toFixed(0)].join());
+        [r, m] = make('town'); r.hp = 20; r.sore = 9; let ev = run(r, 2.4, i => ({ heal: !i, f: 1 })); ok(r.hp === 20 && Math.hypot(r.vx, r.vy) < 2.4 && told(ev, 'mend').length === 1, 'a pack takes a moment, and you are slow'); run(r, 0.4); ok(r.hp >= 20 + X.RG_KIT.gives && !r.kits.n, 'then it helps', r.hp.toFixed(0)); r.hp = 20; r.kits.n = 1; run(r, 1, i => ({ heal: !i })); run(r, 0.1, i => ({ fire: true, trig: !i })); ok(!r.mend && r.kits.n === 1 && r.hp < 30, 'shooting breaks it off, the pack is kept');
+        [r, m] = make('town'); r.z = 2.6; r.aloft = true; run(r, 2); ok(r.hp === r.most, 'a jump off a van does nothing', r.hp); [r, m] = make('town'); r.z = 6; r.aloft = true; run(r, 2); ok(r.hp < r.most, 'off a house it hurts', r.hp);
+        [r, m] = make('town'); X.rlAir(m, 8); const l = m.loot[0], was = r.arms.length; l.t = 20; Object.assign(r, { x: l.x, y: l.y - 1 }); run(r, 2, { help: true }); ok(X.RG_SPECIAL.includes(l.gift) && r.arm === l.gift && r.arms.length === was + 1 && r.bag[r.arm] === X.RG_GUNS[r.arm].gets, 'out of a plane: a special gun', l.gift); X.rlArm(r, X.RG_SPECIAL.find(a => a !== l.gift)); ok(r.arms.length === was + 1, 'only one of them at a time', r.arms.join()); const a = r.arm; r.bag[a] = 0; r.ammo = r.mags[a] = 1; run(r, 4, i => ({ fire: true, trig: i % 20 === 0 })); ok(!r.arms.includes(a) && r.arm !== a, 'empty, it is thrown away', r.arms.join());
+        [r, m] = make('town'); const z = X.rgStand(m.w, 26.2, 17.4, 9); X.rlLay(m, 'med', 26.2, 17.4, { z }); Object.assign(r, { x: 26.2, y: 17.4, z: 0 }); m.tick = 0; run(r, 0.05); ok(z > 1 && r.kits.n === 1, 'what lies on a roof is not taken from below'); r.z = z; r.aloft = false; run(r, 0.1); ok(r.kits.n === 2, 'but up there it is');
+    },
+    // Ammunition: what a bag holds, who leaves some, the box after a wave and who comes for it; then online: every tab has the bags and what lies about as the server has them.
+    async supplies() {
+        const X = require('../aim-dev/rules')(['rlLay', 'rlGive', 'rlPick', 'rlNeed', 'rlTake', 'rmFoe', 'rmKill', 'rmWave', 'rmClear', 'RG_GUNS', 'RL_KINDS', 'RL_OPEN', 'rgStep']), make = place => { let s = 11; const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647, r = X.rgNew('more', 'horde', rnd, place); r.count = 0; X.rgStep(r, 0.01, {}); return [r, r.match]; }, run = (r, s, inp = {}) => { for (let t = 0; t < s && !r.over; t += 1 / 60) { r.hp = r.most; X.rgStep(r, 1 / 60, inp); } }, told = (r, k) => r.ev.filter(e => e.k === k), empty = m => { m.foes.length = 0; m.due = 0; m.brutes = m.bosses = 0; };
+        let [r, m] = make('town'); ok(r.bag.smg === 150 && r.bag.pistol === 45 && r.nades.n === 3 && r.nades.most === 8, 'you begin with part of it', JSON.stringify(r.bag)); X.rlGive(r, 5, 50); ok(r.bag.smg === 400 && r.bag.pistol === 150 && r.nades.n === 8, 'a bag holds 400 and 150, and eight grenades', JSON.stringify(r.bag)); ok(X.rlGive(r, 1, 1) === null, 'full is full');
+        m.foes.length = 0; m.due = 9; m.next = 1e9; r.bag.smg = 0; r.ammo = 0; r.bag.pistol = 0; r.mags.pistol = 7; run(r, 0.6, { fire: true }); ok(r.arm === 'pistol' && told(r, 'dry').length > 0, 'the gun is empty and so is the bag: the next one', r.arm); r.ammo = 0; run(r, 0.6, { trig: true }); ok(told(r, 'dry').some(e => e.all) && !r.reload, 'nothing left at all: only a click');
+        const here = kind => { m.loot.length = 0; return X.rlLay(m, kind, r.x, r.y); }; here('bag'); run(r, 0.1); ok(r.bag.smg > 0 && !m.loot.length, 'a bag is picked up by walking over it', r.bag.smg); here('cache'); const had = r.bag.smg; run(r, 1); ok(r.bag.smg === had, 'a box is not'); run(r, X.RL_OPEN + 0.2, { help: true }); ok(r.bag.smg > had && m.loot[0].open && m.loot[0].lit === 0, 'E opens it, and its flare goes out');
+        m.loot.length = 0; const boss = X.rmFoe(m, 'brute', 20, 15, 0); boss.look = Object.assign({}, boss); X.rmKill(r, m, boss, [0, 1, 0], 0, false, false); ok(m.loot.some(l => l.kind === 'sack'), 'the brute leaves some');
+        for (const place of X.RH_PLACES) { [r, m] = make(place); let bad = 0, near = 0; for (let i = 0; i < 60; i++) { const q = X.rlPick(m, m.w.caches, 9, true); if (!q || Math.abs(m.w.top(q[0], q[1])) > 0.1) bad++; if (Math.hypot(q[0] - r.x, q[1] - r.y) < 9) near++; } ok(!bad && !near && m.w.drops.every(q => Math.abs(m.w.top(q[0], q[1])) < 0.1), place + ': boxes stand on free ground, not beside you', [bad, near].join()); }
+        // The wave is over: a box, its flare; some of the next wave come early to it, and count.
+        [r, m] = make('town'); m.wave = 5; m.calm = 0; empty(m); run(r, 0.1); ok(m.calm > 0 && m.loot.some(l => l.kind === 'cache' && l.lit > 0) && told(r, 'cache').length === 1, 'after a wave a box with a flare'); run(r, 11); const early = m.early, box = m.loot.find(l => l.kind === 'cache'); ok(early > 0 && early <= 3 && m.foes.every(b => b.lure === box.id), 'some come to it before the next wave', early); run(r, 3); ok(m.wave === 6 && m.all === m.due + m.foes.filter(b => !b.fall).length, 'and are part of that', [m.wave, m.all, m.due, m.foes.length].join());
+        // One that is called goes there and waits; when you come near, it is yours.
+        [r, m] = make('town'); m.foes.length = 0; m.due = 9; m.next = 1e9; m.loot.length = 0; Object.assign(r, { x: 38, y: 13 }); const l = X.rlLay(m, 'cache', 19.4, 15.4), b = X.rmFoe(m, 'walker', 12, 17, 0); b.lure = l.id; run(r, 14); ok(b.lure === l.id && Math.hypot(b.x - l.x, b.y - l.y) < 2.6, 'it stands round the flare', [b.x.toFixed(1), b.y.toFixed(1)].join()); Object.assign(r, { x: 23.2, y: 15.4 }); run(r, 1); ok(!b.lure, 'until you come near');
+        for (const place of ['town', 'isle']) {
+            const W = await world({ seed: 4 }), tabs = ['Ali', 'Bea'].map(n => W.tab(n, { ms: 60, jitter: 10 })); for (const t of tabs) await W.join(t); tabs[0].rnHost(2, 'squad', place); await W.until(() => tabs[0].rnState().table && tabs[1].rnState().tables.length); tabs[1].rnJoin(tabs[1].rnState().tables[0].id); await W.until(() => tabs[1].rnState().table); await start(W, tabs); tabs.forEach((t, i) => bot(t, i + 41, 'good', { near: 9 })); const T = W.table(), past = new Map(), row = l => [l.id, l.kind, Math.round(l.x * 100), Math.round(l.y * 100), l.who, l.open ? 1 : 0, l.lit > 0 ? 1 : 0].join(); let all = 0, odd = 0;
+            await W.run(70, () => !T.live, () => { if (!T.live) return; if (!past.has(T.k)) { past.set(T.k, T.m.loot.map(row).join(';')); past.delete(T.k - 300); } tabs.forEach(t => { const R = t.rnNet.run; if (!R || !R.snaps.length || !past.has(R.snaps[0].k)) return; all++; if (R.m.loot.map(row).join(';') !== past.get(R.snaps[0].k)) odd++; }); }); ok(all > 3000 && !odd, place + ': what lies about is the same in every picture of every tab', odd + ' of ' + all + ' are not');
+            tabs.forEach(t => { t.play = dt => { t.rnFrame(dt, {}); const p = t.rnRun(); if (p) p.ev.length = 0; }; }); await W.run(0.7); if (T.live) tabs.forEach(t => { const s = t.rnNet.run.sim, p = T.m.players[s.seat], v = p => JSON.stringify([p.bag, p.ammo, p.nades, p.mags]); ok(v(s) === v(p), place + ': ' + t.name + ' has the same in his bag', v(s) + ' ' + v(p)); }); await W.close();
         }
     },
 };

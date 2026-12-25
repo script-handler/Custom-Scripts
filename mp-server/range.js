@@ -8,7 +8,7 @@
 //
 //   client → server   { t: 'range', a, ... }
 //     sync                          the open tables, and your own table if you have one
-//     host  { size, kind, rules }   open a table: a squad's (2–4 seats), or kind 'teams' (always 8: 0–3 red, 4–7
+//     host  { size, kind, place, rules }   place: a squad's, 'town' or 'isle'. Open a table: a squad's (2–4 seats), or kind 'teams' (always 8: 0–3 red, 4–7
 //                                   blue); rules: rnRules(kind), the same on both sides
 //     join  { id, rules }           a free seat; in a running game you come in at the next break, or come back once
 //     sit   { side, seat }          teams, before it begins: another seat, 0–3 of that side
@@ -22,9 +22,9 @@
 //     tables { list, you }          list: { id, kind, host, size, names, live, wave }, those with a free seat; teams: red, blue, score
 //     table  { id, kind, game, live, size, host, you, seats, rules, seed, n, last }     n: your last step known here
 //     say { s, text }   closed { reason }   note { msg }
-//     s { k, me, p, f, w, x, g, q, m, kit, e, full }     a tick: k its number; the lists are what rnDiff finds new
+//     s { k, me, p, f, w, x, g, q, l, m, kit, e, full }  a tick: k its number; the lists are what rnDiff finds new
 //         me: [your last step in it, …] you, as after that step; p: the players; f: the dead; w, x: those new and
-//         those gone; g: grenades in the air; q: barrels and cars; m: [wave, still to come, break, lift, all],
+//         those gone; g: grenades in the air; q: barrels and cars; l: supplies that lie about (rlRow), all of them; m: [wave, still to come, break, lift, all],
 //         of teams [red, blue, kills to win, s left, next kill wins, s till it begins];
 //         kit: your guns and cards; e: what has happened; full: all of it, not only what is new
 const crypto = require('crypto');
@@ -54,12 +54,12 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
     const nameOf = (T, id) => (T.seats.find(s => s.id === id) || {}).name || '';
     const view = (T, id) => {
         const you = seatOf(T, id);
-        return { id: T.id, kind: T.kind, game: T.game, live: T.live, size: T.size, host: seatOf(T, T.host), you, seats: T.seats.map(s => ({ name: s.name, state: s.state, side: s.side })), rules: rules().rnRules(T.kind),
+        return { id: T.id, kind: T.kind, place: T.place, game: T.game, live: T.live, size: T.size, host: seatOf(T, T.host), you, seats: T.seats.map(s => ({ name: s.name, state: s.state, side: s.side })), rules: rules().rnRules(T.kind),
             seed: T.seed, n: T.live ? T.seats[you].n : undefined, last: T.last };
     };
     // again: this tab starts from what is here, not from its own steps.
     const show = (T, again) => humans(T).forEach(s => { const v = view(T, s.id); if (T.live && s !== again && again !== true) delete v.n; tell(clients.get(s.id), 'table', v); });
-    const list = () => [...tables.values()].filter(free).map(T => Object.assign({ id: T.id, kind: T.kind, host: nameOf(T, T.host), size: T.size, names: humans(T).map(s => s.name), live: T.live, wave: T.live && T.m.wave || 0 }, teams(T) ? { red: on(T, 'red').map(s => s.name), blue: on(T, 'blue').map(s => s.name), score: T.live ? T.m.score : undefined } : null));
+    const list = () => [...tables.values()].filter(free).map(T => Object.assign({ id: T.id, kind: T.kind, place: T.place, host: nameOf(T, T.host), size: T.size, names: humans(T).map(s => s.name), live: T.live, wave: T.live && T.m.wave || 0 }, teams(T) ? { red: on(T, 'red').map(s => s.name), blue: on(T, 'blue').map(s => s.name), score: T.live ? T.m.score : undefined } : null));
     const announce = () => { const l = list(); clients.forEach(c => tell(c, 'tables', { list: l, you: c.range || null })); };
 
     function close(T, reason) {
@@ -86,9 +86,9 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
     // ── A match ──
     const rand = () => (o.rangeSeed ? (o.rangeSeed = (o.rangeSeed * 48271) % 2147483647) : crypto.randomInt(1, 2 ** 31));
     function begin(T) {
-        let first = rules().rgNew('more', T.kind);
+        let first = rules().rgNew('more', T.kind, undefined, T.place);
         const rnd = X.ppRandom(rand());
-        Object.assign(T, { live: true, game: T.game + 1, last: null, seed: rand(), k: 0, due: now(), past: [], back: -1, wave: 0, told: 0, got: { f: new Map(), p: [], q: [], m: '' }, hats: new WeakSet(), nades: 0,
+        Object.assign(T, { live: true, game: T.game + 1, last: null, seed: rand(), k: 0, due: now(), past: [], back: -1, wave: 0, told: 0, got: { f: new Map(), p: [], q: [], m: '', l: '[]' }, hats: new WeakSet(), nades: 0,
             m: teams(T) ? X.rvNew(first.w, rnd) : Object.assign(X.rmNew(first.w, rnd, { officer: X.RG_MORE.squad.officer }), { calm: START_S }) });
         T.card = teams(T) ? sides(T) : card(T);
         T.seats.forEach((s, i) => { if (s.id) { enter(T, i, first); first = null; } });
@@ -97,7 +97,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         if (!timer && !o.rangeByHand) timer = setInterval(pump, BEAT);
     }
     function enter(T, i, run) {
-        const s = T.seats[i], m = T.m, t = now(), p = run || X.rgNew('more', T.kind);
+        const s = T.seats[i], m = T.m, t = now(), p = run || X.rgNew('more', T.kind, undefined, T.place);
         Object.assign(p, { w: m.w, C: T.card, phase: 'run', name: s.name });
         if (teams(T)) X.rvJoin(m, p, i, s.side);
         else {
@@ -106,6 +106,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
             X.rmJoin(m, p, i);
             m.players.sort((a, b) => a.seat - b.seat);
         }
+        m.loot.forEach(l => { l.who &= ~(1 << i); });       // a new face at this seat: his share is still there
         Object.assign(s, { p, trace: [], n: 0, seen: t, paid: t, spare: SPARE, full: true, me: null, kit: '', out: [] });
     }
     // The rules' card for the squad, but a shot and the knife meet everyone where the shooter saw them.
@@ -194,7 +195,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
 
     // A player's steps, as they come. Whatever is not exactly what a tab sends is left out.
     const whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
-    const step = q => Array.isArray(q) && q.length === 4 && whole(q[0], 0, 32767) && whole(q[1], -31416, 31416) && whole(q[2], -13000, 13000) && whole(q[3], 0, 5);
+    const step = q => Array.isArray(q) && q.length === 4 && whole(q[0], 0, 65535) && whole(q[1], -31416, 31416) && whole(q[2], -13000, 13000) && whole(q[3], 0, 6);
     function steps(T, i, m) {
         const s = T.seats[i], p = s.p, t = now();
         if (!Array.isArray(m.s) || !m.s.length || m.s.length > STEPS || m.n !== s.n + 1 || !m.s.every(step)) return;
@@ -228,7 +229,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         return JSON.stringify(w);
     }
     // Too many wait: the oldest goes that is only something to see or hear.
-    const put = (s, text) => { if (s.out.length >= EVENTS) s.out.splice(Math.max(0, s.out.findIndex(t => !/"k":"(end|hat|card|deal|wave|clear)"/.test(t))), 1); s.out.push(text); };
+    const put = (s, text) => { if (s.out.length >= EVENTS) s.out.splice(Math.max(0, s.out.findIndex(t => !/"k":"(end|hat|card|deal|wave|clear|cache|plane|got)"/.test(t))), 1); s.out.push(text); };
     // What was said since the last time, by whose steps (-1: by the match). His own tab knows what his steps say; his mates see and hear some of it.
     function heard(T, by) {
         const m = T.m, texts = new Map();
@@ -271,13 +272,13 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         const p = [], q = m.things.map((t, i) => { const v = [i, Math.max(0, Math.round(t.hp)), t.fuse > 0 ? Math.ceil(t.fuse * 10) : 0, t.gone ? 1 : 0], was = old.q[i]; return was && v.every((x, j) => x === was[j]) ? was : v; });
         T.seats.forEach((s, i) => { if (!s.p) return; const v = p[i] = X.rnMan(s.p, s.n), L = s.trace; if (L.length && v[5] <= L[L.length - 1][5]) L[L.length - 1] = v; else { L.push(v); if (L.length > 30) L.shift(); } });
         const g = m.players.flatMap(r => r.air.map(n => [n.id || (n.id = ++T.nades), r.seat, ...n.p.map(v => Math.round(v * 100))])), calm = Math.ceil(Math.max(0, m.calm) * 10), mm = teams(T) ? [m.score.red, m.score.blue, m.to, Math.ceil(m.left), m.sudden ? 1 : 0, calm] : [m.wave, m.due, calm, m.lift ? 1 : 0, m.all];
-        const now_ = T.got = { f, p, q, m: mm.join() };
+        const loot = m.loot.map(l => X.rlRow(l, k)), now_ = T.got = { f, p, q, m: mm.join(), l: JSON.stringify(loot) };
         T.past.push({ k, f }); if (T.past.length > KEPT) T.past.shift();
         const news = (was, all) => body({
             w: some(m.foes.filter(b => all || !was.f.has(b.id)).map(born)), x: all ? undefined : some([...was.f.keys()].filter(id => !f.has(id))),
             f: some([...f].map(([id, v]) => X.rnDiff(id, all ? null : was.f.get(id), v, X.RN_FOE)).filter(Boolean)),
             p: some(p.map((v, i) => X.rnDiff(i, all ? null : was.p[i], v, X.RN_MAN)).filter(Boolean)),
-            q: some(q.filter((v, i) => all || v !== was.q[i])), g: some(g), m: all || now_.m !== was.m ? mm : undefined, full: all ? 1 : undefined,
+            q: some(q.filter((v, i) => all || v !== was.q[i])), l: all || now_.l !== was.l ? loot : undefined, g: some(g), m: all || now_.m !== was.m ? mm : undefined, full: all ? 1 : undefined,
         });
         let less = null, full = null;
         T.seats.forEach((s, i) => {
@@ -338,7 +339,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
             if (m.rules !== X.rnRules(kind)) return note('Your version and the server’s are not the same. Update yours, or have the server updated');
             if (m.a === 'host') {
                 const id = shortId();
-                const T = { id, kind, game: 0, live: false, size: [2, 3, 4].includes(m.size) ? m.size : 4, host: c.id, seats: [{ id: c.id, name: c.name, state: 'here', n: 0 }], timers: new Map(), last: null, ways: new WeakMap() };
+                const T = { id, kind, place: kind === 'teams' ? undefined : rules().RH_PLACES.includes(m.place) ? m.place : rules().RH_PLACES[0], game: 0, live: false, size: [2, 3, 4].includes(m.size) ? m.size : 4, host: c.id, seats: [{ id: c.id, name: c.name, state: 'here', n: 0 }], timers: new Map(), last: null, ways: new WeakMap() };
                 if (kind === 'teams') { T.size = 8; T.seats = Array.from({ length: 8 }, (_, i) => blank(i)); Object.assign(T.seats[0], { id: c.id, name: c.name, state: 'here' }); }
                 tables.set(id, T);
                 c.range = id; show(tables.get(id));

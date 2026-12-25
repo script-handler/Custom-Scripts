@@ -14,9 +14,9 @@
     for (let g = 4; g < 10; g++) { RS_PART[g] = [800, 1]; RS_PART[g + 8] = [800, 1, 1]; }
     // What each wears besides: the patches of his mesh from … to (RS_KIT.patch, after its worn), and his colour, as light.
     const RS_KIT = {
-        sculpt: rsSculpt, part: RS_PART, worn: 10, face: [11, 48], solid: g => (g === 50 ? 61 : g > 47 ? 48 : g > 0 && g < 4 || g === 10 ? 50 + g : RB_SOLID(g)), paint: ['rsface', 'rswear', '', '', 'rskit'],
+        sculpt: rsSculpt, part: RS_PART, worn: 10, cast: g => g !== 41, face: [11, 48], solid: g => (g === 50 ? 61 : g > 47 ? 48 : g > 0 && g < 4 || g === 10 ? 50 + g : RB_SOLID(g)), paint: ['rsface', 'rswear', '', '', 'rskit'],
         over: (g, q) => q.g !== g && ([1, 2, 3, 10, 31, 35, 36, 37, 38, 42, 43, 44, 45, 46, 47].includes(q.g) || (g > 47 ? q.g === 0 || q.g === 11 : q.g > 47)), hides: (g, x, y, z) => (g === 11 || g === 48 ? z > 1.742 || (y < -0.03 && z > 1.715) : (g === 0 || g === 49) && z < 1.478),
-        layer: g => (g === 0 || g === 11 || g === 48 || g === 49 ? 0 : g === 1 || g === 47 || (g > 30 && g < 42) ? 4 : 1), kind: g => (g === 2 || (g > 41 && g < 46) ? 1 : RS_KIT.layer(g) === 4 ? 4 : 0.5),
+        layer: g => (g === 0 || g === 11 || g === 48 || g === 49 ? 0 : g === 1 || g === 47 || (g > 30 && g < 42) ? 4 : 1), kind: g => (g === 2 || (g > 41 && g < 46) ? 1 : (g > 17 && g < 28) || g === 30 || g === 46 || g === 3 ? 1.3 : RS_KIT.layer(g) === 4 ? 4 : 0.5),
         patch: [[[4, 5, 6, 7, 8, 9], 0.0078, 0.0165, 0.034], [[12, 13, 14, 15, 16, 17], 0.0078, 0.0165, 0.034], [[18, 19, 20, 21, 22], 0.0225, 0.042, 0.058], [[30], 0.0115, 0.025, 0.046], [[23, 24, 25, 26, 27], 0.0245, 0.047, 0.057], [[28], 0.0165, 0.032, 0.052], [[29], 0.0165, 0.032, 0.052], [[43], 0.0145, 0.030, 0.050, [0.003, 0.012, 0.024], [0.001, 0.006, 0.013]], [[44], 0.0145, 0.030, 0.050, [0.003, 0.012, 0.024], [0.001, 0.006, 0.013]], [[45], 0.0115, 0.026, 0.032, [0.004, 0.012, 0.015], [0, 0.008, 0.018]],
             [[32, 33, 34], 0.0156, 0.030, 0.052], [[35], 0.0115, 0.026, 0.046], [[36], 0.0115, 0.026, 0.046], [[37], 0.0145, 0.028, 0.050], [[38], 0.0145, 0.028, 0.050], [[39], 0.0160, 0.032, 0.056], [[40], 0.0085, 0.019, 0.036, [0.0022, 0.0075, 0.018]],
             [[47], 0.0098, 0.0190, 0.034, [0.003, 0.009, 0.016]], [[1], 0.0098, 0.0190, 0.034, [0.003, 0.009, 0.016]], [[31], 0.0115, 0.023, 0.040], [[41], 0.0082, 0.019, 0.025, [0, 0.0062, 0.010]], [[42], 0.0105, 0.023, 0.040, [0.003, 0.010, 0.020], [0, 0.003, 0.008]], [[10], 0.0082, 0.018, 0.034, [0.0045, 0.0105, 0.019], [0, 0.003, 0.006]], [[46], 0.0115, 0.023, 0.040], [[2], 0.0105, 0.021, 0.027, [0.0035, 0.0085, 0.0115], [0, 0, 0.002]], [[3], 0.0135, 0.028, 0.050],
@@ -270,6 +270,9 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     const RS_BASE = 7, RS_LOOK = [
         { name: 'Blue', hex: '#4FA8FF', ink: [0.055, 0.25, 1.0], wears: [[7, 8], [9, 12], [18, 20]] }, { name: 'Orange', hex: '#FF9A3D', ink: [1.2, 0.32, 0.03], wears: [[10, 14], [15, 18]] },
         { name: 'Green', hex: '#5CE07A', ink: [0.09, 0.66, 0.15], wears: [[8, 10], [11, 12], [16, 18]] }, { name: 'Violet', hex: '#B98CFF', ink: [0.50, 0.145, 1.02], wears: [[14, 15], [18, 21]] }];
+    // Red against blue: the same four men in a side's colour, their camouflage dyed with it as well (cloth: how much). Seats 0 to 3 of either side; which look that is.
+    [['Red', '#FF6A5E', [1.15, 0.075, 0.05]], ['Blue', '#5AA9FF', [0.12, 0.38, 1.2]]].forEach(([name, hex, ink]) => RS_LOOK.slice(0, 4).forEach(L => RS_LOOK.push({ name, hex, ink, cloth: 0.7, wears: L.wears })));
+    const rsSide = (side, seat) => (side === 'blue' ? 8 : 4) + (seat & 3);
     // His programs, linked in the background while he is being meshed, as the zombies' are (rzReady); a step that needs them waits first in the queue.
     function rsReady(G) {
         const gl = G.gl, M = G.squad; if (M.linked || G.bad) return M.linked;
@@ -287,7 +290,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     }
     // The teammates among a crowd, by the same programs with their own meshes and sheets: B.worn 4 + his look. put: as rblDraw draws one mesh for many.
     function rsDraw(G, n, put) {
-        const gl = G.gl, B = G.body, L = []; for (let i = 0; i < Math.min(n, B.seen); i++) if (B.worn[i] > 3 && B.worn[i] < 8) L.push(i); if (!L.length) return; gl.activeTexture(gl.TEXTURE0 + rblUnit('tBody')); gl.bindTexture(gl.TEXTURE_2D_ARRAY, G.squad.tex);
+        const gl = G.gl, B = G.body, L = []; for (let i = 0; i < Math.min(n, B.seen); i++) if (B.worn[i] > 3 && B.worn[i] < 4 + RS_LOOK.length) L.push(i); if (!L.length) return; gl.activeTexture(gl.TEXTURE0 + rblUnit('tBody')); gl.bindTexture(gl.TEXTURE_2D_ARRAY, G.squad.tex);
         [['mate-near', 0, B.split[0]], ['mate-mid', B.split[0], B.split[1]], ['mate-far', B.split[1], B.seen]].forEach(([m, a, b]) => {
             const who = L.filter(i => i >= a && i < b); if (!who.length) return; const q = G.mesh[m + '-gear'], F = q.from.concat(q.count); put(m, who, 0, G.mesh[m].count); put(m + '-gear', who, 0, F[RS_BASE]);
             for (let k = RS_BASE; k < q.from.length;) { const on = j => who.filter(i => RS_LOOK[B.worn[i] - 4].wears.some(([x, y]) => j >= x && j < y)), now = on(k); let e = k + 1; while (e < q.from.length && on(e).join() === now.join()) e++; if (now.length) put(m + '-gear', now, F[k], F[e]); k = e; }
@@ -316,13 +319,13 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         M.back = on && (Math.abs(way) > 2.05 || (M.back && Math.abs(way) > 1.75)); if (dt && q.kick > 0.3) M.hot = 0.9; else M.hot = Math.max(0, (M.hot || 0) - dt); if (first && q.kick > 0.3) M.hot = 0.9;
         go('run', on && v > 4.5 && ahead > 0.8 * v && !(q.ads > 0.3) && !M.hot ? 1 : 0, 0.22); ease('go', Math.min(1, v / 1.5), 12); ease('up', !M.run && (q.ads > 0.3 || M.hot > 0 || (q.reload < 0 && act === 'x')) ? Math.max(q.ads || 0, M.hot > 0 ? 1 : 0) : 0, 13); ease('duck', q.duck || 0, 18);
         const long = arm !== 'pistol' && arm !== 'nade', stand = long ? 0.40 + 0.12 * M.up : 0.12, turn = M.back ? way - Math.sign(way) * Math.PI : way; ease('hip', on ? rsClamp(turn, 0.4 * (RS_GUN[arm] || RS_GUN.pistol).turn - 0.95, 0.98) * (1 - 0.15 * M.run) : stand, on ? 11 : 7);
-        ease('air', (q.z || 0) > 0.04 && act !== 'vault' ? 1 : 0, 16); const fall = first || !dt ? 0 : (z0 - (q.z || 0)) / dt; if (!first && z0 > 0.02 && !(q.z > 0.005)) M.dip = Math.min(0.2, 0.045 * Math.abs(M.fall || 2)); M.dip = (M.dip || 0) * Math.exp(-9 * dt); M.fall = fall;
+        const clear = q.off === undefined ? q.z || 0 : q.off; ease('air', clear > 0.06 && act !== 'vault' && act !== 'climb' ? 1 : 0, 16); const fall = first || !dt ? 0 : (z0 - (q.z || 0)) / dt; if (!first && M.clear > 0.04 && !(clear > 0.02)) M.dip = Math.min(0.2, 0.045 * Math.abs(M.fall || 2)); M.clear = clear; M.dip = (M.dip || 0) * Math.exp(-9 * dt); M.fall = fall;
         if (q.down && !M.down && M.did === 'roll') M.down = 0.6; go('load', q.reload >= 0 ? 1 : 0, 0.2); ['down', 'help', 'dead'].forEach((k, i) => go(k, q[k] ? 1 : 0, [0.6, 0.45, 0.9][i]));
         // On the ground his body stays as it fell while he looks about; only when he looks further than his neck lets him does he turn over there.
         const off = first ? 0 : rsWrap(q.yaw - M.yaw), lies = !first && (M.down || M.dead); M.free = first || !lies && (M.free || Math.abs(off) < 0.06); if (M.free) M.yaw = q.yaw; else { const over = off - rsClamp(off, -1.15, 1.15); M.yaw += q.down || q.dead ? rsClamp(over, -1.4 * dt, 1.4 * dt) : off * (1 - Math.exp(-9 * dt)); } M.look = rsClamp(rsWrap(q.yaw - M.yaw), -1.15, 1.15); M.lean = M.lean || [0, 0]; const pull = first || !dt ? [0, 0] : [(q.vx || 0) - M.vx, (q.vy || 0) - M.vy]; [pull[0] * s + pull[1] * c, pull[0] * c - pull[1] * s].forEach((a, i) => { M.lean[i] += (rsClamp(a * 0.09, -0.22, 0.22) - M.lean[i]) * (1 - Math.exp(-10 * dt)); });
         // Another gun: the one he has goes down, the next comes up.
         if (first) { M.arm = arm; M.swap = 1; } else if (arm !== M.arm && M.swap >= 1) M.swap = 0; if (M.swap < 1) { const was = M.swap; M.swap = Math.min(1, M.swap + dt / 0.42); if (was < 0.45 && M.swap >= 0.45) M.arm = arm; } ease('blade', (RS_GUN[M.arm] || RS_GUN.pistol).turn, 11);
-        M.dt = dt; if (first) { M.hands = M.f = M.over = M.from = M.gun = null; M.fade = M.move = 0; M.soft = {}; } rsSteps(q, M, v, dt, first || !!low || act === 'roll' || act === 'vault' || M.air > 0.4); Object.assign(M, { t: q.t, x: q.x, y: q.y, z: q.z || 0, new: false, v, way, ahead, aside, on }); return M;
+        M.dt = dt; if (first) { M.hands = M.f = M.over = M.from = M.gun = null; M.fade = M.move = 0; M.soft = {}; } rsSteps(q, M, v, dt, first || !!low || act === 'roll' || act === 'vault' || act === 'climb' || M.air > 0.4); Object.assign(M, { t: q.t, x: q.x, y: q.y, z: q.z || 0, new: false, v, way, ahead, aside, on }); return M;
     }
     // His feet, where they stand in the world: one stays put till its turn comes, then swings to where he will be. loose: they hang; they land where he stands.
     function rsSteps(q, M, v, dt, loose) {
@@ -419,6 +422,12 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         D.on[1] = 1 - k; D.a = [RS_EASY[0], [-0.33, 0.50 - 0.85 * u, top, 0.15, 0.94, -0.10, -0.15, 0.10, 0.98, -0.75, -0.5, 0.35]]; D.aside = k; D.r = D.r.map((v, i) => v + [-0.02, 0.02, -0.05][i] * w); D.h = rsMix(D.h, [0.34, -0.42, 0.20], w); D.b = rsMix(D.b, [0.42, -0.30, 0.10], w); D.c = rsMix(D.c, [0.46, -0.16, 0], w);
         D.f = [[0.34, 0.20 - 0.40 * u, 0.66, 0.5, 0.5, 0.6, 1, 0.3], [0.20, 0.42 - 0.50 * u, 0.58, 0.4, 0.4, 0.3, 1, 0.3]].map((f, i) => rsMix([(i ? -0.10 : 0.11), i ? 0.16 : -0.10, 0.16, 0.45, 0, i ? -0.1 : 0.1, 1, 0], f, L)).map((f, i) => rsMix(D.f[i], f, rsPeak(u, 0, 0.12, 0.86, 1)));
     }
+    // Up onto something: both hands to its edge, pulled up with one knee after the other, the gun on his back.
+    function rsClimb(q, D) {
+        const A = q.act, u = rsClamp(A.t / A.T, 0, 1), k = rsPeak(u, 0, 0.12, 0.80, 1), top = rsClamp((A.z1 || 0) - (q.z || 0), 0.25, 2.05), w = rsPeak(u, 0.05, 0.3, 0.8, 1), step = Math.sin(u * 9.4), hand = s => [0.24 * s, 0.40, top + 0.03, -0.10 * s, 0.96, -0.10, 0.10 * s, 0.10, 0.98, 0.75 * s, -0.45, top > 1.3 ? -0.6 : 0.35];
+        D.on = [1 - k, 1 - k]; D.a = [hand(1), hand(-1)]; if (k > 0.35) D.slung = true; D.h = rsMix(D.h, [0.22, 0, 0], w); D.b = rsMix(D.b, [0.26, 0, 0], w); D.c = rsMix(D.c, [0.30, 0, 0], w); D.n = rsMix(D.n, [-0.35, 0, 0], w * (1 - u));
+        D.f = [1, -1].map((s, i) => rsMix(D.f[i], [0.12 * s, 0.20 + 0.10 * s * step, 0.20 + 0.20 * Math.max(0, s * step), 0.55, 0.12 * s, 0.3 * s, 1, 0.25], rsPeak(u, 0.05, 0.25, 0.52, 0.8)));
+    }
     // Down: on his back, propped on one hand, the other pressed to his side, looking about. Dead: flat. Over a comrade: on one knee, both hands on him.
     function rsDown(q, S, M, D) {
         const t = q.t + S.ph * 3, a = pcEase(M.down), f = pcEase(M.dead), e = pcEase(M.help), pain = Math.sin(t * 2.3) * 0.5 + Math.sin(t * 5.1) * 0.2, look = rsClamp(M.look + 0.26 * Math.sin(t * 0.8) + 0.12 * Math.sin(t * 1.9), -1.2, 1.2), to = (k, E, w) => { D[k] = rsMix(D[k], E, w); };
@@ -440,7 +449,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     // in his hands, as rsThings gives them on, and in q.top where his name goes.
     function rsPose(o, at, q) {
         const S = q.S || (q.S = rsStyle(q.mate || 0)), M = rsFollow(q, S), D = rsStand(q, S, M), J = RB_BONES, size = S.size, act = q.act && !q.down && !q.dead && q.act.k, jt = b => J[b].slice(1), nade = D.arm === 'nade', long = !D.pistol, R = [], T = [], add = (a, m, v) => { const u = rbVec(m, v); return [a[0] + u[0], a[1] + u[1], a[2] + u[2]]; };
-        if (nade) rsToss(q, D); else if ((q.reload >= 0 || M.load > 0 && D.arm === 'shotgun') && !act && !M.down && !M.help) rsLoad(q, D, M); if (M.down || M.help || M.dead) rsDown(q, S, M, D); if (act === 'blow') rsCut(q, D); else if (act === 'roll') rsRoll(q, D, M); else if (act === 'vault') rsVault(q, D, M);
+        if (nade) rsToss(q, D); else if (!act && !M.down && !M.help && rgSawLoad(q, D, M)); else if ((q.reload >= 0 || M.load > 0 && D.arm === 'shotgun') && !act && !M.down && !M.help) rsLoad(q, D, M); if (M.down || M.help || M.dead) rsDown(q, S, M, D); if (act === 'blow') rsCut(q, D); else if (act === 'roll') rsRoll(q, D, M); else if (act === 'vault') rsVault(q, D, M); else if (act === 'climb') rsClimb(q, D);
         // Whatever is cut short, or begins in the middle, he goes on from where he was.
         const did = act && act !== 'blow' ? act : '', part = did ? q.act.t / q.act.T : 1; if ((M.did || '') !== did && (M.did && M.part < 0.97 || did && part > 0.1)) { M.from = M.was; M.fade = 1; } M.did = did; M.part = part;
         if (M.fade > 0 && M.from) { ['r', 'h', 'b', 'c', 'n', 'f'].forEach(k => { D[k] = rsMix(D[k], M.from[k], pcEase(M.fade)); }); M.fade = Math.max(0, M.fade - M.dt / 0.2); } M.was = { r: D.r, h: D.h, b: D.b, c: D.c, n: D.n, f: D.f };
@@ -463,7 +472,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         // Hands on the gun, or where they are told; elbows and wrists follow from there.
         const H = nade ? null : rsHands(D.arm), grip = h => ({ w: add(gun.o, gun.m, h.w.map(v => v / size)), y: rbVec(gun.m, h.y), z: rbVec(gun.m, h.z) }), free = a => ({ w: a.slice(0, 3), y: a.slice(3, 6), z: a.slice(6, 9), e: a.slice(9) }), blend = (a, b, k) => ({ w: rsMix(a.w, b.w, k), y: rsMix(pcNorm(a.y), pcNorm(b.y), k), z: rsMix(pcNorm(a.z), pcNorm(b.z), k) });
         const spot = l => (l.from ? blend(spot(l.from), spot(l.to), l.k) : l.gun ? grip({ w: l.gun.slice(0, 3), y: l.gun.slice(3, 6), z: l.gun.slice(6, 9) }) : (h => ({ w: on(h.w), y: rbVec(C, h.y), z: rbVec(C, h.z) }))(free(l.at)));
-        const hands = [0, 1].map(i => { const s = i ? -1 : 1, k = D.on[i], f = D.a && free(D.a[i]); let h = gun && k > 0 ? (i && D.left ? spot(D.left) : grip(i ? H.l : H.r)) : f; if (f && k > 0 && k < 1) h = blend(f, h, k); const y = pcNorm(h.y); return { w: h.w, y, z: h.z, e: rsMix(f && f.e ? pcNorm(f.e) : [0, 0, 0], pcNorm([s * (i ? 0.35 : 0.62), -0.15, -0.75]).map((v, j) => v - 0.75 * y[j]), k) }; });
+        const hands = [0, 1].map(i => { const s = i ? -1 : 1, k = D.on[i], f = D.a && free(D.a[i]); let h = gun && k > 0 ? ((i ? D.left : D.right) ? spot(i ? D.left : D.right) : grip(i ? H.l : H.r)) : f; if (f && k > 0 && k < 1) h = blend(f, h, k); const y = pcNorm(h.y); return { w: h.w, y, z: h.z, e: rsMix(f && f.e ? pcNorm(f.e) : [0, 0, 0], pcNorm([s * (i ? 0.35 : 0.62), -0.15, -0.75]).map((v, j) => v - 0.75 * y[j]), k) }; });
         hands.forEach((h, i) => {
             const s = i ? -1 : 1, b = RB.arm + 3 * i, p0 = jt(b), e0 = jt(b + 1), w0 = jt(b + 2), r1 = pcSub(e0, p0), r2 = pcSub(w0, e0), l1 = Math.hypot(...r1), l2 = Math.hypot(...r2), side = v => [v[0] * s, v[1], v[2]], tip = side([0.55, -0.62, 0.55]);
             // However suddenly he is told something else, a hand takes its time.
@@ -482,8 +491,8 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         for (let b = 0; b < J.length; b++) { const m = turned(R[b]).map(v => v * size), t = out(T[b]), f = rbVec(m, jt(b)); for (let i = 0; i < 3; i++) { const k = at + b * 12 + i * 4; o[k] = m[i * 3]; o[k + 1] = m[i * 3 + 1]; o[k + 2] = m[i * 3 + 2]; o[k + 3] = t[i] - f[i]; } }
         // What is in his hands.
         const L = q.held = [], thing = (mesh, h, i) => { const G = RS_HAND[mesh === 'nade' ? 'nade' : 'knife'], y = pcNorm(G.y), z = pcNorm(pcSub(G.z, y.map(v => v * pcDot(G.z, y)))), a = [pcCross(y, z), y, z], Y1 = h.y, Z1 = pcNorm(pcSub(h.z, Y1.map(v => v * pcDot(h.z, Y1)))), b = [pcCross(Y1, Z1), Y1, Z1], m = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => b[0][r] * a[0][c] + b[1][r] * a[1][c] + b[2][r] * a[2][c])); L.push({ mesh, p: out(h.at.map((v, k) => v - rbVec(m, G.w)[k] / size)), m: turned(m), s: 1 }); };
-        if (gun) { const name = 'mate-' + D.arm; L.push({ mesh: name + (D.empty ? '-open' : ''), p: out(gun.o), m: turned(gun.m), s: 1, gun: true }); if (D.mag) { const g = RG_GRASP[D.arm + '+'], h = hands[1], y = pcNorm(g.y), z = pcNorm(pcSub(g.z, y.map(v => v * pcDot(g.z, y)))), a = [pcCross(y, z), y, z], Z1 = pcNorm(pcSub(h.z, h.y.map(v => v * pcDot(h.z, h.y)))), b = [pcCross(h.y, Z1), h.y, Z1], m = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => b[0][r] * a[0][c] + b[1][r] * a[1][c] + b[2][r] * a[2][c])); L.push({ mesh: name + '-mag', p: out(h.at.map((v, k) => v - rbVec(m, g.w)[k] / size)), m: turned(m), s: 1 }); } }
-        if (nade && D.nade) thing('nade', hands[0]); if (D.knife) thing('mate-knife', hands[1]); q.top = out(add(T[RB.head], R[RB.head], [0, 0, 0.24]));
+        if (gun) { const name = 'mate-' + D.arm; L.push({ mesh: name + (D.empty ? '-open' : ''), p: out(gun.o), m: turned(gun.m), s: 1, gun: true }); (D.more || []).forEach(([n, r, v]) => L.push({ mesh: name + n, p: out(add(gun.o, gun.m, v.map(x => x / size))), m: turned(rbMul(gun.m, r)), s: 1, gun: true })); if (D.mag) { const g = RG_GRASP[D.arm + '+'], h = hands[1], y = pcNorm(g.y), z = pcNorm(pcSub(g.z, y.map(v => v * pcDot(g.z, y)))), a = [pcCross(y, z), y, z], Z1 = pcNorm(pcSub(h.z, h.y.map(v => v * pcDot(h.z, h.y)))), b = [pcCross(h.y, Z1), h.y, Z1], m = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => b[0][r] * a[0][c] + b[1][r] * a[1][c] + b[2][r] * a[2][c])); L.push({ mesh: name + '-mag', p: out(h.at.map((v, k) => v - rbVec(m, g.w)[k] / size)), m: turned(m), s: 1 }); } }
+        if (nade && D.nade) thing('nade', hands[0]); if (D.knife) thing('mate-knife', hands[1]); q.top = out(add(T[RB.head], R[RB.head], [0, 0, 0.24])); q.legs = RS_LOOK[q.mate || 0].cloth || 0;
     }
 
     // ── What he holds ─────────────────────────────────────────────────
@@ -506,8 +515,9 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     const RS_ARMS = ['smg', 'pistol', 'shotgun', 'rifle'], RS_FAR = 8;
     function rsArm(G, kind) {
         const gl = G.gl, up = (name, m) => { rglMesh(G, name, m.all, [[0, 3], [1, 3], [2, 1], [3, 4], [4, 3]]); const M = G.mesh[name]; gl.bindVertexArray(M.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.at, gl.STATIC_DRAW); gl.bindVertexArray(null); M.body = m.at.length; G.arms[name] = 'made'; }, name = 'mate-' + kind;
-        if (kind === 'knife') { up(name, rsThin(rgGunBody('knife'), 0.0015, p => p === 0)); return; }
-        const C = rgGunBody(kind).C; C.shade(0, [0, 1, 2, 6]); const m = C.done(); up(name, rsThin(m, 0.0032, p => p !== 7)); up(name + '-open', rsThin(m, 0.0032, p => p !== 7 && p !== 2)); up(name + '-mag', rsThin(m, 0.0032, p => p === 2)); up(name + '-far', rsThin(m, 0.0110, p => p !== 7));
+        if (kind === 'knife') { up(name, rsThin(rgGunBody('knife'), 0.0015, p => p === 0)); return; } if (rgSawMate(kind, up)) return;
+        // Without the marks of worn edges: thinned, they would make it silver all over.
+        const C = rgGunBody(kind).C; C.shade(0, [0, 1, 2, 6]); const m = C.done(); for (let j = 10; j < m.all.length; j += m.wide) m.all[j] %= 2; up(name, rsThin(m, 0.0032, p => p !== 7)); up(name + '-open', rsThin(m, 0.0032, p => p !== 7 && p !== 2)); up(name + '-mag', rsThin(m, 0.0032, p => p === 2)); up(name + '-far', rsThin(m, 0.0110, p => p !== 7));
     }
     // What the teammates in list hold, for cam.things, after rblCrowd has posed them, the nearest first. eye: where from; ease: how much detail the bodies get (G.body.ease).
     function rsThings(list, eye, ease = 0) {
@@ -532,7 +542,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         };
         const all = list.filter(q => q.mate !== undefined && !q.dead).map(q => { const down = q.down > 0, top = q.top || [q.x, q.y, (q.z || 0) + 1.9], at = project(down ? [top[0], top[1], Math.max(top[2], (q.z || 0) + 0.7)] : top); return { q, down, at, d: Math.hypot(q.x - project.eye[0], q.y - project.eye[1]), seen: at[2] > 0.2 && at[0] > -10 * u && at[0] < W + 10 * u && at[1] > -40 * u && at[1] < H + 10 * u }; }).sort((a, b) => a.d - b.d);
         // The nearest keeps his place; a name that would lie on his goes over it, or, at the picture's edge, under it. The count above, the lists in the corners and what is announced stay free.
-        const say = typeof rgS === 'object' && rgS.say; c.font = '700 ' + 40 * u + 'px ' + T.font; const wide = say ? Math.min(W - 24, c.measureText(say.text).width) / 2 + 4 * u : 0, taken = say ? [[W / 2 - wide, W / 2 + wide, H * 0.3 - 34 * u, H * 0.3 + 32 * u]] : [], edge = [0, 0], big = W > 520 * u, on = (a, b, p, q) => taken.find(v => a < v[1] && b > v[0] && p < v[3] && q > v[2]); all.filter(m => m.seen).concat(all.filter(m => !m.seen)).forEach(({ q, down, at, d, seen }) => {
+        const say = typeof rgS === 'object' && rgS.say; c.font = '700 ' + 40 * u + 'px ' + T.font; const wide = say ? Math.min(W - 24, c.measureText(say.text).width) / 2 + 4 * u : 0, map = typeof rgS === 'object' && rgS.mapBox, taken = (say ? [[W / 2 - wide, W / 2 + wide, H * 0.3 - 34 * u, H * 0.3 + 32 * u]] : []).concat(map ? [map] : []), edge = [0, 0], big = W > 520 * u, on = (a, b, p, q) => taken.find(v => a < v[1] && b > v[0] && p < v[3] && q > v[2]); all.filter(m => m.seen).concat(all.filter(m => !m.seen)).forEach(({ q, down, at, d, seen }) => {
             const L = RS_LOOK[q.mate], [, , z, side] = at, pad = 30 * u, name = q.name || L.name, secs = Math.ceil(q.bleed || 0) + ' s';
             if (seen) {
                 // Seen: smaller and fainter the further he is, and out of the way where you aim.

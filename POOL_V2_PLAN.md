@@ -3565,7 +3565,7 @@ it tries, sees that, and goes back to sharp. `render-verify.js` runs the rule on
   ringing (slate, rails, cue, leather), a scrape of noise; then the room's echo. No two are alike, and none costs over 3 ms.
 - Each is placed by where it happens on the table as the camera sees it. The physics' contact times are kept, so a break is a
   crackle of the hits it really has, spread over the milliseconds they take.
-- Balls roll audibly, chalk squeaks, the rack rattles, the pub has talk, glasses and a slow blues trio. The pub fades out when
+- Balls roll audibly, chalk squeaks, the rack rattles, the pub has a slow blues trio (its talk, glasses and applause went on 2026-12-25, at the user's request; a win is a soft chord). The pub fades out when
   nobody has touched the table for 25 s. ⚙️ has Room Sounds beside Game Sounds.
 - A soft ceiling, not the browser's compressor: that one flattens a click to a sixth.
 - `sound-board.html` has every sound on a button.

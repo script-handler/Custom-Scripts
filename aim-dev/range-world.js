@@ -68,8 +68,8 @@
         faces.forEach((f, i) => {
             const ea = 0.5 / (f.w - 1), eb = 0.5 / (f.h - 1);
             [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]].forEach(([a, b]) => {
-                out.push(...f.at(a, b), ...f.n, f.m, (f.x + 0.5 + a * (f.w - 1)) / N, (f.y + 0.5 + b * (f.h - 1)) / N, ...f.uv(a, b));
-                bake.push(...f.at(a ? 1 + ea : -ea, b ? 1 + eb : -eb), ...f.n, f.m, (f.x + a * f.w) / N, (f.y + b * f.h) / N);
+                const n = f.n.call ? f.n(a, b) : f.n; out.push(...f.at(a, b), ...n, f.m, (f.x + 0.5 + a * (f.w - 1)) / N, (f.y + 0.5 + b * (f.h - 1)) / N, ...f.uv(a, b));
+                bake.push(...f.at(a ? 1 + ea : -ea, b ? 1 + eb : -eb), ...n, f.m, (f.x + a * f.w) / N, (f.y + b * f.h) / N);
             });
             if (!i) floor = [(f.x + 0.5) / N, (f.y + 0.5) / N, (f.w - 1) / N / sizeX, (f.h - 1) / N / sizeY];
         });
@@ -314,16 +314,17 @@
     // Made in steps, a step a frame: the gun, then each arm. done(mesh) at the end.
     function rgGunMesh(kind) { let m; rgGunSteps(kind, x => { m = x; }).forEach(f => f()); return m; }
     function rgGunSteps(kind, done) {
-        if (kind === 'nade') return rgNadeSteps(done);
+        if (kind === 'nade') return rgNadeSteps(done); if (kind === 'saw') return rgSawSteps(done); if (typeof RL_MADE === 'object' && RL_MADE[kind]) return [() => done(RL_MADE[kind]())];
         kind = { boltw: 'bolt' }[kind] || kind; const B = {}, H = RG_GRASP[kind], K = RG_GRASP[kind + '+'], all = [0, 1, 2, 3, 5, 6]; if (kind === 'knife') return [() => done(rgGunBody(kind))];
         const arm = (part, by, f) => () => { const C = B.C, n = C.count(); if (part === 4) C.load = n; C.part = part; f(C); C.part = 0; C.shade(n, by); };
         // Whose hands: on the grip, on the fore-end, and the one that loads.
         return [() => { Object.assign(B, rgGunBody(kind)); B.C.shade(0, [0, 1, 2, 6]); },
-            arm(5, all, C => rgArm(C, 1, [0.004, -0.139, kind === 'pistol' ? -0.03 : -0.036], [0.33, 0.93, 0.1], [0.9, -0.36, 0.2], B.near, { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] })),
+            arm(5, all, C => rgArm(C, 1, [kind === 'lynx' ? 0.013 : 0.004, -0.139, kind === 'pistol' ? -0.03 : -0.036], [0.33, 0.93, 0.1], [0.9, -0.36, 0.2], B.near, { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] })),
             arm(3, all, C => rgArm(C, -1, H.w, H.y, H.z, B.fore, { seat: H.seat, thumb: H.thumb, nail: H.nail || [-0.75, -0.2, 0.6], watch: RG_WATCH })),
             arm(4, [2, 4, 7], C => rgArm(C, K.s || -1, K.w, K.y, K.z, K.on, { thumb: K.thumb, bend: K.bend, nail: K.nail || [-0.6, -0.4, 0.6], watch: K.s ? null : RG_WATCH })), () => done(B.C.done())];
     }
     function rgGunBody(kind) {
+        if (kind === 'saw') return rgSawBody(rgClay());
         const C = rgClay(), { bar, plate, slab, round, frame, rod, chain, tube } = C, both = f => [-1, 1].forEach(f), row = (n, f) => { for (let i = 0; i < n; i++) f(i); };
         const steel = '#4A4D55', black = '#1D1E22', grey = '#2C2D33', hole = '#060608', brass = '#B98A3C', smg = kind === 'smg', bolt = kind === 'bolt', lynx = kind === 'lynx', rifle = kind === 'rifle', shot = kind === 'shotgun', in_ = (p, f) => { const o = C.part; C.part = p; f(); C.part = o; };
         C.mid = [[0, 0, 0], [0, 0, 0], [0, 0.05, -0.02], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
