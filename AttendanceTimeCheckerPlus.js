@@ -187,6 +187,32 @@
     let currentGame = 'snake';
 
 
+    let tetrisCanvas, tetrisCtx;
+    let tetrisBoard = [];
+    let tetrisCurrentPiece = null;
+    let tetrisNextPiece = null;
+    let tetrisBag = []; // 7-bag randomizer queue (Fisher-Yates shuffled indices)
+    let tetrisScore = 0;
+    let tetrisHighScore = 0;
+    let tetrisLines = 0;
+    let tetrisLevel = 1;
+    let tetrisGameRunning = false;
+    let tetrisGameOver = false;
+    let tetrisLastDrop = 0;
+    let tetrisAnimFrame = null;
+    const TETRIS_COLS = 10;
+    const TETRIS_ROWS = 20;
+    const TETRIS_CELL = 18;
+    const TETRIS_PIECES = [
+        { shape: [[1,1,1,1]], color: '#00f0ff' },           // I
+        { shape: [[1,1],[1,1]], color: '#f0f000' },          // O
+        { shape: [[0,1,0],[1,1,1]], color: '#a000f0' },      // T
+        { shape: [[0,1,1],[1,1,0]], color: '#00f000' },      // S
+        { shape: [[1,1,0],[0,1,1]], color: '#f00000' },      // Z
+        { shape: [[1,0,0],[1,1,1]], color: '#f0a000' },      // J
+        { shape: [[0,0,1],[1,1,1]], color: '#0000f0' },      // L
+    ];
+
     let quotesArray = []; // the desk card's quotes (customQuotes)
 
     // A level-1 record. loadUserXP lays a saved one over it: a field that is missing or falsy
@@ -463,6 +489,8 @@
         if (!scrGaps) { scrGaps = []; let was = 0; const f = t => { if (was) scrGaps.push(t - was); was = t; if (scrGaps.length < 60) requestAnimationFrame(f); else scrBeat = 0.9 * Math.max(4, scrGaps.sort((a, b) => a - b)[6]); }; requestAnimationFrame(f); }
         return scrBeat || 16.67;
     }
+
+    let tetrisLastFrameMs = 0;
 
     // localStorage, read safely: a missing or corrupt value gives the fallback, never a throw.
     function lsJSON(key, fallback) {
@@ -2356,7 +2384,7 @@
 
     let prayerCount = 0;
 
-    // ═══ GAME KIT: what Snake, Breakout, Tetris and the tasbih draw with (snake-dev/load.js takes it from here) ═══
+    // ═══ GAME KIT: what Snake, Breakout and the tasbih draw with (snake-dev/load.js takes it from here) ═══
     // Boards are 368 × 368 units on any screen. What stays the same from frame to frame is a picture (gkPic), drawn once.
     const GK_N = 368, GK_PINK = '#FF4F8B', gkFont = (px, w = 600) => `${w} ${px}px Sora, system-ui, sans-serif`;
     const gkClamp = (v, atLeast, atMost) => Math.max(atLeast, Math.min(atMost, v)), gkOut = p => 1 - (1 - p) ** 3, gkStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2415,36 +2443,6 @@
     }
     // #RRGGBB with white (t > 0) or black (t < 0) in it.
     const gkTone = (hex, t) => '#' + [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(t > 0 ? v + (255 - v) * t : v * (1 + t)).toString(16).padStart(2, '0'); }).join('');
-    // Evening, night, morning, a green dusk, a level each: sky from the top, its middle, the horizon, the light, the sea, what stands before it.
-    const GK_SKIES = [['#1A1238', '#5A2560', '#EE6F5C', '#FFC27C', '#3B1C4C', '#120A20'], ['#070A1C', '#121B44', '#2D4380', '#DCE6FF', '#0D1838', '#04060F'],
-        ['#142338', '#2F5674', '#EBA08A', '#FFE2B6', '#1D3D52', '#0A141E'], ['#0D1A24', '#134A50', '#4DAE94', '#DDFBE4', '#0D3036', '#050F12']];
-    function gkSky(g, [top, mid, low, sun, sea, dark]) {
-        const N = GK_N, H = 276, grad = (y0, y1, ...cs) => { const l = g.createLinearGradient(0, y0, 0, y1); cs.forEach((c, i) => l.addColorStop(i / (cs.length - 1), c)); return l; };
-        let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-        g.fillStyle = grad(0, H, top, mid, low); g.fillRect(0, 0, N, H);
-        for (let i = 0; i < 46; i++) { g.globalAlpha = 0.15 + rnd() * 0.4; g.fillStyle = '#FFFFFF'; const y = rnd() * 130; g.fillRect(rnd() * N, y, 1, 1); }
-        g.globalAlpha = 1; gkGlow(g, 238, H - 14, 130, sun, 0.75); g.fillStyle = sun; g.beginPath(); g.arc(238, H - 12, 34, 0, 7); g.fill();
-        g.fillStyle = grad(H, N, sea, dark); g.fillRect(0, H, N, N - H);
-        for (let i = 0; i < 60; i++) { const y = H + 3 + rnd() * rnd() * 88, w = 6 + rnd() * 30 + (y - H) * 0.35; g.globalAlpha = 0.5 * (1 - (y - H) / 100) * rnd(); g.fillStyle = sun; g.fillRect(238 - w / 2 + (rnd() - 0.5) * 26, y, w, 1.1); }
-        g.globalAlpha = 1;
-        // The town on the far shore, a few windows lit.
-        for (let x = 0; x < N;) { const w = 9 + rnd() * 17, h = x > 190 && x < 286 ? 3 + rnd() * 7 : 10 + rnd() * rnd() * 58; g.fillStyle = dark; g.globalAlpha = 0.86; g.fillRect(x, H - h, w, h); g.fillStyle = sun; for (let q = 0; q < h * w / 60; q++) { g.globalAlpha = 0.25 + rnd() * 0.45; g.fillRect(x + 2 + rnd() * (w - 5), H - h + 3 + rnd() * (h - 5), 1.3, 1.3); } x += w + (rnd() < 0.3 ? 5 : 0); }
-        g.globalAlpha = 1;
-        // Palms: a bent trunk, eight leaves with their fringe hanging.
-        const palm = (x, y, h, lean) => {
-            const tx = x + lean, ty = y - h; g.strokeStyle = g.fillStyle = dark; g.lineCap = 'round';
-            for (let i = 0; i < 14; i++) { const p = i / 14, q = (i + 1) / 14, X = t => x + lean * t * t; g.lineWidth = 5.5 - 3 * p; g.beginPath(); g.moveTo(X(p), y - h * p); g.lineTo(X(q), y - h * q); g.stroke(); }
-            for (let i = 0; i < 8; i++) {
-                const a = -2.97 + i * 0.4, L = h * (0.36 + 0.07 * rnd()), ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.5 + L * 0.42, cx = tx + Math.cos(a) * L * 0.6, cy = ty + Math.sin(a) * L * 0.75 - 4;
-                for (let q = 0.12; q < 1; q += 0.045) { const u = 1 - q, bx = u * u * tx + 2 * u * q * cx + q * q * ex, by = u * u * ty + 2 * u * q * cy + q * q * ey, f = 11 * Math.sin(q * 2.9) + 2; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a) * f * 0.35, by + f); g.stroke(); }
-                g.lineWidth = 1.8; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(cx, cy, ex, ey); g.stroke();
-            }
-        };
-        palm(16, 300, 128, 34); palm(352, 296, 92, -22); g.fillStyle = dark; g.beginPath(); g.ellipse(6, 302, 62, 12, 0, 0, 7); g.ellipse(362, 298, 46, 9, 0, 0, 7); g.fill();
-        g.fillStyle = grad(0, N, 'rgba(6,5,16,.52)', 'rgba(6,5,16,.36)', 'rgba(6,5,16,.2)', 'rgba(6,5,16,.4)'); g.fillRect(0, 0, N, N);      // so that the bricks and the ball stand out
-    }
-    // The sky of a level, k pixels to a unit; the last one made is kept.
-    function gkSkyAt(level, k) { const i = (level - 1) % GK_SKIES.length, id = i + '|' + k; if (gkSkyAt.id !== id) Object.assign(gkSkyAt, { id, pic: gkPic(GK_N, GK_N, k, g => gkSky(g, GK_SKIES[i])) }); return gkSkyAt.pic; }
     // ═══ END GAME KIT ═══
 
     // ═══ BREAKOUT ═══
@@ -2460,6 +2458,9 @@
     // Power-ups: icon, colour, seconds, how often.
     const BRK_PU = { wide: ['widen', '#4FD0A5', 7, 10], tiny: ['narrow', '#FF5A6E', 5, 5], multi: ['multiball', '#FFC85C', 0, 8], slow: ['snow', '#7CC4FF', 6, 8], fast: ['bolt', '#FF7EB0', 4, 5],
         life: ['heart', '#FF4F7B', 0, 6], sticky: ['sticky', '#9A7BFF', 8, 7], laser: ['laser', '#FF7EB0', 8, 7], fire: ['hard', '#FF8A4C', 6, 5], blast: ['burst', '#FFC85C', 6, 5] };
+    // Evening, night, morning, a green dusk, a level each: sky from the top, its middle, the horizon, the light, the sea, what stands before it.
+    const BRK_SKIES = [['#1A1238', '#5A2560', '#EE6F5C', '#FFC27C', '#3B1C4C', '#120A20'], ['#070A1C', '#121B44', '#2D4380', '#DCE6FF', '#0D1838', '#04060F'],
+        ['#142338', '#2F5674', '#EBA08A', '#FFE2B6', '#1D3D52', '#0A141E'], ['#0D1A24', '#134A50', '#4DAE94', '#DDFBE4', '#0D3036', '#050F12']];
     const brkS = { cv: null, ctx: null, off: null, raf: 0, on: false, paused: false, over: 0, score: 0, best: 0, lives: 3, level: 1, pad: { x: 184, w: 66, to: 184, v: 0, hit: 0 }, wall: [], balls: [], drops: [], shots: [], bits: [], pops: [], fx: {}, pics: {} };
 
     function initBreakoutGame() {
@@ -2468,7 +2469,7 @@
         brkS.off?.abort(); brkS.off = new AbortController(); const o = { signal: brkS.off.signal };
         window.addEventListener('pointermove', e => { brkS.mx = e.clientX; }, o);           // on the window: the paddle follows a hand that leaves the board
         cv.addEventListener('pointerdown', e => { brkS.mx = e.clientX; brkPress(); }, o);
-        document.addEventListener('keydown', e => brkKey(e, true), o); document.addEventListener('keyup', e => brkKey(e, false), o); window.addEventListener('blur', () => { brkS.dir = 0; }, o);
+        document.addEventListener('keydown', e => brkKey(e, true), o); document.addEventListener('keyup', e => brkKey(e, false), o);
         document.addEventListener('visibilitychange', () => { if (document.hidden) brkPause(true); }, o);
         gkSharp(cv, () => { brkS.pics = {}; brkDraw(0); });
         resetBreakoutGame();
@@ -2591,6 +2592,31 @@
 
     // ── Picture ──
     function brkPic(id, w, h, draw) { return brkS.pics[id] || (brkS.pics[id] = gkPic(w, h, brkS.cv.k, draw)); }
+    function brkSky(g, [top, mid, low, sun, sea, dark]) {
+        const N = GK_N, H = 276, grad = (y0, y1, ...cs) => { const l = g.createLinearGradient(0, y0, 0, y1); cs.forEach((c, i) => l.addColorStop(i / (cs.length - 1), c)); return l; };
+        let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        g.fillStyle = grad(0, H, top, mid, low); g.fillRect(0, 0, N, H);
+        for (let i = 0; i < 46; i++) { g.globalAlpha = 0.15 + rnd() * 0.4; g.fillStyle = '#FFFFFF'; const y = rnd() * 130; g.fillRect(rnd() * N, y, 1, 1); }
+        g.globalAlpha = 1; gkGlow(g, 238, H - 14, 130, sun, 0.75); g.fillStyle = sun; g.beginPath(); g.arc(238, H - 12, 34, 0, 7); g.fill();
+        g.fillStyle = grad(H, N, sea, dark); g.fillRect(0, H, N, N - H);
+        for (let i = 0; i < 60; i++) { const y = H + 3 + rnd() * rnd() * 88, w = 6 + rnd() * 30 + (y - H) * 0.35; g.globalAlpha = 0.5 * (1 - (y - H) / 100) * rnd(); g.fillStyle = sun; g.fillRect(238 - w / 2 + (rnd() - 0.5) * 26, y, w, 1.1); }
+        g.globalAlpha = 1;
+        // The town on the far shore, a few windows lit.
+        for (let x = 0; x < N;) { const w = 9 + rnd() * 17, h = x > 190 && x < 286 ? 3 + rnd() * 7 : 10 + rnd() * rnd() * 58; g.fillStyle = dark; g.globalAlpha = 0.86; g.fillRect(x, H - h, w, h); g.fillStyle = sun; for (let q = 0; q < h * w / 60; q++) { g.globalAlpha = 0.25 + rnd() * 0.45; g.fillRect(x + 2 + rnd() * (w - 5), H - h + 3 + rnd() * (h - 5), 1.3, 1.3); } x += w + (rnd() < 0.3 ? 5 : 0); }
+        g.globalAlpha = 1;
+        // Palms: a bent trunk, eight leaves with their fringe hanging.
+        const palm = (x, y, h, lean) => {
+            const tx = x + lean, ty = y - h; g.strokeStyle = g.fillStyle = dark; g.lineCap = 'round';
+            for (let i = 0; i < 14; i++) { const p = i / 14, q = (i + 1) / 14, X = t => x + lean * t * t; g.lineWidth = 5.5 - 3 * p; g.beginPath(); g.moveTo(X(p), y - h * p); g.lineTo(X(q), y - h * q); g.stroke(); }
+            for (let i = 0; i < 8; i++) {
+                const a = -2.97 + i * 0.4, L = h * (0.36 + 0.07 * rnd()), ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.5 + L * 0.42, cx = tx + Math.cos(a) * L * 0.6, cy = ty + Math.sin(a) * L * 0.75 - 4;
+                for (let q = 0.12; q < 1; q += 0.045) { const u = 1 - q, bx = u * u * tx + 2 * u * q * cx + q * q * ex, by = u * u * ty + 2 * u * q * cy + q * q * ey, f = 11 * Math.sin(q * 2.9) + 2; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a) * f * 0.35, by + f); g.stroke(); }
+                g.lineWidth = 1.8; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(cx, cy, ex, ey); g.stroke();
+            }
+        };
+        palm(16, 300, 128, 34); palm(352, 296, 92, -22); g.fillStyle = dark; g.beginPath(); g.ellipse(6, 302, 62, 12, 0, 0, 7); g.ellipse(362, 298, 46, 9, 0, 0, 7); g.fill();
+        g.fillStyle = grad(0, N, 'rgba(6,5,16,.52)', 'rgba(6,5,16,.36)', 'rgba(6,5,16,.2)', 'rgba(6,5,16,.4)'); g.fillRect(0, 0, N, N);      // so that the bricks and the ball stand out
+    }
     // A brick by its colour, its hits left and what it took at first: plated with two or three, cracked once hit.
     function brkTile(g, col, hp, max) {
         const w = BRK.w, h = BRK.h, box = (i, r) => { g.beginPath(); g.roundRect(i, i, w - 2 * i, h - 2 * i, r); }, l = g.createLinearGradient(0, 0, 0, h);
@@ -2604,10 +2630,10 @@
     }
     function brkDraw(dt) {
         const g = brkS.ctx, N = GK_N, F = brkS.fx, P = brkS.pad; if (!g) return;
-        const k = brkS.cv.k, live = brkS.on && !brkS.over;
+        const k = brkS.cv.k, sky = (brkS.level - 1) % BRK_SKIES.length, live = brkS.on && !brkS.over;
         brkS.shake = Math.max(0, brkS.shake - dt * 5); const q = gkStill() ? 0 : brkS.shake * 2.5;
         g.setTransform(k, 0, 0, k, (Math.random() - 0.5) * q * k, (Math.random() - 0.5) * q * k);
-        g.drawImage(gkSkyAt(brkS.level, k), 0, 0, N, N);
+        g.drawImage(brkPic('sky' + sky, N, N, c => brkSky(c, BRK_SKIES[sky])), 0, 0, N, N);
         brkS.wall.forEach((w, i) => {
             if (!w) return; const r = Math.floor(i / 10), [x, y] = brkAt(i), p = brkS.on ? gkOut(gkClamp(brkS.born * 2.6 - r * 0.12, 0, 1)) : 1;     // a new wall comes down row by row
             w.lit = Math.max(0, w.lit - dt * 8); g.globalAlpha = p;
@@ -3091,7 +3117,7 @@
     const SFX_HITS = {
         ready: [[1, 0.0001, 'lowpass', 100, 1]],             // at a game's start: opening the sound takes a frame, not the first hit's
         edge: [[14, 0.06, 'bandpass', 900, 1.2]], paddle: [[34, 0.2, 'lowpass', 520, 0.9], [12, 0.07, 'bandpass', 1700, 1]], chip: [[18, 0.11, 'bandpass', 2300, 1.5]], smash: [[26, 0.17, 'bandpass', 1200, 0.9], [80, 0.045, 'highpass', 3400, 0.7, 10]],
-        catch: [[60, 0.1, 'bandpass', 1500, 0.8], [90, 0.08, 'bandpass', 2600, 0.8, 45]], shot: [[40, 0.06, 'bandpass', 3000, 0.8]], thud: [[70, 0.3, 'lowpass', 240, 0.9], [18, 0.09, 'bandpass', 1300, 1]], blast: [[230, 0.3, 'lowpass', 260, 0.8], [90, 0.1, 'bandpass', 900, 0.7]], lost: [[300, 0.22, 'lowpass', 190, 0.7]],
+        catch: [[60, 0.1, 'bandpass', 1500, 0.8], [90, 0.08, 'bandpass', 2600, 0.8, 45]], shot: [[40, 0.06, 'bandpass', 3000, 0.8]], blast: [[230, 0.3, 'lowpass', 260, 0.8], [90, 0.1, 'bandpass', 900, 0.7]], lost: [[300, 0.22, 'lowpass', 190, 0.7]],
         won: [[70, 0.1, 'bandpass', 1300, 0.8], [80, 0.1, 'bandpass', 2000, 0.8, 80], [160, 0.09, 'highpass', 2800, 0.7, 160]], bite: [[22, 0.15, 'bandpass', 1100, 1.1], [26, 0.1, 'bandpass', 1700, 1.1, 38]], crash: [[170, 0.26, 'lowpass', 300, 0.8], [60, 0.08, 'bandpass', 1100, 0.8]]
     };
     // k: how hard (0–1); where: { pan, far, at }, for the sounds that have a place.
@@ -4264,181 +4290,385 @@
     }
     // ═══ END KEYSTORM ENGINE ═══
 
-    // ═══ TETRIS ═══
-    // The well is a glass case in one-point perspective before the evening sky, the blocks are boxes in it, and the eye leans after the piece.
-    // By time, like Breakout. Bags of seven, three to come, one on hold; a piece that has touched down can still be moved for half a second.
-    const TET = { x: 94, y: 5, c: 18, deep: 0.15 };
-    // [box, cells in it, colour]; the last is what the stack turns to at the end.
-    const TET_KINDS = [['....####', '#37C4EA'], ['####', '#FFC85C'], ['.#.###', '#A47BFF'], ['.####.', '#4FD0A5'], ['##..##', '#FF4F7B'], ['#..###', '#5C8DFF'], ['..####', '#FF9A52'], ['', '#565C74']]
-        .map(([s, col]) => { const n = { 8: 4, 4: 2 }[s.length] || 3; return [n, [...s].flatMap((c, i) => (c === '#' ? [[i % n, Math.floor(i / n)]] : [])), col]; });
-    const tetS = { cv: null, ctx: null, off: null, raf: 0, on: false, paused: false, over: 0, score: 0, best: 0, lines: 0, level: 1, grid: [], next: [], bag: [], keys: new Set(), bits: [], pics: {}, eye: 5 };
-
     function initTetrisGame() {
-        const cv = tetS.cv = document.getElementById('tetris-canvas'); if (!cv) return;
-        tetS.ctx = cv.getContext('2d'); tetS.best = loadTetrisHighScore();
-        tetS.off?.abort(); tetS.off = new AbortController(); const o = { signal: tetS.off.signal };
-        document.addEventListener('keydown', e => tetKey(e, true), o); document.addEventListener('keyup', e => tetKey(e, false), o);
-        window.addEventListener('blur', () => { tetS.keys.clear(); tetS.dir = 0; tetS.soft = false; }, o);          // the key that goes up elsewhere is not heard
-        document.addEventListener('visibilitychange', () => { if (document.hidden) tetPause(true); }, o);
-        cv.onclick = () => { if (!tetS.on || tetS.paused) startTetrisGame(); };
-        gkSharp(cv, () => { tetS.pics = {}; tetDraw(0); });
+        tetrisCanvas = document.getElementById('tetris-canvas');
+        if (!tetrisCanvas) return;
+        tetrisCtx = tetrisCanvas.getContext('2d');
+        tetrisHighScore = loadTetrisHighScore();
         resetTetrisGame();
+        document.addEventListener('keydown', handleTetrisKey);
     }
-    function leaveTetrisGame() { cancelAnimationFrame(tetS.raf); tetS.on = false; tetS.off?.abort(); }
+
+    function handleTetrisKey(e) {
+        if (currentGame !== 'tetris' || !tetrisGameRunning || tetrisGameOver) return;
+        switch (e.key) {
+            case 'ArrowLeft':  e.preventDefault(); moveTetris(-1, 0); break;
+            case 'ArrowRight': e.preventDefault(); moveTetris(1, 0); break;
+            case 'ArrowDown':  e.preventDefault(); moveTetris(0, 1); break;
+            case 'ArrowUp':    e.preventDefault(); rotateTetris(); break;
+            case ' ':          e.preventDefault(); hardDropTetris(); break;
+        }
+    }
+
     function resetTetrisGame() {
-        cancelAnimationFrame(tetS.raf); tetS.keys.clear();
-        Object.assign(tetS, { on: false, paused: false, over: 0, score: 0, lines: 0, level: 1, was: 0, dir: 0, soft: false, das: 0, thump: 0, p: null, kept: null, swapped: false, clear: null, streak: null, word: null, sag: {}, next: [], bag: [], bits: [], eye: 5,
-            grid: Array.from({ length: 20 }, () => Array(10).fill(null)) });
-        tetBoard(); tetDraw(0);
+        tetrisBoard = Array.from({ length: TETRIS_ROWS }, () => Array(TETRIS_COLS).fill(0));
+        tetrisScore = 0;
+        tetrisLines = 0;
+        tetrisLevel = 1;
+        tetrisGameRunning = false;
+        tetrisGameOver = false;
+        tetrisCurrentPiece = null;
+        tetrisNextPiece = null;
+        tetrisBag = []; // reset the 7-bag so each new game starts fresh
+        if (tetrisAnimFrame) { cancelAnimationFrame(tetrisAnimFrame); tetrisAnimFrame = null; }
+        updateTetrisScoreDisplay();
+        if (tetrisCtx) drawTetrisFrame();
     }
+
     function startTetrisGame() {
-        if (tetS.on && !tetS.over) return tetPause(!tetS.paused);
-        resetTetrisGame(); tetS.on = true; tetNext(); tetS.raf = requestAnimationFrame(tetFrame); tetBoard(); sfxPlay('ready');
-    }
-    function tetPause(on) {
-        if (!tetS.on || tetS.over || tetS.paused === on) return;
-        tetS.paused = on; tetS.was = tetS.dir = 0; tetS.soft = false; tetS.keys.clear(); cancelAnimationFrame(tetS.raf);
-        if (on) tetDraw(0); else tetS.raf = requestAnimationFrame(tetFrame);
-        tetBoard();
-    }
-    const TET_KEYS = { arrowleft: -1, a: -1, arrowright: 1, d: 1, arrowdown: 'soft', s: 'soft', arrowup: 'turn', w: 'turn', x: 'turn', z: 'back', ' ': 'drop', c: 'hold', shift: 'hold' };
-    function tetKey(e, down) {
-        const S = tetS, act = TET_KEYS[e.key?.toLowerCase()]; if (!act || !S.on || S.paused || S.over || gkNotOurs(e)) return;
-        e.preventDefault(); if (e.repeat) return;
-        if (act === 'soft') S.soft = down;
-        else if (act === 1 || act === -1) { if (down) S.keys.add(act); else S.keys.delete(act); S.dir = [...S.keys].pop() || 0; S.das = 0; if (down) tetMove(act, 0); }
-        else if (down && S.p && !S.clear) { if (act === 'drop') tetDrop(); else if (act === 'hold') tetHold(); else tetTurn(act === 'turn' ? 1 : -1); }
+        resetTetrisGame();
+        tetrisNextPiece = spawnTetrisPiece();
+        tetrisCurrentPiece = spawnTetrisPiece();
+        tetrisGameRunning = true;
+        tetrisLastDrop = performance.now();
+        tetrisLastFrameMs = 0;
+        tetrisLoop();
     }
 
-    // ── Rules ──
-    function tetHits(p, dx, dy, cells = p.cells) { return cells.some(([x, y]) => { const X = p.x + x + dx, Y = p.y + y + dy; return X < 0 || X > 9 || Y > 19 || (Y >= 0 && tetS.grid[Y][X] !== null); }); }
-    // A bag holds each kind once, shuffled: no long wait for any.
-    function tetDeal() { if (!tetS.bag.length) { tetS.bag = [0, 1, 2, 3, 4, 5, 6]; for (let i = 7; i-- > 1;) { const j = Math.floor(Math.random() * (i + 1)); [tetS.bag[i], tetS.bag[j]] = [tetS.bag[j], tetS.bag[i]]; } } return tetS.bag.pop(); }
-    function tetNext(kind) {
-        while (tetS.next.length < 4) tetS.next.push(tetDeal());
-        const k = kind ?? tetS.next.shift(), [n, cells] = TET_KINDS[k], p = { k, n, cells, x: Math.floor((10 - n) / 2), y: k ? 0 : -1 }; Object.assign(p, { X: p.x, Y: p.y - 0.8 });       // X, Y: where it is drawn, on its way
-        Object.assign(tetS, { p, fall: 0, rest: 0, nudges: 0 }); if (kind == null) tetS.swapped = false;
-        if (tetHits(p, 0, 0)) tetEnd();
-    }
-    // Any move gives a piece that has touched down its half second again, fifteen times at most.
-    function tetMove(dx, dy) {
-        const p = tetS.p; if (!p || tetS.clear || tetHits(p, dx, dy)) return false;
-        p.x += dx; p.y += dy; if (dy) tetS.rest = tetS.nudges = 0; else tetNudge(); return true;
-    }
-    const tetNudge = () => { if (tetS.nudges++ < 15) tetS.rest = 0; };
-    // A turn that does not fit is tried beside its place, one up, and two to the side.
-    function tetTurn(way) {
-        const p = tetS.p, cells = p.cells.map(([x, y]) => (way > 0 ? [p.n - 1 - y, x] : [y, p.n - 1 - x])), fit = [[0, 0], [-way, 0], [way, 0], [0, -1], [-way, -1], [way, -1], [-2 * way, 0], [2 * way, 0], [0, -2]].find(([x, y]) => !tetHits(p, x, y, cells));
-        if (!fit) return; p.cells = cells; p.x += fit[0]; p.y += fit[1]; tetNudge(); sfxPlay('edge', 0);
-    }
-    function tetHold() { const S = tetS, had = S.kept; if (S.swapped) return; S.kept = S.p.k; tetNext(had ?? undefined); S.swapped = true; sfxPlay('catch', 0); }
-    function tetDrop() { const p = tetS.p, from = p.y; while (tetMove(0, 1)); tetS.streak = { p, from, t: 0 }; tetS.thump = 1; p.X = p.x; p.Y = p.y; tetLock(true); }
-    function tetLock(hard) {
-        const S = tetS, p = S.p; S.p = null;
-        if (p.cells.some(([, y]) => p.y + y < 0)) return tetEnd();
-        p.cells.forEach(([x, y]) => { S.grid[p.y + y][p.x + x] = p.k; if (hard) gkBurst(S.bits, TET.x + (p.x + x + 0.5) * TET.c, TET.y + (p.y + y + 1) * TET.c, TET_KINDS[p.k][2], 2, 80); });
-        const rows = S.grid.flatMap((r, i) => (r.every(c => c !== null) ? [i] : [])); sfxPlay(hard ? 'thud' : 'paddle', 0); if (!rows.length) return tetNext();
-        // The rows flash and go before the rest comes down (tetStep). Points as they always were.
-        const pts = [100, 300, 500, 800][rows.length - 1] * S.level, was = S.level; S.score += pts; S.lines += rows.length; S.level = Math.floor(S.lines / 10) + 1;
-        S.clear = { rows, t: 0 }; S.word = { s: ['', 'Double', 'Triple', 'Tetris'][rows.length - 1], pts: '+' + pts, up: S.level > was ? 'Level ' + S.level : '', y: rows[0], t: 0 };
-        rows.forEach(y => S.grid[y].forEach((k, x) => gkBurst(S.bits, TET.x + (x + 0.5) * TET.c, TET.y + (y + 0.5) * TET.c, TET_KINDS[k][2], 2, 150))); sfxPlay('smash', rows.length / 4); if (rows.length > 3 || S.level > was) sfxPlay('won', 0); tetBoard();
-    }
-    function tetEnd() {
-        const S = tetS, high = S.score > S.best; S.p = null; if (high) saveTetrisHighScore(S.best = S.score);
-        S.over = 0.001; S.high = high; sfxPlay('lost'); tetBoard(); awardGameXP('tetris', { score: S.score, lines: S.lines, level: S.level, isHighScore: high });
+    // 7-bag randomizer (modern Tetris standard): every 7 pieces holds exactly one of each shape,
+    // so no long S/Z or I droughts. Plain Math.random() could deal 8+ S/Z with no possible opening.
+    function spawnTetrisPiece() {
+        if (tetrisBag.length === 0) {
+            tetrisBag = [0, 1, 2, 3, 4, 5, 6];
+            for (let i = tetrisBag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [tetrisBag[i], tetrisBag[j]] = [tetrisBag[j], tetrisBag[i]];
+            }
+        }
+        const p = TETRIS_PIECES[tetrisBag.pop()];
+        return {
+            shape: p.shape.map(r => [...r]),
+            color: p.color,
+            x: Math.floor((TETRIS_COLS - p.shape[0].length) / 2),
+            y: 0
+        };
     }
 
-    // ── Time ──
-    function tetFrame(now) {
-        tetS.raf = requestAnimationFrame(tetFrame); const dt = gkPace(tetS, now); if (!dt) return;
-        if (tetS.over) tetS.over += dt; else tetStep(dt);
-        tetDraw(dt);
-        if (tetS.over > 1.3) { cancelAnimationFrame(tetS.raf); tetS.on = false; tetDraw(0); tetBoard(); }
-    }
-    function tetStep(dt) {
-        const S = tetS;
-        if (S.clear) {
-            if ((S.clear.t += dt / 0.26) < 1) return;
-            const gone = S.clear.rows, rest = S.grid.filter((_, i) => !gone.includes(i)), sunk = S.grid.flatMap((_, i) => (gone.includes(i) ? [] : [gone.filter(g => g > i).length]));
-            S.sag = {}; sunk.forEach((n, i) => { if (n) S.sag[i + gone.length] = -n; }); S.grid = [...gone.map(() => Array(10).fill(null)), ...rest]; S.clear = null; S.thump = 0.5; tetNext(); return;
+    function tetrisLoop(now) {
+        if (!tetrisGameRunning) return;
+        tetrisAnimFrame = requestAnimationFrame(tetrisLoop);
+        if (!now) return; // first manual call has no timestamp
+
+        // Timestamp-based drop interval, so frame-rate independent: 20 ms faster a level, floor 300 ms (level 31).
+        const dropInterval = Math.max(300, 900 - (tetrisLevel - 1) * 20);
+        if (now - tetrisLastDrop >= dropInterval) {
+            if (!moveTetris(0, 1)) lockTetrisPiece();
+            tetrisLastDrop = now;
         }
-        // Held to the side: at once (tetKey), then after a sixth of a second every 35 ms.
-        if (S.dir) for (S.das += dt; S.das > 0.165;) { S.das -= 0.035; if (!tetMove(S.dir, 0)) { S.das = 0.165; break; } }
-        // A row takes 0.9 s on level 1, a tenth less on each level after it, never under 0.09.
-        const row = Math.max(0.09, 0.9 * 0.9 ** (S.level - 1));
-        for (S.fall += dt / (S.soft ? Math.min(row, 0.04) : row); S.fall >= 1; S.fall--) if (!tetMove(0, 1)) { S.fall = 0; break; }
-        if (tetHits(S.p, 0, 1)) { if ((S.rest += dt) > 0.5) tetLock(); } else S.rest = 0;
+
+        // Render: capped by FPS setting
+        const renderElapsed = now - tetrisLastFrameMs;
+        if (renderElapsed < getFrameInterval()) return;
+        tetrisLastFrameMs = now - (renderElapsed % getFrameInterval());
+        drawTetrisFrame();
     }
 
-    // ── Picture ──
-    // Boxes in cells of c units from (X, Y), seen by an eye at (ex, ey) cells: [x, y, kind, dy: drawn so much lower]. The sides that face the eye first, then all
-    // the fronts: neighbours hide what is between them, so no sorting is needed.
-    function tetBoxes(g, list, X, Y, c, ex, ey) {
-        const s = 1 / (1 + TET.deep), at = new Set(list.map(b => b[0] + 32 * b[1])), k = tetS.cv.k;
-        for (const [x, y, kind, dy = 0] of list) {
-            const Q = y + dy, col = TET_KINDS[kind][2], face = (t, x1, y1, x2, y2) => { const id = kind + '|' + t; g.fillStyle = tetS.pics[id] || (tetS.pics[id] = gkTone(col, t)); g.beginPath(); g.moveTo(X + x1 * c, Y + y1 * c); g.lineTo(X + x2 * c, Y + y2 * c); g.lineTo(X + (ex + (x2 - ex) * s) * c, Y + (ey + (y2 - ey) * s) * c); g.lineTo(X + (ex + (x1 - ex) * s) * c, Y + (ey + (y1 - ey) * s) * c); g.fill(); };
-            if (x > ex && !at.has(x - 1 + 32 * y)) face(-0.5, x, Q, x, Q + 1); else if (x + 1 < ex && !at.has(x + 1 + 32 * y)) face(-0.5, x + 1, Q, x + 1, Q + 1);
-            if (Q > ey && !at.has(x + 32 * (y - 1))) face(-0.22, x, Q, x + 1, Q); else if (Q + 1 < ey && !at.has(x + 32 * (y + 1))) face(-0.68, x, Q + 1, x + 1, Q + 1);
+    function moveTetris(dx, dy) {
+        tetrisCurrentPiece.x += dx;
+        tetrisCurrentPiece.y += dy;
+        if (tetrisCollides()) {
+            tetrisCurrentPiece.x -= dx;
+            tetrisCurrentPiece.y -= dy;
+            return false;
         }
-        for (const [x, y, kind, dy = 0] of list) g.drawImage(tetS.pics['f' + kind] || (tetS.pics['f' + kind] = gkPic(18, 18, k, q => tetFront(q, TET_KINDS[kind][2]))), X + x * c, Y + (y + dy) * c, c, c);
+        return true;
     }
-    // A front: chamfered on all four sides, the light from above on the left, a little shine.
-    function tetFront(g, col) {
-        const N = 18, b = 2.6, side = (t, ...p) => { g.fillStyle = gkTone(col, t); g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); };
-        g.fillStyle = col; g.fillRect(0, 0, N, N);
-        side(0.5, [0, 0], [N, 0], [N - b, b], [b, b]); side(0.24, [0, 0], [b, b], [b, N - b], [0, N]); side(-0.2, [N, 0], [N, N], [N - b, N - b], [N - b, b]); side(-0.38, [0, N], [b, N - b], [N - b, N - b], [N, N]);
-        const l = g.createLinearGradient(b, b, N - b, N - b); l.addColorStop(0, gkTone(col, 0.2)); l.addColorStop(1, gkTone(col, -0.08)); g.fillStyle = l; g.fillRect(b, b, N - 2 * b, N - 2 * b);
-        g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.moveTo(b, b); g.lineTo(N * 0.58, b); g.lineTo(b, N * 0.58); g.fill(); g.strokeStyle = 'rgba(6,5,16,.5)'; g.lineWidth = 0.7; g.strokeRect(0.35, 0.35, N - 0.7, N - 0.7);
-    }
-    // The case: its back wall and sides in the same perspective, lines each cell.
-    function tetCase(g, ex, ey) {
-        const { x: X, y: Y, c } = TET, s = 1 / (1 + TET.deep), bx = x => X + (ex + (x - ex) * s) * c, by = y => Y + (ey + (y - ey) * s) * c, side = (col, ...p) => { g.fillStyle = col; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); };
-        const L = X, R = X + 10 * c, T = Y, B = Y + 20 * c, l = bx(0), r = bx(10), t = by(0), b = by(20);
-        side('rgba(9,8,22,.8)', [l, t], [r, t], [r, b], [l, b]); side('rgba(22,18,42,.84)', [L, T], [l, t], [l, b], [L, B]); side('rgba(22,18,42,.84)', [R, T], [r, t], [r, b], [R, B]); side('rgba(5,4,14,.88)', [L, T], [R, T], [r, t], [l, t]); side('rgba(58,48,92,.84)', [L, B], [R, B], [r, b], [l, b]);
-        g.strokeStyle = 'rgba(190,190,255,.085)'; g.lineWidth = 0.8; g.beginPath();
-        for (let i = 0; i <= 10; i++) { g.moveTo(bx(i), t); g.lineTo(bx(i), b); g.lineTo(X + i * c, B); } for (let i = 0; i <= 20; i++) { g.moveTo(L, Y + i * c); g.lineTo(l, by(i)); g.lineTo(r, by(i)); g.lineTo(R, Y + i * c); } g.stroke();
-    }
-    function tetDraw(dt) {
-        const S = tetS, g = S.ctx, p = S.p, { x: X, y: Y, c } = TET; if (!g) return;
-        const k = S.cv.k, live = S.on && !S.over, ey = 6; S.thump = Math.max(0, S.thump - dt * 6);
-        // The eye goes half the way with the piece.
-        S.eye += ((p ? 5 + (p.x + p.n / 2 - 5) * 0.5 : 5) - S.eye) * Math.min(1, dt * 6); const ex = gkStill() ? 5 : S.eye, down = gkStill() ? 0 : S.thump * 3;
-        g.setTransform(k, 0, 0, k, 0, 0); g.drawImage(gkSkyAt(S.level, k), 0, 0, GK_N, GK_N); g.setTransform(k, 0, 0, k, 0, down * k); tetCase(g, ex, ey);
-        if (p) {
-            p.X += (p.x - p.X) * Math.min(1, dt * 34); p.Y += (p.y - p.Y) * Math.min(1, dt * 34);
+
+    function rotateTetris() {
+        const orig = tetrisCurrentPiece.shape;
+        const rows = orig.length, cols = orig[0].length;
+        const rotated = Array.from({ length: cols }, (_, c) => Array.from({ length: rows }, (_, r) => orig[rows - 1 - r][c]));
+        const origShape = tetrisCurrentPiece.shape;
+        tetrisCurrentPiece.shape = rotated;
+        // Wall kick: try offsets
+        const kicks = [0, -1, 1, -2, 2];
+        for (const kick of kicks) {
+            tetrisCurrentPiece.x += kick;
+            if (!tetrisCollides()) return;
+            tetrisCurrentPiece.x -= kick;
         }
-        // The stack: rows that lost their floor come down, full ones close from the middle, at the end it goes grey from the bottom.
-        for (const y in S.sag) if ((S.sag[y] += dt * 26) >= 0) delete S.sag[y];
-        const grey = S.over ? 20 - S.over * 22 : 99, wipe = S.clear?.t || 0;
-        tetBoxes(g, S.grid.flatMap((r, y) => r.flatMap((q, x) => (q === null || (S.clear?.rows.includes(y) && Math.abs(x - 4.5) < wipe * 5.5) ? [] : [[x, y, y > grey ? 7 : q, S.sag[y] || 0]]))), X, Y, c, ex, ey);
-        if (p) {
-            // Where it would land: its outline.
-            let n = 0; while (!tetHits(p, 0, n + 1)) n++;
-            if (n) { const col = TET_KINDS[p.k][2], mine = new Set(p.cells.map(String)); g.fillStyle = col + '24'; g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath();
-                for (const [x, y] of p.cells) { const q = X + (p.x + x) * c, w = Y + (p.y + n + y) * c; g.fillRect(q, w, c, c); [[0, -1, q, w, q + c, w], [0, 1, q, w + c, q + c, w + c], [-1, 0, q, w, q, w + c], [1, 0, q + c, w, q + c, w + c]].forEach(([dx, dy, ...l]) => { if (!mine.has((x + dx) + ',' + (y + dy))) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); } }); } g.stroke(); }
-        }
-        S.clear?.rows.forEach(y => { g.fillStyle = `rgba(255,255,255,${0.85 * (1 - wipe)})`; g.fillRect(X, Y + y * c, 10 * c, c); gkGlow(g, X + 5 * c, Y + (y + 0.5) * c, 110, '#FFFFFF', 0.3 * (1 - wipe)); });
-        if (p) { gkGlow(g, X + (p.X + p.n / 2) * c, Y + (p.Y + p.n / 2) * c, 58, TET_KINDS[p.k][2], 0.22); tetBoxes(g, p.cells.map(([x, y]) => [x, y, p.k]).filter(b => p.Y + b[1] > -0.95), X + p.X * c, Y + p.Y * c, c, ex - p.X, ey - p.Y); }
-        if (S.streak) { const { p: q, from } = S.streak, a = 1 - (S.streak.t += dt * 5); if (a <= 0) S.streak = null; else { const l = g.createLinearGradient(0, Y + from * c, 0, Y + q.y * c + 1); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(1, `rgba(255,255,255,${0.32 * a})`); g.fillStyle = l; new Set(q.cells.map(b => b[0])).forEach(x => g.fillRect(X + (q.x + x) * c, Y + from * c, c, (q.y - from + Math.min(...q.cells.filter(b => b[0] === x).map(b => b[1]))) * c)); } }
-        gkBits(g, S.bits, dt, 420); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(X - 1, Y, 1, 20 * c); g.fillRect(X + 10 * c, Y, 1, 20 * c); g.fillStyle = GK_PINK; g.fillRect(X - 1, Y + 20 * c, 10 * c + 2, 2);
-        g.setTransform(k, 0, 0, k, 0, 0);
-        // Print beside the case: on hold, to come, the way to the next level.
-        const small = (kind, x, y, w, a = 1) => { const [n, cells] = TET_KINDS[kind], xs = cells.map(q => q[0]), ys = cells.map(q => q[1]), cx = (Math.min(...xs) + Math.max(...xs) + 1) / 2, cy = (Math.min(...ys) + Math.max(...ys) + 1) / 2; g.globalAlpha = a; tetBoxes(g, cells.map(q => [...q, kind]), x - cx * w, y - cy * w, w, cx + (184 - x) / 60, cy - 1.6); g.globalAlpha = 1; };
-        if (live && !S.paused) {
-            gkWord(g, 'Next', 321, 20, 12); S.next.slice(0, 3).forEach((q, i) => small(q, 321, [54, 101, 141][i], i ? 11 : 14, i ? 0.85 : 1));
-            if (S.kept !== null) { gkWord(g, 'Hold', 47, 20, 12); small(S.kept, 47, 54, 14, S.swapped ? 0.4 : 1); } else if (S.lines < 10) gkWord(g, 'C: hold', 47, 20, 11, '#C9C6D6');
-            gkWord(g, 'Level ' + S.level, 14, 338, 13, '#FFFFFF', 0); gkBar(g, 14, 351, 66, S.lines % 10 / 10, GK_PINK);
-        }
-        if (S.word && (S.word.t += dt * 1.1) < 1) { const w = S.word, a = gkClamp(Math.min(w.t * 8, 3 - w.t * 3), 0, 1), y = gkClamp(Y + w.y * c - gkOut(w.t) * 22, 60, 300), big = w.s || w.up; g.globalAlpha = a; if (big) gkWord(g, big, 184, y, w.s === 'Tetris' ? 30 : 22, '#FFFFFF', 0.5, 700); gkWord(g, w.pts + (w.s && w.up ? '   ' + w.up : ''), 184, y + (big ? 24 : 0), 13, '#FFB3CC'); g.globalAlpha = 1; }
-        const rows = [['Score', S.score.toLocaleString('en-US')], ['Best', S.best.toLocaleString('en-US')], ['Lines', S.lines]];
-        if (S.paused) gkCard(g, 'Paused', rows, 'Click, P or Play to go on'); else if (S.over > 1.3) gkCard(g, 'Game over', rows, 'Click or Play for another', S.high && 'New best');
-        else if (!S.on) gkCard(g, 'Tetris', [['Move', '← →   ↓ faster'], ['Turn', '↑   Z back'], ['Drop', 'Space'], ['Hold', 'C'], ['Pause', 'P']], 'Click or Play to start');
+        tetrisCurrentPiece.shape = origShape; // revert if all kicks fail
     }
-    function tetBoard() {
-        const put = (id, t) => { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
-        put('tetris-lines', String(tetS.lines)); put('tetris-play', tetS.on && !tetS.paused && !tetS.over ? 'Pause' : 'Play'); updateGameScoreBtn('tetris', tetS.score, tetS.best);
+
+    function hardDropTetris() {
+        while (moveTetris(0, 1)) {}
+        lockTetrisPiece();
     }
-    // ═══ END TETRIS ═══
+
+    function tetrisCollides() {
+        const { shape, x, y } = tetrisCurrentPiece;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (!shape[r][c]) continue;
+                const nx = x + c, ny = y + r;
+                if (nx < 0 || nx >= TETRIS_COLS || ny >= TETRIS_ROWS) return true;
+                if (ny >= 0 && tetrisBoard[ny][nx]) return true;
+            }
+        }
+        return false;
+    }
+
+    function lockTetrisPiece() {
+        const { shape, x, y, color } = tetrisCurrentPiece;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (!shape[r][c]) continue;
+                const ny = y + r;
+                if (ny < 0) { endTetrisGame(); return; }
+                tetrisBoard[ny][x + c] = color;
+            }
+        }
+        clearTetrisLines();
+        tetrisCurrentPiece = tetrisNextPiece;
+        tetrisNextPiece = spawnTetrisPiece();
+        if (tetrisCollides()) { endTetrisGame(); return; }
+        updateTetrisScoreDisplay();
+    }
+
+    function clearTetrisLines() {
+        let cleared = 0;
+        for (let r = TETRIS_ROWS - 1; r >= 0; r--) {
+            if (tetrisBoard[r].every(c => c)) {
+                tetrisBoard.splice(r, 1);
+                tetrisBoard.unshift(Array(TETRIS_COLS).fill(0));
+                cleared++;
+                r++; // recheck same row index
+            }
+        }
+        if (cleared > 0) {
+            const pts = [0, 100, 300, 500, 800];
+            tetrisScore += (pts[cleared] || 800) * tetrisLevel;
+            tetrisLines += cleared;
+            tetrisLevel = Math.floor(tetrisLines / 10) + 1;
+        }
+    }
+
+    function endTetrisGame() {
+        tetrisGameRunning = false;
+        tetrisGameOver = true;
+        if (tetrisAnimFrame) { cancelAnimationFrame(tetrisAnimFrame); tetrisAnimFrame = null; }
+        const isHighScore = tetrisScore > tetrisHighScore;
+        if (isHighScore) { tetrisHighScore = tetrisScore; saveTetrisHighScore(tetrisHighScore); }
+        awardGameXP('tetris', { score: tetrisScore, lines: tetrisLines, level: tetrisLevel, isHighScore });
+        updateTetrisScoreDisplay();
+        drawTetrisFrame();
+    }
+
+    function drawTetrisFrame() {
+        if (!tetrisCtx || !tetrisCanvas) return;
+        const ctx = tetrisCtx;
+        const cw = tetrisCanvas.width, ch = tetrisCanvas.height;
+        const boardW = TETRIS_COLS * TETRIS_CELL; // 180px
+        const boardH = TETRIS_ROWS * TETRIS_CELL; // 360px
+        const offX = Math.floor((cw - boardW) / 2); // 94px — centers horizontally
+        const offY = Math.floor((ch - boardH) / 2); // 4px — centers vertically
+
+        ctx.fillStyle = '#0a0a1a';
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Side gutter purple neon gradient glow
+        const leftGrad = ctx.createLinearGradient(0, 0, offX, 0);
+        leftGrad.addColorStop(0, 'rgba(124,58,237,0)');
+        leftGrad.addColorStop(1, 'rgba(124,58,237,0.22)');
+        ctx.fillStyle = leftGrad;
+        ctx.fillRect(0, 0, offX, ch);
+
+        const rightGrad = ctx.createLinearGradient(offX + boardW, 0, cw, 0);
+        rightGrad.addColorStop(0, 'rgba(124,58,237,0.22)');
+        rightGrad.addColorStop(1, 'rgba(124,58,237,0)');
+        ctx.fillStyle = rightGrad;
+        ctx.fillRect(offX + boardW, 0, cw - (offX + boardW), ch);
+
+        ctx.save();
+        ctx.shadowColor = '#7c3aed';
+        ctx.shadowBlur = 20;
+        ctx.strokeStyle = 'rgba(167,139,250,0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(offX - 1, offY - 1, boardW + 2, boardH + 2);
+        ctx.restore();
+
+        // Grid lines (board area only)
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.lineWidth = 0.5;
+        for (let c = 0; c <= TETRIS_COLS; c++) {
+            ctx.beginPath();
+            ctx.moveTo(offX + c * TETRIS_CELL, offY);
+            ctx.lineTo(offX + c * TETRIS_CELL, offY + boardH);
+            ctx.stroke();
+        }
+        for (let r = 0; r <= TETRIS_ROWS; r++) {
+            ctx.beginPath();
+            ctx.moveTo(offX, offY + r * TETRIS_CELL);
+            ctx.lineTo(offX + boardW, offY + r * TETRIS_CELL);
+            ctx.stroke();
+        }
+
+        for (let r = 0; r < TETRIS_ROWS; r++) {
+            for (let c = 0; c < TETRIS_COLS; c++) {
+                if (tetrisBoard[r][c]) drawTetrisCell(ctx, offX, offY, c, r, tetrisBoard[r][c]);
+            }
+        }
+
+        // Ghost piece: tinted fill + inner glow ring + 2px border stroke
+        if (tetrisCurrentPiece && tetrisGameRunning) {
+            const ghost = { ...tetrisCurrentPiece, shape: tetrisCurrentPiece.shape.map(row => [...row]) };
+            while (true) {
+                ghost.y++;
+                const saved = tetrisCurrentPiece;
+                tetrisCurrentPiece = ghost;
+                const collided = tetrisCollides();
+                tetrisCurrentPiece = saved;
+                if (collided) { ghost.y--; break; }
+            }
+            const { shape, x, y, color } = ghost;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c2 = 0; c2 < shape[r].length; c2++) {
+                    if (!shape[r][c2]) continue;
+                    const px = offX + (x + c2) * TETRIS_CELL + 1;
+                    const py = offY + (y + r)  * TETRIS_CELL + 1;
+                    const cs = TETRIS_CELL - 2;
+                    // Layer 1 — piece-color tinted fill at ~16% opacity
+                    ctx.fillStyle = color + '29';
+                    ctx.fillRect(px, py, cs, cs);
+                    // Layer 2 — inner glow ring at ~33% opacity (2px edges)
+                    ctx.fillStyle = color + '54';
+                    ctx.fillRect(px,          py,          cs, 2);
+                    ctx.fillRect(px,          py + cs - 2, cs, 2);
+                    ctx.fillRect(px,          py,          2,  cs);
+                    ctx.fillRect(px + cs - 2, py,          2,  cs);
+                    // Layer 3 — full-brightness colored border stroke
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(px + 0.75, py + 0.75, cs - 1.5, cs - 1.5);
+                    ctx.restore();
+                }
+            }
+        }
+
+        if (tetrisCurrentPiece) {
+            const { shape, x, y, color } = tetrisCurrentPiece;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (!shape[r][c]) continue;
+                    drawTetrisCell(ctx, offX, offY, x + c, y + r, color);
+                }
+            }
+        }
+
+        // Next-piece preview (right gutter)
+        if (tetrisNextPiece && tetrisGameRunning) {
+            const gutterX = offX + boardW;        // 274
+            const gutterW = cw - gutterX;          // 94
+            const previewCell = 14;                // smaller than board cell (18)
+            const previewW = 4 * previewCell;      // 56 (fits 4-wide I piece)
+            const previewH = 4 * previewCell;      // 56
+            const boxPad = 8;
+            const boxX = gutterX + Math.floor((gutterW - previewW - boxPad * 2) / 2);
+            const boxY = offY + 20;
+
+            ctx.fillStyle = 'rgba(167,139,250,0.85)';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('NEXT', boxX + (previewW + boxPad * 2) / 2, boxY - 6);
+
+            ctx.fillStyle = 'rgba(20,15,40,0.7)';
+            ctx.fillRect(boxX, boxY, previewW + boxPad * 2, previewH + boxPad * 2);
+            ctx.save();
+            ctx.shadowColor = '#7c3aed';
+            ctx.shadowBlur = 8;
+            ctx.strokeStyle = 'rgba(167,139,250,0.5)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(boxX, boxY, previewW + boxPad * 2, previewH + boxPad * 2);
+            ctx.restore();
+
+            const { shape, color } = tetrisNextPiece;
+            const pieceW = shape[0].length * previewCell;
+            const pieceH = shape.length * previewCell;
+            const pieceOffX = boxX + boxPad + Math.floor((previewW - pieceW) / 2);
+            const pieceOffY = boxY + boxPad + Math.floor((previewH - pieceH) / 2);
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (!shape[r][c]) continue;
+                    const px = pieceOffX + c * previewCell;
+                    const py = pieceOffY + r * previewCell;
+                    const grad = ctx.createLinearGradient(px, py, px + previewCell, py + previewCell);
+                    grad.addColorStop(0, color);
+                    grad.addColorStop(1, shadeColor(color, -40));
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(px + 1, py + 1, previewCell - 2, previewCell - 2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                    ctx.fillRect(px + 2, py + 2, previewCell - 8, 2);
+                }
+            }
+        }
+
+        if (!tetrisGameRunning && !tetrisGameOver) {
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
+            ctx.fillRect(offX, offY, boardW, boardH);
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.font = 'bold 15px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Click PLAY to start', cw / 2, ch / 2 - 10);
+            ctx.font = '11px sans-serif';
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.fillText('← → Move  ↑ Rotate  ↓ Drop', cw / 2, ch / 2 + 12);
+            ctx.fillText('Space = Hard Drop', cw / 2, ch / 2 + 28);
+        }
+
+        if (tetrisGameOver) {
+            ctx.fillStyle = 'rgba(0,0,0,0.75)';
+            ctx.fillRect(offX, offY, boardW, boardH);
+            ctx.fillStyle = '#f55';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('GAME OVER', cw / 2, ch / 2 - 30);
+            ctx.fillStyle = '#fff';
+            ctx.font = '14px sans-serif';
+            ctx.fillText('Score: ' + tetrisScore, cw / 2, ch / 2);
+            ctx.fillText('Lines: ' + tetrisLines + '  Lvl: ' + tetrisLevel, cw / 2, ch / 2 + 20);
+            ctx.fillStyle = 'rgba(255,255,255,0.55)';
+            ctx.fillText('Best: ' + tetrisHighScore, cw / 2, ch / 2 + 42);
+        }
+    }
+
+    function drawTetrisCell(ctx, offX, offY, c, r, color) {
+        const x = offX + c * TETRIS_CELL;
+        const y = offY + r * TETRIS_CELL;
+        const grad = ctx.createLinearGradient(x, y, x + TETRIS_CELL, y + TETRIS_CELL);
+        grad.addColorStop(0, color);
+        grad.addColorStop(1, shadeColor(color, -40));
+        ctx.fillStyle = grad;
+        ctx.fillRect(x + 1, y + 1, TETRIS_CELL - 2, TETRIS_CELL - 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.3)';
+        ctx.fillRect(x + 2, y + 2, TETRIS_CELL - 8, 3);
+    }
+
+    function shadeColor(hex, amt) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const r = Math.min(255, Math.max(0, (num >> 16) + amt));
+        const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + amt));
+        const b = Math.min(255, Math.max(0, (num & 0xff) + amt));
+        return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+    }
+
+    function updateTetrisScoreDisplay() {
+        const ls = document.getElementById('tetris-lines');
+        const lv = document.getElementById('tetris-level');
+        if (ls) ls.textContent = tetrisLines;
+        if (lv) lv.textContent = tetrisLevel;
+        updateGameScoreBtn('tetris', tetrisScore, tetrisHighScore);
+    }
 
     // ═══ TASBIH ═══
     // A strand of 33 beads and the long one, a gap at the bottom where the thumb is: each count draws a bead through it, and after 33
@@ -6653,7 +6883,9 @@
                 break;
 
             case 'tetris':
-                leaveTetrisGame();
+                if (tetrisAnimFrame) { cancelAnimationFrame(tetrisAnimFrame); tetrisAnimFrame = null; }
+                tetrisGameRunning = false;
+                document.removeEventListener('keydown', handleTetrisKey);
                 break;
             case 'breakout':
                 leaveBreakoutGame();
@@ -11370,6 +11602,13 @@
                 to { transform: translateX(0); opacity: 1; }
             }
 
+            #tetris-canvas {
+                border-radius: 12px;
+                box-shadow: 0 0 20px color-mix(in srgb, var(--aurora-5) 30%, transparent), inset 0 2px 8px rgba(0, 0, 0, 0.5);
+                display: block;
+                image-rendering: pixelated;
+            }
+
             #breakout-canvas { touch-action: none; }
 
             /* 344 x 416: the board between two player strips. The canvas is see-through and takes its
@@ -12032,7 +12271,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     const ATT_ABOUT_GAMES = [['g-snake', 'Snake', '3 modes, 12 stages, golden bite, 5 skins'], ['g-pool', 'Pool', '8-Ball, 9-Ball, Snooker and Quick Fire, 4 CPU tiers, tournaments, 10 cues'],
         ['g-typist', 'Keystorm', 'Text &amp; code typing, 3 tiers, ghost race, weak-key drills'], ['g-aim', 'Shooting Range', '3 timed courses, a firing line and a quick draw, in 3D'],
         ['g-tasbih', 'Tasbih', 'A strand of 33 beads that keeps the count'], ['g-ludo', 'Ludo', 'Ludo Star rules, 2–4 players: CPUs, one screen or online tables'],
-        ['g-tetris', 'Tetris', 'Three to come, hold, ghost, wall kicks'], ['g-breakout', 'Breakout', 'Eight walls, ten power-ups, combos'],
+        ['g-tetris', 'Tetris', '7-bag + next piece, ghost, wall kicks'], ['g-breakout', 'Breakout', '11 powerups, multi-ball, combo system'],
         ['g-board', 'Leaderboard', 'Team by total XP, finds you; per-game boards']];
     function attAboutClose(about, focus) {
         if (about.hidden) return;
@@ -13000,7 +13239,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         try {
             switch (currentGame) {
                 case 'snake': return snakeGameRunning && !snakeGamePaused;
-                case 'tetris': return tetS.on && !tetS.paused;
+                case 'tetris': return tetrisGameRunning && !tetrisGameOver;
                 case 'breakout': return brkS.on && !brkS.paused;
                 case 'pool': case 'aim': return !!gameMods[currentGame] && gameMods[currentGame].live();
                 case 'typist': return ksS.phase === 'run' && !ksS.paused;
@@ -13652,7 +13891,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                             ${gameScoreBtn('typist', 'typist-high-score', 'typist-current-score')}
                         </div>
                         <div id="tetris-scoreboard" class="snake-scoreboard" style="display: none;">
-                            <span class="snake-score gsb-aside">Lines <span id="tetris-lines">0</span></span>
+                            <span class="snake-score gsb-aside">Ln <span id="tetris-lines">0</span> · Lv <span id="tetris-level">1</span></span>
                             ${gameScoreBtn('tetris', 'tetris-high-score', 'tetris-score')}
                         </div>
                         <div id="aim-scoreboard" class="snake-scoreboard" style="display: none;">
@@ -13727,7 +13966,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <div id="game-lb-overlay" class="game-lb-overlay" style="display:none;"></div>
 
                     <div id="tetris-controls" class="snake-controls" style="display: none;">
-                        <button id="tetris-play" class="snake-btn is-primary" onclick="window.startTetrisGameBtn()">Play</button>
+                        <button class="snake-btn is-primary" onclick="window.startTetrisGameBtn()">${attIcon('play')} Play</button>
                         <button class="snake-btn" onclick="window.resetTetrisGameBtn()">${attIcon('reset')} Reset</button>
                     </div>
 
@@ -13884,6 +14123,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 initLeaderboard();
                 checkGamesUnlock();
                 setInterval(gamesOpen, 5000);
+                tetrisHighScore = loadTetrisHighScore();
 
                 awardXP(totalWorkedTime / 3600, day);
 
@@ -13900,7 +14140,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                         case '7': window.switchGame('pool'); break;
                         case '9': window.switchGame('ludo'); break;
                         case 'p': case 'P':
-                            if (currentGame === 'snake') pauseSnakeGame(); else if (currentGame === 'breakout') brkPause(!brkS.paused); else if (currentGame === 'tetris') tetPause(!tetS.paused);
+                            if (currentGame === 'snake') pauseSnakeGame(); else if (currentGame === 'breakout') brkPause(!brkS.paused);
                             break;
                         case 'Escape':
                             switch(currentGame) {
