@@ -427,7 +427,7 @@
         poolP2Name: '',
         snookerReds: 15,
         snookerDifficulty: 'adaptive',
-        gameFps: 60, // 30 or 60 — half or full vsync
+        gameFps: 60, // 30 or 60 — half or full vsync; 0: every frame the screen has
         gameSound: 'medium', // ⚙️ Game Sounds, every game's effects (sfxPlay): 'high' | 'medium' | 'low' | 'off'
         gameAmbience: 'on',  // ⚙️ Room Sounds: the pub's music, the range (sndScene): 'on' | 'off'
         // Ludo rule toggles — flat, not nested: .toggle-switch writes
@@ -488,9 +488,12 @@
     // Fixed game-logic timestep: 60 updates/sec regardless of monitor refresh rate
     const FIXED_DT = 1000 / 60; // 16.667ms
 
-    // Frame interval in ms for the selected render FPS cap
+    // Frame interval in ms for the selected render FPS cap. Every frame: the screen's own pace, a quick one of sixty gaps (the page may be busy just then), a tenth less so that none is missed.
+    let scrBeat = 0, scrGaps = null;
     function getFrameInterval() {
-        return Number(userPreferences.gameFps) === 30 ? 33.33 : 16.67;
+        const n = Number(userPreferences.gameFps); if (n) return n === 30 ? 33.33 : 16.67;
+        if (!scrGaps) { scrGaps = []; let was = 0; const f = t => { if (was) scrGaps.push(t - was); was = t; if (scrGaps.length < 60) requestAnimationFrame(f); else scrBeat = 0.9 * Math.max(4, scrGaps.sort((a, b) => a - b)[6]); }; requestAnimationFrame(f); }
+        return scrBeat || 16.67;
     }
 
     // Per-game render timestamps (FPS cap) and logic accumulators (fixed timestep)
@@ -3030,8 +3033,8 @@
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js from pool-dev/ and aim-dev/, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.js', v: '8f7bbe44751a', fit: 'd65c44fb' },
-        aim: { file: 'ATCRange.js', v: 'e28599e458cc', fit: '8cf72d82' }
+        pool: { file: 'ATCPool.js', v: '138ca78cfc3e', fit: 'd65c44fb' },
+        aim: { file: 'ATCRange.js', v: 'e2e69d8b364b', fit: 'c4f4f2d3' }
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -9309,6 +9312,8 @@
             @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
             @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap');
 
+            /* not the blur: one that fades is another program for the browser at each size, half a second of pauses as a game starts */
+            .developer-info, .settings-button, .pip-button { --att-fades: background-color, border-color, color, box-shadow, transform, opacity, filter; }
             html.atc-playing *, html.atc-playing *::before, html.atc-playing *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
             :root {
                 --aurora-1: #667eea;
@@ -9511,7 +9516,7 @@
                 border-radius: 12px;
                 padding: 12px 16px;
                 cursor: pointer;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transition-property: var(--att-fades);
                 font-size: 1.1rem;
                 color: var(--aurora-1);
                 text-decoration: none;
@@ -9533,7 +9538,7 @@
                 border-radius: 12px;
                 padding: 12px 16px;
                 cursor: pointer;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transition-property: var(--att-fades);
                 font-size: 1.1rem;
                 color: var(--aurora-2);
             }
@@ -9553,7 +9558,7 @@
                 border-radius: 16px;
                 padding: 14px 24px;
                 cursor: pointer;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transition-property: var(--att-fades);
                 z-index: 1000;
                 font-size: 0.875rem;
                 font-weight: 600;
@@ -13999,7 +14004,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <span class="settings-option-label"> Game Mode <span style="font-size:0.62rem;font-weight:700;letter-spacing:0.08em;padding:1px 6px;border-radius:6px;background:var(--att-accent, #8B78F0);color:var(--att-on-accent, #14111F);vertical-align:1px;">PLUS</span> <small style="opacity:0.6;font-size:0.75rem;">${gamesUnlocked ? 'Hides side panels' : 'Free tier: click the face at the top to activate Plus'}</small></span>
                     <div class="toggle-switch ${userPreferences.gameModeHidden && gamesUnlocked ? 'active' : ''} ${gamesUnlocked ? '' : 'disabled'}" data-pref="gameModeHidden"></div>
                 </div>
-                ${sel('gameFps', 'VSync', [['60', 'Full (60 FPS)'], ['30', 'Half (30 FPS)']], { id: 'fps-selector', icon: 'monitor' })}
+                ${sel('gameFps', 'VSync', [['0', 'Every frame of your screen'], ['60', 'Full (60 FPS)'], ['30', 'Half (30 FPS)']], { id: 'fps-selector', icon: 'monitor' })}
                 ${sel('gameSound', 'Game Sounds', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off']], { def: 'medium', icon: 'g-pool' })}
                 ${sel('gameAmbience', 'Room Sounds', [['on', 'On — pub music, the range'], ['off', 'Off']], { def: 'on', icon: 'g-pool' })}
             </div>
@@ -15829,7 +15834,9 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         let lastUpdateTime = 0;
 
         function updateLoop(currentTime) {
-            if (currentTime - lastUpdateTime >= 1000) {
+            // A game in Max hides the page: its countdown, whose every change has the browser work out the whole page's styles again, waits up to 10 s then.
+            const hidden = Object.keys(_gameMaxModals).length > 0 && atcGamePlaying();
+            if (currentTime - lastUpdateTime >= (hidden && document.documentElement.classList.contains('atc-playing') ? 10000 : 1000)) {
                 const att = onAtt();
                 const play = atcGamePlaying(), H = document.documentElement;
                 if (play !== H.classList.contains('atc-playing')) H.classList.toggle('atc-playing', play);

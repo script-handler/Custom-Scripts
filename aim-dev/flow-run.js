@@ -54,7 +54,7 @@ function hand(P) {
     D.rect = sel => ev('(() => { const e = document.querySelector(' + JSON.stringify(sel) + '); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; })()');
     const mouse = (type, button, n, o) => send('Input.dispatchMouseEvent', Object.assign({ type, x: D.at[0], y: D.at[1], button: button || 'none', buttons: D.held, clickCount: n || 0 }, o));
     D.go = (x, y) => { D.at = [x, y]; return mouse('mouseMoved', D.held & 1 ? 'left' : D.held & 2 ? 'right' : 'none'); };
-    D.over = async sel => { const r = await D.rect(sel); if (!r) throw new Error('not there: ' + sel); await D.go(r[0] + r[2] / 2, r[1] + r[3] / 2); };
+    D.over = async sel => { await ev('(() => { const e = document.querySelector(' + JSON.stringify(sel) + '); if (e && e.closest(".rg-sheet") && !/rg-set$/.test(' + JSON.stringify(sel) + ')) e.scrollIntoView({ block: "nearest" }); })()'); const r = await D.rect(sel); if (!r) throw new Error('not there: ' + sel); await D.go(r[0] + r[2] / 2, r[1] + r[3] / 2); };
     D.down = (b = 'left', n = 1) => { D.held |= BIT[b]; return mouse('mousePressed', b, n); };
     D.up = (b = 'left', n = 1) => { D.held &= ~BIT[b]; return mouse('mouseReleased', b, n); };
     D.tap = async (b, n) => { await D.down(b, n); await D.up(b, n); };
@@ -220,7 +220,7 @@ const PARTS = {
         head('roll');
         await begin(); await spot(5.5, 1.5); a = (await st()).y; await key('KeyG'); ok('G rolls', await act('roll')); await still(); b = (await st()).y; ok('…forward, over two metres', b - a > 2.3 && b - a < 2.9, b - a);
         // The view goes right over: upside down half way, unless you ask for the gentle one.
-        const over = async () => { await sleep(420); await ev('(() => { window.__up = 1; const f = window.__rg.S, t = setInterval(() => { const u = f.G.data[26]; window.__up = Math.min(window.__up, u); if (!f.run.act) clearInterval(t); }, 4); return 1; })()'); await key('KeyG'); await act('roll'); await still(); await sleep(30); return ev('window.__up'); }; await spot(5.5, 1.5);
+        const over = async () => { await sleep(420); await ev('(() => { window.__up = 1; const f = window.__rg.S; let on = 0; const t = setInterval(() => { const u = f.G.data[26]; window.__up = Math.min(window.__up, u); if (f.run.act) on = 1; else if (on) clearInterval(t); }, 4); return 1; })()'); await key('KeyG'); await act('roll'); await still(); await sleep(30); return ev('window.__up'); }; await spot(5.5, 1.5);
         await ev(S + '.set.spin = true'); a = await over(); ok('…and the view goes right over with you', a < -0.9, a); await spot(5.5, 1.5); await ev(S + '.set.spin = false'); a = await over(); ok('…or only dips, if you set it so', a > 0.5, a); await ev('delete ' + S + '.set.spin');
         await sleep(400); a = (await st()).shots; await key('KeyG'); await until(Q + '.act && ' + Q + '.act.t > 0.1', 500); await tap(); await still(); await sleep(60); b = (await st()).shots; ok('a click early in it does not fire', b === a, [a, b]);
         head('melee');
@@ -250,8 +250,23 @@ PARTS.rifles = async D => {
     await finish(); await begin('long'); ok('the next run starts with the rifle you held', await ev(Q + '.arm') === 'lynx'); await begin('line'); await key('Digit1'); await wheel(120); await sleep(80); ok('on the firing line there is only the pistol', await ev(Q + '.arm') === 'pistol');
 };
 
+// The zombies: to leave a run, or to start it over, asks first. And Performance mode, there and back.
+PARTS.sure = async D => {
+    const { ev, ok, head, until, key } = D, now = () => ev('[' + S + '.state, ' + S + '.paused, ' + S + ".ask || '', " + S + '.run.t > 1].join()'), says = () => ev("(document.querySelector('.rg-mid') || {}).textContent || ''");
+    const go = async () => { await ev("window.__rg.rgPlay('horde'); (() => { const S = " + S + '; clearTimeout(S.relock); S.locked = true; S.run.count = 0.05; S.last = 0; window.__rg.rgWake(); })(); 1'); await until(S + '.run.t > 1.2', 8000); };
+    head('leaving asks first'); await ev(S + ".pick = 'horde'; window.__rg.rgMenu(); 1"); ok('the street is made', await until(S + ".G.at === 'town' && " + S + '.G.body && ' + S + '.G.body.ready && ' + S + '.lit >= 1', 60000)); await go(); ok('a run', await now() === 'run,false,,true', await now());
+    await key('Escape'); ok('Esc pauses', await now() === 'run,true,,true'); await key('Escape'); ok('…and again: it asks, the run is still there', await now() === 'run,true,quit,true' && /progress will be lost.*sure/i.test(await says()), await says()); await key('Escape'); ok('Esc there: back to the pause', await now() === 'run,true,,true');
+    await key('KeyR'); ok('R asks too', await now() === 'run,true,play,true'); await key('Space'); ok('Space: on with it', (await now()).startsWith('run,false,') && await ev(S + '.run.t > 1')); await ev(S + '.locked = true; 1');
+    // From here on paused by hand: with the mouse really held, an Esc sent like this counts for the browser and for the page.
+    const halt = () => ev('window.__rg.rgPause(); 1'); await halt(); await key('KeyR'); await key('KeyY'); ok('R, then Y: a fresh run', await until(S + ".state === 'run' && !" + S + '.paused && ' + S + '.run.t < 1', 2000), await now()); await ev('(() => { const S = ' + S + '; clearTimeout(S.relock); S.locked = true; S.run.count = 0.05; S.last = 0; window.__rg.rgWake(); })(); 1'); await until(S + '.run.t > 0.3', 5000); await halt(); await key('Escape'); await key('KeyY'); ok('Esc, Esc, Y: out', (await now()).startsWith('menu,'));
+    await ev(S + ".pick = 'alley'; window.__rg.rgMenu(); 1"); await until(S + '.lit >= 1', 9000); await ev("window.__rg.rgPlay('alley'); " + S + '.locked = true; 1'); await sleep(300); await halt(); await key('Escape'); ok('a course of half a minute asks nothing', (await now()).startsWith('menu,'));
+    head('Performance mode'); await ev(S + ".pick = 'horde'; window.__rg.rgMenu(); 1"); await until(S + ".G.at === 'town' && " + S + '.lit >= 1', 20000); await go(); const look = () => ev('[' + S + '.G.canvas.width / ' + S + '.W, ' + S + '.G.body.ease, ' + S + '.G.thrift || 0]'); const full = await look(); await ev(S + '.set.fast = true; 1'); await sleep(400); const fast = await look(); await ev(S + '.set.fast = false; 1'); await sleep(400); const back = await look();
+    ok('on: three quarters of the sharpness, the least of the bodies', Math.abs(fast[0] / full[0] - 0.75) < 0.01 && fast[1] === 2 && fast[2] === 1, [full, fast]); ok('…off: all of it again', JSON.stringify(back) === JSON.stringify(full), [full, back]);
+    head('sounds are made once'); const made = () => ev('Object.values(window.__rg.sndS.kept).reduce((n, a) => n + a.length, 0)'); await ev("window.__rg.sndPlay('horn', 1); 1"); const n = await made(); for (let i = 0; i < 5; i++) await ev("window.__rg.sndPlay('horn', 1); 1"); ok('the horn, six times: made once', await ev("window.__rg.sndS.kept.horn1.length") === 1, [n, await made()]);
+};
+
 // What goes inside ATCRange.js.
-const FILES = { aim: INSIDE + 'Object.assign(window.__rg, { rgToggleMax });\n' };
+const FILES = { aim: INSIDE + 'Object.assign(window.__rg, { rgToggleMax, sndPlay });\n' };
 // Another page in the same browser, its storage its own.
 async function more(first, html) {
     const top = new WebSocket((await (await fetch('http://' + new URL(first.ws.url).host + '/json/version')).json()).webSocketDebuggerUrl); await new Promise(r => top.addEventListener('open', r));
@@ -268,7 +283,7 @@ async function more(first, html) {
 }
 
 async function main() {
-    const t0 = Date.now(), B = await boot({ gpu: true, probe: SHIM, inside: FILES }), names = ['hands', 'lock', 'panel', 'course', 'moves', 'rifles'].filter(n => !only.length || only.includes(n)); quit.pid = B.proc.pid;
+    const t0 = Date.now(), B = await boot({ gpu: true, probe: SHIM, inside: FILES }), names = ['hands', 'lock', 'panel', 'course', 'moves', 'rifles', 'sure'].filter(n => !only.length || only.includes(n)); quit.pid = B.proc.pid;
     const D0 = hand(B); D0.ok('the range opens', await D0.open()); await anotherTab(D0).catch(e => D0.ok('another tab ran to its end', false, e.message));
     const html = names.length > 1 ? await B.ev("fetch('https://globalportal.mtbc.com/').then(r => r.text())") : '', pages = [B]; for (let i = 1; i < names.length; i++) pages.push(await more(B, html));
     let pass = 0, fail = 0;

@@ -2,7 +2,7 @@
     // SHOOTING RANGE — THE PRINT (the run's numbers on a canvas, the menus as elements)
     // ═══════════════════════════════════════════════════════════════════
     // Pool's look: white print on the picture, no panels; one accent, plates only for what is picked or new.
-    // The crosshair, gap: px from its middle. In a run it opens as far as a shot can stray.
+    // The crosshair, gap: px from its middle. In a run it opens as far as a shot can stray; its size in the settings scales all of it.
     function rgCross(c, x, y, set, z, gap) {
         const s = z * set.size, l = 7 * s, w = 2 * s, k = set.xh;
         [['rgba(0,0,0,.65)', w + 2 * z], [set.ink, w]].forEach(([ink, t], i) => {
@@ -46,15 +46,23 @@
         const r = h * 0.34; c.strokeStyle = c.fillStyle = ink; c.lineJoin = 'round'; c.beginPath(); c.arc(x, y - r, r, 0, 7); c.rect(x - r * 0.42, y - h * 0.84, r * 0.84, h * 0.2); c.fill();
         c.lineWidth = Math.max(1.1, h * 0.085); c.beginPath(); c.moveTo(x - r * 0.5, y - h * 0.9); c.lineTo(x + r * 0.55, y - h * 0.9); c.quadraticCurveTo(x + r * 1.45, y - h * 0.8, x + r * 1.32, y - h * 0.3); c.stroke(); c.beginPath(); c.arc(x - r * 0.98, y - h * 0.8, h * 0.115, 0, 7); c.stroke();
     }
+    // The browser builds a small program for each way of drawing when it first meets it, up to a quarter of a second: all of them once in the menu, all but unseen.
+    function rgWarm(c) {
+        const g = c.createRadialGradient(60, 60, 5, 60, 60, 60); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, 'rgba(255,0,0,1)'); rhRed(c, rgS.W, rgS.H, 0.004); c.save(); c.globalAlpha = 0.012; c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = '#444444'; for (const px of [120, 40]) { c.font = '700 ' + px + 'px ' + rgS.tok.font; c.strokeText('3', 20, 160); c.fillText('3', 20, 160); } c.strokeText('Wave 2', 20, 60); c.fillStyle = '#ffffff'; c.fillText('Wave 2', 20, 60); c.font = '700 14px ' + rgS.tok.font; c.strokeText('30', 20, 90); c.fillText('30', 20, 90);
+        c.fillRect(10, 10, 40, 4); c.strokeRect(10, 20, 30, 12); for (const cap of ['butt', 'round']) { c.lineCap = cap; c.beginPath(); c.arc(80, 80, 26, 0, 7); c.stroke(); c.beginPath(); c.moveTo(10, 10); c.lineTo(60, 44); c.quadraticCurveTo(90, 50, 80, 90); c.stroke(); } c.beginPath(); c.arc(80, 80, 6, 0, 7); c.fill(); c.beginPath(); c.roundRect(20, 100, 60, 20, 5); c.fill(); c.stroke(); c.beginPath(); c.moveTo(10, 10); c.lineTo(60, 44); c.lineTo(20, 70); c.closePath(); c.fill();
+        c.save(); c.beginPath(); c.arc(90, 90, 40, 0, 7); c.clip(); c.fillStyle = g; c.fillRect(0, 0, 160, 160); c.fillRect(40, 40, 20, 20); c.restore(); c.fillStyle = g; c.fillRect(0, 0, 200, 200); c.beginPath(); c.arc(80, 80, 40, 0, 7); c.fill(); if (rgS.map && rgS.map.cv) c.drawImage(rgS.map.cv, 0, 0, 60, 60); c.restore(); rgWake();
+    }
     function rgPrint() {
         const S = rgS, c = S.ctx, W = S.W, H = S.H, r = S.run, T = S.tok;
         c.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); c.clearRect(0, 0, W, H);
         // A place that takes a while to make on the first visit says how far it is.
         const made = r && r.C.ready && S.G && !r.C.ready(S.G) ? (S.steps = Math.max(S.steps || 1, S.G.todo.length), Math.min(99, Math.round(100 * (1 - S.G.todo.length / S.steps)))) : -1;
-        if (!rgLive() && !(made >= 0 && S.state === 'menu')) return;
+        if (!rgLive() && !(made >= 0 && S.state === 'menu')) { if (S.warm !== 1 && S.lit >= 1) rgWarm(c, S.warm = 1); return; }
         const u = Math.max(0.76, Math.min(1.35, Math.sqrt(W * H) / 900)), e = 20 * u, X = W / 2, Y = H / 2, ink = { white: '#FFFFFF', gold: T.gold, hot: T.hot };
-        if ('fontStretch' in c) c.fontStretch = 'condensed'; c.textBaseline = 'alphabetic'; c.lineCap = 'butt';
-        const face = px => { c.font = '700 ' + px * u + 'px ' + T.font; }, wide = (t, px) => { face(px); return c.measureText(t).width; };
+        if (c.fontStretch && c.fontStretch !== 'condensed') c.fontStretch = 'condensed'; c.textBaseline = 'alphabetic'; c.lineCap = 'butt';
+        // A font is dear to set and a text to measure: only when it is another, its size in half pixels (large ones in whole), so that one that grows is not a new font each picture.
+        if (S.wide === undefined || S.wide.of !== T || S.wide.size > 600) { S.wide = new Map(); S.wide.of = T; } c.face = '';
+        const face = px => { const s = px * u, f = '700 ' + (s > 30 ? 2 * Math.round(s / 2) : Math.round(2 * s) / 2) + 'px ' + T.font; if (c.face !== f) c.face = c.font = f; }, wide = (t, px) => { face(px); const k = c.face + t; let w = S.wide.get(k); if (w === undefined) S.wide.set(k, w = c.measureText(t).width); return w; };
         const put = (t, x, y, px, k, al, a) => { face(px); c.textAlign = al || 'center'; c.globalAlpha = a === undefined ? 1 : a; c.lineJoin = 'round'; c.lineWidth = Math.min(4, px * 0.16) * u; c.strokeStyle = 'rgba(6,4,10,.72)'; c.strokeText(t, x, y + 0.6 * u); c.fillStyle = k || '#FFFFFF'; c.fillText(t, x, y); c.globalAlpha = 1; };
         // A clock's digits each in their own place, so it does not shake.
         const clock = (t, y, px, k) => { const w = wide('0', px), n = [...t].map(q => (/\d/.test(q) ? w : w * 0.52)); let x = X - n.reduce((a, b) => a + b, 0) / 2; [...t].forEach((q, i) => { put(q, x + n[i] / 2, y, px, k); x += n[i]; }); };
@@ -100,7 +108,7 @@
             else { const left = rgLeft(r), low = r.ammo <= Math.ceil(r.gun.mag / 5) && !r.load, m = '/' + (r.bag ? left : r.gun.mag), w = wide(m, 20); put(m, bx, by - 3 * u, 20, !left ? T.hot : left < r.gun.mag ? T.gold : null, 'right', left < r.gun.mag ? 1 : 0.75); put(String(r.ammo), bx - w - 5 * u, by - 3 * u, 42, low ? T.hot : null, 'right'); if (low && left > 0) { face(15); cap('R', bx - w - 5 * u - wide(String(r.ammo), 42) - 32 * u, by - 6 * u, 15); } if (r.load) { const L = r.load, l = 92 * u; c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(bx - l, by + 5 * u, l, 4 * u); c.fillStyle = T.lite; c.fillRect(bx - l, by + 5 * u, l * Math.min(1, (L.i + 1 - r.reload / L.T) / L.n), 4 * u); } } }
             // The crosshair steps aside for the gun's own sights.
             const a = idle ? 0 : Math.max(0, Math.min(1, (0.7 - r.ads) / 0.35)) * (r.act ? 0.3 : 1) * (1 - Math.min(1, 3 * lens)), sc = rgSpread(r) * Math.PI / 180;    // faint while you cannot shoot
-            if (a > 0) { c.globalAlpha = a; rgCross(c, X, Y, S.set, Math.max(1, u), Math.max(3 * u, S.focal * Math.tan(sc))); c.globalAlpha = 1; }
+            if (a > 0) { c.globalAlpha = a; rgCross(c, X, Y, S.set, Math.max(1, u), Math.max(3 * u, S.focal * Math.tan(sc)) * S.set.size); c.globalAlpha = 1; }
         }
         // The knife's trail: the strip its blade has just swept, thinning out behind it.
         if (r.act && r.act.k === 'blow' && r.act.t > 0.1 && r.act.t < 0.33 && !S.calm) {
@@ -149,7 +157,8 @@
         let h = '';
         if (state === 'none') h = '<div class="rg-mid"><div class="rg-h">No 3D graphics</div><p>The range needs graphics acceleration. In the browser’s Settings, under System, turn on “Use graphics acceleration when available”, then restart it.</p></div>';
         else if (state === 'menu') h = top(S.max ? 'Shooting Range' : '') + '<div class="rg-low">' + (rgGroups().length > 1 ? '<div class="rg-tabs" role="tablist">' + rgGroups().map((g, i) => '<button type="button" role="tab" class="rg-tab" data-act="group:' + i + '" aria-selected="' + g[1].includes(id) + '">' + g[0] + '</button>').join('') + '</div>' : '') + '<div class="rg-menu" role="listbox" aria-label="What to shoot">' + rgGroupOf(id)[1].map(k => { const v = rgBest(k), m = rgMedal(k, v); return '<button type="button" role="option" class="rg-row" data-pick="' + k + '" aria-selected="' + (k === id) + '"><span class="rg-n">' + rgCard(k).name + '<small>' + rgTag(k) + '</small></span><span class="rg-v">' + (v ? rgNum(k, v) + ' <u>' + (v === 1 ? rgUnit(k).replace(/^wins$/, 'win') : rgUnit(k)) + '</u>' : '') + '</span>' + rgDisc(m) + '</button>'; }).join('') + '</div>' + (C.about ? '<p class="rg-about">' + C.about + '</p>' : '') + (C.lobby ? ryHTML() : rgWhere(C) + '<div class="rg-foot">' + pars() + btn('play', 'Space', 'Shoot', 1) + '</div>') + '</div>';
-        else if (state === 'pause') h = top('') + '<div class="rg-halt"><div class="rg-mid"><div class="rg-kick">' + C.name + '</div><div class="rg-h">' + (C.lobby ? 'It goes on' : 'Paused') + '</div>' + (C.lobby ? '<p>Online nothing pauses. After five seconds nothing can hurt you, but you are no help either.</p>' : '') + '<div class="rg-col">' + btn('resume', 'Space', C.lobby ? 'Back in' : 'Resume', 1) + (C.lobby ? '' : btn('play', 'R', 'Start again')) + btn('quit', 'Esc', C.lobby ? C.leave || 'Leave the squad' : 'Leave') + '</div>' + '</div>' + rgKeyHTML(S.run) + '</div>';
+        else if (state === 'pause' && S.ask) h = top('') + '<div class="rg-halt"><div class="rg-mid" role="alertdialog" aria-label="Are you sure?"><div class="rg-kick">' + C.name + '</div><div class="rg-h">' + (S.ask === 'quit' ? 'Leave?' : 'Start again?') + '</div><p>' + (C.lobby ? 'The match goes on without you, and what you did in it is lost.' : 'Your progress will be lost.') + ' Are you sure?</p><div class="rg-col">' + btn('resume', 'Space', 'Keep playing', 1) + btn('sure', 'Y', S.ask === 'quit' ? 'Yes, leave' : 'Yes, start again') + '</div></div></div>';
+        else if (state === 'pause') h = top('') + '<div class="rg-halt"><div class="rg-mid"><div class="rg-kick">' + C.name + '</div><div class="rg-h">' + (C.lobby ? 'It goes on' : 'Paused') + '</div>' + (C.lobby ? '<p>Online nothing pauses. After five seconds nothing can hurt you, but you are no help either.</p>' : '') + '<div class="rg-col">' + btn('resume', 'Space', C.lobby ? 'Back in' : 'Resume', 1) + (C.lobby ? '' : btn('again', 'R', 'Start again')) + btn('quit', 'Esc', C.lobby ? C.leave || 'Leave the squad' : 'Leave') + '</div>' + '</div>' + rgKeyHTML(S.run) + '</div>';
         else if (state === 'done') {
             const q = S.res, want = q.medal < 3 && !q.fail ? C.par[2 - q.medal] : 0, v = RG_COURSES[id] ? q.value / 1000 : q.value, off = Math.abs(want - v);
             h = top('') + '<div class="rg-mid" role="status"><div class="rg-kick">' + C.name + '</div>' + (q.title ? '<div class="rg-h">' + q.title + '</div><div class="rg-big"><b>' + q.big + '</b></div>' : q.fail ? '<div class="rg-h">Three false starts</div>' : '<div class="rg-big">' + rgDisc(q.medal, 1) + '<b>' + rgNum(id, q.value) + '</b><u>' + rgUnit(id) + '</u></div>') +
@@ -162,6 +171,7 @@
             const pick = (act, v, t, on) => '<button type="button" class="rg-opt" data-act="' + act + ':' + v + '" aria-pressed="' + !!on + '">' + t + '</button>';
             h = '<div class="rg-sheet" role="dialog" aria-label="Aim and mouse settings"><div class="rg-top"><b>Aim and mouse</b><span>' + ico('shut', 'close', 'Close') + '</span></div>' +
                 bar('sens', 'Sensitivity', 0.1, 5, 0.05) + bar('fov', 'Field of view', 75, 115, 1) +
+                '<div class="rg-set"><span>Performance mode</span><div class="rg-opts">' + pick('fast', 1, 'On', s.fast) + pick('fast', 0, 'Off', !s.fast) + '</div><small>Lighter bodies and shadows, a softer picture. For a slow PC.</small></div>' +
                 '<div class="rg-set"><span>Sights (right click)</span><div class="rg-opts">' + pick('hold', 1, 'Hold', s.hold) + pick('hold', 0, 'Toggle', !s.hold) + '</div></div>' +
                 '<div class="rg-set"><span>Camera in a roll (G)</span><div class="rg-opts">' + pick('spin', 1, 'Full turn', rgSpin()) + pick('spin', 0, 'Gentle', !rgSpin()) + '</div></div>' +
                 '<label class="rg-set is-row"><span>Invert up and down</span><input type="checkbox" data-set="invY"' + (s.invY ? ' checked' : '') + '></label>' +

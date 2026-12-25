@@ -90,7 +90,7 @@
         [[-90, x0, -60, H + 60], [x1, W + 90, -60, H + 60], [x0, x1, -60, y0], [x0, x1, y1, H + 60]].forEach(([a, b, c, e]) => lay(a, b, c, e, -0.02, rkInk(0, '#D8D2C4'), 0.12));
         lay(18, 34, 9.5, 22.5, 0.006, rkInk(14, '#FFFFFF'), 7); [[0, 7], [45, 52]].forEach(([a, b], i) => lay(a, b, 9.5, 22.5, 0.006, rkInk(14, i ? '#D6E2EC' : '#EEDCD2'), 6));
         // Rails let into the ground, for the wagons (1.44 m apart) and for the crane; ballast shows beside the first.
-        [[30.55, 0.72], [1.45, 0.72], [29.3, 0], [2.7, 0]].forEach(([y, g]) => { if (g) [[y - 1.35, y + 1.35]].forEach(([a, b]) => lay(x0, x1, a, b, 0.004, rkInk(1, '#CFC8BC'), 5)); (g ? [y - g, y + g] : [y]).forEach(q => { lay(x0, x1, q - 0.10, q + 0.10, 0.008, rkInk(8, '#4A3C32'), 2); lay(x0, x1, q - 0.036, q + 0.036, 0.012, rkInk(8, '#E4E2DC'), 2); }); });
+        [[30.55, 0.72], [1.45, 0.72], [29.3, 0], [2.7, 0]].forEach(([y, g]) => { if (g) [[y - 1.35, y + 1.35]].forEach(([a, b]) => lay(x0, x1, a, b, 0.0035, rkInk(1, '#CFC8BC'), 5)); (g ? [y - g, y + g] : [y]).forEach(q => { lay(x0, x1, q - 0.10, q + 0.10, 0.0055, rkInk(8, '#4A3C32'), 2); lay(x0, x1, q - 0.036, q + 0.036, 0.0075, rkInk(8, '#E4E2DC'), 2); }); });
 
         // ── Containers ──
         // Steel frame, ribbed sides set in a little, ribbed roof, doors with four bars at one end. o: z it stands at, name: whose (its picture is laid on by rwMarks), open: nothing at its ends, boards on its floor.

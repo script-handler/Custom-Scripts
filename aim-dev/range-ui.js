@@ -150,7 +150,13 @@
         // The first boards stand up for the picture.
         S.run.w.targets.forEach(t => { if (t.zone < 2 && !t.no) t.up = 1; });
         if (rgCard(S.pick).lobby) ryEnter();
-        rgSwitch(); rgLock(false); sndScene(''); rgUi(); rgSyncScoreBtn(); rgWake();
+        rgSwitch(); rgLock(false); sndScene(''); rgUi(); rgSyncScoreBtn(); rgWake(); rgAhead();
+    }
+    const RG_SOUNDS = [['brass', 1], ['step', 1], ['step', 0.5], ['wall', 1], ['sheet', 1], ['drum', 1], ['pick', 1], ['cloth', 1], ['land', 0.8], ['jump', 1], ['slash', 1], ['swing', 1], ['clink', 1]];
+    // What a run will sound like, made while you are in the menu: the room's echo, what goes on in it, then the sounds, each in a moment when the page has nothing else to do.
+    function rgAhead() {
+        const S = rgS, room = rgRoom(), C = rgCard(S.pick), was = room + S.pick; if (S.ahead === was || typeof navigator !== 'object' || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; S.ahead = was; sndS.soon = room;
+        sndAhead([() => { if (sndS.room !== SND_ROOMS[room]) sndRoom(room); }, () => { const L = sndS.loops; if (userPreferences.gameAmbience !== 'off' && SND_LOOPS[room] && !L[room]) (L[room] = SND_LOOPS[room]()).catch(() => { delete L[room]; }); }].concat((C.arms || [C.gun]).map(g => [g, 1]), RG_MORE[S.pick] ? RH_SOUNDS : [], RG_SOUNDS));
     }
     function rgSwitch() { const S = rgS, id = rgHallOf(S.pick); if (S.at !== id) { S.at = id; S.lit = 0; } }
     function rgPlay(id) {
@@ -163,8 +169,8 @@
         rgSize(); rgSwitch(); sndScene(rgRoom()); rgLock(true); rgUi(); rgSyncScoreBtn(); rgWake();
     }
     const rgRoom = () => { const C = rgCard(rgS.pick); return C.place ? RK_PLACES[C.place()].room : C.room || 'range'; };
-    function rgPause() { const S = rgS; if (!rgLive()) return; Object.assign(S, { paused: true, keys: {}, taps: {}, fire: false, ads: false, trig: null }); if (!rgOnline()) { const T = S.run.toss; if (T && (T.k === 'pull' || T.k === 'hold')) S.run.toss = null; sndScene(''); } rgLock(false); rgUi(); rgWake(); }
-    function rgResume() { const S = rgS; if (S.state !== 'run' || !S.paused) return; S.paused = false; S.sheet = false; if (S.run.mode === 'draw' && S.run.phase === 'run' && S.run.draw !== 'hit') { S.run.round--; rgRound(S.run); } sndScene(rgRoom()); rgLock(true); rgUi(); rgWake(); }
+    function rgPause() { const S = rgS; if (!rgLive()) return; Object.assign(S, { paused: true, ask: '', keys: {}, taps: {}, fire: false, ads: false, trig: null }); if (!rgOnline()) { const T = S.run.toss; if (T && (T.k === 'pull' || T.k === 'hold')) S.run.toss = null; sndScene(''); } rgLock(false); rgUi(); rgWake(); }
+    function rgResume() { const S = rgS; if (S.state !== 'run' || !S.paused) return; S.paused = false; S.sheet = false; S.ask = ''; if (S.run.mode === 'draw' && S.run.phase === 'run' && S.run.draw !== 'hit') { S.run.round--; rgRound(S.run); } sndScene(rgRoom()); rgLock(true); rgUi(); rgWake(); }
     function rgFinish() {
         // The cloud or another tab may have brought better ones since.
         rgBests();
@@ -251,7 +257,8 @@
             if (enter) { take(); if (rgCard(S.pick).lobby) ryGo(); else rgPlay(); }
             else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { take(); const L = rgGroupOf(S.pick)[1]; rgPick(L[(L.indexOf(S.pick) + (e.key === 'ArrowUp' ? L.length - 1 : 1)) % L.length]); }
             else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { take(); const G = rgGroups(); rgGroup((G.findIndex(g => g[0] === rgGroupOf(S.pick)[0]) + (e.key === 'ArrowLeft' ? G.length - 1 : 1)) % G.length); }
-        } else if (S.state === 'run') { if (enter) { take(); rgResume(); } else if (e.code === 'KeyR' && !rgOnline()) { take(); rgPlay(); } else if (e.key === 'Escape') { take(); rgQuit(); } }
+        } else if (S.state === 'run' && S.ask) { if (enter) { take(); rgResume(); } else if (e.code === 'KeyY') { take(); rgSure(); } else if (e.key === 'Escape') { take(); rgAsk(''); } }
+        else if (S.state === 'run') { if (enter) { take(); rgResume(); } else if (e.code === 'KeyR' && !rgOnline()) { take(); rgAsk('play'); } else if (e.key === 'Escape') { take(); rgAsk('quit'); } }
         else if (enter) { take(); if (performance.now() - S.ended > 600) { if (rgCard(S.pick).lobby) rgMenu(); else rgPlay(); } } else if (e.code === 'KeyN' && !rgCard(S.pick).lobby) { take(); rgNext(); } else if (e.key === 'Escape') { take(); rgMenu(); }
     }
     function rgKeyUp(e) { const k = RG_KEYS[e.code]; if (k) rgS.keys[k] = false; }
@@ -262,6 +269,9 @@
     // Out of a run for good; a squad is told.
     function rgQuit() { if (rgOnline()) rnLeave(); rgMenu(); }
     function rgPick(id) { const S = rgS; if (S.pick === id) return; S.pick = id; S.set.pick = id; rgSave(); rgMenu(); }
+    // The zombies and the matches are long: to leave one, or to start it over, asks first. what: 'quit', 'play', or '' for back to the pause.
+    function rgAsk(what) { const S = rgS; if (what && !RG_MORE[S.pick]) { what === 'quit' ? rgQuit() : rgPlay(); return; } S.ask = what; rgUi(); }
+    function rgSure() { const S = rgS, what = S.ask; S.ask = ''; if (what === 'quit') rgQuit(); else if (what && !rgOnline()) rgPlay(); }
     function rgSheet(on) { rgS.sheet = on; rgUi(); }
     function rgClick(e) {
         const b = e.target.closest('[data-act], [data-pick]'), S = rgS;
@@ -269,8 +279,8 @@
         if (b.dataset.pick) { if (S.pick === b.dataset.pick && e.detail > 1 && !rgCard(S.pick).lobby) rgPlay(); else rgPick(b.dataset.pick); return; }
         if (b.dataset.act.startsWith('ry:')) { ryAct(b.dataset.act.slice(3)); return; }
         const [act, arg] = b.dataset.act.split(':');
-        ({ play: () => rgPlay(), next: rgNext, resume: rgResume, menu: rgMenu, quit: rgQuit, max: rgToggleMax, set: () => rgSheet(true), shut: () => rgSheet(false),
-            group: () => rgGroup(+arg), xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, dot: () => { S.set.dot = arg; rgSave(); rgUi(); }, dotink: () => { S.set.dotInk = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); }, blood: () => { S.set.blood = arg === '1'; rgSave(); rgUi(); }, place: () => { if (S.set.place === arg) return; S.set.place = arg; rgSave(); rgMenu(); } })[act]();
+        ({ play: () => rgPlay(), next: rgNext, resume: rgResume, menu: rgMenu, quit: () => rgAsk('quit'), again: () => rgAsk('play'), sure: rgSure, max: rgToggleMax, set: () => rgSheet(true), shut: () => rgSheet(false),
+            group: () => rgGroup(+arg), xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, dot: () => { S.set.dot = arg; rgSave(); rgUi(); }, dotink: () => { S.set.dotInk = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); }, fast: () => { S.set.fast = arg === '1'; rgSave(); rgUi(); rgWake(); }, blood: () => { S.set.blood = arg === '1'; rgSave(); rgUi(); }, place: () => { if (S.set.place === arg) return; S.set.place = arg; rgSave(); rgMenu(); } })[act]();
         // By keyboard, the focus stays on what was pressed.
         if (S.sheet && !e.detail) { const f = S.ui.querySelector('[data-act="' + (act === 'set' ? 'shut' : b.dataset.act) + '"]'); if (f) f.focus(); }
     }
@@ -284,7 +294,7 @@
     // ── What happened, told to the eye and the ear ────────────────────
     // Where a sound comes from: its side, how far, and how long it takes to arrive.
     function rgEar(p) { const r = rgS.run, x = p[0] - r.x, y = p[1] - r.y, d = Math.hypot(x, y); return { pan: 0.8 * (x * Math.cos(r.yaw) - y * Math.sin(r.yaw)) / Math.max(1, d), far: Math.min(1, d / 26), at: d / 0.343 }; }
-    const rgPuff = o => { const S = rgS; S.fx.push(Object.assign({ v: [0, 0, 0], s: 0.1, grow: 0, a: 0, n: [0, 0, 0], k: 0, g: 0, t: 0, life: 0.4, turn: Math.random() * 0.99 }, o)); if (S.fx.length > 220) S.fx.shift(); };
+    const rgPuff = o => { const S = rgS; S.fx.push(Object.assign({ v: [0, 0, 0], s: 0.1, grow: 0, a: 0, n: [0, 0, 0], k: 0, g: 0, t: 0, life: 0.4, turn: Math.random() * 0.99 }, o)); if (S.fx.length > (S.set.fast ? 70 : 220)) S.fx.shift(); };
     const rgRnd = a => (Math.random() * 2 - 1) * a, rgOff = (p, n, k, j) => p.map((v, i) => v + n[i] * k + rgRnd(j || 0));
     // k: what was hit → its hole [colour, size] (or none), its dust, its chips, its sound.
     const RG_HIT = {
@@ -463,7 +473,8 @@
         const since = S.due; S.due = 0; S.drew = r.draw;
         const ok = rgPaint(since > 1.4 * beat && since < 0.4), lights = ok && S.lit < 1; S.spent = 0;    // spent: s since the last picture
         if (lights) S.lit = calm ? 1 : Math.min(1, S.lit + Math.max(dt, 0.008) / 0.45);
-        rgPrint();
+        // The numbers with every second picture, in Performance mode every third; but what moves with the gun (the red dot, a scope, the knife's trail) with each.
+        S.odd = (S.odd || 0) + 1; if (!run || r.ads > 0.03 || r.act || S.odd % (S.set.fast ? 3 : 2) === 0) rgPrint();
         if (run || net || (rgLive() && S.fly < 1) || ok === false || lights || (S.G && !S.G.bad && S.G.todo.length) || S.fx.length || S.state === 'done' && (S.fly < 1 || S.flash > 0)) rgWake(); else S.last = 0;
     }
     // Where you look from: over the course in the menu, down to your eyes as a run starts.
@@ -484,8 +495,10 @@
         if (cam.gun && cut && A.t < 0.5) { const q = rgPath(RG_SLASH, A.t); cam.blade = { o: q.slice(0, 3), r: q.slice(3) }; }
         return cam;
     }
+    // Performance mode: the least detail of the bodies and their shadows, three quarters of the sharpness, no light shafts (rglDraw); half the smoke (rgPuff).
+    function rgThrift(G) { const T = rgS.set.fast ? 1 : 0, B = G.body; G.thrift = T; if (B && B.thrift !== T) { B.thrift = T; B.keep = T ? 2 : undefined; if (!T) B.ease = B.least || 0; } }
     function rgPaint(late) {
-        const S = rgS, r = S.run;
+        const S = rgS, r = S.run; if (S.G) rgThrift(S.G);
         if (S.G && S.G.bad) { S.G = null; rgUi(); }
         if (!S.G) return null;
         if (r.C.ready) r.C.ready(S.G);
@@ -511,7 +524,7 @@
             if (f === 1 || (r.gun.sway && f > 0.6)) rgPuff({ p: at, v: [sy * 0.4, cy * 0.4, 0.28], s: 0.09, grow: 0.5, c: [0.42, 0.41, 0.42], a: 0.16, life: 0.6 });
         }
         else if (S.flash > 0) cam.flash = [r.x, r.y + 2.2, 1.7, 4 * S.flash];
-        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr, late, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.ledge ? 'nade' : S.away ? S.away.arm : r.arm) : '');
+        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr * (S.set.fast ? 0.75 : 1), late, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.ledge ? 'nade' : S.away ? S.away.arm : r.arm) : '');
     }
 
     // ── What the widget may call ──────────────────────────────────────

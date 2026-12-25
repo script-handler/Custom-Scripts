@@ -23,13 +23,13 @@
             lim.gain.value = 0.5; top.curve = Float32Array.from({ length: 1025 }, (_, i) => { const x = i / 256 - 2, a = Math.abs(x); return Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); });
             lim.connect(top); top.connect(sfxS.out); wet.connect(lim);
             Object.assign(sndS, { ac, lim, wet, live: [], kept: {}, loop: null, roll: null });
-            sndRoom(sndS.scene || 'pub');
+            sndRoom(sndS.scene || sndS.soon || 'pub');
         } else if (sndS.scene && sndS.room !== SND_ROOMS[sndS.scene]) sndRoom(sndS.scene);
         return ac;
     }
     function sndRoom(name) {
-        const ac = sndS.ac, R = SND_ROOMS[name], r = ac.sampleRate, n = Math.ceil(R.low * 1.1 * r), b = ac.createBuffer(2, n, r);
-        for (let ch = 0; ch < 2; ch++) {
+        const ac = sndS.ac, R = SND_ROOMS[name], r = ac.sampleRate, n = Math.ceil(R.low * 1.1 * r), b = R.of === ac ? R.b : ac.createBuffer(2, n, r);
+        for (let ch = 0; ch < 2 && R.of !== ac; ch++) {
             const o = b.getChannelData(ch);
             // The first bounces, off each pair of walls, the floor and the ceiling; then a wash that loses its top as it fades.
             R.size.forEach((d, i) => [0.41, 0.59].forEach((at, j) => { const m = 2 * d * at; o[Math.round((m / 343 + (ch ^ j) * 0.0004) * r)] += (j ? -0.5 : 0.5) / (1 + 0.3 * m); }));
@@ -39,8 +39,10 @@
                 o[i] += lp * 0.3 * Math.exp(-6.9 * t / R.low) * Math.min(1, t / 0.015);
             }
         }
-        sndS.wet.buffer = b; sndS.room = R;
+        Object.assign(R, { b, of: ac }); sndS.wet.buffer = b; sndS.room = R;
     }
+    // Samples (or [left, right]) as the desk plays them; one that is there already stays.
+    function sndBuffer(data) { if (data.getChannelData) return data; const two = Array.isArray(data) ? data : [data], b = sndS.ac.createBuffer(two.length, two[0].length, sndS.ac.sampleRate); two.forEach((d, i) => b.copyToChannel(d, i)); return b; }
     // One sound: samples (or [left, right]), its loudness, where it is. At most 32 at once; the quiet ones give way.
     function sndVoice(data, vol, w) {
         const ac = sndDesk(), now = ac && ac.currentTime;
@@ -48,10 +50,9 @@
         sndS.live = sndS.live.filter(t => t > now);
         // Before the first click the browser holds sound back: a few may wait, not a whole game.
         if (sndS.live.length > (ac.state === 'suspended' ? 3 : 31) || (sndS.live.length > 18 && vol < 0.08)) return;
-        const two = Array.isArray(data) ? data : [data], b = ac.createBuffer(two.length, two[0].length, ac.sampleRate), far = Math.max(0, Math.min(1, w.far || 0));
-        two.forEach((d, i) => b.copyToChannel(d, i));
+        const b = sndBuffer(data), far = Math.max(0, Math.min(1, w.far || 0));
         const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(), e = ac.createGain(), at = now + Math.max(0, w.at || 0) / 1000;
-        s.buffer = b; g.gain.value = vol * (1 - 0.55 * far); if (p.pan) p.pan.value = Math.max(-1, Math.min(1, w.pan || 0)); e.gain.value = sndS.room.wet * (w.wet === undefined ? 0.5 : w.wet) * (0.6 + 0.9 * far);
+        s.buffer = b; if (w.pitch) s.playbackRate.value = w.pitch; g.gain.value = vol * (1 - 0.55 * far); if (p.pan) p.pan.value = Math.max(-1, Math.min(1, w.pan || 0)); e.gain.value = sndS.room.wet * (w.wet === undefined ? 0.5 : w.wet) * (0.6 + 0.9 * far);
         s.connect(g); g.connect(p); p.connect(sndS.lim); p.connect(e); e.connect(sndS.wet);
         s.start(at); sndS.live.push(at + b.duration);
     }
@@ -137,12 +138,18 @@
     // How loud each is at its hardest, and how much of the room it wakes.
     const SND_LEVEL = { clack: [0.95, 0.55], strike: [0.62, 0.45], cushion: [0.36, 0.5], jaw: [0.46, 0.55], pocket: [0.55, 0.5], chalk: [0.14, 0.4], place: [0.22, 0.4], rack: [0.4, 0.5], foul: [0.3, 0.6], clock: [0.16, 0.5], win: [0.2, 0.9], century: [0.2, 0.9], champion: [0.2, 1], lose: [0.16, 0.9] };
     const SND_HITS = ['clack', 'strike', 'cushion', 'jaw'];
-    // Those that come many a second are made this many times, then taken in turn.
-    const SND_KEEP = {};
+    // How many of each are made, to be taken in turn (all: of whatever is not named; none: made afresh each time). To make one takes longer than a picture may: the first when it
+    // is wanted, unless sndAhead had it ready, the others when the page has a moment. How hard: in steps of a sixth.
+    const SND_KEEP = {}, sndMany = name => (SND_KEEP[name] === undefined ? SND_KEEP.all || 0 : SND_KEEP[name]), sndStep = k => Math.max(0.02, Math.round(k * 6) / 6);
     function sndTake(name, k, p) {
-        const n = SND_KEEP[name]; if (!n) return SND_MAKE[name](k, p);
-        const a = sndS.kept[name + k] || (sndS.kept[name + k] = []); if (a.length < n) a.push(SND_MAKE[name](k, p)); else a.unshift(a.pop());
-        return a[a.length < n ? a.length - 1 : 0];
+        const n = sndMany(name); if (!n) return SND_MAKE[name](k, p);
+        k = sndStep(k); const a = sndS.kept[name + k] || (sndS.kept[name + k] = []); if (!a.length) a.push(sndBuffer(SND_MAKE[name](k, p))); else if (a.length > 1) a.unshift(a.pop());
+        if (a.length < n) sndAhead([[name, k]]); return a[0];
+    }
+    // list: [name, how hard] or a function, one at a time in the page's idle moments.
+    function sndAhead(list) {
+        const S = sndS, soon = f => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 80)); S.todo = (S.todo || []).concat(list); if (S.busy || !S.todo.length) return; S.busy = true;
+        const next = () => { const q = S.todo.shift(); if (!q || !sndDesk()) { S.busy = false; S.todo = []; return; } try { if (q.call) q(); else if (SND_MAKE[q[0]]) { const k = sndStep(q[1]), a = S.kept[q[0] + k] || (S.kept[q[0] + k] = []); if (a.length < sndMany(q[0])) a.push(sndBuffer(SND_MAKE[q[0]](k, 1))); } } catch (_) {} soon(next); }; soon(next);
     }
     // Answers whether it knows the sound; the host's own bank plays the rest.
     function sndPlay(name, k, game, w) {
@@ -150,7 +157,7 @@
         if (!sndDesk()) return true;
         k = Math.max(0.02, Math.min(1, k === undefined ? 1 : k));
         const [vol, wet] = SND_LEVEL[name];
-        sndVoice(sndTake(name, k, game === 'snooker' ? 1.1 : 1), vol * (SND_HITS.indexOf(name) >= 0 ? Math.pow(k, 1.15) : 1), Object.assign({ wet }, w));
+        sndVoice(sndTake(name, k, game === 'snooker' ? 1.1 : 1), vol * (SND_HITS.indexOf(name) >= 0 ? Math.pow(k, 1.15) : 1), Object.assign({ wet, pitch: sndMany(name) > 1 ? sndVary(0.03) : 0 }, w));
         if (sndS.scene && !sndS.loop) sndTune();
         return true;
     }

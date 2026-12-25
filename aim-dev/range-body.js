@@ -796,21 +796,26 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     // the last time, none: at once.
     function rblLight(G, w, row, b, dt) {
         const o = G.body.rows, k = row * RBL_WIDE * 4, H = G.hall, n = H.lamps.length, L = H.lights || (H.lights = H.lamps.concat((H.fires || []).map(f => [f[0], f[1], f[2] + 0.5 * f[3], Math.sqrt(f[3])]))), now = dt === undefined || !b.lamps; if (now) { b.lamps = [{ i: -1, a: 0 }, { i: -1, a: 0 }]; b.look = row; }
-        if (now || ++b.look % 8 === 0) b.best = L.map((l, i) => { const t = [l[0] - b.x, l[1] - b.y, l[2] - 1.2], d = Math.hypot(...t), u = t[2] / d; return [i, (i < n && u < 0.2) || d > 22 || rgCast(w, [b.x, b.y, 1.2], t.map(v => v / d)).d < d - 0.3 ? 0 : i < n ? pcEase((u - 0.16) / 0.44) / (1 + d * d * 0.13) : 0.88 * l[3] / (1 + d * d * 0.35)]; }).filter(q => q[1] > 0).sort((p, q) => q[1] - p[1]).slice(0, 2).map(q => q[0]);
+        if (now || ++b.look % 16 === 0) b.best = L.map((l, i) => { const t = [l[0] - b.x, l[1] - b.y, l[2] - 1.2], d = Math.hypot(...t), u = t[2] / d; return [i, (i < n && u < 0.2) || d > 22 || rgCast(w, [b.x, b.y, 1.2], t.map(v => v / d)).d < d - 0.3 ? 0 : i < n ? pcEase((u - 0.16) / 0.44) / (1 + d * d * 0.13) : 0.88 * l[3] / (1 + d * d * 0.35)]; }).filter(q => q[1] > 0).sort((p, q) => q[1] - p[1]).slice(0, 2).map(q => q[0]);
         b.lamps.forEach((s, j) => { const keep = b.best.includes(s.i); if (!keep) { s.a = now ? 0 : Math.max(0, s.a - 3 * dt); if (!s.a) { const n = b.best.find(i => i !== b.lamps[1 - j].i); s.i = n === undefined ? -1 : n; if (now && s.i >= 0) s.a = 1; } } else s.a = Math.min(1, s.a + 3 * dt); const l = L[s.i] || [0, 0, 9]; o.set([l[0], l[1], l[2], s.i < 0 ? 0 : s.i < n ? s.a : 2 + s.a * l[3]], k + 220 + 4 * j); });
         o.set([b.x, b.y, 0, b.legs || 0], k + 228);
     }
     // A crowd made ready for a picture: list, each { x, y, z, yaw, S, way, t, go, … as rbPose wants it, skin, worn, dye, legs, cuts: fresh wounds } or a helmet on its own
     // { x, y, z, m: its turn, 9 numbers }, or a piece that came off { part: { M: the bones as they were, from its middle, R: its turn since, j: the joint it came off at }, lost: all the other bones }, or a teammate { mate: which look (RS_LOOK), … as rsPose wants him }. eye, yaw, focal (px), W, H: where from. Those in sight come first, near before far. dt: seconds since the last, none: a still.
+    // Posed anew every so many pictures; in between it stands as it was, where it is now.
+    function rbLazy(B, k, b, every) {
+        const R = B.rows, P = b.posed || (b.posed = { o: new Float32Array(216), n: Math.floor(Math.random() * 6), t: -9 }); if (every < 2 || ++P.n % every === 0 || B.turn - P.t > every) { rbPose(R, k, b); P.o.set(R.subarray(k, k + 216)); P.x = b.x; P.y = b.y; P.z = b.z || 0; P.t = B.turn; return; }
+        const by = [b.x - P.x, b.y - P.y, (b.z || 0) - P.z]; R.set(P.o, k); for (let j = 0; j < 216; j += 4) R[k + j + 3] += by[(j >> 2) % 3];
+    }
     function rblCrowd(G, w, list, eye, yaw, focal, W, H, dt) {
         const B = G.body, f = [Math.sin(yaw), Math.cos(yaw)], half = W / 2 / focal, side = Math.sqrt(1 + half * half);
         list.forEach(b => { const x = b.x - eye[0], y = b.y - eye[1], a = x * f[0] + y * f[1]; b.d = Math.hypot(x, y) * (b.part ? 2.2 : 1); b.in = !b.ghost && a > -1.2 && Math.abs(x * f[1] - y * f[0]) < a * half + 1.3 * side; });
-        const seen = list.slice().sort((p, q) => q.in - p.in || p.d - q.d).slice(0, RBL_ROWS), c = RB_BONES[RB.head]; B.rows.fill(0);
+        const seen = list.slice().sort((p, q) => q.in - p.in || p.d - q.d).slice(0, RBL_ROWS), c = RB_BONES[RB.head], near = B.thrift ? 0.45 : 1; B.rows.fill(0); B.turn = (B.turn || 0) + 1;
         seen.forEach((b, i) => {
             const k = i * RBL_WIDE * 4;
             if (b.m) { const m = b.m, o = [0, 0, 1.7]; for (let r = 0; r < 3; r++) B.rows.set([m[r * 3], m[r * 3 + 1], m[r * 3 + 2], [b.x, b.y, b.z][r] - m[r * 3] * o[0] - m[r * 3 + 1] * o[1] - m[r * 3 + 2] * o[2]], k + RB.head * 12 + r * 4); B.worn[i] = 3; }
             else if (b.part) { const { M, R } = b.part, to = [b.x, b.y, b.z]; for (let j = 0; j < 216; j += 12) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) B.rows[k + j + r * 4 + c] = R[r * 3] * M[j + c] + R[r * 3 + 1] * M[j + 4 + c] + R[r * 3 + 2] * M[j + 8 + c] + (c > 2 ? to[r] : 0); B.worn[i] = b.worn || 0; }
-            else { const mate = b.mate !== undefined; if (b.rest) for (let j = 0; j < 18; j++) B.rows.set([1, 0, 0, b.x, 0, 1, 0, b.y, 0, 0, 1, 0], k + j * 12); else if (mate) rsPose(B.rows, k, b); else rbPose(B.rows, k, b); B.worn[i] = mate ? 4 + b.mate : b.worn || 0; }
+            else { const mate = b.mate !== undefined; if (b.rest) for (let j = 0; j < 18; j++) B.rows.set([1, 0, 0, b.x, 0, 1, 0, b.y, 0, 0, 1, 0], k + j * 12); else if (mate) rsPose(B.rows, k, b); else rbLazy(B, k, b, dt === undefined ? 1 : !b.in ? (b.d > 6 * near ? 4 : 2) : b.d > 22 * near ? 3 : b.d > 9 * near ? 2 : 1); B.worn[i] = mate ? 4 + b.mate : b.worn || 0; }
             const dyes = RB_SKINS[b.skin || 0].dyes; B.rows.set(b.mate !== undefined ? [...RS_LOOK[b.mate].ink, 0] : [...dyes[(b.dye || 0) % dyes.length], b.skin || 0], k + 216); rblLight(G, w, i, b, dt); (b.cuts || []).slice(-3).forEach((q, j) => B.rows.set(q, k + 232 + j * 4)); B.rows[k + 244] = b.lost || 0; B.rows[k + 245] = b.part ? b.part.j + 1 : 0;
         });
         B.many = seen.length; B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal / Math.max(0.1, b.d) > px).length); return seen;

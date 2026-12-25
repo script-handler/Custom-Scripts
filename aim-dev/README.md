@@ -37,6 +37,7 @@ node aim-dev/reinsert.js            # make ATCRange.js, and what the widget keep
 node aim-dev/reinsert.js --check    # exit 1 if either is not what is written here, or a name is missing on either side
 node aim-dev/range-verify.js        # courses, rules, bots, sounds, its file and the host's wiring; no browser
 node tools/games-run.js             # opening it, leaving it, coming back, and what it costs while it rests, in a real browser
+node aim-dev/flicker.js             # surfaces in one plane that somebody could see flicker, on every map (15 s)
 node aim-dev/host-run.js [dir]      # the REAL userscript in hidden Chrome, played by mouse and keys, with PNGs
 node aim-dev/flow-run.js [part…]   # real mouse and key flows with an emulated mouse lock; parts: lock hands panel course moves rifles
 node aim-dev/perf-check.js          # speed on this PC's GPU, docked and Max, 1× and 2×; a gate (exits 1)
@@ -131,6 +132,10 @@ of the widget it calls by its plain name (settings, XP, Max, the online connecti
   energy, only bare steel that hangs free (0.001) rings.
 - **Ammunition runs through both sides' steps.** `p.bag` is part of what a tab and the server compare (`rnMe`); who picks something up is the server's to say, and reaches the tab as a correction. `RL_KINDS` and `gets`/`keep` in `RG_GUNS` set how scarce it is: play shifts with bots before changing them.
 - **A new place needs `w.caches` and `w.drops`**: free ground you can reach, 2.4 m from any gate, for a drop with open sky over it.
+- **Two surfaces in one plane flicker.** `rkSettle` (`range-place.js`) moves what `rkKit` made apart by millimetres; what is made without it (round things, cut-outs, a map's own ground) has to be laid 2 mm apart by hand, a picture on a wall on free wall. After any change to a map: `flicker.js`. Never less than 2 mm between large sheets seen from afar: 50 m off the depth is no finer than 3.
+- **Nothing is made at the moment it is first needed.** A sound is worked out once and then taken in turn (`SND_KEEP`, `sndAhead`: in the menu, in idle moments; `RH_SOUNDS`, `RG_SOUNDS` say which). What Chrome builds for a new way of drawing (up to a quarter of a second) is asked for in the menu: `rgWarm`, for the numbers' canvas. On the page itself no blur may fade (`--att-fades` in the widget): each size on the way is one more to build. A new way of drawing on that canvas belongs in `rgWarm`.
+- **A canvas font is dear:** to set one makes the browser settle the page's styles first. `face` sets it only when it changes, in half pixels; `wide` remembers what it measured.
+- **Performance mode** (`S.set.fast`, `rgThrift`): the least of the bodies and shadows, three quarters of the sharpness, no light shafts, less smoke, the numbers with every third picture. Without it too, a body far off or out of sight is posed every second to fourth picture (`rbLazy`) and moved along in between.
 - **Over Remote Desktop every page runs at 32 pictures a second.** Judge the speed by the chip's time (F2 in `zombies.html`), not by the pictures.
 - **Another event** is a card in `RG_MORE` (`range-core.js` says what it may bring), its medal marks in `RG_PAR` (`range-stay.js`); the range itself then needs no change.
 - **Whatever hooks into the page must let go of it.** `rgDetach` takes every listener, sound and picture buffer back: the range rests while another game has the panel, and one left behind goes on working there. `tools/games-run.js` finds it.

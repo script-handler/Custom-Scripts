@@ -129,6 +129,7 @@ for (const id of R.RG_LIST) {
 sec('the sounds');
 R.sndS.ac = { sampleRate: 48000 };
 for (const n of ['pistol', 'smg', 'shotgun', 'rifle', 'saw', 'bolt', 'lynx', 'pick', 'breath', 'brass', 'board', 'ply', 'sheet', 'wall', 'drum', 'stone', 'popup', 'step', 'jump', 'land', 'vault', 'duck', 'roll', 'swing', 'slash', 'cloth', 'grasp', 'catch', 'magout', 'magfall', 'magwell', 'magin', 'tug', 'rackback', 'rackhome', 'pin', 'toss', 'clink', 'fetch', 'shellin', 'shellhome', 'pumpback', 'pumphome', 'hull', 'boltup', 'boltback', 'press', 'bolthome', 'boltdown', 'dry', 'timer', 'nope', 'bell']) { const peaks = [0.05, 0.5, 1].map(k => { const o = R.SND_MAKE[n](k, 1); return o.every(Number.isFinite) ? o.reduce((a, v) => Math.max(a, Math.abs(v)), 0) : NaN; }); ok(n + ': samples, neither silent nor absurd, with a level', peaks.every(v => v > 0.05 && v < 6) && !!R.SND_LEVEL[n], peaks); }
+{ const G = R.RG_GUNS.shotgun, wide = (d, a) => 200 * d * Math.tan(G.spread * a * Math.PI / 180); ok('the shotgun: buckshot, not a wall of it: under half a metre wide at 5 m, half of that aimed', wide(5, 1) < 50 && wide(5, 1) > 30 && wide(5, G.tight) < 28, [wide(5, 1), wide(5, G.tight)]); }
 ok('the hall and the tunnel have their rooms and their loops', ['range', 'tunnel', 'pub'].every(k => !!R.SND_ROOMS[k] && typeof R.SND_LOOPS[k] === 'function'));
 
 sec('kept');

@@ -763,7 +763,7 @@ async function main() {
         api.att = []; api.bucket = {};
     } else console.log('  (skipped: needs a few days of this month behind it)');
     console.log('\n── Today strip and Ctrl+K (Plus)');
-    { const inH = new Date(Date.now() + 3600e3), hh = inH.getHours(), mm = String(inH.getMinutes()).padStart(2, '0');
+    { const inH = new Date(Math.min(Date.now() + 3600e3, new Date().setHours(23, 59, 0, 0))), hh = inH.getHours(), mm = String(inH.getMinutes()).padStart(2, '0');
       api.meet = [{ PROJECT_TITLE: 'Sprint review', RESERVATION_ROOM: 'Room 2', RESERVATION_TIME: hh + ':' + mm, RESERVATION_DATE: md(0) }]; api.cnic = 30;
       api.notices = [{ Message: '<b>Licence</b> expires soon', registration_no: 'LEB-1234' }]; }
     await go(TL); await until("!!document.querySelector('.atc-chip')"); await sleep(1500);

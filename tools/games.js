@@ -102,7 +102,7 @@ function freeNames(code, acorn) {
     return { free, top };
 }
 // What a browser has of its own, beyond what Node knows too.
-const BROWSER = 'window document location localStorage sessionStorage navigator screen confirm prompt alert matchMedia getComputedStyle requestAnimationFrame cancelAnimationFrame indexedDB Image Path2D DOMMatrix ResizeObserver MutationObserver AudioParam OfflineAudioContext CSSMediaRule CSSStyleRule documentPictureInPicture $ undefined'.split(' ');
+const BROWSER = 'window document location localStorage sessionStorage navigator screen confirm prompt alert matchMedia getComputedStyle requestAnimationFrame cancelAnimationFrame requestIdleCallback indexedDB Image Path2D DOMMatrix ResizeObserver MutationObserver AudioParam OfflineAudioContext CSSMediaRule CSSStyleRule documentPictureInPicture $ undefined'.split(' ');
 // Lines about names missing on either side: a game that asks for what neither it nor the widget has, a widget that still names something only a game has.
 function nameProblems(widget, files, acorn) {
     const known = new Set([...Object.getOwnPropertyNames(globalThis), ...BROWSER]), out = [], w = freeNames(widget, acorn);
