@@ -29,14 +29,14 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
   higher than about 3.5 m a fall hurts. The dead climb any wall after you.
 - **The map**, bottom left over your health, wherever you walk about, the courses too. It turns with you: zombies, mates, bags, boxes, the way out; enemies only for a moment after they fire.
 
-The game is a file of its own, `ATCRange.js`, made from this folder and pool's graphics and sound. The widget fetches it when the panel opens and drops it
-when another game takes over (the root README says how). **Edit the files here, never `ATCRange.js`.**
+The game is a file of its own, `ATCRange.js`, made from this folder and pool's graphics and sound. The widget fetches it when the panel first opens; while
+another game has the panel it rests (the root README says how). **Edit the files here, never `ATCRange.js`.**
 
 ```
 node aim-dev/reinsert.js            # make ATCRange.js, and what the widget keeps of the range (the same as node tools/games.js)
 node aim-dev/reinsert.js --check    # exit 1 if either is not what is written here, or a name is missing on either side
 node aim-dev/range-verify.js        # courses, rules, bots, sounds, its file and the host's wiring; no browser
-node tools/games-run.js             # opening it, leaving it, coming back, and that nothing of it stays, in a real browser
+node tools/games-run.js             # opening it, leaving it, coming back, and what it costs while it rests, in a real browser
 node aim-dev/host-run.js [dir]      # the REAL userscript in hidden Chrome, played by mouse and keys, with PNGs
 node aim-dev/flow-run.js [part…]   # real mouse and key flows with an emulated mouse lock; parts: lock hands panel course moves rifles
 node aim-dev/perf-check.js          # speed on this PC's GPU, docked and Max, 1× and 2×; a gate (exits 1)
@@ -133,7 +133,7 @@ of the widget it calls by its plain name (settings, XP, Max, the online connecti
 - **A new place needs `w.caches` and `w.drops`**: free ground you can reach, 2.4 m from any gate, for a drop with open sky over it.
 - **Over Remote Desktop every page runs at 32 pictures a second.** Judge the speed by the chip's time (F2 in `zombies.html`), not by the pictures.
 - **Another event** is a card in `RG_MORE` (`range-core.js` says what it may bring), its medal marks in `RG_PAR` (`range-stay.js`); the range itself then needs no change.
-- **Whatever hooks into the page must let go of it.** `rgDetach` and `rgDrop` take every listener, sound and buffer back; one left behind keeps the whole game in memory. `tools/games-run.js` finds it.
+- **Whatever hooks into the page must let go of it.** `rgDetach` takes every listener, sound and picture buffer back: the range rests while another game has the panel, and one left behind goes on working there. `tools/games-run.js` finds it.
 - **Office PCs come first.** `B.ease` is how much detail the bodies get: 0 all, 1 an office PC's, 2 the least. A chip named in `RB_OFFICE` starts at 1 and with
   half-size sheets; late frames lower it a step at a time, before `pglPace` touches the sharpness. Measure a change at 1, and against the hall alone.
 - **The halls must not change** when the town needs something of `range-gl.js` or `range-world.js`: compare `range-look.html` before and after, pixel by pixel.

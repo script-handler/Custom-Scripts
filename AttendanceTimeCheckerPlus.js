@@ -3031,8 +3031,8 @@
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js from pool-dev/ and aim-dev/, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.js', v: '1b25fd74cb0b', fit: '8df9ddf2' },
-        aim: { file: 'ATCRange.js', v: 'd45e773977ee', fit: 'edc0a44d' }
+        pool: { file: 'ATCPool.js', v: '8f7bbe44751a', fit: 'd65c44fb' },
+        aim: { file: 'ATCRange.js', v: 'bd715bd4e068', fit: '18c3b8b5' }
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -8234,10 +8234,11 @@
     const showById = (id, display) => { const el = document.getElementById(id); if (el) el.style.display = display; };
     const gameTitle = key => { const t = GAME_PANELS[key].title; return typeof t === 'function' ? t() : t; };
 
-    // GAMES IN THEIR OWN FILES (GAME_FILES above): fetched when the panel opens, dropped when another game takes it, unless an
-    // online match needs them. A file runs inside this scope and answers with all that may be called of it:
-    //   start(kept) · stop() · busy() · drop() → kept · live() · theme() · now() · score() · sound(); pool also pref() · title() · cues()
-    const gameMods = {}, gameKept = {}, gameGets = {};       // here now; what each left, to go on with; on their way
+    // GAMES IN THEIR OWN FILES (GAME_FILES above): fetched when their panel first opens. When another game takes it, a game stands
+    // still but stays: you come back to the very moment you left, at once and without a connection. (Unloading it saved 2 to 4 MB, and cost a second on a slow PC.)
+    // A file runs inside this scope and answers with all that may be called of it:
+    //   start() · stop() · live() · theme() · now() · score() · sound(); pool also pref() · title() · cues()
+    const gameMods = {}, gameGets = {};                      // here; on their way
     const gameRun = code => eval(code);                      // direct, so the game sees this scope
     // Where this widget came from: its other files lie beside it (a branch's beside the branch's, shell-dev/serve.js's beside its own).
     let atcFrom = '';
@@ -8261,12 +8262,13 @@
                 gameSay(key, 'Loading ' + gameTitle(key) + '…');
                 const code = await gameFetch(key, fresh);
                 if (currentGame !== key) return;
-                if (!gameMods[key]) { const g = gameRun(code); gameStyle(key, g.css); gameMods[key] = g; }
+                if (!gameMods[key]) { gameMods[key] = gameRun(code); gameStyle(key, gameMods[key].css); }
             }
             gameStart(key);
         } catch (e) {
             console.warn('ATC ' + GAME_FILES[key].file + ':', e);
-            if (gameMods[key]) gameDrop(key);
+            try { gameLeave(key); } catch (_) {}
+            delete gameMods[key]; gameStyle(key, '');
             if (currentGame !== key) return;
             if (e === 'other version') gameSay(key, 'ATC has been updated', 'Reload the page to play ' + gameTitle(key) + '.', 'Reload', () => location.reload());
             else gameSay(key, 'Couldn’t load ' + gameTitle(key), 'Check your connection, then try again.', 'Try again', () => { if (currentGame === key) gameOpen(key, true); });
@@ -8276,26 +8278,15 @@
     function gameStart(key) {
         const g = gameMods[key];
         if (!g || g.on || currentGame !== key || !document.getElementById(GAME_PANELS[key].el)) return;
-        const kept = gameKept[key];
-        g.on = true; delete gameKept[key];
-        g.start(kept);
+        g.on = true; g.start();
     }
     function gameLeave(key) {
         const g = gameMods[key];
-        if (!g) return;
+        if (!g || !g.on) return;
         g.on = false; g.stop();
-        if (!g.busy()) gameDrop(key);
     }
-    function gameDrop(key) {
-        const g = gameMods[key], root = (keptPanel || document).querySelector('#' + GAME_PANELS[key].el);
-        delete gameMods[key];
-        try { gameKept[key] = g.drop() || gameKept[key]; } catch (e) { console.warn('ATC ' + GAME_FILES[key].file + ':', e); }
-        gameStyle(key, '');
-        if (root) root.innerHTML = '';
-    }
-    // Each second: a panel that is back on the page starts its game, and one whose online match has ended goes. By gameOpen, which
-    // catches what a game throws: the widget's clock runs on this tick.
-    function gameTick() { for (const k in gameMods) if (k !== currentGame) { if (!gameMods[k].busy()) gameDrop(k); } else if (!gameMods[k].on) gameOpen(k); }
+    // Each second: a panel that is back on the page starts its game. By gameOpen, which catches what a game throws: the widget's clock runs on this tick.
+    function gameTick() { const g = gameMods[currentGame]; if (g && !g.on) gameOpen(currentGame); }
     // The panel until its game is there, or when it cannot come: a line, and what to do about it.
     function gameSay(key, text, note, act, go) {
         const g = GAME_PANELS[key], root = document.getElementById(g.el);

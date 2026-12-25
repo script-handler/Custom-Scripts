@@ -152,7 +152,6 @@ sec('is it being played');
     const L = load(), S = L.rgS, F = L.RG_FACE, live = (on, state, paused) => { Object.assign(S, { on, state, paused }); return F.live(); };
     ok('the countdown and the run; not the menu, a pause, the result or another panel', live(true, 'run', false) && !live(true, 'menu', false) && !live(true, 'run', true) && !live(true, 'done', false) && !live(false, 'run', false));
     ok('the widget\'s boards and medals are the events\' own', Object.keys(L.RG_PAR).join() === L.rgAll().join() && L.rgAll().every(id => L.rgCard(id).par.join() === L.RG_PAR[id].join()) && L.rgAll().every(id => L.rgPts(id) === !['alley', 'loop', 'depot', 'draw'].includes(id)));
-    L.rnNet.table = { live: true }; const stay = F.busy(); L.rnNet.table = { live: false }; ok('only a match that is on keeps the file here', stay && !F.busy() && (L.rnNet.table = null, !F.busy()));
 }
 
 sec('in its file, and in the widget');

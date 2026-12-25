@@ -69,11 +69,11 @@ ok('the whole userscript parses (a duplicated top-level name would be a SyntaxEr
 // ── 3. Host wiring ────────────────────────────────────────────────────
 head('Host wiring');
 ok('switchGame opens pool\'s file on #pool-root, with no controls row', /pool: \{ el: 'pool-root', noControls: true, icon: 'g-pool', title: \(\) => [^\n]*'8-Ball Pool'\), start: \(\) => gameOpen\('pool'\) \}/.test(src));
-ok('switchGame leaves through stop(), and drops the file unless it is busy', /case 'aim':\n\s+case 'pool':\n\s+gameLeave\(currentGame\);\n\s+break;/.test(src) && /g\.on = false; g\.stop\(\);\n\s+if \(!g\.busy\(\)\) gameDrop\(key\);/.test(src));
+ok('switchGame leaves through stop()', /case 'aim':\n\s+case 'pool':\n\s+gameLeave\(currentGame\);\n\s+break;/.test(src) && /g\.on = false; g\.stop\(\);/.test(src));
 {
     // Everything the widget calls of a game, and nothing the game does not answer with.
-    const F = Object.keys(L.game({ seed: 1 }).POOL_FACE), said = new Set([...code.matchAll(/gameMods(?:\.pool|\[\w+\])\??\.(\w+)/g), ...src.matchAll(/\bg\??\.(start|stop|busy|drop|live|theme|now|score|sound|css)\b/g)].map(m => m[1]).filter(k => k !== 'css' && k !== 'on'));    // on: the widget's own note that it has started it
-    ok('what the widget calls of pool is what pool answers with', said.size >= 10 && [...said].every(k => F.includes(k)), [...said].filter(k => !F.includes(k)).join(', ') || said.size);
+    const F = Object.keys(L.game({ seed: 1 }).POOL_FACE), said = new Set([...code.matchAll(/gameMods(?:\.pool|\[\w+\])\??\.(\w+)/g), ...src.matchAll(/\bg\??\.(start|stop|live|theme|now|score|sound|css)\b/g)].map(m => m[1]).filter(k => k !== 'css' && k !== 'on'));    // on: the widget's own note that it has started it
+    ok('what the widget calls of pool is what pool answers with', said.size >= 8 && [...said].every(k => F.includes(k)), [...said].filter(k => !F.includes(k)).join(', ') || said.size);
 }
 ok('the panel element is #pool-root, shown and hidden with the canvases', /<div id="pool-root" class="pool-root" style="display:none;"><\/div>/.test(src));
 ok('the header keeps the title and the wins button only', /<div id="pool-scoreboard" class="snake-scoreboard" style="display: none;">\n\s+\$\{gameScoreBtn\('pool', 'pool-wins'\)\}/.test(src) && !src.includes('pool-turn-label'));
@@ -116,26 +116,14 @@ ok('togglePoolMaximize uses the build hook on #pool-root', /canvasId: 'pool-root
 ok('the leaderboard asks pool for its mode and tier (snake-verify.js works them out)', (() => { const P = L.game({ seed: 1 }); P.poolMode = 'pvp'; P.poolCpuTier = 'hard'; const n = P.POOL_FACE.now(); return n.mode === 'pvp' && n.tier === 'hard'; })() && /gameMods\.pool \? gameMods\.pool\.now\(\) : \{ mode: 'cpu', tier: 'normal' \}/.test(src));
 ok('Pool Shark counts the wins as they are kept, which pool writes before the award', /poolShark: lsInt\('poolGamesWon'\) >= 100,/.test(src));
 
-// ── 3a. Put away, and taken up again ──────────────────────────────────
-// Another game takes the panel: the file goes, and its next copy goes on. In a browser, with the panel: tools/games-run.js.
-head('Put away and taken up again');
+// ── 3a. Left, and come back to ────────────────────────────────────────
+// Another game takes the panel: this one stands still. In a browser, with the panel: tools/games-run.js.
+head('Left and come back to');
 {
-    const next = (P, prefs) => { const kept = P.poolDrop(), Q = L.game({ seed: 9, store: P.store, prefs }); Q.poolUseGame(P.poolS.game); Q.poolTakeUp(kept); return [Q, kept]; }, still = Q => Q.poolS.world.balls.map(b => [b.id, Math.round(b.x * 1e3), Math.round(b.y * 1e3), b.state]).join('|');
-    const play = (P, a) => { const S = P.poolS; S.handoff = 0; S.phase = 'aim'; S.aim = a; S.shot = P.poolHumanShot ? P.poolHumanShot(70) : null; P.poolStrikeNow(); };
-    let P = L.game({ seed: 4 }); P.poolUseGame('pool'); P.poolMode = 'pvp'; P.poolNewFrame(1); P.poolS.frames = [2, 1]; play(P, 0.01);
-    const moving = P.poolS.phase === 'moving', [Q, k] = next(P);
-    ok('left mid-shot: the shot is played out and judged, then every ball lies where it came to rest', moving && Q.poolS.phase !== 'moving' && still(Q) === still(P) && Q.poolS.frame.turn === P.poolS.frame.turn, P.poolS.phase);
-    ok('…in the same mode, with the same score, and what is handed over is plain data', Q.poolMode === 'pvp' && Q.poolS.frames.join() === '2,1' && JSON.stringify(JSON.parse(JSON.stringify(k))) === JSON.stringify(k));
-    P = L.game({ seed: 4 }); P.poolUseGame('pool'); P.poolMode = 'pvp'; P.poolNewFrame(2); P.poolS.frames = [1, 3]; P.poolS.frame.over = true; P.poolS.phase = 'over'; P.poolClearSaved();
-    { const [N] = next(P); ok('a decided frame: the next one is racked, the other breaks, the score stands', N.poolMode === 'pvp' && N.poolS.frame.isBreak && N.poolS.breaker === 1 && N.poolS.frames.join() === '1,3'); }
-    P = L.game({ seed: 6 }); P.poolUseGame('snooker'); P.poolNewFrame(1); P.poolS.frame.scores = { 1: 31, 2: 12 };
-    { const [N] = next(P); ok('a snooker frame keeps its points', N.poolS.game === 'snooker' && N.poolS.frame.scores[1] === 31 && N.poolS.frame.scores[2] === 12); }
-    P = L.game({ seed: 7 }); P.poolUseGame('pool'); P.poolS.tour.t = P.ptCreate({ names: ['You', 'Ali', 'Bea', 'Cem'], you: 0, seed: 3, name: 'Open' }); P.poolTourSeat(P.ptNext(P.poolS.tour.t)); play(P, 0.02);
-    { const id = P.poolS.tour.matchId, [N] = next(P); ok('a tournament\'s match goes on from its last shot, unasked', N.poolMode === 'tour' && N.poolS.tour.matchId === id && !N.poolS.tour.dialog && still(N) === still(P)); }
-    P = L.game({ seed: 8 }); P.poolUseGame('pool'); P.poolNewFrame(1); P.poolS.tour.t = null; P.poolS.tour.setup = { n: 5, names: ['You', 'Ali', 'Bea', 'Cem', 'Dua'] }; P.poolS.tour.screen = 'setup';
-    { const [N] = next(P); ok('names typed for a tournament are still there', N.poolS.tour.screen === 'setup' && N.poolS.tour.setup.names[4] === 'Dua'); }
-    P = L.game({ seed: 9 }); P.poolUseGame('pool'); P.poolNewFrame(1); P.poolMode = 'net'; P.poolS.netRoom = { id: 'r', seat: 1, names: ['A', 'B'], closed: false, seed: 1 }; const stay = P.poolBusy(); P.poolS.netRoom.closed = true;
-    { const free = !P.poolBusy(), [N] = next(P); ok('online: it stays while the match is on; after it you are back on your own table', stay && free && N.poolMode === 'cpu' && !P.poolNet.on.start); }
+    const P = L.game({ seed: 4 }), S = P.poolS, at = () => S.world.balls.map(b => [b.id, b.x, b.y, b.vx, b.vy, b.state].join()).join('|'); P.poolUseGame('pool'); P.poolMode = 'pvp'; P.poolNewFrame(1); P.poolSaveFrame(); const saved = P.store.poolFrame || JSON.stringify(P.store);
+    S.handoff = 0; S.phase = 'aim'; S.aim = 0.01; S.shot = P.poolHumanShot ? P.poolHumanShot(70) : null; P.poolStrikeNow(); for (let i = 0; i < 30; i++) P.poolStepMoving(); const was = at(); P.POOL_FACE.stop();
+    ok('left mid-shot: the shot hangs in the air, nothing is judged', S.phase === 'moving' && at() === was);
+    ok('…and what a reload would come back to is the table before it', (P.store.poolFrame || JSON.stringify(P.store)) === saved);
 }
 
 // ── 3b. The game seam (POOL_V2_PLAN.md, Snooker, Phase S0) ─────────────
@@ -1536,7 +1524,7 @@ head('Sound');
         createBufferSource: () => { const s = mk({ on: false, start() { this.on = true; }, stop() { this.on = false; } }); src.push(s); return s; } };
     let on = true; global.sfxCtx = () => (on ? ac : null); global.sfxS = { out: {} };
     const G = L.game({ seed: 21 }), S = G.poolS, room = G.sndS, going = () => src.filter(s => s.loop && s.on).length;
-    room.onHide = () => {}; G.poolNewFrame(1); S.canvas = { clientWidth: 300, clientHeight: 0 };
+    room.hooked = true; G.poolNewFrame(1); S.canvas = { clientWidth: 300, clientHeight: 0 };
     G.sndRoll(0.8); ok('the balls roll on one loop', going() === 1);
     on = false; G.sndRoll(0.8); ok('Game Sounds off mid-shot stops it', going() === 0, going());
     G.sndScene('range'); on = true; G.sndDesk(); ok('sound back on in another room: that room\'s echo', room.room === G.SND_ROOMS.range);

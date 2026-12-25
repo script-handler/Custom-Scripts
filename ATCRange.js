@@ -1,4 +1,4 @@
-// ATC game file · aim · fit edc0a44d · made by tools/games.js from aim-dev/ and pool-dev/: edit there, not here.
+// ATC game file · aim · fit 18c3b8b5 · made by tools/games.js from aim-dev/ and pool-dev/: edit there, not here.
 // The widget (AttendanceTimeCheckerPlus.js) fetches this when the game's panel opens and runs it inside its own scope: what the game asks
 // of the widget it calls by its plain name; what the widget may call is the answer at the end.
 (() => {
@@ -41,7 +41,7 @@
     // ═══════════════════════════════════════════════════════════════════
     // GAME GPU — the WebGL2 layer pool, snooker and the shooting range draw with
     // ═══════════════════════════════════════════════════════════════════
-    //   pglOpen, pglPrograms, pglReady   a context, its programs (linked in the background) and its frame block; pglShut: gone
+    //   pglOpen, pglPrograms, pglReady   a context, its programs (linked in the background) and its frame block
     //   pglMesh, pglTex, pglGrid …       geometry and images on it
     //   pglFit, pglPace                  the canvas's size: a view's own, its resolution following late frames
     //   pglBrush, pglBuild               a room made once: surfaces painted with their light on, props already lit
@@ -57,11 +57,6 @@
         canvas.addEventListener('webglcontextrestored', () => { G.lost = false; init(G); });
         init(G);
         return G;
-    }
-    // The game goes: the driver gets its memory back now, not when the page's garbage is next collected.
-    function pglShut(G) {
-        const x = G.gl.getExtension('WEBGL_lose_context');
-        G.canvas.width = G.canvas.height = 1; if (x) x.loseContext();
     }
     // src: { name: [vertex, fragment] }, frag put before every fragment shader. floats: the frame block's size (Fr, std140).
     // units: sampler names, each its own texture unit; names: the programs' other uniforms.
@@ -281,7 +276,7 @@
             const lim = ac.createGain(), top = ac.createWaveShaper(), wet = ac.createConvolver();
             lim.gain.value = 0.5; top.curve = Float32Array.from({ length: 1025 }, (_, i) => { const x = i / 256 - 2, a = Math.abs(x); return Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); });
             lim.connect(top); top.connect(sfxS.out); wet.connect(lim);
-            Object.assign(sndS, { ac, lim, top, wet, live: [], kept: {}, loop: null, roll: null });
+            Object.assign(sndS, { ac, lim, wet, live: [], kept: {}, loop: null, roll: null });
             sndRoom(sndS.scene || 'pub');
         } else if (sndS.scene && sndS.room !== SND_ROOMS[sndS.scene]) sndRoom(sndS.scene);
         return ac;
@@ -431,7 +426,7 @@
     // name: the room the game is in, '' to leave it.
     function sndScene(name) {
         const S = sndS;
-        if (name && !S.onHide && typeof document === 'object') document.addEventListener('visibilitychange', S.onHide = () => { if (!S.ac) return; if (document.hidden) S.ac.suspend(); else if (S.scene) S.ac.resume(); });
+        if (name && !S.hooked && typeof document === 'object') { S.hooked = true; document.addEventListener('visibilitychange', () => { if (!S.ac) return; if (document.hidden) S.ac.suspend(); else if (S.scene) S.ac.resume(); }); }
         S.scene = name;
         if (!name) sndRoll(0);
         sndTune();
@@ -448,13 +443,6 @@
             const ac = S.ac, s = ac.createBufferSource(), g = ac.createGain();
             s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, 1.2); s.connect(g); g.connect(S.lim); s.start(); S.loop = { s, g, name };
         }).catch(() => { S.making = ''; });
-    }
-    // The game goes: its voices stop, and nothing here stays hooked to the page or to the widget's sound.
-    function sndShut() {
-        const S = sndS;
-        S.scene = ''; if (S.onHide) document.removeEventListener('visibilitychange', S.onHide);
-        [S.loop, S.roll].forEach(l => { if (l) try { l.s.stop(); } catch (_) {} }); [S.lim, S.top, S.wet].forEach(n => { if (n) n.disconnect(); });
-        Object.assign(S, { ac: null, lim: null, top: null, wet: null, live: [], kept: {}, loops: {}, loop: null, roll: null, onHide: null });
     }
     const SND_LOOPS = { pub: sndPub };
     // A bench to record a loop on, off the page's thread. node: a node wired on, its settings made; note: a tone that swells and
@@ -2343,11 +2331,9 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     }
 
     // ── What the widget may call ──────────────────────────────────────
-    // ATCRange.js answers with this; the widget knows nothing else of the game. A squad's or the teams' match goes on at the
-    // server while you look elsewhere: then this file stays. Nothing else outlives the panel, so there is nothing to hand over.
-    function rgDrop() { rgDetach(); if (typeof poolNet === 'object') delete poolNet.on.range; if (rgS.G) pglShut(rgS.G); sndShut(); return null; }
+    // ATCRange.js answers with this; the widget knows nothing else of the game.
     const RG_FACE = {
-        start: initRange, stop: rgDetach, busy: () => typeof rnNet === 'object' && !!rnNet.table && !!rnNet.table.live, drop: rgDrop,
+        start: initRange, stop: rgDetach,
         live: rgLive, theme: () => { if (sndS.scene) sndTune(); rgOnThemeChange(); }, now: () => ({ mode: rgS.pick }),
         score: rgSyncScoreBtn, sound: sndPlay
     };

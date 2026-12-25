@@ -14,7 +14,7 @@ games, with what differs in one profile per game (`POOL_GAMES` in `pool-game.js`
 ```
 node pool-dev/reinsert.js                 # make ATCPool.js, and what the widget keeps of pool (the same as node tools/games.js)
 node pool-dev/reinsert.js --check         # exit 1 if either is not what is written here, or a name is missing on either side
-node tools/games-run.js                   # opening pool, leaving it, coming back, and that nothing of it stays, in Chrome
+node tools/games-run.js                   # opening pool, leaving it, coming back, and what it costs while it rests, in Chrome
 node pool-dev/pool-verify.js              # its file, the host wiring, the match headless, the CPU and its tiers
 node pool-dev/host-run.js [dir]           # the REAL userscript in Chrome: boot, play, Max, themes, awards
 node pool-dev/host-run.js --open          # the same fake portal in a visible Chrome, to play by hand
@@ -113,9 +113,8 @@ The widget calls what is in `POOL_FACE` (the end of the file), and nothing else:
 
 | host call | what it does |
 |---|---|
-| `start(kept)` = `initPoolGame` | `switchGame` opened the panel: builds the HUD into `#pool-root` once, keeps a frame in progress, binds input, starts the loop |
-| `stop()` = `poolDetach` | `switchGame` left: stops the loop, drops pool's window listeners, closes Max. The frame stays |
-| `busy()` / `drop()` | an online match is on, so the file has to stay / out of the page: a shot under way is played out, the frame saved as for a reload, and what a reload would forget answered as plain data, which the next copy's `start` gets (`poolTakeUp`) |
+| `start()` = `initPoolGame` | `switchGame` opened the panel: builds the HUD into `#pool-root` once, keeps a frame in progress, binds input, starts the loop |
+| `stop()` = `poolDetach` | `switchGame` left: stops the loop, drops pool's window listeners, closes Max. The frame stays as it stands, a shot in the air too, and goes on with the next `start()` |
 | `resetPoolGame()` / `togglePoolMode()` | a fresh rack (refused in a tournament frame) / Vs CPU ⇄ 2 Players (from a tournament match: back to the mode before it) |
 | `togglePoolMaximize()` | the Max view through `toggleGameMaxModal`'s `cfg.build` hook |
 | `poolOnThemeChange()` | from `applyPreferences` (theme, colour pickers, glass options) and pool's own `prefers-color-scheme` listener |
@@ -412,5 +411,5 @@ missing or appears twice, or if the theme has a backtick, `${` or an unbalanced 
 - **`v`** in the widget's `GAME_FILES` is this very version: the address asks for it, so no browser takes an
   older one from its cache. **`fit`** is made of the names both sides share: a file that does not fit the
   widget on the page is not run, and the panel asks for a reload.
-- **Nothing may stay hooked to the page** after `poolDrop()`: one listener left on `window` keeps the whole
-  game in memory. `tools/games-run.js` looks for that.
+- **Nothing may go on working** after `poolDetach()`: a listener left on `window` or a frame still asked for
+  costs every other game and page. `tools/games-run.js` looks for that.

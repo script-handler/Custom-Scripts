@@ -515,11 +515,9 @@
     }
 
     // ── What the widget may call ──────────────────────────────────────
-    // ATCRange.js answers with this; the widget knows nothing else of the game. A squad's or the teams' match goes on at the
-    // server while you look elsewhere: then this file stays. Nothing else outlives the panel, so there is nothing to hand over.
-    function rgDrop() { rgDetach(); if (typeof poolNet === 'object') delete poolNet.on.range; if (rgS.G) pglShut(rgS.G); sndShut(); return null; }
+    // ATCRange.js answers with this; the widget knows nothing else of the game.
     const RG_FACE = {
-        start: initRange, stop: rgDetach, busy: () => typeof rnNet === 'object' && !!rnNet.table && !!rnNet.table.live, drop: rgDrop,
+        start: initRange, stop: rgDetach,
         live: rgLive, theme: () => { if (sndS.scene) sndTune(); rgOnThemeChange(); }, now: () => ({ mode: rgS.pick }),
         score: rgSyncScoreBtn, sound: sndPlay
     };

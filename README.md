@@ -52,6 +52,10 @@ Glassmorphic Aurora, Liquid Glass, Cyberpunk HUD, Just Business and Material You
 
 ## For developers
 
+`main` holds only what runs: what every browser loads, and the game server with the rules it reads. Sources, tests, tools and plans are on the development branch (`feat/zombies-phase-0`), which stays.
+
+**Releasing:** commit on the development branch, then `node tools/release.js` shows what `main` would get, and `node tools/release.js --commit "message"` makes that one commit on your local `main`. Pushing `main` is the release. Never merge the branch into `main`: that brings all of it along.
+
 | Folder | What |
 |---|---|
 | `AttendanceTimeCheckerPlus.js` | The widget (one IIFE), with the small games in it |
@@ -61,12 +65,12 @@ Glassmorphic Aurora, Liquid Glass, Cyberpunk HUD, Just Business and Material You
 | `snake-dev/`, `typist-dev/`, `ludo-dev/`, `cyber-dev/` | Game and theme sources, spliced into the widget by each folder's `reinsert.js` |
 | `shell-dev/` | ATCShell's tools: `host-run.js` (a stand-in portal with the real scripts), `compare.js`, the gap ledger |
 | `mp-server/` | The LAN server for online cue games |
-| `tools/` | `games.js` (above), `games-run.js` (loading, leaving and coming back to them in a real browser), `attendance-verify.js` (the attendance day, XP, streaks), `page-perf.js`, `games-key.js` |
+| `tools/` | `games.js` (above), `release.js` (what goes to `main`), `games-run.js` (loading, leaving and coming back to them in a real browser), `attendance-verify.js` (the attendance day, XP, streaks), `page-perf.js`, `games-key.js` |
 
 ### The games in files of their own
 
 - **Fetched when opened.** The widget knows each file's version (`GAME_FILES`), asks for exactly that one, and runs it inside its own scope. It takes what else it needs from beside itself: a widget loaded from a branch takes the branch's files, one from `shell-dev/serve.js` that server's.
-- **Dropped when another game takes the panel**: code, styles, sound, graphics memory. Your frame is there when you come back. An online match keeps its game until it is over.
+- **Resting when another game takes the panel.** It stops drawing, listening and sounding, and stays in memory (2 to 4 MB each): you come back to the very moment you left, at once and without a connection. Unloading it was tried and measured: it saved little, and made coming back take up to a second on a slow PC.
 - **Pushed together.** The widget and both files belong in one commit. A page that was open during a release runs the new file only if it still fits; if what the two share has changed, the panel says "ATC has been updated" and offers a reload.
 - **After any change** in `pool-dev/` or `aim-dev/`: `node tools/games.js`. It also checks that every name either side uses is there; `--check` only looks.
 

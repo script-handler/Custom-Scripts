@@ -1,4 +1,4 @@
-// ATC game file · pool · fit 8df9ddf2 · made by tools/games.js from pool-dev/: edit there, not here.
+// ATC game file · pool · fit d65c44fb · made by tools/games.js from pool-dev/: edit there, not here.
 // The widget (AttendanceTimeCheckerPlus.js) fetches this when the game's panel opens and runs it inside its own scope: what the game asks
 // of the widget it calls by its plain name; what the widget may call is the answer at the end.
 (() => {
@@ -4025,7 +4025,7 @@
     // ═══════════════════════════════════════════════════════════════════
     // GAME GPU — the WebGL2 layer pool, snooker and the shooting range draw with
     // ═══════════════════════════════════════════════════════════════════
-    //   pglOpen, pglPrograms, pglReady   a context, its programs (linked in the background) and its frame block; pglShut: gone
+    //   pglOpen, pglPrograms, pglReady   a context, its programs (linked in the background) and its frame block
     //   pglMesh, pglTex, pglGrid …       geometry and images on it
     //   pglFit, pglPace                  the canvas's size: a view's own, its resolution following late frames
     //   pglBrush, pglBuild               a room made once: surfaces painted with their light on, props already lit
@@ -4041,11 +4041,6 @@
         canvas.addEventListener('webglcontextrestored', () => { G.lost = false; init(G); });
         init(G);
         return G;
-    }
-    // The game goes: the driver gets its memory back now, not when the page's garbage is next collected.
-    function pglShut(G) {
-        const x = G.gl.getExtension('WEBGL_lose_context');
-        G.canvas.width = G.canvas.height = 1; if (x) x.loseContext();
     }
     // src: { name: [vertex, fragment] }, frag put before every fragment shader. floats: the frame block's size (Fr, std140).
     // units: sampler names, each its own texture unit; names: the programs' other uniforms.
@@ -4865,7 +4860,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
             const lim = ac.createGain(), top = ac.createWaveShaper(), wet = ac.createConvolver();
             lim.gain.value = 0.5; top.curve = Float32Array.from({ length: 1025 }, (_, i) => { const x = i / 256 - 2, a = Math.abs(x); return Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); });
             lim.connect(top); top.connect(sfxS.out); wet.connect(lim);
-            Object.assign(sndS, { ac, lim, top, wet, live: [], kept: {}, loop: null, roll: null });
+            Object.assign(sndS, { ac, lim, wet, live: [], kept: {}, loop: null, roll: null });
             sndRoom(sndS.scene || 'pub');
         } else if (sndS.scene && sndS.room !== SND_ROOMS[sndS.scene]) sndRoom(sndS.scene);
         return ac;
@@ -5015,7 +5010,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // name: the room the game is in, '' to leave it.
     function sndScene(name) {
         const S = sndS;
-        if (name && !S.onHide && typeof document === 'object') document.addEventListener('visibilitychange', S.onHide = () => { if (!S.ac) return; if (document.hidden) S.ac.suspend(); else if (S.scene) S.ac.resume(); });
+        if (name && !S.hooked && typeof document === 'object') { S.hooked = true; document.addEventListener('visibilitychange', () => { if (!S.ac) return; if (document.hidden) S.ac.suspend(); else if (S.scene) S.ac.resume(); }); }
         S.scene = name;
         if (!name) sndRoll(0);
         sndTune();
@@ -5032,13 +5027,6 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
             const ac = S.ac, s = ac.createBufferSource(), g = ac.createGain();
             s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, 1.2); s.connect(g); g.connect(S.lim); s.start(); S.loop = { s, g, name };
         }).catch(() => { S.making = ''; });
-    }
-    // The game goes: its voices stop, and nothing here stays hooked to the page or to the widget's sound.
-    function sndShut() {
-        const S = sndS;
-        S.scene = ''; if (S.onHide) document.removeEventListener('visibilitychange', S.onHide);
-        [S.loop, S.roll].forEach(l => { if (l) try { l.s.stop(); } catch (_) {} }); [S.lim, S.top, S.wet].forEach(n => { if (n) n.disconnect(); });
-        Object.assign(S, { ac: null, lim: null, top: null, wet: null, live: [], kept: {}, loops: {}, loop: null, roll: null, onHide: null });
     }
     const SND_LOOPS = { pub: sndPub };
     // A bench to record a loop on, off the page's thread. node: a node wired on, its settings made; note: a tone that swells and
@@ -7887,10 +7875,8 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // POOL_GAMES, and poolRules() is the one being played.
     //
     // The widget calls POOL_FACE (at the end), and nothing else:
-    //   initPoolGame(kept)    switchGame opened the panel: build once, keep the frame, attach; kept: what poolDrop() answered
+    //   initPoolGame()        switchGame opened the panel: build once, keep the frame, attach
     //   poolDetach()          switchGame left: stop the loop, drop window listeners, close Max
-    //   poolBusy()            an online match is on: this file has to stay
-    //   poolDrop()            out of the page; answers what the next copy needs to go on, as plain data
     //   resetPoolGame()       a fresh rack
     //   togglePoolMode()      Vs CPU ⇄ 2 Players (from a tournament: the mode before it)
     //   togglePoolMaximize()  the Max view, through the shared toggleGameMaxModal
@@ -9595,7 +9581,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     const poolSeatGl = () => { if (poolS.gl) poolS.canvas.before(poolS.gl.canvas); };
 
     // ── Lifecycle ─────────────────────────────────────────────────────
-    function initPoolGame(kept) {
+    function initPoolGame() {
         const root = document.getElementById('pool-root');
         if (!root) return;
         const S = poolS;
@@ -9604,12 +9590,9 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         poolRecord = loadPoolRecord();
         if (!S.cfg) poolUseGame(userPreferences.poolVariant);
         poolS.cpuRec = poolLoadCpuRecord();
-        // A reload keeps a Quick Fire run's clock as it stood.
-        if (!S.onHide) window.addEventListener('pagehide', S.onHide = () => { if (S.attached) poolSaveFrame(); });
         if (!S.hudC || !root.contains(S.hudC.el)) poolBuild(root);
         // A frame in progress survives switching games, and a reload.
-        if (!S.world && kept) poolTakeUp(kept);
-        else if (!S.world && !poolRestoreTable(poolLoadSaved())) poolNewFrame(1);
+        if (!S.world && !poolRestoreTable(poolLoadSaved())) poolNewFrame(1);
         // Once per page: a tournament saved last time is offered back.
         if (!S.tour.checked) {
             S.tour.checked = true;
@@ -9620,7 +9603,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         poolSyncChrome();
         // Online: the engine's hooks, and the server you used last time.
         Object.assign(poolNet.on, { start: poolNetStart, closed: poolNetClosed });
-        // A match that began (or came back) while this file was not there: its moves so far wait in the inbox.
+        // A match that began (or came back) before this file was there: its moves so far wait in the inbox.
         if (poolNet.room && !S.netRoom) poolNetStart(poolNet.room, false);
         if (userPreferences.poolNetAuto && userPreferences.poolNetServer && poolNet.state === 'off' && !poolNet.wanted) poolNetConnect(userPreferences.poolNetServer);
     }
@@ -9642,6 +9625,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         window.addEventListener('keydown', poolOnKey, true);
         window.addEventListener('keyup', poolOnKeyUp, true);
         window.addEventListener('blur', poolDisarm);
+        window.addEventListener('pagehide', poolSaveFrame);    // a reload keeps a Quick Fire run's clock as it stood
         document.documentElement.addEventListener('pointerleave', poolDisarm);
         document.addEventListener('pointerlockchange', poolOnLockChange);
         document.addEventListener('pointerlockerror', poolOnLockError);
@@ -9676,6 +9660,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         window.removeEventListener('keydown', poolOnKey, true);
         window.removeEventListener('keyup', poolOnKeyUp, true);
         window.removeEventListener('blur', poolDisarm);
+        window.removeEventListener('pagehide', poolSaveFrame);
         document.documentElement.removeEventListener('pointerleave', poolDisarm);
         poolLockSet(false); S.lock = null;
         document.removeEventListener('pointerlockchange', poolOnLockChange);
@@ -9684,42 +9669,6 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         S.scheme = null;
         S.drag = null; S.power = S.phase === 'strike' ? S.power : 0;
         poolDisarm();
-    }
-
-    // ── Put away, and taken up again ──────────────────────────────────
-    // Another game took the panel, so the widget drops this file. The frame, or the tournament's match, is saved as for a
-    // reload; what a reload would forget goes to the next copy as plain data.
-    const poolBusy = () => poolMode === 'net' && !!poolS.netRoom && !poolS.netRoom.closed;
-    function poolDrop() {
-        const S = poolS, T = S.tour;
-        let kept = null;
-        if (S.world) {
-            if (poolMode === 'net') poolNetQuit();
-            poolPlayOut(); poolTourSnapshot(); poolSaveFrame();
-            // next: who breaks after a frame that is decided; play: nobody has pressed PLAY yet; ask: the saved tournament waits for an answer.
-            kept = { mode: poolMode, next: S.phase === 'over' && poolMode !== 'tour' ? 3 - S.breaker : 0, frames: S.frames, play: S.awaitStart === 'play', p2Cue: S.p2Cue, cueShots: S.cueShots,
-                family: S.family, ask: T.dialog === 'resume', setup: T.screen === 'setup' ? T.setup : null };
-        }
-        poolDetach();
-        if (S.onHide) window.removeEventListener('pagehide', S.onHide);
-        delete poolNet.on.start; delete poolNet.on.closed;
-        const pill = document.getElementById('pool-cue-pill');
-        if (pill) pill.remove();
-        if (S.gl) pglShut(S.gl);
-        sndShut();
-        return kept && JSON.parse(JSON.stringify(kept));
-    }
-    function poolTakeUp(k) {
-        const S = poolS, T = S.tour;
-        S.family = k.family;
-        if (k.next) { if (k.mode === 'pvp') poolMode = 'pvp'; poolNewFrame(k.next); S.frames = k.frames; }
-        else if (poolRestoreTable(poolLoadSaved())) { S.cueShots = k.cueShots; if (k.play) S.awaitStart = 'play'; } else poolNewFrame(1);
-        S.p2Cue = k.p2Cue;
-        // The saved tournament is offered once a page: here its match just goes on.
-        T.checked = true; T.t = poolTourLoad();
-        if (T.t && k.ask) T.dialog = 'resume'; else if (T.t && k.mode === 'tour') poolTourResume();
-        if (k.setup) { T.setup = k.setup; T.screen = 'setup'; }
-        poolTourBump();
     }
 
     // ── The two games ─────────────────────────────────────────────────
@@ -9853,18 +9802,8 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         savePreferences();
         poolSetVariant(userPreferences.poolVariant);
     }
-    // A shot in flight is run to rest and judged; one not struck yet is taken back.
-    function poolPlayOut() {
-        const S = poolS;
-        if (S.world && S.phase === 'strike') { S.phase = 'aim'; S.power = 0; S.shot = null; }
-        if (!S.world || S.phase !== 'moving') return;
-        ppSimulate(S.world, 60);
-        // Quick Fire: balls that drop in the fast-forward still score.
-        if (poolRules().solo) S.world.balls.forEach(b => { if (b.id && b.state === 'pocketed' && !S.down.has(b.id)) { S.down.add(b.id); poolRules().drop(S.frame, b.id); } });
-        poolSettle();
-    }
-    // The cue game. Works with the panel closed too. A shot in flight is played out first;
-    // a tournament match is saved as it stands (it resumes from the sheet).
+    // The cue game. Works with the panel closed too. A shot in flight is run to rest and
+    // judged first; a tournament match is saved as it stands (it resumes from the sheet).
     function poolSetVariant(game) {
         const S = poolS;
         if (!POOL_GAMES[game]) game = 'pool';
@@ -9872,7 +9811,13 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
         // An online match keeps its game: the header's switch waits until you leave.
         if (poolMode === 'net' && S.netRoom && !S.netRoom.closed) { poolSyncChrome(); return; }
         if (poolMaximized) togglePoolMaximize();
-        poolPlayOut();
+        if (S.world && S.phase === 'strike') { S.phase = 'aim'; S.power = 0; S.shot = null; }
+        if (S.world && S.phase === 'moving') {
+            ppSimulate(S.world, 60);
+            // Quick Fire: balls that drop in the fast-forward still score.
+            if (poolRules().solo) S.world.balls.forEach(b => { if (b.id && b.state === 'pocketed' && !S.down.has(b.id)) { S.down.add(b.id); poolRules().drop(S.frame, b.id); } });
+            poolSettle();
+        }
         if (poolMode === 'tour') {
             const T = S.tour;
             poolTourSnapshot();
@@ -10507,7 +10452,7 @@ vec2 balls(vec3 p,vec3 n,int me){vec2 a=vec2(1);float R=rail.w,x=clamp(p.x,-LS,L
     // ── What the widget may call ──────────────────────────────────────
     // ATCPool.js answers with this; the widget knows nothing else of the game.
     const POOL_FACE = {
-        start: initPoolGame, stop: poolDetach, busy: poolBusy, drop: poolDrop,
+        start: initPoolGame, stop: poolDetach,
         live: () => poolS.phase !== 'over' && !poolS.awaitStart,
         theme: () => { if (sndS.scene) sndTune(); poolOnThemeChange(); },
         now: () => ({ mode: poolMode, tier: poolCpuTier }),       // which board a win goes to

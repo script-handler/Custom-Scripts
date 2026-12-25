@@ -1,5 +1,5 @@
-// Pool and the shooting range as files of their own. The widget fetches a game's file when its panel opens, runs it inside its own scope,
-// and drops it again when another game takes the panel ("GAMES IN THEIR OWN FILES" in AttendanceTimeCheckerPlus.js).
+// Pool and the shooting range as files of their own. The widget fetches a game's file when its panel first opens and runs it inside its own
+// scope; while another game has the panel it rests ("GAMES IN THEIR OWN FILES" in AttendanceTimeCheckerPlus.js).
 //
 //   node tools/games.js            # write ATCPool.js, ATCRange.js and the block in the widget with what it keeps of them
 //   node tools/games.js --check    # exit 1 if one of the three is not what the sources say, or a name is missing on either side
