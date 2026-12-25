@@ -63,7 +63,7 @@ The same server, address and connection. In the Shooting Range's menu pick **Zom
 
 - **Squads:** open one for 2, 3 or 4, on the street or on the island, or join one from the list, which says where it is. The host starts. A free seat can also be taken while they play: you watch until the wave is over.
 - **The server plays the match.** Unlike Pool it does not only relay: it runs the range's own rules (`aim-dev/rules.js`) 30 times a second and decides hits, health, waves and points. A tab sends only what its player does.
-- **Ammunition** is limited and shared out by the server: a bag on the ground is his who walks over it first, in a box there is a share for each of you, in one from a plane a special gun too.
+- **Ammunition** is limited and shared out by the server: a bag on the ground is his who walks over it first, in a box there is a share for each of you, in one from a plane a special gun too. Boxes stay until everybody has had his share, in Team Deathmatch to the end; only what the dead leave goes, within a minute.
 - **Healing:** **H** puts on a pack. By itself health comes back late and slowly.
 - **Going down:** without health you lie there for 30 seconds. A mate beside you holds **E** for three seconds and you are up again with 50. Otherwise you are out until the wave is over. Everybody down ends the shift.
 - **No pause:** Esc opens the menu over the game. After 5 seconds without a sign of you your player stands still and cannot be hurt; the seat is held for 3 minutes.
