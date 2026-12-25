@@ -61,7 +61,7 @@
         RW_CARS.forEach(([x, y, a], i) => [[-1.6, 0.68, 0.98, 0.9], [-0.15, 0.78, 1.4, 1.36], [1.55, 0.74, 0.92, 0.82]].forEach(([t, l, h, c]) => turned(x + Math.sin(a) * t, y + Math.cos(a) * t, a, 0.8, l, h, 'metal', c, i)));
         w.things = RW_CARS.map(([x, y, yaw], i) => ({ kind: 'car', i, x, y, yaw })).concat(RW_BOMBS.map(([x, y], i) => ({ kind: 'barrel', i: 20 + i, x, y, yaw: 0 })));
         const red = [1.3, 3.1].flatMap(x => [19.2, 20.9, 22.6, 24.3].map(y => [x, y, 1.5708])); w.starts = { red, blue: red.map(rwTurn) };
-        w.spots = rwBoth([[3.4, 12.6, 0.9], [9, 27.8, 1.57], [8.4, 34.6, 1.57], [19.6, 42.6, 1.7], [13.4, 1.4, 1.2], [21.2, 22.4, 1.57], [26.4, 34, 1.57], [13.2, 12.6, 1.57]]); w.drops = rwBoth([[35.6, 37.4], [28.4, 33.4]]).map(q => q.slice(0, 2)); w.top = rkTop(w, { cars: RW_CARS, walls: RW_WALLS, slabs }); return w;
+        w.spots = rwBoth([[3.4, 12.6, 0.9], [9, 27.8, 1.57], [8.4, 34.6, 1.57], [19.6, 42.6, 1.7], [13.4, 1.4, 1.2], [21.2, 22.4, 1.57], [26.4, 34, 1.57], [13.2, 12.6, 1.57]]); w.drops = rwBoth([[35.6, 38.9]]).map(q => q.slice(0, 2)); w.top = rkTop(w, { cars: RW_CARS, walls: RW_WALLS, slabs }); return w;
     }
     RK_PLACES.yard = { name: 'The Yard', world: rwWorld };
 

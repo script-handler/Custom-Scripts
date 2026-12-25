@@ -1,4 +1,4 @@
-// ATC game file · aim · fit b2bd2c81 · made by tools/games.js from aim-dev/ and pool-dev/: edit there, not here.
+// ATC game file · aim · fit cdf9f2fe · made by tools/games.js from aim-dev/ and pool-dev/: edit there, not here.
 // The widget (AttendanceTimeCheckerPlus.js) fetches this when the game's panel opens and runs it inside its own scope: what the game asks
 // of the widget it calls by its plain name; what the widget may call is the answer at the end.
 (() => {
@@ -5942,7 +5942,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         RW_CARS.forEach(([x, y, a], i) => [[-1.6, 0.68, 0.98, 0.9], [-0.15, 0.78, 1.4, 1.36], [1.55, 0.74, 0.92, 0.82]].forEach(([t, l, h, c]) => turned(x + Math.sin(a) * t, y + Math.cos(a) * t, a, 0.8, l, h, 'metal', c, i)));
         w.things = RW_CARS.map(([x, y, yaw], i) => ({ kind: 'car', i, x, y, yaw })).concat(RW_BOMBS.map(([x, y], i) => ({ kind: 'barrel', i: 20 + i, x, y, yaw: 0 })));
         const red = [1.3, 3.1].flatMap(x => [19.2, 20.9, 22.6, 24.3].map(y => [x, y, 1.5708])); w.starts = { red, blue: red.map(rwTurn) };
-        w.spots = rwBoth([[3.4, 12.6, 0.9], [9, 27.8, 1.57], [8.4, 34.6, 1.57], [19.6, 42.6, 1.7], [13.4, 1.4, 1.2], [21.2, 22.4, 1.57], [26.4, 34, 1.57], [13.2, 12.6, 1.57]]); w.drops = rwBoth([[35.6, 37.4], [28.4, 33.4]]).map(q => q.slice(0, 2)); w.top = rkTop(w, { cars: RW_CARS, walls: RW_WALLS, slabs }); return w;
+        w.spots = rwBoth([[3.4, 12.6, 0.9], [9, 27.8, 1.57], [8.4, 34.6, 1.57], [19.6, 42.6, 1.7], [13.4, 1.4, 1.2], [21.2, 22.4, 1.57], [26.4, 34, 1.57], [13.2, 12.6, 1.57]]); w.drops = rwBoth([[35.6, 38.9]]).map(q => q.slice(0, 2)); w.top = rkTop(w, { cars: RW_CARS, walls: RW_WALLS, slabs }); return w;
     }
     RK_PLACES.yard = { name: 'The Yard', world: rwWorld };
 
@@ -6778,8 +6778,8 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — SUPPLIES (the ammunition you carry, what lies about, and who else comes for it; for the matches of range-match.js and range-teams.js)
     // ═══════════════════════════════════════════════════════════════════
-    // p.bag: { gun: rounds }: what a player carries besides those in his guns; p.open: he looks into his bag. m.loot: what lies about: { id, kind, x, y, z, t: s since it was laid down or let go,
-    // lit: s its flare still burns, who: a bit for each seat that has looked in, open: somebody has opened it, done: s since there is nothing more in it (under 0: it still stands there),
+    // p.bag: { gun: rounds }: what a player carries besides those in his guns; p.open: he looks into his bag. m.loot: what lies about: { id, kind, x, y, z, t: s since it was laid down or let go, lasts: s it lies there, if not as long as its kind,
+    // lit: s its flare still burns, who: a bit for each seat that has looked in, rest: one for each that finds something in it, open: somebody has opened it, done: s since there is nothing more in it (under 0: it still stands there),
     // goods: what is in it, or lies there, for whoever takes it first; own: by seat, what waits in it for him alone }. A thing is [what: gun, ammo, nade, kit; of which gun, or ''; how many, with a gun: in its magazine].
     //   rlNew, rlPack, rlGive     nothing there yet; a bag to begin with; a share of everything into it
     //   rlDo, rlNear              what a player does with his inventory; what he can reach
@@ -6789,13 +6789,14 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     //   rlCall, rlLed             a flare calls the dead; where one it has called goes
     //   rlRow, rlFrom             one of them as it is sent, and back (range-net.js)
     //   rlEvent, rlHear, rlPrint  how it sounds and reads; how it looks: range-cargo.js
-    // share: of the most each of your guns has room for, by how much you have: 1.4 of that with nothing left, 0.3 of it with plenty (rlPart); nades, kits: with it; lasts: s it lies there; burns: s its flare calls them. A box is opened by hand and what somebody has put down (pile) is picked up by hand; the rest you walk over.
-    const RL_KINDS = {
-        bag: { share: 0.08, nades: 0, kits: 0, lasts: 35 }, med: { share: 0, nades: 0, kits: 1, lasts: 45 }, kit: { share: 0.14, nades: 1, kits: 0, lasts: 50 }, sack: { share: 0.3, nades: 2, kits: 1, lasts: 90 }, fallen: { share: 0.3, nades: 0, kits: 0, lasts: 30 }, pile: { share: 0, nades: 0, kits: 0, lasts: 90 },
-        cache: { box: true, share: 0.22, nades: 1, kits: 1, lasts: 600, burns: 50 }, drop: { box: true, share: 0.4, nades: 2, kits: 1, lasts: 150, burns: 55 }
-    }, RL_NAMES = Object.keys(RL_KINDS), RL_MOST = 5, RL_PILES = 8;
+    // share: of the most each of your guns has room for, by how much you have: 1.4 of that with nothing left, 0.3 of it with plenty (rlPart); nades, kits: with it; lasts: s it lies there, only what the dead leave ever goes; burns: s its flare calls them. A box is opened by hand and what somebody has put down (pile) is picked up by hand; the rest you walk over.
+    const RL_DEAD = 60, RL_KINDS = {
+        bag: { share: 0.08, nades: 0, kits: 0, lasts: RL_DEAD }, med: { share: 0, nades: 0, kits: 1, lasts: RL_DEAD }, kit: { share: 0.14, nades: 1, kits: 0, lasts: RL_DEAD }, sack: { share: 0.3, nades: 2, kits: 1, lasts: RL_DEAD }, fallen: { share: 0.3, nades: 0, kits: 0, lasts: RL_DEAD }, pile: { share: 0, nades: 0, kits: 0, lasts: Infinity },
+        cache: { box: true, share: 0.22, nades: 1, kits: 1, lasts: Infinity, burns: 50 }, drop: { box: true, share: 0.4, nades: 2, kits: 1, lasts: Infinity, burns: 55 }
+    }, RL_NAMES = Object.keys(RL_KINDS), RL_MOST = 10, RL_PILES = 12, RL_HEAPS = 24;
     // Metres: you walk over one, you reach one; how long a box falls, from how high; how far off they still notice a flare; how near you may come before those round it turn on you.
     const RL_NEAR = 1, RL_HAND = 2, RL_FALL = 9, RL_HIGH = 34, RL_HEARD = 27, RL_WAKE = 7;
+    const rlEnds = l => (l.lasts || RL_KINDS[l.kind].lasts) < 1e9, rlFor = (l, p) => !!(l.rest >> p.seat & 1);
     const rlHigh = l => (l.kind === 'drop' && l.t < RL_FALL ? RL_HIGH * (1 - l.t / RL_FALL) : 0), rlHad = (l, p) => !!(l.who >> p.seat & 1), rlAble = p => p.state === 'up' && !p.dying && !p.away && !p.over, rlFar = (l, p) => Math.hypot(p.x - l.x, p.y - l.y);
 
     // ── What you carry ────────────────────────────────────────────────
@@ -6811,8 +6812,8 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     const rlPut = (list, k, a, n) => { const q = k !== 'gun' && list.find(q => q[0] === k && q[1] === a); if (q) q[2] += n; else list.push([k, a, n]); }, rlIn = (p, a) => (a === p.arm ? p.ammo : a in p.mags ? p.mags[a] : rgGun(p, a).mag);
     // The sidearm you like to begin with; a server is told it.
     const rlHip0 = () => (typeof rgS === 'object' && rgS.set && rgS.set.hip === 'eagle' ? 'eagle' : 'pistol');
-    // Special guns in a box from a plane: two to choose from, three where more play; alone none that you have. Now and then the other sidearm, if somebody lacks it.
-    function rlGifts(m) { const all = rmUp(m), l = RG_SPECIAL.filter(a => all.length !== 1 || !all[0].arms.includes(a)), out = []; while (l.length && out.length < (rmMany(m) > 2 && m.kind !== 'teams' ? 3 : 2)) { const a = l.splice(Math.floor(m.rnd() * l.length), 1)[0]; out.push(['gun', a, RG_GUNS[a].mag]); } return out; }
+    // Special guns in a box from a plane: two to choose from, three where more play, one between two sides; alone none that you have. Now and then the other sidearm, if somebody lacks it.
+    function rlGifts(m) { const all = rmUp(m), l = RG_SPECIAL.filter(a => all.length !== 1 || !all[0].arms.includes(a)), out = []; while (l.length && out.length < (m.kind === 'teams' ? 1 : rmMany(m) > 2 ? 3 : 2)) { const a = l.splice(Math.floor(m.rnd() * l.length), 1)[0]; out.push(['gun', a, RG_GUNS[a].mag]); } return out; }
     const rlHip = (m, odds) => (m.rnd() < odds && m.players.some(p => p.state !== 'gone' && !p.arms.includes('eagle')) ? [['gun', 'eagle', RG_GUNS.eagle.mag]] : []);
     // What he can reach: [[id, kind, its things]], the nearest first. A box shows what waits for him from the moment he looks in.
     const rlClose = (m, p) => m.loot.filter(l => (RL_KINDS[l.kind].box || l.kind === 'pile') && l.done === undefined && !rlHigh(l) && Math.abs(l.z - p.z) < 1.2 && rlFar(l, p) < RL_HAND).sort((a, b) => rlFar(a, p) - rlFar(b, p));
@@ -6834,8 +6835,8 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         if (out) p.arms = p.arms.map(b => (b === out ? a : b)); else p.arms = p.arms.concat(a); p.guns = p.guns || {}; p.guns[a] = Object.assign({}, RG_GUNS[a]); (p.tuned || []).forEach(f => Object.assign(p.guns[a], f(p.guns[a]))); p.mags[a] = n; p.bag[a] = p.bag[a] || 0; if (!hip || held) rgTake(p, a);
         if (out) { delete p.mags[out]; delete p.guns[out]; if (p.before === out) p.before = a; rlPut(list, 'gun', out, left); } return true;
     }
-    // Where what he drops goes: the box or heap beside him, else a new one before his feet.
-    function rlHeapAt(m, p) { const l = rlClose(m, p)[0]; if (l) { if (l.kind === 'pile') { l.t = 0.6; l.k = undefined; } return l.goods || (l.goods = []); } const at = rlSpot(m.w, p.x + 0.7 * Math.sin(p.yaw), p.y + 0.7 * Math.cos(p.yaw), p.z) || [p.x, p.y, Math.max(0, p.z)]; return rlLay(m, 'pile', at[0], at[1], { z: at[2], goods: [] }).goods; }
+    // Where what he drops goes: the box or heap beside him, which then stays; else a new one before his feet; are there too many, the nearest.
+    function rlHeapAt(m, p) { const all = m.loot.filter(l => l.kind === 'pile' && l.done === undefined && !rlEnds(l)), l = rlClose(m, p)[0] || (all.length < RL_HEAPS ? null : all.sort((a, b) => rlFar(a, p) - rlFar(b, p))[0]); if (l) { l.lasts = 0; return l.goods || (l.goods = []); } const at = rlSpot(m.w, p.x + 0.7 * Math.sin(p.yaw), p.y + 0.7 * Math.cos(p.yaw), p.z) || [p.x, p.y, Math.max(0, p.z)]; return rlLay(m, 'pile', at[0], at[1], { z: at[2], goods: [] }).goods; }
     // op: ['open'], ['shut']; ['take', id, what, gun, how many (all), slot]; ['drop', what, gun, how many]; ['all']: everything in reach but guns; ['card', which]. True if anything came of it.
     function rlDo(m, p, op) {
         const [f, ...v] = op; if (f === 'card') return rmPick(p, v[0]); if (f === 'shut') { p.open = 0; return true; } if (!rlAble(p)) return false; if (f === 'open') { p.open = 1; rlLook(m, p); return true; } if (!p.open || p.act && p.act.k !== 'x') return false;
@@ -6843,7 +6844,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         if (f === 'all') { for (const l of rlClose(m, p)) for (const list of [l.own && l.own[p.seat], l.goods]) (list || []).slice().forEach(q => { if (q[0] !== 'gun' && (q[0] !== 'ammo' || p.arms.includes(q[1]))) take(list, q, 1e9); }); if (!got.length) rgSay(p, 'full'); }
         else if (f === 'take') {
             const [id, k, a, n, slot] = v, l = rlClose(m, p).find(l => l.id === id), list = l && [l.own && l.own[p.seat], l.goods].find(q => q && q.some(q => q[0] === k && q[1] === a)); if (!list) return false; const q = list.find(q => q[0] === k && q[1] === a);
-            if (k !== 'gun') { if (!take(list, q, n || 1e9)) { rgSay(p, 'full'); return false; } } else { list.splice(list.indexOf(q), 1); if (!rlGun(p, a, q[2], slot, l.goods)) { list.push(q); return false; } got.push([a, 1]); }
+            if (k !== 'gun') { if (!take(list, q, n || 1e9)) { rgSay(p, 'full'); return false; } } else { list.splice(list.indexOf(q), 1); const n = l.goods.length; if (!rlGun(p, a, q[2], slot, l.goods)) { list.push(q); return false; } if (l.goods.length > n) l.lasts = 0; got.push([a, 1]); }
         } else if (f === 'drop') {
             const [k, a, n] = v; if (k === 'gun') {
                 if (!p.arms.includes(a) || RG_GUNS[a].nade || p.arms.length < 2) return false; const left = rlIn(p, a), next = p.arms.find(b => b !== a && rgRounds(p, b) > 0) || p.arms.find(b => b !== a); if (p.arm === a) rgTake(p, next); if (p.arm === a) return false;
@@ -6851,8 +6852,8 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
             } else { const g = Math.min(rlHas(p, k, a), n || 1e9); if (!(g > 0)) return false; rlAdd(p, k, a, -g); rlPut(rlHeapAt(m, p), k, a, g); if (k === 'ammo' && !p.bag[a] && !p.arms.includes(a)) delete p.bag[a]; } rgSay(p, 'put');
         }
         if (got.length) rgSay(p, 'got', { kind: 'box', list: got });
-        // Nothing left in it for anybody: a heap is gone, a box stands there empty.
-        for (const l of m.loot) if (l.done === undefined && l.goods && !l.goods.length) { if (l.kind === 'pile') l.done = 9; else if (RL_KINDS[l.kind].box && l.open && (m.kind === 'teams' ? !(l.own[p.seat] || []).length : m.players.every(q => q.state === 'gone' || q.away || (rlHad(l, q) && !(l.own[q.seat] || []).length)))) { l.done = -4; l.lit = 0; } }
+        // Nothing left in it for anybody: a heap is gone, a box stands there empty, between two sides to the end.
+        for (const l of m.loot) if (l.done === undefined && l.goods && !l.goods.length) { if (l.kind === 'pile') l.done = 9; else if (RL_KINDS[l.kind].box && l.open && m.kind !== 'teams' && m.players.every(q => q.state === 'gone' || q.away || (rlHad(l, q) && !(l.own[q.seat] || []).length))) { l.done = -4; l.lit = 0; } }
         return true;
     }
     // How badly he wants some: 0 with seven magazines or more, all his guns together, 1 with none; one of a sidearm's counts for a third.
@@ -6866,8 +6867,9 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     function rlSpot(w, x, y, z = 0) {
         const z0 = Math.max(0, rgStand(w, x, y, z + 0.3)), free = (x, y) => Math.abs(rgStand(w, x, y, z0 + 1, 0) - z0) < 0.12; for (let i = 0; i < 60; i++) { const a = 2.4 * i, r = 0.07 * i, X = x + r * Math.cos(a), Y = y + r * Math.sin(a); if (free(X, Y) && [0, 1, 2, 3, 4, 5].every(k => free(X + 0.26 * Math.cos(k * 1.047), Y + 0.26 * Math.sin(k * 1.047)))) return [X, Y, z0]; } return null;
     }
+    // Of what the dead leave only so many lie about: the oldest makes room.
     function rlLay(m, kind, x, y, more) {
-        const l = Object.assign({ id: ++m.loots, kind, x, y, z: 0, t: 0, lit: RL_KINDS[kind].burns || 0, who: 0, open: false, done: undefined }, more), bags = m.loot.filter(q => !RL_KINDS[q.kind].box && (q.kind === 'pile') === (kind === 'pile')); if (bags.length >= (kind === 'pile' ? RL_PILES : RL_MOST)) m.loot.splice(m.loot.indexOf(bags[0]), 1); m.loot.push(l); return l;
+        const l = Object.assign({ id: ++m.loots, kind, x, y, z: 0, t: 0, lit: RL_KINDS[kind].burns || 0, who: 0, rest: -1, open: false, done: undefined }, more), bags = rlEnds(l) ? m.loot.filter(q => rlEnds(q) && (q.kind === 'pile') === (kind === 'pile')) : []; if (bags.length >= (kind === 'pile' ? RL_PILES : RL_MOST)) m.loot.splice(m.loot.indexOf(bags[0]), 1); m.loot.push(l); return l;
     }
     // The brute always leaves something, a riot officer every third time, the rest hardly ever: more often, the less somebody has left. Whoever is badly hurt and has nothing to put on it finds that instead.
     function rlSpill(m, b) {
@@ -6878,26 +6880,29 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         const all = rmUp(m), far = q => Math.min(60, ...all.map(p => Math.hypot(p.x - q[0], p.y - q[1]))), one = l => (l.length ? l[Math.floor(m.rnd() * l.length)] : null), ok = list.filter(q => far(q) > near && far(q) < 30), dark = hid ? ok.filter(q => !all.some(p => rmClear(m.w, [p.x, p.y, p.z + 1.6], [q[0], q[1], 0.6]))) : [];
         return one(dark) || one(ok) || list.slice().sort((a, b) => far(b) - far(a))[0];
     }
-    // After a wave a box stands somewhere, its flare lit; the last one is gone, and this is another place.
-    function rlCache(m) { const l = m.w.caches; if (!l || !l.length) return; const q = rlPick(m, l.filter((_, i) => i !== m.spot || l.length < 2), 9, true); m.spot = l.indexOf(q); m.loot = m.loot.filter(o => o.kind !== 'cache'); rlLay(m, 'cache', q[0], q[1], { goods: rlHip(m, 0.4) }); rmSay(m, 'cache', { p: [q[0], q[1], 0.5] }); }
-    function rlAir(m, near = 8) { const l = m.w.drops; if (!l || !l.length) return; const q = near ? rlPick(m, l, near) : l[Math.floor(m.rnd() * l.length)]; rlLay(m, 'drop', q[0], q[1], { goods: rlGifts(m).concat(rlHip(m, 0.35)) }); rmSay(m, 'plane', { p: [q[0], q[1], 20] }); }
+    // Those of the places where no box stands.
+    const rlFree = (m, l) => (l || []).filter(q => !m.loot.some(o => RL_KINDS[o.kind].box && Math.hypot(o.x - q[0], o.y - q[1]) < 1));
+    // After a wave a box stands somewhere, its flare lit, not where the last one stood.
+    function rlCache(m) { const l = rlFree(m, m.w.caches); if (!l.length) return; const q = rlPick(m, l.filter(q => q !== m.w.caches[m.spot] || l.length < 2), 9, true); m.spot = m.w.caches.indexOf(q); rlLay(m, 'cache', q[0], q[1], { goods: rlHip(m, 0.4) }); rmSay(m, 'cache', { p: [q[0], q[1], 0.5] }); }
+    function rlAir(m, near = 8) { const l = rlFree(m, m.w.drops); if (!l.length) return; const q = near ? rlPick(m, l, near) : l[Math.floor(m.rnd() * l.length)]; rlLay(m, 'drop', q[0], q[1], { goods: rlGifts(m).concat(m.kind === 'teams' ? [] : rlHip(m, 0.35)) }); rmSay(m, 'plane', { p: [q[0], q[1], 20] }); }
     // In every third wave a plane comes over once some of them are down; in the others only if somebody has next to nothing left.
     function rlPlan(m) { if (m.air || m.calm > 0 || m.wave < 2 || Math.floor(2 * m.t) === m.asked) return; m.asked = Math.floor(2 * m.t); if (m.wave % 3 ? m.due + rmLiving(m) > 5 && rlWant(m) > 0.72 : m.due < 0.65 * m.all) { m.air = 1; rlAir(m); } }
 
     // ── A step ────────────────────────────────────────────────────────
     function rlTick(m, dt) {
         for (const l of m.loot) {
-            const K = RL_KINDS[l.kind], high = rlHigh(l); l.t += dt; if (l.done !== undefined) { l.done += dt; continue; } if (l.t > K.lasts - 2) { l.done = l.lit = 0; continue; }
+            const K = RL_KINDS[l.kind], high = rlHigh(l); l.t += dt; if (l.done !== undefined) { l.done += dt; continue; } if (l.t > (l.lasts || K.lasts) - 2) { l.done = l.lit = 0; continue; }
             if (high > 0) { if (!rlHigh(l)) rmSay(m, 'landed', { p: [l.x, l.y, 0.3] }); continue; }
             if (l.lit > 0) { l.lit = Math.max(0, l.lit - dt); if (m.foes && m.kind !== 'teams') rlCall(m, l, dt); }
-            if (l.open && m.kind === 'teams' && K.box && (l.since = (l.since || 0) + dt) > 25) { l.done = -4; l.lit = 0; }
             if (!K.box && l.kind !== 'pile') { const p = m.players.find(p => rlAble(p) && Math.abs(p.z - l.z) < 0.9 && rlFar(l, p) < RL_NEAR && rlTake(m, p, l)); if (p) l.done = 9; }
         }
         for (const p of m.players) if (!rlAble(p)) p.open = 0; else if (p.open) rlLook(m, p);
-        m.loot = m.loot.filter(l => !(l.done > 2));
+        m.loot = m.loot.filter(l => !(l.done > 2)); for (const l of m.loot) if (RL_KINDS[l.kind].box) l.rest = m.players.reduce((n, p) => (rlLeft(l, p) ? n | 1 << p.seat : n), 0);
     }
-    // What E would show him: a box he has not looked into, or guns that lie there.
-    const rlReach = (m, p) => rlClose(m, p).find(l => (RL_KINDS[l.kind].box ? !rlHad(l, p) || rlGuns(l).length > 0 : true)) || null, rlGuns = l => l.guns || (l.goods || []).filter(q => q[0] === 'gun').map(q => q[1]);
+    // Is there something in it he can use: he has not looked yet, or has left it.
+    const rlLeft = (l, p) => !rlHad(l, p) || rlThings(l, p).some(q => q[0] !== 'ammo' || p.arms.includes(q[1]));
+    // What E would show him: a box with something for him, or what lies there.
+    const rlReach = (m, p) => rlClose(m, p).find(l => rlFor(l, p)) || null, rlGuns = l => l.guns || (l.goods || []).filter(q => q[0] === 'gun').map(q => q[1]);
     // A bag is his who walks over it first.
     function rlTake(m, p, l) { const K = RL_KINDS[l.kind], got = rlGive(p, K.share * (m.kind === 'teams' ? 1 : rlPart(p)), K.nades + (l.nades || 0), K.kits + (l.kits || 0)); if (!got) return false; l.who |= 1 << p.seat; l.open = true; rgSay(p, 'got', { kind: l.kind, list: got }); return true; }
 
@@ -6924,8 +6929,8 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
 
     // ── As it is sent ─────────────────────────────────────────────────
     // k: the tick it is now; l.k: the one it was laid down in.
-    const rlRow = (l, k) => [l.id, RL_NAMES.indexOf(l.kind), Math.round(l.x * 100), Math.round(l.y * 100), l.k === undefined ? (l.k = k - Math.round(l.t * 30)) : l.k, (l.lit > 0 ? 1 : 0) | (l.open ? 2 : 0) | (l.done === undefined ? 0 : l.done < 0 ? 4 : 8), l.who, Math.round(l.z * 100), rlGuns(l).map(a => RN_GUNS.indexOf(a))];
-    const rlFrom = ([id, kind, x, y, k, f, who, z, guns], old) => Object.assign(old || { id }, { kind: RL_NAMES[kind], x: x / 100, y: y / 100, z: z / 100, k, lit: f & 1, open: !!(f & 2), who, guns: guns.map(i => RN_GUNS[i]), done: f & 12 ? (old && old.done !== undefined ? old.done : f & 4 ? -4 : 0) : undefined });
+    const rlRow = (l, k) => [l.id, RL_NAMES.indexOf(l.kind), Math.round(l.x * 100), Math.round(l.y * 100), l.k === undefined ? (l.k = k - Math.round(l.t * 30)) : l.k, (l.lit > 0 ? 1 : 0) | (l.open ? 2 : 0) | (l.done === undefined ? 0 : l.done < 0 ? 4 : 8), l.who, Math.round(l.z * 100), rlGuns(l).map(a => RN_GUNS.indexOf(a)), l.rest];
+    const rlFrom = ([id, kind, x, y, k, f, who, z, guns, rest], old) => Object.assign(old || { id }, { kind: RL_NAMES[kind], x: x / 100, y: y / 100, z: z / 100, k, lit: f & 1, open: !!(f & 2), who, rest, guns: guns.map(i => RN_GUNS[i]), done: f & 12 ? (old && old.done !== undefined ? old.done : f & 4 ? -4 : 0) : undefined });
 
     // ── To the eye and the ear ────────────────────────────────────────
     function rlEvent(e, S) {
@@ -6936,10 +6941,10 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         if (e.k === 'full') { S.got = { list: null, at: r.t }; sndPlay('refuse', 1); return true; }
         if (e.k === 'laid') { sndPlay('gear', 0.25, '', ear); return true; }
         if (e.k === 'cache') { sndPlay('fizz', 1, '', ear); return true; }
-        if (e.k === 'plane') { S.say = { text: 'Supply drop', sub: teams ? 'Special weapons, at the red smoke. First come, first served' : 'Special weapons, at the red smoke. They will come for it too', t: 0, life: 3 }; sndPlay('plane', 1); return true; }
+        if (e.k === 'plane') { S.say = { text: 'Supply drop', sub: teams ? 'One special weapon, at the red smoke. It stays there' : 'Special weapons, at the red smoke. They will come for it too', t: 0, life: 3 }; sndPlay('plane', 1); return true; }
         if (e.k === 'landed') { S.jolt = Math.max(S.jolt || 0, 0.9 * (1 - ear.far)); sndPlay('crate', 1, '', ear); for (let i = 0; i < 9; i++) { const a = i * 0.7; rgPuff({ p: [e.p[0] + 0.5 * Math.cos(a), e.p[1] + 0.5 * Math.sin(a), 0.12], v: [1.3 * Math.cos(a), 1.3 * Math.sin(a), 0.4], s: 0.16, grow: 0.9, c: [0.24, 0.21, 0.18], a: 0.32, life: 0.9 }); } return true; }
         if (e.k === 'ambush') { S.say = { text: 'Ambush', sub: e.n + ' of them were waiting there', hot: true, t: 0, life: 1.9 }; sndPlay('scream', 0.8, '', ear); return true; }
-        if (e.k === 'taken') { S.say = { text: RA_NAME[e.side] + ' has the supplies', hot: e.side !== r.side, t: 0, life: 1.8 }; return true; }
+        if (e.k === 'taken') { S.say = { text: RA_NAME[e.side] + ' opened the supply drop', hot: e.side !== r.side, t: 0, life: 1.8 }; return true; }
         return false;
     }
     // A flare hisses as long as it burns, from where it lies: the nearest one.
@@ -7310,12 +7315,12 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         const B = G.hall, now = r.t, calm = !!S.calm, sight = rlSight(cam), wide = S.W && cam.focal ? Math.hypot(S.W, S.H) / 2 / cam.focal : 1.3, E = Object.assign({ out: haze, G, eye: cam.eye, air: B.air ? B.air(cam) : RGL_AIR, thick: B.haze || 0.02, day: !!B.day, sun: B.day ? B.sun[0] : [0.25, -0.15, 0.95], stir: calm ? 0.0006 : 0.0016 }, sight), office = G.body && G.body.ease >= 1;
         // Is a ball of that size about p in the picture? In a somersault everything may be.
         const seen = (p, R) => { if (cam.spin) return true; const d = rgAdd(p, cam.eye, -1), z = rgDot3(d, sight.f); return z > -R && Math.sqrt(Math.max(0, rgDot3(d, d) - z * z)) < Math.max(0, z) * wide + R * Math.hypot(1, wide); };
-        const add = (mesh, p, m, s) => { if (things.length < 28) things.push({ mesh, p, m, s }); }, far = l => Math.hypot(l.x - cam.eye[0], l.y - cam.eye[1]), ground = (x, y, R, c, a, z = 0.012) => puffs.push([x, y, z, R, ...c, a, 0, 0, 1, 0]), cast = []; let fires = 0, bags = 0;
+        const add = (mesh, p, m, s) => { if (things.length < 40) things.push({ mesh, p, m, s }); }, far = l => Math.hypot(l.x - cam.eye[0], l.y - cam.eye[1]), ground = (x, y, R, c, a, z = 0.012) => puffs.push([x, y, z, R, ...c, a, 0, 0, 1, 0]), cast = []; let fires = 0, bags = 0;
         // A soft amber light: a pool on the ground, and low over it a haze that is wider than high, so that no line shows where it meets the ground.
         const amber = (l, R, a, w, b, d) => { const e = [cam.eye[0] - l.x, cam.eye[1] - l.y], q = Math.hypot(...e) || 1, W = Math.max(w, d * 0.017); ground(l.x, l.y, R, [a, 0.44 * a, 0.055 * a], 0, (l.z || 0) + 0.006); haze.push([l.x, l.y, (l.z || 0) + 0.42 * W, W, b, 0.44 * b, 0.055 * b, 0, e[0] / q * 0.45, e[1] / q * 0.45, 0, 0]); };
         // The flare on its cord under a box that hangs there: its hot end straight down.
         const hangs = (m, on) => { const q = rbTurn(1.5708 + RL_STICK, 0, 0), end = rglMul(q, [0, -0.17, 0.016]); return { m: rbMul(m, q), p: on([-end[0], -end[1], -0.25 - end[2]]) }; };
-        loot.map(l => [far(l), l]).sort((a, b) => a[0] - b[0]).forEach(([d, l]) => {
+        loot.map(l => [far(l), l, l.kind === 'drop' || l.kind === 'cache' ? 0 : 1]).sort((a, b) => a[2] - b[2] || a[0] - b[0]).forEach(([d, l]) => {
             const Q = rlSite(S, l), guns = l.kind === 'pile' ? rlGuns(l) : [], gone = l.done >= 0 ? l.done : 0, fade = 1 - rlRamp(gone, 0, 1.7), kind = guns.length ? null : RL_LOOKS[l.kind === 'pile' ? 'bag' : l.kind], low = l.z || 0, at = [l.x, l.y, low]; if (l.done >= 1.9) return;
             // Guns somebody has put down, on their sides, a glow over them.
             if (guns.length) {
@@ -7354,8 +7359,8 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
                 const many = Math.round((office ? 9 : 11) * (fires ? 0.6 : 1) * (d > 30 ? 0.8 : 1)); if (down && seen([l.x + 0.9, l.y + 0.2, 4.2], 5.5)) rlSmoke(E, tip, s, over, many, Q.n); if (drop && s < 3.4 && seen([l.x, l.y, z + 4], 7 + Math.min(8, z))) rlTrail(E, l.t, a => { const t = l.t - a; if (t < 0 || t >= RL_FALL || a < over) return null; const h = rlHigh(Object.assign({}, l, { t })), w = where(t, h); return rlPlace(w.p, w.m, [0, 0, -0.55]); }, Q.n); fires++;
             }
             if (lit && first < 4 && seen(tip, 3)) { rlGlare(E, puffs, tip, jet, now, Q.n, calm); const e = Math.hypot(tip[0] - cam.eye[0], tip[1] - cam.eye[1], tip[2] - cam.eye[2]), w = 1.1 * rlBurn(now, Q.n, calm) * rlRamp(e, 1.7, 2.8) * (1 - rlRamp(e, 8, 12)) * (E.day ? 0.4 : 1); if (w > 0.02 && !(cam.flash && cam.flash[3] > w)) cam.flash = [tip[0], tip[1], tip[2] + 0.12, w]; }
-            // No flare: a faint glow for as long as something is in it.
-            if (!lit && l.done === undefined && down && d < 45 && seen(at, 1.2)) { const g = (0.85 + 0.15 * Math.sin(now * 2.1 + Q.n)) * (E.day ? 0.4 : 0.85); amber(l, 1.15, 0.24 * g, 0.85, 0.11 * g, d); }
+            // No flare: a faint glow for as long as something is in it for you.
+            if (!lit && l.done === undefined && rlFor(l, r) && down && d < 45 && seen(at, 1.2)) { const g = (0.85 + 0.15 * Math.sin(now * 2.1 + Q.n)) * (E.day ? 0.4 : 0.85); amber(l, 1.15, 0.24 * g, 0.85, 0.11 * g, d); }
             // Dust as it comes down.
             if (drop && down && s < 1 && !calm) for (let i = 0; i < 6; i++) { const a = i * 1.047 + Q.n, R = 0.35 + 1.1 * (1 - Math.exp(-s * 4)), g = [0.17, 0.155, 0.14].map(v => v * (E.day ? 2.2 : 0.7)); haze.push([l.x + Math.cos(a) * R, l.y + Math.sin(a) * R, 0.24 + 0.5 * s, 0.30 + 0.55 * s, ...g, 0.42 * (1 - s) * rlRamp(s, 0, 0.06), 0, 0, 0, 0]); }
         });
@@ -7393,10 +7398,10 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         const dot = (p, R, ink, al = 1) => { if (!p) return; c.globalAlpha = al; c.fillStyle = 'rgba(6,4,10,.75)'; c.beginPath(); c.arc(p[0], p[1], R + 1.2, 0, 7); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(p[0], p[1], R, 0, 7); c.fill(); c.globalAlpha = 1; };
         const man = (p, yaw, R, ink, al = 1) => { if (!p) return; c.save(); c.globalAlpha = al; c.translate(p[0], p[1]); c.rotate(yaw - r.yaw); c.beginPath(); c.moveTo(0, -1.35 * R); c.lineTo(R, R); c.lineTo(0, 0.5 * R); c.lineTo(-R, R); c.closePath(); c.lineJoin = 'round'; c.strokeStyle = 'rgba(6,4,10,.85)'; c.lineWidth = 2.4 * u; c.stroke(); c.fillStyle = ink; c.fill(); c.restore(); };
         if (m) {
-            // The way out while it stands open; what lies about: bags near by, a box wherever it is, its flare a ring that spreads.
+            // The way out while it stands open; what lies about: bags near by, a box wherever it is until you have looked in, its flare a ring that spreads.
             if (m.lift && m.calm > 0 && w.lift) { const p = at((w.lift[0] + w.lift[1]) / 2, (w.lift[2] + w.lift[3]) / 2, true, 8 * u), R = 5 * u; c.fillStyle = I.way; c.beginPath(); c.moveTo(p[0], p[1] - R); c.lineTo(p[0] + R, p[1]); c.lineTo(p[0], p[1] + R); c.lineTo(p[0] - R, p[1]); c.closePath(); c.strokeStyle = 'rgba(6,4,10,.85)'; c.lineWidth = 2.4 * u; c.stroke(); c.fill(); }
             (m.loot || []).forEach(l => {
-                const K = RL_KINDS[l.kind], mine = l.done !== undefined || rlHad(l, r); if (mine) return; const p = at(l.x, l.y, K.box, 9 * u); if (!p) return; if (l.kind === 'med') { rdCross(c, p[0], p[1], 8 * u); return; } if (!K.box) { rdBox(c, p[0], p[1], 5 * u, I.loot); return; }
+                const K = RL_KINDS[l.kind]; if (l.done !== undefined || !rlFor(l, r)) return; const p = at(l.x, l.y, K.box && !rlHad(l, r), 9 * u); if (!p) return; if (l.kind === 'med') { rdCross(c, p[0], p[1], 8 * u); return; } if (!K.box) { rdBox(c, p[0], p[1], 5 * u, I.loot); return; }
                 if (l.lit > 0) { const g = now * 0.9 % 1; c.globalAlpha = 1 - g; c.strokeStyle = I.flare; c.lineWidth = 2 * u; c.beginPath(); c.arc(p[0], p[1], (5 + 11 * g) * u, 0, 7); c.stroke(); c.globalAlpha = 1; } rdBox(c, p[0], p[1], 7.5 * u, l.lit > 0 ? I.flare : I.loot);
             });
             // The dead: those near by; the last three wherever they are.
@@ -7937,14 +7942,14 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     //   rvBody, rvShot          a player's body as a few round shapes, from his state alone; the first of the others on a bullet's way
     //   rvHurt, rvCut, rvBoom   what a hit does; the knife; a blast
     //   rvPlace                 where one comes back
-    // Kills to win, by the size of the bigger side; how long at most; s before it begins; how long one is out, how much longer while every place is watched, how long safe when he is back; s without a hit until health returns, and how fast; from when on a game counts; how long a side may be empty; when the first box comes down, and how long after one is gone the next.
-    const RV_TO = [20, 20, 30, 35, 40], RV_TIME = 480, RV_WAIT = 3, RV_BACK = 4, RV_MORE = 2, RV_SAFE = 2, RV_HP = 100, RV_REST = [6, 4], RV_COUNTS = 120, RV_EMPTY = 15, RV_AIR = [40, 75], RV_PICK = ['smg', 'shotgun', 'rifle'], RV_OTHER = { red: 'blue', blue: 'red' };
+    // Kills to win, by the size of the bigger side; how long at most; s before it begins; how long one is out, how much longer while every place is watched, how long safe when he is back; s without a hit until health returns, and how fast; from when on a game counts; how long a side may be empty; when the two boxes come down, the second at half the kills if that is sooner.
+    const RV_TO = [20, 20, 30, 35, 40], RV_TIME = 480, RV_WAIT = 3, RV_BACK = 4, RV_MORE = 2, RV_SAFE = 2, RV_HP = 100, RV_REST = [6, 4], RV_COUNTS = 120, RV_EMPTY = 15, RV_AIR = [40, 140], RV_PICK = ['smg', 'shotgun', 'rifle'], RV_OTHER = { red: 'blue', blue: 'red' };
     // What a gun does to a person: its RG_GUNS.hurt times the first number, a head times the second, a leg times the third; range: in place of its own. The knife: from the front, from behind. A grenade: of RX_BLAST's.
     const RV_GUNS = { smg: { k: 0.86, head: 2.3, leg: 0.85 }, rifle: { k: 0.44, head: 5.2, leg: 0.85 }, shotgun: { k: 0.2, head: 1.3, leg: 0.9, range: [3, 9, 0.12] }, pistol: { k: 0.82, head: 2.2, leg: 0.85 }, eagle: { k: 0.5, head: 2.6, leg: 0.8 }, saw: { k: 0.5, head: 3.6, leg: 0.85 }, bolt: { k: 0.62, head: 3, leg: 0.6 }, lynx: { k: 0.36, head: 3, leg: 0.7 } }, RV_KNIFE = [50, 100], RV_BLAST = 0.36;
 
     // ── Who plays ─────────────────────────────────────────────────────
     // state: up; dead: he lies there, and is back in p.back s; gone: he has left. p.safe: s in which nothing hurts him; p.wait: s till he may move; p.pick: the gun he comes back with, p.hip: the sidearm.
-    function rvNew(w, rnd, o = {}) { const m = { kind: 'teams', w, o, rnd, players: [], t: 0, acc: 0, score: { red: 0, blue: 0 }, to: RV_TO[1], left: RV_TIME, sudden: false, calm: RV_WAIT, empty: { red: 0, blue: 0 }, win: null, over: false, foes: [], hats: [], ways: { redo() {} }, boom: rvBoom }; rxNew(m); rlNew(m); m.air = RV_AIR[0]; return m; }
+    function rvNew(w, rnd, o = {}) { const m = { kind: 'teams', w, o, rnd, players: [], t: 0, acc: 0, score: { red: 0, blue: 0 }, to: RV_TO[1], left: RV_TIME, sudden: false, calm: RV_WAIT, empty: { red: 0, blue: 0 }, win: null, over: false, foes: [], hats: [], ways: { redo() {} }, boom: rvBoom }; rxNew(m); rlNew(m); return m; }
     function rvJoin(m, p, seat, side) {
         Object.assign(p, { match: m, seat, side, state: 'up', hp: RV_HP, most: RV_HP, sore: 0, back: 0, safe: 0, wait: m.calm > 0 ? m.calm : 0, pick: 'smg', guns: {}, cards: {}, hand: null, draws: 0, won: false, blown: 0, tally: { kills: 0, deaths: 0, heads: 0 } }); rxJoin(p); m.players = m.players.filter(q => q.seat !== seat).concat(p).sort((a, b) => a.seat - b.seat); m.to = Math.max(m.to, RV_TO[Math.max(...['red', 'blue'].map(s => rvSide(m, s).length))] || 40);
         rvSet(p, rvPlace(m, p)); rvArm(p); if (m.t > 0) Object.assign(p, { state: 'dead', back: RV_BACK, act: { k: 'dead', t: 0, T: 99 } }); return p;    // late: he waits out one return
@@ -7974,8 +7979,8 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
             if (p.state === 'dead') { const to = !p.away && (p.back -= dt) <= 0 && rvPlace(m, p, p.back > -RV_MORE); if (to) { rvSet(p, to); p.safe = RV_SAFE; rvArm(p); rmSay(m, 'back', { seat: p.seat, yaw: p.yaw }); } continue; }
             p.safe = Math.max(0, p.safe - dt); p.sore = Math.max(0, p.sore - dt); if (!p.sore && p.hp < p.most) p.hp = Math.min(p.most, p.hp + RV_REST[1] * dt);
         }
-        // What lies about; a box from a plane, one at a time.
-        rlTick(m, dt); if (!m.loot.some(l => l.kind === 'drop' && l.done === undefined) && (m.air -= dt) <= 0) { m.air = RV_AIR[1]; rlAir(m, 0); }
+        // What lies about; two boxes from a plane, one on each side of the hall, either first. m.air: how many have come.
+        rlTick(m, dt); if (m.t >= RV_AIR[m.air] || (m.air === 1 && Math.max(m.score.red, m.score.blue) >= m.to / 2)) { m.air++; rlAir(m, 0); }
         // One side has nobody any more: the other has won, if there was enough of a game.
         for (const s of ['red', 'blue']) { const l = rvSide(m, s); m.empty[s] = l.some(p => !p.away) ? 0 : m.empty[s] + dt; if (!l.length || m.empty[s] > RV_EMPTY) { rvEnd(m, m.t >= RV_COUNTS && rvSide(m, RV_OTHER[s]).some(p => !p.away) ? RV_OTHER[s] : null); return; } }
         if (m.left > 0 || m.sudden) return; const { red, blue } = m.score; if (red !== blue) rvEnd(m, red > blue ? 'red' : 'blue'); else { m.sudden = true; rmSay(m, 'sudden'); }
@@ -8015,7 +8020,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     // n of q's health, by r (or nobody) with what, from where. The pellets of one shot are told as one hit. True: that was the end of him.
     function rvHurt(m, q, n, r, gun, head, from) {
         if (q.state !== 'up' || q.safe > 0 || q.away || m.over || m.calm > 0 || !(n > 0)) return false; q.hp -= n; q.sore = RV_REST[0]; const dead = q.hp <= 0, had = r && r.told; if (had && had.who === q && had.shot === r.shots && had.gun === gun) { had.felt.n += n; if (head) had.felt.head = true; } else { rgSay(q, 'struck', { n, from: from.slice(), head, by: r ? r.seat : -1 }); if (r) r.told = { who: q, shot: r.shots, gun, felt: q.ev[q.ev.length - 1] }; if (r && r !== q && !RG_GUNS[gun] && gun !== 'knife') rgSay(r, 'hit', { by: r.seat, who: q.seat, head }); }
-        if (!dead) return false; q.hp = 0; const at = rlSpot(m.w, q.x, q.y, q.z), lies = q.arms.filter(a => RG_SPECIAL.includes(a) || (a === q.arm && a !== 'pistol')).flatMap(a => (rgRounds(q, a) > 0 ? [['gun', a, rlIn(q, a)]].concat(RG_SPECIAL.includes(a) && q.bag[a] > 0 ? [['ammo', a, q.bag[a]]] : []) : [])); if (at) { rlLay(m, 'fallen', at[0], at[1], { z: at[2], nades: Math.min(2, q.nades.n), kits: Math.min(1, q.kits.n) }); const b = lies.length && rlSpot(m.w, at[0] + 0.7, at[1] + 0.4, at[2]); if (b) rlLay(m, 'pile', b[0], b[1], { z: b[2], goods: lies }); } Object.assign(q, { state: 'dead', back: RV_BACK, act: { k: 'dead', t: 0, T: 99 }, toss: null, mend: null, reload: 0, load: null, vx: 0, vy: 0, helps: false }); q.tally.deaths++; const own = !r || r === q || r.side === q.side; rmSay(m, 'kill', { by: own ? -1 : r.seat, who: q.seat, gun, head }); rgSay(q, 'died', { by: own ? -1 : r.seat, gun }); if (own) return true;
+        if (!dead) return false; q.hp = 0; const at = rlSpot(m.w, q.x, q.y, q.z), lies = q.arms.filter(a => RG_SPECIAL.includes(a) || (a === q.arm && a !== 'pistol')).flatMap(a => (rgRounds(q, a) > 0 ? [['gun', a, rlIn(q, a)]].concat(RG_SPECIAL.includes(a) && q.bag[a] > 0 ? [['ammo', a, q.bag[a]]] : []) : [])); if (at) { rlLay(m, 'fallen', at[0], at[1], { z: at[2], nades: Math.min(2, q.nades.n), kits: Math.min(1, q.kits.n) }); const b = lies.length && rlSpot(m.w, at[0] + 0.7, at[1] + 0.4, at[2]); if (b) rlLay(m, 'pile', b[0], b[1], { z: b[2], goods: lies, lasts: RL_DEAD }); } Object.assign(q, { state: 'dead', back: RV_BACK, act: { k: 'dead', t: 0, T: 99 }, toss: null, mend: null, reload: 0, load: null, vx: 0, vy: 0, helps: false }); q.tally.deaths++; const own = !r || r === q || r.side === q.side; rmSay(m, 'kill', { by: own ? -1 : r.seat, who: q.seat, gun, head }); rgSay(q, 'died', { by: own ? -1 : r.seat, gun }); if (own) return true;
         r.tally.kills++; if (head) r.tally.heads++; r.score += head ? 125 : 100; const s = ++m.score[r.side]; rmSay(m, 'point', { side: r.side, score: s }); if (s >= m.to || m.sudden) rvEnd(m, r.side); else if (s === m.to - 1) rmSay(m, 'last', { side: r.side }); return true;
     }
     // The knife: who stands before you, near enough. From behind it is the end of him.

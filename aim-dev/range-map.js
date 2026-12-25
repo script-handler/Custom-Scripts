@@ -29,10 +29,10 @@
         const dot = (p, R, ink, al = 1) => { if (!p) return; c.globalAlpha = al; c.fillStyle = 'rgba(6,4,10,.75)'; c.beginPath(); c.arc(p[0], p[1], R + 1.2, 0, 7); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(p[0], p[1], R, 0, 7); c.fill(); c.globalAlpha = 1; };
         const man = (p, yaw, R, ink, al = 1) => { if (!p) return; c.save(); c.globalAlpha = al; c.translate(p[0], p[1]); c.rotate(yaw - r.yaw); c.beginPath(); c.moveTo(0, -1.35 * R); c.lineTo(R, R); c.lineTo(0, 0.5 * R); c.lineTo(-R, R); c.closePath(); c.lineJoin = 'round'; c.strokeStyle = 'rgba(6,4,10,.85)'; c.lineWidth = 2.4 * u; c.stroke(); c.fillStyle = ink; c.fill(); c.restore(); };
         if (m) {
-            // The way out while it stands open; what lies about: bags near by, a box wherever it is, its flare a ring that spreads.
+            // The way out while it stands open; what lies about: bags near by, a box wherever it is until you have looked in, its flare a ring that spreads.
             if (m.lift && m.calm > 0 && w.lift) { const p = at((w.lift[0] + w.lift[1]) / 2, (w.lift[2] + w.lift[3]) / 2, true, 8 * u), R = 5 * u; c.fillStyle = I.way; c.beginPath(); c.moveTo(p[0], p[1] - R); c.lineTo(p[0] + R, p[1]); c.lineTo(p[0], p[1] + R); c.lineTo(p[0] - R, p[1]); c.closePath(); c.strokeStyle = 'rgba(6,4,10,.85)'; c.lineWidth = 2.4 * u; c.stroke(); c.fill(); }
             (m.loot || []).forEach(l => {
-                const K = RL_KINDS[l.kind], mine = l.done !== undefined || rlHad(l, r); if (mine) return; const p = at(l.x, l.y, K.box, 9 * u); if (!p) return; if (l.kind === 'med') { rdCross(c, p[0], p[1], 8 * u); return; } if (!K.box) { rdBox(c, p[0], p[1], 5 * u, I.loot); return; }
+                const K = RL_KINDS[l.kind]; if (l.done !== undefined || !rlFor(l, r)) return; const p = at(l.x, l.y, K.box && !rlHad(l, r), 9 * u); if (!p) return; if (l.kind === 'med') { rdCross(c, p[0], p[1], 8 * u); return; } if (!K.box) { rdBox(c, p[0], p[1], 5 * u, I.loot); return; }
                 if (l.lit > 0) { const g = now * 0.9 % 1; c.globalAlpha = 1 - g; c.strokeStyle = I.flare; c.lineWidth = 2 * u; c.beginPath(); c.arc(p[0], p[1], (5 + 11 * g) * u, 0, 7); c.stroke(); c.globalAlpha = 1; } rdBox(c, p[0], p[1], 7.5 * u, l.lit > 0 ? I.flare : I.loot);
             });
             // The dead: those near by; the last three wherever they are.

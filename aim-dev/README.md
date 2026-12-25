@@ -28,7 +28,8 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
   Three long guns with the zombies, two in teams, one sidearm. What you put down lies there for everybody, 90 s. The upgrades after a wave are picked in it too.
 - **Sidearm**: the pistol (its model: a 1911) or the Desert Eagle (7 rounds of .50, one to the head), your choice before you begin; in teams also on `4` whenever you choose your gun.
 - **Recoil**: a burst climbs and wanders as its gun does (`lean`), pull down to hold it; when you let go the aim comes back, but for what you have held down yourself.
-- **A special gun** is in every air drop, two or three to choose from: the M249 (belt of 100), the bolt-action, the .50. Empty, you keep it.
+- **Nothing you could still take vanishes**, but what the dead leave: that lies there for a minute (`RL_DEAD`). In Team Deathmatch two air drops come (`RV_AIR`), one on each side of the warehouse, and stay to the end.
+- **A special gun** is in every air drop, two or three to choose from, one in Team Deathmatch: the M249 (belt of 100), the bolt-action, the .50. Empty, you keep it.
 - **Healing**: `H` puts on a healing pack (2.6 s, slowly on foot, shooting breaks it off): 65 of 100. You carry up to three, begin with one, and find more in boxes and on the ground. By itself health
   comes back late and slowly.
 - **Climbing**: out of doors `Space` before something takes you up onto it, as high as your hands reach (2.8 m): cars, crates, sandbags, containers, roofs, from one to the next. A low wall, a barrier, a fence or a barrel you vault if you walk on, and get up on if you stand before it. From

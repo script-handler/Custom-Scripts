@@ -348,12 +348,12 @@
         const B = G.hall, now = r.t, calm = !!S.calm, sight = rlSight(cam), wide = S.W && cam.focal ? Math.hypot(S.W, S.H) / 2 / cam.focal : 1.3, E = Object.assign({ out: haze, G, eye: cam.eye, air: B.air ? B.air(cam) : RGL_AIR, thick: B.haze || 0.02, day: !!B.day, sun: B.day ? B.sun[0] : [0.25, -0.15, 0.95], stir: calm ? 0.0006 : 0.0016 }, sight), office = G.body && G.body.ease >= 1;
         // Is a ball of that size about p in the picture? In a somersault everything may be.
         const seen = (p, R) => { if (cam.spin) return true; const d = rgAdd(p, cam.eye, -1), z = rgDot3(d, sight.f); return z > -R && Math.sqrt(Math.max(0, rgDot3(d, d) - z * z)) < Math.max(0, z) * wide + R * Math.hypot(1, wide); };
-        const add = (mesh, p, m, s) => { if (things.length < 28) things.push({ mesh, p, m, s }); }, far = l => Math.hypot(l.x - cam.eye[0], l.y - cam.eye[1]), ground = (x, y, R, c, a, z = 0.012) => puffs.push([x, y, z, R, ...c, a, 0, 0, 1, 0]), cast = []; let fires = 0, bags = 0;
+        const add = (mesh, p, m, s) => { if (things.length < 40) things.push({ mesh, p, m, s }); }, far = l => Math.hypot(l.x - cam.eye[0], l.y - cam.eye[1]), ground = (x, y, R, c, a, z = 0.012) => puffs.push([x, y, z, R, ...c, a, 0, 0, 1, 0]), cast = []; let fires = 0, bags = 0;
         // A soft amber light: a pool on the ground, and low over it a haze that is wider than high, so that no line shows where it meets the ground.
         const amber = (l, R, a, w, b, d) => { const e = [cam.eye[0] - l.x, cam.eye[1] - l.y], q = Math.hypot(...e) || 1, W = Math.max(w, d * 0.017); ground(l.x, l.y, R, [a, 0.44 * a, 0.055 * a], 0, (l.z || 0) + 0.006); haze.push([l.x, l.y, (l.z || 0) + 0.42 * W, W, b, 0.44 * b, 0.055 * b, 0, e[0] / q * 0.45, e[1] / q * 0.45, 0, 0]); };
         // The flare on its cord under a box that hangs there: its hot end straight down.
         const hangs = (m, on) => { const q = rbTurn(1.5708 + RL_STICK, 0, 0), end = rglMul(q, [0, -0.17, 0.016]); return { m: rbMul(m, q), p: on([-end[0], -end[1], -0.25 - end[2]]) }; };
-        loot.map(l => [far(l), l]).sort((a, b) => a[0] - b[0]).forEach(([d, l]) => {
+        loot.map(l => [far(l), l, l.kind === 'drop' || l.kind === 'cache' ? 0 : 1]).sort((a, b) => a[2] - b[2] || a[0] - b[0]).forEach(([d, l]) => {
             const Q = rlSite(S, l), guns = l.kind === 'pile' ? rlGuns(l) : [], gone = l.done >= 0 ? l.done : 0, fade = 1 - rlRamp(gone, 0, 1.7), kind = guns.length ? null : RL_LOOKS[l.kind === 'pile' ? 'bag' : l.kind], low = l.z || 0, at = [l.x, l.y, low]; if (l.done >= 1.9) return;
             // Guns somebody has put down, on their sides, a glow over them.
             if (guns.length) {
@@ -392,8 +392,8 @@
                 const many = Math.round((office ? 9 : 11) * (fires ? 0.6 : 1) * (d > 30 ? 0.8 : 1)); if (down && seen([l.x + 0.9, l.y + 0.2, 4.2], 5.5)) rlSmoke(E, tip, s, over, many, Q.n); if (drop && s < 3.4 && seen([l.x, l.y, z + 4], 7 + Math.min(8, z))) rlTrail(E, l.t, a => { const t = l.t - a; if (t < 0 || t >= RL_FALL || a < over) return null; const h = rlHigh(Object.assign({}, l, { t })), w = where(t, h); return rlPlace(w.p, w.m, [0, 0, -0.55]); }, Q.n); fires++;
             }
             if (lit && first < 4 && seen(tip, 3)) { rlGlare(E, puffs, tip, jet, now, Q.n, calm); const e = Math.hypot(tip[0] - cam.eye[0], tip[1] - cam.eye[1], tip[2] - cam.eye[2]), w = 1.1 * rlBurn(now, Q.n, calm) * rlRamp(e, 1.7, 2.8) * (1 - rlRamp(e, 8, 12)) * (E.day ? 0.4 : 1); if (w > 0.02 && !(cam.flash && cam.flash[3] > w)) cam.flash = [tip[0], tip[1], tip[2] + 0.12, w]; }
-            // No flare: a faint glow for as long as something is in it.
-            if (!lit && l.done === undefined && down && d < 45 && seen(at, 1.2)) { const g = (0.85 + 0.15 * Math.sin(now * 2.1 + Q.n)) * (E.day ? 0.4 : 0.85); amber(l, 1.15, 0.24 * g, 0.85, 0.11 * g, d); }
+            // No flare: a faint glow for as long as something is in it for you.
+            if (!lit && l.done === undefined && rlFor(l, r) && down && d < 45 && seen(at, 1.2)) { const g = (0.85 + 0.15 * Math.sin(now * 2.1 + Q.n)) * (E.day ? 0.4 : 0.85); amber(l, 1.15, 0.24 * g, 0.85, 0.11 * g, d); }
             // Dust as it comes down.
             if (drop && down && s < 1 && !calm) for (let i = 0; i < 6; i++) { const a = i * 1.047 + Q.n, R = 0.35 + 1.1 * (1 - Math.exp(-s * 4)), g = [0.17, 0.155, 0.14].map(v => v * (E.day ? 2.2 : 0.7)); haze.push([l.x + Math.cos(a) * R, l.y + Math.sin(a) * R, 0.24 + 0.5 * s, 0.30 + 0.55 * s, ...g, 0.42 * (1 - s) * rlRamp(s, 0, 0.06), 0, 0, 0, 0]); }
         });
