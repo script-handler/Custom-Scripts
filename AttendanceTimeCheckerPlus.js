@@ -135,7 +135,6 @@
         sticky: ['M12 3.5c3.5 4.3 5.8 7.6 5.8 10.6a5.8 5.8 0 0 1-11.6 0c0-3 2.3-6.3 5.8-10.6z', 'M9.5 14.5a2.6 2.6 0 0 0 2.2 2.4', 'violet'],
         laser: ['M10.3 2.5h3.4V15h-3.4z', 'M12 18v3.5M8 19l-2 2M16 19l2 2', 'pink'],
         burst: ['M12 2.5l1.9 4.8 4.8-2.1-2.1 4.8 4.8 1.9-4.8 1.9 2.1 4.8-4.8-2.1-1.9 4.8-1.9-4.8-4.8 2.1 2.1-4.8-4.8-1.9 4.8-1.9-2.1-4.8 4.8 2.1z', '', 'orange'],
-        through: ['M12 18a6 6 0 1 0 0-12a6 6 0 0 0 0 12z', 'M2.5 12h3.5M18 12h3.5M19 9.5l2.5 2.5-2.5 2.5', 'ice'],
         calendar: ['M5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5z', 'M8.5 3v4M15.5 3v4M4 9.5h16M8.3 13h.4M11.8 13h.4M15.3 13h.4M8.3 16.5h.4M11.8 16.5h.4', 'blue'],
     };
     const attDuo = ([b, o, pal]) => { const [l, m, d] = ATT_PAL[pal].split(' ');
@@ -158,7 +157,7 @@
         attDrawIcon(ctx, id, x0 + n / 2, y, n);
         ctx.fillText(text, x0 + n + gap + w / 2, y);
     }
-    ['pause', 'trophy', 'levels', 'g-ludo', 'widen', 'narrow', 'multiball', 'snow', 'bolt', 'heart', 'sticky', 'laser', 'hard', 'through', 'burst'].forEach(attIconImg);
+    ['pause', 'trophy', 'levels', 'g-ludo', 'widen', 'narrow', 'multiball', 'snow', 'bolt', 'heart', 'sticky', 'laser', 'hard', 'burst'].forEach(attIconImg);
     // Mood path: shifts up to 8h walk the 8 standard faces; each hour past 8 adds one overtime face
     // (yawn … ghost) between the first four and the last four. Then Run for 10 min, then the clown
     // makeup timelapse: clown1–4 at +10, +25, +35 and +50 min of overtime.
@@ -183,9 +182,6 @@
 
     // Guards awardXP until loadUserXP() has run — else defaults overwrite saved XP.
     let xpSystemReady = false;
-
-    // Snake state/storage/render-ts live in the SNAKE ENGINE block (byte-identical to
-    // snake-dev/). Nothing outside it reads them before initSnakeGame().
 
     // MULTI-GAME SYSTEM VARIABLES
     let currentGame = 'snake';
@@ -486,9 +482,6 @@
     }
     const achShiftH = () => (ATC.target?.() || getShiftSeconds()) / 3600; // achievements, milestones: the portal's target when known, whatever the pick
 
-    // Fixed game-logic timestep: 60 updates/sec regardless of monitor refresh rate
-    const FIXED_DT = 1000 / 60; // 16.667ms
-
     // Frame interval in ms for the selected render FPS cap. Every frame: the screen's own pace, a quick one of sixty gaps (the page may be busy just then), a tenth less so that none is missed.
     let scrBeat = 0, scrGaps = null;
     function getFrameInterval() {
@@ -497,10 +490,6 @@
         return scrBeat || 16.67;
     }
 
-    // Per-game render timestamps (FPS cap) and logic accumulators (fixed timestep)
-    let breakoutLastFrameMs = 0;
-    let breakoutLastLogicMs = 0;
-    let breakoutAccumulator = 0;
     let tetrisLastFrameMs = 0;
 
     // localStorage, read safely: a missing or corrupt value gives the fallback, never a throw.
@@ -702,7 +691,7 @@
     // Everything the cloud record restores: what a logout clears, so the next login brings it all back.
     const QF_CAP = 500000;   // Quick Fire's best run, the most the sync takes (the bot caps it too)
     const ACCOUNT_KEYS = ['userXP', '_xpSig', 'atc_lb_profile', SYNC_LEDGER_KEY, 'snakeHighScore', 'snakeHighScores', 'snakeLevelsBest', 'flappyHighScore', 'tetrisHighScore',
-        'breakoutHighScore', 'rangeBests', 'prayerCount', 'customQuotes', 'poolGamesWon', 'poolWinsByMode', 'poolWinsByTier', 'poolRecord',
+        'breakoutHighScore', 'rangeBests', 'prayerCount', 'prayerReset', 'customQuotes', 'poolGamesWon', 'poolWinsByMode', 'poolWinsByTier', 'poolRecord',
         'poolCueRecord', 'poolCpuRecord', 'poolNetRecord', 'snookerRecord', 'snookerWinsByMode', 'snookerWinsByTier', 'snookerHighBreak', 'snookerCpuRecord',
         'snookerNetRecord', 'nineRecord', 'nineWinsByMode', 'nineWinsByTier', 'nineCpuRecord', 'nineNetRecord', 'poolQuickBest', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord', 'ludoNetRecord', 'keystorm'];
 
@@ -1165,7 +1154,7 @@
 
         if (typeof rec.prayerCount === 'number' && rec.prayerCount > 0) {
             const cur = lsInt('prayerCount');
-            if (rec.prayerCount > cur) localStorage.setItem('prayerCount', String(rec.prayerCount));
+            if (rec.prayerCount > Math.max(cur, lsInt('prayerReset'))) savePrayerCount(prayerCount = rec.prayerCount);      // not one that was reset here
         }
 
         // The W/L records and the wins per cue, each field only raised.
@@ -2395,641 +2384,302 @@
 
     let prayerCount = 0;
 
-    let breakoutCanvas, breakoutCtx;
-    let breakoutAnimFrame = null;
-    let breakoutGameRunning = false;
-    let breakoutGameOver = false;
-    let breakoutScore = 0;
-    let breakoutHighScore = 0;
-    let breakoutLives = 3;
-    let breakoutLevel = 1;
-    let breakoutBricks = [];
-    let breakoutBalls = [];        // multi-ball array
-    let breakoutPaddle = {};
-    let breakoutParticles = [];
-    let breakoutPowerupDrops = []; // falling powerup capsules
-    let breakoutLasers = [];       // laser shots from paddle
-    let breakoutMouseX = null;
-    let breakoutCombo = 0;
-    let breakoutLastBrickHit = 0;
-
-    // Active powerup timers (seconds at 60fps — stored as frame counts)
-    let brkPU = {
-        expandTimer: 0, shrinkTimer: 0, slowTimer: 0, fastTimer: 0,
-        stickyTimer: 0, laserTimer: 0, fireballTimer: 0, throughTimer: 0,
-        explodeTimer: 0,
-        laserCooldown: 0,
-        stuckBallIdx: -1  // which ball index is stuck to paddle
-    };
-    let brkPendingLevelClear = false;
-
-    const BRK_W = 368, BRK_H = 368;
-    const BRK_ROWS = 6, BRK_COLS = 10;
-    const BRK_BRICK_W = 32, BRK_BRICK_H = 14, BRK_BRICK_GAP = 2;
-    const BRK_BRICK_OFFSET_X = 8, BRK_BRICK_OFFSET_Y = 40;
-    const BRK_PAD_W = 60, BRK_PAD_H = 10, BRK_PAD_Y = 342;
-    const BRK_BALL_R = 6;
-    const BRK_BASE_SPEED = 2.2;
-
-    const BRK_BRICK_COLORS = [
-        ['#ff4757','#ff6b81'],
-        ['#ff6348','#ff7f50'],
-        ['#ffa502','#ffbe33'],
-        ['#2ed573','#7bed9f'],
-        ['#1e90ff','#54a0ff'],
-        ['#a29bfe','#c8b6ff'],
-    ];
-    const BRK_BRICK_HP  = [3, 2, 2, 1, 1, 1];
-    const BRK_BRICK_PTS = [30, 20, 20, 10, 10, 10];
-
-    // Powerup definitions: id, icon, label, color, duration(frames), drop-weight
-    const BRK_POWERUPS = [
-        { id:'expand',   icon:'widen', label:'Big Paddle',   color:'#2ed573', dur:420, w:10, good:true  },
-        { id:'shrink',   icon:'narrow', label:'Tiny Paddle',  color:'#ff4757', dur:300, w:5,  good:false },
-        { id:'multiball',icon:'multiball', label:'Multi-Ball',   color:'#ffd700', dur:0,   w:8,  good:true  },
-        { id:'slow',     icon:'snow', label:'Slow Ball',    color:'#74b9ff', dur:360, w:8,  good:true  },
-        { id:'fast',     icon:'bolt', label:'Fast Ball',    color:'#fd79a8', dur:240, w:5,  good:false },
-        { id:'life',     icon:'heart', label:'+1 Life',      color:'#00b894', dur:0,   w:6,  good:true  },
-        { id:'sticky',   icon:'sticky', label:'Sticky',       color:'#a29bfe', dur:480, w:7,  good:true  },
-        { id:'laser',    icon:'laser', label:'Laser',        color:'#fd79a8', dur:600, w:7,  good:true  },
-        { id:'fireball', icon:'hard', label:'Fireball',     color:'#e17055', dur:360, w:5,  good:true  },
-        { id:'through',  icon:'through', label:'Through',      color:'#00cec9', dur:300, w:5,  good:true  },
-        { id:'explode',  icon:'burst', label:'Explosive',    color:'#fdcb6e', dur:360, w:5,  good:true  },
-    ];
-    const BRK_PU_TOTAL_W = BRK_POWERUPS.reduce((s,p) => s+p.w, 0);
-
-    function brkPickPowerup() {
-        const r = Math.random() * BRK_PU_TOTAL_W;
-        let sum = 0;
-        for (const pu of BRK_POWERUPS) { sum += pu.w; if (r < sum) return pu; }
-        return BRK_POWERUPS[0];
+    // ═══ GAME KIT: what Snake, Breakout and the tasbih draw with (snake-dev/load.js takes it from here) ═══
+    // Boards are 368 × 368 units on any screen. What stays the same from frame to frame is a picture (gkPic), drawn once.
+    const GK_N = 368, GK_PINK = '#FF4F8B', gkFont = (px, w = 600) => `${w} ${px}px Sora, system-ui, sans-serif`;
+    const gkClamp = (v, atLeast, atMost) => Math.max(atLeast, Math.min(atMost, v)), gkOut = p => 1 - (1 - p) ** 3, gkStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // A key that is not the game's: a shortcut (Ctrl+A, Ctrl+S), or typed into something.
+    const gkNotOurs = e => e.ctrlKey || e.metaKey || e.altKey || e.target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName);
+    function gkPic(w, h, k, draw) { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const g = c.getContext('2d'); g.scale(k, k); draw(g); return c; }
+    // A square canvas at the screen's own pixels: cv.k of them to a unit. on() runs when their number changes.
+    function gkSharp(cv, on) {
+        const seen = cv.gkOn; cv.gkOn = on; cv.k = cv.width / GK_N; if (seen) return;
+        const fit = () => { const px = Math.min(1472, Math.round(cv.getBoundingClientRect().width * window.devicePixelRatio)); if (px && px !== cv.width) { cv.width = cv.height = px; cv.k = px / GK_N; cv.gkOn(); } };      // 0: its panel is closed
+        new ResizeObserver(fit).observe(cv); window.addEventListener('resize', fit);        // the window's: zoom, or another screen
     }
+    // Seconds since the frame before, never more than most; 0: too early for ⚙️'s FPS. o keeps the times; o.was = 0 starts anew.
+    function gkPace(o, now, most = 0.05) {
+        const gap = now - (o.due || 0), every = getFrameInterval(); if (gap < every) return 0;
+        o.due = gap < 1000 ? now - gap % every : now;
+        const dt = o.was ? gkClamp((now - o.was) / 1000, 0.0001, most) : 0.016; o.was = now; return dt;
+    }
+    // Light: a soft disc, one picture for each colour (#RRGGBB).
+    const gkGlows = {};
+    function gkGlow(ctx, x, y, r, col, a = 1) {
+        const p = gkGlows[col] || (gkGlows[col] = gkPic(64, 64, 1, g => { const l = g.createRadialGradient(32, 32, 0, 32, 32, 32); l.addColorStop(0, col + 'D0'); l.addColorStop(0.35, col + '55'); l.addColorStop(1, col + '00'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); }));
+        ctx.globalAlpha = a; ctx.drawImage(p, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
+    }
+    // Words as pictures: a canvas font set in each frame has the browser settle the page's styles first. al: 0 left, 0.5 middle, 1 right.
+    const gkWords = new Map();
+    function gkWord(ctx, text, x, y, px, col = '#FFFFFF', al = 0.5, w = 600) {
+        const k = ctx.canvas.k || 1, font = gkFont(px, w), id = [text, font, col, k].join('|'); let p = gkWords.get(id);
+        if (!p) {
+            ctx.font = font; const wide = ctx.measureText(text).width;
+            p = gkPic(wide + 8, px * 1.6, k, g => { g.font = font; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 3 * k; g.shadowOffsetY = k; g.fillStyle = col; g.fillText(text, 4, px * 0.8); }); p.wide = wide;
+            if (gkWords.size > 150) gkWords.clear();
+            if (!document.fonts || document.fonts.check(font)) gkWords.set(id, p);       // the font is still on its way: not kept
+        }
+        ctx.drawImage(p, x - 4 - p.wide * al, y - px * 0.8, p.width / k, p.height / k);
+    }
+    function gkBar(ctx, x, y, w, f, col = '#FFFFFF') { ctx.fillStyle = 'rgba(255,255,255,.24)'; ctx.fillRect(x, y, w, 2.5); ctx.fillStyle = col; ctx.fillRect(x, y, w * gkClamp(f, 0, 1), 2.5); }
+    // The start, a pause, the end: the board goes dark; a word, a slim line, rows of [name, value], and what to do next.
+    function gkCard(ctx, title, rows, hint, tag) {
+        const x = 74, w = 220, h = 62 + rows.length * 24, y = (GK_N - h) / 2 - 8;
+        ctx.fillStyle = 'rgba(8,7,16,.72)'; ctx.fillRect(0, 0, GK_N, GK_N);
+        gkWord(ctx, title, x, y + 14, 26, '#FFFFFF', 0, 700); if (tag) gkWord(ctx, tag, x + w, y + 17, 11, '#FF8FB4', 1);
+        ctx.fillStyle = GK_PINK; ctx.fillRect(x, y + 38, 34, 2.5); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(x + 34, y + 39, w - 34, 1);
+        rows.forEach(([a, b], i) => { gkWord(ctx, a, x, y + 60 + i * 24, 12, '#C9C6D6', 0, 500); gkWord(ctx, String(b), x + w, y + 60 + i * 24, 13, '#FFFFFF', 1); });
+        if (hint) gkWord(ctx, hint, x, y + h + 18, 11, '#C9C6D6', 0, 500);
+    }
+    // Bits that fly off (x, y): n of them, v units a second. gkBits moves and draws a list.
+    function gkBurst(list, x, y, col, n, v) { if (gkStill()) n = Math.ceil(n / 4); while (n--) { const a = Math.random() * 6.28, u = v * (0.3 + Math.random() * 0.7); list.push({ x, y, vx: Math.cos(a) * u, vy: Math.sin(a) * u - v * 0.25, s: 2 + Math.random() * 3, a, t: 0, d: 0.35 + Math.random() * 0.4, col }); } }
+    function gkBits(ctx, list, dt, fall = 520) {
+        for (let i = list.length; i--;) {
+            const b = list[i]; b.t += dt / b.d; if (b.t >= 1) { list[i] = list[list.length - 1]; list.pop(); continue; }
+            b.vy += fall * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += dt * 12;
+            const w = b.s * (0.3 + Math.abs(Math.cos(b.a))), h = b.s * 0.8; ctx.globalAlpha = 1 - b.t * b.t; ctx.fillStyle = b.col; ctx.fillRect(b.x - w / 2, b.y - h / 2, w, h);
+        }
+        ctx.globalAlpha = 1;
+    }
+    // #RRGGBB with white (t > 0) or black (t < 0) in it.
+    const gkTone = (hex, t) => '#' + [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(t > 0 ? v + (255 - v) * t : v * (1 + t)).toString(16).padStart(2, '0'); }).join('');
+    // ═══ END GAME KIT ═══
+
+    // ═══ BREAKOUT ═══
+    // By time: a frame moves everything by its own length, the balls in steps of 2 units at most, so none jumps a brick. All balls
+    // have one speed (brkSpeed); a ball itself is a place and a direction, or rests on the paddle (on: how far from its middle).
+    const BRK = { x: 10, y: 46, cw: 35, ch: 17, w: 33, h: 15, padY: 338, padW: 66, padH: 10, r: 5.5 };
+    const BRK_ROWS = ['#FF4F7B', '#FF6F5E', '#FF9A52', '#FFC85C', '#4FD0A5', '#3DB8DC', '#5C8DFF', '#9A7BFF'];
+    // Ten bricks across, a digit for the hits each takes. After the eighth wall they come round again, a hit harder.
+    const BRK_WALLS = ['3333333333 2222222222 2222222222 1111111111 1111111111 1111111111', '22.2222.22 22.2222.22 11.1111.11 33.1111.33 11.1111.11 11.1111.11',
+        '....33.... ...2222... ..222222.. .11111111. 1111111111 1111111111', '.222..222. 2112222112 2111111112 2111111112 .21111112. ..211112.. ...2112... ....22....',
+        '2.2.2.2.2. .2.2.2.2.2 1.1.1.1.1. .1.1.1.1.1 3.3.3.3.3. .1.1.1.1.1 1.1.1.1.1.', '222.22.222 2.2.22.2.2 222.22.222 .......... 1111111111 3333333333 1111111111',
+        '11......11 2211..1122 .22111122. ...3333... .22111122. 2211..1122 11......11', '..2....2.. ...2..2... ..222222.. .22122122. 2222222222 2.222222.2 2.2....2.2 ...2..2...'];
+    // Power-ups: icon, colour, seconds, how often.
+    const BRK_PU = { wide: ['widen', '#4FD0A5', 7, 10], tiny: ['narrow', '#FF5A6E', 5, 5], multi: ['multiball', '#FFC85C', 0, 8], slow: ['snow', '#7CC4FF', 6, 8], fast: ['bolt', '#FF7EB0', 4, 5],
+        life: ['heart', '#FF4F7B', 0, 6], sticky: ['sticky', '#9A7BFF', 8, 7], laser: ['laser', '#FF7EB0', 8, 7], fire: ['hard', '#FF8A4C', 6, 5], blast: ['burst', '#FFC85C', 6, 5] };
+    // Evening, night, morning, a green dusk, a level each: sky from the top, its middle, the horizon, the light, the sea, what stands before it.
+    const BRK_SKIES = [['#1A1238', '#5A2560', '#EE6F5C', '#FFC27C', '#3B1C4C', '#120A20'], ['#070A1C', '#121B44', '#2D4380', '#DCE6FF', '#0D1838', '#04060F'],
+        ['#142338', '#2F5674', '#EBA08A', '#FFE2B6', '#1D3D52', '#0A141E'], ['#0D1A24', '#134A50', '#4DAE94', '#DDFBE4', '#0D3036', '#050F12']];
+    const brkS = { cv: null, ctx: null, off: null, raf: 0, on: false, paused: false, over: 0, score: 0, best: 0, lives: 3, level: 1, pad: { x: 184, w: 66, to: 184, v: 0, hit: 0 }, wall: [], balls: [], drops: [], shots: [], bits: [], pops: [], fx: {}, pics: {} };
 
     function initBreakoutGame() {
-        breakoutCanvas = document.getElementById('breakout-canvas');
-        if (!breakoutCanvas) return;
-        breakoutCtx = breakoutCanvas.getContext('2d');
-        breakoutHighScore = loadBreakoutHighScore();
+        const cv = brkS.cv = document.getElementById('breakout-canvas'); if (!cv) return;
+        brkS.ctx = cv.getContext('2d'); brkS.best = loadBreakoutHighScore();
+        brkS.off?.abort(); brkS.off = new AbortController(); const o = { signal: brkS.off.signal };
+        window.addEventListener('pointermove', e => { brkS.mx = e.clientX; }, o);           // on the window: the paddle follows a hand that leaves the board
+        cv.addEventListener('pointerdown', e => { brkS.mx = e.clientX; brkPress(); }, o);
+        document.addEventListener('keydown', e => brkKey(e, true), o); document.addEventListener('keyup', e => brkKey(e, false), o);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) brkPause(true); }, o);
+        gkSharp(cv, () => { brkS.pics = {}; brkDraw(0); });
         resetBreakoutGame();
-        drawBreakoutFrame();
     }
-
+    function leaveBreakoutGame() { cancelAnimationFrame(brkS.raf); brkS.on = false; brkS.off?.abort(); }
     function resetBreakoutGame() {
-        breakoutGameRunning = false;
-        breakoutGameOver   = false;
-        breakoutScore  = 0;
-        breakoutLives  = 3;
-        breakoutLevel  = 1;
-        breakoutCombo  = 0;
-        breakoutParticles  = [];
-        breakoutPowerupDrops = [];
-        breakoutLasers = [];
-        brkPU = { expandTimer:0, shrinkTimer:0, slowTimer:0, fastTimer:0,
-                  stickyTimer:0, laserTimer:0, fireballTimer:0, throughTimer:0,
-                  explodeTimer:0, laserCooldown:0, stuckBallIdx:-1 };
-        if (breakoutAnimFrame) { cancelAnimationFrame(breakoutAnimFrame); breakoutAnimFrame = null; }
-        brkResetBall();
-        buildBreakoutBricks();
-        updateBreakoutScoreboard();
-        drawBreakoutFrame();
+        cancelAnimationFrame(brkS.raf);
+        Object.assign(brkS, { on: false, paused: false, over: 0, score: 0, lives: 3, level: 1, dir: 0, was: 0, shake: 0, bits: [], pops: [] }); Object.assign(brkS.pad, { x: 184, to: 184, w: BRK.padW, v: 0, hit: 0 });
+        brkBuild(); brkBoard(); brkDraw(0);
     }
-
-    function brkResetBall() {
-        const padW = brkPaddleWidth();
-        breakoutPaddle = { x: BRK_W/2 - padW/2, y: BRK_PAD_Y, w: padW, h: BRK_PAD_H };
-        const angle = -Math.PI/2 + (Math.random()-0.5)*0.8;
-        const spd   = BRK_BASE_SPEED + breakoutLevel*0.06;
-        breakoutBalls = [{ x:BRK_W/2, y:BRK_PAD_Y - BRK_BALL_R - 2,
-                            vx:Math.cos(angle)*spd, vy:Math.sin(angle)*spd,
-                            r:BRK_BALL_R, trail:[], stuck:false }];
-        brkPU.stuckBallIdx = -1;
-        // Kill powerup timers that shouldn't survive respawn
-        brkPU.stickyTimer = 0; brkPU.laserTimer = 0;
-        brkPU.fireballTimer = 0; brkPU.throughTimer = 0; brkPU.explodeTimer = 0;
-    }
-
-    function brkPaddleWidth() {
-        if (brkPU.expandTimer > 0) return BRK_PAD_W * 1.65;
-        if (brkPU.shrinkTimer > 0) return BRK_PAD_W * 0.55;
-        return BRK_PAD_W;
-    }
-
-    function brkBallSpeed(ball) {
-        return Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
-    }
-
-    function brkSetSpeed(ball, spd) {
-        const cur = brkBallSpeed(ball);
-        if (cur === 0) return;
-        ball.vx = ball.vx/cur * spd;
-        ball.vy = ball.vy/cur * spd;
-    }
-
-    function buildBreakoutBricks() {
-        breakoutBricks = [];
-        for (let r = 0; r < BRK_ROWS; r++) {
-            for (let c = 0; c < BRK_COLS; c++) {
-                if (breakoutLevel >= 2 && ((r+c)%5===0)) continue;
-                if (breakoutLevel >= 3 && ((r*c)%7===0)) continue;
-                breakoutBricks.push({
-                    x: BRK_BRICK_OFFSET_X + c*(BRK_BRICK_W+BRK_BRICK_GAP),
-                    y: BRK_BRICK_OFFSET_Y + r*(BRK_BRICK_H+BRK_BRICK_GAP),
-                    w: BRK_BRICK_W, h: BRK_BRICK_H,
-                    row:r, col:c,
-                    hp: BRK_BRICK_HP[r], maxHp: BRK_BRICK_HP[r],
-                    pts: BRK_BRICK_PTS[r], alive:true, flashTimer:0
-                });
-            }
-        }
-    }
-
+    // Play: a new run, or a pause and on again.
     function startBreakoutGame() {
-        if (breakoutGameRunning) return;
-        resetBreakoutGame();
-        breakoutGameRunning = true;
-        breakoutLastLogicMs = 0;
-        breakoutAccumulator = 0;
-        breakoutLastFrameMs = 0;
-        breakoutAnimFrame = requestAnimationFrame(breakoutLoop);
-        breakoutCanvas.addEventListener('click', brkHandleClick);
+        if (brkS.on && !brkS.over) return brkPause(!brkS.paused);
+        resetBreakoutGame(); brkS.on = true; brkS.raf = requestAnimationFrame(brkFrame); brkBoard(); sfxPlay('ready');
     }
-
-    function breakoutLoop(now) {
-        if (!breakoutGameRunning) return;
-        breakoutAnimFrame = requestAnimationFrame(breakoutLoop);
-
-        // Fixed timestep: game logic always runs at 60 updates/sec
-        if (!breakoutLastLogicMs) breakoutLastLogicMs = now;
-        let delta = now - breakoutLastLogicMs;
-        breakoutLastLogicMs = now;
-        if (delta > 100) delta = 100; // cap to prevent spiral of death
-        breakoutAccumulator += delta;
-        while (breakoutAccumulator >= FIXED_DT) {
-            updateBreakout();
-            breakoutAccumulator -= FIXED_DT;
-        }
-
-        // Render: capped by FPS setting
-        const renderElapsed = now - breakoutLastFrameMs;
-        if (renderElapsed < getFrameInterval()) return;
-        breakoutLastFrameMs = now - (renderElapsed % getFrameInterval());
-        drawBreakoutFrame();
+    function brkPause(on) {
+        if (!brkS.on || brkS.over || brkS.paused === on) return;
+        brkS.paused = on; brkS.was = brkS.dir = 0; brkS.mx = null; cancelAnimationFrame(brkS.raf);
+        if (on) brkDraw(0); else brkS.raf = requestAnimationFrame(brkFrame);
+        brkBoard();
     }
-
-    function brkHandleClick() {
-        if (brkPU.stuckBallIdx >= 0 && brkPU.stuckBallIdx < breakoutBalls.length && breakoutBalls[brkPU.stuckBallIdx]) {
-            const b = breakoutBalls[brkPU.stuckBallIdx];
-            if (b.stuck) {
-                b.stuck = false;
-                const spd = BRK_BASE_SPEED + breakoutLevel*0.12;
-                b.vy = -spd * 0.85;
-                b.vx = (Math.random()-0.5) * spd * 0.8;
-                brkPU.stuckBallIdx = -1;
-            }
-        }
-        if (brkPU.laserTimer > 0 && brkPU.laserCooldown <= 0) {
-            const pad = breakoutPaddle;
-            breakoutLasers.push({ x: pad.x + 8,      y: pad.y - 6, vy:-12 });
-            breakoutLasers.push({ x: pad.x + pad.w - 8, y: pad.y - 6, vy:-12 });
-            brkPU.laserCooldown = 22;
-        }
-    }
-
-    function brkApplyPowerup(pu) {
-        switch(pu.id) {
-            case 'expand':    brkPU.expandTimer = pu.dur; brkPU.shrinkTimer = 0; break;
-            case 'shrink':    brkPU.shrinkTimer = pu.dur; brkPU.expandTimer = 0; break;
-            case 'slow':
-                brkPU.slowTimer = pu.dur; brkPU.fastTimer = 0;
-                breakoutBalls.forEach(b => brkSetSpeed(b, (BRK_BASE_SPEED + breakoutLevel*0.12)*0.58));
-                break;
-            case 'fast':
-                brkPU.fastTimer = pu.dur; brkPU.slowTimer = 0;
-                breakoutBalls.forEach(b => brkSetSpeed(b, (BRK_BASE_SPEED + breakoutLevel*0.12)*1.55));
-                break;
-            case 'multiball': {
-                const count = 2 + Math.floor(Math.random()*2); // 2-3 extra balls
-                const src = breakoutBalls[0] || { x:BRK_W/2, y:BRK_H/2, vx:2, vy:-3 };
-                for (let i=0; i<count; i++) {
-                    const a = Math.random()*Math.PI*2;
-                    const spd = brkBallSpeed(src)||4;
-                    breakoutBalls.push({ x:src.x, y:src.y,
-                        vx:Math.cos(a)*spd, vy:-Math.abs(Math.sin(a)*spd),
-                        r:BRK_BALL_R, trail:[], stuck:false });
-                }
-                break;
-            }
-            case 'life':
-                breakoutLives = Math.min(breakoutLives+1, 6);
-                spawnBreakoutParticles(BRK_W/2, BRK_H/2, '#00b894', 15);
-                updateBreakoutScoreboard();
-                break;
-            case 'sticky':  brkPU.stickyTimer = pu.dur; break;
-            case 'laser':   brkPU.laserTimer  = pu.dur; break;
-            case 'fireball':brkPU.fireballTimer= pu.dur; break;
-            case 'through': brkPU.throughTimer = pu.dur; break;
-            case 'explode': brkPU.explodeTimer = pu.dur; break;
-        }
-    }
-
-    function updateBreakout() {
-        const pad = breakoutPaddle;
-
-        const prevSlowTimer = brkPU.slowTimer;
-        const prevFastTimer = brkPU.fastTimer;
-
-        const timerKeys = ['expandTimer','shrinkTimer','slowTimer','fastTimer',
-                           'stickyTimer','laserTimer','fireballTimer','throughTimer','explodeTimer'];
-        timerKeys.forEach(k => { if (brkPU[k] > 0) brkPU[k]--; });
-        if (brkPU.laserCooldown > 0) brkPU.laserCooldown--;
-
-        if ((prevSlowTimer > 0 && brkPU.slowTimer === 0) || (prevFastTimer > 0 && brkPU.fastTimer === 0)) {
-            const normalSpeed = BRK_BASE_SPEED + breakoutLevel * 0.06;
-            breakoutBalls.forEach(b => brkSetSpeed(b, normalSpeed));
-        }
-
-        pad.w = brkPaddleWidth();
-        pad.x = Math.max(0, Math.min(BRK_W - pad.w, pad.x));
-
-        if (breakoutMouseX !== null) {
-            const targetX = breakoutMouseX - pad.w/2;
-            pad.x += (targetX - pad.x) * 0.35;
-            pad.x = Math.max(0, Math.min(BRK_W - pad.w, pad.x));
-        }
-
-        for (let i = breakoutPowerupDrops.length-1; i >= 0; i--) {
-            const d = breakoutPowerupDrops[i];
-            d.y += d.vy;
-            if (d.y + 10 > pad.y && d.y < pad.y + pad.h &&
-                d.x > pad.x - 16 && d.x < pad.x + pad.w + 16) {
-                brkApplyPowerup(d.pu);
-                spawnBreakoutParticles(d.x, d.y, d.pu.color, 10);
-                breakoutPowerupDrops.splice(i,1);
-                continue;
-            }
-            if (d.y > BRK_H + 10) breakoutPowerupDrops.splice(i,1);
-        }
-
-        for (let i = breakoutLasers.length-1; i >= 0; i--) {
-            const l = breakoutLasers[i];
-            l.y += l.vy;
-            if (l.y < -10) { breakoutLasers.splice(i,1); continue; }
-            let hit = false;
-            for (const b of breakoutBricks) {
-                if (!b.alive) continue;
-                if (l.x > b.x && l.x < b.x+b.w && l.y > b.y && l.y < b.y+b.h) {
-                    brkDamageBrick(b, true);
-                    hit = true; break;
-                }
-            }
-            if (hit) breakoutLasers.splice(i,1);
-        }
-
-        const now = performance.now();
-        const isFireball = brkPU.fireballTimer > 0;
-        const isThrough  = brkPU.throughTimer  > 0;
-        const isExplode  = brkPU.explodeTimer  > 0;
-
-        for (let bi = breakoutBalls.length-1; bi >= 0; bi--) {
-            const ball = breakoutBalls[bi];
-            if (!ball) continue; // guard: array may have been mutated mid-loop
-
-            if (ball.stuck) {
-                ball.x = pad.x + pad.w/2;
-                ball.trail = [];
-                continue;
-            }
-
-            ball.trail.push({ x:ball.x, y:ball.y });
-            if (ball.trail.length > 9) ball.trail.shift();
-
-            ball.x += ball.vx;
-            ball.y += ball.vy;
-
-            if (ball.x - ball.r < 0) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
-            if (ball.x + ball.r > BRK_W) { ball.x = BRK_W-ball.r; ball.vx = -Math.abs(ball.vx); }
-            if (ball.y - ball.r < 0) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
-
-            if (ball.y + ball.r > BRK_H) {
-                if (brkPU.stuckBallIdx === bi) {
-                    brkPU.stuckBallIdx = -1;
-                } else if (brkPU.stuckBallIdx > bi) {
-                    brkPU.stuckBallIdx--;
-                }
-                breakoutBalls.splice(bi,1);
-                if (breakoutBalls.length === 0) {
-                    breakoutCombo = 0;
-                    breakoutLives--;
-                    updateBreakoutScoreboard();
-                    if (breakoutLives <= 0) {
-                        breakoutGameOver = true;
-                        breakoutGameRunning = false;
-                        const isHS = breakoutScore > breakoutHighScore;
-                        if (isHS) { breakoutHighScore = breakoutScore; saveBreakoutHighScore(breakoutHighScore); }
-                        awardGameXP('breakout', { score:breakoutScore, level:breakoutLevel, isHighScore:isHS });
-                        updateBreakoutScoreboard();
-                        return;
-                    }
-                    brkResetBall();
-                }
-                continue;
-            }
-
-            if (ball.vy > 0 &&
-                ball.x + ball.r > pad.x && ball.x - ball.r < pad.x + pad.w &&
-                ball.y + ball.r > pad.y && ball.y - ball.r < pad.y + pad.h) {
-                ball.y = pad.y - ball.r - 1;
-                if (brkPU.stickyTimer > 0 && brkPU.stuckBallIdx < 0) {
-                    ball.stuck = true;
-                    brkPU.stuckBallIdx = bi;
-                    ball.vx = 0; ball.vy = 0;
-                } else {
-                    const hitRatio = (ball.x - (pad.x + pad.w/2)) / (pad.w/2);
-                    const ang = hitRatio * 1.1;
-                    const spd = brkBallSpeed(ball);
-                    ball.vx = Math.sin(ang)*spd;
-                    ball.vy = -Math.abs(Math.cos(ang)*spd);
-                    if (Math.abs(ball.vx) < 0.8) ball.vx = 0.8 * Math.sign(ball.vx||1);
-                }
-            }
-
-            let bricksHitThisFrame = 0;
-            for (let i = breakoutBricks.length-1; i >= 0; i--) {
-                const b = breakoutBricks[i];
-                if (!b.alive) continue;
-                if (ball.x+ball.r < b.x || ball.x-ball.r > b.x+b.w ||
-                    ball.y+ball.r < b.y || ball.y-ball.r > b.y+b.h) continue;
-
-                brkDamageBrick(b, false, isExplode, now);
-
-                // Deflect unless fireball or through-ball (through only skips deflect, doesn't ignore damage)
-                if (!isFireball && !isThrough && bricksHitThisFrame === 0) {
-                    const overlapL = (ball.x+ball.r)-b.x, overlapR = (b.x+b.w)-(ball.x-ball.r);
-                    const overlapT = (ball.y+ball.r)-b.y, overlapB = (b.y+b.h)-(ball.y-ball.r);
-                    const minH = Math.min(overlapL, overlapR), minV = Math.min(overlapT, overlapB);
-                    if (minH < minV) { ball.vx = overlapL<overlapR ? -Math.abs(ball.vx) : Math.abs(ball.vx); }
-                    else             { ball.vy = overlapT<overlapB ? -Math.abs(ball.vy) : Math.abs(ball.vy); }
-                    bricksHitThisFrame++;
-                } else if (isFireball || isThrough) {
-                    bricksHitThisFrame++; // count but don't deflect
-                }
-            }
-        }
-
-        // Handle deferred level clear (set by brkDamageBrick during ball loop)
-        if (brkPendingLevelClear) {
-            brkPendingLevelClear = false;
-            breakoutLevel++;
-            breakoutCombo = 0;
-            buildBreakoutBricks();
-            brkResetBall();
-            spawnBreakoutParticles(BRK_W/2, BRK_H/2, '#ffd700', 35);
-            updateBreakoutScoreboard();
-        }
-
-        breakoutBricks.forEach(b => { if (b.flashTimer>0) b.flashTimer--; });
-        for (let i = breakoutParticles.length-1; i >= 0; i--) {
-            const p = breakoutParticles[i];
-            p.x += p.vx; p.y += p.vy; p.vy += 0.18;
-            p.life--;
-            if (p.life <= 0) breakoutParticles.splice(i,1);
-        }
-    }
-
-    function brkDamageBrick(b, fromLaser=false, explode=false, now=0) {
-        if (!b.alive) return;
-        b.hp--;
-        b.flashTimer = 8;
-        if (b.hp <= 0) {
-            b.alive = false;
-            if (!now) now = performance.now();
-            if (now - breakoutLastBrickHit < 1200) breakoutCombo++;
-            else breakoutCombo = 1;
-            breakoutLastBrickHit = now;
-            const comboMult = Math.min(breakoutCombo, 8);
-            breakoutScore += b.pts * comboMult * breakoutLevel;
-            spawnBreakoutParticles(b.x+b.w/2, b.y+b.h/2, BRK_BRICK_COLORS[b.row][0], fromLaser?5:8);
-
-            if (explode) {
-                const EXP_R = 55;
-                breakoutBricks.forEach(nb => {
-                    if (!nb.alive || nb === b) return;
-                    const dx = (nb.x+nb.w/2)-(b.x+b.w/2);
-                    const dy = (nb.y+nb.h/2)-(b.y+b.h/2);
-                    if (Math.sqrt(dx*dx+dy*dy) < EXP_R) {
-                        nb.hp = Math.max(0, nb.hp-1);
-                        nb.flashTimer = 12;
-                        if (nb.hp <= 0) {
-                            nb.alive = false;
-                            breakoutScore += nb.pts * breakoutLevel;
-                            spawnBreakoutParticles(nb.x+nb.w/2, nb.y+nb.h/2, '#fdcb6e', 5);
-                        }
-                    }
-                });
-                spawnBreakoutParticles(b.x+b.w/2, b.y+b.h/2, '#fdcb6e', 18);
-            }
-
-            // Random powerup drop (25% base, slightly more for harder bricks)
-            const dropChance = 0.25 + (b.maxHp-1)*0.08;
-            if (Math.random() < dropChance) {
-                const pu = brkPickPowerup();
-                breakoutPowerupDrops.push({ x:b.x+b.w/2, y:b.y+b.h/2, vy:2.2, pu });
-            }
-
-            updateBreakoutScoreboard();
-            // Level clear — flag it; reset runs AFTER the ball loop to avoid iterator crash
-            if (breakoutBricks.every(bk => !bk.alive)) {
-                brkPendingLevelClear = true;
-            }
-        }
-    }
-
-    function spawnBreakoutParticles(cx, cy, color, count) {
-        for (let i=0; i<count; i++) {
-            const a = Math.random()*Math.PI*2, spd = 1+Math.random()*3;
-            breakoutParticles.push({
-                x:cx, y:cy, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd-1,
-                life: 25+Math.floor(Math.random()*20), maxLife:45,
-                size: 2+Math.random()*3, color
-            });
-        }
-    }
-
-    function drawBreakoutFrame() {
-        if (!breakoutCtx) return;
-        const ctx = breakoutCtx;
-        const W = BRK_W, H = BRK_H;
-        const pad = breakoutPaddle;
-
-        const bg = ctx.createLinearGradient(0,0,0,H);
-        bg.addColorStop(0,'#0d0d1a'); bg.addColorStop(1,'#0a0a14');
-        ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
-        ctx.fillStyle='rgba(0,0,0,0.06)';
-        for (let y=0; y<H; y+=4) ctx.fillRect(0,y,W,2);
-
-        breakoutBricks.forEach(b => {
-            if (!b.alive) return;
-            const [c1,c2] = BRK_BRICK_COLORS[b.row];
-            const dmg = 1-b.hp/b.maxHp, flash = b.flashTimer>0;
-            if (flash) { ctx.shadowColor=c1; ctx.shadowBlur=14; }
-            const grad = ctx.createLinearGradient(b.x,b.y,b.x,b.y+b.h);
-            if (flash) { grad.addColorStop(0,'#fff'); grad.addColorStop(0.5,c1); grad.addColorStop(1,c2); }
-            else       { grad.addColorStop(0,c2);    grad.addColorStop(1,c1); }
-            ctx.fillStyle=grad;
-            ctx.beginPath(); ctx.roundRect(b.x+1,b.y+1,b.w-2,b.h-2,3); ctx.fill();
-            ctx.shadowBlur=0;
-            if (dmg>0) {
-                ctx.fillStyle=`rgba(0,0,0,${dmg*0.45})`;
-                ctx.beginPath(); ctx.roundRect(b.x+1,b.y+1,b.w-2,b.h-2,3); ctx.fill();
-            }
-            if (b.maxHp>1) {
-                for (let d=0; d<b.hp; d++) {
-                    ctx.fillStyle='rgba(255,255,255,0.7)';
-                    ctx.beginPath();
-                    ctx.arc(b.x+b.w/2-(b.maxHp-1)*4+d*8, b.y+b.h-4, 2, 0, Math.PI*2);
-                    ctx.fill();
-                }
-            }
-            ctx.fillStyle='rgba(255,255,255,0.18)';
-            ctx.fillRect(b.x+3,b.y+2,b.w-6,3);
-        });
-
-        breakoutPowerupDrops.forEach(d => {
-            ctx.shadowColor = d.pu.color; ctx.shadowBlur = 10;
-            ctx.fillStyle = d.pu.color + 'cc';
-            ctx.beginPath(); ctx.roundRect(d.x-14, d.y-9, 28, 18, 9); ctx.fill();
-            ctx.shadowBlur=0;
-            attDrawIcon(ctx, d.pu.icon, d.x, d.y, 14);
-        });
-
-        breakoutLasers.forEach(l => {
-            ctx.shadowColor='#ff79a8'; ctx.shadowBlur=12;
-            ctx.fillStyle='#ff79a8';
-            ctx.fillRect(l.x-2, l.y, 4, 16);
-            ctx.shadowBlur=0;
-        });
-
-        breakoutParticles.forEach(p => {
-            ctx.globalAlpha = p.life/p.maxLife;
-            ctx.fillStyle=p.color;
-            ctx.beginPath(); ctx.arc(p.x,p.y,p.size*(p.life/p.maxLife),0,Math.PI*2); ctx.fill();
-        });
-        ctx.globalAlpha=1;
-
-        const isFireball = brkPU.fireballTimer>0;
-        const isThrough  = brkPU.throughTimer>0;
-        const isExplode  = brkPU.explodeTimer>0;
-        breakoutBalls.forEach(ball => {
-            if (!ball || ball.x===undefined) return;
-            const trailColor = isFireball?'#e17055': isThrough?'#00cec9': isExplode?'#fdcb6e':'#a8edff';
-            ball.trail.forEach((pt,i) => {
-                ctx.globalAlpha = (i/ball.trail.length)*0.35;
-                ctx.fillStyle=trailColor;
-                ctx.beginPath(); ctx.arc(pt.x,pt.y,BRK_BALL_R*0.7,0,Math.PI*2); ctx.fill();
-            });
-            ctx.globalAlpha=1;
-            const ballColor = isFireball?['#fff','#e17055','#c0392b']:
-                              isThrough ?['#fff','#00cec9','#006266']:
-                              isExplode ?['#fff','#fdcb6e','#e17055']:
-                                         ['#fff','#a8edff','#0099cc'];
-            ctx.shadowColor=ballColor[1]; ctx.shadowBlur=18;
-            const bg2 = ctx.createRadialGradient(ball.x-1.5,ball.y-1.5,1,ball.x,ball.y,BRK_BALL_R);
-            bg2.addColorStop(0,ballColor[0]); bg2.addColorStop(0.5,ballColor[1]); bg2.addColorStop(1,ballColor[2]);
-            ctx.fillStyle=bg2;
-            ctx.beginPath(); ctx.arc(ball.x,ball.y,BRK_BALL_R,0,Math.PI*2); ctx.fill();
-            ctx.shadowBlur=0;
-        });
-
-        if (!breakoutGameOver && pad && pad.x!==undefined) {
-            const isLaser  = brkPU.laserTimer>0;
-            const isSticky = brkPU.stickyTimer>0;
-            const padC1 = isLaser?'#fd79a8': isSticky?'#a29bfe':'#c77dff';
-            const padC2 = isLaser?'#d63031': isSticky?'#6c5ce7':'#7c5cfc';
-            const padC3 = isLaser?'#6d1a2e': isSticky?'#341f97':'#480ca8';
-            ctx.shadowColor=padC2; ctx.shadowBlur=14;
-            const padGrad = ctx.createLinearGradient(pad.x,pad.y,pad.x+pad.w,pad.y+pad.h);
-            padGrad.addColorStop(0,padC1); padGrad.addColorStop(0.5,padC2); padGrad.addColorStop(1,padC3);
-            ctx.fillStyle=padGrad;
-            ctx.beginPath(); ctx.roundRect(pad.x,pad.y,pad.w,pad.h,5); ctx.fill();
-            ctx.fillStyle='rgba(255,255,255,0.25)';
-            ctx.fillRect(pad.x+4,pad.y+2,pad.w-8,3);
-            if (isLaser) {
-                ctx.fillStyle='#ff79a8';
-                ctx.beginPath(); ctx.arc(pad.x+8,pad.y,4,0,Math.PI*2); ctx.fill();
-                ctx.beginPath(); ctx.arc(pad.x+pad.w-8,pad.y,4,0,Math.PI*2); ctx.fill();
-            }
-            ctx.shadowBlur=0;
-        }
-
-        // Active powerup HUD (bottom-left row of icons with timers)
-        const activePUs = [];
-        if (brkPU.expandTimer>0)    activePUs.push({icon:'widen', color:'#2ed573', t:brkPU.expandTimer,    max:420});
-        if (brkPU.shrinkTimer>0)    activePUs.push({icon:'narrow', color:'#ff4757', t:brkPU.shrinkTimer,    max:300});
-        if (brkPU.slowTimer>0)      activePUs.push({icon:'snow', color:'#74b9ff', t:brkPU.slowTimer,      max:360});
-        if (brkPU.fastTimer>0)      activePUs.push({icon:'bolt',color:'#fd79a8', t:brkPU.fastTimer,      max:240});
-        if (brkPU.stickyTimer>0)    activePUs.push({icon:'sticky', color:'#a29bfe', t:brkPU.stickyTimer,    max:480});
-        if (brkPU.laserTimer>0)     activePUs.push({icon:'laser', color:'#fd79a8', t:brkPU.laserTimer,     max:600});
-        if (brkPU.fireballTimer>0)  activePUs.push({icon:'hard',color:'#e17055', t:brkPU.fireballTimer,  max:360});
-        if (brkPU.throughTimer>0)   activePUs.push({icon:'through', color:'#00cec9', t:brkPU.throughTimer,   max:300});
-        if (brkPU.explodeTimer>0)   activePUs.push({icon:'burst',color:'#fdcb6e', t:brkPU.explodeTimer,   max:360});
-        activePUs.forEach((ap,i) => {
-            const bx = 6 + i*28, by = H - 30;
-            ctx.fillStyle='rgba(0,0,0,0.5)';
-            ctx.beginPath(); ctx.roundRect(bx,by,22,22,5); ctx.fill();
-            ctx.strokeStyle=ap.color; ctx.lineWidth=2.5;
-            ctx.beginPath();
-            ctx.arc(bx+11,by+11,9,-Math.PI/2,-Math.PI/2+Math.PI*2*(ap.t/ap.max));
-            ctx.stroke();
-            attDrawIcon(ctx, ap.icon, bx + 11, by + 11, 12);
-        });
-
-        if (breakoutCombo>1 && breakoutGameRunning) {
-            ctx.font=`bold ${12+Math.min(breakoutCombo,8)}px sans-serif`;
-            ctx.fillStyle=`hsl(${50+breakoutCombo*10},100%,65%)`;
-            ctx.textAlign='right';
-            ctx.fillText(`${breakoutCombo}x COMBO!`,W-8,28);
-        }
-
-        if (!breakoutGameRunning && !breakoutGameOver) {
-            ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(0,0,W,H);
-            ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.font='bold 16px sans-serif';
-            ctx.textAlign='center';
-            ctx.fillText('Click PLAY to start',W/2,H/2-12);
-            ctx.font='11px sans-serif'; ctx.fillStyle='rgba(255,255,255,0.45)';
-            ctx.fillText('Move mouse  •  Click to launch / fire laser',W/2,H/2+10);
-        }
-
-        if (breakoutGameOver) {
-            ctx.fillStyle='rgba(0,0,0,0.75)'; ctx.fillRect(0,0,W,H);
-            ctx.fillStyle='#ff4757'; ctx.font='bold 22px sans-serif';
-            ctx.textAlign='center';
-            ctx.fillText('GAME OVER',W/2,H/2-32);
-            ctx.fillStyle='#fff'; ctx.font='14px sans-serif';
-            ctx.fillText(`Score: ${breakoutScore}`,W/2,H/2-4);
-            ctx.fillText(`Level: ${breakoutLevel}  Lives: 0`,W/2,H/2+18);
-            ctx.fillStyle='rgba(255,255,255,0.55)';
-            ctx.fillText(`Best: ${breakoutHighScore}`,W/2,H/2+40);
-        }
-    }
-
-    function updateBreakoutScoreboard() {
-        const lv = document.getElementById('breakout-level');
-        const li = document.getElementById('breakout-lives');
-        if (lv) lv.textContent = breakoutLevel;
-        if (li) li.innerHTML = Array.from({ length: Math.max(0, breakoutLives) }, () => attIcon('heart')).join('');
-        updateGameScoreBtn('breakout', breakoutScore, breakoutHighScore);
-    }
-
-    function handleBreakoutMouseMove(e) {
-        // CSS pixels to the 368-wide backing store; tracked on window so leaving the canvas keeps control.
-        const rect = breakoutCanvas.getBoundingClientRect();
-        if (rect.width) breakoutMouseX = (e.clientX - rect.left) * BRK_W / rect.width;
-    }
-    function handleBreakoutTouchMove(e) {
+    // A click or Space: whatever comes next.
+    function brkPress() { if (!brkS.on) { if (performance.now() - (brkS.endAt || -1e4) > 700) startBreakoutGame(); } else if (brkS.paused) brkPause(false); else brkS.balls.forEach(b => { if (b.on !== null) brkAim(b, b.on / brkS.pad.w * 1.6 || 0.18); }); }
+    function brkKey(e, down) {
+        const d = { ArrowLeft: -1, a: -1, A: -1, ArrowRight: 1, d: 1, D: 1 }[e.key]; if (!brkS.on || (!d && e.key !== ' ') || gkNotOurs(e)) return;
+        if (d) { if (down) brkS.dir = d; else if (brkS.dir === d) brkS.dir = 0; } else if (down && !e.repeat) brkPress();
         e.preventDefault();
-        const rect = breakoutCanvas.getBoundingClientRect();
-        if (rect.width) breakoutMouseX = (e.touches[0].clientX - rect.left) * BRK_W / rect.width;
     }
+
+    const brkSpeed = () => Math.min(310, 205 + 3.5 * (brkS.level - 1)) * brkS.rally * (brkS.fx.slow ? 0.62 : brkS.fx.fast ? 1.4 : 1);
+    const brkAt = i => [BRK.x + (i % 10) * BRK.cw + BRK.w / 2, BRK.y + Math.floor(i / 10) * BRK.ch + BRK.h / 2];
+    // Off the paddle at an angle from straight up: never quite upright, never flat, so no ball gets caught between two walls.
+    function brkAim(b, a) { a = gkClamp(a, -1.12, 1.12); if (Math.abs(a) < 0.07) a = a < 0 ? -0.07 : 0.07; b.dx = Math.sin(a); b.dy = -Math.cos(a); b.on = null; }
+    function brkBuild() {
+        const more = Math.floor((brkS.level - 1) / BRK_WALLS.length);
+        brkS.wall = [...BRK_WALLS[(brkS.level - 1) % BRK_WALLS.length].replace(/ /g, '')].map(c => c === '.' ? null : { hp: Math.min(3, +c + more), max: Math.min(3, +c + more), lit: 0 });
+        brkS.left = brkS.wall.filter(Boolean).length; brkS.born = 0; brkServe();
+    }
+    function brkServe() { Object.assign(brkS, { balls: [{ x: brkS.pad.x + 6, y: BRK.padY - BRK.r, dx: 0, dy: -1, on: 6, tail: [] }], drops: [], shots: [], fx: {}, combo: 0, rally: 1, held: 0, gun: 0, dry: 0 }); }
+
+    function brkFrame(now) {
+        brkS.raf = requestAnimationFrame(brkFrame);
+        const dt = gkPace(brkS, now); if (!dt) return;
+        if (brkS.over) brkS.over += dt; else brkStep(dt);
+        brkDraw(dt);
+        if (brkS.over > 0.9) { cancelAnimationFrame(brkS.raf); brkS.on = false; brkS.endAt = performance.now(); brkDraw(0); brkBoard(); }
+    }
+    function brkStep(dt) {
+        const P = brkS.pad, F = brkS.fx, was = P.x; brkS.born += dt; brkS.held += dt;
+        for (const id in F) if ((F[id] -= dt) <= 0) delete F[id];
+        P.w += (BRK.padW * (F.wide ? 1.6 : F.tiny ? 0.6 : 1) - P.w) * Math.min(1, dt * 14);
+        if (brkS.mx != null && brkS.mx !== brkS.mWas) { const r = brkS.cv.getBoundingClientRect(); if (r.width) P.to = (brkS.mx - r.left) * GK_N / r.width; brkS.mWas = brkS.mx; }
+        if (brkS.dir) P.to = P.x + brkS.dir * 560 * dt;
+        P.x = P.to = gkClamp(P.to, P.w / 2, GK_N - P.w / 2); P.v += ((P.x - was) / dt - P.v) * 0.5; P.hit = Math.max(0, P.hit - dt * 7);
+        // The balls meet the paddle on its way to the hand, not only where it ends up.
+        const go = brkSpeed() * dt, n = Math.ceil(go / 2);
+        for (let s = 1; s <= n; s++) { const px = was + (P.x - was) * s / n; brkS.balls = brkS.balls.filter(b => brkBall(b, go / n, px)); }
+        brkS.drops = brkS.drops.filter(d => {
+            d.y += 132 * dt; if (d.y < BRK.padY - 9 || d.y > BRK.padY + 14 || Math.abs(d.x - P.x) > P.w / 2 + 13) return d.y < GK_N + 14;
+            brkTake(d.id, d.x); return false;
+        });
+        if (F.laser && (brkS.gun -= dt) <= 0) { brkS.gun = 0.34; brkS.shots.push({ x: P.x - P.w / 2 + 6, y: BRK.padY }, { x: P.x + P.w / 2 - 6, y: BRK.padY }); sfxPlay('shot'); }
+        brkS.shots = brkS.shots.filter(s => { for (let g = 620 * dt; g > 0; g -= 8) { s.y -= Math.min(8, g); const i = brkCell(s.x, s.y); if (i >= 0 && brkS.wall[i]) { brkHit(i); return false; } } return s.y > -12; });
+        // Twelve seconds without a brick, as with the last few: help comes down.
+        if ((brkS.dry += brkS.balls.every(b => b.on !== null) ? 0 : dt) > 12) { brkS.dry = 0; brkS.drops.push({ x: 40 + Math.random() * 288, y: 30, id: Math.random() < 0.6 ? 'laser' : 'multi' }); }
+        if (!brkS.left) { brkS.level++; gkBurst(brkS.bits, 184, 150, '#FFC85C', 40, 320); brkBuild(); brkBoard(); sfxPlay('won'); return; }
+        if (brkS.balls.length) return;
+        sfxPlay('lost'); brkS.lives--; if (brkS.lives > 0) { brkServe(); brkBoard(); return; }
+        const high = brkS.score > brkS.best; if (high) saveBreakoutHighScore(brkS.best = brkS.score);
+        brkS.over = 0.001; brkS.high = high; brkBoard(); awardGameXP('breakout', { score: brkS.score, level: brkS.level, isHighScore: high });
+    }
+    function brkCell(x, y) { const c = Math.floor((x - BRK.x) / BRK.cw), r = Math.floor((y - BRK.y) / BRK.ch); return c < 0 || c > 9 || r < 0 ? -1 : r * 10 + c; }
+    // One step of a ball, d units; px: the paddle's middle by then. False once it is lost.
+    function brkBall(b, d, px) {
+        const R = BRK.r, P = brkS.pad, F = brkS.fx;
+        if (b.on !== null) { b.x = px + b.on; b.y = BRK.padY - R; return true; }
+        b.x += b.dx * d; b.y += b.dy * d;
+        if ((b.x < R && b.dx < 0) || (b.x > GK_N - R && b.dx > 0)) { b.dx = -b.dx; sfxPlay('edge', 0); }
+        if (b.y < R && b.dy < 0) { b.dy = -b.dy; sfxPlay('edge', 0); }
+        if (b.y > GK_N + 10) return false;
+        const off = (b.x - px) / (P.w / 2 + R);
+        if (b.dy > 0 && b.y > BRK.padY - R && b.y < BRK.padY + BRK.padH && Math.abs(off) < 1) {
+            brkAim(b, off * 1.05 + gkClamp(P.v / 2600, -0.22, 0.22)); b.y = BRK.padY - R;      // where it lands decides, the hand's own movement helps
+            brkS.combo = 0; brkS.rally = Math.min(1.25, brkS.rally + 0.012); P.hit = 1; sfxPlay('paddle', 0);
+            if (F.sticky && brkS.balls.every(o => o.on === null)) { b.on = b.x - px; brkS.held = 0; }
+            return true;
+        }
+        // The nearest brick it touches and moves towards turns it, by the side it was touched on. A ball on fire goes through.
+        let near = R * R, at = -1, ex = 0, ey = 0;
+        for (const oy of [-R, R]) for (const ox of [-R, R]) {
+            const i = brkCell(b.x + ox, b.y + oy); if (i < 0 || !brkS.wall[i]) continue;
+            const [cx, cy] = brkAt(i), x = b.x - gkClamp(b.x, cx - BRK.w / 2, cx + BRK.w / 2), y = b.y - gkClamp(b.y, cy - BRK.h / 2, cy + BRK.h / 2), q = x * x + y * y;
+            if (q >= near) continue;
+            if (F.fire) brkHit(i, 3); else if (x * b.dx + y * b.dy < 0) { near = q; at = i; ex = x; ey = y; }
+        }
+        if (at >= 0) { if (Math.abs(ex) > Math.abs(ey)) b.dx = -b.dx; else b.dy = -b.dy; brkHit(at); }
+        return true;
+    }
+    // Damage to a brick. direct: not by a neighbour's blast.
+    function brkHit(i, n = 1, direct = true) {
+        const w = brkS.wall[i], [x, y] = brkAt(i), col = BRK_ROWS[Math.floor(i / 10)]; if (!w) return;
+        w.hp -= n; w.lit = 1; brkS.dry = 0;
+        if (w.hp > 0) { gkBurst(brkS.bits, x, y, col, 3, 90); sfxPlay('chip', 0); }
+        else {
+            const times = direct ? Math.min(++brkS.combo, 8) : 1, pts = w.max * 10 * times * brkS.level;
+            brkS.wall[i] = null; brkS.left--; brkS.score += pts; gkBurst(brkS.bits, x, y, col, 9, 190); sfxPlay('smash', brkS.combo / 8);
+            if (times > 2) brkS.pops.push({ x, y, t: 0, s: '+' + pts });
+            if (Math.random() < 0.17 + w.max * 0.08) brkS.drops.push({ x, y, id: brkLot() });
+            brkBoard();
+        }
+        if (direct && brkS.fx.blast) { brkS.shake = 1; gkBurst(brkS.bits, x, y, '#FFC85C', 12, 260); sfxPlay('blast', 0); [-11, -10, -9, -1, 1, 9, 10, 11].forEach(d => { if (Math.abs((i + d) % 10 - i % 10) < 2) brkHit(i + d, 1, false); }); }
+    }
+    function brkLot() { const ids = Object.keys(BRK_PU); let r = Math.random() * ids.reduce((s, id) => s + BRK_PU[id][3], 0); return ids.find(id => (r -= BRK_PU[id][3]) < 0) || ids[0]; }
+    function brkTake(id, x) {
+        const F = brkS.fx, B = brkS.balls; gkBurst(brkS.bits, x, BRK.padY, BRK_PU[id][1], 10, 170); sfxPlay('catch', 0);
+        if (id === 'life') { brkS.lives = Math.min(6, brkS.lives + 1); brkBoard(); }
+        else if (id === 'multi') { const b = B.find(b => b.on === null) || B[0]; if (b) [-0.5, 0.5, 0.95].forEach(a => { const n = { x: b.x, y: b.y, tail: [] }; brkAim(n, a + b.dx * 0.3); B.push(n); }); }
+        else { F[id] = BRK_PU[id][2]; const not = { wide: 'tiny', tiny: 'wide', slow: 'fast', fast: 'slow' }[id]; if (not) delete F[not]; }
+    }
+
+    // ── Picture ──
+    function brkPic(id, w, h, draw) { return brkS.pics[id] || (brkS.pics[id] = gkPic(w, h, brkS.cv.k, draw)); }
+    function brkSky(g, [top, mid, low, sun, sea, dark]) {
+        const N = GK_N, H = 276, grad = (y0, y1, ...cs) => { const l = g.createLinearGradient(0, y0, 0, y1); cs.forEach((c, i) => l.addColorStop(i / (cs.length - 1), c)); return l; };
+        let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        g.fillStyle = grad(0, H, top, mid, low); g.fillRect(0, 0, N, H);
+        for (let i = 0; i < 46; i++) { g.globalAlpha = 0.15 + rnd() * 0.4; g.fillStyle = '#FFFFFF'; const y = rnd() * 130; g.fillRect(rnd() * N, y, 1, 1); }
+        g.globalAlpha = 1; gkGlow(g, 238, H - 14, 130, sun, 0.75); g.fillStyle = sun; g.beginPath(); g.arc(238, H - 12, 34, 0, 7); g.fill();
+        g.fillStyle = grad(H, N, sea, dark); g.fillRect(0, H, N, N - H);
+        for (let i = 0; i < 60; i++) { const y = H + 3 + rnd() * rnd() * 88, w = 6 + rnd() * 30 + (y - H) * 0.35; g.globalAlpha = 0.5 * (1 - (y - H) / 100) * rnd(); g.fillStyle = sun; g.fillRect(238 - w / 2 + (rnd() - 0.5) * 26, y, w, 1.1); }
+        g.globalAlpha = 1;
+        // The town on the far shore, a few windows lit.
+        for (let x = 0; x < N;) { const w = 9 + rnd() * 17, h = x > 190 && x < 286 ? 3 + rnd() * 7 : 10 + rnd() * rnd() * 58; g.fillStyle = dark; g.globalAlpha = 0.86; g.fillRect(x, H - h, w, h); g.fillStyle = sun; for (let q = 0; q < h * w / 60; q++) { g.globalAlpha = 0.25 + rnd() * 0.45; g.fillRect(x + 2 + rnd() * (w - 5), H - h + 3 + rnd() * (h - 5), 1.3, 1.3); } x += w + (rnd() < 0.3 ? 5 : 0); }
+        g.globalAlpha = 1;
+        // Palms: a bent trunk, eight leaves with their fringe hanging.
+        const palm = (x, y, h, lean) => {
+            const tx = x + lean, ty = y - h; g.strokeStyle = g.fillStyle = dark; g.lineCap = 'round';
+            for (let i = 0; i < 14; i++) { const p = i / 14, q = (i + 1) / 14, X = t => x + lean * t * t; g.lineWidth = 5.5 - 3 * p; g.beginPath(); g.moveTo(X(p), y - h * p); g.lineTo(X(q), y - h * q); g.stroke(); }
+            for (let i = 0; i < 8; i++) {
+                const a = -2.97 + i * 0.4, L = h * (0.36 + 0.07 * rnd()), ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.5 + L * 0.42, cx = tx + Math.cos(a) * L * 0.6, cy = ty + Math.sin(a) * L * 0.75 - 4;
+                for (let q = 0.12; q < 1; q += 0.045) { const u = 1 - q, bx = u * u * tx + 2 * u * q * cx + q * q * ex, by = u * u * ty + 2 * u * q * cy + q * q * ey, f = 11 * Math.sin(q * 2.9) + 2; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a) * f * 0.35, by + f); g.stroke(); }
+                g.lineWidth = 1.8; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(cx, cy, ex, ey); g.stroke();
+            }
+        };
+        palm(16, 300, 128, 34); palm(352, 296, 92, -22); g.fillStyle = dark; g.beginPath(); g.ellipse(6, 302, 62, 12, 0, 0, 7); g.ellipse(362, 298, 46, 9, 0, 0, 7); g.fill();
+        g.fillStyle = grad(0, N, 'rgba(6,5,16,.52)', 'rgba(6,5,16,.36)', 'rgba(6,5,16,.2)', 'rgba(6,5,16,.4)'); g.fillRect(0, 0, N, N);      // so that the bricks and the ball stand out
+    }
+    // A brick by its colour, its hits left and what it took at first: plated with two or three, cracked once hit.
+    function brkTile(g, col, hp, max) {
+        const w = BRK.w, h = BRK.h, box = (i, r) => { g.beginPath(); g.roundRect(i, i, w - 2 * i, h - 2 * i, r); }, l = g.createLinearGradient(0, 0, 0, h);
+        l.addColorStop(0, gkTone(col, 0.3)); l.addColorStop(0.45, col); l.addColorStop(1, gkTone(col, -0.22)); g.fillStyle = l; box(0, 3.5); g.fill();
+        g.save(); box(0, 3.5); g.clip(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 0, w, 1.1); g.fillStyle = 'rgba(0,0,0,.24)'; g.fillRect(0, h - 1.8, w, 1.8);
+        if (max > 1) { g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = 1; box(3, 2); g.stroke(); }
+        if (max > 2) { g.fillStyle = 'rgba(255,255,255,.75)'; [7, w - 7].forEach(x => { g.beginPath(); g.arc(x, h / 2, 1.5, 0, 7); g.fill(); }); }
+        g.strokeStyle = 'rgba(20,8,30,.62)'; g.lineWidth = 1.1; const cracks = [[12, 0, 15, 5, 11, 9, 14, 15], [24, 15, 21, 9, 25, 6, 23, 0, 21, 9, 15, 5]];
+        for (let i = 0; i < max - hp; i++) { const c = cracks[i]; g.beginPath(); g.moveTo(c[0], c[1]); for (let q = 2; q < c.length; q += 2) g.lineTo(c[q], c[q + 1]); g.stroke(); }
+        g.restore();
+    }
+    function brkDraw(dt) {
+        const g = brkS.ctx, N = GK_N, F = brkS.fx, P = brkS.pad; if (!g) return;
+        const k = brkS.cv.k, sky = (brkS.level - 1) % BRK_SKIES.length, live = brkS.on && !brkS.over;
+        brkS.shake = Math.max(0, brkS.shake - dt * 5); const q = gkStill() ? 0 : brkS.shake * 2.5;
+        g.setTransform(k, 0, 0, k, (Math.random() - 0.5) * q * k, (Math.random() - 0.5) * q * k);
+        g.drawImage(brkPic('sky' + sky, N, N, c => brkSky(c, BRK_SKIES[sky])), 0, 0, N, N);
+        brkS.wall.forEach((w, i) => {
+            if (!w) return; const r = Math.floor(i / 10), [x, y] = brkAt(i), p = brkS.on ? gkOut(gkClamp(brkS.born * 2.6 - r * 0.12, 0, 1)) : 1;     // a new wall comes down row by row
+            w.lit = Math.max(0, w.lit - dt * 8); g.globalAlpha = p;
+            g.drawImage(brkPic('b' + r + w.hp + w.max, BRK.w, BRK.h, c => brkTile(c, BRK_ROWS[r], w.hp, w.max)), x - BRK.w / 2, y - BRK.h / 2 - (1 - p) * 40 + w.lit * 1.6, BRK.w, BRK.h);
+            if (w.lit) { g.globalAlpha = w.lit * 0.7; g.fillStyle = '#FFFFFF'; g.fillRect(x - BRK.w / 2 + 1, y - BRK.h / 2 + 1 + w.lit * 1.6, BRK.w - 2, BRK.h - 2); }
+        });
+        g.globalAlpha = 1;
+        brkS.shots.forEach(s => { gkGlow(g, s.x, s.y + 5, 9, '#FF7EB0', 0.8); g.fillStyle = '#FFFFFF'; g.fillRect(s.x - 1, s.y, 2, 11); });
+        brkS.drops.forEach(d => {
+            const [icon, col] = BRK_PU[d.id]; gkGlow(g, d.x, d.y, 22, col, 0.6);
+            g.fillStyle = 'rgba(12,10,24,.86)'; g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.roundRect(d.x - 13, d.y - 9, 26, 18, 9); g.fill(); g.stroke(); attDrawIcon(g, icon, d.x, d.y, 13);
+        });
+        gkBits(g, brkS.bits, dt);
+        // The balls and their tails.
+        const hot = F.fire ? '#FF8A4C' : F.blast ? '#FFC85C' : F.slow ? '#7CC4FF' : '#FFFFFF'; g.lineCap = 'round';
+        brkS.balls.forEach(b => {
+            if (b.on !== null) b.tail.length = 0; else if (dt) { b.tail.push(b.x, b.y); if (b.tail.length > 22) b.tail.splice(0, 2); }
+            const T = b.tail; g.strokeStyle = hot; for (let i = 2; i < T.length; i += 2) { const p = i / T.length; g.globalAlpha = p * p * 0.42; g.lineWidth = BRK.r * 2 * p; g.beginPath(); g.moveTo(T[i - 2], T[i - 1]); g.lineTo(T[i], T[i + 1]); g.stroke(); }
+            g.globalAlpha = 1; gkGlow(g, b.x, b.y, 17, hot, 0.55);
+            g.drawImage(brkPic('ball' + hot, 12, 12, c => { const l = c.createRadialGradient(4.4, 4, 0.5, 6, 6, 5.6); l.addColorStop(0, '#FFFFFF'); l.addColorStop(0.6, gkTone(hot, 0.55)); l.addColorStop(1, gkTone(hot, -0.18)); c.fillStyle = l; c.beginPath(); c.arc(6, 6, BRK.r, 0, 7); c.fill(); }), b.x - 6, b.y - 6, 12, 12);
+        });
+        // The paddle: white, its ends in the colour of what it can do.
+        const end = F.laser ? '#FF7EB0' : F.sticky ? '#9A7BFF' : F.wide ? '#4FD0A5' : F.tiny ? '#FF5A6E' : GK_PINK, x = P.x - P.w / 2, y = BRK.padY + P.hit * 2.2, h = BRK.padH;
+        gkGlow(g, P.x, y + h, P.w * 0.62, end, 0.32 + P.hit * 0.3);
+        const l = g.createLinearGradient(0, y, 0, y + h); l.addColorStop(0, '#FFFFFF'); l.addColorStop(0.55, '#DDE1EF'); l.addColorStop(1, '#8F95B0');
+        g.save(); g.beginPath(); g.roundRect(x, y, P.w, h, 5); g.fillStyle = l; g.fill(); g.clip(); g.fillStyle = end; g.fillRect(x, y, 9, h); g.fillRect(x + P.w - 9, y, 9, h); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x, y, P.w, 2); g.restore();
+        if (F.laser) { g.fillStyle = '#FFFFFF'; g.fillRect(x + 4.5, y - 4, 3, 5); g.fillRect(x + P.w - 7.5, y - 4, 3, 5); }
+        // Print: only what matters now. What is on, with its time running down; the combo; points as they fall.
+        Object.keys(F).forEach((id, i) => { attDrawIcon(g, BRK_PU[id][0], 16 + i * 50, 20, 15); gkBar(g, 26 + i * 50, 19, 27, F[id] / BRK_PU[id][2], BRK_PU[id][1]); });
+        if (brkS.combo > 1 && live) gkWord(g, '×' + Math.min(brkS.combo, 8), N - 12, 20, 18, brkS.combo > 7 ? '#FF8FB4' : '#FFFFFF', 1, 700);
+        brkS.pops = brkS.pops.filter(p => { p.t += dt * 1.7; g.globalAlpha = gkClamp(2 - p.t * 2, 0, 1); gkWord(g, p.s, p.x, p.y - gkOut(Math.min(1, p.t)) * 18, 11); g.globalAlpha = 1; return p.t < 1; });
+        if (live && brkS.born < 1.6 && brkS.level > 1) { g.globalAlpha = gkClamp((1.6 - brkS.born) * 3, 0, 1); gkWord(g, 'Level ' + brkS.level, 184, 236, 24, '#FFFFFF', 0.5, 700); g.globalAlpha = 1; }
+        else if (live && !brkS.paused && brkS.held > 0.5 && brkS.balls.some(b => b.on !== null)) gkWord(g, 'Click or Space to launch', 184, 296, 12);
+        g.setTransform(k, 0, 0, k, 0, 0);
+        const rows = [['Score', brkS.score.toLocaleString('en-US')], ['Best', brkS.best.toLocaleString('en-US')], ['Level', brkS.level]];
+        if (brkS.paused) gkCard(g, 'Paused', rows, 'Click, P or Play to go on');
+        else if (brkS.over > 0.9) gkCard(g, 'Game over', rows, 'Click or Play for another', brkS.high && 'New best');
+        else if (!brkS.on) gkCard(g, 'Breakout', [['Move', 'Mouse or ← →'], ['Launch', 'Click or Space'], ['Pause', 'P']], 'Click or Play to start');
+        brkS.cv.style.cursor = live && !brkS.paused ? 'none' : 'pointer';
+    }
+    function brkBoard() {
+        const put = (id, html) => { const e = document.getElementById(id); if (e && e.innerHTML !== html) e.innerHTML = html; };
+        if (brkS.shown !== brkS.level + '|' + brkS.lives) { brkS.shown = brkS.level + '|' + brkS.lives; put('breakout-level', String(brkS.level)); put('breakout-lives', Array.from({ length: Math.max(0, brkS.lives) }, () => attIcon('heart')).join('')); }
+        put('breakout-play', brkS.on && !brkS.paused && !brkS.over ? 'Pause' : 'Play'); updateGameScoreBtn('breakout', brkS.score, brkS.best);
+    }
+    // ═══ END BREAKOUT ═══
 
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js from pool-dev/ and aim-dev/, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
@@ -3463,6 +3113,13 @@
         g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, e);
         s.connect(f); f.connect(g); g.connect(sfxS.out); s.start(t, Math.random() * 0.5); s.stop(e + 0.02);
     }
+    // The small games' hits: [ms, loud, filter, Hz, Q, at]. Noise only, no notes; k makes one brighter.
+    const SFX_HITS = {
+        ready: [[1, 0.0001, 'lowpass', 100, 1]],             // at a game's start: opening the sound takes a frame, not the first hit's
+        edge: [[14, 0.06, 'bandpass', 900, 1.2]], paddle: [[34, 0.2, 'lowpass', 520, 0.9], [12, 0.07, 'bandpass', 1700, 1]], chip: [[18, 0.11, 'bandpass', 2300, 1.5]], smash: [[26, 0.17, 'bandpass', 1200, 0.9], [80, 0.045, 'highpass', 3400, 0.7, 10]],
+        catch: [[60, 0.1, 'bandpass', 1500, 0.8], [90, 0.08, 'bandpass', 2600, 0.8, 45]], shot: [[40, 0.06, 'bandpass', 3000, 0.8]], blast: [[230, 0.3, 'lowpass', 260, 0.8], [90, 0.1, 'bandpass', 900, 0.7]], lost: [[300, 0.22, 'lowpass', 190, 0.7]],
+        won: [[70, 0.1, 'bandpass', 1300, 0.8], [80, 0.1, 'bandpass', 2000, 0.8, 80], [160, 0.09, 'highpass', 2800, 0.7, 160]], bite: [[22, 0.15, 'bandpass', 1100, 1.1], [26, 0.1, 'bandpass', 1700, 1.1, 38]], crash: [[170, 0.26, 'lowpass', 300, 0.8], [60, 0.08, 'bandpass', 1100, 0.8]]
+    };
     // k: how hard (0–1); where: { pan, far, at }, for the sounds that have a place.
     function sfxPlay(name, k, game, where) {
         if (gameMods[currentGame]?.sound(name, k, game, where)) return;
@@ -3473,6 +3130,7 @@
             case 'hop': sfxTone(430 + 210 * k, 60, 'triangle', 0.075); break;
             case 'capture': sfxTone(640, 210, 'square', 0.05, 170); sfxNoise(120, 0.2, 'lowpass', 720, 0.8, 30); break;
             case 'home': arp([784, 1047, 1319], 170, 75, 0.06); break;
+            default: (SFX_HITS[name] || []).forEach(([ms, vol, type, hz, q, at]) => sfxNoise(ms, vol, type, hz * (1 + 0.6 * k), q, at));
         }
     }
 
@@ -3529,1492 +3187,501 @@
 
     // ═══ SNAKE ENGINE — generated from snake-dev/, do not edit here ═══
     // ═══════════════════════════════════════════════════════════════════
-    // SNAKE GAME — CORE
+    // SNAKE: RULES
     // ═══════════════════════════════════════════════════════════════════
-    // 20×20 grid on a 368×368 canvas. Three modes share one engine and differ
-    // only in edge rule and obstacle set; only snakeApplyRules() branches on
-    // the mode name. The fixed-tick render loop lives in snake-ui.js.
+    // 20 × 20 cells. The three modes differ only in their edges and obstacles (snakeApplyRules). Picture and loop: snake-ui.js.
+    let snakeCanvas, snakeCtx, snakeAnimFrame = null;
+    let snakeBody = [{ x: 10, y: 10 }], snakeLeft = null;      // head first; the cell the tail left in the last tick (null: it grew)
+    let snakeDir = { x: 0, y: 0 }, snakeDirQueue = [];         // the turns to come, see snakeQueueDir
+    let snakeFood = { x: 15, y: 15 }, snakeBigFood = null;     // the golden bite: { x, y, left: moves until it goes }
+    let snakeScore = 0, snakePendingGrowth = 0, snakeFoodsSinceBig = 0;
+    let snakeBulges = [];                                      // [{ pos, size }]: what was swallowed, on its way to the tail
+    let snakeGameRunning = false, snakeGamePaused = false;
+    let snakeMoving = false, snakeMoved = false;               // the first arrow is in; the body has made a step (there is one to draw)
+    let snakeDying = false, snakeDeathT = 0, snakeEnd = null;  // the end being played, for how many ms; how it ended
+    let snakeTickInterval = 190, snakeAccumulatorMs = 0;
 
-    // ── State ──────────────────────────────────────────────────────────
-    let snakeCanvas, snakeCtx;
-    let snakeBody      = [{ x: 10, y: 10 }];
-    let snakeFood      = { x: 15, y: 15 };
-    let snakeBigFood   = null;      // { x, y, bornMs, ttlMs } — the timed golden bite
-    let snakeDir       = { x: 0, y: 0 };
-    let snakeDirQueue  = [];        // up to 2 buffered turns, see snakeQueueDir
-    let snakeScore     = 0;
-    let snakeHighScore = 0;         // best across all modes (the legacy key)
-    let snakeAnimFrame = null;
-    let snakeLastTickMs   = 0;
-    let snakeLastRenderMs = 0;
-    let snakeAccumulatorMs = 0;
-    let snakePrevSnap  = [];        // segment positions before the last tick
-    let snakeTickInterval = 300;
-    let snakeGameRunning = false;
-    let snakeGamePaused  = false;
-    let snakeMoving      = false;   // set by the first arrow press of a run
-    let snakeRestartTimer = null;   // cleared by every reset
+    let snakeMode = 'walled', snakeStageIdx = 0, snakeStageEaten = 0;
+    let snakeStagesCleared = 0, snakeBigEaten = 0, snakeMaxLength = 1;                  // this run
+    let snakeWrap = { left: false, right: false, top: false, bottom: false }, snakeWalls = new Set();       // "x,y"
 
-    let snakePendingGrowth = 0;     // segments still owed — a golden bite owes 3
-    let snakeBulges    = [];        // [{ pos, size }] swallowed lumps travelling tailward
-    let snakeDying     = false;
-    let snakeDeathT    = 0;
-    let snakeDeathCell = null;      // where it went wrong, for the red flash
-    let snakeSkinTime  = 0;         // seconds, drives the legendary hue flow
-    let snakeBannerT   = 0;
-    let snakeBannerText = '';
-    let snakeBannerIcon = '';
-
-    let snakeMode      = 'walled';
-    let snakeStageIdx  = 0;
-    let snakeStageEaten = 0;        // food eaten toward the current stage goal
-    let snakeStagesCleared = 0;     // this run
-    let snakeBigEaten  = 0;         // golden bites this run
-    let snakeMaxLength = 1;         // longest the body got this run
-    let snakeWrap      = { left: false, right: false, top: false, bottom: false };
-    let snakeWalls     = new Set(); // "x,y" interior obstacles
-
-    const snakeGridSize = 20;
-
-    // ── Tuning ─────────────────────────────────────────────────────────
-    // Four, not one: a single-segment start renders as a dot with a face on it.
-    const SNAKE_START_LEN = 4;
-    // Clear cells the spawn tries to leave ahead, so the first press is safe.
-    const SNAKE_MIN_RUNWAY = 4;
-
-    // Golden-bite lifetime is in MOVES, not seconds, so the window stays the
-    // same distance as the snake speeds up.
-    const SNAKE_BIG_FOOD_TICKS  = 45;
-    const SNAKE_BIG_FOOD_CHANCE = 0.22;
-    const SNAKE_BIG_FOOD_VALUE  = 3;   // points AND segments
-    const SNAKE_BIG_MIN_GAP     = 3;   // normal foods between golden bites
-
-    const SNAKE_DEATH_MS   = 1400;     // blink 0-900, fade 900-1400
-    const SNAKE_BLINK_MS   = 900;
-    const SNAKE_RESTART_MS = 1600;     // after the animation finishes
-    const SNAKE_BANNER_MS  = 1300;
-
-    // Bump whenever a scoring rule changes. Stamped into every synced record so
-    // a reader can tell which ruleset a score was set under.
+    const snakeGridSize = 20, SNAKE_START_LEN = 4, SNAKE_MIN_RUNWAY = 4;
+    // The golden bite: worth 3 points and 3 segments, there for 45 moves (moves, not seconds: as far at any speed), at least 3 foods apart.
+    const SNAKE_BIG_FOOD_TICKS = 45, SNAKE_BIG_FOOD_CHANCE = 0.22, SNAKE_BIG_FOOD_VALUE = 3, SNAKE_BIG_MIN_GAP = 3;
+    const SNAKE_DEATH_MS = 950;
+    // One up whenever scoring changes: every synced record carries it.
     const SNAKE_RULESET_VERSION = 2;
 
-    let snakeFoodsSinceBig = 0;
-
-    // ── Modes ──────────────────────────────────────────────────────────
     const SNAKE_MODES = ['endless', 'walled', 'levels'];
     const SNAKE_MODE_META = {
         endless: { icon: 'endless', label: 'Endless', desc: 'Edges wrap around' },
         walled:  { icon: 'walled',  label: 'Walled',  desc: 'Walls are lethal' },
         levels:  { icon: 'levels',  label: 'Levels',  desc: '12 designed stages' }
     };
-    // A mode's icon and label as markup: the host's colour icon (attIcon), or the label alone in the
-    // standalone harness, which has none.
-    const snakeIco = id => typeof attIcon === 'function' ? attIcon(id) + ' ' : '';
-    const snakeModeHtml = (meta, text) => snakeIco(meta.icon) + text;
+    const snakeModeHtml = (meta, text) => attIcon(meta.icon) + ' ' + text;
 
-    // 'all' | 'lr' | 'tb' | 'none' → which edges teleport rather than kill.
-    function snakeWrapFlags(spec) {
-        return {
-            left:   spec === 'all' || spec === 'lr',
-            right:  spec === 'all' || spec === 'lr',
-            top:    spec === 'all' || spec === 'tb',
-            bottom: spec === 'all' || spec === 'tb'
-        };
-    }
+    // Which edges lead to the other side instead of killing: 'all' | 'lr' | 'tb' | 'none'.
+    const snakeWrapFlags = spec => { const across = spec === 'all' || spec === 'lr', upDown = spec === 'all' || spec === 'tb'; return { left: across, right: across, top: upDown, bottom: upDown }; };
 
-    // ── Stages ─────────────────────────────────────────────────────────
-    // Authored as wall runs rather than ASCII grids:
-    //   ['h', y, x0, x1]  horizontal run, inclusive
-    //   ['v', x, y0, y1]  vertical run, inclusive
-    // snake-verify.js flood-fills every stage to catch unwinnable layouts.
+    // Walls as runs, both ends in it: ['h', y, x0, x1], ['v', x, y0, y1]. snake-verify.js floods every stage: no sealed pocket, or food in it could not be reached.
     const SNAKE_STAGES = [
-        { name: 'Open Road', goal: 5,  wrap: 'all',  walls: [] },
-        { name: 'The Gate',  goal: 6,  wrap: 'lr',   walls: [['v', 10, 0, 7], ['v', 10, 12, 19]] },
-        { name: 'Crossroads', goal: 7, wrap: 'lr',   walls: [['h', 10, 1, 7], ['h', 10, 12, 18],
-                                                             ['v', 10, 1, 7], ['v', 10, 12, 18]] },
-        { name: 'Pillars',   goal: 7,  wrap: 'all',  walls: [['v', 5, 4, 8],  ['v', 14, 4, 8],
-                                                             ['v', 5, 11, 15], ['v', 14, 11, 15]] },
-        { name: 'Corridor',  goal: 8,  wrap: 'tb',   walls: [['h', 6, 1, 18], ['h', 13, 1, 18]] },
-        { name: 'Chambers',  goal: 8,  wrap: 'none', walls: [['v', 9, 0, 7],  ['v', 9, 12, 19],
-                                                             ['h', 9, 0, 7],  ['h', 9, 12, 19]] },
-        { name: 'Zigzag',    goal: 9,  wrap: 'lr',   walls: [['h', 4, 0, 13], ['h', 9, 6, 19],
-                                                             ['h', 14, 0, 13]] },
-        { name: 'The Combs', goal: 9,  wrap: 'tb',   walls: [['v', 3, 0, 12], ['v', 8, 7, 19],
-                                                             ['v', 13, 0, 12], ['v', 17, 7, 19]] },
-        { name: 'Diamond',   goal: 10, wrap: 'all',  walls: [['h', 5, 7, 12], ['h', 14, 7, 12],
-                                                             ['v', 6, 7, 12], ['v', 13, 7, 12]] },
-        { name: 'The Lattice', goal: 10, wrap: 'lr', walls: [['h', 3, 2, 6],  ['h', 3, 13, 17],
-                                                             ['h', 9, 2, 6],  ['h', 9, 13, 17],
-                                                             ['h', 15, 2, 6], ['h', 15, 13, 17]] },
-        { name: 'Bottleneck', goal: 11, wrap: 'tb',  walls: [['v', 6, 0, 8],  ['v', 6, 11, 19],
-                                                             ['v', 13, 0, 8], ['v', 13, 11, 19]] },
-        // The four gaps at x/y 9-10 are load-bearing: a closed box would seal an
-        // unreachable pocket that food could spawn in.
-        { name: 'The Vault', goal: 12, wrap: 'none', walls: [['h', 4, 4, 8],  ['h', 4, 11, 15],
-                                                             ['h', 15, 4, 8], ['h', 15, 11, 15],
-                                                             ['v', 4, 5, 8],  ['v', 4, 11, 14],
-                                                             ['v', 15, 5, 8], ['v', 15, 11, 14],
-                                                             ['h', 9, 8, 11], ['h', 10, 8, 11]] }
+        { name: 'Open Road', goal: 5, wrap: 'all', walls: [] },
+        { name: 'The Gate', goal: 6, wrap: 'lr', walls: [['v', 10, 0, 7], ['v', 10, 12, 19]] },
+        { name: 'Crossroads', goal: 7, wrap: 'lr', walls: [['h', 10, 1, 7], ['h', 10, 12, 18], ['v', 10, 1, 7], ['v', 10, 12, 18]] },
+        { name: 'Pillars', goal: 7, wrap: 'all', walls: [['v', 5, 4, 8], ['v', 14, 4, 8], ['v', 5, 11, 15], ['v', 14, 11, 15]] },
+        { name: 'Corridor', goal: 8, wrap: 'tb', walls: [['h', 6, 1, 18], ['h', 13, 1, 18]] },
+        { name: 'Chambers', goal: 8, wrap: 'none', walls: [['v', 9, 0, 7], ['v', 9, 12, 19], ['h', 9, 0, 7], ['h', 9, 12, 19]] },
+        { name: 'Zigzag', goal: 9, wrap: 'lr', walls: [['h', 4, 0, 13], ['h', 9, 6, 19], ['h', 14, 0, 13]] },
+        { name: 'The Combs', goal: 9, wrap: 'tb', walls: [['v', 3, 0, 12], ['v', 8, 7, 19], ['v', 13, 0, 12], ['v', 17, 7, 19]] },
+        { name: 'Diamond', goal: 10, wrap: 'all', walls: [['h', 5, 7, 12], ['h', 14, 7, 12], ['v', 6, 7, 12], ['v', 13, 7, 12]] },
+        { name: 'The Lattice', goal: 10, wrap: 'lr', walls: [['h', 3, 2, 6], ['h', 3, 13, 17], ['h', 9, 2, 6], ['h', 9, 13, 17], ['h', 15, 2, 6], ['h', 15, 13, 17]] },
+        { name: 'Bottleneck', goal: 11, wrap: 'tb', walls: [['v', 6, 0, 8], ['v', 6, 11, 19], ['v', 13, 0, 8], ['v', 13, 11, 19]] },
+        // The gaps at 9 and 10 have to stay: closed, the middle could not be reached.
+        { name: 'The Vault', goal: 12, wrap: 'none', walls: [['h', 4, 4, 8], ['h', 4, 11, 15], ['h', 15, 4, 8], ['h', 15, 11, 15], ['v', 4, 5, 8], ['v', 4, 11, 14], ['v', 15, 5, 8], ['v', 15, 11, 14], ['h', 9, 8, 11], ['h', 10, 8, 11]] }
     ];
 
     const snakeKey = (x, y) => x + ',' + y;
-
     function snakeExpandWalls(runs) {
         const set = new Set();
-        (runs || []).forEach(run => {
-            const [kind, fixed, from, to] = run;
-            const lo = Math.min(from, to), hi = Math.max(from, to);
-            for (let i = lo; i <= hi; i++) {
-                if (kind === 'h') set.add(snakeKey(i, fixed));
-                else              set.add(snakeKey(fixed, i));
-            }
-        });
+        (runs || []).forEach(([kind, at, from, to]) => { for (let i = from; i <= to; i++) set.add(kind === 'h' ? snakeKey(i, at) : snakeKey(at, i)); });
         return set;
     }
 
-    // Is every free cell reachable from every other? A stage that fails this is
-    // unwinnable the moment food spawns in the sealed-off pocket.
-    function snakeFreeRegionConnected(walls, wrap) {
-        const total = snakeGridSize * snakeGridSize - walls.size;
-        if (total <= 0) return false;
-        let start = null;
-        for (let y = 0; y < snakeGridSize && !start; y++) {
-            for (let x = 0; x < snakeGridSize; x++) {
-                if (!walls.has(snakeKey(x, y))) { start = { x, y }; break; }
-            }
-        }
-        const seen = new Set([snakeKey(start.x, start.y)]);
-        const queue = [start];
-        const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
-        while (queue.length) {
-            const cur = queue.shift();
-            for (const d of dirs) {
-                const step = snakeStepCell(cur, d, wrap, walls);
-                if (!step.ok) continue;
-                const k = snakeKey(step.x, step.y);
-                if (seen.has(k)) continue;
-                seen.add(k);
-                queue.push({ x: step.x, y: step.y });
-            }
-        }
-        return seen.size === total;
+    // The one place where edges and obstacles count: the next cell, or { ok: false }.
+    function snakeStepCell(from, dir, wrap = snakeWrap, walls = snakeWalls) {
+        const N = snakeGridSize; let x = from.x + dir.x, y = from.y + dir.y;
+        if ((x < 0 && !wrap.left) || (x >= N && !wrap.right) || (y < 0 && !wrap.top) || (y >= N && !wrap.bottom)) return { ok: false };
+        x = (x + N) % N; y = (y + N) % N;
+        return walls.has(snakeKey(x, y)) ? { ok: false } : { ok: true, x, y };
     }
-
-    // ── The one place edges and obstacles are resolved ─────────────────
-    // Bounds are exact: with a drawn wall, dying a cell late reads as broken.
-    function snakeStepCell(from, dir, wrap, walls) {
-        let x = from.x + dir.x, y = from.y + dir.y;
-        const W = wrap || snakeWrap;
-        if (x < 0)                { if (!W.left)   return { ok: false }; x = snakeGridSize - 1; }
-        if (x >= snakeGridSize)   { if (!W.right)  return { ok: false }; x = 0; }
-        if (y < 0)                { if (!W.top)    return { ok: false }; y = snakeGridSize - 1; }
-        if (y >= snakeGridSize)   { if (!W.bottom) return { ok: false }; y = 0; }
-        if ((walls || snakeWalls).has(snakeKey(x, y))) return { ok: false };
-        return { ok: true, x, y };
-    }
-
     function snakeApplyRules() {
-        if (snakeMode === 'levels') {
-            const stage = SNAKE_STAGES[snakeStageIdx] || SNAKE_STAGES[0];
-            snakeWrap  = snakeWrapFlags(stage.wrap);
-            snakeWalls = snakeExpandWalls(stage.walls);
-        } else {
-            snakeWrap  = snakeWrapFlags(snakeMode === 'endless' ? 'all' : 'none');
-            snakeWalls = new Set();
-        }
+        const stage = snakeMode === 'levels' ? SNAKE_STAGES[snakeStageIdx] : { wrap: snakeMode === 'endless' ? 'all' : 'none' };
+        snakeWrap = snakeWrapFlags(stage.wrap); snakeWalls = snakeExpandWalls(stage.walls);
     }
 
-    // Lay the starting body out behind the spawn cell, facing whichever way has
-    // the most room. The facing also seeds snakeDir, so the 180° guard works
-    // from the very first keypress.
-    function snakeSpawnBody() {
-        const head = snakeSpawnCell();
-        const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
-        let best = null;
-
-        for (let i = 0; i < dirs.length; i++) {
-            const d = dirs[i];
-
-            // Trailing body, laid out opposite to the facing.
-            const body = [head];
-            const taken = new Set([snakeKey(head.x, head.y)]);
-            let cur = head;
-            for (let n = 1; n < SNAKE_START_LEN; n++) {
-                const step = snakeStepCell(cur, { x: -d.x, y: -d.y });
-                if (!step.ok || taken.has(snakeKey(step.x, step.y))) break;
-                cur = { x: step.x, y: step.y };
-                taken.add(snakeKey(cur.x, cur.y));
-                body.push(cur);
-            }
-
-            // Clear cells straight ahead, so a Levels spawn is never
-            // nose-to-wall with the first forward press fatal.
-            let runway = 0, ahead = head;
-            while (runway < SNAKE_MIN_RUNWAY) {
-                const step = snakeStepCell(ahead, d);
-                if (!step.ok || taken.has(snakeKey(step.x, step.y))) break;
-                ahead = { x: step.x, y: step.y };
-                taken.add(snakeKey(ahead.x, ahead.y));
-                runway++;
-            }
-
-            // Runway outranks tail length: a short snake facing open space is
-            // playable, a full-length one facing a brick is not.
-            const score = runway * 100 + body.length;
-            if (!best || score > best.score) best = { body, dir: d, runway, score };
-        }
-        return best;
-    }
-
-    // Nearest-to-centre free cell with the most free neighbours. A stage whose
-    // centre is walled would otherwise spawn the snake inside a brick.
-    function snakeSpawnCell() {
-        const mid = (snakeGridSize - 1) / 2;
-        let best = null, bestScore = -Infinity;
-        for (let y = 0; y < snakeGridSize; y++) {
-            for (let x = 0; x < snakeGridSize; x++) {
-                if (snakeWalls.has(snakeKey(x, y))) continue;
-                let room = 0;
-                [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }]
-                    .forEach(d => { if (snakeStepCell({ x, y }, d).ok) room++; });
-                const dist = Math.abs(x - mid) + Math.abs(y - mid);
-                const score = room * 100 - dist;
-                if (score > bestScore) { bestScore = score; best = { x, y }; }
-            }
-        }
-        return best || { x: 0, y: 0 };
-    }
-
-    // ── Storage ────────────────────────────────────────────────────────
-    // Per-mode reset flags. "Raise, never lower" makes one bad score immortal
-    // (every client re-imports it from the gist), so bumping a mode's number
-    // here wipes it locally and makes applyPlayerRecordToLocal refuse to
-    // restore it.
-    const SNAKE_RESET_FLAGS = { endless: 0, walled: 0, levels: 0 };
-
-    function snakeResetFlagKey(mode) { return 'snakeReset_' + mode + '_' + SNAKE_RESET_FLAGS[mode]; }
-    function snakeModeInvalidated(mode) {
-        return SNAKE_RESET_FLAGS[mode] > 0 && !!localStorage.getItem(snakeResetFlagKey(mode));
-    }
-
-    function loadSnakeHighScore() {
-        const saved = localStorage.getItem('snakeHighScore');
-        return saved ? (parseInt(saved, 10) || 0) : 0;
-    }
-    function saveSnakeHighScore(score) {
-        localStorage.setItem('snakeHighScore', String(score));
-    }
-
-    function snakeLoadHighScores() {
-        let raw = null;
-        try { raw = JSON.parse(localStorage.getItem('snakeHighScores') || 'null'); } catch (_) {}
-        const out = { endless: 0, walled: 0, levels: 0 };
-        if (raw && typeof raw === 'object') {
-            SNAKE_MODES.forEach(m => { out[m] = parseInt(raw[m], 10) || 0; });
-        } else {
-            // First run on this build: the legacy score was set with lethal
-            // edges, so it belongs to Walled.
-            out.walled = loadSnakeHighScore();
-        }
-        SNAKE_MODES.forEach(m => { if (snakeModeInvalidated(m)) out[m] = 0; });
+    // ── The start ──
+    const SNAKE_DIRS = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+    // The cells one after another in a direction, n at most, until a wall, an edge or a cell in taken.
+    function snakeWalk(from, dir, n, taken) {
+        const out = [];
+        for (let c = from; out.length < n; out.push(c)) { const s = snakeStepCell(c, dir); if (!s.ok || taken.has(snakeKey(s.x, s.y))) break; c = { x: s.x, y: s.y }; taken.add(snakeKey(c.x, c.y)); }
         return out;
     }
+    // On the free cell with the most room nearest the middle, facing where most cells are clear: then as long as fits. (A short snake
+    // before open ground can be played, a whole one before a wall cannot.) The facing is snakeDir from the start: no first key turns it round.
+    function snakeSpawn() {
+        const mid = (snakeGridSize - 1) / 2; let head = { x: 0, y: 0 }, top = -Infinity;
+        for (let y = 0; y < snakeGridSize; y++) for (let x = 0; x < snakeGridSize; x++) {
+            if (snakeWalls.has(snakeKey(x, y))) continue;
+            const v = SNAKE_DIRS.filter(d => snakeStepCell({ x, y }, d).ok).length * 100 - Math.abs(x - mid) - Math.abs(y - mid); if (v > top) { top = v; head = { x, y }; }
+        }
+        return SNAKE_DIRS.map(dir => {
+            const taken = new Set([snakeKey(head.x, head.y)]), tail = snakeWalk(head, { x: -dir.x, y: -dir.y }, SNAKE_START_LEN - 1, taken);
+            return { dir, body: [head, ...tail], rank: snakeWalk(head, dir, SNAKE_MIN_RUNWAY, taken).length * 100 + tail.length };
+        }).reduce((a, b) => (b.rank > a.rank ? b : a));
+    }
+    // A board with a fresh snake on it; what was scored stays.
+    function snakePlace() {
+        snakeApplyRules(); const s = snakeSpawn(); snakeBody = s.body; snakeDir = s.dir;
+        snakeDirQueue = []; snakeBulges = []; snakeLeft = snakeBigFood = null; snakeMoving = snakeMoved = false;
+        snakePendingGrowth = snakeStageEaten = snakeAccumulatorMs = 0; snakeTickInterval = snakeGetInterval(); spawnFood();
+    }
 
+    // ── Storage ──
+    // A best is only ever raised, and the cloud brings it back: a wrong one goes by raising its mode's number here, which clears it on every PC.
+    const SNAKE_RESET_FLAGS = { endless: 0, walled: 0, levels: 0 }, snakeResetFlagKey = mode => 'snakeReset_' + mode + '_' + SNAKE_RESET_FLAGS[mode];
+    const snakeModeInvalidated = mode => SNAKE_RESET_FLAGS[mode] > 0 && !!localStorage.getItem(snakeResetFlagKey(mode));
+    function snakeLoadHighScores() {
+        // Without the modes' own bests: the one from before them, which was played with walls.
+        const raw = lsJSON('snakeHighScores', null) || { walled: lsInt('snakeHighScore') }, out = {};
+        SNAKE_MODES.forEach(m => { out[m] = snakeModeInvalidated(m) ? 0 : parseInt(raw[m], 10) || 0; }); return out;
+    }
+    // snakeHighScore stays the best of all: the cloud and the badges read it.
     function snakeSaveHighScores(scores) {
         localStorage.setItem('snakeHighScores', JSON.stringify(scores));
-        // Keep the legacy key as the overall best: collectGameBests(),
-        // revalidateAchievements() and the cloud restore still read it.
-        const best = Math.max(scores.endless || 0, scores.walled || 0, scores.levels || 0);
-        if (best > loadSnakeHighScore()) saveSnakeHighScore(best);
+        const best = Math.max(...SNAKE_MODES.map(m => scores[m] || 0)); if (best > lsInt('snakeHighScore')) localStorage.setItem('snakeHighScore', String(best));
     }
-
-    function snakeLoadLevelsBest() {
-        return parseInt(localStorage.getItem('snakeLevelsBest') || '0', 10) || 0;
-    }
-    function snakeSaveLevelsBest(stage) {
-        if (stage > snakeLoadLevelsBest()) localStorage.setItem('snakeLevelsBest', String(stage));
-    }
-
-    function snakeModeBest(mode) { return snakeLoadHighScores()[mode] || 0; }
-
-    // Run once per load: creates snakeHighScores from the legacy key if absent,
-    // and drops any mode whose reset flag has been bumped.
+    const snakeModeBest = mode => snakeLoadHighScores()[mode] || 0, snakeLoadLevelsBest = () => lsInt('snakeLevelsBest');
     function snakeMigrateStorage() {
-        SNAKE_MODES.forEach(mode => {
-            if (SNAKE_RESET_FLAGS[mode] > 0 && !localStorage.getItem(snakeResetFlagKey(mode))) {
-                const scores = snakeLoadHighScores();
-                scores[mode] = 0;
-                localStorage.setItem('snakeHighScores', JSON.stringify(scores));
-                localStorage.setItem(snakeResetFlagKey(mode), '1');
-            }
-        });
+        SNAKE_MODES.filter(m => SNAKE_RESET_FLAGS[m] > 0 && !snakeModeInvalidated(m)).forEach(m => { localStorage.setItem(snakeResetFlagKey(m), '1'); snakeSaveHighScores(snakeLoadHighScores()); });
         if (!localStorage.getItem('snakeHighScores')) snakeSaveHighScores(snakeLoadHighScores());
         localStorage.setItem('snakeRulesetVer', String(SNAKE_RULESET_VERSION));
     }
 
-    // ── Mode control ───────────────────────────────────────────────────
     function snakeSetMode(mode) {
-        if (SNAKE_MODES.indexOf(mode) === -1) return snakeMode;
-        snakeMode = mode;
-        try {
-            userPreferences.snakeMode = mode;
-            savePreferences();
-        } catch (_) {}
-        snakeStageIdx = 0;
-        resetSnakeGame();
-        return snakeMode;
+        if (!SNAKE_MODES.includes(mode)) return snakeMode;
+        snakeMode = userPreferences.snakeMode = mode; savePreferences(); resetSnakeGame(); return mode;
     }
+    const cycleSnakeMode = () => snakeSetMode(SNAKE_MODES[(SNAKE_MODES.indexOf(snakeMode) + 1) % SNAKE_MODES.length]);
 
-    function cycleSnakeMode() {
-        return snakeSetMode(SNAKE_MODES[(SNAKE_MODES.indexOf(snakeMode) + 1) % SNAKE_MODES.length]);
-    }
-
-    // ── Input ──────────────────────────────────────────────────────────
-    // Up to two buffered turns, so a fast ↑ then ← inside one tick is not
-    // dropped. Each is validated against the one before it, not the drawn
-    // direction, so the snake still cannot reverse into itself.
+    // ── Input ──
+    // Up to two turns wait, so that ↑ and ← within one tick both count. Each is checked against the one before it: never straight back.
     function snakeQueueDir(nd) {
-        const prev = snakeDirQueue.length ? snakeDirQueue[snakeDirQueue.length - 1] : snakeDir;
-        if (prev.x === nd.x && prev.y === nd.y) return;             // no-op
-        if (prev.x === -nd.x && prev.y === -nd.y && (prev.x || prev.y)) return; // 180°
-        if (snakeDirQueue.length >= 2) return;
-        snakeDirQueue.push(nd);
+        const prev = snakeDirQueue[snakeDirQueue.length - 1] || snakeDir;
+        if (snakeDirQueue.length < 2 && !(prev.x === nd.x && prev.y === nd.y) && !(prev.x === -nd.x && prev.y === -nd.y)) snakeDirQueue.push(nd);
     }
-
+    const SNAKE_KEYS = { ArrowRight: 0, d: 0, D: 0, ArrowLeft: 1, a: 1, A: 1, ArrowDown: 2, s: 2, S: 2, ArrowUp: 3, w: 3, W: 3 };
     function handleSnakeKeyPress(e) {
-        if (!snakeGameRunning || snakeGamePaused || snakeDying) return;
-        const key = e.key;
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(key) === -1) return;
-        e.preventDefault();
-
-        const nd = key === 'ArrowUp'   ? { x: 0,  y: -1 }
-                 : key === 'ArrowDown' ? { x: 0,  y: 1 }
-                 : key === 'ArrowLeft' ? { x: -1, y: 0 }
-                 :                       { x: 1,  y: 0 };
-
-        // Starting the run is NOT queueing a turn: the queue's no-op guard would
-        // swallow the forward key, leaving only turns (maybe fatal) to start.
-        // A straight reversal is not a move, so it starts nothing.
-        const reverse = nd.x === -snakeDir.x && nd.y === -snakeDir.y;
-        if (!reverse) snakeMoving = true;
+        const nd = SNAKE_DIRS[SNAKE_KEYS[e.key]]; if (!nd || snakeGamePaused || snakeDying || gkNotOurs(e)) return;
+        // An arrow is another run for ten seconds after the last; later it scrolls the page again.
+        if (!snakeGameRunning) { if (!snakeEnd || performance.now() - snakeEnd.at > 10000) return; startSnakeGame(); }
+        e.preventDefault?.();
+        // Any arrow but the one straight back sets it off, the forward one too, which as a turn would be none.
+        if (nd.x !== -snakeDir.x || nd.y !== -snakeDir.y) snakeMoving = true;
         snakeQueueDir(nd);
     }
+    function handleSnakeVisibility() { if (document.hidden && snakeGameRunning && !snakeGamePaused) pauseSnakeGame(); }
 
-    // rAF stalls in a hidden tab but not in a Picture-in-Picture document, so
-    // pause explicitly.
-    function handleSnakeVisibility() {
-        if (document.hidden && snakeGameRunning && !snakeGamePaused) {
-            snakeGamePaused = true;
-            updateSnakePlayButton();
-        }
-    }
+    // Ms a cell: from 14 points on the ramp it always had, before that never as slow as it used to start; in Levels by the stage.
+    const snakeGetInterval = () => snakeMode === 'levels' ? gkClamp(260 - snakeStageIdx * 14, 80, 190) : gkClamp(300 - snakeScore * 8, 60, 190);
 
-    // ── Speed ──────────────────────────────────────────────────────────
-    function snakeGetInterval() {
-        if (snakeMode === 'levels') {
-            // Ramp per STAGE, not per food: per food on top of twelve stages of
-            // score makes the late stages unplayable.
-            return Math.max(80, 260 - snakeStageIdx * 14);
-        }
-        return Math.max(60, 300 - snakeScore * 8);
-    }
-
-    // ── Lifecycle ──────────────────────────────────────────────────────
+    // ── A run ──
     function startSnakeGame() {
         if (snakeGameRunning) return;
-        snakeGameRunning = true;
-        snakeGamePaused  = false;
-        snakeDying = false;
-        snakeDeathT = 0;
-        hideSnakeGameOver();
-
-        snakeTickInterval  = snakeGetInterval();
-        snakeLastTickMs    = performance.now();
-        snakeAccumulatorMs = 0;
-        snakePrevSnap      = snakeBody.map(s => ({ ...s }));
-
-        if (snakeAnimFrame) cancelAnimationFrame(snakeAnimFrame);
-        snakeAnimFrame = requestAnimationFrame(snakeRenderLoop);
-        updateSnakePlayButton();
+        if (snakeEnd) resetSnakeGame();
+        snakeGameRunning = true; snakeWake(); sfxPlay('ready');
     }
-
-    function pauseSnakeGame() {
-        if (snakeDying) return;
-        snakeGamePaused = !snakeGamePaused;
-        updateSnakePlayButton();
-    }
-
+    function pauseSnakeGame() { if (!snakeGameRunning || snakeDying) return; snakeGamePaused = !snakeGamePaused; snakeWake(); }
+    // Levels starts at stage 1 again: all twelve in one run means one run.
     function resetSnakeGame() {
-        // A pending restart would resurrect the loop on a hidden canvas.
-        if (snakeRestartTimer) { clearTimeout(snakeRestartTimer); snakeRestartTimer = null; }
-
-        // Levels restarts from stage 1: the run is the unit, so "clear all 12"
-        // means one run. snakeLevelsBest keeps the furthest stage reached.
-        snakeStageIdx = 0;
-        snakeApplyRules();
-
-        const spawn    = snakeSpawnBody();
-        snakeBody      = spawn.body;
-        snakeDir       = spawn.dir;
-        snakeMoving    = false;      // facing set, but idle until the first key
-        snakeDirQueue  = [];
-        snakeScore     = 0;
-        snakeStageEaten = 0;
-        snakeStagesCleared = 0;
-        snakeBigEaten  = 0;
-        snakeMaxLength = snakeBody.length;
-        snakePendingGrowth = 0;
-        snakeFoodsSinceBig = 0;
-        snakeBulges    = [];
-        snakeBigFood   = null;
-        snakeGameRunning = false;
-        snakeGamePaused  = false;
-        snakeDying     = false;
-        snakeDeathT    = 0;
-        snakeDeathCell = null;
-        snakeBannerT   = 0;
-        snakeTickInterval = snakeGetInterval();
-
-        if (snakeAnimFrame) { cancelAnimationFrame(snakeAnimFrame); snakeAnimFrame = null; }
-        snakePrevSnap = [];
-        snakeLastTickMs = 0;
-        snakeAccumulatorMs = 0;
-
-        if (snakeCtx) snakeCtx.clearRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-
-        spawnFood();
-        updateSnakeScoreDisplay();
-        drawSnakeGame();
-        hideSnakeGameOver();
-        updateSnakePlayButton();
+        cancelAnimationFrame(snakeAnimFrame);
+        snakeScore = snakeStageIdx = snakeStagesCleared = snakeBigEaten = snakeFoodsSinceBig = snakeDeathT = 0;
+        snakeGameRunning = snakeGamePaused = snakeDying = false; snakeEnd = null;
+        snakePlace(); snakeMaxLength = snakeBody.length; snakeFresh();
+    }
+    // Away from the panel: a run that was just ending still counts.
+    function leaveSnakeGame() {
+        if (snakeDying) try { snakeFinalizeDeath(); } catch (_) {}
+        cancelAnimationFrame(snakeAnimFrame); snakeGameRunning = snakeGamePaused = false;
+        document.removeEventListener('keydown', handleSnakeKeyPress); document.removeEventListener('visibilitychange', handleSnakeVisibility);
+        toggleSnakeSkinTray(false);
     }
 
-    // ── Food ───────────────────────────────────────────────────────────
-    // Enumerated rather than rejection-sampled: on a full board an empty list
-    // is a won board, not an infinite loop that hangs the tab.
+    // ── Food ──
     function snakeFreeCells() {
-        const taken = new Set(snakeBody.map(s => snakeKey(s.x, s.y)));
-        if (snakeBigFood) taken.add(snakeKey(snakeBigFood.x, snakeBigFood.y));
-        const cells = [];
-        for (let y = 0; y < snakeGridSize; y++) {
-            for (let x = 0; x < snakeGridSize; x++) {
-                const k = snakeKey(x, y);
-                if (snakeWalls.has(k) || taken.has(k)) continue;
-                cells.push({ x, y });
-            }
-        }
+        const taken = new Set(snakeBody.map(s => snakeKey(s.x, s.y))), cells = []; if (snakeBigFood) taken.add(snakeKey(snakeBigFood.x, snakeBigFood.y));
+        for (let y = 0; y < snakeGridSize; y++) for (let x = 0; x < snakeGridSize; x++) if (!snakeWalls.has(snakeKey(x, y)) && !taken.has(snakeKey(x, y))) cells.push({ x, y });
         return cells;
     }
-
-    // Returns false when the board was full: snakeBoardCleared has advanced the
-    // stage or ended the run, so the caller's tick is over.
+    // False on a full board, which is won: Levels goes on to the next stage, the others end there, and so does the tick that asked.
     function spawnFood() {
         const cells = snakeFreeCells();
-        if (!cells.length) { snakeBoardCleared(); return false; }
-        snakeFood = cells[Math.floor(Math.random() * cells.length)];
-        return true;
+        if (!cells.length) { if (snakeMode === 'levels') snakeAdvanceStage(); else snakeGameOver('cleared'); return false; }
+        snakeFood = cells[Math.floor(Math.random() * cells.length)]; snakeFoodT = 0; return true;
     }
-
     function snakeMaybeSpawnBigFood() {
-        if (snakeBigFood) return;
-        if (snakeFoodsSinceBig < SNAKE_BIG_MIN_GAP) return;
-        if (Math.random() > SNAKE_BIG_FOOD_CHANCE) return;
-        const cells = snakeFreeCells().filter(c => !(c.x === snakeFood.x && c.y === snakeFood.y));
-        if (!cells.length) return;
-        const spot = cells[Math.floor(Math.random() * cells.length)];
-        snakeBigFood = {
-            x: spot.x,
-            y: spot.y,
-            bornMs: performance.now(),
-            ttlMs: snakeTickInterval * SNAKE_BIG_FOOD_TICKS
-        };
-        snakeFoodsSinceBig = 0;
+        if (snakeBigFood || snakeFoodsSinceBig < SNAKE_BIG_MIN_GAP || Math.random() > SNAKE_BIG_FOOD_CHANCE) return;
+        const cells = snakeFreeCells().filter(c => c.x !== snakeFood.x || c.y !== snakeFood.y); if (!cells.length) return;
+        snakeBigFood = { ...cells[Math.floor(Math.random() * cells.length)], left: SNAKE_BIG_FOOD_TICKS }; snakeFoodsSinceBig = 0;
     }
-
-    function snakeBigFoodRemaining(nowMs) {
-        if (!snakeBigFood) return 0;
-        return Math.max(0, 1 - (nowMs - snakeBigFood.bornMs) / snakeBigFood.ttlMs);
-    }
-
-    // Filling the board is a win, not a crash. In Levels it clears the stage;
-    // anywhere else it ends the run with the score intact.
-    function snakeBoardCleared() {
-        if (snakeMode === 'levels') snakeAdvanceStage();
-        else snakeGameOver('cleared');
-    }
-
-    // ── Stage progression ──────────────────────────────────────────────
     function snakeAdvanceStage() {
-        snakeStagesCleared++;
-        snakeSaveLevelsBest(snakeStageIdx + 1);
-
-        if (snakeStageIdx >= SNAKE_STAGES.length - 1) {
-            snakeBannerText = 'All ' + SNAKE_STAGES.length + ' stages cleared!';
-            snakeBannerIcon = 'trophy';
-            snakeBannerT = SNAKE_BANNER_MS;
-            snakeGameOver('conquered');
-            return;
-        }
-
-        snakeStageIdx++;
-        snakeStageEaten = 0;
-        snakeBannerText = 'Stage ' + (snakeStageIdx + 1) + ' — ' + SNAKE_STAGES[snakeStageIdx].name;
-        snakeBannerIcon = 'levels';
-        snakeBannerT = SNAKE_BANNER_MS;
-
-        // New layout, fresh snake, score carries over.
-        snakeApplyRules();
-        const spawn   = snakeSpawnBody();
-        snakeBody     = spawn.body;
-        snakeDir      = spawn.dir;
-        snakeMoving   = false;
-        snakeDirQueue = [];
-        snakePendingGrowth = 0;
-        snakeBulges   = [];
-        snakeBigFood  = null;
-        snakePrevSnap = snakeBody.map(s => ({ ...s }));
-        snakeTickInterval = snakeGetInterval();
-        spawnFood();
-        updateSnakeScoreDisplay();
+        snakeStagesCleared++; if (snakeStageIdx + 1 > snakeLoadLevelsBest()) localStorage.setItem('snakeLevelsBest', String(snakeStageIdx + 1));
+        if (snakeStageIdx >= SNAKE_STAGES.length - 1) { snakeGameOver('conquered'); return; }
+        snakeStageIdx++; snakePlace(); snakeStageUp(); updateSnakeScoreDisplay();
     }
 
-    // ── Logic tick ─────────────────────────────────────────────────────
+    // ── A tick ──
     function snakeTick() {
         if (snakeGamePaused || snakeDying) return;
-
-        snakePrevSnap = snakeBody.map(s => ({ ...s }));
-
-        // snakeDir holds the spawn facing, so snakeMoving marks the start.
         if (snakeDirQueue.length) { snakeDir = snakeDirQueue.shift(); snakeMoving = true; }
         if (!snakeMoving) return;
+        const head = snakeStepCell(snakeBody[0], snakeDir); if (!head.ok) { snakeGameOver('wall'); return; }
+        const eats = head.x === snakeFood.x && head.y === snakeFood.y, eatsBig = !!snakeBigFood && head.x === snakeBigFood.x && head.y === snakeBigFood.y;
+        // The tail moves out of its cell in this very tick, unless it grows: following it is allowed.
+        const solid = eats || eatsBig || snakePendingGrowth > 0 ? snakeBody.length : snakeBody.length - 1;
+        if (snakeBody.some((s, i) => i < solid && s.x === head.x && s.y === head.y)) { snakeGameOver('self'); return; }
 
-        const step = snakeStepCell(snakeBody[0], snakeDir);
-        if (!step.ok) {
-            // Record where it ended for the death flash. The cell may be off the
-            // board (a wall hit), which is fine — the renderer clamps it.
-            snakeDeathCell = { x: snakeBody[0].x + snakeDir.x, y: snakeBody[0].y + snakeDir.y };
-            snakeGameOver('wall');
-            return;
+        snakeBody.unshift({ x: head.x, y: head.y }); snakeMoved = true;
+        if (eats || eatsBig) {
+            const worth = eatsBig ? SNAKE_BIG_FOOD_VALUE : 1;
+            snakeScore += worth; snakePendingGrowth += worth; snakeStageEaten++; snakeBulges.push({ pos: 0, size: eatsBig ? 1 : 0 }); snakeAte(head, eatsBig);
+            if (eatsBig) { snakeBigFood = null; snakeBigEaten++; }
+            else { snakeFoodsSinceBig++; if (!spawnFood()) return; snakeMaybeSpawnBigFood(); }
         }
-        const head = { x: step.x, y: step.y };
-
-        const eatsFood = head.x === snakeFood.x && head.y === snakeFood.y;
-        const eatsBig  = !!snakeBigFood && head.x === snakeBigFood.x && head.y === snakeBigFood.y;
-        const willGrow = eatsFood || eatsBig || snakePendingGrowth > 0;
-
-        // The tail vacates this tick unless growth is owed, so its cell is not a
-        // collision: following your own tail is legal.
-        const limit = willGrow ? snakeBody.length : snakeBody.length - 1;
-        for (let i = 0; i < limit; i++) {
-            if (snakeBody[i].x === head.x && snakeBody[i].y === head.y) {
-                snakeDeathCell = { x: head.x, y: head.y };
-                snakeGameOver('self');
-                return;
-            }
-        }
-
-        snakeBody.unshift(head);
-
-        if (eatsBig) {
-            snakeScore += SNAKE_BIG_FOOD_VALUE;
-            snakePendingGrowth += SNAKE_BIG_FOOD_VALUE;
-            snakeBulges.push({ pos: 0, size: 1 });
-            snakeBigFood = null;
-            snakeBigEaten++;
-            snakeStageEaten++;
-        } else if (eatsFood) {
-            snakeScore += 1;
-            snakePendingGrowth += 1;
-            snakeBulges.push({ pos: 0, size: 0 });
-            snakeFoodsSinceBig++;
-            snakeStageEaten++;
-            // A full board advances the stage (rebuilding the body) or ends the
-            // run; falling through would pop the rebuilt body and empty it.
-            if (!spawnFood()) return;
-            snakeMaybeSpawnBigFood();
-        }
-
-        if (snakePendingGrowth > 0) snakePendingGrowth--;
-        else snakeBody.pop();
-
+        if (snakePendingGrowth > 0) { snakePendingGrowth--; snakeLeft = null; } else snakeLeft = snakeBody.pop();
         snakeMaxLength = Math.max(snakeMaxLength, snakeBody.length);
-
-        // Lumps travel one segment per tick and fall off the tail.
-        snakeBulges.forEach(b => { b.pos++; });
-        snakeBulges = snakeBulges.filter(b => b.pos < snakeBody.length);
-
-        if (eatsBig || eatsFood) {
-            updateSnakeScoreDisplay();
-            snakeTickInterval = snakeGetInterval();
-            if (snakeMode === 'levels') {
-                const stage = SNAKE_STAGES[snakeStageIdx];
-                if (snakeStageEaten >= stage.goal) { snakeAdvanceStage(); return; }
-            }
-        }
-
-        // A golden bite that ran out of time just vanishes.
-        if (snakeBigFood && snakeBigFoodRemaining(performance.now()) <= 0) snakeBigFood = null;
+        snakeBulges.forEach(b => { b.pos++; }); snakeBulges = snakeBulges.filter(b => b.pos < snakeBody.length);
+        if (snakeBigFood && !eats && --snakeBigFood.left <= 0) snakeBigFood = null;
+        if (!eats && !eatsBig) return;
+        updateSnakeScoreDisplay(); snakeTickInterval = snakeGetInterval();
+        if (snakeMode === 'levels' && snakeStageEaten >= SNAKE_STAGES[snakeStageIdx].goal) snakeAdvanceStage();
     }
 
-    // ── Death ──────────────────────────────────────────────────────────
-    // Starts the death animation; scoring and XP happen in snakeFinalizeDeath
-    // once it has played.
+    // ── The end ──
+    // It is played first (SNAKE_DEATH_MS); the score and the XP follow in snakeFinalizeDeath. won: the board or all stages cleared.
     function snakeGameOver(cause) {
         if (snakeDying) return;
-        snakeDying  = true;
-        snakeDeathT = 0;
-        snakeGamePaused = false;
-        snakeDirQueue = [];
-        if (cause === 'cleared' || cause === 'conquered') snakeDeathCell = null;
-        updateSnakePlayButton();
+        snakeDying = true; snakeDeathT = 0; snakeDirQueue = []; snakeEnd = { cause, won: cause === 'cleared' || cause === 'conquered', at: 0 };
+        sfxPlay(snakeEnd.won ? 'won' : 'crash', 0); updateSnakePlayButton();
     }
-
     function snakeFinalizeDeath() {
-        snakeDying = false;
-        snakeGameRunning = false;
-        if (snakeAnimFrame) { cancelAnimationFrame(snakeAnimFrame); snakeAnimFrame = null; }
-        snakeAccumulatorMs = 0;
-
-        // Compare BEFORE raising the stored best, and strictly: a tie is not a
-        // new high score.
-        const scores  = snakeLoadHighScores();
-        const wasHigh = snakeScore > (scores[snakeMode] || 0);
-        if (wasHigh) {
-            scores[snakeMode] = snakeScore;
-            snakeSaveHighScores(scores);
-        }
-        snakeHighScore = snakeModeBest(snakeMode);
-        updateSnakeScoreDisplay();
-
-        awardGameXP('snake', {
-            score: snakeScore,
-            isHighScore: wasHigh,
-            mode: snakeMode,
-            // Stages CLEARED, not reached: snakeLevelsBest is written only on a
-            // clear, so revalidateAchievements can rebuild every badge granted.
-            stagesCleared: snakeStagesCleared,
-            bigEaten: snakeBigEaten,
-            maxLength: snakeMaxLength,
-            allStages: snakeStagesCleared >= SNAKE_STAGES.length
-        });
-
-        showSnakeGameOver();
-        updateSnakePlayButton();
-
-        snakeRestartTimer = setTimeout(() => {
-            snakeRestartTimer = null;
-            resetSnakeGame();
-            startSnakeGame();
-        }, SNAKE_RESTART_MS);
+        snakeDying = snakeGameRunning = false; cancelAnimationFrame(snakeAnimFrame);
+        // More than the best before it: as much is no record.
+        const scores = snakeLoadHighScores(), high = snakeScore > scores[snakeMode]; if (high) { scores[snakeMode] = snakeScore; snakeSaveHighScores(scores); }
+        snakeEnd = Object.assign(snakeEnd || {}, { high, at: performance.now() });
+        updateSnakeScoreDisplay(); updateSnakePlayButton();
+        // Stages cleared, not reached: only those are kept (snakeLevelsBest), so that every badge can be given again from it.
+        awardGameXP('snake', { score: snakeScore, isHighScore: high, mode: snakeMode, stagesCleared: snakeStagesCleared, bigEaten: snakeBigEaten, maxLength: snakeMaxLength, allStages: snakeStagesCleared >= SNAKE_STAGES.length });
+        drawSnakeGame();
     }
 
     // ═══════════════════════════════════════════════════════════════════
-    // SNAKE GAME — RENDER, SKINS, ANIMATION
+    // SNAKE: PICTURE, SKINS, LOOP
     // ═══════════════════════════════════════════════════════════════════
-    // Procedural Canvas 2D, no image assets. One loop (fixed logic tick,
-    // accumulator, interpolation from snakePrevSnap, render capped by gameFps)
-    // also drives the death animation, golden-bite timer and hue flow.
+    // In units of 368 (GK_N, the game kit). The ground with its walls and the fruits are pictures; a frame draws the snake over them.
+    // The stone frame stands in the margin, not in cells: the field is 20 × 20 in every mode.
+    const SNAKE_WALL_PX = 7;
+    let snakeSkinTime = 0, snakeFoodT = 0, snakeBannerT = 0, snakePics = {}, snakeBits = [], snakePops = [], snakeClock = {};
 
-    const SNAKE_WALL_PX = 7;   // brick frame thickness, in canvas margin — NOT a grid cell
-
-    let snakeSkinDelegationInit = false;
-
-    // ── Skins ──────────────────────────────────────────────────────────
-    // colors: [primary, secondary, pattern/shade]. The first two make the body
-    // gradient; the third darkens toward the tail and draws the pattern.
-    // Unlocks are a client-side honour system, deliberately NOT enforced. This
-    // is not a security boundary; do not build one on top of it.
+    // Skins: [light, body, dark]. What unlocks one is on the player's honour, nothing depends on it.
     const SNAKE_SKINS = {
-        emerald: {
-            name: 'Emerald Green', colors: ['#55efc4', '#00b894', '#0a6b52'],
-            pattern: 'none',    glow: '#00e676', unlock: null
-        },
-        ruby: {
-            name: 'Ruby Red',     colors: ['#ff9f9f', '#d63031', '#6b0f0f'],
-            pattern: 'dots',    glow: '#ff4757', unlock: 'snakeEndless'
-        },
-        sapphire: {
-            name: 'Sapphire Blue', colors: ['#74b9ff', '#0984e3', '#0a3d6b'],
-            pattern: 'stripes', glow: '#3498db', unlock: 'snakeWalled'
-        },
-        gold: {
-            name: 'Gold',         colors: ['#ffeaa7', '#fdcb6e', '#8a6410'],
-            pattern: 'dots',    glow: '#ffd700', unlock: 'snakeGourmand'
-        },
-        prism: {
-            name: 'Prism',        colors: null,
-            pattern: 'stripes', glow: 'dynamic', unlock: 'snakeConqueror', legendary: true
-        }
+        emerald:  { name: 'Emerald Green', colors: ['#9CF5D2', '#2FC795', '#0B5A45'], pattern: 'none', unlock: null },
+        ruby:     { name: 'Ruby Red', colors: ['#FFB3AE', '#E5484D', '#6B0F1E'], pattern: 'dots', unlock: 'snakeEndless' },
+        sapphire: { name: 'Sapphire Blue', colors: ['#A9D6FF', '#3D8BF2', '#0F3672'], pattern: 'stripes', unlock: 'snakeWalled' },
+        gold:     { name: 'Gold', colors: ['#FFF0B8', '#F5BC42', '#7D5209'], pattern: 'dots', unlock: 'snakeGourmand' },
+        prism:    { name: 'Prism', colors: null, pattern: 'stripes', unlock: 'snakeConqueror', legendary: true }
     };
-
-    function snakeSkinUnlocked(id) {
-        const skin = SNAKE_SKINS[id];
-        if (!skin) return false;
-        if (!skin.unlock) return true;
-        try { return (userXP.achievements || []).indexOf(skin.unlock) !== -1; }
-        catch (_) { return false; }
-    }
-
-    // Falls back to emerald when the saved skin is locked, e.g. after a cloud
-    // restore where prefs arrive before the achievements that justify them.
-    function snakeActiveSkinId() {
-        let id = 'emerald';
-        try { id = userPreferences.snakeSkin || 'emerald'; } catch (_) {}
-        if (!SNAKE_SKINS[id] || !snakeSkinUnlocked(id)) return 'emerald';
-        return id;
-    }
-
-    function snakeActiveSkin() { return SNAKE_SKINS[snakeActiveSkinId()]; }
-
-    function snakeSetSkin(id) {
-        if (!SNAKE_SKINS[id] || !snakeSkinUnlocked(id)) return;
-        try { userPreferences.snakeSkin = id; savePreferences(); } catch (_) {}
-        renderSnakeSkinTray();
-        drawSnakeGame(1);
-    }
-
-    function snakeMixHex(a, b, t) {
-        const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
-        const ch = sh => {
-            const va = (pa >> sh) & 255, vb = (pb >> sh) & 255;
-            return Math.round(va + (vb - va) * t);
-        };
-        return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
-    }
-
-    // Legendary hue wave: hue offset by time and segment index, so a band
-    // travels head to tail like the widget's gradientFlow keyframes.
+    const snakeSkinUnlocked = id => !!SNAKE_SKINS[id] && (!SNAKE_SKINS[id].unlock || (userXP.achievements || []).includes(SNAKE_SKINS[id].unlock));
+    // Emerald while the saved one is locked: from the cloud the settings can come before the badges.
+    const snakeActiveSkinId = () => (snakeSkinUnlocked(userPreferences.snakeSkin) ? userPreferences.snakeSkin : 'emerald');
+    function snakeSetSkin(id) { if (!snakeSkinUnlocked(id)) return; userPreferences.snakeSkin = id; savePreferences(); renderSnakeSkinTray(); drawSnakeGame(); }
+    // The three colours idx cells behind the head: darker towards the tail in 12 steps, or (Prism) a rainbow running along it.
+    const snakeTones = {};
     function snakeSegmentColors(skin, idx, total) {
-        if (skin.legendary) {
-            const h = ((snakeSkinTime * 60 - idx * 9) % 360 + 360) % 360;
-            return [
-                'hsl(' + h + ',90%,70%)',
-                'hsl(' + ((h + 330) % 360) + ',85%,50%)',
-                'hsl(' + ((h + 300) % 360) + ',75%,30%)'
-            ];
-        }
-        const span = Math.max(14, total - 1);
-        const t = Math.min(1, idx / span);
-        return [
-            snakeMixHex(skin.colors[0], skin.colors[2], t * 0.65),
-            snakeMixHex(skin.colors[1], skin.colors[2], t * 0.75),
-            skin.colors[2]
-        ];
+        if (skin.legendary) { const h = (((snakeSkinTime * 60 - idx * 9) % 360) + 360) % 360; return [`hsl(${h},95%,80%)`, `hsl(${h},85%,58%)`, `hsl(${(h + 320) % 360},70%,26%)`]; }
+        const p = Math.min(12, Math.round(idx / Math.max(14, total - 1) * 12)), [a, b, c] = skin.colors, id = b + p;
+        return snakeTones[id] || (snakeTones[id] = [gkTone(a, -p * 0.024), gkTone(b, -p * 0.034), c]);
     }
 
-    function snakeSkinGlow(skin) {
-        if (!skin.legendary) return skin.glow;
-        return 'hsl(' + (((snakeSkinTime * 60) % 360 + 360) % 360) + ',95%,60%)';
-    }
+    function snakeBoardMetrics() { const pad = Object.values(snakeWrap).every(Boolean) ? 0 : SNAKE_WALL_PX; return { pad, cs: (GK_N - pad * 2) / snakeGridSize }; }
+    const snakePic = (id, w, h, draw) => snakePics[id] || (snakePics[id] = gkPic(w, h, snakeCanvas.k, draw));
 
-    // Body thickness before taper and bulges. Slightly under a cell so the
-    // grid still reads underneath.
-    const snakeBodyRadius = m => m.cs * 0.42;
-    // Wider than the body so the head reads as a head.
-    const snakeHeadRadius = m => m.cs * 0.52;
-
-    // Only the last few segments taper (a full-length taper reads as a worm),
-    // ramped rather than stepped to avoid a visible staircase.
-    const SNAKE_TAIL_SEGMENTS = 3;
-    function snakeTaper(idx, total) {
-        if (total <= 2) return 1;
-        const fromTail = total - 1 - idx;
-        if (fromTail >= SNAKE_TAIL_SEGMENTS) return 1;
-        return 0.45 + 0.55 * (fromTail / SNAKE_TAIL_SEGMENTS);
-    }
-
-    // ── Board geometry ─────────────────────────────────────────────────
-    // The brick frame lives in canvas MARGIN, not grid cells, so the playfield
-    // stays 20×20 in every mode and scores stay comparable.
-    function snakeBoardMetrics() {
-        const W = snakeCanvas.width, H = snakeCanvas.height;
-        const anySolid = !snakeWrap.left || !snakeWrap.right || !snakeWrap.top || !snakeWrap.bottom;
-        const pad = anySolid ? SNAKE_WALL_PX : 0;
-        const cs = (Math.min(W, H) - pad * 2) / snakeGridSize;
-        return { W, H, pad, cs };
-    }
-
-    const snakeCellX = (gx, m) => m.pad + gx * m.cs;
-    const snakeCellY = (gy, m) => m.pad + gy * m.cs;
-
-    // ── Frame: bricks on lethal edges, a portal glow on wrapping ones ──
-    function snakeDrawFrame(m) {
-        const ctx = snakeCtx;
-        if (!m.pad) { snakeDrawPortalEdges(m, ['left', 'right', 'top', 'bottom']); return; }
-
-        const open = [];
-        const edges = [
-            { id: 'left',   x: 0,             y: 0,             w: m.pad,        h: m.H },
-            { id: 'right',  x: m.W - m.pad,   y: 0,             w: m.pad,        h: m.H },
-            { id: 'top',    x: 0,             y: 0,             w: m.W,          h: m.pad },
-            { id: 'bottom', x: 0,             y: m.H - m.pad,   w: m.W,          h: m.pad }
-        ];
-
-        edges.forEach(e => {
-            if (snakeWrap[e.id]) { open.push(e.id); return; }
-            // Mortar bed, then staggered bricks.
-            ctx.fillStyle = '#2b1a17';
-            ctx.fillRect(e.x, e.y, e.w, e.h);
-            const horizontal = e.w > e.h;
-            const brick = m.cs * 0.72;
-            ctx.fillStyle = '#7a3b2e';
-            if (horizontal) {
-                for (let i = 0; i * brick < e.w; i++) {
-                    const off = (Math.floor(e.y) === 0 ? 0 : brick * 0.5);
-                    ctx.fillRect(e.x + i * brick + off + 1, e.y + 1, brick - 2, e.h - 2);
-                }
-            } else {
-                for (let i = 0; i * brick < e.h; i++) {
-                    const off = (Math.floor(e.x) === 0 ? 0 : brick * 0.5);
-                    ctx.fillRect(e.x + 1, e.y + i * brick + off + 1, e.w - 2, brick - 2);
-                }
+    // ── The ground ──
+    // A lagoon at night in two tones; walls of pale stone that stand up from it; open edges shine.
+    function snakeGround(g, m) {
+        const N = GK_N, { pad, cs } = m, at = i => pad + i * cs; let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        g.fillStyle = '#123039'; g.fillRect(0, 0, N, N); g.fillStyle = '#163843';
+        for (let y = 0; y < 20; y++) for (let x = y % 2; x < 20; x += 2) g.fillRect(at(x), at(y), cs, cs);
+        for (let i = 0; i < 150; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(120,220,205,.07)' : 'rgba(0,0,0,.10)'; g.beginPath(); g.ellipse(rnd() * N, rnd() * N, 1 + rnd() * 3, 0.7 + rnd(), 0, 0, 7); g.fill(); }
+        const v = g.createRadialGradient(N / 2, N * 0.42, N * 0.2, N / 2, N / 2, N * 0.74); v.addColorStop(0, 'rgba(110,235,215,.09)'); v.addColorStop(1, 'rgba(3,8,18,.5)'); g.fillStyle = v; g.fillRect(0, 0, N, N);
+        const stone = (x, y, w, h) => { g.fillStyle = '#D3B79B'; g.fillRect(x, y, w, h); for (let i = 0; i < w * h / 26; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(90,55,45,.16)' : 'rgba(255,245,225,.24)'; g.fillRect(x + rnd() * (w - 1.5), y + rnd() * (h - 1.5), 1.5, 1.2); } };
+        // Shadows, then fronts, then tops: neighbours join into one wall.
+        const cells = [...snakeWalls].map(c => c.split(',').map(Number)), lift = 4;
+        g.fillStyle = 'rgba(2,8,14,.42)'; cells.forEach(([x, y]) => g.fillRect(at(x) + 2, at(y) + 4, cs + 2, cs + 2));
+        g.fillStyle = '#7F5E52'; cells.forEach(([x, y]) => g.fillRect(at(x), at(y) + 2, cs, cs));
+        cells.forEach(([x, y]) => {
+            const has = (dx, dy) => snakeWalls.has(snakeKey(x + dx, y + dy)), X = at(x), Y = at(y); stone(X, Y - 1, cs + 0.3, has(0, 1) ? cs + 1.3 : cs + 2 - lift);
+            g.fillStyle = 'rgba(255,248,232,.7)'; if (!has(0, -1)) g.fillRect(X, Y - 1, cs, 1.3); if (!has(-1, 0)) g.fillRect(X, Y - 1, 1, cs - lift + 2);
+            g.fillStyle = 'rgba(95,62,52,.4)'; if ((x + y) % 2) { if (has(-1, 0)) g.fillRect(X, Y, 0.9, cs - lift); } else if (has(0, -1)) g.fillRect(X, Y - 0.5, cs, 0.9);
+        });
+        [['left', 0, 0, 0, 1], ['right', N, 0, -1, 1], ['top', 0, 0, 1, 0], ['bottom', 0, N, 1, -1]].forEach(([id, x, y, dx, dy]) => {
+            const side = id === 'left' || id === 'right', far = id === 'right' || id === 'bottom';
+            if (snakeWrap[id]) {
+                const l = side ? g.createLinearGradient(x, 0, x + (far ? -16 : 16), 0) : g.createLinearGradient(0, y, 0, y + (far ? -16 : 16)); l.addColorStop(0, 'rgba(120,240,225,.6)'); l.addColorStop(0.2, 'rgba(120,240,225,.24)'); l.addColorStop(1, 'rgba(120,240,225,0)');
+                g.fillStyle = l; g.fillRect(side && far ? N - 16 : 0, !side && far ? N - 16 : 0, side ? 16 : N, side ? N : 16); return;
             }
-            // Inner highlight so the frame reads as raised, not painted on.
-            ctx.fillStyle = 'rgba(255,255,255,0.10)';
-            if (horizontal) ctx.fillRect(e.x, Math.floor(e.y) === 0 ? e.h - 1 : e.y, e.w, 1);
-            else            ctx.fillRect(Math.floor(e.x) === 0 ? e.w - 1 : e.x, e.y, 1, e.h);
-        });
-
-        if (open.length) snakeDrawPortalEdges(m, open);
-    }
-
-    // A wrapping edge gets a soft glow instead of bricks, so the rule is
-    // readable from the board rather than only from the mode chip.
-    function snakeDrawPortalEdges(m, ids) {
-        const ctx = snakeCtx;
-        const depth = Math.max(4, m.pad || 6);
-        ids.forEach(id => {
-            const vertical = id === 'left' || id === 'right';
-            const x0 = id === 'right'  ? m.W - depth : 0;
-            const y0 = id === 'bottom' ? m.H - depth : 0;
-            const w = vertical ? depth : m.W;
-            const h = vertical ? m.H : depth;
-            const g = vertical
-                ? ctx.createLinearGradient(x0, 0, x0 + w, 0)
-                : ctx.createLinearGradient(0, y0, 0, y0 + h);
-            const inward = (id === 'right' || id === 'bottom');
-            g.addColorStop(inward ? 1 : 0, 'rgba(108,92,231,0.55)');
-            g.addColorStop(inward ? 0 : 1, 'rgba(108,92,231,0)');
-            ctx.fillStyle = g;
-            ctx.fillRect(x0, y0, w, h);
+            const X = side && far ? N - pad : 0, Y = !side && far ? N - pad : 0, w = side ? pad : N, h = side ? N : pad;
+            if (!far) { g.fillStyle = 'rgba(2,8,14,.4)'; g.fillRect(pad, pad, side ? 3 : N - 2 * pad, side ? N - 2 * pad : 4); }
+            stone(X, Y, w, h); g.fillStyle = 'rgba(95,62,52,.4)'; for (let i = 1; i < 10; i++) g.fillRect(side ? X : i * N / 10, side ? i * N / 10 : Y, side ? w : 1, side ? 1 : h);
+            g.fillStyle = far ? 'rgba(255,248,232,.6)' : '#7F5E52'; g.fillRect(side ? (far ? X : pad - 1.4) : 0, side ? 0 : far ? Y : pad - 1.6, side ? 1.4 : N, side ? N : 1.6);
         });
     }
-
-    function snakeDrawWalls(m) {
-        if (!snakeWalls.size) return;
-        const ctx = snakeCtx;
-        snakeWalls.forEach(key => {
-            const parts = key.split(',');
-            const px = snakeCellX(+parts[0], m), py = snakeCellY(+parts[1], m);
-            ctx.fillStyle = '#3d2723';
-            ctx.beginPath(); ctx.roundRect(px, py, m.cs, m.cs, 2); ctx.fill();
-            ctx.fillStyle = '#7a3b2e';
-            ctx.beginPath(); ctx.roundRect(px + 1.5, py + 1.5, m.cs - 3, m.cs - 3, 2); ctx.fill();
-            ctx.fillStyle = 'rgba(255,255,255,0.10)';
-            ctx.fillRect(px + 1.5, py + 1.5, m.cs - 3, 1.5);
-        });
+    // An orange with its leaf; the golden bite is a golden one.
+    function snakeFruit(g, gold) {
+        const [a, b, c] = gold ? ['#FFF8D2', '#FFCB3D', '#A86A08'] : ['#FFD59A', '#FF8A2B', '#B8420E'], l = g.createRadialGradient(9.4, 10, 0.6, 12, 13, 8.4);
+        l.addColorStop(0, a); l.addColorStop(0.4, b); l.addColorStop(1, c); g.fillStyle = l; g.beginPath(); g.arc(12, 13, 7.6, 0, 7); g.fill();
+        g.fillStyle = 'rgba(120,45,0,.24)'; [[14, 10], [16, 14], [12.4, 15], [9, 17], [15, 17.6], [8, 13.4]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 0.5, 0, 7); g.fill(); });
+        g.fillStyle = 'rgba(255,255,255,.72)'; g.beginPath(); g.ellipse(9.2, 9.6, 2.1, 1.2, -0.7, 0, 7); g.fill();
+        g.strokeStyle = '#5B3A1E'; g.lineWidth = 1.3; g.lineCap = 'round'; g.beginPath(); g.moveTo(12, 6.2); g.quadraticCurveTo(12, 4.6, 12.8, 3.6); g.stroke();
+        g.fillStyle = '#5FD07A'; g.beginPath(); g.moveTo(12.4, 5); g.quadraticCurveTo(15, 0.8, 19.6, 3); g.quadraticCurveTo(16.4, 7, 12.4, 5); g.fill();
     }
-
-    // ── Food ───────────────────────────────────────────────────────────
-    function snakeDrawApple(cx, cy, r, glow) {
-        const ctx = snakeCtx;
-        ctx.shadowColor = glow; ctx.shadowBlur = 14;
-        const fg = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 1, cx, cy, r);
-        fg.addColorStop(0, '#ff9f9f'); fg.addColorStop(0.5, '#e17055'); fg.addColorStop(1, '#c0392b');
-        ctx.fillStyle = fg;
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#55efc4'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + 3, cy - r - 4); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
-        ctx.beginPath();
-        ctx.ellipse(cx - r * 0.28, cy - r * 0.3, r * 0.28, r * 0.18, -0.6, 0, Math.PI * 2);
-        ctx.fill();
+    function snakeDrawFood(m, cell, gold, age, left) {
+        const g = snakeCtx, x = m.pad + (cell.x + 0.5) * m.cs, y = m.pad + (cell.y + 0.5) * m.cs, p = Math.min(1, age * 4), s = Math.max(0, 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2) * (m.cs / 18) * (gold ? 1.12 : 1), bob = Math.sin(snakeSkinTime * 3.2) * 0.7;
+        if (gold) gkGlow(g, x, y, 22, '#FFCB3D', 0.55 + 0.15 * Math.sin(snakeSkinTime * 6));
+        g.fillStyle = 'rgba(2,8,14,.4)'; g.beginPath(); g.ellipse(x + 1, y + 7.4, 6.6 * s, 2.4 * s, 0, 0, 7); g.fill();
+        g.drawImage(snakePic(gold ? 'gold' : 'fruit', 24, 24, c => snakeFruit(c, gold)), x - 12 * s, y - 12.6 * s + bob, 24 * s, 24 * s);
+        // The moves left run out round it, red at the last third.
+        if (gold) { g.strokeStyle = left > 0.35 ? '#FFFFFF' : '#FF5A6E'; g.lineWidth = 1.8; g.lineCap = 'butt'; g.beginPath(); g.arc(x, y, 12.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); g.stroke(); }
     }
+    const snakeBigFoodRemaining = t => (snakeBigFood ? gkClamp((snakeBigFood.left - t) / SNAKE_BIG_FOOD_TICKS, 0, 1) : 0);
 
-    // The depleting ring IS the timer, on the bite where the player is already
-    // looking.
-    function snakeDrawBigFood(m, nowMs) {
-        if (!snakeBigFood) return;
-        const ctx = snakeCtx;
-        const left = snakeBigFoodRemaining(nowMs);
-        const cx = snakeCellX(snakeBigFood.x, m) + m.cs / 2;
-        const cy = snakeCellY(snakeBigFood.y, m) + m.cs / 2;
-        const pulse = 1 + Math.sin(snakeSkinTime * 7) * 0.07;
-        const r = (m.cs / 2 - 1.5) * pulse;
-
-        ctx.shadowColor = '#ffd700'; ctx.shadowBlur = 18;
-        const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, 1, cx, cy, r);
-        g.addColorStop(0, '#fff6c8'); g.addColorStop(0.45, '#ffd700'); g.addColorStop(1, '#b8860b');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
-
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.beginPath();
-        ctx.ellipse(cx - r * 0.3, cy - r * 0.32, r * 0.3, r * 0.19, -0.6, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Ring runs down clockwise from 12 o'clock and reddens as it empties.
-        ctx.strokeStyle = left > 0.35 ? 'rgba(255,255,255,0.85)' : 'rgba(255,90,90,0.95)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r + 2.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left);
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        ctx.font = 'bold ' + Math.round(m.cs * 0.42) + 'px system-ui, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('3×', cx, cy + 0.5);
-        ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
-    }
-
-    // ── Snake ──────────────────────────────────────────────────────────
-    // How swollen segment `idx` is right now. Lumps advance one index per tick
-    // and are interpolated by `t` so they glide rather than hop.
-    function snakeBulgeScale(idx, t) {
-        let extra = 0;
-        for (let i = 0; i < snakeBulges.length; i++) {
-            const b = snakeBulges[i];
-            const d = Math.abs((b.pos + t) - idx);
-            if (d < 1.6) extra = Math.max(extra, (1 - d / 1.6) * (b.size ? 0.45 : 0.28));
-        }
-        return 1 + extra;
-    }
-
-    // A wrapped segment is not lerped across the board (it would sweep over
-    // the playfield); it snaps to the destination so the body follows it
-    // through the portal.
-    function snakeLerpSeg(prev, seg, t, m) {
-        const dx = seg.x - prev.x, dy = seg.y - prev.y;
-        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-            return { px: snakeCellX(seg.x, m), py: snakeCellY(seg.y, m) };
-        }
-        return {
-            px: snakeCellX(prev.x + dx * t, m),
-            py: snakeCellY(prev.y + dy * t, m)
+    // ── The snake ──
+    // As it lies t of the way (0–1) through a tick: points a quarter cell apart, head first, { x, y } in cells and d, cells behind the
+    // head. Only its two ends move, the rest keeps to its cells, and a turn is a curve. Cells run on past an edge ({ x: 20 }, { x: -1 }), so a wrap
+    // is no gap: snakeInk puts each piece where it belongs.
+    function snakeSpine(t) {
+        const step = (a, b) => { const d = b - a; return d > 1 ? -1 : d < -1 ? 1 : d; }, u = [{ ...snakeBody[0] }], raw = snakeMoved && snakeLeft ? [...snakeBody, snakeLeft] : snakeBody;
+        for (let i = 1; i < raw.length; i++) u.push({ x: u[i - 1].x + step(raw[i - 1].x, raw[i].x), y: u[i - 1].y + step(raw[i - 1].y, raw[i].y) });
+        const from = snakeMoved && !snakeDying ? 1 - t : 0, to = snakeBody.length - 1 + (snakeMoved && snakeLeft ? from : 0), out = [];
+        const place = s => {
+            const i = Math.min(u.length - 1, Math.round(s)), f = s - i, C = u[i], A = u[i - 1] || (u[i + 1] ? { x: 2 * C.x - u[i + 1].x, y: 2 * C.y - u[i + 1].y } : C), B = u[i + 1] || { x: 2 * C.x - A.x, y: 2 * C.y - A.y };
+            const E = f < 0 ? A : B, q = Math.abs(f), k = f + 0.5, w = gkClamp(Math.min(s - from, to - s) * 1.6, 0, 1);       // the ends go through the middle of a cell, or they would jump at the next tick
+            const line = n => C[n] + (E[n] - C[n]) * q, bend = n => (1 - k) ** 2 * (A[n] + C[n]) / 2 + 2 * k * (1 - k) * C[n] + k * k * (B[n] + C[n]) / 2;
+            return { x: line('x') * (1 - w) + bend('x') * w, y: line('y') * (1 - w) + bend('y') * w, d: s - from };
         };
+        for (let s = from; s < to; s += 0.25) out.push(place(s));
+        out.push(place(to)); return out;
     }
-
-    // Interpolated segment centres, split into runs wherever neighbours are not
-    // grid-adjacent (a portal edge), or one stroke would bar across the board.
-    function snakeCenters(m, t) {
-        const eff = snakeDying ? 1 : t;
-        return snakeBody.map((seg, idx) => {
-            const prev = snakePrevSnap[idx] || seg;
-            const p = snakeLerpSeg(prev, seg, eff, m);
-            return { x: p.px + m.cs / 2, y: p.py + m.cs / 2, idx };
-        });
-    }
-
-    function snakeRuns(centers) {
-        if (!centers.length) return [];
-        const runs = [];
-        let cur = [centers[0]];
-        for (let i = 1; i < centers.length; i++) {
-            const a = snakeBody[i - 1], b = snakeBody[i];
-            const adjacent = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1;
-            if (adjacent) cur.push(centers[i]);
-            else { runs.push(cur); cur = [centers[i]]; }
-        }
-        runs.push(cur);
-        return runs;
-    }
-
-    // Banding across the body rather than a per-cell motif: dots sit on the
-    // spine and stripes run perpendicular to it.
-    function snakeDrawBanding(runs, skin, radiusFor, total) {
-        if (skin.pattern === 'none') return;
-        const ctx = snakeCtx;
-        ctx.save();
-        ctx.globalAlpha = 0.5;
-        ctx.lineCap = 'butt';
-        runs.forEach(run => {
-            run.forEach((pt, k) => {
-                if (pt.idx === 0 || pt.idx % 2) return;   // skip the head, band alternately
-                const r = radiusFor(pt.idx);
-                if (r < 1.5) return;
-                ctx.fillStyle = ctx.strokeStyle = snakeSegmentColors(skin, pt.idx, total)[2];
-                if (skin.pattern === 'dots') {
-                    ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 0.44, 0, Math.PI * 2); ctx.fill();
-                } else {
-                    // Perpendicular to the local direction of travel, kept just
-                    // inside the radius so it can't overhang on a corner.
-                    const a = run[k - 1] || run[k + 1] || pt;
-                    const b = run[k + 1] || run[k - 1] || pt;
-                    let dx = b.x - a.x, dy = b.y - a.y;
-                    const len = Math.hypot(dx, dy) || 1;
-                    dx /= len; dy /= len;
-                    ctx.lineWidth = r * 0.55;
-                    ctx.beginPath();
-                    ctx.moveTo(pt.x + dy * r * 0.82, pt.y - dx * r * 0.82);
-                    ctx.lineTo(pt.x - dy * r * 0.82, pt.y + dx * r * 0.82);
-                    ctx.stroke();
-                }
-            });
-        });
-        ctx.restore();
-    }
-
-    // Is the head about to bite something? Drives how far the jaws open, so the
-    // mouth shuts exactly as the head arrives on the food.
-    function snakeBiteOpen(t) {
-        if (snakeDying || !snakeMoving) return 0;
-        const step = snakeStepCell(snakeBody[0], snakeDir);
-        if (!step.ok) return 0;
-        const onFood = step.x === snakeFood.x && step.y === snakeFood.y;
-        const onBig  = !!snakeBigFood && step.x === snakeBigFood.x && step.y === snakeBigFood.y;
-        if (!onFood && !onBig) return 0;
-        return Math.min(1, 0.35 + t * 0.65);
-    }
-
-    function snakeDrawHead(cx, cy, m, colors, skin, open, alpha) {
-        const ctx = snakeCtx;
-        const r = snakeHeadRadius(m);
-        const gap = open * r * 0.42;   // beyond this the jaws read as two thin slabs
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        if (snakeDir.x || snakeDir.y) ctx.rotate(Math.atan2(snakeDir.y, snakeDir.x));
-
-        // Tongue first so the head overlaps its root. It retracts as the jaws
-        // open — a snake about to bite isn't tasting the air.
-        if (open < 0.45) {
-            const flick = 0.5 + 0.5 * Math.sin(snakeSkinTime * 8);
-            const len = r * (0.5 + 0.6 * flick) * (1 - open / 0.45);
-            if (len > 1) {
-                ctx.strokeStyle = '#ff2e5b';
-                ctx.lineWidth = Math.max(1.4, r * 0.19);
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(r * 0.55, 0);
-                ctx.lineTo(r + len, 0);
-                ctx.stroke();
-                // Fork, drawn as its own pair so the join stays sharp.
-                const fx = r + len, fl = Math.max(2.5, r * 0.42);
-                ctx.beginPath();
-                ctx.moveTo(fx, 0); ctx.lineTo(fx + fl, -fl * 0.85);
-                ctx.moveTo(fx, 0); ctx.lineTo(fx + fl,  fl * 0.85);
-                ctx.stroke();
+    // How thick it is d cells behind the head: a neck, thinner over the last three cells, swollen where something goes down.
+    const snakeTaper = (d, total) => Math.min(1, 0.3 + 0.7 * gkClamp((total - 1 - d) / 3, 0, 1) ** 0.7, 0.7 + d * 0.2);
+    const snakeBulgeScale = (d, t) => 1 + snakeBulges.reduce((most, b) => Math.max(most, (1 - Math.abs(b.pos - 1 + t - d) / 1.6) * (b.size ? 0.45 : 0.3)), 0);
+    // Where to draw what lies at v (0–20): there, and on the far side too if it reaches over an open edge.
+    const snakeTwice = (v, halfWide, open) => (!open ? [0] : v < halfWide ? [0, snakeGridSize] : v > snakeGridSize - halfWide ? [0, -snakeGridSize] : [0]);
+    // Strokes along the points in one colour and width at a time, drawn again on the far side where the body lies across an edge.
+    function snakeInk(pts, m, r, look, dx = 0, dy = 0) {
+        const g = snakeCtx, N = snakeGridSize; let id = '';
+        for (let i = 1; i < pts.length; i++) {
+            const a = pts[i - 1], b = pts[i], [col, w] = look(a), now = col + w.toFixed(1); if (now !== id) { if (id) g.stroke(); id = now; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); }
+            const mx = (a.x + b.x) / 2 + 0.5, my = (a.y + b.y) / 2 + 0.5, ox = Math.floor(mx / N) * N, oy = Math.floor(my / N) * N, X = mx - ox, Y = my - oy;
+            for (const sx of snakeTwice(X, r, snakeWrap.left)) for (const sy of snakeTwice(Y, r, snakeWrap.top)) {
+                const px = m.pad + (0.5 - ox + sx) * m.cs + dx, py = m.pad + (0.5 - oy + sy) * m.cs + dy; g.moveTo(px + a.x * m.cs, py + a.y * m.cs); g.lineTo(px + b.x * m.cs, py + b.y * m.cs);
             }
         }
-
-        const hg = ctx.createLinearGradient(-r, -r, r, r);
-        hg.addColorStop(0, colors[0]);
-        hg.addColorStop(1, colors[1]);
-
-        ctx.shadowColor = snakeSkinGlow(skin);
-        ctx.shadowBlur = 9 * alpha;
-
-        if (gap < 0.5) {
-            // Closed: one rounded head; the large radius keeps it from reading square.
-            ctx.fillStyle = hg;
-            ctx.beginPath();
-            ctx.roundRect(-r, -r, r * 2, r * 2, r * 0.78);
-            ctx.fill();
-            ctx.shadowBlur = 0;
-        } else {
-            ctx.shadowBlur = 0;
-            // Mouth interior, drawn before the jaws so they frame it.
-            ctx.fillStyle = '#5c1a2a';
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.1, 0);
-            ctx.lineTo(r * 1.05, -gap * 1.7);
-            ctx.lineTo(r * 1.05,  gap * 1.7);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = hg;
-            ctx.beginPath(); ctx.roundRect(-r, -r,  r * 2, r - gap, r * 0.62); ctx.fill();
-            ctx.beginPath(); ctx.roundRect(-r, gap, r * 2, r - gap, r * 0.62); ctx.fill();
-        }
-
-        // One eye per jaw, mirrored about the travel axis, so they part with the
-        // mouth instead of sliding across it.
-        const ex = r * 0.28;
-        const eyeY = r * 0.45 + gap * 0.55;
-        const eyeR = Math.max(1.6, r * 0.24);
-        ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(ex, -eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(ex,  eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#111';
-        ctx.beginPath(); ctx.arc(ex + eyeR * 0.34, -eyeY, eyeR * 0.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(ex + eyeR * 0.34,  eyeY, eyeR * 0.5, 0, Math.PI * 2); ctx.fill();
-
-        ctx.restore();
+        if (id) g.stroke();
     }
-
-    // Stroked as one continuous rounded path, not a square per cell, so turns
-    // have no gaps and the snake reads as one creature at any length.
     function snakeDrawBody(m, t) {
-        const ctx = snakeCtx;
-        const skin = snakeActiveSkin();
-        const total = snakeBody.length;
-        if (!total) return;
-
-        // Death: blink for 900ms, then fade. Both phases run off snakeDeathT,
-        // which the render loop advances — no extra timer.
-        let alpha = 1, visible = true;
-        if (snakeDying) {
-            if (snakeDeathT < SNAKE_BLINK_MS) {
-                visible = Math.floor(snakeDeathT / 90) % 2 === 0;
-            } else {
-                alpha = Math.max(0, 1 - (snakeDeathT - SNAKE_BLINK_MS) / (SNAKE_DEATH_MS - SNAKE_BLINK_MS));
-            }
+        const g = snakeCtx, N = snakeGridSize, skin = SNAKE_SKINS[snakeActiveSkinId()], total = snakeBody.length, R = m.cs * 0.43, tones = d => snakeSegmentColors(skin, d, total);
+        // A death eats it up from the head; a win leaves it whole.
+        const gone = snakeEnd && !snakeEnd.won ? gkClamp((snakeDeathT - 180) / (SNAKE_DEATH_MS - 260), 0, 1) * total : 0, all = snakeSpine(t), pts = gone ? all.filter(p => p.d >= gone) : all;
+        const wide = p => 2 * R * snakeTaper(p.d, total) * snakeBulgeScale(p.d, snakeDying ? 1 : t), on = p => [m.pad + ((p.x + 0.5) % N + N) % N * m.cs, m.pad + ((p.y + 0.5) % N + N) % N * m.cs];
+        g.save(); g.beginPath(); g.rect(m.pad, m.pad, GK_N - 2 * m.pad, GK_N - 2 * m.pad); g.clip(); g.lineCap = g.lineJoin = 'round';
+        // Its shadow, its dark rim, the body, the light along its back.
+        snakeInk(pts, m, 1, () => ['rgba(2,8,14,.36)', R * 1.8], 1.5, 3.5);
+        snakeInk(pts, m, 0.6, p => [tones(p.d)[2], wide(p)]);
+        snakeInk(pts, m, 0.6, p => [tones(p.d)[1], wide(p) * 0.8], -0.3, -0.7);
+        if (skin.pattern !== 'none') for (let i = 6; i < pts.length - 4; i += skin.pattern === 'dots' ? 4 : 3) {
+            const p = pts[i], [x, y] = on(p), w = wide(p) / 2, dx = pts[i + 1].x - pts[i - 1].x, dy = pts[i + 1].y - pts[i - 1].y, l = Math.hypot(dx, dy) || 1; g.fillStyle = g.strokeStyle = tones(p.d)[2]; g.globalAlpha = 0.6;
+            if (skin.pattern === 'dots') { g.save(); g.translate(x, y); g.rotate(Math.atan2(dy, dx)); g.beginPath(); g.ellipse(0, -0.6, w * 0.52, w * 0.4, 0, 0, 7); g.fill(); g.restore(); }
+            else { g.lineWidth = 2; g.beginPath(); g.moveTo(x + dy / l * w * 0.66, y - dx / l * w * 0.66 - 0.6); g.lineTo(x - dy / l * w * 0.66, y + dx / l * w * 0.66 - 0.6); g.stroke(); }
         }
-        if (!visible) return;
-
-        const eff = snakeDying ? 1 : t;
-        const centers = snakeCenters(m, t);
-        const runs = snakeRuns(centers);
-        const base = snakeBodyRadius(m);
-        // Swallowed lumps swell the body radius itself.
-        const radiusFor = idx => base * snakeTaper(idx, total) * snakeBulgeScale(idx, eff);
-
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.lineJoin = 'round';
-        ctx.lineCap = 'round';
-
-        // Tail first so each headward segment paints over the last — that
-        // overlap is what makes per-segment colour look like one gradient body.
-        runs.forEach(run => {
-            for (let k = run.length - 1; k >= 0; k--) {
-                const pt = run[k];
-                if (pt.idx === 0) continue;               // head drawn separately
-                const colors = snakeSegmentColors(skin, pt.idx, total);
-                const r = radiusFor(pt.idx);
-                const next = run[k - 1];                  // toward the head
-                // Link and joint share one colour, or every joint shows as a
-                // darker bead.
-                ctx.fillStyle = ctx.strokeStyle = colors[0];
-                if (next) {
-                    // Average the two ends' radii; one end's width steps the
-                    // outline at every lump and along the taper.
-                    ctx.lineWidth = r + radiusFor(next.idx);
-                    ctx.beginPath();
-                    ctx.moveTo(pt.x, pt.y);
-                    ctx.lineTo(next.x, next.y);
-                    ctx.stroke();
-                }
-                // The joint circle is what rounds the corner on a turn.
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        });
-
-        snakeDrawBanding(runs, skin, radiusFor, total);
-
-        const head = centers[0];
-        snakeDrawHead(head.x, head.y, m,
-                      snakeSegmentColors(skin, 0, total), skin, snakeBiteOpen(t), alpha);
-
-        ctx.restore();
-
-        // Where it went wrong, flashing under the blink.
-        if (snakeDying && snakeDeathCell && snakeDeathT < SNAKE_BLINK_MS) {
-            const gx = Math.max(0, Math.min(snakeGridSize - 1, snakeDeathCell.x));
-            const gy = Math.max(0, Math.min(snakeGridSize - 1, snakeDeathCell.y));
-            ctx.save();
-            ctx.globalAlpha = 0.55 * (1 - snakeDeathT / SNAKE_BLINK_MS);
-            ctx.fillStyle = '#ff3b3b';
-            ctx.beginPath();
-            ctx.roundRect(snakeCellX(gx, m), snakeCellY(gy, m), m.cs, m.cs, 3);
-            ctx.fill();
-            ctx.restore();
+        g.globalAlpha = 1; snakeInk(pts.filter(p => p.d > 0.5), m, 0.6, p => [tones(p.d)[0], wide(p) * 0.2], -m.cs * 0.09, -m.cs * 0.16);
+        if (gone && snakeGameRunning && pts.length) { const [x, y] = on(pts[0]); gkBurst(snakeBits, x, y, skin.legendary ? '#FFC85C' : skin.colors[1], 2, 110); }
+        // The head looks along the first third of a cell, so that it turns with the body.
+        if (!gone) { const a = all[0], b = all[Math.min(2, all.length - 1)], turn = Math.hypot(a.x - b.x, a.y - b.y) > 0.01 ? Math.atan2(a.y - b.y, a.x - b.x) : Math.atan2(snakeDir.y, snakeDir.x), [x, y] = on(a), r = m.cs * 0.6;
+            for (const sx of snakeTwice((x - m.pad) / m.cs, 1.3, snakeWrap.left)) for (const sy of snakeTwice((y - m.pad) / m.cs, 1.3, snakeWrap.top)) snakeDrawHead(x + sx * m.cs, y + sy * m.cs, turn, r, tones(0), snakeBiteOpen(t)); }
+        g.restore();
+    }
+    // How far the jaws are open: they shut as the head reaches the bite.
+    function snakeBiteOpen(t) {
+        const s = snakeMoving && !snakeDying && snakeStepCell(snakeBody[0], snakeDirQueue[0] || snakeDir); if (!s || !s.ok) return 0;
+        return [snakeFood, snakeBigFood].some(f => f && f.x === s.x && f.y === s.y) ? gkClamp(0.25 + t, 0, 1) : 0;
+    }
+    // Seen from above, as the rest: broad at the jaws, narrow at the snout, the eyes out on the sides. The mouth opens in front: the skull
+    // tips back and the lower jaw shows ahead of it, with the fangs over it. open: 0–1.
+    function snakeDrawHead(x, y, turn, r, [light, body, dark], open) {
+        const g = snakeCtx, T = snakeSkinTime, hurt = snakeEnd && !snakeEnd.won, tip = r * (1.14 - 0.3 * open), oval = (X, Y, w, h, a, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(X, Y, w, h, a, 0, 7); g.fill(); };
+        // Half the outline from the nape to the snout and back on the other side; e: a rim that much wider.
+        const skull = e => { g.beginPath(); g.moveTo(-r * 1.3, -r * 0.5 - e); for (const s of [-1, 1]) { const P = [[-1.02, 0.62], [-0.86, 1], [-0.34, 0.96], [0.14, 0.9], [0.4, 0.62], [0.72, 0.52]].map(([X, Y]) => [r * X, s * (r * Y + e)]), nose = [[tip - r * 0.06, s * (r * 0.44 + e)], [tip + e, s * r * 0.26], [tip + e, 0]];
+            if (s < 0) { g.bezierCurveTo(...P[0], ...P[1], ...P[2]); g.bezierCurveTo(...P[3], ...P[4], ...P[5]); g.bezierCurveTo(...nose[0], ...nose[1], ...nose[2]); } else { g.bezierCurveTo(...nose[1], ...nose[0], ...P[5]); g.bezierCurveTo(...P[4], ...P[3], ...P[2]); g.bezierCurveTo(...P[1], ...P[0], -r * 1.3, r * 0.5 + e); } } g.closePath(); };
+        g.save(); g.translate(x, y); g.rotate(turn); g.lineCap = g.lineJoin = 'round';
+        if (open) {
+            const jaw = r * (1.05 + 0.72 * open), U = (w, end) => { g.beginPath(); g.moveTo(-r * 0.2, -w); g.bezierCurveTo(r * 0.7, -w, end, -w * 0.86, end, 0); g.bezierCurveTo(end, w * 0.86, r * 0.7, w, -r * 0.2, w); g.closePath(); };
+            g.fillStyle = dark; U(r * 0.74, jaw + 1); g.fill(); g.fillStyle = body; U(r * 0.68, jaw); g.fill();
+            const l = g.createLinearGradient(tip - r * 0.2, 0, jaw, 0); l.addColorStop(0, '#5E0F28'); l.addColorStop(0.55, '#D8496B'); l.addColorStop(1, '#FF9DB0'); g.fillStyle = l; U(r * 0.54, jaw - r * 0.14); g.fill();
         }
-    }
-
-    // ── Overlays ───────────────────────────────────────────────────────
-    // An icon and its text centred on x: the host's attIconText, or the text alone standalone.
-    const snakeIconText = (ctx, id, text, x, y, n) => typeof attIconText === 'function' && id ? attIconText(ctx, id, text, x, y, n) : ctx.fillText(text, x, y);
-    function snakeDrawBanner(m) {
-        if (snakeBannerT <= 0 || !snakeBannerText) return;
-        const ctx = snakeCtx;
-        const p = snakeBannerT / SNAKE_BANNER_MS;
-        const ease = p > 0.8 ? (1 - p) / 0.2 : Math.min(1, p / 0.25);
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, Math.min(1, ease));
-        ctx.fillStyle = 'rgba(0,0,0,0.72)';
-        ctx.beginPath(); ctx.roundRect(m.W * 0.08, m.H * 0.42, m.W * 0.84, m.H * 0.16, 10); ctx.fill();
-        ctx.fillStyle = '#ffeaa7';
-        ctx.font = 'bold 15px system-ui, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        snakeIconText(ctx, snakeBannerIcon, snakeBannerText, m.W / 2, m.H * 0.5, 18);
-        ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
-        ctx.restore();
-    }
-
-    function snakeDrawPaused(m) {
-        if (!snakeGamePaused || snakeDying) return;
-        const ctx = snakeCtx;
-        ctx.save();
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        ctx.fillRect(0, 0, m.W, m.H);
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 20px system-ui, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        snakeIconText(ctx, 'pause', 'Paused', m.W / 2, m.H / 2 - 8, 22);
-        ctx.font = '12px system-ui, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.7)';
-        ctx.fillText('Press P or Play to resume', m.W / 2, m.H / 2 + 16);
-        ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
-        ctx.restore();
-    }
-
-    function snakeDrawProgressBar(m) {
-        const ctx = snakeCtx;
-        const y = m.H - 3;
-        let frac, hue;
-        if (snakeMode === 'levels') {
-            const stage = SNAKE_STAGES[snakeStageIdx];
-            frac = stage ? Math.min(1, snakeStageEaten / stage.goal) : 0;
-            hue = 45;
-        } else {
-            frac = Math.min(1, snakeScore / 30);
-            hue = 140 - frac * 80;
+        // The tongue, now and then, from the notch of the closed mouth.
+        const lick = !open && !hurt && T % 2.4 < 0.9 ? Math.max(0, Math.sin((T % 2.4) * 7)) : 0;
+        if (lick > 0.05) { const l = tip + r * 0.75 * lick; g.strokeStyle = '#FF4F7B'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(tip - 1, 0); g.lineTo(l, 0); g.quadraticCurveTo(l + 1.6, -0.4, l + 3.4, -2.3); g.moveTo(l, 0); g.quadraticCurveTo(l + 1.6, 0.4, l + 3.4, 2.3); g.stroke(); }
+        if (open > 0.3) for (const s of [-1, 1]) { const f = r * 0.42 * open; g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(tip - r * 0.16, s * r * 0.38); g.lineTo(tip + f, s * r * 0.22); g.lineTo(tip - r * 0.04, s * r * 0.14); g.closePath(); g.fill(); }
+        g.fillStyle = dark; skull(0.9); g.fill();
+        const l = g.createRadialGradient(-r * 0.1, -r * 0.1, r * 0.1, -r * 0.05, 0, r * 1.25); l.addColorStop(0, light); l.addColorStop(0.5, body); l.addColorStop(1, body); g.fillStyle = l; skull(0); g.fill();
+        // Its marks: a dark streak from each eye to the nape, the shield on the crown, the nostrils.
+        g.strokeStyle = dark; g.globalAlpha = 0.5;
+        for (const s of [-1, 1]) { g.lineWidth = r * 0.17; g.beginPath(); g.moveTo(r * 0.12, s * r * 0.62); g.quadraticCurveTo(-r * 0.45, s * r * 0.8, -r * 1.05, s * r * 0.42); g.stroke(); }
+        g.lineWidth = 0.7; g.globalAlpha = 0.4; g.beginPath(); g.moveTo(r * 0.5, 0); g.lineTo(r * 0.3, -r * 0.24); g.lineTo(-r * 0.3, -r * 0.3); g.lineTo(-r * 0.62, 0); g.lineTo(-r * 0.3, r * 0.3); g.lineTo(r * 0.3, r * 0.24); g.closePath(); g.stroke(); g.globalAlpha = 1;
+        for (const s of [-1, 1]) oval(tip - r * 0.2, s * r * 0.19, r * 0.07, r * 0.05, 0, dark);
+        // Eyes: amber, the pupil a slit that turns to the fruit; shut for a moment every few seconds; crossed out at the end.
+        const F = snakeBigFood || snakeFood, to = Math.atan2(F.y - snakeBody[0].y, F.x - snakeBody[0].x) - turn, ex = r * (0.34 - 0.1 * open), er = r * 0.235;
+        for (const s of [-1, 1]) {
+            const ey = s * r * 0.56;
+            if (hurt) { const q = er * 0.8; g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ex - q, ey - q); g.lineTo(ex + q, ey + q); g.moveTo(ex + q, ey - q); g.lineTo(ex - q, ey + q); g.stroke(); continue; }
+            oval(ex, ey, er * 1.32, er * 1.1, s * -0.35, dark); if (T % 3.7 < 0.13) continue;
+            oval(ex, ey, er * 1.1, er * 0.88, s * -0.35, '#FFD75E'); oval(ex + Math.cos(to) * er * 0.28, ey + Math.sin(to) * er * 0.2, er * 0.68, er * 0.34, s * -0.35, '#14101F'); oval(ex + er * 0.3, ey - er * 0.34, er * 0.22, er * 0.18, 0, '#FFFFFF');
         }
-        ctx.fillStyle = 'rgba(0,230,118,0.10)';
-        ctx.fillRect(0, y, m.W, 3);
-        ctx.fillStyle = 'hsl(' + hue + ',100%,55%)';
-        ctx.fillRect(0, y, m.W * frac, 3);
+        g.restore();
     }
 
-    // ── Frame ──────────────────────────────────────────────────────────
-    function drawSnakeGame(t = 1) {
-        if (!snakeCtx) return;
-        const ctx = snakeCtx;
-        const m = snakeBoardMetrics();
-        const now = performance.now();
-
-        ctx.fillStyle = '#0b1a12';
-        ctx.fillRect(0, 0, m.W, m.H);
-
-        ctx.strokeStyle = 'rgba(0,255,120,0.04)';
-        ctx.lineWidth = 0.5;
-        for (let i = 1; i < snakeGridSize; i++) {
-            const gx = snakeCellX(i, m), gy = snakeCellY(i, m);
-            ctx.beginPath(); ctx.moveTo(gx, m.pad); ctx.lineTo(gx, m.H - m.pad); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(m.pad, gy); ctx.lineTo(m.W - m.pad, gy); ctx.stroke();
-        }
-
-        snakeDrawFrame(m);
-        snakeDrawWalls(m);
-
-        snakeDrawApple(
-            snakeCellX(snakeFood.x, m) + m.cs / 2,
-            snakeCellY(snakeFood.y, m) + m.cs / 2,
-            m.cs / 2 - 2,
-            '#ff6b6b'
-        );
-        snakeDrawBigFood(m, now);
-        snakeDrawBody(m, t);
-        snakeDrawProgressBar(m);
-        snakeDrawBanner(m);
-        snakeDrawPaused(m);
+    // ── A frame ──
+    function snakeAte(cell, gold) {
+        const m = snakeBoardMetrics(), x = m.pad + (cell.x + 0.5) * m.cs, y = m.pad + (cell.y + 0.5) * m.cs;
+        gkBurst(snakeBits, x, y, gold ? '#FFCB3D' : '#FF9A3C', gold ? 18 : 8, gold ? 170 : 120); snakePops.push({ x, y: y - 8, t: 0, s: gold ? '+3' : '+1' }); sfxPlay('bite', gold ? 1 : 0);
     }
-
-    // ── Loop ───────────────────────────────────────────────────────────
-    function snakeRenderLoop(timestamp) {
-        if (!snakeGameRunning) return;
+    function snakeStageUp() { snakeBannerT = 1.5; sfxPlay('won', 0); }
+    function snakeFresh() { snakeBits = []; snakePops = []; snakeBannerT = 0; updateSnakeScoreDisplay(); updateSnakePlayButton(); drawSnakeGame(); }
+    function drawSnakeGame(t = 1, dt = 0) {
+        const g = snakeCtx; if (!g) return;
+        const m = snakeBoardMetrics(), N = GK_N, k = snakeCanvas.k, jolt = snakeDying && !snakeEnd.won && !gkStill() ? Math.max(0, 1 - snakeDeathT / 220) * 3 : 0;
+        g.setTransform(k, 0, 0, k, Math.sin(snakeDeathT / 9) * jolt * k, 0);
+        g.drawImage(snakePic([m.pad, snakeMode === 'levels' ? snakeStageIdx : snakeMode, snakeWalls.size].join(), N, N, c => snakeGround(c, m)), 0, 0, N, N);
+        snakeDrawFood(m, snakeFood, false, dt ? snakeFoodT : 1, 1);
+        if (snakeBigFood) snakeDrawFood(m, snakeBigFood, true, (SNAKE_BIG_FOOD_TICKS - snakeBigFood.left + t) * 0.12, snakeBigFoodRemaining(t));
+        snakeDrawBody(m, t); gkBits(g, snakeBits, dt, 260);
+        snakePops = snakePops.filter(p => { p.t += dt * 1.6; g.globalAlpha = gkClamp(2 - p.t * 2, 0, 1); gkWord(g, p.s, p.x, p.y - gkOut(Math.min(1, p.t)) * 14, 12); g.globalAlpha = 1; return p.t < 1; });
+        if (snakeMode === 'levels') gkBar(g, 0, N - 2.5, N, snakeStageEaten / SNAKE_STAGES[snakeStageIdx].goal, GK_PINK);
+        // Over the board only while nothing moves on it: a new stage's name, what to press.
+        if (snakeBannerT > 0) { g.globalAlpha = gkClamp(Math.min(snakeBannerT * 3, (1.5 - snakeBannerT) * 6), 0, 1); g.fillStyle = 'rgba(8,7,16,.66)'; g.fillRect(0, 64, N, 62); gkWord(g, 'Stage ' + (snakeStageIdx + 1), 184, 88, 24, '#FFFFFF', 0.5, 700); gkWord(g, SNAKE_STAGES[snakeStageIdx].name, 184, 112, 13, '#FFC8DA'); g.globalAlpha = 1; }
+        else if (snakeGameRunning && !snakeMoving && !snakeGamePaused) gkWord(g, 'Press an arrow key', 184, 330, 12);
+        const rows = [['Score', snakeScore], ['Best', snakeModeBest(snakeMode)], snakeMode === 'levels' ? ['Stage', snakeStageIdx + 1 + ' of ' + SNAKE_STAGES.length] : ['Length', snakeMaxLength]];
+        if (snakeGamePaused) gkCard(g, 'Paused', rows, 'P or Play to go on');
+        else if (snakeEnd && !snakeDying) gkCard(g, snakeEnd.cause === 'conquered' ? 'All stages cleared' : snakeEnd.won ? 'Board cleared' : 'Game over', rows, 'An arrow key or Play for another', snakeEnd.high && 'New best');
+        else if (!snakeGameRunning) gkCard(g, 'Snake', [['Turn', 'Arrows or W A S D'], ['Pause', 'P'], ['Golden bite', '3 points']], 'Click or Play to start');
+    }
+    // Frames run while there is something to see: none in a pause, none after the end.
+    function snakeWake() { cancelAnimationFrame(snakeAnimFrame); snakeClock.was = 0; updateSnakePlayButton(); if (snakeGamePaused) drawSnakeGame(gkClamp(snakeAccumulatorMs / snakeTickInterval, 0, 1)); else if (snakeGameRunning) snakeAnimFrame = requestAnimationFrame(snakeRenderLoop); }
+    function snakeRenderLoop(now) {
+        if (!snakeGameRunning || snakeGamePaused) return;
         snakeAnimFrame = requestAnimationFrame(snakeRenderLoop);
-
-        if (!snakeLastTickMs) snakeLastTickMs = timestamp;
-        // Clamped: returning from a background tab would otherwise run hundreds
-        // of ticks in one frame and kill the snake.
-        const delta = Math.min(250, timestamp - snakeLastTickMs);
-        snakeLastTickMs = timestamp;
-
-        snakeSkinTime += delta / 1000;
-        if (snakeBannerT > 0) snakeBannerT = Math.max(0, snakeBannerT - delta);
-
-        if (snakeDying) {
-            snakeDeathT += delta;
-            if (snakeDeathT >= SNAKE_DEATH_MS) {
-                drawSnakeGame(1);
-                snakeFinalizeDeath();
-                return;
-            }
-        } else if (!snakeGamePaused) {
-            snakeAccumulatorMs += delta;
-            while (snakeAccumulatorMs >= snakeTickInterval && snakeGameRunning && !snakeDying) {
-                snakeTick();
-                snakeAccumulatorMs -= snakeTickInterval;
-            }
-        }
-
-        const renderElapsed = timestamp - snakeLastRenderMs;
-        if (renderElapsed < getFrameInterval()) return;
-        snakeLastRenderMs = timestamp - (renderElapsed % getFrameInterval());
-
-        const t = snakeDying ? 1 : Math.min(1, snakeAccumulatorMs / snakeTickInterval);
-        drawSnakeGame(t);
+        const dt = gkPace(snakeClock, now, 0.1); if (!dt) return;
+        snakeSkinTime += dt; snakeFoodT += dt; snakeBannerT = Math.max(0, snakeBannerT - dt);
+        if (snakeDying) { snakeDeathT += dt * 1000; if (snakeEnd.won && Math.random() < 0.3) gkBurst(snakeBits, 40 + Math.random() * 288, 60 + Math.random() * 160, ['#FF4F8B', '#FFC85C', '#4FD0A5'][Math.floor(Math.random() * 3)], 10, 200); if (snakeDeathT >= SNAKE_DEATH_MS) { snakeFinalizeDeath(); return; } }
+        else for (snakeAccumulatorMs += dt * 1000; snakeAccumulatorMs >= snakeTickInterval && !snakeDying;) { snakeAccumulatorMs -= snakeTickInterval; snakeTick(); }
+        drawSnakeGame(snakeDying ? 1 : gkClamp(snakeAccumulatorMs / snakeTickInterval, 0, 1), dt);
     }
 
-    // ── Panel chrome ───────────────────────────────────────────────────
-    function showSnakeGameOver() {
-        const el = document.getElementById('snake-game-over');
-        if (!el) return;
-        el.classList.add('active');
-        const score = el.querySelector('.final-score');
-        if (score) score.textContent = snakeScore;
-        const sub = el.querySelector('.snake-go-sub');
-        if (sub) {
-            sub.innerHTML = snakeMode === 'levels'
-                ? 'Stage ' + (snakeStageIdx + 1) + '/' + SNAKE_STAGES.length +
-                  ' · ' + snakeStagesCleared + ' cleared'
-                : snakeModeHtml(SNAKE_MODE_META[snakeMode], SNAKE_MODE_META[snakeMode].label +
-                  ' · best ' + snakeModeBest(snakeMode));
-        }
-    }
-
-    function hideSnakeGameOver() {
-        const el = document.getElementById('snake-game-over');
-        if (el) el.classList.remove('active');
-    }
-
-    // Score and best live in the button that opens this mode's leaderboard.
-    // The stage readout rides the mode chip, not the canvas, where it would sit
-    // on the playfield; the mode name is already on the button below.
+    // ── The panel ──
+    // The stage stands on the mode chip, not on the board, where the snake can be anywhere.
     function updateSnakeScoreDisplay() {
-        const mode = document.getElementById('snake-mode-chip');
-        const best = snakeModeBest(snakeMode);
-        if (mode) {
-            const meta = SNAKE_MODE_META[snakeMode];
-            if (snakeMode === 'levels') {
-                const stage = SNAKE_STAGES[snakeStageIdx];
-                mode.innerHTML = snakeModeHtml(meta, 'Stage ' + (snakeStageIdx + 1) + '/' + SNAKE_STAGES.length);
-                mode.title = stage
-                    ? 'Stage ' + (snakeStageIdx + 1) + ' — ' + stage.name +
-                      ' · ' + snakeStageEaten + '/' + stage.goal + ' eaten'
-                    : meta.desc;
-            } else {
-                mode.innerHTML = snakeModeHtml(meta, meta.label);
-                mode.title = meta.desc;
-            }
-        }
-
-        if (typeof updateGameScoreBtn === 'function') {
-            updateGameScoreBtn('snake', snakeScore, best);
-        } else {
-            // Standalone (headless / preview): no host helper to lean on.
-            const score = document.getElementById('snake-current-score');
-            const high  = document.getElementById('snake-high-score');
-            if (score) score.textContent = snakeScore;
-            if (high)  high.textContent  = best;
-        }
+        const mode = document.getElementById('snake-mode-chip'), meta = SNAKE_MODE_META[snakeMode], stage = SNAKE_STAGES[snakeStageIdx];
+        if (mode && snakeMode === 'levels') { mode.innerHTML = snakeModeHtml(meta, 'Stage ' + (snakeStageIdx + 1) + '/' + SNAKE_STAGES.length); mode.title = stage.name + ' · ' + snakeStageEaten + '/' + stage.goal + ' eaten'; }
+        else if (mode) { mode.innerHTML = snakeModeHtml(meta, meta.label); mode.title = meta.desc; }
+        updateGameScoreBtn('snake', snakeScore, snakeModeBest(snakeMode));
     }
-
-    // The in-game leaderboard overlay is generic and lives in the host;
-    // gameLbMode() reads the mode straight off snakeMode.
-
-    function updateSnakePlayButton() {
-        const btn = document.getElementById('snake-play-btn');
-        if (!btn) return;
-        btn.innerHTML = (!snakeGameRunning || snakeGamePaused) ? snakeIco('play') + 'Play' : snakeIco('pause') + 'Pause';
-    }
-
+    function updateSnakePlayButton() { const b = document.getElementById('snake-play-btn'), on = snakeGameRunning && !snakeGamePaused; if (b) b.innerHTML = on ? attIcon('pause') + ' Pause' : attIcon('play') + ' Play'; }
     function updateSnakeModeButton() {
-        const btn = document.getElementById('snake-mode-btn');
-        if (btn) {
-            btn.innerHTML = snakeModeHtml(SNAKE_MODE_META[snakeMode], SNAKE_MODE_META[snakeMode].label);
-            btn.title = SNAKE_MODE_META[snakeMode].desc;
-        }
+        const b = document.getElementById('snake-mode-btn'), meta = SNAKE_MODE_META[snakeMode]; if (b) { b.innerHTML = snakeModeHtml(meta, meta.label); b.title = meta.desc; }
         updateSnakeScoreDisplay();
     }
 
-    // ── Skin tray ──────────────────────────────────────────────────────
-    // Swatches are pure CSS, so the tray costs no canvas work; the legendary
-    // reuses the widget's gradientFlow keyframe.
+    // Skins: swatches in CSS; a locked one stays in sight and names the badge that earns it.
     function snakeSwatchStyle(id) {
-        const skin = SNAKE_SKINS[id];
-        if (skin.legendary) {
-            return 'background:linear-gradient(90deg,#ff5f6d,#ffc371,#47e5bc,#5b7cfa,#c56cf0,#ff5f6d);' +
-                   'background-size:300% 100%;animation:gradientFlow 3s linear infinite;';
-        }
-        const base = 'background-image:' + (
-            skin.pattern === 'dots'
-                ? 'radial-gradient(' + skin.colors[2] + ' 22%, transparent 23%),' +
-                  'radial-gradient(' + skin.colors[2] + ' 22%, transparent 23%),'
-                : skin.pattern === 'stripes'
-                    ? 'repeating-linear-gradient(115deg,' + skin.colors[2] + ' 0 4px, transparent 4px 11px),'
-                    : ''
-        ) + 'linear-gradient(135deg,' + skin.colors[0] + ',' + skin.colors[1] + ');';
-        const extra = skin.pattern === 'dots'
-            ? 'background-size:12px 12px,12px 12px,100% 100%;background-position:0 0,6px 6px,0 0;'
-            : '';
-        return base + extra;
+        const { colors: c, pattern, legendary } = SNAKE_SKINS[id]; if (legendary) return 'background:linear-gradient(90deg,#ff5f6d,#ffc371,#47e5bc,#5b7cfa,#c56cf0,#ff5f6d);background-size:300% 100%;animation:gradientFlow 3s linear infinite;';
+        const over = pattern === 'dots' ? `radial-gradient(circle,${c[2]} 24%,transparent 27%) 0 0/11px 11px,` : pattern === 'stripes' ? `repeating-linear-gradient(105deg,${c[2]} 0 3px,transparent 3px 10px),` : '';
+        return `background:${over}linear-gradient(180deg,${c[0]},${c[1]} 45%,${c[2]} 125%);`;
     }
-
     function renderSnakeSkinTray() {
-        const tray = document.getElementById('snake-skin-tray');
-        if (!tray) return;
-        const activeId = snakeActiveSkinId();
-        tray.innerHTML =
-            '<div class="snake-skin-title">' + snakeIco('f-skins') + 'Snake Skins</div>' +
-            '<div class="snake-skin-grid">' +
-            Object.keys(SNAKE_SKINS).map(id => {
-                const skin = SNAKE_SKINS[id];
-                const unlocked = snakeSkinUnlocked(id);
-                const ach = skin.unlock && typeof ACHIEVEMENTS === 'object' ? ACHIEVEMENTS[skin.unlock] : null;
-                const hint = unlocked
-                    ? (skin.legendary ? 'Legendary' : 'Unlocked')
-                    : (ach ? ach.name : 'Locked');
-                return '<button class="snake-skin-card' +
-                    (unlocked ? '' : ' locked') + (id === activeId ? ' active' : '') +
-                    '" data-snake-skin="' + id + '"' + (unlocked ? '' : ' disabled') +
-                    ' title="' + escapeHtml(skin.name + ' — ' + hint) + '">' +
-                    '<span class="snake-skin-swatch" style="' + snakeSwatchStyle(id) + '">' +
-                    (unlocked ? '' : snakeIco('lock')) + '</span>' +
-                    '<span class="snake-skin-name">' + escapeHtml(skin.name) + '</span>' +
-                    '<span class="snake-skin-hint">' + escapeHtml(hint) + '</span>' +
-                    '</button>';
-            }).join('') +
-            '</div>';
+        const tray = document.getElementById('snake-skin-tray'); if (!tray) return;
+        tray.innerHTML = '<div class="snake-skin-title">' + attIcon('f-skins') + ' Snake Skins</div><div class="snake-skin-grid">' + Object.entries(SNAKE_SKINS).map(([id, skin]) => {
+            const open = snakeSkinUnlocked(id), hint = open ? (skin.legendary ? 'Legendary' : 'Unlocked') : (ACHIEVEMENTS[skin.unlock] || { name: 'Locked' }).name;
+            return `<button class="snake-skin-card${open ? '' : ' locked'}${id === snakeActiveSkinId() ? ' active' : ''}" data-snake-skin="${id}"${open ? '' : ' disabled'} title="${escapeHtml(skin.name + ' — ' + hint)}"><span class="snake-skin-swatch" style="${snakeSwatchStyle(id)}">${open ? '' : attIcon('lock')}</span>` +
+                `<span class="snake-skin-name">${escapeHtml(skin.name)}</span><span class="snake-skin-hint">${escapeHtml(hint)}</span></button>`;
+        }).join('') + '</div>';
+        tray.onclick = e => { const c = e.target.closest('[data-snake-skin]'); if (c && !c.disabled) snakeSetSkin(c.dataset.snakeSkin); };
     }
-
     function toggleSnakeSkinTray(force) {
-        const tray = document.getElementById('snake-skin-tray');
-        if (!tray) return;
-        const show = (typeof force === 'boolean') ? force : tray.style.display === 'none' || !tray.style.display;
-        // The tray and the leaderboard overlay share this corner of the panel.
-        if (show) {
-            renderSnakeSkinTray();
-            if (typeof toggleGameLeaderboard === 'function') toggleGameLeaderboard('snake', false);
-        }
+        const tray = document.getElementById('snake-skin-tray'); if (!tray) return;
+        const show = typeof force === 'boolean' ? force : tray.style.display !== 'block';
+        if (show) { renderSnakeSkinTray(); toggleGameLeaderboard('snake', false); }          // they share this corner
         tray.style.display = show ? 'block' : 'none';
     }
 
-    // ── Init ───────────────────────────────────────────────────────────
     function initSnakeGame() {
-        snakeCanvas = document.getElementById('snake-canvas');
-        if (!snakeCanvas) return;
+        snakeCanvas = document.getElementById('snake-canvas'); if (!snakeCanvas) return;
         snakeCtx = snakeCanvas.getContext('2d');
-
-        snakeMigrateStorage();
-        try {
-            if (SNAKE_MODES.indexOf(userPreferences.snakeMode) !== -1) snakeMode = userPreferences.snakeMode;
-        } catch (_) {}
-
-        snakeHighScore = snakeModeBest(snakeMode);
-
-        // Delegated once — the tray is re-rendered on every open, so a listener
-        // per card would leak one set per toggle.
-        if (!snakeSkinDelegationInit) {
-            snakeSkinDelegationInit = true;
-            document.addEventListener('click', (e) => {
-                const card = e.target.closest && e.target.closest('[data-snake-skin]');
-                if (card && !card.disabled) snakeSetSkin(card.getAttribute('data-snake-skin'));
-            });
-        }
-
-        document.addEventListener('keydown', handleSnakeKeyPress);
-        document.addEventListener('visibilitychange', handleSnakeVisibility);
-
-        updateSnakeModeButton();
-        renderSnakeSkinTray();
-        resetSnakeGame();
+        snakeMigrateStorage(); if (SNAKE_MODES.includes(userPreferences.snakeMode)) snakeMode = userPreferences.snakeMode;
+        document.addEventListener('keydown', handleSnakeKeyPress); document.addEventListener('visibilitychange', handleSnakeVisibility);
+        snakeCanvas.onclick = () => { if (!snakeGameRunning) startSnakeGame(); else if (snakeGamePaused) pauseSnakeGame(); };
+        gkSharp(snakeCanvas, () => { snakePics = {}; drawSnakeGame(gkClamp(snakeAccumulatorMs / snakeTickInterval, 0, 1)); });
+        updateSnakeModeButton(); resetSnakeGame();
     }
     // ═══ END SNAKE ENGINE ═══
 
@@ -6003,40 +4670,80 @@
         updateGameScoreBtn('tetris', tetrisScore, tetrisHighScore);
     }
 
+    // ═══ TASBIH ═══
+    // A strand of 33 beads and the long one, a gap at the bottom where the thumb is: each count draws a bead through it, and after 33
+    // the long one follows. tsb.at: the slots gone by; frames run only while beads move. Colours are the theme's (prayerInk).
+    const tsb = { at: 0, raf: 0, was: 0, done: 0, ink: null, pics: {} }, prayerSlot = n => n + Math.floor(n / 33);
     function initPrayerCounter() {
-        prayerCount = loadPrayerCount();
-        updatePrayerDisplay();
+        const cv = document.getElementById('prayer-beads'); if (!cv) return;
+        prayerCount = loadPrayerCount(); tsb.at = prayerSlot(prayerCount); tsb.done = 0;
+        gkSharp(cv, () => { tsb.pics = {}; prayerDraw(); }); prayerInk(); updatePrayerDisplay();
     }
-
-    function prayerIncrement() {
-        if (prayerCount >= 999999) return;
-        prayerCount++;
-        savePrayerCount(prayerCount);
-        updatePrayerDisplay();
-        const btn = document.querySelector('.prayer-plus-btn');
-        if (btn) {
-            btn.classList.add('prayer-tap-flash');
-            setTimeout(() => btn.classList.remove('prayer-tap-flash'), 150);
-        }
-
-        if (xpSystemReady && prayerCount >= 1000 && !userXP.achievements.includes('meditative')) {
-            unlockAchievement('meditative');
-        }
+    // step: 1, or −1 for a tap too many.
+    function prayerIncrement(step = 1) {
+        if (prayerCount + step < 0 || prayerCount + step > 999999) return;
+        prayerCount += step; savePrayerCount(prayerCount); updatePrayerDisplay();
+        if (step > 0 && prayerCount % 33 === 0) { tsb.done = 1; navigator.vibrate?.(40); }
+        if (xpSystemReady && prayerCount >= 1000 && !userXP.achievements.includes('meditative')) unlockAchievement('meditative');
     }
-
+    // Reset asks once, on the button itself, and forgets the question after three seconds.
     function prayerReset() {
-        if (!confirm('Reset prayer counter to 0?')) return;
-        prayerCount = 0;
-        savePrayerCount(0);
-        updatePrayerDisplay();
+        const b = document.getElementById('prayer-reset'), ask = !b.classList.contains('is-sure'); clearTimeout(tsb.ask);
+        b.classList.toggle('is-sure', ask); b.textContent = ask ? 'Reset to 0?' : 'Reset';
+        if (ask) { tsb.ask = setTimeout(() => { b.classList.remove('is-sure'); b.textContent = 'Reset'; }, 3000); return; }
+        localStorage.setItem('prayerReset', String(Math.max(prayerCount, lsInt('prayerReset')))); prayerCount = 0; savePrayerCount(0); updatePrayerDisplay();
     }
-
     function updatePrayerDisplay() {
-        const el = document.getElementById('prayer-count-display');
-        if (el) el.textContent = String(prayerCount).padStart(6, '0');
-        const hdr = document.getElementById('prayer-hdr-count');
-        if (hdr) hdr.textContent = prayerCount;
+        const put = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; }, n = prayerCount, inRound = n % 33, rounds = Math.floor(n / 33);
+        put('prayer-count-display', n.toLocaleString('en-US')); put('prayer-hdr-count', rounds);
+        put('prayer-round', n && !inRound ? 'Round ' + rounds + ' complete' : inRound + ' of 33');
+        if (currentGame !== 'prayer') return;
+        if (gkStill() || Math.abs(prayerSlot(n) - tsb.at) > 5) tsb.at = prayerSlot(n);
+        if (!tsb.raf) { tsb.was = 0; tsb.raf = requestAnimationFrame(prayerFrame); }
     }
+    function prayerFrame(now) {
+        const dt = tsb.was ? Math.min(0.05, (now - tsb.was) / 1000) : 0.016, to = prayerSlot(prayerCount); tsb.was = now;
+        tsb.at += (to - tsb.at) * (1 - Math.exp(-dt * 16)); if (Math.abs(to - tsb.at) < 0.004) tsb.at = to;
+        if (tsb.at === to) tsb.done = Math.max(0, tsb.done - dt * 1.4);
+        prayerDraw(); tsb.raf = tsb.at !== to || tsb.done ? requestAnimationFrame(prayerFrame) : 0;
+    }
+    // The theme's colours, looked at each second (gameTick): a theme, the system's dark mode and Material You's picture change them at times of their own.
+    function prayerInk() {
+        const cv = document.getElementById('prayer-beads'); if (!cv) return;
+        const cs = getComputedStyle(cv), now = ['--att-accent', '--att-text'].map(v => cs.getPropertyValue(v)).join('|'); if (tsb.ink?.now === now) return;
+        const hex = v => { cv.style.color = v; const m = getComputedStyle(cv).color.match(/[\d.]+/g) || [], n = /^color\(/.test(getComputedStyle(cv).color) ? 255 : 1; return '#' + [0, 1, 2].map(i => Math.min(255, Math.round((m[i] || 0) * n)).toString(16).padStart(2, '0')).join(''); };
+        tsb.ink = { now, on: hex('var(--att-accent)'), text: hex('var(--att-text)') }; cv.style.color = ''; tsb.pics = {}; prayerDraw();
+    }
+    function prayerDraw() {
+        const cv = document.getElementById('prayer-beads'), g = cv && cv.getContext('2d'); if (!g || !tsb.ink || !cv.k) return;
+        const { on, text } = tsb.ink, k = cv.k, N = GK_N, C = N / 2, R = 141, light = parseInt(text.slice(1, 3), 16) < 128, pic = (id, w, h, draw) => tsb.pics[id] || (tsb.pics[id] = gkPic(w, h, k, draw));
+        const bead = (id, col, w, h, r) => pic(id, w + 8, h + 8, c => {       // a polished stone: its light from above on the left, its shadow under it
+            c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 3 * k; c.shadowOffsetY = 1.5 * k; c.fillStyle = col; c.beginPath(); c.roundRect(4, 3, w, h, r); c.fill(); c.shadowColor = 'transparent'; c.clip();
+            const l = c.createRadialGradient(4 + w * 0.34, 3 + h * 0.28, 0, 4 + w * 0.5, 3 + h * 0.5, Math.max(w, h) * 0.62); l.addColorStop(0, gkTone(col, 0.55)); l.addColorStop(0.42, col); l.addColorStop(1, gkTone(col, -0.42)); c.fillStyle = l; c.fillRect(0, 0, w + 8, h + 8);
+            c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(4 + w * 0.35, 3 + h * 0.24, w * 0.15, w * 0.09, -0.6, 0, 7); c.fill();
+        });
+        g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, N, N);
+        g.drawImage(pic('ground', N, N, c => {                                 // an eight-pointed star in fine lines, and the cord
+            c.translate(C, C); c.strokeStyle = text; c.lineWidth = 1; c.globalAlpha = 0.09;
+            for (const r of [104, 78]) for (let q = 0; q < 2; q++) { c.save(); c.rotate(q * Math.PI / 4 + (r < 100 ? Math.PI / 8 : 0)); c.strokeRect(-r * 0.707, -r * 0.707, r * 1.414, r * 1.414); c.restore(); }
+            for (let q = 0; q < 8; q++) { c.beginPath(); c.arc(Math.cos(q * 0.7854) * 104, Math.sin(q * 0.7854) * 104, 5, 0, 7); c.stroke(); }
+            c.globalAlpha = 0.4; c.lineWidth = 1.4; c.beginPath(); c.arc(0, 0, R, 0, 7); c.stroke();
+        }), 0, 0, N, N);
+        // Bead i lies in slot u: 0 is next at the gap, 33 has just come through, between 33 and 34 it crosses. 33 is the long bead.
+        const at = ((tsb.at % 34) + 34) % 34, gap = 0.74, step = (Math.PI * 2 - gap) / 33, plain = light ? '#B9AF9F' : '#6F6A80';
+        for (let i = 0; i < 34; i++) {
+            const u = ((i - at) % 34 + 34) % 34, a = Math.PI / 2 - gap / 2 + (u > 33 ? gap * (34 - u) : -u * step), x = C + Math.cos(a) * R, y = C + Math.sin(a) * R;
+            if (i === 33) {
+                g.save(); g.translate(x, y); g.rotate(a - Math.PI / 2); g.strokeStyle = on; g.lineWidth = 1.1;
+                for (let q = -3; q <= 3; q++) { g.globalAlpha = 0.85; g.beginPath(); g.moveTo(0, 14); g.quadraticCurveTo(q * 1.5, 20, q * 1.9, 34 - Math.abs(q)); g.stroke(); }
+                g.globalAlpha = 1; g.drawImage(bead('long', on, 11, 27, 5.5), -9.5, -16.5, 19, 35); g.restore(); continue;
+            }
+            g.drawImage(bead('plain', plain, 22, 22, 11), x - 15, y - 14, 30, 30);
+            const lit = Math.max(gkClamp(at - i, 0, 1), tsb.at === prayerSlot(prayerCount) ? tsb.done : 0);
+            if (lit) { g.globalAlpha = lit; g.drawImage(bead('on', on, 22, 22, 11), x - 15, y - 14, 30, 30); g.globalAlpha = 1; }
+        }
+    }
+    // ═══ END TASBIH ═══
 
     // ═══ LUDO ENGINE — generated from ludo-dev/, do not edit here ═══
     // ═══════════════════════════════════════════════════════════════════
@@ -8163,22 +6870,7 @@
         if (gameLbOpen) toggleGameLeaderboard(gameLbOpen, false);
         switch (currentGame) {
             case 'snake':
-                // Death is a 1.4s animation and the run commits only at its end, in snakeFinalizeDeath.
-                // Tearing the loop down inside that window discards the run — mode high score and XP both —
-                // and a backgrounded tab widens it, since rAF stops. Commit first, then tear down;
-                // snakeFinalizeDeath cancels the frame and arms the restart timer the next lines clear.
-                if (snakeDying) { try { snakeFinalizeDeath(); } catch (_) {} }
-                if (snakeGameRunning) {
-                    snakeGameRunning = false;
-                    snakeGamePaused = false;
-                    snakeDying = false;
-                    if (snakeAnimFrame) { cancelAnimationFrame(snakeAnimFrame); snakeAnimFrame = null; }
-                    snakeAccumulatorMs = 0;
-                }
-                if (snakeRestartTimer) { clearTimeout(snakeRestartTimer); snakeRestartTimer = null; }
-                document.removeEventListener('keydown', handleSnakeKeyPress);
-                document.removeEventListener('visibilitychange', handleSnakeVisibility);
-                toggleSnakeSkinTray(false);
+                leaveSnakeGame();
                 break;
 
             case 'aim':
@@ -8196,13 +6888,7 @@
                 document.removeEventListener('keydown', handleTetrisKey);
                 break;
             case 'breakout':
-                if (breakoutAnimFrame) { cancelAnimationFrame(breakoutAnimFrame); breakoutAnimFrame = null; }
-                breakoutGameRunning = false;
-                if (breakoutCanvas) {
-                    window.removeEventListener('mousemove', handleBreakoutMouseMove);
-                    breakoutCanvas.removeEventListener('touchmove', handleBreakoutTouchMove);
-                    breakoutCanvas.removeEventListener('click', brkHandleClick);
-                }
+                leaveBreakoutGame();
                 break;
             case 'ludo':
                 // cleanupLudoGame cancels ludoAnimFrame, drains the pending loop-timer, detaches both pointer
@@ -8223,13 +6909,7 @@
         // Keystorm (typist-dev/) builds its own panel; Esc and Tab+Enter restart inside it.
         typist: { el: 'typist-root', noControls: true, icon: 'g-typist', title: 'Keystorm', start: () => initKeystorm(), shown: () => ksSyncScoreBtn() },
         tetris: { el: 'tetris-canvas', icon: 'g-tetris', title: 'Tetris', start: () => initTetrisGame() },
-        breakout: { el: 'breakout-canvas', icon: 'g-breakout', title: 'Breakout', start: () => {
-            initBreakoutGame();
-            if (breakoutCanvas) {
-                window.addEventListener('mousemove', handleBreakoutMouseMove);
-                breakoutCanvas.addEventListener('touchmove', handleBreakoutTouchMove, { passive: false });
-            }
-        } },
+        breakout: { el: 'breakout-canvas', icon: 'g-breakout', title: 'Breakout', start: () => initBreakoutGame() },
         // Pool has no controls row (its panel has its own footer), and its title is the switch
         // between 8-Ball Pool and Snooker once the game is there. initLudoGame builds Ludo's panel once,
         // binds its own input and starts the loop.
@@ -8292,7 +6972,7 @@
         g.on = false; g.stop();
     }
     // Each second: a panel that is back on the page starts its game. By gameOpen, which catches what a game throws: the widget's clock runs on this tick.
-    function gameTick() { const g = gameMods[currentGame]; if (g && !g.on) gameOpen(currentGame); }
+    function gameTick() { const g = gameMods[currentGame]; if (g && !g.on) gameOpen(currentGame); if (currentGame === 'prayer') prayerInk(); }
     // The panel until its game is there, or when it cannot come: a line, and what to do about it.
     function gameSay(key, text, note, act, go) {
         const g = GAME_PANELS[key], root = document.getElementById(g.el);
@@ -9808,9 +8488,7 @@
             #total-time-summary .game-score-btn :is(.gsb-score, .gsb-best) { font-size: 11px; opacity: 1; }
             #total-time-summary .game-score-btn .gsb-sep { margin: 0 2px; font-size: 11px; opacity: .5; }
             #total-time-summary :is(.snake-mode-chip .att-ico, .gsb-trophy) { display: none; }
-            #total-time-summary .snake-canvas, #total-time-summary .prayer-panel { border-radius: 12px; }
-            /* Square like the canvases (368 x 368, scaled to the column), not a fixed 368 px tall. */
-            #total-time-summary .prayer-panel { height: auto; aspect-ratio: 1 / 1; }
+            #total-time-summary .snake-canvas { border-radius: 12px; }
             #total-time-summary .snake-game-container { container-type: inline-size; }
             #total-time-summary .snake-game-title { flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
             #total-time-summary .snake-scoreboard { flex-shrink: 0; }
@@ -10461,54 +9139,10 @@
                     color: white;
                 }
 
-                .attendance-summary:not(.retro-theme) .snake-game-over {
-                    background: rgba(255, 255, 255, 0.92);
-                    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-                }
-                .attendance-summary:not(.retro-theme) .snake-game-over h3 {
-                    color: #d63031;
-                }
-                .attendance-summary:not(.retro-theme) .snake-game-over p {
-                    color: rgba(0, 0, 0, 0.7);
-                }
                 .attendance-summary:not(.retro-theme) .snake-game-header {
                     color: rgba(0, 0, 0, 0.85);
                 }
 
-                .attendance-summary:not(.retro-theme) .prayer-panel {
-                    background: linear-gradient(160deg, #f0f2f5 0%, #e8edf4 50%, #f0f2f5 100%);
-                }
-                .attendance-summary:not(.retro-theme) .prayer-panel::before {
-                    background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--aurora-1) 10%, transparent) 0%, transparent 65%);
-                }
-                .attendance-summary:not(.retro-theme) .prayer-screen {
-                    background: rgba(255, 255, 255, 0.75);
-                    border-color: color-mix(in srgb, var(--aurora-1) 22%, transparent);
-                    box-shadow: 0 0 18px color-mix(in srgb, var(--aurora-1) 10%, transparent), inset 0 0 8px rgba(0,0,0,0.04);
-                }
-                .attendance-summary:not(.retro-theme) .prayer-label {
-                    color: #4c5fd5;
-                }
-                .attendance-summary:not(.retro-theme) .prayer-digital {
-                    color: #059669;
-                    text-shadow: 0 0 8px rgba(5,150,105,0.25);
-                }
-                .attendance-summary:not(.retro-theme) .prayer-sublabel {
-                    color: rgba(0,0,0,0.58);
-                }
-                .attendance-summary:not(.retro-theme) .prayer-plus-btn {
-                    box-shadow: 0 4px 14px color-mix(in srgb, var(--aurora-1) 30%, transparent), 0 2px 6px rgba(0,0,0,0.12);
-                }
-                .attendance-summary:not(.retro-theme) .prayer-reset-btn {
-                    border-color: rgba(0,0,0,0.12);
-                    background: rgba(0,0,0,0.05);
-                    color: rgba(0,0,0,0.5);
-                }
-                .attendance-summary:not(.retro-theme) .prayer-reset-btn:hover {
-                    background: rgba(239,68,68,0.12);
-                    color: #dc2626;
-                    border-color: rgba(239,68,68,0.3);
-                }
 
             }
 
@@ -11974,8 +10608,6 @@
                 background: rgba(0, 0, 0, 0.3);
                 border-radius: 12px;
                 display: block;
-                image-rendering: pixelated;
-                box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
             }
 
             .snake-controls {
@@ -12001,39 +10633,6 @@
             .snake-btn:hover {
                 transform: scale(1.05);
                 box-shadow: 0 4px 12px color-mix(in srgb, var(--aurora-1) 40%, transparent);
-            }
-
-            .snake-game-over {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                background: rgba(0, 0, 0, 0.9);
-                padding: 24px;
-                border-radius: 12px;
-                text-align: center;
-                display: none;
-                z-index: 10;
-            }
-
-            .snake-game-over.active {
-                display: block;
-            }
-
-            .snake-game-over h3 {
-                color: #e17055;
-                margin: 0 0 12px 0;
-                font-size: 1.5rem;
-            }
-
-            .snake-game-over p {
-                color: rgba(255, 255, 255, 0.8);
-                margin: 8px 0;
-            }
-
-            .snake-game-over .snake-go-sub {
-                font-size: 0.8rem;
-                color: rgba(255, 255, 255, 0.55);
             }
 
             /* Header has to hold a title, a mode chip and the score button on one
@@ -12328,110 +10927,15 @@
                 box-shadow: 0 4px 12px color-mix(in srgb, var(--aurora-1) 40%, transparent);
             }
 
-            .prayer-panel {
-                width: 100%;
-                height: 368px;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 20px;
-                background: linear-gradient(160deg, #0d1b2a 0%, #1a2744 50%, #0d1b2a 100%);
-                border-radius: 12px;
-                position: relative;
-                overflow: hidden;
-            }
-            .prayer-panel::before {
-                content: '';
-                position: absolute;
-                inset: 0;
-                background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--aurora-1) 15%, transparent) 0%, transparent 65%);
-                pointer-events: none;
-            }
-            .prayer-screen {
-                background: rgba(0, 0, 0, 0.55);
-                border: 1.5px solid color-mix(in srgb, var(--aurora-1) 35%, transparent);
-                border-radius: 14px;
-                padding: 18px 28px 14px;
-                text-align: center;
-                box-shadow: 0 0 24px color-mix(in srgb, var(--aurora-1) 20%, transparent), inset 0 0 12px rgba(0,0,0,0.4);
-                min-width: 220px;
-            }
-            .prayer-label {
-                font-size: 0.65rem;
-                letter-spacing: 0.18em;
-                color: color-mix(in srgb, var(--aurora-1) 75%, transparent);
-                text-transform: uppercase;
-                margin-bottom: 8px;
-                font-family: 'Courier New', monospace;
-            }
-            .prayer-digital {
-                font-family: 'Courier New', 'Lucida Console', monospace;
-                font-size: 3.2rem;
-                font-weight: 700;
-                letter-spacing: 0.08em;
-                color: #4ade80;
-                text-shadow: 0 0 14px rgba(74,222,128,0.65), 0 0 28px rgba(74,222,128,0.25);
-                line-height: 1.2;
-                user-select: none;
-                -webkit-font-smoothing: antialiased;
-                font-variant-numeric: tabular-nums;
-                word-spacing: -0.2em;
-            }
-            .prayer-sublabel {
-                font-size: 0.6rem;
-                color: rgba(255,255,255,0.35);
-                margin-top: 6px;
-                font-family: 'Courier New', monospace;
-                letter-spacing: 0.08em;
-            }
-            .prayer-plus-btn {
-                width: 88px;
-                height: 88px;
-                border-radius: 50%;
-                border: 2.5px solid color-mix(in srgb, var(--aurora-1) 50%, transparent);
-                background: linear-gradient(145deg, var(--aurora-1), var(--aurora-2));
-                color: #fff;
-                font-size: 1.6rem;
-                font-weight: 700;
-                font-family: 'Courier New', monospace;
-                cursor: pointer;
-                box-shadow: 0 4px 18px color-mix(in srgb, var(--aurora-1) 45%, transparent), 0 2px 6px rgba(0,0,0,0.4);
-                transition: transform 0.08s ease, box-shadow 0.08s ease;
-                user-select: none;
-                -webkit-tap-highlight-color: transparent;
-            }
-            .prayer-plus-btn:hover {
-                transform: scale(1.06);
-                box-shadow: 0 6px 24px color-mix(in srgb, var(--aurora-1) 60%, transparent);
-            }
-            .prayer-plus-btn:active,
-            .prayer-plus-btn.prayer-tap-flash {
-                transform: scale(0.94);
-                background: linear-gradient(145deg, #4ade80, #22d3ee);
-                box-shadow: 0 2px 10px rgba(74,222,128,0.55);
-            }
-            .prayer-reset-btn {
-                position: absolute;
-                top: 10px;
-                right: 12px;
-                width: 30px;
-                height: 30px;
-                border-radius: 50%;
-                border: 1.5px solid rgba(255,255,255,0.18);
-                background: rgba(255,255,255,0.07);
-                color: rgba(255,255,255,0.55);
-                font-size: 0.85rem;
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: background 0.2s, color 0.2s;
-            }
-            .prayer-reset-btn:hover {
-                background: rgba(239,68,68,0.25);
-                color: #f87171;
-                border-color: rgba(239,68,68,0.4);
-            }
+            /* The tasbih: beads on a canvas, the count over it, the whole panel a button. The theme's own colours, so no theme needs rules for it. */
+            .prayer-panel { position: relative; width: 100%; aspect-ratio: 1; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--att-inner-b); background: var(--att-inner); color: var(--att-text); overflow: hidden; }
+            .prayer-panel canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: none; }
+            .prayer-tap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0; border: 0; border-radius: inherit; background: none; color: inherit; font: 500 12px 'Sora', system-ui, sans-serif; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+            .prayer-tap b { font-size: 50px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; transition: transform .12s ease; }
+            .prayer-tap:active b { transform: scale(.96); }
+            .prayer-tap span { color: var(--att-muted); }
+            .prayer-tap:focus-visible { outline: 2px solid var(--att-ink); outline-offset: -4px; }
+            #total-time-summary #prayer-reset.is-sure { border-color: var(--att-danger); color: var(--att-danger); }
 
             @keyframes fadeOut {
                 from { opacity: 1; transform: translateY(0); }
@@ -13105,12 +11609,7 @@
                 image-rendering: pixelated;
             }
 
-            #breakout-canvas {
-                border-radius: 12px;
-                box-shadow: 0 0 24px rgba(0, 210, 255, 0.25), 0 0 8px rgba(124, 92, 252, 0.2);
-                display: block;
-                cursor: none;
-            }
+            #breakout-canvas { touch-action: none; }
 
             /* 344 x 416: the board between two player strips. The canvas is see-through and takes its
                ink from color, so the strips follow the theme. */
@@ -13376,16 +11875,6 @@
                 .snake-canvas {
                     background: rgba(0, 0, 0, 0.05);
                 }
-                .snake-game-over {
-                    background: rgba(255, 255, 255, 0.94);
-                    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-                }
-                .snake-game-over h3 {
-                    color: #d63031;
-                }
-                .snake-game-over p {
-                    color: rgba(0, 0, 0, 0.7);
-                }
                 .snake-btn {
                     box-shadow: 0 2px 8px rgba(0,0,0,0.12);
                 }
@@ -13409,40 +11898,6 @@
                     color: #fff;
                 }
 
-                .prayer-panel {
-                    background: linear-gradient(160deg, #f0f2f5 0%, #e8edf4 50%, #f0f2f5 100%);
-                }
-                .prayer-panel::before {
-                    background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--aurora-1) 8%, transparent) 0%, transparent 65%);
-                }
-                .prayer-screen {
-                    background: rgba(255, 255, 255, 0.80);
-                    border-color: color-mix(in srgb, var(--aurora-1) 20%, transparent);
-                    box-shadow: 0 0 14px color-mix(in srgb, var(--aurora-1) 8%, transparent), inset 0 0 6px rgba(0,0,0,0.03);
-                }
-                .prayer-label {
-                    color: #4c5fd5;
-                }
-                .prayer-digital {
-                    color: #059669;
-                    text-shadow: 0 0 6px rgba(5,150,105,0.20);
-                }
-                .prayer-sublabel {
-                    color: rgba(0, 0, 0, 0.58);
-                }
-                .prayer-plus-btn {
-                    box-shadow: 0 4px 14px color-mix(in srgb, var(--aurora-1) 25%, transparent), 0 2px 6px rgba(0,0,0,0.10);
-                }
-                .prayer-reset-btn {
-                    border-color: rgba(0, 0, 0, 0.10);
-                    background: rgba(0, 0, 0, 0.04);
-                    color: rgba(0, 0, 0, 0.45);
-                }
-                .prayer-reset-btn:hover {
-                    background: rgba(239,68,68,0.10);
-                    color: #dc2626;
-                    border-color: rgba(239,68,68,0.25);
-                }
 
                 .attendance-summary:not(.retro-theme) .pool-color-swatch {
                     border-color: rgba(0, 0, 0, 0.15);
@@ -13778,9 +12233,7 @@ ${BIZ} .settings-modal{--att-accent:#1565C0;--att-on-accent:#FFFFFF}
 ${BIZ} .settings-tab.is-active{background:#ECEEF2;border-color:transparent;color:#1D2939}
 ${BIZ_W},${BIZ_W} *{font-family:'Segoe UI',Roboto,Arial,sans-serif!important}
 .attendance-summary.biz-theme .ws-card{border-radius:6px}
-.attendance-summary.biz-theme :is(.settings-button,.developer-info,.prayer-label){color:#56606F}
-.attendance-summary.biz-theme .prayer-plus-btn{background:#1565C0;border-color:#1565C0;box-shadow:none}
-.attendance-summary.biz-theme .prayer-screen{border-color:#DDE1E7;box-shadow:none}
+.attendance-summary.biz-theme :is(.settings-button,.developer-info){color:#56606F}
 .attendance-summary.biz-theme .snake-skin-card.active{border-color:#1565C0;box-shadow:inset 0 0 0 1px #1565C0}
 .attendance-summary.biz-theme :is(.snake-canvas,#breakout-canvas,#ludo-canvas){box-shadow:none}
 .attendance-summary.biz-theme :is(.emoji-display,.progress-bar,.modern-table tr,.settings-button,.developer-info,.pip-button,.game-switch-btn):hover{transform:none!important}
@@ -13817,7 +12270,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     // control bar; its close button, Escape or a click outside shuts it.
     const ATT_ABOUT_GAMES = [['g-snake', 'Snake', '3 modes, 12 stages, golden bite, 5 skins'], ['g-pool', 'Pool', '8-Ball, 9-Ball, Snooker and Quick Fire, 4 CPU tiers, tournaments, 10 cues'],
         ['g-typist', 'Keystorm', 'Text &amp; code typing, 3 tiers, ghost race, weak-key drills'], ['g-aim', 'Shooting Range', '3 timed courses, a firing line and a quick draw, in 3D'],
-        ['g-tasbih', 'Tasbih', 'Digital prayer counter with memory'], ['g-ludo', 'Ludo', 'Ludo Star rules, 2–4 players: CPUs, one screen or online tables'],
+        ['g-tasbih', 'Tasbih', 'A strand of 33 beads that keeps the count'], ['g-ludo', 'Ludo', 'Ludo Star rules, 2–4 players: CPUs, one screen or online tables'],
         ['g-tetris', 'Tetris', '7-bag + next piece, ghost, wall kicks'], ['g-breakout', 'Breakout', '11 powerups, multi-ball, combo system'],
         ['g-board', 'Leaderboard', 'Team by total XP, finds you; per-game boards']];
     function attAboutClose(about, focus) {
@@ -14787,7 +13240,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             switch (currentGame) {
                 case 'snake': return snakeGameRunning && !snakeGamePaused;
                 case 'tetris': return tetrisGameRunning && !tetrisGameOver;
-                case 'breakout': return breakoutGameRunning && !breakoutGameOver;
+                case 'breakout': return brkS.on && !brkS.paused;
                 case 'pool': case 'aim': return !!gameMods[currentGame] && gameMods[currentGame].live();
                 case 'typist': return ksS.phase === 'run' && !ksS.paused;
                 case 'ludo': return ludoStarted && !ludoGameOver;
@@ -15462,7 +13915,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                             ${gameScoreBtn('ludo', 'ludo-wins')}
                         </div>
                         <div id="prayer-scoreboard" class="snake-scoreboard" style="display: none;">
-                            <span class="snake-score">${attIcon('g-tasbih')} Count: <span id="prayer-hdr-count">0</span></span>
+                            <span class="snake-score">Rounds <span id="prayer-hdr-count">0</span></span>
                         </div>
                     </div>
 
@@ -15472,7 +13925,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <div id="typist-root" class="typist-root" style="display: none;"></div>
 
                     <canvas id="tetris-canvas" class="snake-canvas" width="368" height="368" style="display:none;"></canvas>
-                    <canvas id="breakout-canvas" class="snake-canvas" width="368" height="368" style="display:none; cursor:none;"></canvas>
+                    <canvas id="breakout-canvas" class="snake-canvas" width="368" height="368" style="display:none;"></canvas>
                     <!-- 8-Ball Pool: ATCPool.js builds the cards, the table and the footer in here. -->
                     <div id="pool-root" class="pool-root" style="display:none;"></div>
                     <!-- Ludo: the board, its menu sheet, online reactions and buttons; ⛶ Max moves the lot. -->
@@ -15494,13 +13947,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <div id="aim-root" class="aim-root" style="display: none;"></div>
 
                     <div id="prayer-panel" class="prayer-panel" style="display: none;">
-                        <div class="prayer-screen">
-                            <div class="prayer-label">TASBIH COUNTER</div>
-                            <div id="prayer-count-display" class="prayer-digital">000000</div>
-                            <div class="prayer-sublabel">tap +1 to count dhikr</div>
-                        </div>
-                        <button class="prayer-plus-btn" onclick="window.prayerIncrementBtn()">+1</button>
-                        <button class="prayer-reset-btn" onclick="window.prayerResetBtn()" title="Reset counter" aria-label="Reset counter">${attIcon('reset')}</button>
+                        <canvas id="prayer-beads" width="368" height="368"></canvas>
+                        <button type="button" class="prayer-tap" onclick="window.prayerIncrementBtn(1)" aria-label="Count one"><b id="prayer-count-display">0</b><span id="prayer-round">0 of 33</span></button>
                     </div>
 
                     <div id="snake-controls" class="snake-controls">
@@ -15523,22 +13971,19 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     </div>
 
                     <div id="breakout-controls" class="snake-controls" style="display: none;">
-                        <button class="snake-btn is-primary" onclick="window.startBreakoutGameBtn()">${attIcon('play')} Play</button>
+                        <button id="breakout-play" class="snake-btn is-primary" onclick="window.startBreakoutGameBtn()">Play</button>
                         <button class="snake-btn" onclick="window.resetBreakoutGameBtn()">${attIcon('reset')} Reset</button>
                     </div>
 
                     <!-- Pool has no controls row: its footer is part of the panel. -->
                     <div id="pool-controls" class="snake-controls" style="display: none;"></div>
 
-                    <!-- Prayer Counter Controls (empty — interaction is on the panel itself) -->
-                    <div id="prayer-controls" class="snake-controls" style="display: none;"></div>
-
-                    <div id="snake-game-over" class="snake-game-over">
-                        <h3>Game Over!</h3>
-                        <p>Final Score: <span class="final-score">0</span></p>
-                        <p class="snake-go-sub"></p>
-                        <p>Auto restarting...</p>
+                    <!-- The tasbih: the whole panel counts one. -->
+                    <div id="prayer-controls" class="snake-controls" style="display: none;">
+                        <button class="snake-btn" onclick="window.prayerIncrementBtn(-1)">Undo one</button>
+                        <button id="prayer-reset" class="snake-btn" onclick="window.prayerResetBtn()">Reset</button>
                     </div>
+
                 </div>
 
 
@@ -15695,7 +14140,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                         case '7': window.switchGame('pool'); break;
                         case '9': window.switchGame('ludo'); break;
                         case 'p': case 'P':
-                            if (currentGame === 'snake' && snakeGameRunning) pauseSnakeGame();
+                            if (currentGame === 'snake') pauseSnakeGame(); else if (currentGame === 'breakout') brkPause(!brkS.paused);
                             break;
                         case 'Escape':
                             switch(currentGame) {
@@ -15773,7 +14218,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             return s;
         };
         window.ludoDiceReset = () => ludoDiceReset();
-        window.prayerIncrementBtn = prayerIncrement;
+        window.prayerIncrementBtn = step => prayerIncrement(step);
         window.prayerResetBtn = prayerReset;
         // Game Mode lock: every game entry point on window does nothing while locked.
         ['snakePlayPause', 'resetSnake', 'cycleSnakeModeBtn', 'toggleSnakeSkinTrayBtn', 'switchGame',

@@ -38,7 +38,9 @@ Plus is a per-browser licence (or a login on the leaderboard). Everything below 
 | Shooting Range | three timed courses, a firing line, a long range with two sniper rifles and a quick draw, in first-person 3D |
 | Keystorm (typing) | Text and Code × Easy, Normal, Hard; ghosts, weak-key drills |
 | Ludo | vs CPU (adaptive), 2–4 player hot-seat |
-| Tetris, Breakout | one mode each |
+| Breakout | eight walls that come round again harder; ten power-ups; mouse, touch or keys |
+| Tetris | one mode |
+| Tasbih | a strand of 33 beads that keeps the count; no score |
 
 - **XP and levels**: XP for each hour worked and for play. Levels carry an office title: Intern, Associate, Specialist, Senior, Lead, Principal, Director, VP, Partner.
 - **Achievements**: 44 to earn.
