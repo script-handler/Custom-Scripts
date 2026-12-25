@@ -7,7 +7,7 @@
     //   rvHurt, rvCut, rvBoom   what a hit does; the knife; a blast
     //   rvPlace                 where one comes back
     // Kills to win, by the size of the bigger side; how long at most; s before it begins; how long one is out, how much longer while every place is watched, how long safe when he is back; s without a hit until health returns, and how fast; from when on a game counts; how long a side may be empty; when the first box comes down, and how long after one is gone the next.
-    const RV_TO = [15, 15, 20, 25, 30], RV_TIME = 480, RV_WAIT = 3, RV_BACK = 4, RV_MORE = 2, RV_SAFE = 2, RV_HP = 100, RV_REST = [6, 4], RV_COUNTS = 120, RV_EMPTY = 15, RV_AIR = [40, 75], RV_PICK = ['smg', 'shotgun', 'rifle'], RV_OTHER = { red: 'blue', blue: 'red' };
+    const RV_TO = [20, 20, 30, 35, 40], RV_TIME = 480, RV_WAIT = 3, RV_BACK = 4, RV_MORE = 2, RV_SAFE = 2, RV_HP = 100, RV_REST = [6, 4], RV_COUNTS = 120, RV_EMPTY = 15, RV_AIR = [40, 75], RV_PICK = ['smg', 'shotgun', 'rifle'], RV_OTHER = { red: 'blue', blue: 'red' };
     // What a gun does to a person: its RG_GUNS.hurt times the first number, a head times the second, a leg times the third; range: in place of its own. The knife: from the front, from behind. A grenade: of RX_BLAST's.
     const RV_GUNS = { smg: { k: 0.86, head: 2.3, leg: 0.85 }, rifle: { k: 0.44, head: 5.2, leg: 0.85 }, shotgun: { k: 0.24, head: 1.3, leg: 0.9, range: [5, 13, 0.25] }, pistol: { k: 0.82, head: 2.2, leg: 0.85 }, saw: { k: 0.5, head: 3.6, leg: 0.85 }, bolt: { k: 0.62, head: 3, leg: 0.6 }, lynx: { k: 0.36, head: 3, leg: 0.7 } }, RV_KNIFE = [50, 100], RV_BLAST = 0.36;
 
@@ -15,7 +15,7 @@
     // state: up; dead: he lies there, and is back in p.back s; gone: he has left. p.safe: s in which nothing hurts him; p.wait: s till he may move; p.pick: the gun he comes back with.
     function rvNew(w, rnd, o = {}) { const m = { kind: 'teams', w, o, rnd, players: [], t: 0, acc: 0, score: { red: 0, blue: 0 }, to: RV_TO[1], left: RV_TIME, sudden: false, calm: RV_WAIT, empty: { red: 0, blue: 0 }, win: null, over: false, foes: [], hats: [], ways: { redo() {} }, boom: rvBoom }; rxNew(m); rlNew(m); m.air = RV_AIR[0]; return m; }
     function rvJoin(m, p, seat, side) {
-        Object.assign(p, { match: m, seat, side, state: 'up', hp: RV_HP, most: RV_HP, sore: 0, back: 0, safe: 0, wait: m.calm > 0 ? m.calm : 0, pick: 'smg', guns: {}, cards: {}, hand: null, draws: 0, won: false, blown: 0, tally: { kills: 0, deaths: 0, heads: 0 } }); rxJoin(p); m.players = m.players.filter(q => q.seat !== seat).concat(p).sort((a, b) => a.seat - b.seat); m.to = Math.max(m.to, RV_TO[Math.max(...['red', 'blue'].map(s => rvSide(m, s).length))] || 30);
+        Object.assign(p, { match: m, seat, side, state: 'up', hp: RV_HP, most: RV_HP, sore: 0, back: 0, safe: 0, wait: m.calm > 0 ? m.calm : 0, pick: 'smg', guns: {}, cards: {}, hand: null, draws: 0, won: false, blown: 0, tally: { kills: 0, deaths: 0, heads: 0 } }); rxJoin(p); m.players = m.players.filter(q => q.seat !== seat).concat(p).sort((a, b) => a.seat - b.seat); m.to = Math.max(m.to, RV_TO[Math.max(...['red', 'blue'].map(s => rvSide(m, s).length))] || 40);
         rvSet(p, rvPlace(m, p)); rvArm(p); if (m.t > 0) Object.assign(p, { state: 'dead', back: RV_BACK, act: { k: 'dead', t: 0, T: 99 } }); return p;    // late: he waits out one return
     }
     const rvSide = (m, side) => m.players.filter(p => p.side === side && p.state !== 'gone'), rvUp = p => p.state === 'up' && !p.away;

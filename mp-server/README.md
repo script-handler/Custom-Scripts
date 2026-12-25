@@ -78,7 +78,7 @@ The same server, address and connection. In the Shooting Range's menu pick **Zom
 Red against blue, at tables on the same server. In the Shooting Range's menu pick the tab **Teams**.
 
 - **Sides:** 1 to 4 on each, any split; the smaller side gets no help. Take a seat on either side; the host starts once each side has somebody. A free seat can also be taken while they play: you come in after one return, 4 seconds.
-- **Winning:** first to 15, 20, 25 or 30 kills, by the size of the bigger side. After 8 minutes the side that leads; at a tie the next kill. When a side is empty the other has won if at least 2 minutes were played; before that it does not count.
+- **Winning:** first to 20, 30, 35 or 40 kills, by the size of the bigger side. After 8 minutes the side that leads; at a tie the next kill. When a side is empty the other has won if at least 2 minutes were played; before that it does not count.
 - **Ammunition:** you come back with part of a full bag. The fallen leave a pack, and from the 40th second on a box comes down by parachute between the sides, the next one 75 seconds after the last is gone. Whoever opens it (hold **E**) gets a special gun and fills his bag; his side gets a little.
 - **Hits:** the server decides them, with everybody put back to where the shooter saw him, by up to 0.45 seconds: what you hit on your screen counts.
 - **The map:** `aim-dev/range-yard.js`. Without it the server plays squads only, and says so when it starts.

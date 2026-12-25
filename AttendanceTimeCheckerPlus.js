@@ -509,9 +509,9 @@
     const TASKS = [[[1, 'Play any game', G], [2, 'Work 2 hours', Hr, 1], [3, 'Play 3 games', G]], [[5, 'Play 5 games', G], [1, 'Win a Ludo game', () => lsInt('ludoGamesWon') + ((lsJSON('ludoNetRecord', {}) || {}).wins || 0)], [5, 'Work 5 hours', Hr, 1]],
         [[2, 'Win 2 cue games', () => lsInt('poolGamesWon')], [1, 'Finish your full shift', () => dayE().s ? 1 : 0, 1], [10, 'Play 10 games', G]]];
     const todayTasks = () => { const day = attendanceDay().toDateString(), h = [...day].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), t = TASKS.map((l, i) => l[(h >>> i * 3) % l.length]); t.day = day; return t; };
-    // A cloud restore raises the counters: the bases rise with them, so no task completes on load.
+    // A cloud restore moves the counters: the bases move with them, so what was played on another PC ends no task here. No task is looked at meanwhile.
     let tkIn = 0; const tasksKeep = f => { if (tkIn) return f(); const t = todayTasks(), pre = t.map(x => x[2]()); tkIn = 1;
-        try { return f(); } finally { tkIn = 0; const ds = lsJSON('atcDaily', {}); if (ds.day === t.day && Array.isArray(ds.base)) { t.forEach((x, i) => { if (!x[3]) ds.base[i] += Math.max(0, x[2]() - pre[i]); }); localStorage.setItem('atcDaily', JSON.stringify(ds)); } } };
+        try { return f(); } finally { tkIn = 0; const ds = lsJSON('atcDaily', {}); if (ds.day === t.day && Array.isArray(ds.base)) { t.forEach((x, i) => { if (!x[3]) ds.base[i] += x[2]() - pre[i]; }); localStorage.setItem('atcDaily', JSON.stringify(ds)); } } };
     function lsInt(key, fallback = 0) { const n = parseInt(localStorage.getItem(key), 10); return Number.isFinite(n) ? n : fallback; }
     // A whole number kept under one key, as [load, save].
     const lsIntStore = key => [() => lsInt(key), n => localStorage.setItem(key, String(n))];
@@ -1217,7 +1217,7 @@
     // is dropped: attendance XP stands at the higher side, the ledger (syncLedger) goes on top.
     // { restored: the cloud brought something, upload: this browser holds what the gist lacks }.
     const SYNC_DAY_FIELDS = ['consecutiveDays', 'lastAttendanceDate', 'lastShiftCompletedDate', 'lastStreakBonusDate', 'hadStreakReset', 'todayKey', 'todayHours', 'lastHourTracked', 'milestonesReached', 'dayLog'];
-    function cloudReconcile(c) { return tasksKeep(() => cloudReconcileRaw(c)); }
+    function cloudReconcile(c) { const r = tasksKeep(() => cloudReconcileRaw(c)); if (r.restored) try { updateXPDisplay(); updatePrayerDisplay(); } catch (_) {} return r; }
     function cloudReconcileRaw(c) {
         if (!c || typeof c.totalXP !== 'number' || !xpSystemReady) return { restored: false, upload: false };
         const l = syncLedger(), ids = Array.isArray(c.syncIds) ? c.syncIds : [], sum = o => Object.values(o).reduce((a, b) => a + b, 0), num = v => parseInt(v, 10) || 0;
@@ -1253,7 +1253,6 @@
             raiseLongestStreak();
             saveUserXP(userXP);
             localStorage.setItem('poolCueRecord', JSON.stringify(cue));
-            try { updateXPDisplay(); updatePrayerDisplay(); } catch (_) {}
             showXPNotification(gain > 0 ? `Restored ${gain.toLocaleString()} XP from the cloud` : 'Progress restored from the cloud', 'achievement', 'f-cloud');
         }
         localStorage.setItem(SYNC_LEDGER_KEY, JSON.stringify(l));
@@ -3032,7 +3031,7 @@
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
     const GAME_FILES = {
         pool: { file: 'ATCPool.js', v: '8f7bbe44751a', fit: 'd65c44fb' },
-        aim: { file: 'ATCRange.js', v: 'bd715bd4e068', fit: '18c3b8b5' }
+        aim: { file: 'ATCRange.js', v: 'e28599e458cc', fit: '8cf72d82' }
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -8778,6 +8777,19 @@
         }
     }
 
+    // Today's tasks: pays the ones that are done, and draws them. Done is what the count says; ds.done only keeps one from being paid twice.
+    function showTasks($) {
+        const tk = todayTasks(), ds = lsJSON('atcDaily', {});
+        if (ds.day !== tk.day || !Array.isArray(ds.done)) Object.assign(ds, { day: tk.day, base: tk.map(t => t[3] ? 0 : t[2]()), done: [0, 0, 0] });
+        const pr = tk.map((t, i) => t[3] && ds.done[i] ? t[0] : Math.min(t[0], Math.max(0, t[2]() - ds.base[i]))), dn = tk.map((t, i) => pr[i] >= t[0]);
+        tk.forEach((t, i) => { if (pr[i] < t[0] || ds.done[i]) return; ds.done[i] = 1; localStorage.setItem('atcDaily', JSON.stringify(ds)); // saved first: never paid twice
+            userXP.currentXP += TASK_XP[i]; userXP.totalXP += TASK_XP[i]; checkLevelUp(); saveUserXP(userXP); showXPNotification(`Task done: ${t[1]}! +${TASK_XP[i]} XP`, 'milestone', 'f-ach'); });
+        if (localStorage.getItem('atcDaily') !== JSON.stringify(ds)) localStorage.setItem('atcDaily', JSON.stringify(ds));
+        const tb = $('xp-daily'), tp = $('xp-tasks'), tkk = tk.day + pr;
+        if (tb && tb.dataset.k !== tkk) { tb.dataset.k = tkk; tb.innerHTML = `<span>Today's tasks</span><span class="xp-tasks-dots">${dn.map(d => `<i${d ? ' class="on"' : ''}></i>`).join('')}</span><b>${dn.filter(Boolean).length}/3</b>`;
+            if (tp) tp.innerHTML = `<div class="xp-tasks-h"><div><b>Today's tasks</b><span>New every day · up to 1,000 XP</span></div><button type="button" popovertarget="xp-tasks" popovertargetaction="hide" aria-label="Close">✕</button></div>`
+                + tk.map((t, i) => `<div class="xp-task${dn[i] ? ' is-done' : ''}"><div><b>${t[1]}</b><span>${['Easy', 'Medium', 'Hard'][i]} · +${TASK_XP[i]} XP</span></div><div class="xp-task-bar" role="progressbar" aria-label="${t[1]}" aria-valuemin="0" aria-valuemax="${t[0]}" aria-valuenow="${pr[i]}"><i style="width:${pr[i] / t[0] * 100}%"></i></div><small>${dn[i] ? 'Done ✓' : pr[i] + ' / ' + t[0]}</small></div>`).join(''); }
+    }
     // Work Rewards. Called every tick through awardXP(), so each value is written only when it changed.
     function updateXPDisplay() {
         const $ = id => document.getElementById(id), put = (id, v, p = 'textContent') => { const el = $(id); if (el && el[p] !== String(v)) el[p] = v; };
@@ -8811,16 +8823,7 @@
             box.querySelectorAll('button').forEach(b => { b.onclick = () => openAchievementsModal(); });
         }
 
-        const tk = todayTasks(), ds = lsJSON('atcDaily', {}); // today's tasks
-        if (ds.day !== tk.day || !Array.isArray(ds.done)) Object.assign(ds, { day: tk.day, base: tk.map(t => t[3] ? 0 : t[2]()), done: [0, 0, 0] });
-        const pr = tk.map((t, i) => Math.min(t[0], Math.max(0, t[2]() - ds.base[i])));
-        tk.forEach((t, i) => { if (pr[i] < t[0] || ds.done[i]) return; ds.done[i] = 1; localStorage.setItem('atcDaily', JSON.stringify(ds)); // saved first: never paid twice
-            userXP.currentXP += TASK_XP[i]; userXP.totalXP += TASK_XP[i]; checkLevelUp(); saveUserXP(userXP); showXPNotification(`Task done: ${t[1]}! +${TASK_XP[i]} XP`, 'milestone', 'f-ach'); });
-        if (localStorage.getItem('atcDaily') !== JSON.stringify(ds)) localStorage.setItem('atcDaily', JSON.stringify(ds));
-        const tb = $('xp-daily'), tp = $('xp-tasks'), tkk = tk.day + pr + ds.done;
-        if (tb && tb.dataset.k !== tkk) { tb.dataset.k = tkk; tb.innerHTML = `<span>Today's tasks</span><span class="xp-tasks-dots">${ds.done.map(d => `<i${d ? ' class="on"' : ''}></i>`).join('')}</span><b>${ds.done.filter(Boolean).length}/3</b>`;
-            if (tp) tp.innerHTML = `<div class="xp-tasks-h"><div><b>Today's tasks</b><span>New every day · up to 1,000 XP</span></div><button type="button" popovertarget="xp-tasks" popovertargetaction="hide" aria-label="Close">✕</button></div>`
-                + tk.map((t, i) => `<div class="xp-task${ds.done[i] ? ' is-done' : ''}"><div><b>${t[1]}</b><span>${['Easy', 'Medium', 'Hard'][i]} · +${TASK_XP[i]} XP</span></div><div class="xp-task-bar" role="progressbar" aria-label="${t[1]}" aria-valuemin="0" aria-valuemax="${t[0]}" aria-valuenow="${pr[i]}"><i style="width:${pr[i] / t[0] * 100}%"></i></div><small>${ds.done[i] ? 'Done ✓' : pr[i] + ' / ' + t[0]}</small></div>`).join(''); }
+        if (!tkIn) showTasks($);
         const ms = $('xp-next-milestone');
         if (ms) {
             const f = achShiftH() / 8, next = [2, 4, 6, 8].find(h => h * f > userXP.todayHours);

@@ -175,12 +175,12 @@ const EXPORTS = `
         ludoBlockRings, ludoLegalMoves, ludoStepToRing, ludoSeat, ludoResetTokens,
         toggleGameMaxModal, awardGameXP, checkGameAchievements,
         revalidateAchievements, collectGameBests, buildPlayerSnapshot,
-        applyPlayerRecordToLocal, ACHIEVEMENTS, ACHIEVEMENT_XP, achTier, achMedal, achRarestFirst,
+        applyPlayerRecordToLocal, cloudReconcile, todayTasks, updateXPDisplay, ACHIEVEMENTS, ACHIEVEMENT_XP, achTier, achMedal, achRarestFirst,
         collectGameModeBests, applySnakeModeBests, LB_BOARDS,
         ACCOUNT_KEYS, RG_LIST, gameMods, achOn, lbBoardRowsHtml, atcGamePlaying,
         set board(v) { leaderboardData = v; }, set me(v) { lbClientId = v; }, set game(v) { currentGame = v; },
         AC_MAX_XP_PER_GAME, LUDO_CANVAS_W, LUDO_CANVAS_H, LUDO_SAFE_RING,
-        get userXP() { return userXP; },
+        get userXP() { return userXP; }, get ready() { return xpSystemReady; }, set ready(v) { xpSystemReady = v; },
         get prefs() { return userPreferences; },
         get phase() { return ludoPhase; },
         get legal() { return ludoLegal; },
@@ -337,6 +337,20 @@ store.poolCueRecord = JSON.stringify({ ember: 4, malachite: 9 });
 H.applyPlayerRecordToLocal(cueSnap);
 const cues = JSON.parse(store.poolCueRecord);
 ok('restore keeps each cue\'s highest win count', cueSnap.poolCueRecord.ember === 12 && cues.ember === 12 && cues.crown === 3 && cues.malachite === 9, store.poolCueRecord);
+
+// Today's tasks and the cloud: what was played on another PC is not played here today. Whatever the day's three tasks are, the record brings enough to end them.
+{
+    makeEl('xp-daily'); makeEl('xp-tasks'); const x = H.userXP, tk = H.todayTasks(), count = tk.map(t => !t[3]), at = () => JSON.parse(store.atcDaily), left = () => tk.map((t, i) => (count[i] ? t[2]() - at().base[i] : 0)).join(), rows = () => elements['xp-tasks'].innerHTML.split(/(?=<div class="xp-task(?: is-done)?">)/).slice(1).map(h => [/^<div class="xp-task is-done/.test(h), /Done ✓/.test(h), Math.round(+/width:([\d.]+)%/.exec(h)[1])]);
+    const open = over => { store.atcDaily = JSON.stringify(Object.assign({ day: tk.day, base: tk.map(t => (t[3] ? 0 : t[2]())), done: [0, 0, 0] }, over)); }, record = more => Object.assign(H.buildPlayerSnapshot(), more), agree = () => rows().length === 3 && rows().every(r => r[0] === r[1] && r[1] === (r[2] === 100));
+    const ready = H.ready; H.ready = true; delete store.atc_sync_ledger; x.gameSessions = Math.max(20, x.gameSessions || 0); open(); x.gameSessions += tk.some((t, i) => count[i] && t[0] < 3) ? 0 : 2; const was = left();
+    const c = record({ totalXP: x.totalXP + 900, gameSessions: x.gameSessions + 30 }); c.gameBests = Object.assign({}, c.gameBests, { pool: (c.gameBests.pool || 0) + 9, ludo: (c.gameBests.ludo || 0) + 9 });
+    const paid = at().done.join(); H.cloudReconcile(c); ok('a record from the cloud ends no task', at().done.filter((d, i) => count[i] && d).length === 0 && left() === was, JSON.stringify([tk.map(t => t[1]), paid, at(), left(), was]));
+    ok('…pays nothing for one', x.totalXP === c.totalXP, x.totalXP + ' against ' + c.totalXP); ok('…and "Done" and the bar say the same', agree(), JSON.stringify(rows()));
+    H.applyPlayerRecordToLocal(record({ gameSessions: x.gameSessions - 10 })); ok('one that lowers the count leaves today\'s as it is', left() === was, left());
+    // A day on which the old fault struck: done and paid, but not played.
+    open({ done: [1, 1, 1] }); H.updateXPDisplay(); ok('a task given too early shows how far you really are', rows().every((r, i) => !count[i] || (!r[1] && r[2] === 0)) && agree(), JSON.stringify(rows()));
+    const xp = x.totalXP; open({ done: [1, 1, 1], base: tk.map(t => (t[3] ? 0 : t[2]() - t[0])) }); H.updateXPDisplay(); ok('…and ends when you are there, not paid twice', rows().every((r, i) => !count[i] || r[1]) && agree() && x.totalXP === xp, JSON.stringify(rows())); H.ready = ready;
+}
 
 // A corrupt value reads as its default: the snapshot and the restore carry on.
 Object.assign(store, { poolRecord: '{bad', snookerRecord: 'nope', rangeBests: '{', prayerCount: 'x', userXP: '{' });

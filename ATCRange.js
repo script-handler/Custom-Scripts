@@ -1,4 +1,4 @@
-// ATC game file · aim · fit 18c3b8b5 · made by tools/games.js from aim-dev/ and pool-dev/: edit there, not here.
+// ATC game file · aim · fit 8cf72d82 · made by tools/games.js from aim-dev/ and pool-dev/: edit there, not here.
 // The widget (AttendanceTimeCheckerPlus.js) fetches this when the game's panel opens and runs it inside its own scope: what the game asks
 // of the widget it calls by its plain name; what the widget may call is the answer at the end.
 (() => {
@@ -7482,7 +7482,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     //   rvHurt, rvCut, rvBoom   what a hit does; the knife; a blast
     //   rvPlace                 where one comes back
     // Kills to win, by the size of the bigger side; how long at most; s before it begins; how long one is out, how much longer while every place is watched, how long safe when he is back; s without a hit until health returns, and how fast; from when on a game counts; how long a side may be empty; when the first box comes down, and how long after one is gone the next.
-    const RV_TO = [15, 15, 20, 25, 30], RV_TIME = 480, RV_WAIT = 3, RV_BACK = 4, RV_MORE = 2, RV_SAFE = 2, RV_HP = 100, RV_REST = [6, 4], RV_COUNTS = 120, RV_EMPTY = 15, RV_AIR = [40, 75], RV_PICK = ['smg', 'shotgun', 'rifle'], RV_OTHER = { red: 'blue', blue: 'red' };
+    const RV_TO = [20, 20, 30, 35, 40], RV_TIME = 480, RV_WAIT = 3, RV_BACK = 4, RV_MORE = 2, RV_SAFE = 2, RV_HP = 100, RV_REST = [6, 4], RV_COUNTS = 120, RV_EMPTY = 15, RV_AIR = [40, 75], RV_PICK = ['smg', 'shotgun', 'rifle'], RV_OTHER = { red: 'blue', blue: 'red' };
     // What a gun does to a person: its RG_GUNS.hurt times the first number, a head times the second, a leg times the third; range: in place of its own. The knife: from the front, from behind. A grenade: of RX_BLAST's.
     const RV_GUNS = { smg: { k: 0.86, head: 2.3, leg: 0.85 }, rifle: { k: 0.44, head: 5.2, leg: 0.85 }, shotgun: { k: 0.24, head: 1.3, leg: 0.9, range: [5, 13, 0.25] }, pistol: { k: 0.82, head: 2.2, leg: 0.85 }, saw: { k: 0.5, head: 3.6, leg: 0.85 }, bolt: { k: 0.62, head: 3, leg: 0.6 }, lynx: { k: 0.36, head: 3, leg: 0.7 } }, RV_KNIFE = [50, 100], RV_BLAST = 0.36;
 
@@ -7490,7 +7490,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     // state: up; dead: he lies there, and is back in p.back s; gone: he has left. p.safe: s in which nothing hurts him; p.wait: s till he may move; p.pick: the gun he comes back with.
     function rvNew(w, rnd, o = {}) { const m = { kind: 'teams', w, o, rnd, players: [], t: 0, acc: 0, score: { red: 0, blue: 0 }, to: RV_TO[1], left: RV_TIME, sudden: false, calm: RV_WAIT, empty: { red: 0, blue: 0 }, win: null, over: false, foes: [], hats: [], ways: { redo() {} }, boom: rvBoom }; rxNew(m); rlNew(m); m.air = RV_AIR[0]; return m; }
     function rvJoin(m, p, seat, side) {
-        Object.assign(p, { match: m, seat, side, state: 'up', hp: RV_HP, most: RV_HP, sore: 0, back: 0, safe: 0, wait: m.calm > 0 ? m.calm : 0, pick: 'smg', guns: {}, cards: {}, hand: null, draws: 0, won: false, blown: 0, tally: { kills: 0, deaths: 0, heads: 0 } }); rxJoin(p); m.players = m.players.filter(q => q.seat !== seat).concat(p).sort((a, b) => a.seat - b.seat); m.to = Math.max(m.to, RV_TO[Math.max(...['red', 'blue'].map(s => rvSide(m, s).length))] || 30);
+        Object.assign(p, { match: m, seat, side, state: 'up', hp: RV_HP, most: RV_HP, sore: 0, back: 0, safe: 0, wait: m.calm > 0 ? m.calm : 0, pick: 'smg', guns: {}, cards: {}, hand: null, draws: 0, won: false, blown: 0, tally: { kills: 0, deaths: 0, heads: 0 } }); rxJoin(p); m.players = m.players.filter(q => q.seat !== seat).concat(p).sort((a, b) => a.seat - b.seat); m.to = Math.max(m.to, RV_TO[Math.max(...['red', 'blue'].map(s => rvSide(m, s).length))] || 40);
         rvSet(p, rvPlace(m, p)); rvArm(p); if (m.t > 0) Object.assign(p, { state: 'dead', back: RV_BACK, act: { k: 'dead', t: 0, T: 99 } }); return p;    // late: he waits out one return
     }
     const rvSide = (m, side) => m.players.filter(p => p.side === side && p.state !== 'gone'), rvUp = p => p.state === 'up' && !p.away;
@@ -7677,7 +7677,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
             // Eight seats, the first four red; one without a name is free.
             const of = s => T.seats.map((q, i) => [q, i]).filter(([q]) => q && q.side === s), n = s => of(s).filter(([q]) => q.name).length, a = n('red'), b = n('blue'), host = T.you === T.host, big = Math.max(a, b), ready = a > 0 && b > 0;
             const half = s => '<section class="is-' + s + '"><b>' + RA_NAME[s] + '</b><ul>' + of(s).filter(([q]) => q.name).map(([q, i]) => '<li' + (i === T.you ? ' class="is-you"' : '') + '>' + ryEsc(q.name) + (q.state === 'away' ? ' <small>away</small>' : i === T.host ? ' <small>host</small>' : '') + '</li>').join('') + (n(s) < 4 && !(T.seats[T.you] && T.seats[T.you].side === s) ? '<li><button type="button" class="rg-seat" data-act="ry:sit:' + s + ':' + of(s).findIndex(([q]) => !q.name) + '">Sit here</button></li>' : '') + '</ul></section>';
-            return note + '<div class="rg-sides">' + half('red') + half('blue') + '</div>' + (T.live ? (st.on ? '' : sub('You come in with the next return.')) : sub(!ready ? 'Each side needs a player.' : a + ' v ' + b + ', first to ' + [15, 20, 25, 30][big - 1] + (host ? '.' : '. ' + ryEsc((T.seats[T.host] || {}).name || 'The host') + ' starts it.'))) +
+            return note + '<div class="rg-sides">' + half('red') + half('blue') + '</div>' + (T.live ? (st.on ? '' : sub('You come in with the next return.')) : sub(!ready ? 'Each side needs a player.' : a + ' v ' + b + ', first to ' + RV_TO[big] + (host ? '.' : '. ' + ryEsc((T.seats[T.host] || {}).name || 'The host') + ' starts it.'))) +
                 '<div class="rg-foot">' + btn('ry:leave', 'Leave') + (T.live ? (st.on ? btn('ry:play', 'Back in', 1) : '') : host && ready ? btn('ry:begin', 'Start', 1) : '') + '</div>';
         }
         const open = (st.tables || []).filter(t => t.kind === 'teams' && (t.red.length < 4 || t.blue.length < 4)); return note + (open.length ? list(open.map(t => row(ryEsc(t.host), t.red.length + ' v ' + t.blue.length + (t.live ? ', playing' + (t.score ? ' ' + t.score.red + ' : ' + t.score.blue : '') : ', waiting to start'), btn('ry:join:' + t.id, 'Join', 1))).join('')) : sub('No open games. Open one, and tell your colleagues.')) + '<div class="rg-foot"><span></span>' + btn('ry:host', 'Open a game', !open.length) + '</div>';

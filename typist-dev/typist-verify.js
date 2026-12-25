@@ -202,20 +202,21 @@ function bot(mode, tier, cpm, opts) {
 
 // ── Host: the userscript's gist collector and login restore, the bot's caps ──
 {
-    const R = require('./reinsert'), host = fs.readFileSync(R.TARGET, 'utf8');
+    const R = require('./reinsert'), host = fs.readFileSync(R.TARGET, 'utf8').replace(/\r\n/g, '\n');
     const fnSrc = name => { const i = host.indexOf('    function ' + name + '('); if (i < 0) return null; const j = host.indexOf('\n    }\n', i); return host.slice(i, j + 6); };
     const gmb = fnSrc('collectGameModeBests');
+    ok(!!gmb, 'the widget has its collector of bests');
     if (gmb) {
         const store = { keystorm: JSON.stringify({ bests: { 'text|normal': { score: 900 }, 'code|hard': { score: 640 }, 'text|easy': { score: 0 } } }) };
         const S = load({ store });
-        const run = new Function('lsJSON', 'lsInt', 'loadPoolWinsByMode', 'QF_CAP', 'RG_LIST', gmb + '\nreturn collectGameModeBests();');
-        const out = run((k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; } catch (_) { return f; } }, () => 0, () => ({}), 500000, []);
+        const run = new Function('lsJSON', 'lsInt', 'loadPoolWinsByMode', 'QF_CAP', 'RG_PAR', gmb + '\nreturn collectGameModeBests();');
+        const out = run((k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; } catch (_) { return f; } }, () => 0, () => ({}), 500000, {});
         const ks = Object.keys(out).filter(k => k.startsWith('typist:')).sort();
         eq(ks, ['typist:hardCode', 'typist:normal'], 'host sends typist:<tier> and typist:<tier>Code, only tiers with a best');
         eq([out['typist:normal'], out['typist:hardCode']], [900, 640], 'with their scores');
         ok(ks.every(k => /^[a-z]+:[a-zA-Z]+$/.test(k)), 'keys match the bot\'s GMB_KEY');
         ok(S && !/flappy:/.test(JSON.stringify(out)), 'no Flappy mode keys');
-    } else console.log('· collectGameModeBests not found');
+    }
     const yml = path.join(__dirname, '..', 'github-actions-bot', '.github', 'workflows', 'sync.yml');
     if (fs.existsSync(yml)) {
         const y = fs.readFileSync(yml, 'utf8'), i = y.indexOf('const GMB_CAPS'), j = y.indexOf('function cleanModeBests', i);
