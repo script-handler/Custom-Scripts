@@ -66,7 +66,7 @@ const client = (target, pick) => {
     };
     const parts = [
         ['XP_PER_HOUR', 4], ['STREAK_BONUS', 4], ['STREAK_BONUS_MAX_DAYS', 4], ['STREAK_MIN_HOURS', 4], ['MILESTONE_BONUSES', 4],
-        ['ATTENDANCE_TZ', 4], ['attendanceNow', 4], ['attendanceDay', 4], ['DAY_LOG_KEEP', 4], ['dayEntry', 4], ['seedDayLog', 4],
+        ['ATTENDANCE_TZ', 4], ['attendanceClock', 4], ['attendanceNow', 4], ['attendanceDay', 4], ['DAY_LOG_KEEP', 4], ['dayEntry', 4], ['seedDayLog', 4],
         ['SHIFT_DURATIONS', 4], ['getShiftSeconds', 4], ['achShiftH', 4], ['prefsMigrate', 4],
         ['awardXP', 4], ['calculateStreak', 4], ['raiseLongestStreak', 4], ['checkMilestones', 4], ['checkAchievements', 4], ['unlockWhen', 4],
     ].map(([n, i]) => lift(SRC, n, i));

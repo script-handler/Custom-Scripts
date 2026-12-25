@@ -249,7 +249,8 @@
     // streak) keys on it, as toDateString() text. They used the browser's midnight, so between
     // midnight and 5 AM the day's hours were paid and its shift credited a second time.
     const ATTENDANCE_TZ = 'Asia/Karachi', ATTENDANCE_ROLLOVER_H = 5;
-    const attendanceNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: ATTENDANCE_TZ }));
+    const attendanceClock = new Intl.DateTimeFormat('en-US', { timeZone: ATTENDANCE_TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }); // made once: dear
+    const attendanceNow = () => new Date(attendanceClock.format(new Date()));
     function attendanceDay(now) {
         const d = new Date(now || attendanceNow());
         if (d.getHours() < ATTENDANCE_ROLLOVER_H) d.setDate(d.getDate() - 1);
@@ -3033,8 +3034,8 @@
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js from pool-dev/ and aim-dev/, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.js', v: '138ca78cfc3e', fit: 'd65c44fb' },
-        aim: { file: 'ATCRange.js', v: 'e2e69d8b364b', fit: 'c4f4f2d3' }
+        pool: { file: 'ATCPool.js', v: '806ff91bcf8f', fit: '97ebf811' },
+        aim: { file: 'ATCRange.js', v: '6dfe71fd4ccd', fit: 'a6f25056' }
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -9858,7 +9859,7 @@
             .rcv-modal .rcv-lead .rcv-link { padding: 0 2px; font-size: 12px; }
             .rcv-modal .rcv-link:focus-visible { outline: 2px solid var(--ach-focus); outline-offset: 2px; border-radius: 4px; }
             .rcv-modal .rcv-status.is-hot { color: #FF8A8A; }
-            @media (prefers-color-scheme: light) { body:not(:has(.attendance-summary.retro-theme)) .rcv-modal .rcv-status.is-hot { color: #B3263A; } }
+            @media (prefers-color-scheme: light) { html:not(.atw-on.atw-retro) .rcv-modal .rcv-status.is-hot { color: #B3263A; } }
             .rcv-modal .rcv-done { display: flex; flex-direction: column; gap: 12px; }
             .rcv-modal .rcv-row { display: flex; gap: 8px; }
             .rcv-modal .rcv-row > * { flex: 1 1 0; }
@@ -12491,7 +12492,7 @@
                which applyCyberTokens() also mirrors onto <html> for the body-level modal, toast and
                popover. A fill that carries text is --rt-text with --rt-bg-1 type, never an accent
                (a dark pick would hide the label); the accent fills only the XP bar. */
-            .retro-theme .ach-ui, body:has(.attendance-summary.retro-theme) .ach-ui {
+            .retro-theme .ach-ui, html.atw-on.atw-retro .ach-ui {
                 --ach-surface: var(--rt-bg-1, #07091a);
                 --ach-panel: linear-gradient(160deg, var(--rt-bg-2, #11142b), var(--rt-bg-1, #07091a));
                 --ach-blur: none;
@@ -12514,11 +12515,11 @@
             /* The tiers take the palette too: Rare the Highlight, Epic the Accent, Legendary all three
                swatches. The ring style (solid, gradient, conic with a sheen) keeps them apart when two
                swatches match. */
-            .retro-theme .ach-t-common,    body:has(.attendance-summary.retro-theme) .ach-ui .ach-t-common    { --md-g: rgba(var(--rt-text-rgb, 255, 242, 0), 0.72); --md-disc: var(--rt-bg-1, #07091a); --md-ring: rgba(var(--rt-border-rgb, 255, 242, 0), 0.35); }
-            .retro-theme .ach-t-rare,      body:has(.attendance-summary.retro-theme) .ach-ui .ach-t-rare      { --md-g: var(--rt-cyber-hl, #00e5ff); --md-disc: color-mix(in srgb, var(--rt-cyber-hl, #00e5ff) 10%, var(--rt-bg-1, #07091a)); --md-ring: var(--rt-cyber-hl, #00e5ff); }
-            .retro-theme .ach-t-epic,      body:has(.attendance-summary.retro-theme) .ach-ui .ach-t-epic      { --md-g: var(--rt-accent, #fff200); --md-disc: color-mix(in srgb, var(--rt-accent, #fff200) 10%, var(--rt-bg-1, #07091a)); --md-grad: linear-gradient(135deg, var(--rt-accent, #fff200), var(--rt-cyber-panel, #00e5ff)); }
-            .retro-theme .ach-t-legendary, body:has(.attendance-summary.retro-theme) .ach-ui .ach-t-legendary { --md-g: var(--rt-text, #fff200); --md-disc: color-mix(in srgb, var(--rt-text, #fff200) 12%, var(--rt-bg-1, #07091a)); --md-grad: conic-gradient(from 210deg, var(--rt-accent, #fff200), var(--rt-cyber-hl, #00e5ff), var(--rt-text, #fff200), var(--rt-cyber-panel, #00e5ff), var(--rt-accent, #fff200)); --md-sheen: rgba(var(--rt-text-rgb, 255, 242, 0), 0.4); }
-            .retro-theme .ach-t-locked,    body:has(.attendance-summary.retro-theme) .ach-ui .ach-t-locked    { --md-g: rgba(var(--rt-text-rgb, 255, 242, 0), 0.3); --md-disc: var(--rt-bg-1, #07091a); --md-ring: rgba(var(--rt-border-rgb, 255, 242, 0), 0.18); --md-badge: var(--rt-bg-2, #11142b); --md-lock: rgba(var(--rt-text-rgb, 255, 242, 0), 0.8); }
+            .retro-theme .ach-t-common,    html.atw-on.atw-retro .ach-ui .ach-t-common    { --md-g: rgba(var(--rt-text-rgb, 255, 242, 0), 0.72); --md-disc: var(--rt-bg-1, #07091a); --md-ring: rgba(var(--rt-border-rgb, 255, 242, 0), 0.35); }
+            .retro-theme .ach-t-rare,      html.atw-on.atw-retro .ach-ui .ach-t-rare      { --md-g: var(--rt-cyber-hl, #00e5ff); --md-disc: color-mix(in srgb, var(--rt-cyber-hl, #00e5ff) 10%, var(--rt-bg-1, #07091a)); --md-ring: var(--rt-cyber-hl, #00e5ff); }
+            .retro-theme .ach-t-epic,      html.atw-on.atw-retro .ach-ui .ach-t-epic      { --md-g: var(--rt-accent, #fff200); --md-disc: color-mix(in srgb, var(--rt-accent, #fff200) 10%, var(--rt-bg-1, #07091a)); --md-grad: linear-gradient(135deg, var(--rt-accent, #fff200), var(--rt-cyber-panel, #00e5ff)); }
+            .retro-theme .ach-t-legendary, html.atw-on.atw-retro .ach-ui .ach-t-legendary { --md-g: var(--rt-text, #fff200); --md-disc: color-mix(in srgb, var(--rt-text, #fff200) 12%, var(--rt-bg-1, #07091a)); --md-grad: conic-gradient(from 210deg, var(--rt-accent, #fff200), var(--rt-cyber-hl, #00e5ff), var(--rt-text, #fff200), var(--rt-cyber-panel, #00e5ff), var(--rt-accent, #fff200)); --md-sheen: rgba(var(--rt-text-rgb, 255, 242, 0), 0.4); }
+            .retro-theme .ach-t-locked,    html.atw-on.atw-retro .ach-ui .ach-t-locked    { --md-g: rgba(var(--rt-text-rgb, 255, 242, 0), 0.3); --md-disc: var(--rt-bg-1, #07091a); --md-ring: rgba(var(--rt-border-rgb, 255, 242, 0), 0.18); --md-badge: var(--rt-bg-2, #11142b); --md-lock: rgba(var(--rt-text-rgb, 255, 242, 0), 0.8); }
 
             /* The medallion: size, ring width and badge placement come inline from achMedal. */
             .ach-md {
@@ -13175,12 +13176,12 @@
                 color: #fff; font: 700 14px/1 system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
             }
             /* The settings modal is on <body>, so a light page needs its own ring: white disappears there. */
-            body:has(.attendance-summary.biz-theme) .settings-modal .pool-color-swatch { border-color: rgba(0, 0, 0, 0.18); }
-            body:has(.attendance-summary.biz-theme) .settings-modal .pool-color-swatch.active { border-color: #1565C0; box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.3); }
+            html.atw-on.atw-biz .settings-modal .pool-color-swatch { border-color: rgba(0, 0, 0, 0.18); }
+            html.atw-on.atw-biz .settings-modal .pool-color-swatch.active { border-color: #1565C0; box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.3); }
             @media (prefers-color-scheme: light) {
-                body:not(:has(.attendance-summary.retro-theme)) .settings-modal .pool-color-swatch { border-color: rgba(0, 0, 0, 0.18); }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-modal .pool-color-swatch:hover { border-color: rgba(0, 0, 0, 0.4); }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-modal .pool-color-swatch.active { border-color: #2d2d3a; box-shadow: 0 0 0 2px color-mix(in srgb, var(--aurora-1) 45%, transparent); }
+                html:not(.atw-on.atw-retro) .settings-modal .pool-color-swatch { border-color: rgba(0, 0, 0, 0.18); }
+                html:not(.atw-on.atw-retro) .settings-modal .pool-color-swatch:hover { border-color: rgba(0, 0, 0, 0.4); }
+                html:not(.atw-on.atw-retro) .settings-modal .pool-color-swatch.active { border-color: #2d2d3a; box-shadow: 0 0 0 2px color-mix(in srgb, var(--aurora-1) 45%, transparent); }
             }
             .pool-color-swatch:focus-visible { outline: 2px solid var(--aurora-1, #667eea); outline-offset: 2px; }
             .pool-color-swatch {
@@ -13512,47 +13513,47 @@
                    .attendance-summary, so the light rules written for them above never
                    matched. The same rules, keyed off the page not being in Cyberpunk.
                    Pool's Max panel is excluded: its frame draws its own surface. */
-                body:not(:has(.attendance-summary.retro-theme)) .settings-modal {
+                html:not(.atw-on.atw-retro) .settings-modal {
                     background: linear-gradient(135deg, rgba(255,255,255,0.94), rgba(248,248,252,0.96));
                     border-color: rgba(0, 0, 0, 0.10);
                     box-shadow: 0 20px 60px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.95);
                     color: rgba(0, 0, 0, 0.85);
                 }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-option {
+                html:not(.atw-on.atw-retro) .settings-option {
                     background: rgba(0, 0, 0, 0.03);
                     border-color: rgba(0, 0, 0, 0.06);
                 }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-option:hover { background: rgba(0, 0, 0, 0.06); }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-option-label { color: rgba(0, 0, 0, 0.85); }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-option-label small { color: rgba(0, 0, 0, 0.62); opacity: 1 !important; }
-                body:not(:has(.attendance-summary.retro-theme)) .ludo-rule-row span { color: rgba(0, 0, 0, 0.82); opacity: 1; }
-                body:not(:has(.attendance-summary.retro-theme)) .ludo-rule-row small { color: rgba(0, 0, 0, 0.60); opacity: 1 !important; }
-                body:not(:has(.attendance-summary.retro-theme)) .ludo-rule-row code { color: rgba(0, 0, 0, 0.75); }
-                body:not(:has(.attendance-summary.retro-theme)) .toggle-switch:not(.active) { background: rgba(0, 0, 0, 0.14); }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-select {
+                html:not(.atw-on.atw-retro) .settings-option:hover { background: rgba(0, 0, 0, 0.06); }
+                html:not(.atw-on.atw-retro) .settings-option-label { color: rgba(0, 0, 0, 0.85); }
+                html:not(.atw-on.atw-retro) .settings-option-label small { color: rgba(0, 0, 0, 0.62); opacity: 1 !important; }
+                html:not(.atw-on.atw-retro) .ludo-rule-row span { color: rgba(0, 0, 0, 0.82); opacity: 1; }
+                html:not(.atw-on.atw-retro) .ludo-rule-row small { color: rgba(0, 0, 0, 0.60); opacity: 1 !important; }
+                html:not(.atw-on.atw-retro) .ludo-rule-row code { color: rgba(0, 0, 0, 0.75); }
+                html:not(.atw-on.atw-retro) .toggle-switch:not(.active) { background: rgba(0, 0, 0, 0.14); }
+                html:not(.atw-on.atw-retro) .settings-select {
                     background: rgba(255, 255, 255, 0.88);
                     border-color: rgba(0, 0, 0, 0.14);
                     color: rgba(0, 0, 0, 0.85);
                 }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-select:hover {
+                html:not(.atw-on.atw-retro) .settings-select:hover {
                     background: rgba(255, 255, 255, 0.96);
                     border-color: rgba(0, 0, 0, 0.22);
                 }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-select option { background: #fff; color: #222; }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-modal-overlay { background: rgba(0, 0, 0, 0.30); }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-tab {
+                html:not(.atw-on.atw-retro) .settings-select option { background: #fff; color: #222; }
+                html:not(.atw-on.atw-retro) .settings-modal-overlay { background: rgba(0, 0, 0, 0.30); }
+                html:not(.atw-on.atw-retro) .settings-tab {
                     border-color: rgba(0, 0, 0, 0.12);
                     background: rgba(0, 0, 0, 0.03);
                     color: rgba(0, 0, 0, 0.68);
                 }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-tab:hover { color: rgba(0, 0, 0, 0.9); }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-tab.is-active {
+                html:not(.atw-on.atw-retro) .settings-tab:hover { color: rgba(0, 0, 0, 0.9); }
+                html:not(.atw-on.atw-retro) .settings-tab.is-active {
                     background: color-mix(in srgb, var(--aurora-5) 16%, transparent);
                     border-color: color-mix(in srgb, var(--aurora-5) 55%, transparent);
                     color: #3d2fa8;
                 }
-                body:not(:has(.attendance-summary.retro-theme)) .settings-subhead { color: rgba(0, 0, 0, 0.6); }
-                body:not(:has(.attendance-summary.retro-theme)) .pool-modal-panel:not(.pool-max-panel) {
+                html:not(.atw-on.atw-retro) .settings-subhead { color: rgba(0, 0, 0, 0.6); }
+                html:not(.atw-on.atw-retro) .pool-modal-panel:not(.pool-max-panel) {
                     background: linear-gradient(135deg, rgba(255,255,255,0.94), rgba(248,248,252,0.96));
                     border-color: rgba(0, 0, 0, 0.10);
                     box-shadow: 0 24px 80px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.95);
@@ -13762,7 +13763,7 @@
 
     // JUST BUSINESS (.biz-theme): the portal's flat light look, light whatever the OS scheme and with no motion.
     // Every light-scheme rule above is re-emitted under BIZ (same specificity via :where), then BIZ_CSS goes on top.
-    const BIZ = 'body:has(.attendance-summary.biz-theme)';
+    const BIZ = 'html.atw-on.atw-biz';
     const BIZ_W = `:is(.attendance-summary.biz-theme,${BIZ} :is(.settings-modal,.settings-modal-overlay,.ach-ui,.achievements-modal-overlay,.pool-modal-overlay,.xp-milestone-notification))`;
     const BIZ_CSS = `
 ${BIZ}{--aurora-1:#1565C0;--aurora-2:#1565C0;--aurora-3:#1565C0;--aurora-4:#1565C0;--aurora-5:#1565C0;--aurora-6:#1565C0}
@@ -13781,7 +13782,7 @@ ${BIZ_W},${BIZ_W} *{font-family:'Segoe UI',Roboto,Arial,sans-serif!important}
 .attendance-summary.biz-theme :is(.snake-canvas,#breakout-canvas,#ludo-canvas){box-shadow:none}
 .attendance-summary.biz-theme :is(.emoji-display,.progress-bar,.modern-table tr,.settings-button,.developer-info,.pip-button,.game-switch-btn):hover{transform:none!important}
 ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W} *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}`;
-    const bizScope = s => (s = s.trim(), /^(body|html|:root)\b/.test(s) ? s.replace(/^(body|html|:root)/, '$1:where(:has(.attendance-summary.biz-theme))') : `:where(${BIZ}) ${s}`);
+    const bizScope = s => (s = s.trim(), /^(body|html|:root)\b/.test(s) ? s.replace(/^(body|html|:root)/, '$1:where(.atw-biz)') : `:where(${BIZ}) ${s}`);
     function bizLightCss(rules, light) {
         let out = '';
         for (const r of rules) {
@@ -14651,7 +14652,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         updateCyberTitleGhosts(container);
 
         // Mirror onto the document root so body-level modal rules
-        // (body:has(.retro-theme) ...) can resolve the same tokens.
+        // (html.atw-retro ...) can resolve the same tokens.
         applyCyberTokens(document.documentElement);
     }
 
@@ -14670,6 +14671,13 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
     // Widget background: a URL, or 'idb:<stamp>' for the picked file (IndexedDB 'cyberWidget'), resolved once to an object URL.
     let cyBgObj = ['', '']; const cyberBgSrc = v => { if (!v.startsWith('idb:')) return v; if (cyBgObj[0] !== v) { if (cyBgObj[1]) URL.revokeObjectURL(cyBgObj[1]); cyBgObj = [v, '']; loadImageBlob('cyberWidget').then(b => { if (b && cyBgObj[0] === v) { cyBgObj[1] = URL.createObjectURL(b); applyPreferences(); } }, () => {}); } return cyBgObj[1]; };
+    // The panel's theme on <html>, while it is on the page: for what lies outside it (the modals). Never body:has(…): under that any text
+    // that changes anywhere, the countdown's each second, has the browser look at the whole portal again (50 ms).
+    let markOf = '';
+    function markTheme() {
+        const k = keptPanel && keptPanel.isConnected ? keptPanel.className : ''; if (k === markOf) return; markOf = k;
+        const H = document.documentElement.classList; H.toggle('atw-on', !!k); for (const t of ['retro', 'biz']) H.toggle('atw-' + t, k.includes(t + '-theme'));
+    }
     function applyPreferences() {
         ATC.apply?.();
         const container = document.getElementById('total-time-summary');
@@ -14846,6 +14854,14 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             || (rows.length === 1 && /No Record/i.test(rows[0].textContent));
     }
 
+    // The report's cells, read again only when its text is another.
+    let punchText = '', punchCells = [];
+    function punchRows(rows) {
+        const text = [...rows].map(r => r.textContent).join('\n');
+        if (text !== punchText) { punchText = text; punchCells = [...rows].map(r => [...r.querySelectorAll('td')].map(c => c.innerText.trim())); }
+        return punchCells;
+    }
+
     function calculateTotalTime(totalTimeDiv) {
         const today = attendanceNow(), day = attendanceDay(today);
         const todayFormatted = formatDate(day);
@@ -14858,13 +14874,10 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         const rows = document.querySelectorAll('.main-attendance-table tbody tr');
 
         if (rows.length > 0) {
-            rows.forEach((row, index) => {
-                const cells = row.querySelectorAll('td');
-                if (cells.length < 5) {
+            punchRows(rows).forEach(rowData => {
+                if (rowData.length < 5) {
                     return;
                 }
-
-                const rowData = Array.from(cells).map(cell => cell.innerText.trim());
 
                 const date = rowData[1];
                 const time = rowData[3];
@@ -14935,7 +14948,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             }
 
             // Re-render only when the punches change (first load, a new punch, a check-out); after init renderFullContent keeps the game panel
-            const isInitialRender = totalTimeDiv.innerHTML === '';
+            const isInitialRender = !totalTimeDiv.firstChild;
             const punchSig = userPreferences.shiftDuration + '|' + checkInOutList.map(x => x.checkIn + '>' + x.checkOut).join(); // a new shift pick redraws TGT and the ruler too
 
             const shouldRerender = isInitialRender || totalTimeDiv.dataset.punches !== punchSig;
@@ -15213,8 +15226,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             const own = leaderboardData.find(p => p.clientId === lbClientId), bare = !!own && !own.login;
             rcv.hidden = !lbRegistered;
             rcv.classList.toggle('is-nudge', bare);
-            rcv.title = bare ? 'Set a password to log in anywhere' : 'Change password';
-            rcv.setAttribute('aria-label', rcv.title);
+            const say = bare ? 'Set a password to log in anywhere' : 'Change password';
+            if (rcv.title !== say) { rcv.title = say; rcv.setAttribute('aria-label', say); }
         }
         if (list.innerHTML !== html) { list.innerHTML = html; list.classList.toggle('is-long', list.children.length > 6); }
         const me = list.querySelector('.ws-row.is-me'), rank = me ? String(Array.prototype.indexOf.call(list.children, me)) : '';
@@ -15822,29 +15835,29 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     }
 
     function updateDynamicContent(totalWorkedTime, today, checkInOutList = [], day) {
-        awardXP(totalWorkedTime / 3600, day);
+        const award = () => awardXP(totalWorkedTime / 3600, day), play = besideGame(); if (play) later.push(award, renderMiniBoard); else award();
         const last = checkInOutList[checkInOutList.length - 1], cell = document.getElementById('current-worked-time');
         if (last && last.checkOut === 'Current' && cell && cell.textContent !== last.workedTime) cell.textContent = last.workedTime;
         const root = document.querySelector('#total-time-summary .ws-center');
         if (root) wsUpdate(root, wsModel(totalWorkedTime, checkInOutList, today));
-        renderMiniBoard();
+        if (!play) renderMiniBoard();
     }
 
+    // The tick's work still to do. Beside a game one piece a frame, right after its picture is drawn and laid out there, so that none waits for it. Else all of it, at once.
+    const later = [], besideGame = () => !document.hidden && atcGamePlaying();
     function startUpdateLoop() {
         let lastUpdateTime = 0;
 
         function updateLoop(currentTime) {
-            // A game in Max hides the page: its countdown, whose every change has the browser work out the whole page's styles again, waits up to 10 s then.
-            const hidden = Object.keys(_gameMaxModals).length > 0 && atcGamePlaying();
-            if (currentTime - lastUpdateTime >= (hidden && document.documentElement.classList.contains('atc-playing') ? 10000 : 1000)) {
-                const att = onAtt();
-                const play = atcGamePlaying(), H = document.documentElement;
-                if (play !== H.classList.contains('atc-playing')) H.classList.toggle('atc-playing', play);
-                if (play || atcCalmed.size) atcCalm(play);
-                if (att) { insertAndCalculate(); gameTick(); }
-                try { ATC.tick?.(att); } catch (e) { ATC.tick = null; console.warn('ATCShell:', e); }
+            markTheme();
+            if (currentTime - lastUpdateTime >= 1000 && !later.length) {
+                const att = onAtt(), play = besideGame(), H = document.documentElement;
+                later.push(() => { if (play !== H.classList.contains('atc-playing')) H.classList.toggle('atc-playing', play); if (play || atcCalmed.size) atcCalm(play); },
+                    () => { if (att) { insertAndCalculate(); gameTick(); } },
+                    () => { try { ATC.tick?.(att, play ? later : null); } catch (e) { ATC.tick = null; console.warn('ATCShell:', e); } });
                 lastUpdateTime = currentTime;
             }
+            if (later.length) { if (besideGame()) setTimeout(() => { const f = later.shift(); if (f) { f(); void document.body.offsetHeight; } }); else while (later.length) later.shift()(); }
 
             animationFrameId = requestAnimationFrame(updateLoop);
         }

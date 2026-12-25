@@ -1,4 +1,4 @@
-// ATC game file · pool · fit d65c44fb · made by tools/games.js from pool-dev/: edit there, not here.
+// ATC game file · pool · fit 97ebf811 · made by tools/games.js from pool-dev/: edit there, not here.
 // The widget (AttendanceTimeCheckerPlus.js) fetches this when the game's panel opens and runs it inside its own scope: what the game asks
 // of the widget it calls by its plain name; what the widget may call is the answer at the end.
 (() => {

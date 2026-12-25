@@ -3225,9 +3225,11 @@ function unstick() {
     D.querySelectorAll('.modal-backdrop').forEach(e => e.remove()); b.classList.remove('modal-open'); b.style.removeProperty('overflow'); b.style.removeProperty('padding-right'); stuck = 0;
 }
 // Each part runs on its own: one throwing on an unexpected page (the widget drops ATC.tick on any throw) leaves the rest.
-const warned = {}, safe = (k, f) => { try { f(); } catch (e) { if (!warned[k]) { warned[k] = 1; console.warn('ATCShell ' + k + ':', e); } } };
+// later: beside a game the widget takes the parts one by one, a frame each.
+let later = null; const warned = {}, safe = (k, f) => { if (later) { later.push(() => safe(k, f)); return; } try { f(); } catch (e) { if (!warned[k]) { warned[k] = 1; console.warn('ATCShell ' + k + ':', e); } } };
 let lastRoute = null, wasWeb = null;
-ATC.tick = att => {
+ATC.tick = (att, beside) => { later = beside || null; try { tickAll(att); } finally { later = null; } };
+const tickAll = att => {
     const r = route(), p = P(), dark = tokens(), web = p.webTheme !== false && !!(ATC.plus && ATC.plus());
     if (r !== lastRoute) { lastRoute = r; if (!snap || Date.now() - snap.t > 60000) due = 0; }
     if (web !== wasWeb) { wasWeb = web; if (web) H.dataset.atcWeb = ''; else { delete H.dataset.atcWeb; unskin(); } }

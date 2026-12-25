@@ -17,13 +17,13 @@ const SECRET = '5eed'.repeat(16), TAG = crypto.createHash('sha256').update(SECRE
 const registry = () => JSON.stringify({ files: { 'attendance_widget_registry.json': { content: JSON.stringify({ lastUpdated: new Date().toISOString(), players: [], gamesUnlock: { n: 1, tags: { [TAG]: { at: new Date().toISOString(), n: 0 } }, grants: {} } }) } } });
 
 // The page, and the widget in it: written into it, or (from: an address) fetched by the loader that INSTALLATION.md gives.
-function page(extra, from) {
+function page(extra, from, change) {
     let script = fs.readFileSync(path.join(ROOT, 'AttendanceTimeCheckerPlus.js'), 'utf8');
     const end = script.lastIndexOf('})();');
     const probe = `
     window.__rg = { gameMods, rgMedal, collectGameModeBests, ACHIEVEMENTS, awardGameXP, setBoard(a) { leaderboardData = a; }, get xp() { return userXP; }, get currentGame() { return currentGame; }, get prefs() { return userPreferences; }, applyPreferences };
 `;
-    script = script.slice(0, end) + probe + (extra || '') + script.slice(end);
+    script = script.slice(0, end) + probe + (extra || '') + script.slice(end); if (change) script = change(script);
     const run = from ? `(async () => { const url = "${from}?v=" + Date.now(); const res = await fetch(url); const code = await res.text(); eval(code); })();` : script.replace(/<\/script/gi, '<\\/script');
     page.script = script; return `<!doctype html><html><head><meta charset="utf-8"><title>Attendance</title></head>
 <style>body { margin: 0; background: #1b1d2a; } @media (prefers-color-scheme: light) { body { background: #eef1f6; } }</style>
@@ -40,7 +40,7 @@ window.$ = sel => ({ before: el => { const t = document.querySelector(sel); if (
 const INSIDE = 'if (window.__rg) Object.assign(window.__rg, { S: rgS, rgPlay, rgPause, rgMenu, rgEnd, rgShown, rgWake, sndS });\n';
 // Headless Chrome on the stand-in portal, the real userscript loaded: { send, ev, errors, proc, ws, bail }.
 // Keystorm's run and tools/page-perf.js boot through this too; gpu: true keeps the GPU (real compositing, canvas and WebGL).
-// from: the address the published loader fetches the widget from (else it is written into the page); probe: code inside the widget; inside: { pool, aim } inside the games' files; files: (url) => text, or a number to answer with, in place of the real ones.
+// from: the address the published loader fetches the widget from (else it is written into the page); probe: code inside the widget; inside: { pool, aim } inside the games' files; files: (url) => text, or a number to answer with, in place of the real ones; script, html: the widget's source and the page, changed as you like; through: addresses that may go to the net (web fonts).
 async function boot(opts) {
     const gpu = opts && opts.gpu;
     const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'aim-host-'));
@@ -57,7 +57,7 @@ async function boot(opts) {
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise(r => ws.addEventListener('open', r));
     let id = 0;
-    const pending = {}, errors = [], html = page(opts && opts.probe, opts && opts.from);
+    const pending = {}, errors = [], own = page(opts && opts.probe, opts && opts.from, opts && opts.script), html = opts && opts.html ? opts.html(own) : own;
     // A suite still waiting for an answer when the browser goes would wait for ever; one that is done may close it as it likes.
     const gone = () => { console.log('✗ the browser went away'); process.exit(2); };
     const send = (method, params) => new Promise(r => { if (ws.readyState !== 1) gone(); const n = ++id; pending[n] = r; r.for = method; ws.send(JSON.stringify({ id: n, method, params })); });
@@ -72,7 +72,8 @@ async function boot(opts) {
                 const cors = [{ name: 'Access-Control-Allow-Origin', value: 'https://globalportal.mtbc.com' }, { name: 'Access-Control-Allow-Headers', value: 'Authorization, Accept' }, { name: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' }];
                 if (m.params.request.method === 'OPTIONS') send('Fetch.fulfillRequest', { requestId: rid, responseCode: 204, responseHeaders: cors });
                 else send('Fetch.fulfillRequest', { requestId: rid, responseCode: 200, responseHeaders: cors.concat([{ name: 'Content-Type', value: 'application/json' }]), body: Buffer.from(registry()).toString('base64') });
-            } else {
+            } else if (opts && opts.through && opts.through.test(u)) send('Fetch.continueRequest', { requestId: rid });
+            else {
                 const own = opts && opts.from && u.startsWith(opts.from) ? page.script : opts && opts.files && opts.files(u), text = own === undefined || own === null || own === false ? serve(u, Object.assign({ aim: INSIDE }, opts && opts.inside)) : own;
                 if (text === null) send('Fetch.failRequest', { requestId: rid, errorReason: 'BlockedByClient' });
                 else send('Fetch.fulfillRequest', { requestId: rid, responseCode: typeof text === 'number' ? text : 200, responseHeaders: [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Content-Type', value: 'text/plain; charset=utf-8' }], body: Buffer.from(String(text)).toString('base64') });
