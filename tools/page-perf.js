@@ -42,7 +42,7 @@ const SCENE = {
         window.__pp.poolNewFrame(1); await new Promise(r => setTimeout(r, 300)); const go = document.querySelector('#pool-root [data-ph="startgo"]'); if (go && S.awaitStart) go.click(); return '#pool-root canvas'; })()`,
     range: `(async () => { window.switchGame('aim'); while (!window.__pp.gameMods.aim) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 1200)); const S = window.__pp.range; window.__pp.rgPlay('depot'); clearTimeout(S.relock); S.locked = true; window.__pp.rgWake();
         for (let i = 0; i < 60 && S.run.phase !== 'run'; i++) await new Promise(r => setTimeout(r, 100)); return '#aim-root canvas'; })()`,
-    breakout: `(async () => { window.switchGame('breakout'); await new Promise(r => setTimeout(r, 400)); window.startBreakoutGameBtn(); return '#breakout-canvas'; })()`,
+    breakout: `(async () => { window.switchGame('breakout'); await new Promise(r => setTimeout(r, 400)); window.startBreakoutGameBtn(); const c = document.getElementById('breakout-canvas'), b = c.getBoundingClientRect(); c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: b.left + b.width / 2, clientY: b.top + 9 })); return '#breakout-canvas'; })()`,
 };
 
 async function sample(ctx, theme, scene, probe = 'none') {

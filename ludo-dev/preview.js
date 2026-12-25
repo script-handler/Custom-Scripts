@@ -383,7 +383,7 @@ function downsample(src, w, h, f) {
     return { buf: out, w: ow, h: oh };
 }
 
-// The rasterizer above is game-agnostic, so snake-dev/preview.js borrows it
+// The rasterizer above is game-agnostic, so pool-dev/render-verify.js borrows it
 // rather than carrying a second copy. Top-level `return` is legal in CommonJS
 // (modules are function-wrapped), which keeps the CLI driver below untouched.
 if (require.main !== module) {

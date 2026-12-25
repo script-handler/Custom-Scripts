@@ -11,39 +11,25 @@ drift, and the drift is silent until the next reinsert refuses to run.
 node snake-dev/reinsert.js              # splice snake-dev/ into the userscript
 node snake-dev/snake-verify.js          # 308 assertions
 node ludo-dev/verify-all.js             # all 10 suites, snake included
-node snake-dev/preview.js out.png long  # render the real canvas to a PNG
+node tools/panels-run.js snake          # the real widget: keys, clicks and a bot
+node tools/panels-look.js out.png --only=snake   # pictures of it, every skin and state
 ```
 
 ## Files
 
 | file | what it is |
 |---|---|
-| `snake-core.js` | state, modes, the 12-stage table, collision, food, growth, scoring |
-| `snake-ui.js` | skins, board geometry, rendering, animation, the tray, lifecycle |
+| `snake-core.js` | rules: modes, the 12 stages, the start, food, growth, scoring, storage |
+| `snake-ui.js` | picture (ground, fruit, the body as a curve, the head), skins, loop, tray |
 | `load.js` | evaluates both as one unit against a stub browser and returns the internals |
 | `snake-verify.js` | headless engine checks + a static audit of the host wiring |
 | `reinsert.js` | mechanical splice into `AttendanceTimeCheckerPlus.js` |
-| `preview.js` | renders `drawSnakeGame` to a PNG so the art can be judged |
 
-## preview.js
+## Looking at it
 
-The verify suite draws against a stub context, which proves nothing throws and
-nothing about whether the snake *looks* like a snake. `preview.js` runs the real
-`drawSnakeGame` through the software rasterizer in `ludo-dev/preview.js` (shared,
-not copied — that file exports its `Raster`/`Ctx` when required as a module) and
-writes a PNG.
-
-```
-node snake-dev/preview.js out.png <scenario>
-```
-
-Scenarios: `idle` `crawling` `turning` `eating` `swallow` `wrap` `levels`
-`walled` `dying` `long` `skins`. The last one renders every skin on the same
-pose as one sheet.
-
-It is exact on geometry but not on finish: strokes aren't antialiased, text uses
-a 3×5 bitmap font (so `·` shows as a hollow box), and gradients flatten to their
-middle stop. Judge layout, silhouette and colour from it — not polish.
+The engine draws in units of 368 with the **game kit** (`gk…`), which stands in the userscript because Breakout and the tasbih use it
+too; `load.js` takes it, `lsJSON` and `lsInt` from there. The suite draws on a stub context, which proves only that nothing throws.
+`tools/panels-look.js` takes pictures of the real widget, one sheet for all scenes.
 
 Both module files are indented blocks of the userscript's IIFE body — they have no exports
 of their own. Wrapping them in a `Function` is what makes the same source both
@@ -77,8 +63,13 @@ from an uncommitted edit.
 - **`spawnFood` enumerates free cells rather than rejection-sampling.** The v1 `do…while`
   had no exit and hung the tab on a full board; Levels shrinks the playable area enough to
   reach that. An empty list is a won board, not a crash.
-- **The brick frame lives in canvas margin, not in grid cells.** The playfield stays 20×20
+- **The stone frame lives in canvas margin, not in grid cells.** The playfield stays 20×20
   in every mode, so scores set before v2 remain comparable with scores set after it.
+- **From 14 points on the speed is the one it always was** (`snakeGetInterval`); only the slow start went. That
+  keeps old bests comparable.
+- **Only the two ends of the body move between ticks** (`snakeSpine`). The ends go through the middle of their cells,
+  not round the curve, or they would jump at the next tick; the bot in `tools/panels-run.js` measures that.
+- **The golden bite counts moves, not milliseconds**, so a pause costs it nothing.
 - **Skin unlocks are an honour system.** They are not enforced anywhere and are not a
   security boundary — the cost of forging one is a colour gradient.
 - **Other v1 bugs the comments used to narrate**, each with a test: self-collision ran

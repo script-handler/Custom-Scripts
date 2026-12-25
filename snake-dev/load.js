@@ -11,9 +11,16 @@ const path = require('path');
 
 const DEFAULT_PREFS = { gameFps: 60, snakeMode: 'walled', snakeSkin: 'emerald' };
 
+// What the engine takes from the widget: the game kit and the two safe readers of localStorage, as they stand there.
+function hostParts() {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'AttendanceTimeCheckerPlus.js'), 'utf8').replace(/\r\n/g, '\n');
+    const part = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); if (a < 0 || b < 0) throw new Error('not in the widget: ' + from); return src.slice(a, b); };
+    return part('    // ═══ GAME KIT', '    // ═══ END GAME KIT') + part('    function lsJSON(', '    // TODAY') + part('    function lsInt(', '    // A whole number kept');
+}
+
 function source() {
-    return ['snake-core.js', 'snake-ui.js']
-        .map(f => fs.readFileSync(path.join(__dirname, f), 'utf8'))
+    return [hostParts()].concat(['snake-core.js', 'snake-ui.js']
+        .map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')))
         .join('\n\n');
 }
 
@@ -49,7 +56,7 @@ function stubEnvironment(store) {
         getElementById: id => (id === 'snake-canvas' ? canvas : null),
         addEventListener: noop,
         removeEventListener: noop,
-        createElement: () => ({ set textContent(v) { this._t = v; }, get innerHTML() { return this._t || ''; } })
+        createElement: tag => tag === 'canvas' ? { width: 1, height: 1, getContext: canvas.getContext } : ({ set textContent(v) { this._t = v; }, get innerHTML() { return this._t || ''; } })
     };
 
     if (typeof global.performance !== 'object') global.performance = { now: () => 0 };
@@ -57,6 +64,9 @@ function stubEnvironment(store) {
         global.requestAnimationFrame = () => 1;
         global.cancelAnimationFrame  = noop;
     }
+
+    Object.assign(global, { window: global, addEventListener: noop, devicePixelRatio: 1, matchMedia: () => ({ matches: false }), ResizeObserver: class { observe() {} },
+        attIcon: () => '', attDrawIcon: noop, updateGameScoreBtn: noop, toggleGameLeaderboard: noop, sfxPlay: noop });
 
     global.userPreferences = Object.assign({}, DEFAULT_PREFS);
     global.savePreferences = noop;
@@ -85,23 +95,16 @@ module.exports = function load(opts) {
         return {
             SNAKE_MODES, SNAKE_MODE_META, SNAKE_STAGES, SNAKE_SKINS,
             SNAKE_BIG_FOOD_TICKS, SNAKE_BIG_FOOD_VALUE, SNAKE_BIG_MIN_GAP,
-            SNAKE_DEATH_MS, SNAKE_BLINK_MS, SNAKE_RESTART_MS,
-            SNAKE_RULESET_VERSION, SNAKE_WALL_PX, snakeGridSize,
+            SNAKE_DEATH_MS, SNAKE_RULESET_VERSION, SNAKE_WALL_PX, snakeGridSize,
 
-            snakeKey, snakeExpandWalls, snakeWrapFlags, snakeFreeRegionConnected,
-            snakeStepCell, snakeApplyRules, snakeSpawnCell, snakeFreeCells,
-            snakeQueueDir, snakeGetInterval, snakeTick, spawnFood,
-            snakeMaybeSpawnBigFood, snakeBigFoodRemaining, snakeAdvanceStage,
-            snakeGameOver, snakeFinalizeDeath, snakeBoardCleared,
-            snakeSetMode, cycleSnakeMode, snakeLoadHighScores, snakeSaveHighScores,
-            snakeModeBest, snakeMigrateStorage, snakeLoadLevelsBest,
-            resetSnakeGame, startSnakeGame, pauseSnakeGame, initSnakeGame,
+            snakeKey, snakeExpandWalls, snakeWrapFlags, snakeStepCell, snakeApplyRules, snakeSpawn, snakeFreeCells,
+            snakeQueueDir, snakeGetInterval, snakeTick, spawnFood, snakeMaybeSpawnBigFood, snakeBigFoodRemaining, snakeAdvanceStage,
+            snakeGameOver, snakeFinalizeDeath, leaveSnakeGame, snakeSetMode, cycleSnakeMode, snakeLoadHighScores, snakeSaveHighScores,
+            snakeModeBest, snakeMigrateStorage, snakeLoadLevelsBest, resetSnakeGame, startSnakeGame, pauseSnakeGame, initSnakeGame,
             handleSnakeKeyPress, handleSnakeVisibility,
 
-            snakeSkinUnlocked, snakeActiveSkinId, snakeSetSkin, snakeSegmentColors,
-            snakeBoardMetrics, snakeBulgeScale, snakeBiteOpen, snakeLerpSeg,
-            snakeCenters, snakeRuns, snakeTaper, snakeBodyRadius, snakeHeadRadius,
-            drawSnakeGame, snakeRenderLoop, snakeSwatchStyle,
+            snakeSkinUnlocked, snakeActiveSkinId, snakeSetSkin, snakeSegmentColors, snakeBoardMetrics, snakeBulgeScale, snakeBiteOpen,
+            snakeSpine, snakeTaper, snakeTwice, drawSnakeGame, snakeRenderLoop, snakeSwatchStyle,
             renderSnakeSkinTray, toggleSnakeSkinTray, updateSnakeScoreDisplay,
 
             get mode()        { return snakeMode; },
@@ -145,7 +148,10 @@ module.exports = function load(opts) {
             get tickInterval() { return snakeTickInterval; },
             set tickInterval(v) { snakeTickInterval = v; },
             set foodsSinceBig(v) { snakeFoodsSinceBig = v; },
-            set prevSnap(v)   { snakePrevSnap = v; },
+            get left()        { return snakeLeft; },
+            set moved(v)      { snakeMoved = v; },
+            set left(v)       { snakeLeft = v; },
+            get end()         { return snakeEnd; },
             set skinTime(v)   { snakeSkinTime = v; }
         };
     `)();

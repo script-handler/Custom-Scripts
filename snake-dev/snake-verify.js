@@ -25,6 +25,14 @@ const head = t => console.log('\n── ' + t + ' ' + '─'.repeat(Math.max(0, 4
 
 const S = load();
 
+// Is every free cell reachable from every other?
+function connected(walls, wrap) {
+    const N = S.snakeGridSize, free = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!walls.has(S.snakeKey(x, y))) free.push({ x, y });
+    const seen = new Set([S.snakeKey(free[0].x, free[0].y)]), queue = [free[0]];
+    for (let i = 0; i < queue.length; i++) for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = S.snakeStepCell(queue[i], { x, y }, wrap, walls), k = c.ok && S.snakeKey(c.x, c.y); if (k && !seen.has(k)) { seen.add(k); queue.push(c); } }
+    return seen.size === free.length;
+}
+
 // ═══════════════════════════════════════════════════════════════════════
 head('Stage table');
 
@@ -54,11 +62,11 @@ S.SNAKE_STAGES.forEach((st, i) => {
     ok(label + ': leaves room to play', free >= 200, free + ' free cells');
 
     ok(label + ': every free cell reachable',
-       S.snakeFreeRegionConnected(walls, wrap));
+       connected(walls, wrap));
 
     // The spawn search runs against live module state, so point it at this stage.
     S.walls = walls; S.wrap = wrap;
-    const spawn = S.snakeSpawnCell();
+    const spawn = S.snakeSpawn().body[0];
     ok(label + ': spawn is not inside a wall',
        !walls.has(S.snakeKey(spawn.x, spawn.y)));
     ok(label + ': spawn has somewhere to go',
@@ -157,7 +165,7 @@ head('Food and growth');
 })();
 
 // Filling the board by EATING is the path that actually happens in play, and
-// it lands mid-tick: snakeBoardCleared rebuilds the body (Levels) or ends the
+// it lands mid-tick: spawnFood rebuilds the body (Levels) or ends the
 // run, and the growth/pop bookkeeping further down the tick is then stale.
 // Falling through popped the freshly respawned single segment and left the body
 // empty. The failure was deferred and therefore nasty: snakeAdvanceStage also
@@ -183,7 +191,6 @@ head('Food and growth');
     G.wrap = G.snakeWrapFlags('all');
     const rest = fillExcept(19, 19).filter(c => !(c.x === 18 && c.y === 19));
     G.body = [{ x: 18, y: 19 }].concat(rest);
-    G.prevSnap = G.body.map(s => ({ ...s }));
     G.dir = { x: 1, y: 0 };
     G.food = { x: 19, y: 19 };
     G.bigFood = null;
@@ -214,7 +221,6 @@ head('Food and growth');
     H.resetSnakeGame();
     const rest2 = fillExcept(19, 19).filter(c => !(c.x === 18 && c.y === 19));
     H.body = [{ x: 18, y: 19 }].concat(rest2);
-    H.prevSnap = H.body.map(s => ({ ...s }));
     H.dir = { x: 1, y: 0 };
     H.food = { x: 19, y: 19 };
     H.bigFood = null;
@@ -232,7 +238,6 @@ head('Food and growth');
     G.mode = 'endless';
     G.resetSnakeGame();
     G.body = [{ x: 5, y: 5 }];
-    G.prevSnap = [{ x: 5, y: 5 }];
     G.dir = { x: 1, y: 0 };
     G.food = { x: 6, y: 5 };
     G.bigFood = null;
@@ -248,10 +253,9 @@ head('Food and growth');
     H.mode = 'endless';
     H.resetSnakeGame();
     H.body = [{ x: 5, y: 5 }];
-    H.prevSnap = [{ x: 5, y: 5 }];
     H.dir = { x: 1, y: 0 };
     H.food = { x: 18, y: 18 };
-    H.bigFood = { x: 6, y: 5, bornMs: 0, ttlMs: 1e9 };
+    H.bigFood = { x: 6, y: 5, left: 40 };
 
     H.moving = true;
     H.snakeTick();
@@ -272,7 +276,6 @@ head('Food and growth');
     // Head about to enter the cell the tail is vacating this tick. v1 tested the
     // whole body before pop(), so this was a false death.
     G.body = [{ x: 5, y: 5 }, { x: 5, y: 6 }, { x: 6, y: 6 }, { x: 6, y: 5 }];
-    G.prevSnap = G.body.map(s => ({ ...s }));
     G.dir = { x: 1, y: 0 };
     G.food = { x: 18, y: 18 };
     G.bigFood = null;
@@ -285,7 +288,6 @@ head('Food and growth');
     H.mode = 'endless';
     H.resetSnakeGame();
     H.body = [{ x: 5, y: 5 }, { x: 6, y: 5 }, { x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }];
-    H.prevSnap = H.body.map(s => ({ ...s }));
     H.dir = { x: 0, y: 1 };   // into segment index 3
     H.food = { x: 18, y: 18 };
     H.bigFood = null;
@@ -303,37 +305,15 @@ head('Golden bite timer');
     G.mode = 'walled';
     G.resetSnakeGame();
 
-    // TTL is a fixed number of MOVES, so it scales with the tick interval
-    // rather than being a fixed wall-clock window that gets harsher with speed.
-    G.tickInterval = 300;
-    G.foodsSinceBig = 99;
-    G.bigFood = null;
-
-    G.moving = true;
-    let guard = 0;
-    while (!G.bigFood && guard++ < 500) G.snakeMaybeSpawnBigFood();
-    const slow = G.bigFood ? G.bigFood.ttlMs : 0;
-
-    G.bigFood = null;
-
-
-    G.moving = true;
-    G.tickInterval = 60;
-    G.foodsSinceBig = 99;
-    guard = 0;
-    while (!G.bigFood && guard++ < 500) G.snakeMaybeSpawnBigFood();
-    const fast = G.bigFood ? G.bigFood.ttlMs : 0;
-
-    ok('TTL scales with the tick interval', slow > fast && fast > 0,
-       slow + 'ms vs ' + fast + 'ms');
-    ok('TTL is exactly SNAKE_BIG_FOOD_TICKS moves',
-       slow === 300 * G.SNAKE_BIG_FOOD_TICKS && fast === 60 * G.SNAKE_BIG_FOOD_TICKS);
-    ok('the slow window is a usable ~13s', Math.abs(slow - 13500) < 1,
-       slow + 'ms');
-
-    ok('remaining fraction runs 1 → 0',
-       G.snakeBigFoodRemaining(G.bigFood.bornMs) === 1 &&
-       G.snakeBigFoodRemaining(G.bigFood.bornMs + fast) === 0);
+    // It is there for a number of MOVES, so as far at any speed, and a pause costs it nothing.
+    G.foodsSinceBig = 99; G.moving = true;
+    for (let guard = 0; !G.bigFood && guard < 500; guard++) G.snakeMaybeSpawnBigFood();
+    ok('it comes with all its moves', !!G.bigFood && G.bigFood.left === G.SNAKE_BIG_FOOD_TICKS);
+    ok('remaining fraction runs 1 → 0', G.snakeBigFoodRemaining(0) === 1 && G.snakeBigFoodRemaining(G.SNAKE_BIG_FOOD_TICKS) === 0);
+    G.snakeSetMode('endless'); G.moving = true; G.food = { x: 0, y: 0 }; G.bigFood = { x: 0, y: 1, left: 3 };
+    G.snakeTick(); G.paused = true; for (let i = 0; i < 9; i++) G.snakeTick();
+    ok('a pause does not use its moves', G.bigFood && G.bigFood.left === 2, JSON.stringify(G.bigFood));
+    G.paused = false; G.snakeTick(); ok('there until its last move', !!G.bigFood); G.snakeTick(); ok('and then gone', !G.bigFood);
 
     // Must never land on the snake, the normal food, or a wall.
     const H = load();
@@ -548,12 +528,25 @@ head('Scoring, storage and stages');
         ok('turning ' + side + ' also starts the run', T.moving === true);
     });
 
-    // Keys that aren't arrows must not start it.
+    const L = load();
+    L.snakeSetMode('endless'); L.running = true; L.handleSnakeKeyPress(press({ ArrowRight: 'd', ArrowLeft: 'a', ArrowDown: 's', ArrowUp: 'w' }[dirKey(L.dir)]));
+    ok('W A S D are arrows too', L.moving === true);
+
+    // Other keys must not start it.
     const N = load();
     N.snakeSetMode('endless');
     N.running = true;
-    N.handleSnakeKeyPress(press('a'));
-    ok('a non-arrow key does not start the run', N.moving === false);
+    N.handleSnakeKeyPress(press('x'));
+    ok('any other key does not start the run', N.moving === false);
+    // W A S D with Ctrl are the browser's, and in a text field letters.
+    let took = 0; const held = more => Object.assign(press('w'), { preventDefault() { took++; } }, more);
+    [{ ctrlKey: true }, { metaKey: true }, { target: { tagName: 'INPUT' } }, { target: { tagName: 'DIV', isContentEditable: true } }].forEach(m => N.handleSnakeKeyPress(held(m)));
+    ok('shortcuts and typing stay the page\'s', !took && N.moving === false);
+
+    // After the end an arrow is another run; with none played it is the page's.
+    const E = load(), key = press('ArrowUp'); let taken = 0; key.preventDefault = () => { taken++; };
+    E.snakeSetMode('walled'); E.handleSnakeKeyPress(key); ok('before a run the arrows scroll the page', !E.running && !taken);
+    E.running = true; E.snakeGameOver('wall'); E.snakeFinalizeDeath(); E.handleSnakeKeyPress(key); ok('after one an arrow starts the next', E.running && taken === 1 && E.end === null);
 })();
 
 (function stageChecks() {
@@ -603,7 +596,9 @@ head('Scoring, storage and stages');
     G.mode = 'endless';
     G.score = 0;  const slow = G.snakeGetInterval();
     G.score = 40; const fast = G.snakeGetInterval();
-    ok('open modes ramp per food', slow === 300 && fast === 60);
+    ok('open modes ramp per food, never slower than 190 ms a cell', slow === 190 && fast === 60);
+    // From 14 points on it is the ramp every score so far was made on: old bests can be compared, and beaten.
+    ok('from 14 points on the ramp is the old one', Array.from({ length: 40 }, (_, i) => i + 14).every(n => { G.score = n; return G.snakeGetInterval() === Math.max(60, 300 - n * 8); }));
 })();
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -665,64 +660,25 @@ head('Rendering geometry');
     ok('Endless draws no frame', endless.pad === 0);
     ok('Endless fills the canvas', Math.abs(endless.cs * G.snakeGridSize - 368) < 0.001);
 
-    // Wrapping must never lerp the segment across the board — at no point in
-    // the tick may it render between the two edges. It snaps to the destination
-    // rather than holding at the source, so the body follows it through the
-    // portal instead of the segment waiting a tick and then teleporting.
-    const cs = endless.cs;
-    let strayed = 0, atSource = 0;
-    for (let k = 0; k <= 10; k++) {
-        const p = G.snakeLerpSeg({ x: 19, y: 5 }, { x: 0, y: 5 }, k / 10, endless);
-        if (p.px > 0.001 && p.px < 19 * cs - 0.001) strayed++;
-        if (Math.abs(p.px - 19 * cs) < 0.001) atSource++;
-    }
-    ok('a wrapped segment never renders mid-board', strayed === 0, strayed + ' strayed');
-    ok('a wrapped segment snaps to the destination, not the source',
-       atSource === 0, atSource + ' frames held at the source edge');
-
-    // Un-wrapped movement must still interpolate, or the whole body snaps.
-    const mid = G.snakeLerpSeg({ x: 4, y: 5 }, { x: 5, y: 5 }, 0.5, endless);
-    ok('an ordinary step still interpolates',
-       Math.abs(mid.px - 4.5 * cs) < 0.001, 'px ' + mid.px);
-
-    ok('a swallowed lump swells the segment it sits on',
-       G.snakeBulgeScale(0, 0) === 1);
-
-    // Movement has to interpolate across the tick. If centres only ever land on
-    // cell centres the snake reads as a dot matrix hopping square to square,
-    // however good the body art is.
+    // The body as it is drawn: points in cells, head first, running on past an edge instead of crossing the board.
     G.snakeSetMode('endless');
-    G.body = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
-    G.prevSnap = [{ x: 9, y: 10 }, { x: 8, y: 10 }, { x: 7, y: 10 }];
-    const at = f => G.snakeCenters(endless, f)[0].x;
-    const x0 = at(0), xHalf = at(0.5), x1 = at(1);
-    ok('the head starts the tick at its previous cell',
-       Math.abs(x0 - (9.5 * cs)) < 0.001, 'x ' + x0);
-    ok('the head sits between cells mid-tick',
-       xHalf > x0 + 0.001 && xHalf < x1 - 0.001, 'x ' + xHalf);
-    ok('the head lands exactly on the new cell at the end of the tick',
-       Math.abs(x1 - (10.5 * cs)) < 0.001, 'x ' + x1);
-    ok('every segment moves together',
-       Math.abs(G.snakeCenters(endless, 0.5)[2].x - (7.5 * cs + 0.5 * cs)) < 0.001);
+    const near = (a, b) => Math.abs(a - b) < 1e-6, gaps = pts => Math.max(...pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y)));
+    G.body = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }]; G.left = { x: 7, y: 10 }; G.moved = true;
+    const at = f => { const p = G.snakeSpine(f); return [p[0], p[p.length - 1]]; };
+    ok('the head starts the tick at its cell before', near(at(0)[0].x, 9)); ok('is between the two in the middle', near(at(0.5)[0].x, 9.5)); ok('and on the new one at the end', near(at(1)[0].x, 10));
+    ok('the tail comes after by as much', near(at(0)[1].x, 7) && near(at(0.5)[1].x, 7.5) && near(at(1)[1].x, 8));
+    G.left = null; ok('while it grows the tail stays', near(at(0)[1].x, 8) && near(at(1)[1].x, 8));
 
-    // The body is stroked as one continuous path now; a run has to break across
-    // a portal edge or the stroke draws a bar straight across the board.
-    G.body = [{ x: 0, y: 5 }, { x: 19, y: 5 }, { x: 18, y: 5 }];
-    G.prevSnap = G.body.map(s => ({ ...s }));
-    const runs = G.snakeRuns(G.snakeCenters(endless, 1));
-    ok('the body splits into runs at a portal edge', runs.length === 2,
-       runs.length + ' runs');
-    ok('an unbroken body is a single run', (() => {
-        G.body = [{ x: 5, y: 5 }, { x: 6, y: 5 }, { x: 7, y: 5 }];
-        G.prevSnap = G.body.map(s => ({ ...s }));
-        return G.snakeRuns(G.snakeCenters(endless, 1)).length === 1;
-    })());
+    G.body = [{ x: 0, y: 5 }, { x: 19, y: 5 }, { x: 18, y: 5 }]; G.left = { x: 17, y: 5 };
+    ok('over an edge there is no gap and no way across the board', gaps(G.snakeSpine(0.5)) < 0.3);
+    ok('what reaches over an open edge is drawn on both sides, over a wall it is not', G.snakeTwice(0.2, 0.6, true).join() === '0,20' && G.snakeTwice(19.8, 0.6, true).join() === '0,-20' && G.snakeTwice(0.2, 0.6, false).join() === '0' && G.snakeTwice(9, 0.6, true).join() === '0');
+    G.body = [{ x: 6, y: 5 }, { x: 5, y: 5 }, { x: 5, y: 6 }, { x: 5, y: 7 }, { x: 5, y: 8 }]; G.left = { x: 5, y: 9 };
+    const bend = G.snakeSpine(1);
+    ok('a turn is a curve: it cuts the corner, by less than a quarter cell', bend.every(p => Math.hypot(p.x - 5, p.y - 5) > 0.05) && Math.min(...bend.map(p => Math.hypot(p.x - 5, p.y - 5))) < 0.25);
 
-    // The tail tapers, the middle does not — a body that thins along its whole
-    // length reads as a worm.
-    ok('only the last few segments taper',
-       G.snakeTaper(0, 20) === 1 && G.snakeTaper(10, 20) === 1 &&
-       G.snakeTaper(19, 20) < 0.5 && G.snakeTaper(18, 20) < 1);
+    G.body = [{ x: 9, y: 9 }]; ok('nothing swallowed, nothing swollen', G.snakeBulgeScale(0, 0) === 1);
+    // The tail thins, the middle does not: a body thinner all along looks like a worm.
+    ok('only the neck and the last few cells taper', G.snakeTaper(2, 20) === 1 && G.snakeTaper(10, 20) === 1 && G.snakeTaper(19, 20) < 0.5 && G.snakeTaper(18, 20) < 1 && G.snakeTaper(0, 20) > 0.6);
 })();
 
 (function deathChecks() {
@@ -731,19 +687,18 @@ head('Rendering geometry');
     G.resetSnakeGame();
     G.running = true;
     G.body = [{ x: 0, y: 5 }, { x: 1, y: 5 }, { x: 2, y: 5 }];
-    G.prevSnap = G.body.map(s => ({ ...s }));
     G.dir = { x: -1, y: 0 };
     G.moving = true;
     G.snakeTick();
     ok('hitting the wall enters the death animation', G.dying === true);
     ok('the run is still marked running during the animation', G.running === true);
-    ok('the animation has a blink phase then a fade phase',
-       G.SNAKE_BLINK_MS > 0 && G.SNAKE_DEATH_MS > G.SNAKE_BLINK_MS);
     ok('death does not award XP until the animation finishes',
        global.__lastXP === null);
     G.deathT = G.SNAKE_DEATH_MS;
     G.snakeFinalizeDeath();
     ok('XP is awarded once the animation finishes', global.__lastXP !== null);
+    global.__lastXP = null; const Q = load(); Q.snakeSetMode('walled'); Q.running = true; Q.score = 5; Q.snakeGameOver('wall'); Q.leaveSnakeGame();
+    ok('leaving the panel while it ends still counts the run', global.__lastXP && global.__lastXP.perf.score === 5 && !Q.running && !Q.dying);
 })();
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -767,22 +722,21 @@ head('Render smoke');
     draw('long body, moving',    G => {
         G.snakeSetMode('endless');
         G.body = Array.from({ length: 40 }, (_, i) => ({ x: 10, y: (5 + i) % 20 }));
-        G.prevSnap = G.body.map(s => ({ ...s }));
         G.dir = { x: 0, y: 1 };
     });
     draw('mouth open on food',   G => {
         G.snakeSetMode('endless');
         G.body = [{ x: 5, y: 5 }];
-        G.prevSnap = [{ x: 5, y: 5 }];
         G.dir = { x: 1, y: 0 };
         G.food = { x: 6, y: 5 };
     });
     draw('golden bite on board', G => {
         G.snakeSetMode('walled');
-        G.bigFood = { x: 8, y: 8, bornMs: 0, ttlMs: 5000 };
+        G.bigFood = { x: 8, y: 8, left: 12 };
     });
-    draw('mid-death blink',      G => { G.dying = true; G.deathT = 300; });
-    draw('mid-death fade',       G => { G.dying = true; G.deathT = 1100; });
+    draw('mid-death',            G => { G.snakeGameOver('wall'); G.deathT = 500; });
+    draw('a board cleared',      G => { G.snakeGameOver('cleared'); G.deathT = 500; });
+    draw('the result',           G => { G.running = true; G.snakeGameOver('self'); G.snakeFinalizeDeath(); });
     draw('paused overlay',       G => { G.running = true; G.paused = true; });
     draw('stage banner',         G => { G.snakeSetMode('levels'); G.stageEaten = 5; G.snakeAdvanceStage(); });
 
@@ -792,7 +746,6 @@ head('Render smoke');
         G.initSnakeGame();
         try {
             G.body = Array.from({ length: 12 }, (_, i) => ({ x: 4 + i, y: 9 }));
-            G.prevSnap = G.body.map(s => ({ ...s }));
             G.dir = { x: 1, y: 0 };
             G.skinTime = 2.4;
             G.drawSnakeGame(0.5);
@@ -833,16 +786,8 @@ ok('the unprefixed gameOver() is gone', !/function gameOver\(\)/.test(src));
 
 head('Host integration — lifecycle');
 
-ok('cleanupCurrentGame cancels the restart timer',
-   /case 'snake':[\s\S]{0,1600}?clearTimeout\(snakeRestartTimer\)/.test(src));
-ok('cleanupCurrentGame detaches both listeners',
-   /case 'snake':[\s\S]{0,1800}?removeEventListener\('keydown', handleSnakeKeyPress\)[\s\S]{0,200}?removeEventListener\('visibilitychange', handleSnakeVisibility\)/.test(src));
-// The run is committed in snakeFinalizeDeath, 1.4s after the death that earned
-// it. Cancelling the frame without finalising threw the score and the XP away —
-// die, switch panel, and the record never existed. It has to happen before the
-// teardown clears snakeDying, and before the restart timer it arms is cleared.
-ok('cleanupCurrentGame commits a run that was still dying',
-   /case 'snake':[\s\S]{0,900}?if \(snakeDying\) \{[^}]*snakeFinalizeDeath\(\)[\s\S]{0,600}?snakeGameRunning = false[\s\S]{0,600}?clearTimeout\(snakeRestartTimer\)/.test(src));
+ok('cleanupCurrentGame leaves Snake by its own way out', /case 'snake':\s*leaveSnakeGame\(\);\s*break;/.test(src));
+ok('which detaches both listeners', /function leaveSnakeGame\(\)[\s\S]{0,500}?removeEventListener\('keydown', handleSnakeKeyPress\)[\s\S]{0,200}?removeEventListener\('visibilitychange', handleSnakeVisibility\)/.test(src));
 ok('GAME_PANELS still has a snake entry',
    /snake: \{ el: 'snake-canvas', icon: 'g-snake', title: 'Snake', start: \(\) => initSnakeGame\(\) \}/.test(src));
 ok('all snake window bridges defined',
@@ -877,12 +822,12 @@ ok('the overlay reuses the panel row builder, not a second copy',
 // the gameplay it was describing.
 ok('the separate stage chip is gone from the header', !has('id="snake-stage-chip"'));
 ok('nothing draws a stage label onto the playfield',
-   !/snakeDrawStageHud/.test(src));
+   !/snakeDrawStageHud/.test(src) && /else if \(snakeGameRunning && !snakeMoving/.test(src));
 ok('the mode chip carries the stage in Levels',
    /snakeMode === 'levels'[\s\S]{0,300}?mode\.innerHTML = snakeModeHtml\(meta, 'Stage '/.test(src));
 ok('skin tray element present', has('id="snake-skin-tray"'));
 ok('skin tray styled', all(['.snake-skin-card', '.snake-skin-swatch', '.snake-skin-grid']));
-ok('game-over overlay has the mode sub-line', has('snake-go-sub'));
+ok('the result is drawn on the board, no box over it', !has('snake-game-over') && /snakeEnd && !snakeDying\) gkCard\(/.test(src));
 
 head('Host integration — achievements and XP');
 
@@ -991,8 +936,7 @@ ok('the old "Best: …" label pairs are gone',
     // Keystorm (typist-dev/) keeps its state in ksS.
     ['ksS', 'const'],
     ['tetrisScore', 'let'], ['tetrisLines', 'let'], ['tetrisLevel', 'let'],
-    ['tetrisHighScore', 'let'], ['breakoutScore', 'let'], ['breakoutHighScore', 'let'],
-    ['breakoutLevel', 'let'], ['breakoutLives', 'let'], ['snakeMode', 'let'],
+    ['tetrisHighScore', 'let'], ['brkS', 'const'], ['snakeMode', 'let'],
 ].forEach(([name]) => {
     ok('scoreboard state "' + name + '" is declared',
        new RegExp('(?:let|const|var)\\s+' + name + '\\b').test(src));

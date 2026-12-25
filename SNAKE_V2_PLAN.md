@@ -340,7 +340,7 @@ the module pair, and the verify suite asserts they are byte-identical. **Edit
 node snake-dev/reinsert.js              # mechanical splice, refuses to guess
 node snake-dev/snake-verify.js          # 328 assertions, all 12 stages flood-filled
 node ludo-dev/verify-all.js             # all 10 suites
-node snake-dev/preview.js out.png long  # render the real canvas to a PNG
+node tools/panels-look.js out.png --only=snake   # pictures of the real widget (preview.js went on 2026-12-26)
 ```
 
 `reinsert.js` matches on sentinel comments rather than reconstructing the previous block

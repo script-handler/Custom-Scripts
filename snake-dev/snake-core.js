@@ -1,679 +1,238 @@
     // ═══════════════════════════════════════════════════════════════════
-    // SNAKE GAME — CORE
+    // SNAKE: RULES
     // ═══════════════════════════════════════════════════════════════════
-    // 20×20 grid on a 368×368 canvas. Three modes share one engine and differ
-    // only in edge rule and obstacle set; only snakeApplyRules() branches on
-    // the mode name. The fixed-tick render loop lives in snake-ui.js.
+    // 20 × 20 cells. The three modes differ only in their edges and obstacles (snakeApplyRules). Picture and loop: snake-ui.js.
+    let snakeCanvas, snakeCtx, snakeAnimFrame = null;
+    let snakeBody = [{ x: 10, y: 10 }], snakeLeft = null;      // head first; the cell the tail left in the last tick (null: it grew)
+    let snakeDir = { x: 0, y: 0 }, snakeDirQueue = [];         // the turns to come, see snakeQueueDir
+    let snakeFood = { x: 15, y: 15 }, snakeBigFood = null;     // the golden bite: { x, y, left: moves until it goes }
+    let snakeScore = 0, snakePendingGrowth = 0, snakeFoodsSinceBig = 0;
+    let snakeBulges = [];                                      // [{ pos, size }]: what was swallowed, on its way to the tail
+    let snakeGameRunning = false, snakeGamePaused = false;
+    let snakeMoving = false, snakeMoved = false;               // the first arrow is in; the body has made a step (there is one to draw)
+    let snakeDying = false, snakeDeathT = 0, snakeEnd = null;  // the end being played, for how many ms; how it ended
+    let snakeTickInterval = 190, snakeAccumulatorMs = 0;
 
-    // ── State ──────────────────────────────────────────────────────────
-    let snakeCanvas, snakeCtx;
-    let snakeBody      = [{ x: 10, y: 10 }];
-    let snakeFood      = { x: 15, y: 15 };
-    let snakeBigFood   = null;      // { x, y, bornMs, ttlMs } — the timed golden bite
-    let snakeDir       = { x: 0, y: 0 };
-    let snakeDirQueue  = [];        // up to 2 buffered turns, see snakeQueueDir
-    let snakeScore     = 0;
-    let snakeHighScore = 0;         // best across all modes (the legacy key)
-    let snakeAnimFrame = null;
-    let snakeLastTickMs   = 0;
-    let snakeLastRenderMs = 0;
-    let snakeAccumulatorMs = 0;
-    let snakePrevSnap  = [];        // segment positions before the last tick
-    let snakeTickInterval = 300;
-    let snakeGameRunning = false;
-    let snakeGamePaused  = false;
-    let snakeMoving      = false;   // set by the first arrow press of a run
-    let snakeRestartTimer = null;   // cleared by every reset
+    let snakeMode = 'walled', snakeStageIdx = 0, snakeStageEaten = 0;
+    let snakeStagesCleared = 0, snakeBigEaten = 0, snakeMaxLength = 1;                  // this run
+    let snakeWrap = { left: false, right: false, top: false, bottom: false }, snakeWalls = new Set();       // "x,y"
 
-    let snakePendingGrowth = 0;     // segments still owed — a golden bite owes 3
-    let snakeBulges    = [];        // [{ pos, size }] swallowed lumps travelling tailward
-    let snakeDying     = false;
-    let snakeDeathT    = 0;
-    let snakeDeathCell = null;      // where it went wrong, for the red flash
-    let snakeSkinTime  = 0;         // seconds, drives the legendary hue flow
-    let snakeBannerT   = 0;
-    let snakeBannerText = '';
-    let snakeBannerIcon = '';
-
-    let snakeMode      = 'walled';
-    let snakeStageIdx  = 0;
-    let snakeStageEaten = 0;        // food eaten toward the current stage goal
-    let snakeStagesCleared = 0;     // this run
-    let snakeBigEaten  = 0;         // golden bites this run
-    let snakeMaxLength = 1;         // longest the body got this run
-    let snakeWrap      = { left: false, right: false, top: false, bottom: false };
-    let snakeWalls     = new Set(); // "x,y" interior obstacles
-
-    const snakeGridSize = 20;
-
-    // ── Tuning ─────────────────────────────────────────────────────────
-    // Four, not one: a single-segment start renders as a dot with a face on it.
-    const SNAKE_START_LEN = 4;
-    // Clear cells the spawn tries to leave ahead, so the first press is safe.
-    const SNAKE_MIN_RUNWAY = 4;
-
-    // Golden-bite lifetime is in MOVES, not seconds, so the window stays the
-    // same distance as the snake speeds up.
-    const SNAKE_BIG_FOOD_TICKS  = 45;
-    const SNAKE_BIG_FOOD_CHANCE = 0.22;
-    const SNAKE_BIG_FOOD_VALUE  = 3;   // points AND segments
-    const SNAKE_BIG_MIN_GAP     = 3;   // normal foods between golden bites
-
-    const SNAKE_DEATH_MS   = 1400;     // blink 0-900, fade 900-1400
-    const SNAKE_BLINK_MS   = 900;
-    const SNAKE_RESTART_MS = 1600;     // after the animation finishes
-    const SNAKE_BANNER_MS  = 1300;
-
-    // Bump whenever a scoring rule changes. Stamped into every synced record so
-    // a reader can tell which ruleset a score was set under.
+    const snakeGridSize = 20, SNAKE_START_LEN = 4, SNAKE_MIN_RUNWAY = 4;
+    // The golden bite: worth 3 points and 3 segments, there for 45 moves (moves, not seconds: as far at any speed), at least 3 foods apart.
+    const SNAKE_BIG_FOOD_TICKS = 45, SNAKE_BIG_FOOD_CHANCE = 0.22, SNAKE_BIG_FOOD_VALUE = 3, SNAKE_BIG_MIN_GAP = 3;
+    const SNAKE_DEATH_MS = 950;
+    // One up whenever scoring changes: every synced record carries it.
     const SNAKE_RULESET_VERSION = 2;
 
-    let snakeFoodsSinceBig = 0;
-
-    // ── Modes ──────────────────────────────────────────────────────────
     const SNAKE_MODES = ['endless', 'walled', 'levels'];
     const SNAKE_MODE_META = {
         endless: { icon: 'endless', label: 'Endless', desc: 'Edges wrap around' },
         walled:  { icon: 'walled',  label: 'Walled',  desc: 'Walls are lethal' },
         levels:  { icon: 'levels',  label: 'Levels',  desc: '12 designed stages' }
     };
-    // A mode's icon and label as markup: the host's colour icon (attIcon), or the label alone in the
-    // standalone harness, which has none.
-    const snakeIco = id => typeof attIcon === 'function' ? attIcon(id) + ' ' : '';
-    const snakeModeHtml = (meta, text) => snakeIco(meta.icon) + text;
+    const snakeModeHtml = (meta, text) => attIcon(meta.icon) + ' ' + text;
 
-    // 'all' | 'lr' | 'tb' | 'none' → which edges teleport rather than kill.
-    function snakeWrapFlags(spec) {
-        return {
-            left:   spec === 'all' || spec === 'lr',
-            right:  spec === 'all' || spec === 'lr',
-            top:    spec === 'all' || spec === 'tb',
-            bottom: spec === 'all' || spec === 'tb'
-        };
-    }
+    // Which edges lead to the other side instead of killing: 'all' | 'lr' | 'tb' | 'none'.
+    const snakeWrapFlags = spec => { const across = spec === 'all' || spec === 'lr', upDown = spec === 'all' || spec === 'tb'; return { left: across, right: across, top: upDown, bottom: upDown }; };
 
-    // ── Stages ─────────────────────────────────────────────────────────
-    // Authored as wall runs rather than ASCII grids:
-    //   ['h', y, x0, x1]  horizontal run, inclusive
-    //   ['v', x, y0, y1]  vertical run, inclusive
-    // snake-verify.js flood-fills every stage to catch unwinnable layouts.
+    // Walls as runs, both ends in it: ['h', y, x0, x1], ['v', x, y0, y1]. snake-verify.js floods every stage: no sealed pocket, or food in it could not be reached.
     const SNAKE_STAGES = [
-        { name: 'Open Road', goal: 5,  wrap: 'all',  walls: [] },
-        { name: 'The Gate',  goal: 6,  wrap: 'lr',   walls: [['v', 10, 0, 7], ['v', 10, 12, 19]] },
-        { name: 'Crossroads', goal: 7, wrap: 'lr',   walls: [['h', 10, 1, 7], ['h', 10, 12, 18],
-                                                             ['v', 10, 1, 7], ['v', 10, 12, 18]] },
-        { name: 'Pillars',   goal: 7,  wrap: 'all',  walls: [['v', 5, 4, 8],  ['v', 14, 4, 8],
-                                                             ['v', 5, 11, 15], ['v', 14, 11, 15]] },
-        { name: 'Corridor',  goal: 8,  wrap: 'tb',   walls: [['h', 6, 1, 18], ['h', 13, 1, 18]] },
-        { name: 'Chambers',  goal: 8,  wrap: 'none', walls: [['v', 9, 0, 7],  ['v', 9, 12, 19],
-                                                             ['h', 9, 0, 7],  ['h', 9, 12, 19]] },
-        { name: 'Zigzag',    goal: 9,  wrap: 'lr',   walls: [['h', 4, 0, 13], ['h', 9, 6, 19],
-                                                             ['h', 14, 0, 13]] },
-        { name: 'The Combs', goal: 9,  wrap: 'tb',   walls: [['v', 3, 0, 12], ['v', 8, 7, 19],
-                                                             ['v', 13, 0, 12], ['v', 17, 7, 19]] },
-        { name: 'Diamond',   goal: 10, wrap: 'all',  walls: [['h', 5, 7, 12], ['h', 14, 7, 12],
-                                                             ['v', 6, 7, 12], ['v', 13, 7, 12]] },
-        { name: 'The Lattice', goal: 10, wrap: 'lr', walls: [['h', 3, 2, 6],  ['h', 3, 13, 17],
-                                                             ['h', 9, 2, 6],  ['h', 9, 13, 17],
-                                                             ['h', 15, 2, 6], ['h', 15, 13, 17]] },
-        { name: 'Bottleneck', goal: 11, wrap: 'tb',  walls: [['v', 6, 0, 8],  ['v', 6, 11, 19],
-                                                             ['v', 13, 0, 8], ['v', 13, 11, 19]] },
-        // The four gaps at x/y 9-10 are load-bearing: a closed box would seal an
-        // unreachable pocket that food could spawn in.
-        { name: 'The Vault', goal: 12, wrap: 'none', walls: [['h', 4, 4, 8],  ['h', 4, 11, 15],
-                                                             ['h', 15, 4, 8], ['h', 15, 11, 15],
-                                                             ['v', 4, 5, 8],  ['v', 4, 11, 14],
-                                                             ['v', 15, 5, 8], ['v', 15, 11, 14],
-                                                             ['h', 9, 8, 11], ['h', 10, 8, 11]] }
+        { name: 'Open Road', goal: 5, wrap: 'all', walls: [] },
+        { name: 'The Gate', goal: 6, wrap: 'lr', walls: [['v', 10, 0, 7], ['v', 10, 12, 19]] },
+        { name: 'Crossroads', goal: 7, wrap: 'lr', walls: [['h', 10, 1, 7], ['h', 10, 12, 18], ['v', 10, 1, 7], ['v', 10, 12, 18]] },
+        { name: 'Pillars', goal: 7, wrap: 'all', walls: [['v', 5, 4, 8], ['v', 14, 4, 8], ['v', 5, 11, 15], ['v', 14, 11, 15]] },
+        { name: 'Corridor', goal: 8, wrap: 'tb', walls: [['h', 6, 1, 18], ['h', 13, 1, 18]] },
+        { name: 'Chambers', goal: 8, wrap: 'none', walls: [['v', 9, 0, 7], ['v', 9, 12, 19], ['h', 9, 0, 7], ['h', 9, 12, 19]] },
+        { name: 'Zigzag', goal: 9, wrap: 'lr', walls: [['h', 4, 0, 13], ['h', 9, 6, 19], ['h', 14, 0, 13]] },
+        { name: 'The Combs', goal: 9, wrap: 'tb', walls: [['v', 3, 0, 12], ['v', 8, 7, 19], ['v', 13, 0, 12], ['v', 17, 7, 19]] },
+        { name: 'Diamond', goal: 10, wrap: 'all', walls: [['h', 5, 7, 12], ['h', 14, 7, 12], ['v', 6, 7, 12], ['v', 13, 7, 12]] },
+        { name: 'The Lattice', goal: 10, wrap: 'lr', walls: [['h', 3, 2, 6], ['h', 3, 13, 17], ['h', 9, 2, 6], ['h', 9, 13, 17], ['h', 15, 2, 6], ['h', 15, 13, 17]] },
+        { name: 'Bottleneck', goal: 11, wrap: 'tb', walls: [['v', 6, 0, 8], ['v', 6, 11, 19], ['v', 13, 0, 8], ['v', 13, 11, 19]] },
+        // The gaps at 9 and 10 have to stay: closed, the middle could not be reached.
+        { name: 'The Vault', goal: 12, wrap: 'none', walls: [['h', 4, 4, 8], ['h', 4, 11, 15], ['h', 15, 4, 8], ['h', 15, 11, 15], ['v', 4, 5, 8], ['v', 4, 11, 14], ['v', 15, 5, 8], ['v', 15, 11, 14], ['h', 9, 8, 11], ['h', 10, 8, 11]] }
     ];
 
     const snakeKey = (x, y) => x + ',' + y;
-
     function snakeExpandWalls(runs) {
         const set = new Set();
-        (runs || []).forEach(run => {
-            const [kind, fixed, from, to] = run;
-            const lo = Math.min(from, to), hi = Math.max(from, to);
-            for (let i = lo; i <= hi; i++) {
-                if (kind === 'h') set.add(snakeKey(i, fixed));
-                else              set.add(snakeKey(fixed, i));
-            }
-        });
+        (runs || []).forEach(([kind, at, from, to]) => { for (let i = from; i <= to; i++) set.add(kind === 'h' ? snakeKey(i, at) : snakeKey(at, i)); });
         return set;
     }
 
-    // Is every free cell reachable from every other? A stage that fails this is
-    // unwinnable the moment food spawns in the sealed-off pocket.
-    function snakeFreeRegionConnected(walls, wrap) {
-        const total = snakeGridSize * snakeGridSize - walls.size;
-        if (total <= 0) return false;
-        let start = null;
-        for (let y = 0; y < snakeGridSize && !start; y++) {
-            for (let x = 0; x < snakeGridSize; x++) {
-                if (!walls.has(snakeKey(x, y))) { start = { x, y }; break; }
-            }
-        }
-        const seen = new Set([snakeKey(start.x, start.y)]);
-        const queue = [start];
-        const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
-        while (queue.length) {
-            const cur = queue.shift();
-            for (const d of dirs) {
-                const step = snakeStepCell(cur, d, wrap, walls);
-                if (!step.ok) continue;
-                const k = snakeKey(step.x, step.y);
-                if (seen.has(k)) continue;
-                seen.add(k);
-                queue.push({ x: step.x, y: step.y });
-            }
-        }
-        return seen.size === total;
+    // The one place where edges and obstacles count: the next cell, or { ok: false }.
+    function snakeStepCell(from, dir, wrap = snakeWrap, walls = snakeWalls) {
+        const N = snakeGridSize; let x = from.x + dir.x, y = from.y + dir.y;
+        if ((x < 0 && !wrap.left) || (x >= N && !wrap.right) || (y < 0 && !wrap.top) || (y >= N && !wrap.bottom)) return { ok: false };
+        x = (x + N) % N; y = (y + N) % N;
+        return walls.has(snakeKey(x, y)) ? { ok: false } : { ok: true, x, y };
     }
-
-    // ── The one place edges and obstacles are resolved ─────────────────
-    // Bounds are exact: with a drawn wall, dying a cell late reads as broken.
-    function snakeStepCell(from, dir, wrap, walls) {
-        let x = from.x + dir.x, y = from.y + dir.y;
-        const W = wrap || snakeWrap;
-        if (x < 0)                { if (!W.left)   return { ok: false }; x = snakeGridSize - 1; }
-        if (x >= snakeGridSize)   { if (!W.right)  return { ok: false }; x = 0; }
-        if (y < 0)                { if (!W.top)    return { ok: false }; y = snakeGridSize - 1; }
-        if (y >= snakeGridSize)   { if (!W.bottom) return { ok: false }; y = 0; }
-        if ((walls || snakeWalls).has(snakeKey(x, y))) return { ok: false };
-        return { ok: true, x, y };
-    }
-
     function snakeApplyRules() {
-        if (snakeMode === 'levels') {
-            const stage = SNAKE_STAGES[snakeStageIdx] || SNAKE_STAGES[0];
-            snakeWrap  = snakeWrapFlags(stage.wrap);
-            snakeWalls = snakeExpandWalls(stage.walls);
-        } else {
-            snakeWrap  = snakeWrapFlags(snakeMode === 'endless' ? 'all' : 'none');
-            snakeWalls = new Set();
-        }
+        const stage = snakeMode === 'levels' ? SNAKE_STAGES[snakeStageIdx] : { wrap: snakeMode === 'endless' ? 'all' : 'none' };
+        snakeWrap = snakeWrapFlags(stage.wrap); snakeWalls = snakeExpandWalls(stage.walls);
     }
 
-    // Lay the starting body out behind the spawn cell, facing whichever way has
-    // the most room. The facing also seeds snakeDir, so the 180° guard works
-    // from the very first keypress.
-    function snakeSpawnBody() {
-        const head = snakeSpawnCell();
-        const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
-        let best = null;
-
-        for (let i = 0; i < dirs.length; i++) {
-            const d = dirs[i];
-
-            // Trailing body, laid out opposite to the facing.
-            const body = [head];
-            const taken = new Set([snakeKey(head.x, head.y)]);
-            let cur = head;
-            for (let n = 1; n < SNAKE_START_LEN; n++) {
-                const step = snakeStepCell(cur, { x: -d.x, y: -d.y });
-                if (!step.ok || taken.has(snakeKey(step.x, step.y))) break;
-                cur = { x: step.x, y: step.y };
-                taken.add(snakeKey(cur.x, cur.y));
-                body.push(cur);
-            }
-
-            // Clear cells straight ahead, so a Levels spawn is never
-            // nose-to-wall with the first forward press fatal.
-            let runway = 0, ahead = head;
-            while (runway < SNAKE_MIN_RUNWAY) {
-                const step = snakeStepCell(ahead, d);
-                if (!step.ok || taken.has(snakeKey(step.x, step.y))) break;
-                ahead = { x: step.x, y: step.y };
-                taken.add(snakeKey(ahead.x, ahead.y));
-                runway++;
-            }
-
-            // Runway outranks tail length: a short snake facing open space is
-            // playable, a full-length one facing a brick is not.
-            const score = runway * 100 + body.length;
-            if (!best || score > best.score) best = { body, dir: d, runway, score };
-        }
-        return best;
-    }
-
-    // Nearest-to-centre free cell with the most free neighbours. A stage whose
-    // centre is walled would otherwise spawn the snake inside a brick.
-    function snakeSpawnCell() {
-        const mid = (snakeGridSize - 1) / 2;
-        let best = null, bestScore = -Infinity;
-        for (let y = 0; y < snakeGridSize; y++) {
-            for (let x = 0; x < snakeGridSize; x++) {
-                if (snakeWalls.has(snakeKey(x, y))) continue;
-                let room = 0;
-                [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }]
-                    .forEach(d => { if (snakeStepCell({ x, y }, d).ok) room++; });
-                const dist = Math.abs(x - mid) + Math.abs(y - mid);
-                const score = room * 100 - dist;
-                if (score > bestScore) { bestScore = score; best = { x, y }; }
-            }
-        }
-        return best || { x: 0, y: 0 };
-    }
-
-    // ── Storage ────────────────────────────────────────────────────────
-    // Per-mode reset flags. "Raise, never lower" makes one bad score immortal
-    // (every client re-imports it from the gist), so bumping a mode's number
-    // here wipes it locally and makes applyPlayerRecordToLocal refuse to
-    // restore it.
-    const SNAKE_RESET_FLAGS = { endless: 0, walled: 0, levels: 0 };
-
-    function snakeResetFlagKey(mode) { return 'snakeReset_' + mode + '_' + SNAKE_RESET_FLAGS[mode]; }
-    function snakeModeInvalidated(mode) {
-        return SNAKE_RESET_FLAGS[mode] > 0 && !!localStorage.getItem(snakeResetFlagKey(mode));
-    }
-
-    function loadSnakeHighScore() {
-        const saved = localStorage.getItem('snakeHighScore');
-        return saved ? (parseInt(saved, 10) || 0) : 0;
-    }
-    function saveSnakeHighScore(score) {
-        localStorage.setItem('snakeHighScore', String(score));
-    }
-
-    function snakeLoadHighScores() {
-        let raw = null;
-        try { raw = JSON.parse(localStorage.getItem('snakeHighScores') || 'null'); } catch (_) {}
-        const out = { endless: 0, walled: 0, levels: 0 };
-        if (raw && typeof raw === 'object') {
-            SNAKE_MODES.forEach(m => { out[m] = parseInt(raw[m], 10) || 0; });
-        } else {
-            // First run on this build: the legacy score was set with lethal
-            // edges, so it belongs to Walled.
-            out.walled = loadSnakeHighScore();
-        }
-        SNAKE_MODES.forEach(m => { if (snakeModeInvalidated(m)) out[m] = 0; });
+    // ── The start ──
+    const SNAKE_DIRS = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+    // The cells one after another in a direction, n at most, until a wall, an edge or a cell in taken.
+    function snakeWalk(from, dir, n, taken) {
+        const out = [];
+        for (let c = from; out.length < n; out.push(c)) { const s = snakeStepCell(c, dir); if (!s.ok || taken.has(snakeKey(s.x, s.y))) break; c = { x: s.x, y: s.y }; taken.add(snakeKey(c.x, c.y)); }
         return out;
     }
+    // On the free cell with the most room nearest the middle, facing where most cells are clear: then as long as fits. (A short snake
+    // before open ground can be played, a whole one before a wall cannot.) The facing is snakeDir from the start: no first key turns it round.
+    function snakeSpawn() {
+        const mid = (snakeGridSize - 1) / 2; let head = { x: 0, y: 0 }, top = -Infinity;
+        for (let y = 0; y < snakeGridSize; y++) for (let x = 0; x < snakeGridSize; x++) {
+            if (snakeWalls.has(snakeKey(x, y))) continue;
+            const v = SNAKE_DIRS.filter(d => snakeStepCell({ x, y }, d).ok).length * 100 - Math.abs(x - mid) - Math.abs(y - mid); if (v > top) { top = v; head = { x, y }; }
+        }
+        return SNAKE_DIRS.map(dir => {
+            const taken = new Set([snakeKey(head.x, head.y)]), tail = snakeWalk(head, { x: -dir.x, y: -dir.y }, SNAKE_START_LEN - 1, taken);
+            return { dir, body: [head, ...tail], rank: snakeWalk(head, dir, SNAKE_MIN_RUNWAY, taken).length * 100 + tail.length };
+        }).reduce((a, b) => (b.rank > a.rank ? b : a));
+    }
+    // A board with a fresh snake on it; what was scored stays.
+    function snakePlace() {
+        snakeApplyRules(); const s = snakeSpawn(); snakeBody = s.body; snakeDir = s.dir;
+        snakeDirQueue = []; snakeBulges = []; snakeLeft = snakeBigFood = null; snakeMoving = snakeMoved = false;
+        snakePendingGrowth = snakeStageEaten = snakeAccumulatorMs = 0; snakeTickInterval = snakeGetInterval(); spawnFood();
+    }
 
+    // ── Storage ──
+    // A best is only ever raised, and the cloud brings it back: a wrong one goes by raising its mode's number here, which clears it on every PC.
+    const SNAKE_RESET_FLAGS = { endless: 0, walled: 0, levels: 0 }, snakeResetFlagKey = mode => 'snakeReset_' + mode + '_' + SNAKE_RESET_FLAGS[mode];
+    const snakeModeInvalidated = mode => SNAKE_RESET_FLAGS[mode] > 0 && !!localStorage.getItem(snakeResetFlagKey(mode));
+    function snakeLoadHighScores() {
+        // Without the modes' own bests: the one from before them, which was played with walls.
+        const raw = lsJSON('snakeHighScores', null) || { walled: lsInt('snakeHighScore') }, out = {};
+        SNAKE_MODES.forEach(m => { out[m] = snakeModeInvalidated(m) ? 0 : parseInt(raw[m], 10) || 0; }); return out;
+    }
+    // snakeHighScore stays the best of all: the cloud and the badges read it.
     function snakeSaveHighScores(scores) {
         localStorage.setItem('snakeHighScores', JSON.stringify(scores));
-        // Keep the legacy key as the overall best: collectGameBests(),
-        // revalidateAchievements() and the cloud restore still read it.
-        const best = Math.max(scores.endless || 0, scores.walled || 0, scores.levels || 0);
-        if (best > loadSnakeHighScore()) saveSnakeHighScore(best);
+        const best = Math.max(...SNAKE_MODES.map(m => scores[m] || 0)); if (best > lsInt('snakeHighScore')) localStorage.setItem('snakeHighScore', String(best));
     }
-
-    function snakeLoadLevelsBest() {
-        return parseInt(localStorage.getItem('snakeLevelsBest') || '0', 10) || 0;
-    }
-    function snakeSaveLevelsBest(stage) {
-        if (stage > snakeLoadLevelsBest()) localStorage.setItem('snakeLevelsBest', String(stage));
-    }
-
-    function snakeModeBest(mode) { return snakeLoadHighScores()[mode] || 0; }
-
-    // Run once per load: creates snakeHighScores from the legacy key if absent,
-    // and drops any mode whose reset flag has been bumped.
+    const snakeModeBest = mode => snakeLoadHighScores()[mode] || 0, snakeLoadLevelsBest = () => lsInt('snakeLevelsBest');
     function snakeMigrateStorage() {
-        SNAKE_MODES.forEach(mode => {
-            if (SNAKE_RESET_FLAGS[mode] > 0 && !localStorage.getItem(snakeResetFlagKey(mode))) {
-                const scores = snakeLoadHighScores();
-                scores[mode] = 0;
-                localStorage.setItem('snakeHighScores', JSON.stringify(scores));
-                localStorage.setItem(snakeResetFlagKey(mode), '1');
-            }
-        });
+        SNAKE_MODES.filter(m => SNAKE_RESET_FLAGS[m] > 0 && !snakeModeInvalidated(m)).forEach(m => { localStorage.setItem(snakeResetFlagKey(m), '1'); snakeSaveHighScores(snakeLoadHighScores()); });
         if (!localStorage.getItem('snakeHighScores')) snakeSaveHighScores(snakeLoadHighScores());
         localStorage.setItem('snakeRulesetVer', String(SNAKE_RULESET_VERSION));
     }
 
-    // ── Mode control ───────────────────────────────────────────────────
     function snakeSetMode(mode) {
-        if (SNAKE_MODES.indexOf(mode) === -1) return snakeMode;
-        snakeMode = mode;
-        try {
-            userPreferences.snakeMode = mode;
-            savePreferences();
-        } catch (_) {}
-        snakeStageIdx = 0;
-        resetSnakeGame();
-        return snakeMode;
+        if (!SNAKE_MODES.includes(mode)) return snakeMode;
+        snakeMode = userPreferences.snakeMode = mode; savePreferences(); resetSnakeGame(); return mode;
     }
+    const cycleSnakeMode = () => snakeSetMode(SNAKE_MODES[(SNAKE_MODES.indexOf(snakeMode) + 1) % SNAKE_MODES.length]);
 
-    function cycleSnakeMode() {
-        return snakeSetMode(SNAKE_MODES[(SNAKE_MODES.indexOf(snakeMode) + 1) % SNAKE_MODES.length]);
-    }
-
-    // ── Input ──────────────────────────────────────────────────────────
-    // Up to two buffered turns, so a fast ↑ then ← inside one tick is not
-    // dropped. Each is validated against the one before it, not the drawn
-    // direction, so the snake still cannot reverse into itself.
+    // ── Input ──
+    // Up to two turns wait, so that ↑ and ← within one tick both count. Each is checked against the one before it: never straight back.
     function snakeQueueDir(nd) {
-        const prev = snakeDirQueue.length ? snakeDirQueue[snakeDirQueue.length - 1] : snakeDir;
-        if (prev.x === nd.x && prev.y === nd.y) return;             // no-op
-        if (prev.x === -nd.x && prev.y === -nd.y && (prev.x || prev.y)) return; // 180°
-        if (snakeDirQueue.length >= 2) return;
-        snakeDirQueue.push(nd);
+        const prev = snakeDirQueue[snakeDirQueue.length - 1] || snakeDir;
+        if (snakeDirQueue.length < 2 && !(prev.x === nd.x && prev.y === nd.y) && !(prev.x === -nd.x && prev.y === -nd.y)) snakeDirQueue.push(nd);
     }
-
+    const SNAKE_KEYS = { ArrowRight: 0, d: 0, D: 0, ArrowLeft: 1, a: 1, A: 1, ArrowDown: 2, s: 2, S: 2, ArrowUp: 3, w: 3, W: 3 };
     function handleSnakeKeyPress(e) {
-        if (!snakeGameRunning || snakeGamePaused || snakeDying) return;
-        const key = e.key;
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(key) === -1) return;
-        e.preventDefault();
-
-        const nd = key === 'ArrowUp'   ? { x: 0,  y: -1 }
-                 : key === 'ArrowDown' ? { x: 0,  y: 1 }
-                 : key === 'ArrowLeft' ? { x: -1, y: 0 }
-                 :                       { x: 1,  y: 0 };
-
-        // Starting the run is NOT queueing a turn: the queue's no-op guard would
-        // swallow the forward key, leaving only turns (maybe fatal) to start.
-        // A straight reversal is not a move, so it starts nothing.
-        const reverse = nd.x === -snakeDir.x && nd.y === -snakeDir.y;
-        if (!reverse) snakeMoving = true;
+        const nd = SNAKE_DIRS[SNAKE_KEYS[e.key]]; if (!nd || snakeGamePaused || snakeDying || gkNotOurs(e)) return;
+        // An arrow is another run for ten seconds after the last; later it scrolls the page again.
+        if (!snakeGameRunning) { if (!snakeEnd || performance.now() - snakeEnd.at > 10000) return; startSnakeGame(); }
+        e.preventDefault?.();
+        // Any arrow but the one straight back sets it off, the forward one too, which as a turn would be none.
+        if (nd.x !== -snakeDir.x || nd.y !== -snakeDir.y) snakeMoving = true;
         snakeQueueDir(nd);
     }
+    function handleSnakeVisibility() { if (document.hidden && snakeGameRunning && !snakeGamePaused) pauseSnakeGame(); }
 
-    // rAF stalls in a hidden tab but not in a Picture-in-Picture document, so
-    // pause explicitly.
-    function handleSnakeVisibility() {
-        if (document.hidden && snakeGameRunning && !snakeGamePaused) {
-            snakeGamePaused = true;
-            updateSnakePlayButton();
-        }
-    }
+    // Ms a cell: from 14 points on the ramp it always had, before that never as slow as it used to start; in Levels by the stage.
+    const snakeGetInterval = () => snakeMode === 'levels' ? gkClamp(260 - snakeStageIdx * 14, 80, 190) : gkClamp(300 - snakeScore * 8, 60, 190);
 
-    // ── Speed ──────────────────────────────────────────────────────────
-    function snakeGetInterval() {
-        if (snakeMode === 'levels') {
-            // Ramp per STAGE, not per food: per food on top of twelve stages of
-            // score makes the late stages unplayable.
-            return Math.max(80, 260 - snakeStageIdx * 14);
-        }
-        return Math.max(60, 300 - snakeScore * 8);
-    }
-
-    // ── Lifecycle ──────────────────────────────────────────────────────
+    // ── A run ──
     function startSnakeGame() {
         if (snakeGameRunning) return;
-        snakeGameRunning = true;
-        snakeGamePaused  = false;
-        snakeDying = false;
-        snakeDeathT = 0;
-        hideSnakeGameOver();
-
-        snakeTickInterval  = snakeGetInterval();
-        snakeLastTickMs    = performance.now();
-        snakeAccumulatorMs = 0;
-        snakePrevSnap      = snakeBody.map(s => ({ ...s }));
-
-        if (snakeAnimFrame) cancelAnimationFrame(snakeAnimFrame);
-        snakeAnimFrame = requestAnimationFrame(snakeRenderLoop);
-        updateSnakePlayButton();
+        if (snakeEnd) resetSnakeGame();
+        snakeGameRunning = true; snakeWake(); sfxPlay('ready');
     }
-
-    function pauseSnakeGame() {
-        if (snakeDying) return;
-        snakeGamePaused = !snakeGamePaused;
-        updateSnakePlayButton();
-    }
-
+    function pauseSnakeGame() { if (!snakeGameRunning || snakeDying) return; snakeGamePaused = !snakeGamePaused; snakeWake(); }
+    // Levels starts at stage 1 again: all twelve in one run means one run.
     function resetSnakeGame() {
-        // A pending restart would resurrect the loop on a hidden canvas.
-        if (snakeRestartTimer) { clearTimeout(snakeRestartTimer); snakeRestartTimer = null; }
-
-        // Levels restarts from stage 1: the run is the unit, so "clear all 12"
-        // means one run. snakeLevelsBest keeps the furthest stage reached.
-        snakeStageIdx = 0;
-        snakeApplyRules();
-
-        const spawn    = snakeSpawnBody();
-        snakeBody      = spawn.body;
-        snakeDir       = spawn.dir;
-        snakeMoving    = false;      // facing set, but idle until the first key
-        snakeDirQueue  = [];
-        snakeScore     = 0;
-        snakeStageEaten = 0;
-        snakeStagesCleared = 0;
-        snakeBigEaten  = 0;
-        snakeMaxLength = snakeBody.length;
-        snakePendingGrowth = 0;
-        snakeFoodsSinceBig = 0;
-        snakeBulges    = [];
-        snakeBigFood   = null;
-        snakeGameRunning = false;
-        snakeGamePaused  = false;
-        snakeDying     = false;
-        snakeDeathT    = 0;
-        snakeDeathCell = null;
-        snakeBannerT   = 0;
-        snakeTickInterval = snakeGetInterval();
-
-        if (snakeAnimFrame) { cancelAnimationFrame(snakeAnimFrame); snakeAnimFrame = null; }
-        snakePrevSnap = [];
-        snakeLastTickMs = 0;
-        snakeAccumulatorMs = 0;
-
-        if (snakeCtx) snakeCtx.clearRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-
-        spawnFood();
-        updateSnakeScoreDisplay();
-        drawSnakeGame();
-        hideSnakeGameOver();
-        updateSnakePlayButton();
+        cancelAnimationFrame(snakeAnimFrame);
+        snakeScore = snakeStageIdx = snakeStagesCleared = snakeBigEaten = snakeFoodsSinceBig = snakeDeathT = 0;
+        snakeGameRunning = snakeGamePaused = snakeDying = false; snakeEnd = null;
+        snakePlace(); snakeMaxLength = snakeBody.length; snakeFresh();
+    }
+    // Away from the panel: a run that was just ending still counts.
+    function leaveSnakeGame() {
+        if (snakeDying) try { snakeFinalizeDeath(); } catch (_) {}
+        cancelAnimationFrame(snakeAnimFrame); snakeGameRunning = snakeGamePaused = false;
+        document.removeEventListener('keydown', handleSnakeKeyPress); document.removeEventListener('visibilitychange', handleSnakeVisibility);
+        toggleSnakeSkinTray(false);
     }
 
-    // ── Food ───────────────────────────────────────────────────────────
-    // Enumerated rather than rejection-sampled: on a full board an empty list
-    // is a won board, not an infinite loop that hangs the tab.
+    // ── Food ──
     function snakeFreeCells() {
-        const taken = new Set(snakeBody.map(s => snakeKey(s.x, s.y)));
-        if (snakeBigFood) taken.add(snakeKey(snakeBigFood.x, snakeBigFood.y));
-        const cells = [];
-        for (let y = 0; y < snakeGridSize; y++) {
-            for (let x = 0; x < snakeGridSize; x++) {
-                const k = snakeKey(x, y);
-                if (snakeWalls.has(k) || taken.has(k)) continue;
-                cells.push({ x, y });
-            }
-        }
+        const taken = new Set(snakeBody.map(s => snakeKey(s.x, s.y))), cells = []; if (snakeBigFood) taken.add(snakeKey(snakeBigFood.x, snakeBigFood.y));
+        for (let y = 0; y < snakeGridSize; y++) for (let x = 0; x < snakeGridSize; x++) if (!snakeWalls.has(snakeKey(x, y)) && !taken.has(snakeKey(x, y))) cells.push({ x, y });
         return cells;
     }
-
-    // Returns false when the board was full: snakeBoardCleared has advanced the
-    // stage or ended the run, so the caller's tick is over.
+    // False on a full board, which is won: Levels goes on to the next stage, the others end there, and so does the tick that asked.
     function spawnFood() {
         const cells = snakeFreeCells();
-        if (!cells.length) { snakeBoardCleared(); return false; }
-        snakeFood = cells[Math.floor(Math.random() * cells.length)];
-        return true;
+        if (!cells.length) { if (snakeMode === 'levels') snakeAdvanceStage(); else snakeGameOver('cleared'); return false; }
+        snakeFood = cells[Math.floor(Math.random() * cells.length)]; snakeFoodT = 0; return true;
     }
-
     function snakeMaybeSpawnBigFood() {
-        if (snakeBigFood) return;
-        if (snakeFoodsSinceBig < SNAKE_BIG_MIN_GAP) return;
-        if (Math.random() > SNAKE_BIG_FOOD_CHANCE) return;
-        const cells = snakeFreeCells().filter(c => !(c.x === snakeFood.x && c.y === snakeFood.y));
-        if (!cells.length) return;
-        const spot = cells[Math.floor(Math.random() * cells.length)];
-        snakeBigFood = {
-            x: spot.x,
-            y: spot.y,
-            bornMs: performance.now(),
-            ttlMs: snakeTickInterval * SNAKE_BIG_FOOD_TICKS
-        };
-        snakeFoodsSinceBig = 0;
+        if (snakeBigFood || snakeFoodsSinceBig < SNAKE_BIG_MIN_GAP || Math.random() > SNAKE_BIG_FOOD_CHANCE) return;
+        const cells = snakeFreeCells().filter(c => c.x !== snakeFood.x || c.y !== snakeFood.y); if (!cells.length) return;
+        snakeBigFood = { ...cells[Math.floor(Math.random() * cells.length)], left: SNAKE_BIG_FOOD_TICKS }; snakeFoodsSinceBig = 0;
     }
-
-    function snakeBigFoodRemaining(nowMs) {
-        if (!snakeBigFood) return 0;
-        return Math.max(0, 1 - (nowMs - snakeBigFood.bornMs) / snakeBigFood.ttlMs);
-    }
-
-    // Filling the board is a win, not a crash. In Levels it clears the stage;
-    // anywhere else it ends the run with the score intact.
-    function snakeBoardCleared() {
-        if (snakeMode === 'levels') snakeAdvanceStage();
-        else snakeGameOver('cleared');
-    }
-
-    // ── Stage progression ──────────────────────────────────────────────
     function snakeAdvanceStage() {
-        snakeStagesCleared++;
-        snakeSaveLevelsBest(snakeStageIdx + 1);
-
-        if (snakeStageIdx >= SNAKE_STAGES.length - 1) {
-            snakeBannerText = 'All ' + SNAKE_STAGES.length + ' stages cleared!';
-            snakeBannerIcon = 'trophy';
-            snakeBannerT = SNAKE_BANNER_MS;
-            snakeGameOver('conquered');
-            return;
-        }
-
-        snakeStageIdx++;
-        snakeStageEaten = 0;
-        snakeBannerText = 'Stage ' + (snakeStageIdx + 1) + ' — ' + SNAKE_STAGES[snakeStageIdx].name;
-        snakeBannerIcon = 'levels';
-        snakeBannerT = SNAKE_BANNER_MS;
-
-        // New layout, fresh snake, score carries over.
-        snakeApplyRules();
-        const spawn   = snakeSpawnBody();
-        snakeBody     = spawn.body;
-        snakeDir      = spawn.dir;
-        snakeMoving   = false;
-        snakeDirQueue = [];
-        snakePendingGrowth = 0;
-        snakeBulges   = [];
-        snakeBigFood  = null;
-        snakePrevSnap = snakeBody.map(s => ({ ...s }));
-        snakeTickInterval = snakeGetInterval();
-        spawnFood();
-        updateSnakeScoreDisplay();
+        snakeStagesCleared++; if (snakeStageIdx + 1 > snakeLoadLevelsBest()) localStorage.setItem('snakeLevelsBest', String(snakeStageIdx + 1));
+        if (snakeStageIdx >= SNAKE_STAGES.length - 1) { snakeGameOver('conquered'); return; }
+        snakeStageIdx++; snakePlace(); snakeStageUp(); updateSnakeScoreDisplay();
     }
 
-    // ── Logic tick ─────────────────────────────────────────────────────
+    // ── A tick ──
     function snakeTick() {
         if (snakeGamePaused || snakeDying) return;
-
-        snakePrevSnap = snakeBody.map(s => ({ ...s }));
-
-        // snakeDir holds the spawn facing, so snakeMoving marks the start.
         if (snakeDirQueue.length) { snakeDir = snakeDirQueue.shift(); snakeMoving = true; }
         if (!snakeMoving) return;
+        const head = snakeStepCell(snakeBody[0], snakeDir); if (!head.ok) { snakeGameOver('wall'); return; }
+        const eats = head.x === snakeFood.x && head.y === snakeFood.y, eatsBig = !!snakeBigFood && head.x === snakeBigFood.x && head.y === snakeBigFood.y;
+        // The tail moves out of its cell in this very tick, unless it grows: following it is allowed.
+        const solid = eats || eatsBig || snakePendingGrowth > 0 ? snakeBody.length : snakeBody.length - 1;
+        if (snakeBody.some((s, i) => i < solid && s.x === head.x && s.y === head.y)) { snakeGameOver('self'); return; }
 
-        const step = snakeStepCell(snakeBody[0], snakeDir);
-        if (!step.ok) {
-            // Record where it ended for the death flash. The cell may be off the
-            // board (a wall hit), which is fine — the renderer clamps it.
-            snakeDeathCell = { x: snakeBody[0].x + snakeDir.x, y: snakeBody[0].y + snakeDir.y };
-            snakeGameOver('wall');
-            return;
+        snakeBody.unshift({ x: head.x, y: head.y }); snakeMoved = true;
+        if (eats || eatsBig) {
+            const worth = eatsBig ? SNAKE_BIG_FOOD_VALUE : 1;
+            snakeScore += worth; snakePendingGrowth += worth; snakeStageEaten++; snakeBulges.push({ pos: 0, size: eatsBig ? 1 : 0 }); snakeAte(head, eatsBig);
+            if (eatsBig) { snakeBigFood = null; snakeBigEaten++; }
+            else { snakeFoodsSinceBig++; if (!spawnFood()) return; snakeMaybeSpawnBigFood(); }
         }
-        const head = { x: step.x, y: step.y };
-
-        const eatsFood = head.x === snakeFood.x && head.y === snakeFood.y;
-        const eatsBig  = !!snakeBigFood && head.x === snakeBigFood.x && head.y === snakeBigFood.y;
-        const willGrow = eatsFood || eatsBig || snakePendingGrowth > 0;
-
-        // The tail vacates this tick unless growth is owed, so its cell is not a
-        // collision: following your own tail is legal.
-        const limit = willGrow ? snakeBody.length : snakeBody.length - 1;
-        for (let i = 0; i < limit; i++) {
-            if (snakeBody[i].x === head.x && snakeBody[i].y === head.y) {
-                snakeDeathCell = { x: head.x, y: head.y };
-                snakeGameOver('self');
-                return;
-            }
-        }
-
-        snakeBody.unshift(head);
-
-        if (eatsBig) {
-            snakeScore += SNAKE_BIG_FOOD_VALUE;
-            snakePendingGrowth += SNAKE_BIG_FOOD_VALUE;
-            snakeBulges.push({ pos: 0, size: 1 });
-            snakeBigFood = null;
-            snakeBigEaten++;
-            snakeStageEaten++;
-        } else if (eatsFood) {
-            snakeScore += 1;
-            snakePendingGrowth += 1;
-            snakeBulges.push({ pos: 0, size: 0 });
-            snakeFoodsSinceBig++;
-            snakeStageEaten++;
-            // A full board advances the stage (rebuilding the body) or ends the
-            // run; falling through would pop the rebuilt body and empty it.
-            if (!spawnFood()) return;
-            snakeMaybeSpawnBigFood();
-        }
-
-        if (snakePendingGrowth > 0) snakePendingGrowth--;
-        else snakeBody.pop();
-
+        if (snakePendingGrowth > 0) { snakePendingGrowth--; snakeLeft = null; } else snakeLeft = snakeBody.pop();
         snakeMaxLength = Math.max(snakeMaxLength, snakeBody.length);
-
-        // Lumps travel one segment per tick and fall off the tail.
-        snakeBulges.forEach(b => { b.pos++; });
-        snakeBulges = snakeBulges.filter(b => b.pos < snakeBody.length);
-
-        if (eatsBig || eatsFood) {
-            updateSnakeScoreDisplay();
-            snakeTickInterval = snakeGetInterval();
-            if (snakeMode === 'levels') {
-                const stage = SNAKE_STAGES[snakeStageIdx];
-                if (snakeStageEaten >= stage.goal) { snakeAdvanceStage(); return; }
-            }
-        }
-
-        // A golden bite that ran out of time just vanishes.
-        if (snakeBigFood && snakeBigFoodRemaining(performance.now()) <= 0) snakeBigFood = null;
+        snakeBulges.forEach(b => { b.pos++; }); snakeBulges = snakeBulges.filter(b => b.pos < snakeBody.length);
+        if (snakeBigFood && !eats && --snakeBigFood.left <= 0) snakeBigFood = null;
+        if (!eats && !eatsBig) return;
+        updateSnakeScoreDisplay(); snakeTickInterval = snakeGetInterval();
+        if (snakeMode === 'levels' && snakeStageEaten >= SNAKE_STAGES[snakeStageIdx].goal) snakeAdvanceStage();
     }
 
-    // ── Death ──────────────────────────────────────────────────────────
-    // Starts the death animation; scoring and XP happen in snakeFinalizeDeath
-    // once it has played.
+    // ── The end ──
+    // It is played first (SNAKE_DEATH_MS); the score and the XP follow in snakeFinalizeDeath. won: the board or all stages cleared.
     function snakeGameOver(cause) {
         if (snakeDying) return;
-        snakeDying  = true;
-        snakeDeathT = 0;
-        snakeGamePaused = false;
-        snakeDirQueue = [];
-        if (cause === 'cleared' || cause === 'conquered') snakeDeathCell = null;
-        updateSnakePlayButton();
+        snakeDying = true; snakeDeathT = 0; snakeDirQueue = []; snakeEnd = { cause, won: cause === 'cleared' || cause === 'conquered', at: 0 };
+        sfxPlay(snakeEnd.won ? 'won' : 'crash', 0); updateSnakePlayButton();
     }
-
     function snakeFinalizeDeath() {
-        snakeDying = false;
-        snakeGameRunning = false;
-        if (snakeAnimFrame) { cancelAnimationFrame(snakeAnimFrame); snakeAnimFrame = null; }
-        snakeAccumulatorMs = 0;
-
-        // Compare BEFORE raising the stored best, and strictly: a tie is not a
-        // new high score.
-        const scores  = snakeLoadHighScores();
-        const wasHigh = snakeScore > (scores[snakeMode] || 0);
-        if (wasHigh) {
-            scores[snakeMode] = snakeScore;
-            snakeSaveHighScores(scores);
-        }
-        snakeHighScore = snakeModeBest(snakeMode);
-        updateSnakeScoreDisplay();
-
-        awardGameXP('snake', {
-            score: snakeScore,
-            isHighScore: wasHigh,
-            mode: snakeMode,
-            // Stages CLEARED, not reached: snakeLevelsBest is written only on a
-            // clear, so revalidateAchievements can rebuild every badge granted.
-            stagesCleared: snakeStagesCleared,
-            bigEaten: snakeBigEaten,
-            maxLength: snakeMaxLength,
-            allStages: snakeStagesCleared >= SNAKE_STAGES.length
-        });
-
-        showSnakeGameOver();
-        updateSnakePlayButton();
-
-        snakeRestartTimer = setTimeout(() => {
-            snakeRestartTimer = null;
-            resetSnakeGame();
-            startSnakeGame();
-        }, SNAKE_RESTART_MS);
+        snakeDying = snakeGameRunning = false; cancelAnimationFrame(snakeAnimFrame);
+        // More than the best before it: as much is no record.
+        const scores = snakeLoadHighScores(), high = snakeScore > scores[snakeMode]; if (high) { scores[snakeMode] = snakeScore; snakeSaveHighScores(scores); }
+        snakeEnd = Object.assign(snakeEnd || {}, { high, at: performance.now() });
+        updateSnakeScoreDisplay(); updateSnakePlayButton();
+        // Stages cleared, not reached: only those are kept (snakeLevelsBest), so that every badge can be given again from it.
+        awardGameXP('snake', { score: snakeScore, isHighScore: high, mode: snakeMode, stagesCleared: snakeStagesCleared, bigEaten: snakeBigEaten, maxLength: snakeMaxLength, allStages: snakeStagesCleared >= SNAKE_STAGES.length });
+        drawSnakeGame();
     }
