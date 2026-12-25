@@ -2685,7 +2685,7 @@
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
     const GAME_FILES = {
         pool: { file: 'ATCPool.js', v: '806ff91bcf8f', fit: '97ebf811' },
-        aim: { file: 'ATCRange.js', v: '25845f0fa6ac', fit: 'ca673e00' }
+        aim: { file: 'ATCRange.js', v: '72d29c4d38f8', fit: 'b2bd2c81' }
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -3076,7 +3076,7 @@
     const RG_WIDE = ['alley', 'loop', 'depot'];
     function rgMine() { const q = lsJSON('rangeBests', null), B = q && typeof q === 'object' && !Array.isArray(q) ? q : {}; if (!B.wide) { RG_WIDE.forEach(k => { delete B[k]; if (B.splits) delete B.splits[k]; }); B.wide = 1; } return B; }
     // A result's medal: 3 gold, 2 silver, 1 bronze, 0. v: ms or points, as the board keeps it.
-    function rgMedal(id, v) { const i = v > 0 ? RG_PAR[id].findIndex(p => (rgPts(id) ? v >= p : (id === 'draw' ? v : v / 1000) <= p)) : -1; return i < 0 ? 0 : 3 - i; }
+    function rgMedal(id, v) { const i = v > 0 && RG_PAR[id] ? RG_PAR[id].findIndex(p => (rgPts(id) ? v >= p : (id === 'draw' ? v : v / 1000) <= p)) : -1; return i < 0 ? 0 : 3 - i; }
     // ═══ END GAMES IN THEIR OWN FILES ═══
 
     // GAME SOUNDS: one context and one level for every game (⚙️ Game Sounds, or Off); nothing plays while the tab is hidden.
