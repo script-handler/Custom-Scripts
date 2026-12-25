@@ -31,7 +31,7 @@ const source = () => [
     text('range-net.js'),
 ].join('\n');
 
-const NAMES = ['ppRandom', 'RK_PLACES', 'RH_PLACES', 'RG_MORE', 'RG_RULES', 'rgNew', 'RM_TICK', 'rmNew', 'rmJoin', 'rmStep', 'rmShow', 'rmSay', 'rxWorld', 'RN_TICK', 'RN_FOE', 'RN_MAN', 'RN_SEEN', 'RN_FELT', 'rnFine', 'rnStep', 'rnMe', 'rnDiff', 'rnFoe', 'rnMix', 'rnMan', 'rmSpot', 'rnRules', 'rnFind', 'rnPlace', 'RN_STATES', 'RN_POSE', 'rvNew', 'rvJoin', 'rvStep', 'rlRow'];
+const NAMES = ['ppRandom', 'RK_PLACES', 'RH_PLACES', 'RG_MORE', 'RG_RULES', 'rgNew', 'RM_TICK', 'rmNew', 'rmJoin', 'rmStep', 'rmShow', 'rmSay', 'rxWorld', 'RN_TICK', 'RN_FOE', 'RN_MAN', 'RN_SEEN', 'RN_FELT', 'rnFine', 'rnStep', 'rnMe', 'rnDiff', 'rnFoe', 'rnMix', 'rnMan', 'rmSpot', 'rnRules', 'rnFind', 'rnPlace', 'RN_STATES', 'RN_POSE', 'rvNew', 'rvJoin', 'rvStep', 'rlRow', 'rlDo', 'rlNear', 'RG_GUNS'];
 let kept = null;
 // more: other names wanted, for a test.
 module.exports = more => {

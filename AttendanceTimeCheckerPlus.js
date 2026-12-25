@@ -848,7 +848,7 @@
         put('snake:levelsStage', localStorage.getItem('snakeLevelsBest'));
 
         // The shooting range (aim-dev): a best for each course, the firing line and the quick draw.
-        const range = lsJSON('rangeBests', {}) || {};
+        const range = rgMine();
         Object.keys(RG_PAR).forEach(m => put(rangeKey(m), range[m]));
 
         // Via the loader: poolWinsByMode exists only once Pool has opened; a raw read would omit
@@ -1297,7 +1297,7 @@
     // The range's bests from the cloud: times come down, points go up; the splits of a beaten run go with it.
     function rangeRaise(gmb) {
         if (!gmb || typeof gmb !== 'object') return;
-        const range = lsJSON('rangeBests', {}) || {};
+        const range = rgMine();
         Object.keys(RG_PAR).forEach(m => { const v = parseInt(gmb[rangeKey(m)], 10) || 0; if (rgBeats(m, v, range[m])) { range[m] = v; if (range.splits) delete range.splits[m]; } });
         localStorage.setItem('rangeBests', JSON.stringify(range));
     }
@@ -2059,7 +2059,7 @@
     // game's primary mode, and show nothing for the modes it cannot speak to.
     const LB_PRIMARY_MODE = { snake: 'walled', pool: 'cpu', ludo: 'cpu' };
     // The range's keys: sync.yml keeps the lower of two under 'reflex:', the higher under any other, so its times go there.
-    const rangeKey = m => (m === 'horde' ? 'aim:hordeSolo' : m === 'squad' ? 'aim:hordeSquad' : m === 'teams' ? 'aim:teamWins' : (rgPts(m) ? 'aim' : 'reflex') + ':range' + m[0].toUpperCase() + m.slice(1));
+    const rangeKey = m => (m === 'horde' ? 'aim:hordeSolo' : m === 'squad' ? 'aim:hordeSquad' : m === 'teams' ? 'aim:teamWins' : (rgPts(m) ? 'aim' : 'reflex') + ':range' + m[0].toUpperCase() + m.slice(1) + (RG_WIDE.includes(m) ? 'Wide' : ''));
 
     // A board of times ranks low first.
     const lbLower = (game, mode) => { const c = LB_BOARDS[game] || {}; return !!(c.lower && c.lower[mode]); };
@@ -3035,7 +3035,7 @@
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
     const GAME_FILES = {
         pool: { file: 'ATCPool.js', v: '806ff91bcf8f', fit: '97ebf811' },
-        aim: { file: 'ATCRange.js', v: '6dfe71fd4ccd', fit: 'a6f25056' }
+        aim: { file: 'ATCRange.js', v: '25845f0fa6ac', fit: 'ca673e00' }
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -3419,9 +3419,12 @@
     // need this much of it always; its rules, the server's too, read it here as well.
     const RG_LIST = ['alley', 'loop', 'depot', 'line', 'long', 'draw'], RG_RANK = ['No medal', 'Bronze', 'Silver', 'Gold'];
     // Everything with a board: gold, silver, bronze. A course's in seconds, the draw's in ms, all others in points.
-    const RG_PAR = { alley: [11, 16, 26], loop: [16, 24, 40], depot: [26, 38, 60], line: [3200, 1900, 900], long: [4200, 2300, 1000], draw: [520, 650, 850], horde: [40000, 15000, 5000], squad: [40000, 15000, 5000], teams: [50, 20, 5] };
+    const RG_PAR = { alley: [18, 26, 42], loop: [24, 36, 54], depot: [44, 62, 92], line: [3200, 1900, 900], long: [4200, 2300, 1000], draw: [520, 650, 850], horde: [40000, 15000, 5000], squad: [40000, 15000, 5000], teams: [50, 20, 5] };
     const RG_TIMED = ['alley', 'loop', 'depot', 'draw'], rgPts = id => !!RG_PAR[id] && !RG_TIMED.includes(id);    // rgPts: ranked by points, more is better
     const rgBeats = (id, v, old) => v > 0 && (!old || (rgPts(id) ? v > old : v < old));
+    // The three courses were built anew, twice as large, on 2026-12-26: their times have boards of their own ('…Wide', letters only, as sync.yml wants), and a best from the small ones is not one here. wide: these bests know that.
+    const RG_WIDE = ['alley', 'loop', 'depot'];
+    function rgMine() { const q = lsJSON('rangeBests', null), B = q && typeof q === 'object' && !Array.isArray(q) ? q : {}; if (!B.wide) { RG_WIDE.forEach(k => { delete B[k]; if (B.splits) delete B.splits[k]; }); B.wide = 1; } return B; }
     // A result's medal: 3 gold, 2 silver, 1 bronze, 0. v: ms or points, as the board keeps it.
     function rgMedal(id, v) { const i = v > 0 ? RG_PAR[id].findIndex(p => (rgPts(id) ? v >= p : (id === 'draw' ? v : v / 1000) <= p)) : -1; return i < 0 ? 0 : 3 - i; }
     // ═══ END GAMES IN THEIR OWN FILES ═══
@@ -8571,7 +8574,7 @@
         const bestStreak = Math.max(x.consecutiveDays || 0, x.longestStreak || 0);
         const snake = lsJSON('snakeHighScores', {}), stage = lsInt('snakeLevelsBest');
         const snookerHigh = Math.min(155, lsInt('snookerHighBreak'));
-        const range = lsJSON('rangeBests', {}) || {}, medals = RG_LIST.map(m => rgMedal(m, range[m]));
+        const range = rgMine(), medals = RG_LIST.map(m => rgMedal(m, range[m]));
         const ksB = (lsJSON('keystorm', {}) || {}).bests || {}, ksHit = (t, w) => ['text', 'code'].some(m => { const b = ksB[m + '|' + t]; return !!b && b.wpm >= w && b.acc >= 95; });
         // Only what localStorage can prove. Per-run and per-match facts (snakeGourmand, snakeLong,
         // tetrisMaster, brickBuster, ludoFlawless, ludoHunter) are granted live, in checkGameAchievements.
