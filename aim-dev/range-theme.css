@@ -115,6 +115,7 @@
             .rg-set input { accent-color: var(--rg-lite); margin: 0; cursor: pointer; }
             .rg-set input[type="range"] { width: 100%; height: 20px; }
             .rg-set input[type="checkbox"] { width: 20px; height: 20px; }
+            .rg-picks { display: grid; gap: 6px; margin: 10px 10px 0; } .rg-picks > div { display: flex; align-items: center; } .rg-picks b { width: 92px; font-size: 13.5px; font-weight: 600; } .rg-picks .rg-opts { flex: 1; } .rg-ui .rg-picks .rg-opt { min-height: 32px; }
             .rg-opts { display: flex; gap: 6px; } .rg-where { margin: 12px 10px 0; } .rg-where .rg-opt { flex: 1; min-height: 34px; font-weight: 700; }
             .rg-ui .rg-opt { flex: 1; min-height: 36px; display: grid; place-items: center; border-radius: 6px; background: rgba(255, 255, 255, 0.1); }
             .rg-ui .rg-opt:hover { background: rgba(255, 255, 255, 0.2); }
@@ -199,6 +200,7 @@
                 .rg-foot { gap: 6px; padding-left: 6px; flex-wrap: wrap; justify-content: flex-end; } .rg-pars { margin-right: auto; gap: 6px; font-size: 13px; } .rg-pars span { gap: 3px; } .rg-pars span:last-child { margin-left: -3px; } .rg-m { width: 14px; height: 14px; }
                 .rg-ui .rg-b { gap: 7px; padding: 0 11px 0 9px; font-size: 15px; } .rg-ui .rg-b kbd { font-size: 12px; } .rg-ui .rg-foot .rg-b { gap: 6px; padding: 0 9px 0 7px; }
                 .rg-set { gap: 4px; padding: 5px 0; } .rg-sheet { padding-bottom: 8px; } .rg-ui .rg-opt { min-height: 32px; } .rg-xh { width: 30px; height: 30px; }
+                .rg-picks { gap: 4px; margin: 6px 6px 0 10px; } .rg-picks b { width: 76px; font-size: 12.5px; } .rg-picks .rg-opts { gap: 4px; } .rg-ui .rg-picks .rg-opt { min-height: 28px; font-size: 13px; }
                 .retro-theme .rg-n { font-size: 16px; } .retro-theme .rg-pars { font-size: 12px; gap: 6px; } .retro-theme .rg-pars span:last-child { display: none; } .retro-theme .rg-ui .rg-b { font-size: 13px; }
             }
             @container rg (max-width: 420px) { .rg-ivf p, .rg-ivh i, .has-ups section[data-zone="guns"] { display: none; } .rg-bag { padding: 8px; gap: 6px; } .rg-ivf { gap: 4px; } .rg-ui .rg-ivf .rg-b.is-small { height: 30px; padding: 0 8px; gap: 6px; font-size: 13px; } .rg-ivh b { font-size: 20px; min-width: 0; } .rg-ivc { gap: 6px; } .rg-ivc section { padding: 6px; } .rg-ui .rg-it { min-height: 32px; gap: 5px; padding: 2px 6px 2px 4px; } .rg-it b { font-size: 13.5px; } .rg-it :is(small, s) { display: none; } .rg-it svg { width: 20px; height: 20px; } .rg-it canvas { display: none; } .rg-bag em { font-size: 14px; } .rg-bag .rg-it em i { display: none; } .rg-ui .rg-gun { min-height: 28px; } .rg-gun b { font-size: 14.5px; } .rg-up small { font-size: 11.5px; } }

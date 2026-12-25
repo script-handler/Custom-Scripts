@@ -99,7 +99,7 @@ Red against blue, at tables on the same server. In the Shooting Range's menu pic
 | `start.cmd` | Starts the server with the right Node. |
 | `test.js` | Server tests: two fake clients through lobby, challenge, moves, reconnect, expiry, origin, Ludo tables, flood. |
 | `test-range.js` | Squads: whole tabs played by bots, with delays, cut lines, rubbish. `squad 3 50` plays one whole shift. |
-| `bots-fetch.js` | What a bot goes for when its ammunition runs low; for both kinds of bots. |
+| `bots-fetch.js` | The bots' heads out of the game (`aim-dev/range-mind.js`), as a module; what one goes for when its ammunition runs low is for both kinds of bots. |
 | `test-teams.js`, `bots-teams.js`, `tune-teams.js` | Teams: the rules alone, tables, cut lines, whole games of bots (`game 2 3 50`), and whether a hit on the screen counts (`hits 150`); the bots' heads; lengths, returns and guns for tuning. |
 | `probe.js`, `probe-client.js`, `bridge.html` | The Phase 0 connectivity probe (see below). |
 

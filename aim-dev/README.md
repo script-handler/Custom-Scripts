@@ -18,7 +18,7 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
 - **Quick Draw**: five draws, timed from the frame that shows the board. Three false starts end it.
 - **Last Shift**: zombies in waves, on the street at night or on the island at dusk (the choice is under the event). A card after each wave, a brute every
   fifth, a way out from the tenth. **Squad**: the same online for 2 to 4; the host chooses the place.
-- **Team Deathmatch**: red against blue online, 1 to 4 a side, in a freight yard in the late sun.
+- **Team Deathmatch**: red against blue online, 1 to 4 a side, in a freight yard in the late sun. **Against Bots**: the same without a server, 0 to 3 bots with you and 0 to 4 against you, fair, good or best; nobody against you is the yard to walk about in with every gun. Practice: no board, no medal, no XP.
 - **Ammunition is limited** in those three (the halls keep their endless supply). A bag holds at most 150 rounds for the pistol, 400 SMG, 350 rifle,
   70 Desert Eagle, 100 shotgun, 500 M249, 50 for either sniper rifle, and 8 grenades; you begin with part of it. There is little of it: a bag now and then (a riot officer every third time, the brute
   always, the others hardly ever; walk over it), a box at a red flare after each wave, an air drop in every third wave or when somebody has nearly nothing left. Every bag and box has some for each gun you carry.
@@ -26,7 +26,7 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
   whoever looks in first gets his share, his side a little.
 - **The inventory**: `E` (or `I`) opens it anywhere and lets the mouse go; you can walk, not shoot, and nothing waits. What lies near you, your bag, your guns: drag things, or click them (with Shift half); `Space` takes the supplies, `E` or `Esc` shuts it.
   Three long guns with the zombies, two in teams, one sidearm. What you put down lies there for everybody, 90 s. The upgrades after a wave are picked in it too.
-- **Sidearm**: the pistol or the Desert Eagle (7 rounds of .50, one to the head), your choice before you begin; in teams also on `4` whenever you choose your gun.
+- **Sidearm**: the pistol (its model: a 1911) or the Desert Eagle (7 rounds of .50, one to the head), your choice before you begin; in teams also on `4` whenever you choose your gun.
 - **Recoil**: a burst climbs and wanders as its gun does (`lean`), pull down to hold it; when you let go the aim comes back, but for what you have held down yourself.
 - **A special gun** is in every air drop, two or three to choose from: the M249 (belt of 100), the bolt-action, the .50. Empty, you keep it.
 - **Healing**: `H` puts on a healing pack (2.6 s, slowly on foot, shooting breaks it off): 65 of 100. You carry up to three, begin with one, and find more in boxes and on the ground. By itself health
@@ -51,7 +51,8 @@ node aim-dev/range-bot.js [alley …] # times of three bots on every mode: look 
 start aim-dev/range.html            # the whole game without the portal (?max=1 &pick=loop &theme=cyber &w=316)
 start aim-dev/zombies.html          # the zombies to play: waves in the street, cards, the brute, the way out (?place=isle the island, ?office=1 as an office PC, ?officer=1 his first wave, 6 if not said; F2 the speed; the squad: ?name=Ali&server=ws://127.0.0.1:7777)
 node aim-dev/squad-local.js 2       # the squad alone: opens the game, two bots join the squad you open
-node aim-dev/teams-local.js 2v2     # Team Deathmatch alone: opens the game, bots fill the table you open (1v3 good: other sides, better bots)
+start aim-dev/teams.html            # the same at Teams, Against Bots: Team Deathmatch alone, no server
+node aim-dev/teams-local.js 2v2     # the same over a real server on this PC: opens the game, bots fill the table you open (1v3 good: other sides, better bots)
 start aim-dev/body-look.html        # the zombies' look test: one to turn round, or 24 in the street or The Depot, with its speed (options: top of the file; ?office=1: as an office PC shows it)
 start aim-dev/range-look.html       # one still from any spot (?hall=depot&x=22&y=14&yaw=-15&fx=1; hall=long)
 start pool-dev/sound-board.html     # every sound, to hear
@@ -92,6 +93,8 @@ of the widget it calls by its plain name (settings, XP, Max, the online connecti
 | `range-sides.js` | how that looks and reads: the print, the result, the lobby's two columns |
 | `range-lobby.js` | the squad's part of the menu: servers, squads, who sits where. The connection is Pool's (`pool-net.js`) |
 | `range-net.js` | the squad online, over Pool's connection: tables, your own steps at once and set right by the server, everybody else a tenth of a second ago. Its first part is what server and tab do alike |
+| `range-mind.js` | what goes on in a bot's head: where it goes, what it sees and hears, how well it shoots. `mp-server/`'s tests play with the same |
+| `range-bots.js` | Against Bots: the event `RG_MORE.bots`, its choices in the menu, its match. No server: everybody moves in this tab, by the rules of `range-teams.js` |
 | `range-squad.js` | a teammate: his body, kit and mask, his poses, his gun, his name over him |
 | `rules.js` | gives Node the rules out of these files, without the drawing: `mp-server/range.js` plays a squad's match with them |
 | `teams-local.js` | the same for Team Deathmatch |
@@ -148,7 +151,7 @@ of the widget it calls by its plain name (settings, XP, Max, the online connecti
 - **Your watch is seen with every gun**, held and aimed, but for the M249 and the sniper rifles (the user's rule; `range-verify.js` holds it): `watch`, `far` and `from` in `RG_GRASP`.
 - **The look is GTA VI's**: slim bars, plain white print, a thing shows only while it matters.
 - **Recoil belongs to the player's tab** (`rgRecoil`): it turns his view, and where he looks is all a server is told. The gun's own jump is another spring (`RG_BUCK`, `rgBuck`). `kick` in `RG_GUNS` is how hard, and what the cards' bars show.
-- **A new gun** needs: `RG_GUNS`, `RV_GUNS` (teams), its model in `rgGunBody`, `RG_GRASP` (with `+`), `RG_HOLD`, `RG_LOAD`, `RG_BUCK`, `RS_GUN` and `RS_ARMS`, a sound with its `SND_LEVEL`, `IV_ROUND` and `IV_INK`; a sidearm also `RG_HIPS`.
+- **A new gun** needs: `RG_GUNS`, `RV_GUNS` (teams), its model in `rgGunBody`, `RG_GRASP` (with `+`), `RG_HOLD`, `RG_LOAD`, `RG_BUCK`, `RS_GUN` and `RS_ARMS`, a sound with its `SND_LEVEL`, `IV_ROUND` and `IV_INK`; a sidearm also `RG_HIPS`. Shapes that change along their way (a round slide, a wooden cheek) are `C.loft`; what moves with the slide is in part 1; its sights stand at the height of `RG_HOLD.aim`.
 - **Over Remote Desktop every page runs at 32 pictures a second.** Judge the speed by the chip's time (F2 in `zombies.html`), not by the pictures.
 - **Another event** is a card in `RG_MORE` (`range-core.js` says what it may bring), its medal marks in `RG_PAR` (`range-stay.js`); the range itself then needs no change.
 - **Whatever hooks into the page must let go of it.** `rgDetach` takes every listener, sound and picture buffer back: the range rests while another game has the panel, and one left behind goes on working there. `tools/games-run.js` finds it.

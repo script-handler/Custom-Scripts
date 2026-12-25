@@ -100,6 +100,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
  else if(S==4){if(fine>0.)hi=.00010*no(Q*1500.)*fine;gl=.14;ex=26.;c*=.85+.3*big;c=mix(c,vec3(.085,.08,.072),smoothstep(.62,.9,big)*.3);}
  else if(S==6){float r=sin(T.y*6.2832*4.5);hi=.00022*r*mid;c*=.72+.45*(.5+.5*r*mid)*(.8+.4*sin(T.x*40.)*fine);fz=.2;gl=.02;ex=8.;}
  else if(S==11){float g=no(Q*210.),r=no(Q*620.);hi=.00007*r*mid;gl=.16;ex=30.;c*=.82+.32*no(Q*60.);float bare=smoothstep(.745,.80,g*.72+.34*no(Q*47.));c=mix(c,vec3(.105,.105,.095)*(.6+.7*r),bare);gl+=.3*bare;c=mix(c,vec3(.10,.085,.06),smoothstep(.55,.85,no(Q*vec3(90.,90.,70.)+5.))*.30);}
+ else if(S==14){vec3 q=vec3(Q.x+Q.y*.62+Q.z*.78,Q.y*.78-Q.z*.62,Q.x*.7-Q.y*.5+Q.z*.4);float g=smoothstep(.25,.8,no(q*900.));hi=.00030*g*mid;c*=.7+.55*g*mid;gl=.07;ex=14.;}
+ else if(S>11){float q=no(vec3(Q.y*620.+4.*no(Q*90.),Q.z*70.+Q.y*120.,Q.x*300.));c*=.45+.95*q;gl=.13;ex=22.;if(S==12){vec2 w=abs(fract(vec2(T.x+T.y*.42,T.x-T.y*.42)*8.)-.5)*2.;float d=min(w.x,w.y);hi=.00026*d*mid;c*=mix(1.,.42+.95*d,mid);gl=.09;}}
  else if(S==9){c=vec3(.0015);gl=.004;}
  else if(!metal){if(fine>0.)hi=.00006*no(Q*1700.)*fine;gl=.10;ex=30.;c*=.9+.2*big;}
  // Handled edges are bare: brighter, in patches.
@@ -207,7 +209,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const G = rglTurn(...g.r);
         (M.limbs || []).forEach(l => {
             const h = l.part * 12, f = h + 60, R = rglHeld(P, l.part), T = [P[h + 3], P[h + 7], P[h + 11]]; if (!R[0] && !R[1] && !R[2]) { P.fill(0, f, f + 12); return; }
-            const F = l.from, [E, most] = F ? [F[0].map((v, i) => v + (F[1][i] - v) * (g.up || 0)), F[2]] : RGL_ELBOW[l.part] || [null, 0.6], w = rgAdd(rglMul(R, l.w), T), y = rglMul(R, l.y), line = rglMul(R, l.line), hub = rgAdd(rglMul(R, l.hub), T), lim = l.elbow ? 0.58 : l.part === 3 ? most + (0.58 - most) * (P.loose || 0) : most, d = rgOne(l.elbow ? rgAdd(w, l.elbow, -1) : rglBack(G, rgAdd(rgAdd(rglMul(G, w), g.o), E, -1)));
+            const F = l.from, [rest, most] = RGL_ELBOW[l.part] || [null, 0.6], E = F ? F[0].map((v, i) => v + (F[1][i] - v) * (g.up || 0)) : rest, w = rgAdd(rglMul(R, l.w), T), y = rglMul(R, l.y), line = rglMul(R, l.line), hub = rgAdd(rglMul(R, l.hub), T), lim = l.elbow ? 0.58 : l.part === 3 ? most + (0.58 - most) * (P.loose || 0) : most, d = rgOne(l.elbow ? rgAdd(w, l.elbow, -1) : rglBack(G, rgAdd(rgAdd(rglMul(G, w), g.o), E, -1)));
             // No further off the line from the wrist to the middle knuckle than it goes; then the turn that lays the arm there.
             const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, rgDot3(a, b)))), to = ang(line, d) > lim ? rglMul(rglAxis(rgOne(rgTurn(line, d)), lim), line) : d, B = rglAxis(rgOne(rgTurn(y, to)), ang(y, to));
             for (let i = 0; i < 3; i++) { const r = [0, 1, 2].map(j => B[i * 3] * R[j] + B[i * 3 + 1] * R[3 + j] + B[i * 3 + 2] * R[6 + j]); P.set([...r, hub[i] - rgDot3(r, l.hub)], f + i * 4); }

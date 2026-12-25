@@ -9,7 +9,7 @@
     const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload', Space: 'jump', KeyC: 'duck', KeyG: 'roll', KeyF: 'melee', KeyQ: 'nade', KeyE: 'help', KeyI: 'look', KeyH: 'heal', Tab: 'list', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Numpad1: 'g0', Numpad2: 'g1', Numpad3: 'g2', Numpad4: 'g3', Numpad5: 'g4' };
     // Each gun (camera space, metres): held at the hip, sighted, where its muzzle is (forward, up), how much sights enlarge (a scope: to begin with; optic: a glass with a picture of its own), how far
     // and how long (s) a shot moves its slide; dot: it has the red dot; big: its flash.
-    const RG_HOLD = { pistol: { hip: [0.1, 0.44, -0.108], aim: [0, 0.39, -0.0595], tip: [0.11, 0.038], zoom: 1.22, slide: [0.027, 0.08], big: 1 }, eagle: { hip: [0.104, 0.45, -0.114], aim: [0, 0.4, -0.0726], tip: [0.172, 0.0435], zoom: 1.28, slide: [0.036, 0.13], big: 1.45 }, smg: { hip: [0.12, 0.35, -0.15], aim: [0, 0.215, -RG_SIGHT], tip: [0.268, 0.029], zoom: 1.32, slide: [0, 0.08], big: 0.85, dot: true },
+    const RG_HOLD = { pistol: { hip: [0.1, 0.48, -0.094], aim: [0, 0.43, -0.0595], tip: [0.119, 0.0405], zoom: 1.22, slide: [0.027, 0.08], big: 1 }, eagle: { hip: [0.104, 0.49, -0.1], aim: [0, 0.44, -0.0726], tip: [0.151, 0.0465], zoom: 1.28, slide: [0.036, 0.13], big: 1.45 }, smg: { hip: [0.12, 0.35, -0.15], aim: [0, 0.215, -RG_SIGHT], tip: [0.268, 0.029], zoom: 1.32, slide: [0, 0.08], big: 0.85, dot: true },
         shotgun: { hip: [0.12, 0.3, -0.146], aim: [0, 0.28, -0.0737], tip: [0.56, 0.036], zoom: 1.18, slide: [0, 0.08], big: 1.7 }, rifle: { hip: [0.122, 0.34, -0.152], aim: [0, 0.12, -RG_ACOG.z], tip: [0.45, 0.029], zoom: 1.1, slide: [0, 0.08], big: 1.1, optic: RG_ACOG },
         bolt: { hip: [0.13, 0.37, -0.165], aim: [0, 0.31, -0.098], tip: [0.8, 0.036], zoom: 8, slide: [0.07, 1], big: 1.7 }, lynx: { hip: [0.145, 0.41, -0.185], aim: [0, 0.32, -0.112], tip: [0.855, 0.022], zoom: 6, slide: [0.105, 0.24], big: 1.7 },
         nade: { hip: [0.03, 0.4, -0.105], aim: [0.03, 0.4, -0.105], tip: [0.1, 0], zoom: 1, slide: [0, 0.08], big: 1, stiff: 0.35 } };
@@ -32,7 +32,7 @@
     // the well, home; a tug at it; the handle taken, back, let go (or only that: the slide), if it was empty; the hand on the gun again. pose: the gun meanwhile, as
     // [x, y, z] and its turns; way: the magazine's way out; knob: how far the hand goes from there to the handle, pull: how far that comes back; low: how deep its voice is.
     const RG_LOAD = {
-        pistol: { t: { go: 0.05, out: 0.13, gone: 0.4, come: 0.3, well: 0.47, home: 0.55, tug: 0.6, snap: 0.79, grip: 0.93 }, drop: true, pose: [-0.045, 0.06, 0.1, 0.12, 0.62, -0.4], way: [0, -0.17, -0.985], far: 0.07, low: 0.1 },
+        pistol: { t: { go: 0.05, out: 0.13, gone: 0.4, come: 0.3, well: 0.47, home: 0.55, tug: 0.6, snap: 0.79, grip: 0.93 }, drop: true, pose: [-0.045, 0.06, 0.1, 0.12, 0.62, -0.4], way: [0, -0.278, -0.961], far: 0.07, low: 0.1 },
         eagle: { t: { go: 0.05, out: 0.13, gone: 0.4, come: 0.32, well: 0.49, home: 0.57, tug: 0.62, snap: 0.8, grip: 0.93 }, drop: true, pose: [-0.045, 0.06, 0.1, 0.12, 0.62, -0.4], way: [0, -0.17, -0.985], far: 0.07, low: 0.35 },
         smg: { t: { go: 0.04, out: 0.12, gone: 0.34, come: 0.26, well: 0.42, home: 0.49, tug: 0.56, take: 0.68, back: 0.76, snap: 0.8, grip: 0.95 }, drop: true, pose: [-0.08, 0.05, 0.1, 0.2, 0.16, -0.62], way: [0, 0.12, -0.99], far: 0.09, knob: [-0.012, 0.028, 0.135], pull: 0.055, low: 0.4 },
         rifle: { t: { go: 0.03, out: 0.17, gone: 0.32, come: 0.38, well: 0.5, home: 0.56, tug: 0.62, take: 0.73, back: 0.8, snap: 0.84, grip: 0.96 }, pose: [-0.08, 0.06, 0.105, 0.17, 0.16, -0.62], way: [0, 0.3, -0.95], far: 0.1, knob: [-0.012, 0.022, 0.15], pull: 0.06, low: 0.6 },
@@ -56,8 +56,8 @@
     const rgTag = id => { const C = rgCard(id); return (C.secs ? C.secs + ' seconds' : id === 'draw' ? C.rounds + ' draws' : C.tag) + ' · ' + (C.with || (C.arms ? 'Two rifles' : RG_GUNS[C.gun].name)); };
     const rgNum = (id, v) => (rgPts(id) ? Math.round(v).toLocaleString('en-US') : id === 'draw' ? String(Math.round(v)) : (v / 1000).toFixed(2)), rgUnit = id => (RG_MORE[id] && RG_MORE[id].unit) || (rgPts(id) ? 'pts' : id === 'draw' ? 'ms' : 's');
     const rgBest = id => rgS.bests[id] || 0;
-    // A run to start, its rifle the one you held last.
-    const rgFresh = () => { const S = rgS, C = rgCard(S.pick), r = rgNew(rgMode(S.pick), S.pick, undefined, C.place && C.place()); rgTake(r, r.C.arms && r.C.arms.includes(S.set.arm) ? S.set.arm : ''); r.cool = r.ev.length = 0; return r; };
+    // A run to start, its rifle the one you held last. C.now: its own countdown comes instead of the three, two, one.
+    const rgFresh = () => { const S = rgS, C = rgCard(S.pick), r = rgNew(rgMode(S.pick), S.pick, undefined, C.place && C.place()); rgTake(r, r.C.arms && r.C.arms.includes(S.set.arm) ? S.set.arm : ''); r.cool = r.ev.length = 0; if (C.now) { r.phase = 'run'; C.begin(r); } return r; };
     // A scope's glass on the screen: its middle, thrown about by the kick, and its radius. q: how far it is there.
     const rgGlass = (r, q) => { const R = 0.47 * Math.min(rgS.W, rgS.H) * (1.35 - 0.35 * q), lim = v => Math.max(-0.16, Math.min(0.16, v)) * R; return [rgS.W / 2 + lim(-1.5 * rgS.buck[3]), rgS.H / 2 + lim(0.9 * rgS.buck[1]), R]; };
     // The sniper rifles' scopes go from 4× to 8× by the wheel: each as you left it (S.set.power), S.zooms on its way there.
@@ -292,7 +292,7 @@
         const b = e.target.closest('[data-act], [data-pick]'), S = rgS;
         if (!b || !S.el.contains(b) || (S.state === 'done' && performance.now() - S.ended < 600)) return;
         if (b.dataset.pick) { if (S.pick === b.dataset.pick && e.detail > 1 && !rgCard(S.pick).lobby) rgPlay(); else rgPick(b.dataset.pick); return; }
-        if (b.dataset.act.startsWith('ry:')) { ryAct(b.dataset.act.slice(3)); return; }
+        if (b.dataset.act.startsWith('ry:')) { ryAct(b.dataset.act.slice(3)); return; } if (b.dataset.act.startsWith('rq:')) { rqAct(b.dataset.act.slice(3)); return; }
         const [act, arg] = b.dataset.act.split(':');
         ({ play: () => rgPlay(), next: rgNext, resume: rgResume, menu: rgMenu, quit: () => rgAsk('quit'), again: () => rgAsk('play'), sure: rgSure, max: rgToggleMax, set: () => rgSheet(true), shut: () => rgSheet(false),
             group: () => rgGroup(+arg), xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, dot: () => { S.set.dot = arg; rgSave(); rgUi(); }, dotink: () => { S.set.dotInk = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); }, fast: () => { S.set.fast = arg === '1'; rgSave(); rgUi(); rgWake(); }, blood: () => { S.set.blood = arg === '1'; rgSave(); rgUi(); }, hip: () => { S.set.hip = arg; rgSave(); rgUi(); }, place: () => { if (S.set.place === arg) return; S.set.place = arg; rgSave(); rgMenu(); } })[act]();
@@ -550,6 +550,6 @@
     // ATCRange.js answers with this; the widget knows nothing else of the game.
     const RG_FACE = {
         start: initRange, stop: rgDetach,
-        live: rgLive, theme: () => { if (sndS.scene) sndTune(); rgOnThemeChange(); }, now: () => ({ mode: rgS.pick }),
+        live: rgLive, theme: () => { if (sndS.scene) sndTune(); rgOnThemeChange(); }, now: () => ({ mode: rgS.pick === 'bots' ? 'teams' : rgS.pick }),
         score: rgSyncScoreBtn, sound: sndPlay
     };

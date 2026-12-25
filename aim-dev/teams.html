@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8"><title>Team Deathmatch, alone</title>
+<!-- The range by double click, at Teams, Against Bots: you and bots against bots, no server. ?max=0 in the panel's size, ?w=368 how wide that is, ?office=1 as an office PC shows it, ?mute=1. F2: how fast it runs.
+     With colleagues, or over the real server: teams-local.js, mp-server/server.js. -->
+<style>
+    :root { --aurora-3: #f093fb; } body { margin: 0; background: #2b2740; color: #fff; font: 14px system-ui; } #aim-root { width: 368px; margin: 12px; }
+    .retro-theme { --rt-accent: #fcee0a; --rt-text: #f6ece8; --rt-bg-1: #0a0608; --rt-radius: 0px; }
+    .pool-modal-overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .7); }
+</style>
+<link rel="stylesheet" href="range-theme.css">
+<div id="total-time-summary"><div id="aim-root"></div></div>
+<script>
+    const Q = new URLSearchParams(location.search);
+    // What the userscript lends it.
+    var userPreferences = { gameAmbience: 'on' }, userXP = { totalXP: 0 }, xpLog = [], sfxS = { ac: null, out: null }, lsJSON = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
+    function sfxCtx() { if (Q.has('mute')) return null; if (!sfxS.ac) { sfxS.ac = new AudioContext(); sfxS.out = sfxS.ac.createGain(); sfxS.out.connect(sfxS.ac.destination); } if (sfxS.ac.state === 'suspended') sfxS.ac.resume(); return sfxS.ac; }
+    function awardGameXP(type, p) { xpLog.push([type, p]); userXP.totalXP += [15, 35, 60, 90][p.medal]; } function updateGameScoreBtn(...a) { window.__score = a; } const getFrameInterval = () => 16.7;
+    let modal = null; function toggleGameMaxModal(c) { if (modal) { c.unbuild(); modal.remove(); modal = null; return false; } modal = document.createElement('div'); modal.className = 'pool-modal-overlay'; const p = document.createElement('div'); p.className = 'pool-modal-panel ' + c.panelClass; modal.append(p); document.body.append(modal); c.build(p); return true; }
+    if (Q.get('theme') === 'cyber') document.getElementById('total-time-summary').classList.add('retro-theme');
+    if (Q.has('w')) document.getElementById('aim-root').style.width = Q.get('w') + 'px';
+    const poolMe = () => '';
+</script>
+<script src="../pool-dev/pool-kit.js"></script><script src="../pool-dev/pool-gpu.js"></script><script src="../pool-dev/pool-sound.js"></script><script src="../pool-dev/pool-net.js"></script>
+<script src="range-stay.js"></script><script src="range-core.js"></script><script src="range-world.js"></script><script src="range-gl.js"></script><script src="range-sound.js"></script><script src="range-ui.js"></script><script src="range-hud.js"></script>
+<script src="range-climb.js"></script><script src="range-body.js"></script><script src="range-squad.js"></script><script src="range-saw.js"></script><script src="range-place.js"></script><script src="range-town.js"></script><script src="range-isle.js"></script><script src="range-yard.js"></script><script src="range-match.js"></script><script src="range-blast.js"></script><script src="range-supply.js"></script><script src="range-cargo.js"></script><script src="range-map.js"></script><script src="range-noise.js"></script><script src="range-bag.js"></script><script src="range-horde.js"></script><script src="range-teams.js"></script><script src="range-sides.js"></script><script src="range-lobby.js"></script><script src="range-net.js"></script><script src="range-mind.js"></script><script src="range-bots.js"></script>
+<script>
+    if (Q.has('office')) RB_OFFICE.test = () => true;
+    localStorage.setItem('rangeSettings', JSON.stringify(Object.assign(lsJSON('rangeSettings', {}), { pick: 'bots' })));
+    const errs = window.__errs = []; window.onerror = (m, s, l) => errs.push(m + ' ' + l); ['warn', 'error'].forEach(k => { const f = console[k]; console[k] = (...a) => { errs.push(a.map(String).join(' ').slice(0, 900)); f.apply(console, a); }; });
+    initRange(); if (Q.get('max') !== '0') rgToggleMax();
+    // F2: frames a second, the graphics chip's time, the detail it gets.
+    const pace = Object.assign(document.createElement('div'), { hidden: true }); pace.style.cssText = 'position:fixed;left:16px;top:14px;z-index:99;font:600 14px/1.4 Bahnschrift,sans-serif;white-space:pre;text-shadow:0 1px 3px #000'; document.body.append(pace); let n = 0, t0 = 0; const tick = t => { n++; if (t - t0 > 500) { const G = rgS.G; pace.textContent = Math.round(1000 * n / (t - t0)) + ' frames a second' + (G && G.ms ? '\ngraphics ' + G.ms.toFixed(1) + ' ms a frame' : '') + '\n' + rgS.gl.width + ' × ' + rgS.gl.height + (G && G.body ? '\n' + ['full detail', 'office PC detail', 'least detail'][G.body.ease] : ''); n = 0; t0 = t; } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    addEventListener('keydown', e => { if (e.key === 'F2') { pace.hidden = !pace.hidden; e.preventDefault(); } }, true);
+    const wait = () => (rgS.lit >= 1 ? (window.__ready = true) : setTimeout(wait, 50)); wait();
+</script>

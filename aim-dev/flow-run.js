@@ -2,7 +2,7 @@
 // Chrome never grants, emulated as Chrome 159 behaves. Covers starting, Esc and Resume, alt-tab, held buttons, the magazine, the end,
 // Max, settings, other games and panels, kept data, reduced motion, and a whole course on foot. host-run.js checks the look.
 //
-//   "C:/Program Files/nodejs/node.exe" aim-dev/flow-run.js [part…]      # parts: lock hands panel course moves rifles sure bag (all at once by default)
+//   "C:/Program Files/nodejs/node.exe" aim-dev/flow-run.js [part…]      # parts: lock hands panel course moves rifles sure bag bots (all at once by default)
 const { boot, sleep, INSIDE } = require('./host-run'), { lend } = require('../tools/games'), { route, R } = require('./range-bot');
 const S = 'window.__rg.S', only = process.argv.slice(2);
 
@@ -284,8 +284,18 @@ PARTS.sure = async D => {
     head('sounds are made once'); const made = () => ev('Object.values(window.__rg.sndS.kept).reduce((n, a) => n + a.length, 0)'); await ev("window.__rg.sndPlay('horn', 1); 1"); const n = await made(); for (let i = 0; i < 5; i++) await ev("window.__rg.sndPlay('horn', 1); 1"); ok('the horn, six times: made once', await ev("window.__rg.sndS.kept.horn1.length") === 1, [n, await made()]);
 };
 
+// Team Deathmatch without a server: its menu by the mouse, a match, the pause, the end; what the widget keeps stays as it was.
+PARTS.bots = async D => {
+    const { ev, ok, head, until, key, click } = D, Q = S + '.run', M = Q + '.match', set = () => ev('JSON.stringify(' + S + '.set.bots)'), kept = () => ev("JSON.stringify([Object.entries(JSON.parse(localStorage.rangeBests || '{}')).filter(q => q[0] !== 'wide'), (JSON.parse(localStorage.userXP || '{}')).totalXP || 0])"), press = async a => { await click('[data-act="' + a + '"]'); await sleep(80); };
+    head('its menu'); await ev(S + ".pick = 'horde'; window.__rg.rgMenu(); 1"); await sleep(200); const tab = await ev("[...document.querySelectorAll('.rg-tab')].findIndex(b => b.textContent === 'Teams')"); await press('group:' + tab); ok('Teams has two: online and against bots', await ev("[...document.querySelectorAll('.rg-row')].map(b => b.dataset.pick).join()") === 'teams,bots'); await click('.rg-row[data-pick="bots"]'); await sleep(150);
+    { const out = await ev("(() => { const v = document.querySelector('.rg-view').getBoundingClientRect(); return [...document.querySelectorAll('.rg-low button')].filter(b => { const r = b.getBoundingClientRect(); return r.left < v.left - 1 || r.right > v.right + 1 || r.top < v.top - 1 || r.bottom > v.bottom + 1 || b.scrollWidth > b.clientWidth + 1; }).map(b => { const r = b.getBoundingClientRect(); return b.textContent.slice(0, 24) + ' ' + [r.left - v.left, r.top - v.top, r.width, r.height, v.width, v.height, b.scrollWidth].map(Math.round); }); })()"); ok('nothing sticks out, docked', !out.length, out); ok('…or lies under the two buttons at the top', await ev("(() => { const v = document.querySelector('.rg-top').getBoundingClientRect(), t = document.querySelector('.rg-tabs').getBoundingClientRect(); return t.top >= v.bottom - 6; })()"), await ev("JSON.stringify([document.querySelector('.rg-top').getBoundingClientRect().bottom, document.querySelector('.rg-tabs').getBoundingClientRect().top])")); } for (const a of ['side:blue', 'mates:3', 'foes:4', 'skill:good']) await press('rq:' + a); ok('chosen by clicks', /"side":"blue","mates":3,"foes":4,"skill":"good"/.test(await set()), await set()); ok('…and it says what it will be', /^4 v 4, first to 40/.test(await ev("document.querySelector('.rg-about').textContent")));
+    head('a match'); ok('the yard is made', await until(S + ".G.at === 'yard' && " + S + '.lit >= 1 && ' + S + '.G.squad && ' + S + '.G.squad.ready', 60000)); const was = await kept(); await ev('document.activeElement && document.activeElement.blur(); ' + S + '.hover = true; 1'); await key('Space'); ok('Space starts it: eight in the yard', await until(S + ".state === 'run' && !!" + M, 3000) && await ev(M + '.players.length') === 8); await until(S + '.locked', 1500); ok('its own countdown, then it begins', await until(M + '.calm === 0 && ' + M + '.t > 0.5', 9000)); ok('they shoot', await until(M + '.players.slice(1).some(p => p.shots > 0)', 40000)); ok('they are drawn', await ev(S + '.G.body.ready && ' + M + '.players.slice(1).every(p => Number.isFinite(p.x + p.y))'));
+    await key('Escape'); await until(S + '.paused', 800); const t = await ev(M + '.t'); await sleep(400); ok('Esc holds the whole match', await ev(S + '.paused') && await ev(M + '.t') === t); await key('Space'); await until('!' + S + '.paused', 1500); await until(S + '.locked', 2500); ok('Space: on with it', await until(M + '.t > ' + t, 2500));
+    await ev('(() => { const r = ' + Q + ', m = r.match, f = m.players.find(p => p.side !== r.side); m.score[r.side] = m.to - 1; f.state = "up"; f.safe = 0; f.away = false; window.__rg.rvHurt(m, f, 500, r, "smg", false, [0, 0, 0]); return 1; })()'); ok('the last kill: Victory', await until(S + ".state === 'done'", 2500) && /Victory/.test(await ev("document.querySelector('.rg-mid').textContent")), await ev('JSON.stringify(' + S + '.res)')); ok('no best, no XP, no medal of it', await kept() === was, [was, await kept()]); await sleep(700); await key('Space'); ok('Space: again, as before', await until(S + ".state === 'run' && " + M + ' && ' + M + '.players.length === 8 && ' + M + '.score.blue === 0', 3000)); ok('it told of no mistake', !(await ev(S + '.told || ""')), await ev(S + '.told'));
+};
+
 // What goes inside ATCRange.js.
-const FILES = { aim: INSIDE + 'Object.assign(window.__rg, { rgToggleMax, sndPlay, rlLay, rlDo, rgTake });\n' };
+const FILES = { aim: INSIDE + 'Object.assign(window.__rg, { rgToggleMax, sndPlay, rlLay, rlDo, rgTake, rvHurt });\n' };
 // Another page in the same browser, its storage its own.
 async function more(first, html) {
     const top = new WebSocket((await (await fetch('http://' + new URL(first.ws.url).host + '/json/version')).json()).webSocketDebuggerUrl); await new Promise(r => top.addEventListener('open', r));
@@ -302,7 +312,7 @@ async function more(first, html) {
 }
 
 async function main() {
-    const t0 = Date.now(), B = await boot({ gpu: true, probe: SHIM, inside: FILES }), names = ['bag', 'hands', 'lock', 'panel', 'course', 'moves', 'rifles', 'sure'].filter(n => !only.length || only.includes(n)); quit.pid = B.proc.pid;
+    const t0 = Date.now(), B = await boot({ gpu: true, probe: SHIM, inside: FILES }), names = ['bag', 'bots', 'hands', 'lock', 'panel', 'course', 'moves', 'rifles', 'sure'].filter(n => !only.length || only.includes(n)); quit.pid = B.proc.pid;
     const D0 = hand(B); D0.ok('the range opens', await D0.open()); await anotherTab(D0).catch(e => D0.ok('another tab ran to its end', false, e.message));
     const html = names.length > 1 ? await B.ev("fetch('https://globalportal.mtbc.com/').then(r => r.text())") : '', pages = [B]; for (let i = 1; i < names.length; i++) pages.push(await more(B, html));
     let pass = 0, fail = 0;

@@ -37,6 +37,18 @@ for (const g of ['pistol', 'eagle', 'smg', 'rifle', 'shotgun']) {
         const over = all.filter(q => q[3] < 3 && q[1][1] > 0.05 && q[1][1] < mid[1] - 0.02 && Math.hypot(0.8 * q[1][0] / q[1][1] - x, 0.8 * q[1][2] / q[1][1] - z) < 0.012).length; ok(g + ', ' + how + ': you can read your watch', dial.length > 3 && Math.abs(x) < 0.78 && z > -0.49 && face > 0.4 && !over, { x: +x.toFixed(2), z: +z.toFixed(2), face: +face.toFixed(2), over });
     }
 }
+// Your left arm runs on into your hand, held, aimed and as the new magazine goes home: how far it turns at the wrist (degrees), and how far that shows on the screen.
+for (const g of ['pistol', 'eagle', 'smg', 'rifle', 'shotgun', 'bolt', 'lynx']) {
+    const H = R.RG_HOLD[g], L = R.RG_LOAD[g], m = R.rgGunMesh(g), rest = [0.02, -0.03, 0], dot = (a, b) => a.reduce((t, v, i) => t + v * b[i], 0), by = (P, i, v) => [0, 1, 2].map(k => dot([...P.slice(i + k * 4, i + k * 4 + 3)], v)), deg = a => Math.abs(a) * 180 / Math.PI;
+    for (const [how, part, o, r, up] of [['held', 3, H.hip, rest, 0], ['aimed', 3, H.aim, [0, 0, 0], 1], ...(L ? [['loading', 4, H.hip.map((v, i) => v + L.pose[i]), rest.map((v, i) => v + L.pose[3 + i]), 0]] : [])]) {
+        const P = R.rglStill(), G = { o, r, up }, l = m.limbs.find(q => q.part === part), i = part * 12, j = i + 60; P.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], i); const E = R.rglSeen(R.rglReach(P, m, G), G), hand = by(E, i, l.line), arm = by(E, j, l.y), at = by(E, j, l.hub).map((v, k) => v + E[j + k * 4 + 3]);
+        const flat = q => { const p = at.map((v, k) => v + q[k]); return [p[0] / p[1] - at[0] / at[1], p[2] / p[1] - at[2] / at[1]]; }, a = flat(hand.map(v => 0.08 * v)), b = flat(arm.map(v => -0.12 * v)).map(v => -v), bend = deg(Math.acos(Math.min(1, dot(hand, arm)))), seen = deg(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]));
+        ok(g + ', ' + how + ': your forearm runs on into your hand', bend < (part === 4 ? 34 : 25) && seen < 15, { bend: Math.round(bend), seen: Math.round(seen) });
+    }
+}
+// A sidearm's own sights: the tops of post and block on the line you aim along, nothing between them above it, the post narrower in the notch than the notch is.
+for (const g of ['pistol', 'eagle']) { const m = R.rgGunBody(g).C.done(), at = (a, b, f = () => true) => { let z = -1; for (let i = 0; i < m.length; i += 7) if (m[i + 1] > a && m[i + 1] < b && f(m[i])) z = Math.max(z, m[i + 2]); return z; }, H = R.RG_HOLD[g].aim, z = -H[2], [post, back] = g === 'pistol' ? [0.0990, -0.0665] : [0.1325, -0.0835], half = (y, d) => { let w = 0; for (let i = 0; i < m.length; i += 7) if (Math.abs(m[i + 1] - y) < d && Math.abs(m[i + 2] - z) < 0.0012) w = Math.max(w, Math.abs(m[i])); return w; };
+    ok(g + ': its sights stand on your line of sight, the post within the notch', near(at(post - 0.001, post + 0.006), z, 0.0006) && near(at(back - 0.001, back + 0.006), z, 0.0006) && at(back + 0.012, post - 0.004) < z - 0.002 && at(back - 0.001, back + 0.006, x => Math.abs(x) < 0.0029) < z - 0.003 && half(post, 0.003) / (H[1] + post) < 0.8 * 0.0030 / (H[1] + back), [at(post - 0.001, post + 0.006), at(back - 0.001, back + 0.006), at(back + 0.012, post - 0.004), half(post, 0.003)].map(v => +v.toFixed(4))); }
 { const A = R.RG_ACOG, H = R.RG_HOLD.rifle; ok('the rifle has its 4× scope, its glass straight before your eye, and no red dot', H.optic === A && A.power === 4 && H.aim[2] === -A.z && !H.dot && H.aim[1] + A.y > 0.045 && H.aim[1] + A.y < 0.09); ok('the sniper rifles zoom from 4× to 8×', R.RG_POWER.join() === '4,8' && ['bolt', 'lynx'].every(g => R.RG_HOLD[g].zoom >= 4 && R.RG_HOLD[g].zoom <= 8)); }
 
 sec('the rules');
@@ -146,6 +158,15 @@ for (const id of R.RG_LIST) {
     ok(id + ': gold for the best, a medal within reach of anyone', p.medals.filter(k => k === 3).length > 1 && n.medals.some(k => k >= 1) === (id !== 'draw') || id === 'draw', [p.medals, m.medals, n.medals]);
 }
 
+sec('against bots');
+{
+    const L = load(), C = L.RG_MORE.bots, S = L.rgS; S.bests = {}; const start = o => { S.set = { hip: 'eagle', bots: o }; let k = 7; const r = L.rgNew('more', 'bots', () => (k = (k * 48271) % 2147483647) / 2147483647); r.phase = 'run'; C.begin(r); return r; }, go = (r, s, inp = {}) => { const heard = {}; for (let t = 0; t < s && !r.match.over; t += DT) { L.rgStep(r, DT, Object.assign({}, inp)); r.ev.forEach(e => { const k = e.k === 'mate' ? 'mate ' + e.e.k : e.k; heard[k] = (heard[k] || 0) + 1; }); r.ev.length = 0; } return heard; };
+    const r = start({ side: 'blue', mates: 2, foes: 3, skill: 'good', gun: 'rifle' }), m = r.match, side = s => m.players.filter(p => p.side === s).length; ok('you, two with you, three against you, in one yard', m.players.length === 6 && side('blue') === 3 && side('red') === 3 && m.players.every(p => p.w === r.w) && m.to === 35, [side('blue'), side('red'), m.to]); ok('…with the gun you had last and your sidearm', r.arms.join() === 'rifle,eagle', r.arms);
+    m.left = 100; const h = go(r, 115); ok('they fight it out by themselves, and it ends', m.over && m.score.red + m.score.blue > 2 && m.players.every(p => [p.x, p.y, p.hp].every(Number.isFinite)), [m.score, m.left]); ok('…and you see and hear them do it', h['mate shot'] > 10 && h['mate step'] > 10 && h.kill > 2, h);
+    const q = L.rgResult(r); ok('nothing of it is kept: no medal, no best, no board', q.fail && !q.medal && !q.value && /^(Victory|Defeat|No result)$/.test(q.title) && !L.RG_PAR.bots && !C.par && !C.award && !C.lobby, q);
+    const w = start({ side: 'red', mates: 0, foes: 0, skill: 'fair' }); go(w, 3, { f: 1 }); ok('nobody against you: every gun, at once, and no end', w.arms.length === 8 && w.match.calm === 0 && !w.match.over && w.walked > 3 && w.match.players.length === 1, [w.arms, w.walked]); const odd = start({ side: 'green', mates: 9, foes: 'x', skill: 1, gun: 'saw' }); ok('odd settings fall back', JSON.stringify(S.set.bots) === JSON.stringify({ side: 'red', mates: 1, foes: 2, skill: 'fair', gun: odd.pick }) || JSON.stringify(S.set.bots) === JSON.stringify({ side: 'red', mates: 1, foes: 2, skill: 'fair' }), S.set.bots);
+}
+
 sec('the sounds');
 R.sndS.ac = { sampleRate: 48000 };
 for (const n of ['pistol', 'smg', 'shotgun', 'rifle', 'saw', 'bolt', 'lynx', 'pick', 'breath', 'brass', 'board', 'ply', 'sheet', 'wall', 'drum', 'stone', 'popup', 'step', 'jump', 'land', 'vault', 'duck', 'roll', 'swing', 'slash', 'cloth', 'grasp', 'catch', 'magout', 'magfall', 'magwell', 'magin', 'tug', 'rackback', 'rackhome', 'pin', 'toss', 'clink', 'fetch', 'shellin', 'shellhome', 'pumpback', 'pumphome', 'hull', 'boltup', 'boltback', 'press', 'bolthome', 'boltdown', 'dry', 'timer', 'nope', 'bell']) { const peaks = [0.05, 0.5, 1].map(k => { const o = R.SND_MAKE[n](k, 1); return o.every(Number.isFinite) ? o.reduce((a, v) => Math.max(a, Math.abs(v)), 0) : NaN; }); ok(n + ': samples, neither silent nor absurd, with a level', peaks.every(v => v > 0.05 && v < 6) && !!R.SND_LEVEL[n], peaks); }
@@ -176,7 +197,7 @@ sec('is it being played');
 {
     const L = load(), S = L.rgS, F = L.RG_FACE, live = (on, state, paused) => { Object.assign(S, { on, state, paused }); return F.live(); };
     ok('the countdown and the run; not the menu, a pause, the result or another panel', live(true, 'run', false) && !live(true, 'menu', false) && !live(true, 'run', true) && !live(true, 'done', false) && !live(false, 'run', false));
-    ok('the widget\'s boards and medals are the events\' own', Object.keys(L.RG_PAR).join() === L.rgAll().join() && L.rgAll().every(id => L.rgCard(id).par.join() === L.RG_PAR[id].join()) && L.rgAll().every(id => L.rgPts(id) === !['alley', 'loop', 'depot', 'draw'].includes(id)));
+    ok('the widget\'s boards and medals are the events\' own', Object.keys(L.RG_PAR).join() === L.rgAll().filter(id => id !== 'bots').join() && Object.keys(L.RG_PAR).every(id => L.rgCard(id).par.join() === L.RG_PAR[id].join()) && Object.keys(L.RG_PAR).every(id => L.rgPts(id) === !['alley', 'loop', 'depot', 'draw'].includes(id)));
 }
 
 sec('in its file, and in the widget');
