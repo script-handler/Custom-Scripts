@@ -39,7 +39,7 @@ Plus is a per-browser licence (or a login on the leaderboard). Everything below 
 | Keystorm (typing) | Text and Code × Easy, Normal, Hard; ghosts, weak-key drills |
 | Ludo | vs CPU (adaptive), 2–4 player hot-seat |
 | Breakout | eight walls that come round again harder; ten power-ups; mouse, touch or keys |
-| Tetris | one mode |
+| Tetris | a glass case in real perspective; hold, three to come, ghost, a moment to slide a piece that has landed |
 | Tasbih | a strand of 33 beads that keeps the count; no score |
 
 - **XP and levels**: XP for each hour worked and for play. Levels carry an office title: Intern, Associate, Specialist, Senior, Lead, Principal, Director, VP, Partner.
