@@ -813,6 +813,7 @@
         // The shooting range (aim-dev): a best for each course, the firing line and the quick draw.
         const range = rgMine();
         Object.keys(RG_PAR).forEach(m => put(rangeKey(m), range[m]));
+        const career = rgCareer(range); Object.keys(RG_CAREER).forEach(k => put(RG_CAREER[k], career[k]));
 
         // Via the loader: poolWinsByMode exists only once Pool has opened; a raw read would omit
         // pool:cpu and drop the player off the Pool board (gameModeBests outranks gameBests).
@@ -1262,6 +1263,7 @@
         if (!gmb || typeof gmb !== 'object') return;
         const range = rgMine();
         Object.keys(RG_PAR).forEach(m => { const v = parseInt(gmb[rangeKey(m)], 10) || 0; if (rgBeats(m, v, range[m])) { range[m] = v; if (range.splits) delete range.splits[m]; } });
+        range.career = rgCareer(range); Object.keys(RG_CAREER).forEach(k => { range.career[k] = Math.max(range.career[k], parseInt(gmb[RG_CAREER[k]], 10) || 0); });
         localStorage.setItem('rangeBests', JSON.stringify(range));
     }
 
@@ -2012,9 +2014,11 @@
                     notes: { easy: 'Text · 60 s · wpm × accuracy² × 10', normal: 'Text · 60 s · wpm × accuracy² × 11.5', hard: 'Text · 3 quotes · wpm × accuracy² × 13',
                              easyCode: 'Code · 4 one-liners · wpm × accuracy² × 10', normalCode: 'Code · full program · wpm × accuracy² × 11.5', hardCode: 'Code · full program · wpm × accuracy² × 13' } },
         // The shooting range: a board for each course (times, shown in seconds), the firing line, the long range and the quick draw.
-        aim:      { icon: 'g-aim', label: 'Shooting Range', unit: 's', units: { line: 'pts', long: 'pts', draw: 'ms', horde: 'pts', hordeIsle: 'pts', squad: 'pts', squadIsle: 'pts', teams: 'wins' }, lower: { alley: true, loop: true, depot: true, draw: true }, secs: { alley: true, loop: true, depot: true },
-                    modes: { alley: 'Alley', loop: 'Loop', depot: 'Depot', line: 'Firing Line', long: 'Long Range', draw: 'Quick Draw', horde: 'Last Shift, Street', hordeIsle: 'Last Shift, Island', squad: 'Squad, Street', squadIsle: 'Squad, Island', teams: 'Teams' },
-                    notes: { alley: '−0.5 s a head · +3 s a target left · +5 s a blue one', loop: '−0.5 s a head · +3 s a target left · +5 s a blue one', depot: '−0.5 s a head · +3 s a target left · +5 s a blue one', line: 'points in 60 seconds', long: 'points in 75 seconds · 30 to 110 m', draw: 'average of five draws', horde: 'zombies on The Street · 25% more for leaving by the lift · bests from before each map had its own are here', hordeIsle: 'zombies on The Island · 25% more for leaving by the lift', squad: 'your own points in a shift with 2 to 4, on The Street · bests from before each map had its own are here', squadIsle: 'your own points in a shift with 2 to 4, on The Island', teams: 'games won, red against blue · people on both sides, two minutes at least' } },
+        aim:      { icon: 'g-aim', label: 'Shooting Range', unit: 's', units: { line: 'pts', long: 'pts', draw: 'ms', horde: 'pts', hordeIsle: 'pts', squad: 'pts', squadIsle: 'pts', teams: 'wins', kd: '', rank: 'XP' }, lower: { alley: true, loop: true, depot: true, draw: true }, secs: { alley: true, loop: true, depot: true },
+                    modes: { alley: 'Alley', loop: 'Loop', depot: 'Depot', line: 'Firing Line', long: 'Long Range', draw: 'Quick Draw', horde: 'Last Shift, Street', hordeIsle: 'Last Shift, Island', squad: 'Squad, Street', squadIsle: 'Squad, Island', teams: 'Teams', kd: 'K/D', rank: 'Rank' },
+                    // What a board shows in place of its figure: [the figure, its unit, what stands beside it]. v: that figure, q: the player's own.
+                    show: { kd: (v, q) => [(v / 100).toFixed(2), 'K/D', `${(q['aim:teamKills'] || 0).toLocaleString()} kills`], rank: v => [rgRank(v).name, '', `${v.toLocaleString()} XP`] },
+                    notes: { alley: '−0.5 s a head · +3 s a target left · +5 s a blue one', loop: '−0.5 s a head · +3 s a target left · +5 s a blue one', depot: '−0.5 s a head · +3 s a target left · +5 s a blue one', line: 'points in 60 seconds', long: 'points in 75 seconds · 30 to 110 m', draw: 'average of five draws', horde: 'zombies on The Street · 25% more for leaving by the lift · bests from before each map had its own are here', hordeIsle: 'zombies on The Island · 25% more for leaving by the lift', squad: 'your own points in a shift with 2 to 4, on The Street · bests from before each map had its own are here', squadIsle: 'your own points in a shift with 2 to 4, on The Island', teams: 'games won, red against blue · people on both sides, two minutes at least', kd: 'kills a death in Team Deathmatch against colleagues · from 20 kills on', rank: 'XP from everything in the range but the practice against bots' } },
         // Pool ranks CPU wins by tier as Ludo does, filed under the tier locked when the frame
         // started. 'cpu' is the all-time total (older wins predate the split); 'pvp' is hot-seat;
         // 'online' is frames won against a colleague over the LAN server (mp-server/).
@@ -2053,7 +2057,7 @@
     // A board's key: the second dim adds a suffix (Keystorm Code: typist:hardCode).
     const lbKey = (game, mode, dim) => dim === '3d' && LB_BOARDS[game] && LB_BOARDS[game].dims ? mode + LB_BOARDS[game].dimSuffix : mode;
     function lbBoardValue(player, game, mode) {
-        if (game === 'aim') return parseInt((player.gameModeBests || {})[rangeKey(mode)], 10) || 0;
+        if (game === 'aim') { const q = player.gameModeBests || {}, of = k => parseInt(q[RG_CAREER[k]], 10) || 0; return mode === 'rank' ? of('xp') : mode === 'kd' ? (of('kills') < RG_RATED ? 0 : rgRatio(of('kills'), of('deaths'))) : parseInt(q[rangeKey(mode)], 10) || 0; }
         const primary = LB_PRIMARY_MODE[game];
         const gb = player.gameBests || {};
 
@@ -2094,10 +2098,11 @@
                 const stage = lbBoardValue(r.p, 'snake', 'levelsStage');
                 if (stage > 0) extra = ` <span class="lb-board-extra">· Stage ${stage}</span>`;
             }
+            const own = cfg.show && cfg.show[mode] && cfg.show[mode](r.v, r.p.gameModeBests || {}); if (own) extra = ` <span class="lb-board-extra" style="display: block">${own[2]}</span>`;
             return `<tr class="${isMe ? 'lb-row-me' : ''}">
                 <td class="lb-rank">${medal}</td>
                 <td class="lb-name" title="${nameAttr}">${nameHtml}${isMe ? ' <span class="lb-you">You</span>' : ''}</td>
-                <td class="lb-score lb-board-value">${cfg.secs && cfg.secs[mode] ? (r.v / 1000).toFixed(2) : r.v.toLocaleString()} <span class="lb-board-unit">${(cfg.units && cfg.units[mode]) || cfg.unit}</span>${extra}</td>
+                <td class="lb-score lb-board-value">${own ? own[0] : cfg.secs && cfg.secs[mode] ? (r.v / 1000).toFixed(2) : r.v.toLocaleString()} <span class="lb-board-unit">${own ? own[1] : (cfg.units && cfg.units[mode]) || cfg.unit}</span>${extra}</td>
             </tr>`;
         }).join('');
 
@@ -2151,7 +2156,7 @@
     // Tab strip — Ludo's four tiers are otherwise only reachable through settings. Generic, so
     // Snake, the range and Pool get it too.
     // A board tab's icon: the CPU tier, or what the board counts.
-    const LB_MODE_ICON = { pro: 'pro', hard: 'hard', normal: 'normal', easy: 'easy', cpu: 'book', pvp: 'people', highBreak: 'star', endless: 'endless', walled: 'walled', levels: 'levels', alley: 'walled', loop: 'endless', depot: 'levels', line: 'g-aim', draw: 'g-reflex', horde: 'g-aim', hordeIsle: 'g-aim', squad: 'people', squadIsle: 'people', teams: 'people' };
+    const LB_MODE_ICON = { pro: 'pro', hard: 'hard', normal: 'normal', easy: 'easy', cpu: 'book', pvp: 'people', highBreak: 'star', endless: 'endless', walled: 'walled', levels: 'levels', alley: 'walled', loop: 'endless', depot: 'levels', line: 'g-aim', draw: 'g-reflex', horde: 'g-aim', hordeIsle: 'g-aim', squad: 'people', squadIsle: 'people', teams: 'people', kd: 'star', rank: 'star' };
     function gameLbTabsHtml(game, active) {
         const cfg = LB_BOARDS[game];
         if (!cfg || !cfg.modes) return '';
@@ -2684,10 +2689,10 @@
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.atc', v: '6bb6928f3c3d', fit: 'bb31a562', k: 1 },
-        aim: { file: 'ATCRange.atc', v: '99662b720f1a', fit: '2f06f641', k: 1 },
-        ludo: { file: 'ATCLudo.atc', v: '267284909129', fit: '10474d5d', k: 1 },
-        typist: { file: 'ATCKeystorm.atc', v: '0c7815e39018', fit: '91c61081', k: 1 }
+        pool: { file: 'ATCPool.atc', v: '5922ecfa8288', fit: '75fe53d7', k: 1 },
+        aim: { file: 'ATCRange.atc', v: 'f8e7af9b543b', fit: 'dc326698', k: 1 },
+        ludo: { file: 'ATCLudo.atc', v: '491b535b7275', fit: '1cba2dfe', k: 1 },
+        typist: { file: 'ATCKeystorm.atc', v: '58aac0bcce42', fit: 'bb967e85', k: 1 }
     };
     // Their lock screens' pictures (tools/stills/).
     const GAME_STILLS = {
@@ -3084,6 +3089,13 @@
     // The three courses were built anew, twice as large, on 2026-12-26: their times have boards of their own ('…Wide', letters only, as sync.yml wants), and a best from the small ones is not one here. wide: these bests know that.
     const RG_WIDE = ['alley', 'loop', 'depot'];
     function rgMine() { const q = lsJSON('rangeBests', null), B = q && typeof q === 'object' && !Array.isArray(q) ? q : {}; if (!B.wide) { RG_WIDE.forEach(k => { delete B[k]; if (B.splits) delete B.splits[k]; }); B.wide = 1; } return B; }
+    // A career: what is kept beside the bests (rangeBests.career), and each figure's key in the cloud, where the larger of two stays. xp: from every event but the practice against bots; the rest: Team Deathmatch against colleagues, only matches that counted. How many were won is the board's own (teams).
+    const RG_CAREER = { xp: 'aim:careerXp', kills: 'aim:teamKills', deaths: 'aim:teamDeaths', heads: 'aim:teamHeads', games: 'aim:teamGames' }, RG_RATED = 20;    // RG_RATED: kills from which on K/D has a place on the board
+    const rgCareer = B => { const q = B && B.career && typeof B.career === 'object' ? B.career : {}; return Object.fromEntries(Object.keys(RG_CAREER).map(k => [k, Math.max(0, Math.floor(+q[k]) || 0)])); };
+    const rgRatio = (kills, deaths) => Math.round(100 * kills / Math.max(1, deaths));    // kills a death, in hundredths
+    const RG_RANKS = ['Recruit', 'Private', 'Private First Class', 'Corporal', 'Sergeant', 'Staff Sergeant', 'Sergeant First Class', 'Master Sergeant', 'First Sergeant', 'Sergeant Major', 'Second Lieutenant', 'First Lieutenant', 'Captain', 'Major', 'Lieutenant Colonel', 'Colonel', 'Brigadier General', 'Major General', 'Lieutenant General', 'General'];
+    // The XP a rank begins at, 1 the lowest: 300 for the second, 12,550 for the tenth, 44,750 for the last. The rank of so much: its number and name, where the next begins (0: there is none), how far on the way there, 0–1.
+    const rgRankAt = n => 50 * Math.round(6 * Math.pow(n - 1, 1.7)), rgRank = xp => { let n = 1; while (n < RG_RANKS.length && xp >= rgRankAt(n + 1)) n++; const from = rgRankAt(n), to = n < RG_RANKS.length ? rgRankAt(n + 1) : 0; return { n, name: RG_RANKS[n - 1], from, to, q: to ? (xp - from) / (to - from) : 1 }; };
     // A result's medal: 3 gold, 2 silver, 1 bronze, 0. v: ms or points, as the board keeps it.
     function rgMedal(id, v) { const i = v > 0 && RG_PAR[id] ? RG_PAR[id].findIndex(p => (rgPts(id) ? v >= p : (id === 'draw' ? v : v / 1000) <= p)) : -1; return i < 0 ? 0 : 3 - i; }
 
