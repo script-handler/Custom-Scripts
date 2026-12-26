@@ -29,7 +29,7 @@ const SCENES = [
     ['snake', 'hit the wall', "userPreferences.snakeSkin = 'emerald';" + LAY('walled', "[[19,9],[18,9],[17,9],[16,9],[15,9],[14,9],[13,9],[12,9],[11,9],[10,9]].map(([x, y]) => ({ x, y }))", '{ x: 1, y: 0 }', "snakeGameOver('wall'); snakeDeathT = 420; for (let i = 0; i < 12; i++) drawSnakeGame(1, 0.016)")],
     ['snake', 'game over', "snakeSetMode('walled'); startSnakeGame(); snakeScore = 23; snakeMaxLength = 27; snakeGameOver('wall');", 1300],
     ['snake', 'a new stage', "snakeSetMode('levels'); startSnakeGame(); snakeAdvanceStage(); snakeAdvanceStage();", 500],
-    ['tetris', 'before the start', '', 200],
+    ['tetris', 'before the start', '', 200], ['tetris', 'an empty well', WELL('..........', 1, "tetS.kept = 3; tetS.swapped = true; tetS.p.y = 13")],
     ['tetris', 'level 1', WELL(STACK, 2, "tetS.p.x = 4; tetS.p.y = 4; tetS.lines = 4; tetBoard()")],
     ['tetris', 'level 2, piece at the left', WELL(STACK, 0, "tetTurn(1); tetS.p.x = -1; tetS.p.y = 2; tetS.level = 2; tetS.lines = 17; tetS.kept = 6; tetS.score = 3400; tetBoard()")],
     ['tetris', 'level 3, dropped', WELL('6......... 66.....33. 116.4.3322 1144455522 .144500022', 0, "tetS.level = 3; tetS.kept = 1; tetTurn(1); tetS.p.x = 5; tetS.p.y = 1; tetS.p.X = 5; tetDrop(); tetS.streak.t = -0.1; tetS.p = null; tetS.streak.t = -2.2")],
