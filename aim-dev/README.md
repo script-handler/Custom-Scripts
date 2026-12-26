@@ -30,7 +30,7 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
 - **Recoil**: a burst climbs and wanders as its gun does (`lean`), pull down to hold it; when you let go the aim comes back, but for what you have held down yourself.
 - **Nothing you could still take vanishes**, but what the dead leave: that lies there for a minute (`RL_DEAD`). In Team Deathmatch two air drops come (`RV_AIR`), one on each side of the warehouse, and stay to the end.
 - **A special gun** is in every air drop, two or three to choose from, one in Team Deathmatch: the M249 (belt of 100), the bolt-action, the .50. Empty, you keep it.
-- **The rifle** is modelled after the SCAR-L with a 4× ACOG. The SMG after the UMP45 with an open red dot (`RG_REFLEX`: its window, which also bounds the dot).
+- **The rifle** is modelled after the SCAR-L with a 4× ACOG. The SMG after the UMP45 with an open red dot (`rgReflex`; `RG_REFLEX`: its window, which also bounds the dot), the M249 with the same.
 - **The .50 needs one hit**, on anybody and anywhere, helmet and vest or not; only a brute takes one to the head or two or three. Its brake blows flame, smoke and dust to both sides (`rgBang`), so everybody sees where it was fired.
 - **Healing**: `H` puts on a healing pack (2.6 s, slowly on foot, shooting breaks it off): 65 of 100. You carry up to three, begin with one, and find more in boxes and on the ground. By itself health
   comes back late and slowly.
