@@ -650,7 +650,7 @@
 
     // Defense in depth — if the Action fails to strip a banned player, the UI still will not show them.
     const AC_BLOCKLIST = new Set([
-        'a74c2f27-8824-42e3-8c59-4427ea5c8ad1' // abbassii
+        'a74c2f27-8824-42e3-8c59-4427ea5c8ad1' // a blocked player
     ]);
     function isBlocked(clientId) { return AC_BLOCKLIST.has(clientId); }
 
