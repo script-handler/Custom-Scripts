@@ -391,6 +391,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
         const u = T.T ? rsClamp(T.t / T.T, 0, 1) : rsClamp(T.t / 0.2, 0, 1), at = T.low ? N.low : N.hold, twist = T.low ? [0.05, 0.08, 0.45] : [-0.14, -0.04, 0.62], thrown = T.low ? [0.16, 0, -0.20] : [0.22, 0.05, -0.42], mid = (a, b, k) => rsMix(a, b, k), turn = (a, b, k) => mid(a, b, k).map(v => v * w);
         if (T.k === 'pull') set(u < 0.5 ? mid(N.rest[0], N.off[0], rsRamp(u, 0.2, 0.5)) : mid(N.off[0], at[0], rsRamp(u, 0.55, 1)), u < 0.5 ? mid(N.rest[1], N.off[1], rsRamp(u, 0.3, 0.5)) : mid(N.off[1], at[1], rsRamp(u, 0.5, 1)), turn([0, 0, 0], twist, rsRamp(u, 0.45, 1)));
         else if (T.k === 'hold') set(at[0], at[1], turn(twist, twist, 0));
+        else if (T.k === 'safe') set(mid(at[0], N.rest[0], rsRamp(u, 0, 0.7)), mid(at[1], N.rest[1], rsRamp(u, 0, 0.7)), turn(twist, [0, 0, 0], rsRamp(u, 0, 0.7)));
         else { const k = T.k === 'throw' ? u : 1 + 1.2 * u, p = rsWay(T.low ? N.under : N.over, k).concat(0.8, -0.3, -0.6), back = T.k === 'next' ? rsRamp(u, 0.55, 1) : 0; set(mid(p, RS_EASY[0], back), mid(at[1], [-0.24, 0.16, 1.12, 0.35, 0.85, 0.40, -0.85, 0.15, 0.35, -0.8, -0.5, -0.5], rsRamp(k, 0, 0.8)), turn(twist, thrown, rsRamp(k, 0, 0.9)).map(v => v * (1 - back))); }
     }
     // A slash with the knife: the left hand lets go of the gun, up on his left, across, and takes the gun again.

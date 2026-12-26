@@ -221,7 +221,7 @@
     function rmHurt(r, n, p, k) {
         if (r.dying || r.over || r.state !== 'up' || r.away) return; r.hp -= n; r.sore = RM_HEAL[0]; rgSay(r, k, { p, n, side: ((p[0] - r.x) * Math.cos(r.yaw) - (p[1] - r.y) * Math.sin(r.yaw)) / (Math.hypot(p[0] - r.x, p[1] - r.y) || 1) });
         if (r.hp <= 0 && r.spare > 0) { r.spare--; r.hp = 50; r.sore = 1; r.match.foes.forEach(q => { const e = Math.hypot(q.x - r.x, q.y - r.y); if (!q.fall && !q.climb && e < 3.5) { q.st = 'stagger'; q.at = 1.6; q.bite = 0; q.push = [(q.x - r.x) / e * 5, (q.y - r.y) / e * 5]; } }); rgSay(r, 'spare'); return; }
-        if (r.hp <= 0 && r.match.players.length > 1) { Object.assign(r, { hp: 0, state: 'down', bleed: RM_DOWN, help: 0, act: { k: 'down', t: 0, T: 1e9 }, toss: null, mend: null, reload: 0, load: null, vx: 0, vy: 0 }); rmSay(r.match, 'fallen', { seat: r.seat, p: [r.x, r.y, 0.6] }); return; }
+        if (r.hp <= 0) rxFall(r); if (r.hp <= 0 && r.match.players.length > 1) { Object.assign(r, { hp: 0, state: 'down', bleed: RM_DOWN, help: 0, act: { k: 'down', t: 0, T: 1e9 }, mend: null, reload: 0, load: null, vx: 0, vy: 0 }); rmSay(r.match, 'fallen', { seat: r.seat, p: [r.x, r.y, 0.6] }); return; }
         if (r.hp <= 0) { r.hp = 0; r.dying = 1.6; r.act = { k: 'dead', t: 0, T: 99 }; rgSay(r, 'overrun'); }
     }
     // A helmet on its way: it flies, bounces, lies there a while.

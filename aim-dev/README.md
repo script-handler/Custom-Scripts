@@ -26,7 +26,10 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
   whoever looks in first gets his share, his side a little.
 - **The inventory**: `E` (or `I`) opens it anywhere and lets the mouse go; you can walk, not shoot, and nothing waits. What lies near you, your bag, your guns: drag things, or click them (with Shift half); `Space` takes the supplies, `E` or `Esc` shuts it.
   Three long guns with the zombies, two in teams, one sidearm. What you put down lies there for everybody, 90 s. The upgrades after a wave are picked in it too.
-- **Sidearm**: the pistol (its model: a 1911) or the Desert Eagle (7 rounds of .50, one to the head, two in the body), your choice before you begin; in teams also on `4` whenever you choose your gun.
+- **Up close**: in teams one blast of the shotgun is enough to some 7 m from the hip and 8 m with its sights, two to 10 m; from 12 m on it is little use.
+- **Reloading with the sights up**: hold right click; the shotgun keeps them up while it is pumped, too, and a click between two shells fires. Not the scoped rifles and the M249.
+- **Grenades**: `Q` takes one, hold the mouse to aim and let go to throw. `R` lets it cook: the lever goes, a bar shows what is left of the 2.2 s, a click throws it, the ring shows where it would go off. `R` again puts the pin back. Too long, and it goes off in your hand; shot with it cooking, you drop it.
+- **Sidearm**: the pistol (its model: a 1911, .45: two to the head, three in the body) or the Desert Eagle (7 rounds of .50, one to the head, two in the body), your choice before you begin; in teams also on `4` whenever you choose your gun.
 - **Recoil**: a burst climbs and wanders as its gun does (`lean`), pull down to hold it; when you let go the aim comes back, but for what you have held down yourself.
 - **Nothing you could still take vanishes**, but what the dead leave: that lies there for a minute (`RL_DEAD`). In Team Deathmatch two air drops come (`RV_AIR`), one on each side of the warehouse, and stay to the end.
 - **A special gun** is in every air drop, two or three to choose from, one in Team Deathmatch: the M249 (belt of 100), the bolt-action, the .50. Empty, you keep it.

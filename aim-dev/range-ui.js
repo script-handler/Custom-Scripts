@@ -14,11 +14,13 @@
         bolt: { hip: [0.13, 0.37, -0.165], aim: [0, 0.31, -0.098], tip: [0.872, 0.036], zoom: 8, slide: [0.07, 1], big: 1.7 }, lynx: { hip: [0.145, 0.41, -0.185], aim: [0, 0.32, -0.112], tip: [0.698, 0.022], zoom: 6, slide: [0.15, 0.26], big: 1.05, burn: 0.1, brake: true },
         nade: { hip: [0.03, 0.4, -0.105], aim: [0.03, 0.4, -0.105], tip: [0.1, 0], zoom: 1, slide: [0, 0.08], big: 1, stiff: 0.35 } };
     // A hand with a grenade, moment by moment (s): where its wrist is, where its fingers point, where its back looks (all as your eyes have it), how open it is. In both hands;
-    // the forefinger through the ring and the pin drawn; held back over the shoulder, or low by the hip, the other arm out to aim; thrown; the empty hands going down.
+    // the forefinger through the ring and the pin drawn; kept before you while it burns; put back; held back over the shoulder, or low by the hip, the other arm out to aim; thrown; the empty hands going down.
     const RG_NADE = {
         rest: [[0.082, 0.342, -0.119, -0.12, 0.86, 0.5, 0.93, -0.1, 0.36, 0], [-0.03, 0.383, -0.157, 0.42, 0.86, 0.28, -0.61, 0.498, -0.615, 0]],
         pull: [[[0.2, 0.084, 0.34, -0.108, -0.12, 0.86, 0.5, 0.93, -0.1, 0.36, 0], [0.29, 0.102, 0.342, -0.106, -0.12, 0.86, 0.5, 0.93, -0.1, 0.36, 0], [0.45, 0.17, 0.32, -0.08, -0.12, 0.62, 0.78, 0.93, -0.2, 0.3, 0]],
             [[0.16, -0.049, 0.319, -0.134, 0.1, 0.85, 0.5, -0.96, 0, 0.2, 0], [0.225, -0.053, 0.316, -0.134, 0.1, 0.85, 0.5, -0.96, 0, 0.2, 0], [0.29, -0.1, 0.29, -0.136, 0.14, 0.84, 0.5, -0.96, 0, 0.2, 0], [0.45, -0.15, 0.33, -0.15, 0.2, 0.82, 0.54, -0.9, -0.1, 0.4, 0.25]]],
+        keep: [[0.13, 0.33, -0.09, -0.12, 0.7, 0.7, 0.93, -0.2, 0.3, 0], [-0.17, 0.35, -0.17, 0.25, 0.82, 0.5, -0.88, -0.1, 0.44, 0.35]],
+        safe: [[[0.18, 0.086, 0.342, -0.108, -0.12, 0.86, 0.5, 0.93, -0.1, 0.36, 0], [0.4, 0.082, 0.342, -0.119, -0.12, 0.86, 0.5, 0.93, -0.1, 0.36, 0]], [[0.18, -0.049, 0.319, -0.134, 0.1, 0.85, 0.5, -0.96, 0, 0.2, 0], [0.24, -0.047, 0.322, -0.134, 0.1, 0.85, 0.5, -0.96, 0, 0.2, 0], [0.4, -0.03, 0.383, -0.157, 0.42, 0.86, 0.28, -0.61, 0.498, -0.615, 0]]],
         hold: [[0.262, 0.262, 0, -0.1, 0.12, 0.985, 0.93, -0.35, 0.13, 0], [-0.11, 0.44, -0.075, 0.22, 0.8, 0.56, -0.8, -0.3, 0.52, 1]],
         low: [[0.243, 0.279, -0.17, -0.1, 0.85, -0.5, 0.75, -0.15, -0.64, 0], [-0.11, 0.44, -0.075, 0.22, 0.8, 0.56, -0.8, -0.3, 0.52, 1]],
         over: [[[0.075, 0.285, 0.215, 0.015, -0.08, -0.15, 0.98, 0.93, -0.36, 0.05, 0], [0.18, 0.246, 0.35, 0.09, -0.13, 0.75, 0.62, 0.85, -0.12, 0.5, 0], [0.22, 0.232, 0.392, 0.0615, -0.15, 0.96, 0.22, 0.8, 0.05, 0.6, 0.5]], [[0.22, -0.15, 0.3, -0.24, 0.35, 0.75, 0.55, -0.85, 0.1, 0.4, 0.5]]],
@@ -28,6 +30,8 @@
     };
     // A gun nobody has said how to hold is held as the SMG is.
     const rgHold = r => RG_HOLD[r.arm] || RG_HOLD.smg;
+    // How much of a load's pose (aside, ahead, up; three turns) is left out with the sights up.
+    const RG_LEVEL = [1, 0.85, 1, 0.94, 0.96, 0.74];
     // Changing a magazine, in parts of its time: the left hand lets go; the catch, the old one out (drop: it falls; else the hand takes it), gone; the new one comes, is at
     // the well, home; a tug at it; the handle taken, back, let go (or only that: the slide), if it was empty; the hand on the gun again. pose: the gun meanwhile, as
     // [x, y, z] and its turns; way: the magazine's way out; knob: how far the hand goes from there to the handle, pull: how far that comes back; low: how deep its voice is.
@@ -183,7 +187,7 @@
         rgSize(); rgSwitch(); sndScene(rgRoom()); rgLock(true); rgUi(); rgSyncScoreBtn(); rgWake();
     }
     const rgRoom = () => { const C = rgCard(rgS.pick); return C.place ? RK_PLACES[C.place()].room : C.room || 'range'; };
-    function rgPause() { const S = rgS; if (!rgLive()) return; ivShut(false); Object.assign(S, { paused: true, ask: '', keys: {}, taps: {}, fire: false, ads: false, trig: null }); if (!rgOnline()) { const T = S.run.toss; if (T && (T.k === 'pull' || T.k === 'hold')) S.run.toss = null; sndScene(''); } rgLock(false); rgUi(); rgWake(); }
+    function rgPause() { const S = rgS; if (!rgLive()) return; ivShut(false); Object.assign(S, { paused: true, ask: '', keys: {}, taps: {}, fire: false, ads: false, trig: null }); if (!rgOnline()) { const T = S.run.toss; if (T && (T.k === 'pull' || T.k === 'hold')) { if (T.live) T.kept = true; else S.run.toss = null; } sndScene(''); } rgLock(false); rgUi(); rgWake(); }
     function rgResume() { const S = rgS; if (S.state !== 'run' || !S.paused) return; S.paused = false; S.sheet = false; S.ask = ''; if (S.run.mode === 'draw' && S.run.phase === 'run' && S.run.draw !== 'hit') { S.run.round--; rgRound(S.run); } sndScene(rgRoom()); rgLock(true); rgUi(); rgWake(); }
     function rgFinish() {
         // The cloud or another tab may have brought better ones since.
@@ -248,8 +252,8 @@
         if (e.button !== 0) return;
         // Shot at the press, not at the next frame; one a moment early waits for the gun.
         const r = S.run, d = Math.max(0, Math.min(0.05, ((e.timeStamp || performance.now()) - S.last) / 1000)), n = r.shots;
-        S.fire = S.taps.fire = true; if (rgOnline()) { S.trig = { till: r.t + 0.15, n }; return; }
-        if (r.reload) { if (r.load) S.trig = { till: r.t + 0.15, n }; else sndPlay('dry', 1); return; }
+        S.fire = S.taps.fire = true; const till = r.t + 0.15 + (r.load ? r.reload : 0); if (rgOnline()) { S.trig = { till, n }; return; }
+        if (r.reload) { if (r.load) S.trig = { till, n }; else sndPlay('dry', 1); return; }
         r.t += d; rgFire(r); r.t -= d; S.trig = r.shots === n && (r.cool > 0 || r.act || !r.ammo) ? { till: r.t + 0.15, n } : null; rgEvents();
     }
     function rgUp(e) { if (e.button === 0) rgS.fire = false; else if (e.button === 2 && rgS.set && (rgS.set.hold || (rgS.run && rgS.run.gun.nade))) rgS.ads = false; }
@@ -341,9 +345,10 @@
             else if (e.k === 'arm') {
                 if (r.gun.nade && !S.set.hold) S.ads = false;
                 // Down with the old one first, unless your hands are empty; then up with the new.
-                if (SND_KEEP[r.arm]) sndAhead([[r.arm, 1]]); S.draw = r.cool || 0.4; S.away = S.held && S.held !== r.arm && S.raise > 0.3 && !(S.toss && S.toss.k === 'next') ? { arm: S.held, t: 0, ads: S.sight || 0, toss: S.toss } : null; if (!r.gun.nade) S.set.arm = r.arm; rgSave(); S.raise = S.slide = 0; S.toss = null; if (rgLive()) { sndPlay(r.gun.nade ? 'cloth' : 'pick', 1); if (r.gun.nade) sndPlay('grasp', 1, '', { at: 230 }); if (r.gun.nade && !S.set.threw) S.say = { text: 'Hold to aim, let go to throw', sub: 'With the right button too: a short toss', t: 0, life: 3.2 }; }
+                if (SND_KEEP[r.arm]) sndAhead([[r.arm, 1]]); S.draw = r.cool || 0.4; S.away = S.held && S.held !== r.arm && S.raise > 0.3 && !(S.toss && S.toss.k === 'next') ? { arm: S.held, t: 0, ads: S.sight || 0, toss: S.toss } : null; if (!r.gun.nade) S.set.arm = r.arm; rgSave(); S.raise = S.slide = 0; S.toss = null; if (rgLive()) { sndPlay(r.gun.nade ? 'cloth' : 'pick', 1); if (r.gun.nade) sndPlay('grasp', 1, '', { at: 230 }); if (r.gun.nade && !S.set.threw) S.say = { text: 'Hold to aim, let go to throw', sub: 'Right button: a short toss. R: let it cook, R again: pin back in', t: 0, life: 4 }; }
             }
-            else if (e.k === 'pin') sndPlay('pin', 1, '', { pan: -0.1 }); else if (e.k === 'toss') { if (!S.set.threw) { S.set.threw = true; rgSave(); } sndPlay('toss', e.low ? 0.5 : 1, '', { pan: 0.15 }); } else if (e.k === 'clink') sndPlay('clink', Math.min(1, e.v / 9), '', rgEar(e.p));
+            else if (e.k === 'lever') sndPlay('spoon', 1, '', { pan: 0.1 }); else if (e.k === 'safe') { sndPlay('cloth', 0.6); sndPlay('catch', 0.3, '', { at: 190 }); }
+            else if (e.k === 'pin') sndPlay('pin', 1, '', { pan: -0.1 }); else if (e.k === 'toss') { if (!S.set.threw) { S.set.threw = true; rgSave(); } sndPlay(e.live ? 'swing' : 'toss', e.low ? 0.5 : 1, '', { pan: 0.15 }); } else if (e.k === 'clink') sndPlay('clink', Math.min(1, e.v / 9), '', rgEar(e.p));
             else if (e.k === 'inhale') sndPlay('breath', 1); else if (e.k === 'exhale') sndPlay('breath', e.out ? 0.6 : 0.3);
             else if (e.k === 'go') { sndPlay('timer', 1); S.say = { text: r.mode === 'draw' ? 'Wait for the target' : 'Go', t: 0, life: r.mode === 'draw' ? 1.4 : 0.6 }; }
             else if (e.k === 'call') { if (e.z && r.mode === 'course') { const t = Math.round(rgNow(r) * 1000), was = ((S.bests.splits || {})[S.pick] || {})[e.z]; r.splits[e.z] = t; S.split = was ? { d: (t - was) / 1000, t: 0 } : null; } }
@@ -396,10 +401,10 @@
     // Both hands and a grenade (RG_NADE), by r.toss. T: how they are now, as it goes on from there whatever comes next: { k, from, now: [right, left], ring, lever }.
     function rgNadeHands(dt, T, keep) {
         const S = rgS, r = S.run, P = S.parts, M = S.G && S.G.mesh.nade, N = RG_NADE, hip = RG_HOLD.nade.hip, q = !keep && r.toss, k = keep ? T.k : q ? q.k : 'rest', t = q ? q.t : 0, near = (v, to, rate) => v.map((x, i) => x + (to[i] - x) * (1 - Math.exp(-rate * dt))), part = i => Array.from(P.subarray(i * 12, i * 12 + 12));
-        if (T.k !== k) { T.from = T.now.map(v => v.slice()); T.k = k; if (k === 'next') { T.lever = { m: T.hand, t: 0 }; } if (k === 'pull') T.ring = T.lever = null; }
+        if (T.k !== k) { T.from = T.now.map(v => v.slice()); T.k = k; if (k === 'next' && !T.lever) T.lever = { m: T.hand, t: 0 }; if (k === 'pull') T.ring = T.lever = null; }
         if (!keep) {
-            if (k === 'rest') T.now = T.now.map((v, i) => near(v, N.rest[i], 14)); else if (k === 'hold') T.now = T.now.map((v, i) => near(v, (q.low ? N.low : N.hold)[i], i ? 11 : 15));
-            else T.now = (k === 'pull' ? N.pull : k === 'throw' ? (q.low ? N.under : N.over) : q.low ? N.rise : N.after).map((l, i) => rgFlow([[0, ...T.from[i]], ...l], t, k !== 'next'));
+            if (k === 'rest') T.now = T.now.map((v, i) => near(v, N.rest[i], 14)); else if (k === 'hold') T.now = T.now.map((v, i) => near(v, (q.kept ? N.keep : q.low ? N.low : N.hold)[i], i ? 11 : 15));
+            else T.now = (k === 'pull' ? N.pull : k === 'safe' ? N.safe : k === 'throw' ? (q.low ? N.under : N.over) : q.low ? N.rise : N.after).map((l, i) => rgFlow([[0, ...T.from[i]], ...l], t, k !== 'next'));
             S.heave = k === 'throw' ? Math.sin(Math.PI * Math.min(1, t / q.T)) * (q.low ? -0.6 : 1) : S.heave * Math.exp(-12 * dt);
         }
         // Running, they are held low and swing from side to side; holding on, they are not quite still.
@@ -407,11 +412,11 @@
         [5, 3].forEach((p, i) => rglPose(P, M, p, held[i], T.now[i].slice(3, 6), T.now[i].slice(6, 9))); P.shape = [1, 0].map(i => Math.max(0, Math.min(1, T.now[i][9]))); P.loose = k === 'rest' ? 0 : 1; if (!M) return;
         // What the right hand holds goes with it, until it is thrown.
         T.hand = part(5); const empty = k === 'next'; [2, 1, 6].forEach(p => (empty ? P.fill(0, p * 12, p * 12 + 12) : P.set(T.hand, p * 12)));
-        // The ring: half-way through the pull it is on the left forefinger, pin and all; a moment later it falls. The spoon springs off as the grenade leaves the hand.
+        // The ring: half-way through the pull it is on the left forefinger, pin and all; a moment later it falls. The spoon springs off as the grenade leaves the hand, or when it is let go before.
         const fly = (o, i, mid, v, spin, far) => { o.t += dt; if (o.t > far) { P.fill(0, i * 12, i * 12 + 12); return; } const m = o.m, c = rglMul([m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]], mid).map((x, j) => x + m[j * 4 + 3]), R = rglAxis(rgOne(spin), Math.hypot(...spin) * o.t), d = rglMul(R, c); P.set(rglJoin([R[0], R[1], R[2], c[0] - d[0] + v[0] * o.t, R[3], R[4], R[5], c[1] - d[1] + v[1] * o.t, R[6], R[7], R[8], c[2] - d[2] + v[2] * o.t - 4.9 * o.t * o.t], m), i * 12); };
-        if (k === 'pull' && t >= 0.225 && !T.ring) T.ring = { rel: rglJoin(rglUndo(part(3)), T.hand), t: 0, on: 0 }; if (k === 'rest') T.ring = null;
+        if (k === 'pull' && t >= 0.225 && !T.ring) T.ring = { rel: rglJoin(rglUndo(part(3)), T.hand), t: 0, on: 0 }; if (k === 'rest' || (k === 'safe' && t >= 0.18)) T.ring = null;
         if (T.ring) { const g = T.ring; if (k !== 'pull') g.on += dt; if (g.on < 0.07) { g.m = rglJoin(part(3), g.rel); P.set(g.m, 72); } else fly(g, 6, M.mid[6], [-0.5, 0.05, 0.25], [9, 5, 3], 0.6); }
-        if (T.lever && k === 'next') { if (T.lever.t < 0.5) fly(T.lever, 1, [0.018, -0.031, 0.03], [0.75, 0.35, 1.25], [14, -9, 17], 0.5); } else if (k !== 'next') T.lever = null;
+        const off = !!q && q.cook > 0; if (off && !T.lever) T.lever = { m: T.hand, t: 0 }; if (T.lever && (off || k === 'next')) fly(T.lever, 1, [0.018, -0.031, 0.03], [0.75, 0.35, 1.25], [14, -9, 17], 0.5); else T.lever = null;
     }
     // Pulling yourself up: both hands lie on the edge where it is, however you look; they come from below and let go as you stand.
     function rgLedge() {
@@ -423,6 +428,8 @@
         const S = rgS; S.ledge = !!S.run.act && S.run.act.k === 'climb' && S.run.act.T > 0.5 && !!(S.G && S.G.mesh.nade); if (S.ledge) { S.parts = S.parts || rglStill(); S.toss = S.away = null; rgLedge(); S.raise = 0; return; }
         const r = S.run, G = r.gun, P = S.parts || (S.parts = rglStill()), M = S.G && S.G.mesh[r.arm], mid = M && M.mid || [], put = (i, v) => rglPart(P, i, v, mid[i]), soft = v => v * v * (3 - 2 * v), ramp = (v, a, b) => soft(Math.max(0, Math.min(1, (v - a) / (b - a)))), none = [0, 0, 0], sum = (...l) => [0, 1, 2].map(i => l.reduce((s, v) => s + v[i], 0)), by = (v, k) => v.map(x => x * k);
         // A hand off the gun goes back along its own forearm, down to the belt, as your eyes see it (gone); away: the same way, for a part that is held as the gun is.
+        // Aimed, the gun only rolls a little, about the line of its sights: they stay before your eye.
+        const near = r.ads * r.ads * (3 - 2 * r.ads), lay = v => { const p = v.map((x, i) => x * (1 - near * RG_LEVEL[i])), [x, , z] = rgHold(r).aim, s = Math.sin(p[5]) * near, c = (Math.cos(p[5]) - 1) * near; p[0] += x * c - z * s; p[2] += x * s + z * c; return p; };
         const gone = [-0.29, -0.27, -0.17], eyes = v => rglBack(rglTurn(...S.pose.slice(3)), v), pass = (i, j, s, dip) => { rglPass(P, M, i, j, s, dip); put(j, null); };
         P.set(RGL_STILL); P.loose = 0; S.pose = [0, 0, 0, 0, 0, 0]; const L = RG_LOAD[r.arm], empty = r.ammo === 0, on = r.reload > 0, back = rgHold(r).slide[0] * Math.min(1, S.slide * 1.5); if (back && !G.bolt) put(1, [0, -back, 0]);
         P.shape = null; if (S.away) { if (S.away.arm === 'nade' && S.away.toss) rgNadeHands(0, S.away.toss, true); return; }
@@ -432,7 +439,7 @@
         if (G.belt) { rgSawHands(dt, S, r, P, put, M); return; }
         if (L && on) {
             const q = 1 - r.reload / G.reload, t = L.t, w = by(L.way, L.far), rack = empty && L.knob, sec = Math.max(0, q - t.out) * G.reload, end = rack ? t.snap + 0.02 : t.tug + 0.03, grip = rack || (empty && !L.knob) ? t.grip : Math.max(t.tug + 0.2, t.grip - 0.12);
-            S.pose = rgPath([[0, 0, 0, 0, 0, 0, 0], [t.out - 0.01, ...L.pose], [t.home - 0.02, ...L.pose], [t.home + 0.015, ...L.pose.map((v, i) => v + [0, 0, 0.014, 0.05, 0, 0.03][i])], [t.tug, ...L.pose], ...(rack ? [[t.take, ...L.pose.map((v, i) => v * [0.8, 1, 0.8, 0.5, 1, 0.25][i])], [t.back, ...L.pose.map((v, i) => v * [0.8, 1.6, 0.8, 0.7, 1.4, 0.15][i])], [t.snap + 0.02, ...L.pose.map((v, i) => v * [0.7, 0.4, 0.8, 0.3, 0.9, 0.2][i])]] : [[end + 0.05, ...L.pose.map(v => v * 0.8)]]), [Math.min(1, grip + 0.03), 0, 0, 0, 0, 0, 0]], q);
+            S.pose = lay(rgPath([[0, 0, 0, 0, 0, 0, 0], [t.out - 0.01, ...L.pose], [t.home - 0.02, ...L.pose], [t.home + 0.015, ...L.pose.map((v, i) => v + [0, 0, 0.014, 0.05, 0, 0.03][i])], [t.tug, ...L.pose], ...(rack ? [[t.take, ...L.pose.map((v, i) => v * [0.8, 1, 0.8, 0.5, 1, 0.25][i])], [t.back, ...L.pose.map((v, i) => v * [0.8, 1.6, 0.8, 0.7, 1.4, 0.15][i])], [t.snap + 0.02, ...L.pose.map((v, i) => v * [0.7, 0.4, 0.8, 0.3, 0.9, 0.2][i])]] : [[end + 0.05, ...L.pose.map(v => v * 0.8)]]), [Math.min(1, grip + 0.03), 0, 0, 0, 0, 0, 0]], q));
             // The hand that loads: to the old one, if it takes it; up with the new; to the handle.
             const away = eyes(gone), hand = rgTrail([[0], ...(L.drop ? [] : [[t.out - 0.03, ...none], [t.out + 0.015, ...none], [t.gone - 0.05, ...sum(w, by(away, 0.25))], [t.gone, ...sum(w, away)]]), [t.gone * (L.drop ? 0 : 1)], [t.come, ...sum(w, away)], [t.well, ...w], [t.home, ...none], [t.home + 0.02, ...none], [t.tug, ...by(w, -0.03)], ...(rack ? [[t.tug + 0.02, ...none], [t.take, ...L.knob], [t.back, ...sum(L.knob, [0, -L.pull, 0])], [t.snap, ...sum(L.knob, [-0.02, -L.pull - 0.02, 0])]] : []), [end, ...(rack ? sum(L.knob, [-0.03, -L.pull - 0.03, -0.02]) : none)]], q);
             put(4, hand); put(2, q < t.out ? none : L.drop && q < t.come ? sum(by(L.way, 0.5 * sec), [0.02 * sec, 0, -5 * sec * sec]).concat(1.4 * sec, 0, 0.8 * sec) : q < t.home + 0.02 ? hand : none);
@@ -443,7 +450,7 @@
         } else if (G.pump) {
             // Shell by shell, the gun tipped over: a push of the thumb each. Then the pump, if it was empty; and after every shot.
             const o = soft(S.tip), pump = (v, id) => { const z = ramp(v, 0.12, 0.42) * (1 - ramp(v, 0.5, 0.82)); put(6, [0, -0.085 * z, 0]); put(3, [0, -0.085 * z, 0]); put(1, [0, -0.06 * z, 0]); S.pose = S.pose.map((x, i) => x + [0, -0.012, -0.006, 0.05, 0.02, -0.06][i] * z); rgCues(id, v, [[0.16, 'pumpback', 1, 0.05], [0.56, 'pumphome', 1, 0.05]]); if (v > 0.4 && S.hull !== id) { S.hull = id; const f = r.yaw, side = [Math.cos(f), -Math.sin(f), 0], fwd = [Math.sin(f), Math.cos(f), 0]; rgPuff({ p: [r.x, r.y, rgEye(r)].map((x, j) => x + fwd[j] * 0.42 + side[j] * 0.14 * (1 - r.ads) + (j === 2 ? -0.08 : 0)), v: side.map((x, j) => x * (1.2 + 0.4 * Math.random()) + rgRnd(0.15) + (j === 2 ? 1 : 0)), s: 0.011, c: [0.42, 0.06, 0.04], a: 1, k: 3, g: 9.8, life: 0.75 }); sndPlay('hull', 1, '', { pan: 0.5, at: 430 + 90 * Math.random() }); } };
-            S.pose = [-0.055, -0.03, 0.075, 0.3, 0.16, -0.95].map(v => v * o); const low = eyes([-0.08, -0.09, -0.08]);
+            S.pose = lay([-0.055, -0.03, 0.075, 0.3, 0.16, -0.95].map(v => v * o)); const low = eyes([-0.08, -0.09, -0.08]);
             if (r.load) {
                 const l = r.load, t = l.T - r.reload, s = Math.min(G.shell, l.T), k = (t - (l.T - s)) / s, at = rgTrail([[0, ...low], [0.42, 0, -0.004, -0.008], [0.5, 0, 0.004, 0], [0.78, 0, 0.052, 0.012], [1, ...low]], k); put(4, at); if (o < 0.6) pass(3, 4, o / 0.6); else { put(3, null); put(7, k < 0.8 ? at : null); }
                 S.pose = S.pose.map((v, i) => v + [0, 0.006, 0.004, -0.03, 0, 0][i] * ramp(k, 0.5, 0.78) * (1 - ramp(k, 0.8, 1))); rgCues('shell' + l.i, t, [...(l.i ? [] : [[0, 'cloth', 0.8, -0.1]]), [l.T - s * 0.8, 'fetch', 0.6, -0.2], [l.T - s * 0.52, 'shellin', 1, 0], [l.T - s * 0.24, 'shellhome', 1, 0]]);
@@ -469,7 +476,8 @@
         if (!S.on || !S.run || !S.W) return;
         const gap = S.last ? (ts - S.last) / 1000 : 0, beat = getFrameInterval() / 1000, r = S.run, run = rgLive() && (S.locked || !!S.bag) && !(r.C.ready && !r.C.ready(S.G)), dt = Math.min(gap, r.mode === 'draw' && run ? 0.5 : 0.05), k = S.keys, tap = S.taps; S.last = ts;
         const net = rgOnline(); if (run || net) {
-            const inp = !run ? {} : { f: (k.f ? 1 : 0) - (k.b ? 1 : 0), s: (k.r ? 1 : 0) - (k.l ? 1 : 0), run: !!(k.run || (r.gun.sway && k.jump)), duck: !!k.duck, ads: S.ads, fire: S.fire || !!(r.gun.nade && tap.fire), trig: !!S.trig, reload: !!(tap.reload || k.reload), jump: tap.jump && !(r.gun.sway && r.ads > 0.4), roll: tap.roll, melee: tap.melee, nade: tap.nade, help: !!k.help, heal: !!tap.heal && r.hp < r.most, arm: tap.g0 ? 0 : tap.g1 ? 1 : tap.g2 ? 2 : tap.g3 ? 3 : tap.g4 ? 4 : tap.swap ? 'next' : undefined };
+            if (tap.reload && r.gun.nade && !r.toss && r.cool > 0) { S.cookAt = r.t + 0.5; tap.reload = false; } if (r.gun.nade && !r.cool && S.cookAt > r.t && S.cookAt - r.t <= 0.5) { S.cookAt = 0; tap.reload = true; }    // R while it still comes up
+            const inp = !run ? {} : { f: (k.f ? 1 : 0) - (k.b ? 1 : 0), s: (k.r ? 1 : 0) - (k.l ? 1 : 0), run: !!(k.run || (r.gun.sway && k.jump)), duck: !!k.duck, ads: S.ads, fire: S.fire || !!(r.gun.nade && tap.fire), trig: !!S.trig, reload: !!(tap.reload || (k.reload && !r.gun.nade)), jump: tap.jump && !(r.gun.sway && r.ads > 0.4), roll: tap.roll, melee: tap.melee, nade: tap.nade, help: !!k.help, heal: !!tap.heal && r.hp < r.most, arm: tap.g0 ? 0 : tap.g1 ? 1 : tap.g2 ? 2 : tap.g3 ? 3 : tap.g4 ? 4 : tap.swap ? 'next' : undefined };
             if (S.bag) Object.assign(inp, { ads: false, fire: false, trig: false, melee: false, nade: false, jump: false, roll: false, help: false });
             if (net) rnFrame(Math.min(gap, 0.25), inp); else { rgStep(r, dt, inp); rgRecoil(r, dt); } if (S.run !== r) return;
             S.taps = {}; if (S.trig && (r.shots !== S.trig.n || r.t > S.trig.till)) S.trig = null;

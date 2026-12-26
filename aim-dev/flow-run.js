@@ -133,6 +133,9 @@ const PARTS = {
 
         head('the magazine');
         await begin('depot'); await ev(S + '.run.ammo = 3'); await down(); ok('SMG held: empty, it reloads', await until(S + '.run.reload > 0', 1500)); ok('…and goes on firing', await until(S + '.run.ammo > 20 && ' + S + '.run.ammo < 30', 3500)); await up();
+        // The sight, some 20 cm ahead on the gun's own line of aim: how far off the middle of the picture (m).
+        await ev(`window.__off = 0; window.__low = 1; window.__see = setInterval(() => { const T = window.__rg, r = T.S.run, g = T.S.gun; if (!r || !r.reload || !g) return; const H = T.rgHold(r).aim, R = T.rglTurn(...g.r), p = [0, 1, 2].map(i => R[i * 3] * -H[0] + R[i * 3 + 1] * 0.02 + R[i * 3 + 2] * -H[2] + g.o[i]); __off = Math.max(__off, Math.hypot(p[0], p[2])); __low = Math.min(__low, r.ads); }, 15); 1`);
+        await sleep(300); await down('right'); await until(S + '.run.ads > 0.98', 1500); await key('KeyR'); ok('R with the sights up: it reloads', await until(S + '.run.reload > 0', 500)); await until('!' + S + '.run.reload', 3000); a = JSON.parse(await ev('clearInterval(__see); JSON.stringify([__low, __off])')); ok('…and they stay before your eye', a[0] > 0.98 && a[1] > 0 && a[1] < 0.012, a); await up('right');
         await begin(); await ev(S + '.run.ammo = 1'); await tap(); ok('the last round: the slide stays back while it reloads', await until(S + '.run.reload > 0', 1000) && await until(S + '.run.reload < 0.8', 1500) && (await st()).slide === 1, await st()); await tap(); await sleep(60); await tap(); ok('…closes on the new magazine', await until(S + '.run.ammo === 15 && ' + S + '.slide === 0', 2000), await st()); await sleep(200); a = await st(); ok('clicks while reloading fire nothing, then or later', a.ammo === 15 && a.shots === 1, a);
         await sleep(100); await tap(); await sleep(15); await tap(); await sleep(350); ok('a press just after a shot waits, then fires once', (await st()).shots === 3, (await st()).shots);
 
@@ -257,8 +260,10 @@ PARTS.rifles = async D => {
 PARTS.bag = async D => {
         const { ev, ok, head, until, key, down, up, turn, go, click, send } = D, Q = S + '.run', B = S + '.bag', at = async q => { await ev('document.querySelector(' + JSON.stringify(q) + ')?.scrollIntoView({ block: "nearest" })'); const r = await D.rect(q); return r && [r[0] + r[2] / 2, r[1] + r[3] / 2]; }, drag = async (a, b) => { const p = await at(a); await go(...p); await down(); const q = await at(b); for (let i = 1; i < 7; i++) { await go(p[0] + (q[0] - p[0]) * i / 6, p[1] + (q[1] - p[1]) * i / 6); await sleep(16); } await up(); await sleep(120); }, arms = () => ev(Q + '.arms.join()'), deg = async () => 57.2958 * await ev(Q + '.pitch');
         const calm = () => ev('(() => { const r = ' + Q + ', m = r.match; m.next = 1e9; m.foes.length = 0; m.loot.length = 0; m.due = 5; r.hp = r.most; r.ammo = r.gun.mag; r.pitch = 0; return 1; })()');
+        const cook = async () => { head('a grenade let burn'); const T = Q + '.toss'; await calm(); await ev(Q + '.nades.n = 3'); await key('KeyQ'); await until(Q + ".arm === 'nade'", 500); await key('KeyR'); ok('Q, and R at once: it burns without the mouse', await until(T + ' && ' + T + '.cook > 0', 1500)); await key('KeyR'); ok('R again: safe, still in the hand', await until('!' + T, 900) && await ev(Q + ".arm === 'nade' && " + Q + '.nades.n === 3')); await key('KeyR', 'down'); await sleep(900); ok('R kept down counts once', await ev(T + ' && ' + T + '.live && ' + T + '.cook > 0')); await key('KeyR', 'up'); await down(); await sleep(90); await up(); ok('a click throws it', await until(Q + '.nades.n === 2', 900)); await until(Q + ".arm !== 'nade'", 1500); await sleep(1800); };
         head('recoil'); await D.menu('horde'); await until(S + '.G && ' + S + '.run.C.ready(' + S + '.G)', 40000); await D.begin('horde'); await calm(); const p0 = await deg(); await down(); await sleep(1500); const top = await deg(); ok('a burst climbs, two degrees or more', top - p0 > 1.8 && top - p0 < 7, [p0, top]); await up(); await sleep(900); const back = await deg(); ok('…and comes back by itself', Math.abs(back - p0) < 0.35, [top, back]);
         await calm(); await sleep(100); await down(); let most = 0; for (let i = 0; i < 16; i++) { await turn(0, 2); await sleep(75); most = Math.max(most, Math.abs(await deg())); } await up(); await sleep(60); const held = await deg(); await sleep(800); const after = await deg(); ok('pulled down against, it stays near', most < 1.7, most); ok('…and what you held down is not taken from you again', Math.abs(after - held) < 1.3 && after > -1.8, [held, after]);
+        await cook();
         for (const big of [false, true]) {
             head(big ? 'the inventory, in Max' : 'the inventory, docked'); if (big) { await D.menu('horde'); await click('[data-act="max"]'); await sleep(300); await key('Space'); await until(S + '.locked'); await ev(Q + '.count = 0.02'); await until(Q + ".phase === 'run'"); } await calm();
             await ev('(() => { const r = ' + Q + '; window.__rg.rlLay(r.match, "pile", r.x + 0.3, r.y + 0.5, { goods: [["gun", "saw", 60], ["ammo", "saw", 80], ["ammo", "smg", 40]] }); return 1; })()'); await sleep(80); ok('what lies there says what E does', (await D.ink()).some(t => /M249/.test(t)), await D.ink());
@@ -296,7 +301,7 @@ PARTS.bots = async D => {
 };
 
 // What goes inside ATCRange.js.
-const FILES = { aim: INSIDE + 'Object.assign(window.__rg, { rgToggleMax, sndPlay, rlLay, rlDo, rgTake, rvHurt });\n' };
+const FILES = { aim: INSIDE + 'Object.assign(window.__rg, { rgToggleMax, sndPlay, rlLay, rlDo, rgTake, rvHurt, rgHold, rglTurn });\n' };
 // Another page in the same browser, its storage its own.
 async function more(first, html) {
     const top = new WebSocket((await (await fetch('http://' + new URL(first.ws.url).host + '/json/version')).json()).webSocketDebuggerUrl); await new Promise(r => top.addEventListener('open', r));
