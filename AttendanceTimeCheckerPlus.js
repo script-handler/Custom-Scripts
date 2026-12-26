@@ -4265,9 +4265,10 @@
     // ═══ END KEYSTORM ENGINE ═══
 
     // ═══ TETRIS ═══
-    // The well is a glass case in one-point perspective before the evening sky, the blocks are boxes in it, and the eye leans after the piece.
+    // The well is a glass case in one-point perspective before the evening sky, the blocks are boxes in its front, and the eye leans after the piece.
+    // Bright is a block, dark is empty: the boxes are flat (box) in a deeper case (deep), their sides dark, and each empty cell has its frame in front.
     // By time, like Breakout. Bags of seven, three to come, one on hold; a piece that has touched down can still be moved for half a second.
-    const TET = { x: 94, y: 5, c: 18, deep: 0.15 };
+    const TET = { x: 94, y: 5, c: 18, deep: 0.17, box: 0.1, eye: 12.5 };
     // [box, cells in it, colour]; the last is what the stack turns to at the end.
     const TET_KINDS = [['....####', '#37C4EA'], ['####', '#FFC85C'], ['.#.###', '#A47BFF'], ['.####.', '#4FD0A5'], ['##..##', '#FF4F7B'], ['#..###', '#5C8DFF'], ['..####', '#FF9A52'], ['', '#565C74']]
         .map(([s, col]) => { const n = { 8: 4, 4: 2 }[s.length] || 3; return [n, [...s].flatMap((c, i) => (c === '#' ? [[i % n, Math.floor(i / n)]] : [])), col]; });
@@ -4364,8 +4365,8 @@
         }
         // Held to the side: at once (tetKey), then after a sixth of a second every 35 ms.
         if (S.dir) for (S.das += dt; S.das > 0.165;) { S.das -= 0.035; if (!tetMove(S.dir, 0)) { S.das = 0.165; break; } }
-        // A row takes 0.9 s on level 1, a tenth less on each level after it, never under 0.09.
-        const row = Math.max(0.09, 0.9 * 0.9 ** (S.level - 1));
+        // A row takes 0.9 s on level 1, a twentieth less on each level after it, never under 0.3: as quick as it ever got, so old bests can be beaten.
+        const row = Math.max(0.3, 0.9 * 0.95 ** (S.level - 1));
         for (S.fall += dt / (S.soft ? Math.min(row, 0.04) : row); S.fall >= 1; S.fall--) if (!tetMove(0, 1)) { S.fall = 0; break; }
         if (tetHits(S.p, 0, 1)) { if ((S.rest += dt) > 0.5) tetLock(); } else S.rest = 0;
     }
@@ -4376,11 +4377,11 @@
     function tetBoxes(g, list, X, Y, c, ex, ey) {
         const S = tetS, k = S.cv.k, at = new Set(list.map(b => b[0] + 32 * b[1])), far = b => Math.abs(b[0] + 0.5 - ex) + Math.abs(b[1] + 0.5 - ey), snap = v => Math.round(v * k) / k;
         const quad = (col, x1, y1, x2, y2, near, back) => { const px = (x, s) => X + (ex + (x - ex) * s) * c, py = (y, s) => Y + (ey + (y - ey) * s) * c; g.fillStyle = col; g.beginPath(); g.moveTo(px(x1, near), py(y1, near)); g.lineTo(px(x2, near), py(y2, near)); g.lineTo(px(x2, back), py(y2, back)); g.lineTo(px(x1, back), py(y1, back)); g.fill(); };
-        const side = (kind, t, ...p) => { const id = kind + '|' + t, [a, b] = S.pics[id] || (S.pics[id] = [gkTone(TET_KINDS[kind][2], t), gkTone(TET_KINDS[kind][2], t - 0.17)]); quad(a, ...p, 1, 1 / (1 + TET.deep)); quad(b, ...p, 1 / (1 + TET.deep * 0.5), 1 / (1 + TET.deep)); };
+        const side = (kind, t, ...p) => { const id = kind + '|' + t, [a, b] = S.pics[id] || (S.pics[id] = [gkTone(TET_KINDS[kind][2], t), gkTone(TET_KINDS[kind][2], t - 0.1)]); quad(a, ...p, 1, 1 / (1 + TET.box)); quad(b, ...p, 1 / (1 + TET.box * 0.5), 1 / (1 + TET.box)); };
         for (const [x, y, kind, dy = 0] of list.sort((a, b) => far(b) - far(a))) {
             const Q = y + dy;
-            if (x > ex && !at.has(x - 1 + 32 * y)) side(kind, -0.48, x, Q, x, Q + 1); else if (x + 1 < ex && !at.has(x + 1 + 32 * y)) side(kind, -0.48, x + 1, Q, x + 1, Q + 1);
-            if (Q > ey && !at.has(x + 32 * (y - 1))) side(kind, -0.16, x, Q, x + 1, Q); else if (Q + 1 < ey && !at.has(x + 32 * (y + 1))) side(kind, -0.66, x, Q + 1, x + 1, Q + 1);
+            if (x > ex && !at.has(x - 1 + 32 * y)) side(kind, -0.58, x, Q, x, Q + 1); else if (x + 1 < ex && !at.has(x + 1 + 32 * y)) side(kind, -0.58, x + 1, Q, x + 1, Q + 1);
+            if (Q > ey && !at.has(x + 32 * (y - 1))) side(kind, -0.44, x, Q, x + 1, Q); else if (Q + 1 < ey && !at.has(x + 32 * (y + 1))) side(kind, -0.62, x, Q + 1, x + 1, Q + 1);
         }
         for (const [x, y, kind, dy = 0] of list) {
             const l = snap(X + x * c), t = snap(Y + (y + dy) * c); g.drawImage(S.pics['f' + kind] || (S.pics['f' + kind] = gkPic(18, 18, k, q => tetFront(q, TET_KINDS[kind][2]))), l, t, snap(X + (x + 1) * c) - l, snap(Y + (y + dy + 1) * c) - t);
@@ -4394,43 +4395,49 @@
         const l = g.createLinearGradient(b, b, N - b, N - b); l.addColorStop(0, gkTone(col, 0.2)); l.addColorStop(1, gkTone(col, -0.08)); g.fillStyle = l; g.fillRect(b, b, N - 2 * b, N - 2 * b);
         g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.moveTo(b, b); g.lineTo(N * 0.58, b); g.lineTo(b, N * 0.58); g.fill(); g.strokeStyle = 'rgba(6,5,16,.5)'; g.lineWidth = 0.7; g.strokeRect(0.35, 0.35, N - 0.7, N - 0.7);
     }
-    // The case: its back wall and sides in the same perspective, lines each cell.
+    // The case: its back wall, sides and floor in the same perspective, but deeper than the boxes.
     function tetCase(g, ex, ey) {
         const { x: X, y: Y, c } = TET, s = 1 / (1 + TET.deep), bx = x => X + (ex + (x - ex) * s) * c, by = y => Y + (ey + (y - ey) * s) * c, side = (col, ...p) => { g.fillStyle = col; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); };
         const L = X, R = X + 10 * c, T = Y, B = Y + 20 * c, l = bx(0), r = bx(10), t = by(0), b = by(20);
         side('rgba(9,8,22,.8)', [l, t], [r, t], [r, b], [l, b]); side('rgba(22,18,42,.84)', [L, T], [l, t], [l, b], [L, B]); side('rgba(22,18,42,.84)', [R, T], [r, t], [r, b], [R, B]); side('rgba(5,4,14,.88)', [L, T], [R, T], [r, t], [l, t]); side('rgba(58,48,92,.84)', [L, B], [R, B], [r, b], [l, b]);
         g.strokeStyle = 'rgba(190,190,255,.085)'; g.lineWidth = 0.8; g.beginPath();
-        for (let i = 0; i <= 10; i++) { g.moveTo(bx(i), t); g.lineTo(bx(i), b); g.lineTo(X + i * c, B); } for (let i = 0; i <= 20; i++) { g.moveTo(L, Y + i * c); g.lineTo(l, by(i)); g.lineTo(r, by(i)); g.lineTo(R, Y + i * c); } g.stroke();
+        for (let i = 0; i <= 10; i++) { g.moveTo(bx(i), b); g.lineTo(X + i * c, B); } for (let i = 0; i <= 20; i++) { g.moveTo(L, Y + i * c); g.lineTo(l, by(i)); g.moveTo(r, by(i)); g.lineTo(R, Y + i * c); } g.rect(l, t, r - l, b - t); g.stroke();
     }
     // What stands still, as one picture made anew only when something in it is another: the sky, the case, the stack, the print beside it.
     function tetStill(g, ex, ey, down, live) {
-        const S = tetS, { x: X, y: Y, c } = TET, k = S.cv.k, grey = S.over ? 20 - S.over * 22 : 99, wipe = S.clear?.t || 0;
+        const S = tetS, p = S.p, { x: X, y: Y, c } = TET, k = S.cv.k, grey = S.over ? 20 - S.over * 22 : 99, wipe = S.clear?.t || 0;
         g.setTransform(k, 0, 0, k, 0, 0); g.drawImage(gkSkyAt(S.level, k), 0, 0, GK_N, GK_N); g.setTransform(k, 0, 0, k, 0, down * k); tetCase(g, ex, ey);
         // Rows that lost their floor come down, full ones close from the middle, at the end the stack goes grey from the bottom.
         tetBoxes(g, S.grid.flatMap((r, y) => r.flatMap((q, x) => (q === null || (S.clear?.rows.includes(y) && Math.abs(x - 4.5) < wipe * 5.5) ? [] : [[x, y, y > grey ? 7 : q, S.sag[y] || 0]]))), X, Y, c, ex, ey);
+        g.strokeStyle = 'rgba(200,200,255,.13)'; g.lineWidth = 0.8; g.beginPath(); S.grid.forEach((r, y) => r.forEach((q, x) => { if (q === null) g.rect(X + x * c + 0.9, Y + y * c + 0.9, c - 1.8, c - 1.8); })); g.stroke();
+        // Where the piece would land: the same box in glass, with its edges, the back ones fainter.
+        if (S.land !== null) {
+            const col = TET_KINDS[p.k][2], has = new Set(p.cells.map(String)), z = 1 / (1 + TET.box), line = (x1, y1, x2, y2) => { g.moveTo(X + x1 * c, Y + y1 * c); g.lineTo(X + x2 * c, Y + y2 * c); }, qx = v => ex + (v - ex) * z, qy = v => ey + (v - ey) * z;
+            const edges = p.cells.flatMap(([x, y]) => { const l = p.x + x, t = S.land + y; return [[0, -1, l, t, l + 1, t], [0, 1, l, t + 1, l + 1, t + 1], [-1, 0, l, t, l, t + 1], [1, 0, l + 1, t, l + 1, t + 1]].filter(([dx, dy]) => !has.has((x + dx) + ',' + (y + dy))).map(e => e.slice(2)); });
+            g.globalAlpha = 0.34; tetBoxes(g, p.cells.map(([x, y]) => [x, y, p.k]), X + p.x * c, Y + S.land * c, c, ex - p.x, ey - S.land);
+            g.strokeStyle = col; g.globalAlpha = 0.45; g.lineWidth = 0.9; g.beginPath(); edges.forEach(([x1, y1, x2, y2]) => { line(qx(x1), qy(y1), qx(x2), qy(y2)); line(x1, y1, qx(x1), qy(y1)); line(x2, y2, qx(x2), qy(y2)); }); g.stroke();
+            g.globalAlpha = 1; g.lineWidth = 1.4; g.beginPath(); edges.forEach(e => line(...e)); g.stroke();
+        }
         g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(X - 1, Y, 1, 20 * c); g.fillRect(X + 10 * c, Y, 1, 20 * c); g.fillStyle = GK_PINK; g.fillRect(X - 1, Y + 20 * c, 10 * c + 2, 2); g.setTransform(k, 0, 0, k, 0, 0);
         if (!live || S.paused) return;
-        const small = (kind, x, y, w, a = 1) => { const [n, cells] = TET_KINDS[kind], xs = cells.map(q => q[0]), ys = cells.map(q => q[1]), cx = (Math.min(...xs) + Math.max(...xs) + 1) / 2, cy = (Math.min(...ys) + Math.max(...ys) + 1) / 2; g.globalAlpha = a; tetBoxes(g, cells.map(q => [...q, kind]), x - cx * w, y - cy * w, w, cx + (184 - x) / 60, cy - 1.6); g.globalAlpha = 1; };
+        const small = (kind, x, y, w, a = 1) => { const [n, cells] = TET_KINDS[kind], xs = cells.map(q => q[0]), ys = cells.map(q => q[1]), cx = (Math.min(...xs) + Math.max(...xs) + 1) / 2, cy = (Math.min(...ys) + Math.max(...ys) + 1) / 2; g.globalAlpha = a; tetBoxes(g, cells.map(q => [...q, kind]), x - cx * w, y - cy * w, w, cx + (184 - x) / 40, cy - 4); g.globalAlpha = 1; };
         gkWord(g, 'Next', 321, 20, 12); S.next.slice(0, 3).forEach((q, i) => small(q, 321, [54, 101, 141][i], i ? 11 : 14, i ? 0.85 : 1));
-        if (S.kept !== null) { gkWord(g, 'Hold', 47, 20, 12); small(S.kept, 47, 54, 14, S.swapped ? 0.4 : 1); } else if (S.lines < 10) gkWord(g, 'C: hold', 47, 20, 11, '#C9C6D6');
+        // The saved piece; C swaps it in, once for each piece that comes.
+        if (S.kept !== null) { gkWord(g, 'Saved', 47, 20, 12); small(S.kept, 47, 54, 14, S.swapped ? 0.4 : 1); if (!S.swapped) gkWord(g, 'C: swap in', 47, 84, 10, '#C9C6D6', 0.5, 500); }
+        else ['C: save this', 'piece for later'].forEach((q, i) => gkWord(g, q, 47, 20 + i * 14, 10, '#C9C6D6', 0.5, 500));
         gkWord(g, 'Level ' + S.level, 14, 338, 13, '#FFFFFF', 0); gkBar(g, 14, 351, 66, S.lines % 10 / 10, GK_PINK);
     }
     function tetDraw(dt) {
         const S = tetS, g = S.ctx, p = S.p, { x: X, y: Y, c } = TET; if (!g) return;
-        const k = S.cv.k, live = S.on && !S.over, ey = 6, wipe = S.clear?.t || 0; S.thump = Math.max(0, S.thump - dt * 6);
+        const k = S.cv.k, live = S.on && !S.over, ey = TET.eye, wipe = S.clear?.t || 0; S.thump = Math.max(0, S.thump - dt * 6);
         // The eye goes half the way with the piece.
         S.eye += ((p ? 5 + (p.x + p.n / 2 - 5) * 0.5 : 5) - S.eye) * Math.min(1, dt * 6); const ex = gkStill() ? 5 : Math.round(S.eye * 24) / 24, down = gkStill() ? 0 : Math.round(S.thump * 12) / 4;
         for (const y in S.sag) if ((S.sag[y] += dt * 26) >= 0) delete S.sag[y];
-        const id = [k, ex, down, live, S.paused, S.level, S.lines, S.kept, S.swapped, S.next, S.over && Math.ceil(S.over * 22), S.clear?.t, Object.values(S.sag), S.grid].join('|'), lay = S.pics.lay || (S.pics.lay = Object.assign(gkPic(GK_N, GK_N, k, () => {}), { k }));
+        S.land = null; if (p) { let n = 0; while (!tetHits(p, 0, n + 1)) n++; if (n) S.land = p.y + n; }
+        const id = [k, ex, down, live, S.land, S.land !== null && [p.k, p.x, p.cells], S.paused, S.level, S.lines, S.kept, S.swapped, S.next, S.over && Math.ceil(S.over * 22), S.clear?.t, Object.values(S.sag), S.grid].join('|'), lay = S.pics.lay || (S.pics.lay = Object.assign(gkPic(GK_N, GK_N, k, () => {}), { k }));
         if (S.pics.is !== id) { S.pics.is = id; tetStill(lay.getContext('2d'), ex, ey, down, live); }
         g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lay, 0, 0); g.setTransform(k, 0, 0, k, 0, down * k);
-        if (p) {
-            p.X += (p.x - p.X) * Math.min(1, dt * 34); p.Y += (p.y - p.Y) * Math.min(1, dt * 34);
-            // Where it would land: its outline.
-            let n = 0; while (!tetHits(p, 0, n + 1)) n++;
-            if (n) { const col = TET_KINDS[p.k][2], mine = new Set(p.cells.map(String)); g.fillStyle = col + '24'; g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath();
-                for (const [x, y] of p.cells) { const q = X + (p.x + x) * c, w = Y + (p.y + n + y) * c; g.fillRect(q, w, c, c); [[0, -1, q, w, q + c, w], [0, 1, q, w + c, q + c, w + c], [-1, 0, q, w, q, w + c], [1, 0, q + c, w, q + c, w + c]].forEach(([dx, dy, ...l]) => { if (!mine.has((x + dx) + ',' + (y + dy))) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); } }); } g.stroke(); }
-        }
+        if (p) { p.X += (p.x - p.X) * Math.min(1, dt * 34); p.Y += (p.y - p.Y) * Math.min(1, dt * 34); }
         S.clear?.rows.forEach(y => { g.fillStyle = `rgba(255,255,255,${0.85 * (1 - wipe)})`; g.fillRect(X, Y + y * c, 10 * c, c); gkGlow(g, X + 5 * c, Y + (y + 0.5) * c, 110, '#FFFFFF', 0.3 * (1 - wipe)); });
         if (p) { gkGlow(g, X + (p.X + p.n / 2) * c, Y + (p.Y + p.n / 2) * c, 58, TET_KINDS[p.k][2], 0.22); tetBoxes(g, p.cells.map(([x, y]) => [x, y, p.k]).filter(b => p.Y + b[1] > -0.95), X + p.X * c, Y + p.Y * c, c, ex - p.X, ey - p.Y); }
         if (S.streak) { const { p: q, from } = S.streak, a = 1 - (S.streak.t += dt * 5); if (a <= 0) S.streak = null; else { const l = g.createLinearGradient(0, Y + from * c, 0, Y + q.y * c + 1); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(1, `rgba(255,255,255,${0.32 * a})`); g.fillStyle = l; new Set(q.cells.map(b => b[0])).forEach(x => g.fillRect(X + (q.x + x) * c, Y + from * c, c, (q.y - from + Math.min(...q.cells.filter(b => b[0] === x).map(b => b[1]))) * c)); } }
@@ -4438,7 +4445,7 @@
         if (S.word && (S.word.t += dt * 1.1) < 1) { const w = S.word, a = gkClamp(Math.min(w.t * 8, 3 - w.t * 3), 0, 1), y = 150 - gkOut(w.t) * 22, big = w.s || w.up; g.globalAlpha = a; if (big) gkWord(g, big, 184, y, w.s === 'Tetris' ? 30 : 22, '#FFFFFF', 0.5, 700); gkWord(g, w.pts + (w.s && w.up ? '   ' + w.up : ''), 184, y + (big ? 26 : 0), 14, '#FFC8DA'); g.globalAlpha = 1; }
         const rows = [['Score', S.score.toLocaleString('en-US')], ['Best', S.best.toLocaleString('en-US')], ['Lines', S.lines]];
         if (S.paused) gkCard(g, 'Paused', rows, 'Click, P or Play to go on'); else if (S.over > 1.3) gkCard(g, 'Game over', rows, 'Click or Play for another', S.high && 'New best');
-        else if (!S.on) gkCard(g, 'Tetris', [['Move', '← →   ↓ faster'], ['Turn', '↑   Z back'], ['Drop', 'Space'], ['Hold', 'C'], ['Pause', 'P']], 'Click or Play to start');
+        else if (!S.on) gkCard(g, 'Tetris', [['Move', '← →   ↓ faster'], ['Turn', '↑   Z back'], ['Drop', 'Space'], ['Save for later', 'C'], ['Pause', 'P']], 'Click or Play to start');
     }
     function tetBoard() {
         const put = (id, t) => { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
