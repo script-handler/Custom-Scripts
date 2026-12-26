@@ -6,9 +6,9 @@
     // More than one with a single pull of the trigger.
     const rhVolley = r => { const v = r.volley; if (!v || v.shot !== r.shots || v.told) return; v.told = true; if (v.down > 1) { const pts = 25 * v.down * (v.down - 1); r.score += pts; r.multi = Math.max(r.multi || 0, v.down); rgSay(r, 'multi', { n: v.down, pts }); } };
     // Where the zombies can be met. Alone it is your choice, in a squad the one of the table; the street, if there is no such place here.
-    const RH_PLACES = ['town', 'isle'].filter(k => RK_PLACES[k]), rhAt = k => (RH_PLACES.includes(k) ? k : RH_PLACES[0]), rhPlace = () => { const T = rgS.pick === 'squad' && typeof rnNet === 'object' && rnNet.table; return rhAt(T ? T.place : rgS.set && rgS.set.place); };
+    const RH_PLACES = ['town', 'isle'].filter(k => RK_PLACES[k]), rhAt = k => (RH_PLACES.includes(k) ? k : RH_PLACES[0]), rhPlace = (id = rgS.pick) => { const T = id === 'squad' && typeof rnNet === 'object' && rnNet.table; return rhAt(T ? T.place : rgS.set && rgS.set.place); };
     RG_MORE.horde = {
-        name: 'Last Shift', gun: 'smg', arms: ['smg', 'pistol'], with: 'SMG, sidearm, grenades', tag: 'Zombies', par: RG_PAR.horde, place: rhPlace, places: RH_PLACES, world: k => RK_PLACES[rhAt(k)].world(), officer: 6, guns: ['smg', 'pistol', 'eagle', 'shotgun', 'rifle'], proud: 0.034,    // proud: how far its house fronts stand before the walls the rules know
+        name: 'Last Shift', gun: 'smg', arms: ['smg', 'pistol'], with: 'alone', tag: 'Zombies', par: RG_PAR.horde, place: rhPlace, places: RH_PLACES, world: k => RK_PLACES[rhAt(k)].world(), officer: 6, guns: ['smg', 'pistol', 'eagle', 'shotgun', 'rifle'], proud: 0.034,    // proud: how far its house fronts stand before the walls the rules know
         say: 'Aim for the head. The riot officer’s helmet has to go first.', about: 'They come in waves, and ammunition is short. A box waits at a red flare after each wave, but the flare calls them too. From wave 10 there is a way out: leave with a quarter more points, or stay.',
         // What it needs is made on its first visit: a few seconds.
         ready(G) { const ok = rkReady(G, rhPlace()); if (ok && G && G.arms) Object.keys(IV_ROUND).forEach(a => rlLies(G, a)); return ok; },
@@ -189,7 +189,7 @@
     }
     // Whom one who is out watches: a mate who stands, else one who lies there.
     const RH_SEAT = ['#4FA8FF', '#FF9A3D', '#5CE07A', '#B98CFF'], rhMate = r => { const l = r.match.players.filter(p => p !== r && (p.state === 'up' || p.state === 'down')); return l.find(p => p.state === 'up') || l[0] || null; };
-    // The squad's part of the screen: everyone's name, health and points on the left; what to do about whoever is down; the whole list while Tab is held.
+    // The squad's part of the screen: everyone's name, health and points on the left; what to do about whoever is down; the whole list while V is held.
     function rhSquad(S, r, m, P) {
         const { c, u, W, H, X, e, T, put, wide, plate } = P, all = m.players, up = p => (p.state === 'up' ? Math.max(0, p.hp / p.most) : 0), word = p => (p.state === 'down' ? 'down ' + Math.ceil(p.bleed) : p.state === 'out' ? 'out' : p.state === 'gone' ? (p.won ? 'got out' : 'left') : p.away ? 'away' : '');
         if (W > 520 * u) all.forEach((p, i) => { const y = e + 14 * u + i * 34 * u, ink = RH_SEAT[p.seat], w = 118 * u; plate(e, y - 11 * u, 4 * u, 25 * u, ink); put((p.name || 'Player') + (p === r ? '' : ''), e + 11 * u, y, 14, null, 'left', p.state === 'gone' ? 0.5 : 1); put(word(p) || p.score.toLocaleString('en-US'), e + 11 * u + w, y, 13, word(p) ? T.hot : null, 'right', 0.85); plate(e + 11 * u, y + 6 * u, w, 4 * u, 'rgba(255,255,255,.2)'); plate(e + 11 * u, y + 6 * u, w * up(p), 4 * u, p.hp < 35 ? T.hot : '#FFFFFF'); });
@@ -204,7 +204,7 @@
         all.slice().sort((a, b) => b.score - a.score).forEach((p, i) => { const Y = y + row * (i + 1); plate(x + 16 * u, Y + 9 * u, 5 * u, 22 * u, RH_SEAT[p.seat]); put(p.name || 'Player', x + 30 * u, Y + 27 * u, 17, null, 'left'); [p.tally.down, p.tally.heads, p.tally.helped, p.score.toLocaleString('en-US')].forEach((t, j) => put(String(t), x + w - (270 - j * 84) * u, Y + 27 * u, 16, null, 'right')); });
     }
     // The same shift with others: the match is moved elsewhere (mp-server/range.js; range-net.js here), a player's step is only his own.
-    RG_MORE.squad = Object.assign({}, RG_MORE.horde, { name: 'Squad', with: 'online, 2 to 4 of you', about: 'The same shift together: more of them, and you can pick each other up. Hold E beside whoever is down.', lobby: true, ready(G) { const ok = RG_MORE.horde.ready(G); if (G && G.body) rsInit(G); return ok && !!G.squad && G.squad.ready; }, begin: null, step(r, dt, inp) { rhVolley(r); if (!r.over && r.match) rxHands(r, dt, inp); } });
+    RG_MORE.squad = Object.assign({}, RG_MORE.horde, { name: 'Squad', with: 'online, 2 to 4', about: 'The same shift together: more of them, and you can pick each other up. Hold E beside whoever is down.', lobby: true, ready(G) { const ok = RG_MORE.horde.ready(G); if (G && G.body) rsInit(G); return ok && !!G.squad && G.squad.ready; }, begin: null, step(r, dt, inp) { rhVolley(r); if (!r.over && r.match) rxHands(r, dt, inp); } });
 
     // ── The guns' cards ───────────────────────────────────────────────
     const RH_UP = '#7CF0A0';
@@ -222,7 +222,7 @@
         const N = Object.assign({}, G, C.tune(G)), a = rgStats(G), b = rgStats(N), out = []; if (N.mag !== G.mag) out.push(['Magazine', G.mag, N.mag]); if (N.reload !== G.reload) out.push(['Reload', (G.shell ? G.shell * G.mag : G.reload).toFixed(1), (N.shell ? N.shell * N.mag : N.reload).toFixed(1) + ' s']);
         RG_STATS.forEach((n, i) => { if (Math.abs(a[i] - b[i]) > 0.05) out.push([n, a[i].toFixed(1), b[i].toFixed(1)]); }); return out.slice(0, 2);
     }
-    // While Tab is held: every gun you have, as your cards made it, and the cards.
+    // While V is held: every gun you have, as your cards made it, and the cards.
     function rhKit(r, P, y) {
         const { u, W, H, X, T, put, wide, plate } = P, all = r.arms.length, n = (W - 40 * u) / all - 10 * u < 120 * u ? 2 : all, w = Math.min(204 * u, (W - 28 * u) / n - 10 * u), x0 = X - (n * w + (n - 1) * 10 * u) / 2, top = y, rows_ = Math.ceil(all / n), had = Object.keys(r.cards); if (w < 110 * u || y + rows_ * 120 * u > H) return;
         r.arms.forEach((a, i) => { const G = rgGun(r, a), x = x0 + i % n * (w + 10 * u), y = top + Math.floor(i / n) * 120 * u; plate(x, y, w, 112 * u, 'rgba(8,6,12,.8)'); plate(x, y, w, 2 * u, a === r.arm ? T.lite : 'rgba(255,255,255,.3)'); put(G.name, x + 11 * u, y + 22 * u, 16, a === r.arm ? T.lite : null, 'left'); put(r.bag ? rgLeft(r, a) + ' of ' + RG_GUNS[a].keep : G.mag + (G.pump ? ' shells' : ' rounds'), x + w - 11 * u, y + 22 * u, 12, r.bag && !rgLeft(r, a) ? T.hot : null, 'right', 0.75); put(rgStyle(G).split(' · ').slice(0, 2).join(' · '), x + 11 * u, y + 38 * u, 11, null, 'left', 0.7); rhBars(P, G, RG_GUNS[a], x + 11 * u, y + 49 * u, w - 22 * u); });

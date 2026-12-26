@@ -372,11 +372,12 @@
         yard: [RKL_VERT, `uniform sampler2DArray tTown;uniform sampler2D tFront;in vec3 P,N;in vec2 U,T;flat in vec4 K;
 ` + RWL_SKY + RWL_MEET + `void main(){vec4 t=K.w<15.5?texture(tTown,vec3(T,K.w)):texture(tFront,T);vec3 a=t.rgb*t.rgb*K.rgb,V=eye.xyz-P,n=N;float d=length(V);V/=d;
  // Ribs and boards bend the light: the fourth number of their tile is a slope along its width.
- if((K.w>3.5&&K.w<5.5)||(K.w>12.5&&K.w<13.5)){vec3 x=dFdx(P),y=dFdy(P);vec2 u=dFdx(T),v=dFdy(T);vec3 r=x*v.y-y*u.y;r*=sign(u.x*v.y-u.y*v.x);n=normalize(N-normalize(r+vec3(1e-9))*(t.a-.5)*1.5);}
+ if(HI==1&&((K.w>3.5&&K.w<5.5)||(K.w>12.5&&K.w<13.5))){vec3 x=dFdx(P),y=dFdy(P);vec2 u=dFdx(T),v=dFdy(T);vec3 r=x*v.y-y*u.y;r*=sign(u.x*v.y-u.y*v.x);n=normalize(N-normalize(r+vec3(1e-9))*(t.a-.5)*1.5);}
  vec4 q=texture(tLight,U);q*=q*4.;float open=min(q.a*2.6,1.),ks=max(dot(n,Sun[0].xyz),0.),s=0.,nv=max(dot(N,V),0.),F=.04+.96*pow(1.-nv,5.);
  if(dot(N,Sun[0].xyz)>-.35&&ks>0.){vec3 w=sunOf(P+N*.02);s=sunBy(w);if(s>0.)s*=menBy(w);}
  vec3 sun=Sun[4].rgb*s,l=q.rgb*(1.+.45*dot(n-N,vec3(-.3,-.55,.6))),c;
  if(K.w>15.5)c=a*(l+sun*ks)*(1.-t.a)+a*t.a*2.1;
+ else if(HI==0){c=a*(l+sun*ks);if(K.w<.5&&N.z>.7)c*=mix(1.,.62,smoothstep(.60,.68,textureLod(tTown,vec3(P.yx*.043+.6,0.),3.).a));else if(K.w>9.5&&K.w<10.5)c+=F*vec3(.30,.36,.44)*open;}
  else if(N.z>.7&&(K.w<1.5||K.w>13.5)){
   // The ground: lighter and darker in wide patches; in its hollows water, that mirrors the sky.
   vec3 m=textureLod(tTown,vec3(P.xy*.031+.21,0.),3.5).rgb;float g=textureLod(tTown,vec3(P.yx*.043+.6,0.),3.).a,w=K.w<.5?smoothstep(.605,.66,g+.05*(t.g-.5))*step(.35,open):0.;a*=.55+.85*m.g;a*=mix(1.,.45,smoothstep(.55,.64,g)*step(K.w,.5)*open);c=a*(l+sun*ks);vec3 R=reflect(-V,normalize(vec3((t.rg-.5)*.02,1.)));
@@ -386,17 +387,17 @@
  o=vec4(fin(haze(c*misc.w,d)),1);}`],
         // Paint on the ground and on walls; over a container's ribs it bends as they do (W: how many ribs along).
         yardmark: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;out vec3 P,T;out float W;void main(){P=p;T=n;W=m;gl_Position=M*vec4(p,1);}', `uniform sampler2D tFront;in vec3 P,T;in float W;void main(){vec4 s=texture(tFront,T.xy);float a=s.a,x=fract(W);if(a<.01)discard;vec3 n=T.z>1.5?vec3(cos(T.z-2.),sin(T.z-2.),0.):vec3(0,0,1),N=n;float shade=1.;
- if(W>.5){float far=smoothstep(.5,.15,fwidth(W));n=normalize(N+far*vec3(N.y,-N.x,0.)*-(.75*smoothstep(.74,.79,x)*smoothstep(1.02,.97,x)-.75*smoothstep(.24,.29,x)*smoothstep(.52,.47,x)));shade=1.-.20*far*smoothstep(.46,.52,x)*smoothstep(.80,.74,x);}
+ if(HI==1&&W>.5){float far=smoothstep(.5,.15,fwidth(W));n=normalize(N+far*vec3(N.y,-N.x,0.)*-(.75*smoothstep(.74,.79,x)*smoothstep(1.02,.97,x)-.75*smoothstep(.24,.29,x)*smoothstep(.52,.47,x)));shade=1.-.20*far*smoothstep(.46,.52,x)*smoothstep(.80,.74,x);}
  vec3 l=mapAt(P.xy+.5*N.xy);float k=dot(n,Sun[0].xyz);if(k>0.){vec3 q=sunOf(P+N*.02);k*=sunBy(q);if(k>0.)k*=menBy(q);l+=Sun[4].rgb*k;}o=vec4(fin(haze(s.rgb*s.rgb*l*shade*misc.w,distance(eye.xyz,P)))*a,a);}`],
         // Weeds: cut out, the light through them.
-        yardcut: [RKL_VERT, `uniform sampler2D tFront;in vec3 P,N;in vec2 U,T;flat in vec4 K;void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.05)+.5,0.,1.);if(k<.05)discard;vec3 q=sunOf(P+vec3(0,0,.04));float s=sunBy(q);if(s>0.)s*=menBy(q);vec3 a=t.rgb*t.rgb*K.rgb,c=a*(mapAt(P.xy)*1.1+Sun[4].rgb*s*.62)*misc.w;o=vec4(fin(haze(c,distance(eye.xyz,P))),k);}`],
+        yardcut: [RKL_VERT, `uniform sampler2D tFront;in vec3 P,N;in vec2 U,T;flat in vec4 K;void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.05)+.5,0.,1.);if(k<EDGE(.05))discard;vec3 q=sunOf(P+vec3(0,0,.04));float s=sunBy(q);if(s>0.)s*=menBy(q);vec3 a=t.rgb*t.rgb*K.rgb,c=a*(mapAt(P.xy)*1.1+Sun[4].rgb*s*.62)*misc.w;o=vec4(fin(haze(c,distance(eye.xyz,P))),k);}`],
         // Late light: warm round the sun, blue overhead, long thin clouds and a few heaped ones, lit from its side.
         yardsky: [RKL_WHOLE, `uniform sampler2D tSky;${RKL_NOISE}
-` + RWL_SKY + `void main(){vec3 d=normalize(fw.xyz*fw.w+rt.xyz*(gl_FragCoord.x-rt.w*.5)+up.xyz*(gl_FragCoord.y-up.w*.5));float h=max(d.z,0.),m=max(dot(d,Sun[0].xyz),0.);vec3 c=skyOf(d);
- vec2 q=d.xy/(h+.20),w=normalize(Sun[0].xy);vec2 r=vec2(dot(q,vec2(.94,.34)),dot(q,vec2(-.34,.94)));float n=G(vec2(r.x*.7,r.y*2.6)+eye.w*.002,3.)*.65+G(vec2(r.x*2.,r.y*6.)+4.,9.)*.35,k=smoothstep(.50,.72,n)*smoothstep(.02,.20,h);
+` + RWL_SKY + `void main(){vec3 d=normalize(fw.xyz*fw.w+rt.xyz*(gl_FragCoord.x-rt.w*.5)+up.xyz*(gl_FragCoord.y-up.w*.5));float h=max(d.z,0.),m=max(dot(d,Sun[0].xyz),0.),z=0.;vec3 c=skyOf(d);
+ if(HI==1){vec2 q=d.xy/(h+.20),w=normalize(Sun[0].xy);vec2 r=vec2(dot(q,vec2(.94,.34)),dot(q,vec2(-.34,.94)));float n=G(vec2(r.x*.7,r.y*2.6)+eye.w*.002,3.)*.65+G(vec2(r.x*2.,r.y*6.)+4.,9.)*.35,k=smoothstep(.50,.72,n)*smoothstep(.02,.20,h);
  c=mix(c,vec3(.92,.86,.80)+vec3(1.,.62,.32)*pow(m,4.)*.6,k*.62);
- float b=G(q*1.5+vec2(eye.w*.004,3.),6.)*.62+G(q*4.4+8.,12.)*.38,e=G((q+w*.16)*1.5+vec2(eye.w*.004,3.),6.)*.62+G((q+w*.16)*4.4+8.,12.)*.38,z=smoothstep(.545,.63,b)*smoothstep(.03,.12,h)*smoothstep(1.,.45,h);
- vec3 lit=mix(vec3(.50,.54,.61),vec3(1.12,.98,.84),clamp((b-e)*7.+.55,0.,1.))+vec3(1.,.6,.3)*pow(m,6.)*.5;c=mix(c,lit,z*.9);
+ float b=G(q*1.5+vec2(eye.w*.004,3.),6.)*.62+G(q*4.4+8.,12.)*.38,e=G((q+w*.16)*1.5+vec2(eye.w*.004,3.),6.)*.62+G((q+w*.16)*4.4+8.,12.)*.38;z=smoothstep(.545,.63,b)*smoothstep(.03,.12,h)*smoothstep(1.,.45,h);
+ vec3 lit=mix(vec3(.50,.54,.61),vec3(1.12,.98,.84),clamp((b-e)*7.+.55,0.,1.))+vec3(1.,.6,.3)*pow(m,6.)*.5;c=mix(c,lit,z*.9);}
  c+=vec3(1.,.86,.64)*(smoothstep(.99935,.9997,m)*5.+pow(m,900.)*.9)*(1.-.8*z);
  vec4 s=textureLod(tSky,vec2(atan(d.x,d.y)*.15915+.5,1.-clamp(h*2.9,.01,1.)),0.);vec3 f=s.rgb*s.rgb;c=mix(c,f*(.9+.5*pow(m,3.)),s.a*step(h,.34));c=mix(c,Air.yzw,smoothstep(.075,-.01,d.z)*.75);o=vec4(fin(c*misc.w),1);}`],
         // The light that falls through the hall's roof, as the dust shows it: a ribbon turned to you for each hole, cut to shape by the sun's own picture. Be: where the hole is, how wide.
@@ -406,7 +407,7 @@
     // The shafts among what you can see through, besides fires and blasts; the weeds need no more than rkSolid gives them.
     const RW_BEAMS = RW_GAPS.filter(q => q[2] < 0).map(([c, r, s, k]) => { const v = (r + k / 2) / 2, R = RW_HALL; return [R.x0 + R.c * (c + 0.5), R.y + s * R.r * (1 - v), 4.12 + 1.48 * v, 2.5]; });
     function rwGlow(G, use, cam) {
-        rkGlow(G, use, cam); const gl = G.gl, p = G.prog.shaft; if (!p) return; if (p.Be === undefined) p.Be = gl.getUniformLocation(p.p, 'Be');
+        rkGlow(G, use, cam); const gl = G.gl, p = G.prog.shaft; if (!p || G.low) return; if (p.Be === undefined) p.Be = gl.getUniformLocation(p.p, 'Be');
         use('shaft', 'whole'); gl.uniform4fv(p.Be, RW_BEAMS.flat()); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, RW_BEAMS.length);
     }
     Object.assign(RK_PLACES.yard, { build: rwBuild, marks: rwMarks, src: RW_SRC, tile: 'yardtile', tiles: 16, cells: RW_CELL, sheet: rwSheet, sky: rwRound });

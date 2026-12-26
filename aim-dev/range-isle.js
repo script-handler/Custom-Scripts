@@ -613,18 +613,18 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec4 q=texture(tLight,U);q*=
  vec2 z=floorUV.xy+hall.zw*floorUV.zw;if(U.x<z.x&&U.y<z.y){float k=smoothstep(.015,.11,dot(q.rgb,vec3(.4)));l=l*(.62+.38*N.z)+(Sun[4].rgb*1.1*max(dot(N,vec3(-.95,.24,.18)),0.)+vec3(.060,.085,.125)*max(dot(N,MOON),0.))*k;}
  l*=misc.w;vec4 t=K.w>15.5?texture(tFront,T):texture(tTown,vec3(T,K.w));a=t.rgb*t.rgb*K.rgb;
  if(K.w>15.5)c=a*l*(1.-t.a)+a*t.a*2.1;
- else{bool shiny=K.w>7.5&&K.w<8.5,glass=K.w>9.5&&K.w<10.5;float h=t.a,near=smoothstep(7.,1.,d),g=near>0.?textureLod(tNoise,P*2.9,0.).y:.5,deep=shiny?.004:K.w>11.5&&K.w<12.5?.05:.022;
-  if(K.w>3.5&&K.w<4.5){float e=.80-.30*smoothstep(.42,.72,textureLod(tNoise,vec3(P.xy*.030+3.7,P.z*.042),0.).y),m=smoothstep(e,e+.014,h+.03*(g-.5)*near);a*=1.-.34*smoothstep(e-.05,e,h);h=.7-.45*m;if(m>0.){vec4 s=textureLod(tTown,vec3(T*1.2,2.),log2(max(d*.75,1.)));a=mix(a,(.35+.65*K.rgb)*s.rgb*s.rgb*vec3(.92,.80,.66)*.80,m);h+=.4*s.a*m;}}
-  if(!glass)n=slope(P,N,h+.35*(g-.5)*near,deep);a*=1.+1.1*(g-.5)*near;l*=clamp(1.+1.25*dot(n-N,vec3(-.42,-.12,.90)),.35,1.8);c=a*l;
-  if(shiny||glass){vec3 R=reflect(-V,n);float F=.03+.97*pow(clamp(1.-dot(n,V),0.,1.),5.);c+=dusk(normalize(vec3(R.xy,abs(R.z)+.05)))*F*(glass?.8:.45*t.a)*smoothstep(0.,.12,dot(l,vec3(.5)));}}
+ else{bool shiny=K.w>7.5&&K.w<8.5,glass=K.w>9.5&&K.w<10.5;float h=t.a,near=HI==1?smoothstep(7.,1.,d):0.,g=near>0.?textureLod(tNoise,P*2.9,0.).y:.5,deep=shiny?.004:K.w>11.5&&K.w<12.5?.05:.022;
+  if(HI==1&&K.w>3.5&&K.w<4.5){float e=.80-.30*smoothstep(.42,.72,textureLod(tNoise,vec3(P.xy*.030+3.7,P.z*.042),0.).y),m=smoothstep(e,e+.014,h+.03*(g-.5)*near);a*=1.-.34*smoothstep(e-.05,e,h);h=.7-.45*m;if(m>0.){vec4 s=textureLod(tTown,vec3(T*1.2,2.),log2(max(d*.75,1.)));a=mix(a,(.35+.65*K.rgb)*s.rgb*s.rgb*vec3(.92,.80,.66)*.80,m);h+=.4*s.a*m;}}
+  if(HI==1&&!glass)n=slope(P,N,h+.35*(g-.5)*near,deep);a*=1.+1.1*(g-.5)*near;l*=clamp(1.+1.25*dot(n-N,vec3(-.42,-.12,.90)),.35,1.8);c=a*l;
+  if(HI==1&&(shiny||glass)){vec3 R=reflect(-V,n);float F=.03+.97*pow(clamp(1.-dot(n,V),0.,1.),5.);c+=dusk(normalize(vec3(R.xy,abs(R.z)+.05)))*F*(glass?.8:.45*t.a)*smoothstep(0.,.12,dot(l,vec3(.5)));}}
  // The lighthouse's beam, as beam() has it for ground and sea, but with three looks and no loop: that is much cheaper here.
- {vec2 e=P.xy-LT.xy;float r=dot(e,e),k=dot(e,vec2(Sun[1].w,Sun[2].w));if(k*k>.990*r&&r>49.){r=sqrt(r);vec3 L=(LT-P)/r,q=P+N*.1+L*.5;k=smoothstep(.9950,.9993,abs(k)/r)*smoothstep(7.,13.,r)*(.35+.65/(1.+r*.04));vec2 h=texelFetch(tGrid,ivec2((q.xy-hall.xy)*8.),0).rg*8.;if(q.z<h.x-.05||h.y>q.z+.05||(h.y>.1&&q.z>h.y&&q.z<h.y+1.5))k=0.;q+=L*1.6;if(q.z<top(q.xy)-.05)k=0.;q+=L*3.;if(q.z<top(q.xy)-.05)k=0.;c+=a*vec3(.62,.70,.78)*k*max(dot(n,normalize(L)),0.)*2.4;}}
+ if(HI==1){vec2 e=P.xy-LT.xy;float r=dot(e,e),k=dot(e,vec2(Sun[1].w,Sun[2].w));if(k*k>.990*r&&r>49.){r=sqrt(r);vec3 L=(LT-P)/r,q=P+N*.1+L*.5;k=smoothstep(.9950,.9993,abs(k)/r)*smoothstep(7.,13.,r)*(.35+.65/(1.+r*.04));vec2 h=texelFetch(tGrid,ivec2((q.xy-hall.xy)*8.),0).rg*8.;if(q.z<h.x-.05||h.y>q.z+.05||(h.y>.1&&q.z>h.y&&q.z<h.y+1.5))k=0.;q+=L*1.6;if(q.z<top(q.xy)-.05)k=0.;q+=L*3.;if(q.z<top(q.xy)-.05)k=0.;c+=a*vec3(.62,.70,.78)*k*max(dot(n,normalize(L)),0.)*2.4;}}
  if(flash.w>0.)c+=spark(P,n,a);o=vec4(fin(mist(c,V,d)),1);}`],
         // Cut-outs: nets, washing, grass and leaves, their light worked out at their corners. Where others have their light: how far the wind moves this corner, and when.
         icut: [RI_CUT, `uniform sampler2D tFront;in vec3 L;in vec4 H;in vec2 T;flat in vec4 K;
-void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.);if(k<.06)discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
+void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.);if(k<EDGE(.06))discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
         inet: [RI_CUT, `uniform sampler2DArray tTown;in vec3 L;in vec4 H;in vec2 T;flat in vec4 K;
-void main(){vec4 t=texture(tTown,vec3(T,K.w));float k=mix(clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.),t.a*1.2,smoothstep(4.,11.,H.w));if(k<.06)discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
+void main(){vec4 t=texture(tTown,vec3(T,K.w));float k=mix(clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.),t.a*1.2,smoothstep(4.,11.,H.w));if(k<EDGE(.06))discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
         // The ground: turf, trodden earth, sand, road and setts, each up to where it stands higher than the next; puddles and wet sand with the sky and the lamps in them. tGlow: riShine's three maps.
         iland: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=3) in vec2 l;out vec3 P,N;out vec2 U;void main(){P=p;N=n;U=l;gl_Position=M*vec4(p,1);}', RI_WORLD + `in vec3 P,N;in vec2 U;
 void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=clamp((P.xy-hall.xy)/hall.zw,.002,.998);vec3 g=texture(tGlow,vec2(m.x,m.y/3.)).rgb,e=texture(tGlow,vec2(m.x,(m.y+1.)/3.)).rgb;
@@ -637,27 +637,27 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=clamp((P.xy-hall.xy)/
  k=smoothstep(.42,.58,g.r+(r.a-.5)*.35+(n1-.5)*.42);a=mix(a,r.rgb*r.rgb*(.78+.5*n2),k);h=mix(h,r.a,k);z=mix(z,.010,k);
  k=smoothstep(.44,.56,g.b+(b.a-.5)*.30+(n1-.5)*.2);a=mix(a,b.rgb*b.rgb*(.80+.4*n1),k);h=mix(h,b.a,k);z=mix(z,.020,k);
  float w=smoothstep(.46,.66,e.g+.55*(n1-.5)-.30*(h-.5))*smoothstep(.2,.6,max(g.r,g.b)),wet=max(w,sand*smoothstep(.10,-.45,P.z+.12*(n1-.5))),damp=max(wet,.45*g.b*smoothstep(.45,.7,n2)),near=smoothstep(6.,1.,d);
- if(near>0.){float q=textureLod(tNoise,P*3.1,0.).y-.5;a*=1.+1.1*q*near;h+=.3*q*near;}vec3 n=slope(P,N,h,z*(1.-w)),q=(l.rgb+Sun[6].rgb*l.a*Air.x)*misc.w,c;a*=1.-.50*damp;c=a*q*clamp(1.+1.5*dot(n-N,vec3(-.60,-.10,.70)),.30,1.9);
- if(wet>.05){vec3 R=reflect(-V,normalize(mix(n,N,w)+vec3((no(P.xy*3.+eye.w*.25)-.5)*.05*w,0.,0.)));R.z=abs(R.z)+.01;float F=(.03+.97*pow(clamp(1.-dot(N,V),0.,1.),5.))*mix(.35*wet,1.,w),x=1.;for(int i=1;i<7;i++){float t=.45*float(i*i);if(P.z+R.z*t<top(P.xy+R.xy*t)){x=.12;break;}}
+ if(HI==1&&near>0.){float q=textureLod(tNoise,P*3.1,0.).y-.5;a*=1.+1.1*q*near;h+=.3*q*near;}vec3 n=HI==1?slope(P,N,h,z*(1.-w)):N,q=(l.rgb+Sun[6].rgb*l.a*Air.x)*misc.w,c;a*=1.-.50*damp;c=a*q*clamp(1.+1.5*dot(n-N,vec3(-.60,-.10,.70)),.30,1.9);
+ if(HI==1&&wet>.05){vec3 R=reflect(-V,normalize(mix(n,N,w)+vec3((no(P.xy*3.+eye.w*.25)-.5)*.05*w,0.,0.)));R.z=abs(R.z)+.01;float F=(.03+.97*pow(clamp(1.-dot(N,V),0.,1.),5.))*mix(.35*wet,1.,w),x=1.;for(int i=1;i<7;i++){float t=.45*float(i*i);if(P.z+R.z*t<top(P.xy+R.xy*t)){x=.12;break;}}
   vec2 y=(P.xy+R.xy*(3.2/max(R.z,.04))-hall.xy)/hall.zw,o2=y.x>0.&&y.x<1.&&y.y>0.&&y.y<1.?textureLod(tGlow,vec2(y.x,(y.y+2.)/3.),mix(2.5,.0,w)).rg:vec2(0);c+=(dusk(normalize(R))*x+vec3(1.,.77,.50)*o2.r*o2.r*4.+Sun[6].rgb*o2.g*o2.g*Air.x*5.)*F;}
- float t=beam(P,6);if(t>0.)c+=a*t*vec3(.62,.70,.78)*1.5;
+ float t=HI==1?beam(P,6):0.;if(t>0.)c+=a*t*vec3(.62,.70,.78)*1.5;
  if(flash.w>0.)c+=spark(P,n,a);o=vec4(fin(mist(c,V,d)),1);}`],
         // The sea: a swell of eight waves, each bending the next, the sky and the lights in it, foam where it meets the shore; still inside the harbour.
         isea: [RGL_HEAD + `layout(location=0) in vec3 p;out vec3 P;void main(){P=vec3(hall.xy+hall.zw*.5+p.xy*310.,${RI_SEA.toFixed(2)});gl_Position=M*vec4(P,1);}`, RI_WORLD + `in vec3 P;
 void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.zw;float sh=1.,still=1.;bool in_=m.x>0.&&m.x<1.&&m.y>0.&&m.y<1.;if(in_)sh=1.-textureLod(tGlow,vec2(m.x,(m.y+1.)/3.),0.).r;if(P.x>10.&&P.x<22.4&&P.y>.8)still=.22;
- vec2 q=P.xy,s=vec2(0);float f=.55,w=.55,t=eye.w;for(int i=0;i<8;i++){float a=float(i)*2.4+3.5;vec2 D=vec2(cos(a),sin(a));float x=dot(D,q)*f+t*(.5+.9*sqrt(f)),y=exp(sin(x)-1.)*cos(x)*w*exp(-d*f*.0075);s+=D*y*f;q-=D*y*.7;f*=1.55;w*=.63;}
+ vec2 q=P.xy,s=vec2(0);float f=.55,w=.55,t=eye.w;for(int i=0;i<(HI==1?8:4);i++){float a=float(i)*2.4+3.5;vec2 D=vec2(cos(a),sin(a));float x=dot(D,q)*f+t*(.5+.9*sqrt(f)),y=exp(sin(x)-1.)*cos(x)*w*exp(-d*f*.0075);s+=D*y*f;q-=D*y*.7;f*=1.55;w*=.63;}
  vec3 n=normalize(vec3(-s*still*.75,1.)),R=reflect(-V,n);R.z=abs(R.z)+.02;R=normalize(R);float F=1.-max(dot(n,V),.03);F*=F*F*F*F;F=.02+.80*F;
  vec3 c=mix(vec3(.0045,.0125,.0175),vec3(.010,.026,.027),smoothstep(.55,.05,sh))+dusk(R)*F;float x=dot(R,MOON);if(x>.9)c+=vec3(.55,.66,.80)*pow(x,220.)*1.6;
- vec2 y=(P.xy+R.xy*(3.7/max(R.z,.05))-hall.xy)/hall.zw;if(d<60.&&y.x>0.&&y.x<1.&&y.y>0.&&y.y<1.){vec2 l=textureLod(tGlow,vec2(y.x,(y.y+2.)/3.),0.).rg;l*=l;c+=(vec3(1.,.77,.50)*l.r*5.+Sun[6].rgb*l.g*Air.x*6.)*(F+.06);}
+ vec2 y=(P.xy+R.xy*(3.7/max(R.z,.05))-hall.xy)/hall.zw;if(HI==1&&d<60.&&y.x>0.&&y.x<1.&&y.y>0.&&y.y<1.){vec2 l=textureLod(tGlow,vec2(y.x,(y.y+2.)/3.),0.).rg;l*=l;c+=(vec3(1.,.77,.50)*l.r*5.+Sun[6].rgb*l.g*Air.x*6.)*(F+.06);}
  float k=sh*6.-.25,z=no(P.xy*3.4+vec2(t*.10,-t*.07)),e=smoothstep(.62,.90,length(s)*.8)*smoothstep(.55,.7,z)*.5*smoothstep(80.,20.,d);if(in_){k+=.45*sin(t*.55+no(P.xy*.6)*9.);e=max(e,smoothstep(.75,.10,k)*smoothstep(.38,.62,z)+smoothstep(.16,.0,abs(k-1.35))*smoothstep(.52,.66,z)*.7);}e*=mix(.35,1.,still);
  c=mix(c,vec3(.62,.66,.68)*(vec3(.10,.10,.12)+(in_?lightAt(P.xy)*.65:vec3(.05))),clamp(e,0.,.75));
- float b=beam(P,0);if(b>0.)c+=b*(vec3(.02,.03,.035)+vec3(.5,.6,.7)*pow(max(dot(R,normalize(LT-P)),0.),12.)*.5);o=vec4(fin(mist(c,V,d)),1);}`],
+ float b=HI==1?beam(P,0):0.;if(b>0.)c+=b*(vec3(.02,.03,.035)+vec3(.5,.6,.7)*pow(max(dot(R,normalize(LT-P)),0.),12.)*.5);o=vec4(fin(mist(c,V,d)),1);}`],
         // Behind it all: stars where it is dark, the moon, thin clouds lit from below in the west, far land. Each only worked out where it can be.
         isky: [RKL_WHOLE, RI_DUSK + 'uniform sampler2D tSky;' + RKL_NOISE + `void main(){vec3 d=normalize(fw.xyz*fw.w+rt.xyz*(gl_FragCoord.x-rt.w*.5)+up.xyz*(gl_FragCoord.y-up.w*.5));float w=.5+.5*dot(normalize(d.xy+1e-5),vec2(-.966,.258)),w4=w*w*w*w;vec3 far=mix(vec3(.040,.044,.068),vec3(.250,.115,.070),w4);
  if(d.z<-.004){o=vec4(fin(far),1);return;}float h=max(d.z,0.),k=w*w*w,m=dot(d,MOON);vec3 c=dusk(d);vec2 v=vec2(dot(d.xy,vec2(.26,.97)),dot(d.xy,vec2(-.97,.26)))/(h+.15);
  // Clouds: long rags across the wind, their undersides red in the west.
  float n=G(vec2(v.x*.50,v.y*1.35+eye.w*.003),3.);n=n*.50+G(vec2(v.x*1.7+3.,v.y*4.6+n*3.),7.)*.32+G(vec2(v.x*6.,v.y*13.+n*5.),5.)*.18;float cl=smoothstep(.485,.625,n)*smoothstep(.0,.06,h)*.92;
- if(h>.10){vec2 u=d.xy/(1.+d.z)*70.,i=floor(u),j=fract(u)-.5;float r=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);if(r>.90){float x=fract(r*91.7),y=fract(r*37.3);c+=vec3(.75,.83,1.)*smoothstep(.10+.06*x,.0,length(j-.6*(vec2(x,y)-.5)))*(.25+1.1*x*x)*(.8+.2*sin(eye.w*(1.+3.*y)+r*90.))*smoothstep(.10,.45,h)*(1.-.9*k)*(1.-cl);}}
+ if(HI==1&&h>.10){vec2 u=d.xy/(1.+d.z)*70.,i=floor(u),j=fract(u)-.5;float r=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);if(r>.90){float x=fract(r*91.7),y=fract(r*37.3);c+=vec3(.75,.83,1.)*smoothstep(.10+.06*x,.0,length(j-.6*(vec2(x,y)-.5)))*(.25+1.1*x*x)*(.8+.2*sin(eye.w*(1.+3.*y)+r*90.))*smoothstep(.10,.45,h)*(1.-.9*k)*(1.-cl);}}
  if(m>.6){vec3 a=normalize(cross(MOON,vec3(0,0,1))),b=cross(a,MOON);vec2 e=vec2(dot(d,a),dot(d,b))/.030;float q=length(e);c+=vec3(.55,.66,.85)*(pow(m,900.)*.22+pow(m,60.)*.050+pow(m,9.)*.020);if(q<1.05)c=mix(c,vec3(.80,.86,.92)*(.62+.55*G(e*2.1+5.,2.))*1.15,smoothstep(1.03,.95,q)*(1.-.7*cl));}
  vec3 under=mix(vec3(.80,.27,.120),vec3(.200,.112,.110),smoothstep(.04,.30,h));c=mix(c,mix(vec3(.022,.026,.043)+vec3(.10,.12,.15)*(m>0.?pow(m,14.):0.),mix(under,under*.35,smoothstep(.56,.76,n)),k)*(.75+.5*n),cl*mix(.70,.88,k));
  if(h<.35){float g=dot(normalize(d.xy+1e-5),vec2(.985,-.17));if(g>.8)c+=vec3(.24,.080,.020)*pow(g,30.)*exp(-h*16.)*(.8+.2*Air.x);vec4 s=textureLod(tSky,vec2(atan(d.x,d.y)*.15915+.5,1.-clamp(h*2.9,.01,1.)),0.);c=mix(c,s.rgb*s.rgb,s.a);c=mix(c,far,smoothstep(.030,-.004,d.z)*.70);}
@@ -677,5 +677,5 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         use('iland', 'land'); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.land.n); use('isea', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(false); use('isky', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
         gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('icut', 'cuts'); gl.drawArrays(gl.TRIANGLES, 0, B.nets); use('inet', 'cuts'); gl.drawArrays(gl.TRIANGLES, B.nets, G.mesh.cuts.n - B.nets); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     }
-    function riGlow(G, use, cam) { const gl = G.gl; rkGlow(G, use, cam); use('ibeam', 'whole'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 2); use('ieye', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+    function riGlow(G, use, cam) { const gl = G.gl; rkGlow(G, use, cam); if (G.low) return; use('ibeam', 'whole'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 2); use('ieye', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); }
     Object.assign(RK_PLACES.isle, { build: riBuild, marks: riMarks, src: RI_SRC, tile: 'itile', tiles: 16, cells: RI_CELL, sheet: riSheet, sky: riSky, shine: riShine });

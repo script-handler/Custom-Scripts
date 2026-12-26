@@ -1,4 +1,4 @@
-// ATC game file · aim · fit 6212e057 · made by tools/games.js from aim-dev/ and pool-dev/: edit there, not here.
+// ATC game file · aim · fit e4910679 · made by tools/games.js from aim-dev/ and pool-dev/: edit there, not here.
 // The widget (AttendanceTimeCheckerPlus.js) fetches this when the game's panel opens and runs it inside its own scope: what the game asks
 // of the widget it calls by its plain name; what the widget may call is the answer at the end.
 (() => {
@@ -1143,8 +1143,10 @@
     const rgAdd = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], rgDot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], rgTurn = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], rgOne = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
     // A rounded oblong.
     rgClay.round = (y0, y1, z0, z1, r, k = 3) => [[y1 - r, z1 - r], [y0 + r, z1 - r], [y0 + r, z0 + r], [y1 - r, z0 + r]].flatMap(([a, b], q) => Array.from({ length: k + 1 }, (_, i) => { const t = (q + i / k) * 1.5708; return [a + r * Math.cos(t), b + r * Math.sin(t)]; }));
+    // rgClay.low, while something is made: the same outline of fewer faces: no bevels, rounds of fewer sides, bends of fewer steps, nothing smaller than a few millimetres. Otherwise only what cannot be seen is left out: what would show by less than half a pixel (RG_FINE). An arm keeps all its corners, for it has a second shape (C.also).
+    const RG_FINE = 0.00012;
     function rgClay() {
-        let v = new Float32Array(7 * 24000), m = new Float32Array(4 * 24000), w = new Float32Array(3 * 24000), n = 0; const late = [];
+        let v = new Float32Array(7 * 24000), m = new Float32Array(4 * 24000), w = new Float32Array(3 * 24000), n = 0; const late = [], low = !!rgClay.low, lean = () => low && (C.part < 3 || C.part > 5), nil = (a, b, c) => { const [x, y, z] = rgTurn(rgAdd(b, a, -1), rgAdd(c, a, -1)); return x * x + y * y + z * z < 1e-15; };
         const S = RG_STUFF, num = h => (typeof h === 'number' ? h : parseInt(h.slice(1), 16)), C = { part: 0, mid: [], limbs: [], ink: 0, stuff: 0 };
         const put = (p, q, x, y, e = 0) => {
             if (n * 7 === v.length) [v, m, w] = [v, m, w].map(a => { const b = new Float32Array(a.length * 2); b.set(a); return b; });
@@ -1153,14 +1155,16 @@
         };
         // On a flat face the cloth lies as the face does.
         const flat = (p, q, e) => { const x = Math.abs(q[0]) > 0.7, z = Math.abs(q[2]) > 0.7; put(p, q, p[x ? 1 : 0] * 100, p[x || !z ? 2 : 1] * 100, e); };
-        const quad = (a, b, c, d, na, nb, nc, nd, e, U) => { if (!U) { flat(a, na, e); flat(b, nb, e); flat(c, nc, e); flat(a, na, e); flat(c, nc, e); flat(d, nd, e); return; } const [[x0, x1], [y0, y1]] = U; put(a, na, x0, y0, e); put(b, nb, x1, y0, e); put(c, nc, x1, y1, e); put(a, na, x0, y0, e); put(c, nc, x1, y1, e); put(d, nd, x0, y1, e); };
-        const fan = (pts, q) => { const c = pts.reduce((s, p) => rgAdd(s, p, 1 / pts.length), [0, 0, 0]); pts.forEach((p, i) => { flat(c, q); flat(p, q); flat(pts[(i + 1) % pts.length], q); }); };
+        const quad = (a, b, c, d, na, nb, nc, nd, e, U) => { if (!U && (C.part < 3 || C.part > 5)) { if (!nil(a, b, c)) { flat(a, na, e); flat(b, nb, e); flat(c, nc, e); } if (!nil(a, c, d)) { flat(a, na, e); flat(c, nc, e); flat(d, nd, e); } return; } if (!U) { flat(a, na, e); flat(b, nb, e); flat(c, nc, e); flat(a, na, e); flat(c, nc, e); flat(d, nd, e); return; } const [[x0, x1], [y0, y1]] = U; put(a, na, x0, y0, e); put(b, nb, x1, y0, e); put(c, nc, x1, y1, e); put(a, na, x0, y0, e); put(c, nc, x1, y1, e); put(d, nd, x0, y1, e); };
+        const fan = (pts, q) => { if (C.part < 3 || C.part > 5) { const l = pts.filter((p, i) => Math.hypot(...rgAdd(p, pts[(i + 1) % pts.length], -1)) > 1e-6); if (l.length < 5 || l.every((p, i) => rgDot3(rgTurn(rgAdd(l[(i + 1) % l.length], p, -1), rgAdd(l[(i + 2) % l.length], l[(i + 1) % l.length], -1)), q) * rgDot3(rgTurn(rgAdd(l[1], l[0], -1), rgAdd(l[2], l[1], -1)), q) >= 0)) { for (let i = 2; i < l.length; i++) { flat(l[0], q); flat(l[i - 1], q); flat(l[i], q); } return; } pts = l; } const c = pts.reduce((s, p) => rgAdd(s, p, 1 / pts.length), [0, 0, 0]); pts.forEach((p, i) => { flat(c, q); flat(p, q); flat(pts[(i + 1) % pts.length], q); }); };
         // g: a stuff by name, or 1 plain, 2 metal, 3 glowing, + 3 if it goes with the slide.
         const use = (ink, g) => { C.ink = num(ink); C.stuff = S[typeof g === 'string' ? g : ['', 'poly', 'steel', 'glow', 'poly', 'steel', 'glow'][g || 1]]; return typeof g === 'number' && g > 3; };
+        // An outline without the corners that hardly show: none further than off from what is left.
+        const plain = (pts, off = 0.0006) => { const l = pts.slice(); for (let i = 0; i < l.length && l.length > 4;) { const n = l.length, a = l[(i + n - 1) % n], p = l[i], c = l[(i + 1) % n], w = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1e-9; if (Math.abs((c[0] - a[0]) * (p[1] - a[1]) - (c[1] - a[1]) * (p[0] - a[0])) / w < off) { l.splice(i, 1); i++; } else i++; } return l; };
         // A block: an outline run from h0 to h1, every edge taken off by b; the bevels' normals lean from face to face, so they shine as a rounded edge does.
         const block = (pts, to, h0, h1, ink, g, b, up) => {
             pts = pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) > 1e-6; });
-            const own = C.part; if (use(ink, g)) C.part = 1;
+            const own = C.part; if (use(ink, g)) C.part = 1; if (lean()) { const z = [0, 1].map(k => Math.max(...pts.map(p => p[k])) - Math.min(...pts.map(p => p[k]))).concat(Math.abs(h1 - h0)).sort((p, q) => p - q); if (C.stuff !== S.glow && (z[2] < 0.0045 || z[1] < 0.0016)) { C.part = own; return; } pts = plain(pts); b = 0; } else if (C.part < 3 || C.part > 5) { pts = plain(pts, RG_FINE); if (b < 0.00035) b = 0; }
             const N = pts.length, turn = pts.reduce((s, p, i) => { const q = pts[(i + 1) % N]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1, O = [], len = i => Math.hypot(pts[(i + 1) % N][0] - pts[i][0], pts[(i + 1) % N][1] - pts[i][1]) || 1e-6;
             const nor = pts.map((p, i) => { const q = pts[(i + 1) % N], l = len(i); return [(q[1] - p[1]) / l * turn, -(q[0] - p[0]) / l * turn]; }); b = Math.min(b, Math.abs(h1 - h0) * 0.4);
             pts.forEach((p, i) => { const a = (i + N - 1) % N, la = len(a), lb = len(i), ca = Math.min(b, la * 0.36), cb = Math.min(b, lb * 0.36), pa = pts[a], pb = pts[(i + 1) % N]; O.push([[p[0] + (pa[0] - p[0]) / la * ca, p[1] + (pa[1] - p[1]) / la * ca], nor[a]], [[p[0] + (pb[0] - p[0]) / lb * cb, p[1] + (pb[1] - p[1]) / lb * cb], nor[i]]); });
@@ -1181,7 +1185,7 @@
         };
         // A block whose outline changes on its way: rings of points, all of as many. Its edges are taken off by b; where two faces nearly lie in one line, across or along, it is round there. raw: ends that are not, for another piece goes on there.
         C.loft = (rows, ink, g, b = 0.0012, raw = [0, 0]) => {
-            const own = C.part; if (use(ink, g)) C.part = 1; const N = rows[0].length, L = rows.length - 1, len = v => Math.hypot(...v) || 1e-6, mid = r => r.reduce((s, p) => rgAdd(s, p, 1 / N), [0, 0, 0]), M = rows.map(mid), next = (i, d = 1) => (i + d + N) % N;
+            const own = C.part; if (use(ink, g)) C.part = 1; if (lean()) b = 0; const N = rows[0].length, L = rows.length - 1, len = v => Math.hypot(...v) || 1e-6, mid = r => r.reduce((s, p) => rgAdd(s, p, 1 / N), [0, 0, 0]), M = rows.map(mid), next = (i, d = 1) => (i + d + N) % N;
             const face = r => { const m = mid(r); return rgOne(r.reduce((s, p, i) => rgAdd(s, rgTurn(rgAdd(p, m, -1), rgAdd(r[next(i)], m, -1))), [0, 0, 0])); }, way = rgAdd(M[1], M[0], -1), sign = rgDot3(face(rows[0]), way) > 0 ? 1 : -1, ends = [face(rows[0]).map(v => -v * sign), face(rows[L]).map(v => v * sign)];
             const cut = rows.map(r => r.flatMap((p, i) => [-1, 1].map(d => { const v = rgAdd(r[next(i, d)], p, -1), l = len(v); return rgAdd(p, v, Math.min(b, l * 0.36) / l); }))), inset = (r, c, e, k) => c.map((p, j) => { const i = j % 2 ? j >> 1 : next(j >> 1, -1), q = rgOne(rgTurn(rgAdd(r[next(i)], r[i], -1), e)); return rgAdd(p, q, -b * sign * k); });
             const [b0, b1] = raw.map(v => (v ? 0 : 1)), R = [inset(rows[0], cut[0], ends[0], -b0), cut[0].map(p => rgAdd(p, ends[0], -b * b0)), ...cut.slice(1, L), cut[L].map(p => rgAdd(p, ends[1], -b * b1)), inset(rows[L], cut[L], ends[1], b1)];
@@ -1195,22 +1199,23 @@
         };
         // A round length, its ends' edges taken off.
         C.rod = (a, b, r0, r1, ink, g, N = 12, c) => {
-            const own = C.part; if (use(ink, g)) C.part = 1; const ab = rgAdd(b, a, -1), f = rgOne(ab), l = Math.hypot(...ab), e1 = rgOne(rgTurn(f, Math.abs(f[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), e2 = rgTurn(f, e1), k = c === undefined ? Math.min(0.0012, l * 0.3, r0 * 0.3, r1 * 0.3) : c, q = Array.from({ length: N }, (_, i) => { const t = i / N * 6.2832; return rgAdd(e1.map(x => x * Math.cos(t)), e2, Math.sin(t)); }), ring = (h, r) => q.map(d => rgAdd(rgAdd(a, f, h), d, r)), R = [ring(0, r0 - k), ring(k, r0), ring(l - k, r1), ring(l, r1 - k)], F = f.map(x => -x), P = Math.max(1, Math.round(314 * (r0 + r1)));
+            const own = C.part; if (use(ink, g)) C.part = 1; const ab = rgAdd(b, a, -1), f = rgOne(ab), l = Math.hypot(...ab); if (lean()) { const r = Math.max(r0, r1); if (C.stuff !== S.glow && (Math.max(l, 2 * r) < 0.0045 || r < 0.0009)) { C.part = own; return; } N = Math.min(N, r < 0.003 ? 5 : r < 0.008 ? 8 : r < 0.018 ? 10 : 14); c = 0; } else { const r = Math.max(r0, r1); N = Math.min(N, Math.max(6, Math.ceil(Math.PI / Math.acos(Math.max(0, 1 - RG_FINE / r))))); if (c === undefined && r < 0.0014) c = 0; } const e1 = rgOne(rgTurn(f, Math.abs(f[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), e2 = rgTurn(f, e1), k = c === undefined ? Math.min(0.0012, l * 0.3, r0 * 0.3, r1 * 0.3) : c, q = Array.from({ length: N }, (_, i) => { const t = i / N * 6.2832; return rgAdd(e1.map(x => x * Math.cos(t)), e2, Math.sin(t)); }), ring = (h, r) => q.map(d => rgAdd(rgAdd(a, f, h), d, r)), R = [ring(0, r0 - k), ring(k, r0), ring(l - k, r1), ring(l, r1 - k)], F = f.map(x => -x), P = Math.max(1, Math.round(314 * (r0 + r1)));
             for (let i = 0; i < N; i++) { const j = (i + 1) % N, U = [[i / N * P, (i + 1) / N * P], [0, l * 100]]; quad(R[1][i], R[1][j], R[2][j], R[2][i], q[i], q[j], q[j], q[i], 0, U); if (k > 0) { quad(R[0][i], R[0][j], R[1][j], R[1][i], F, F, q[j], q[i], 2, U); quad(R[2][i], R[2][j], R[3][j], R[3][i], q[i], q[j], f, f, 2, U); } }
             fan(R[0], F); fan(R[3], f); C.part = own;
         };
         // A skin over rows of points, smooth. o: ink and g, or g(row, column) → both; open: the rows do not close, inn: a point behind it.
         C.skin = (rows, o) => {
+            if (low) { const some = (n, all, ends) => (n <= all ? null : Array.from({ length: n }, (_, i) => i).filter(i => i % 2 === 0 || (ends && i === n - 1))), I = some(rows.length, 6, true), J = some(rows[0].length, 9, !!o.open); if (I || J) { const g = o.g, i_ = i => (I ? I[i] : i), j_ = j => (J ? J[j] : j); rows = (I ? I.map(i => rows[i]) : rows).map(r => (J ? J.map(j => r[j]) : r)); if (typeof g === 'function') o = Object.assign({}, o, { g: (i, j) => g(i_(i), j_(j)) }); } }
             const R = rows.length, N = rows[0].length, W = o.open ? N - 1 : N, at = (i, j) => rows[Math.max(0, Math.min(R - 1, i))][o.open ? Math.max(0, Math.min(N - 1, j)) : (j + N) % N], mid = rows.map(r => r.reduce((s, p) => rgAdd(s, p, 1 / N), [0, 0, 0])), Q = []; let sign = 0;
             for (let i = 0; i < R; i++) for (let j = 0; j < N; j++) { const q = rgTurn(rgAdd(at(i, j + 1), at(i, j - 1), -1), rgAdd(at(i + 1, j), at(i - 1, j), -1)), l = Math.hypot(...q); if (l < 1e-11) { Q.push(null); continue; } const u = q.map(x => x / l); sign += rgDot3(u, rgAdd(at(i, j), o.inn || mid[i], -1)); Q.push(u); }
             Q.forEach((q, k) => { if (q) { if (sign < 0) Q[k] = q.map(x => -x); } else { const i = Math.floor(k / N); Q[k] = rgOne(rgAdd(rgAdd(mid[i], mid[i ? i - 1 : 1], -1), [0, 0, 1e-9])); } });
             const r = rows[R >> 1], per = r.reduce((s, p, i) => s + (o.open && !i ? 0 : Math.hypot(...rgAdd(p, r[(i + N - 1) % N], -1))), 0) * 100, P = o.open ? per : Math.max(1, Math.round(per)); let y = 0; if (typeof o.g !== 'function') use(o.ink, o.g);
             for (let i = 1; i < R; i++) { const a = o.open ? rows[i][N >> 1] : mid[i], b = o.open ? rows[i - 1][N >> 1] : mid[i - 1], y1 = y + 100 * Math.hypot(...rgAdd(a, b, -1)); for (let j = 0; j < W; j++) { if (typeof o.g === 'function') use(...o.g(i, j)); const k = (j + 1) % N; quad(rows[i - 1][j], rows[i - 1][k], rows[i][k], rows[i][j], Q[(i - 1) * N + j], Q[(i - 1) * N + k], Q[i * N + k], Q[i * N + j], 0, [[j / W * P, (j + 1) / W * P], [y, y1]]); } y = y1; }
         };
-        // A tube along points. r(k, i): how wide and high it is there (k 0–1); side: which way its width lies; bulge(k, angle): added to that; ends: rounded, unless 0.
+        // A tube along points. r(k, i): how wide and high it is there (k 0–1); side: which way its width lies; bulge(k, angle): added to that; ends: rounded, unless 0; root: but for the first, which nobody sees; pad: in fewer steps.
         C.tube = (path, r, o) => {
             const L = path.length, N = o.n || 10, rows = [], ring = (c, f, a, b, k) => { const e1 = rgOne(rgAdd(o.side, f, -rgDot3(o.side, f))), e2 = rgTurn(e1, f); return Array.from({ length: N }, (_, j) => { const t = j / N * 6.2832, w = o.bulge ? o.bulge(k, t) : 0; return rgAdd(rgAdd(c, e1, Math.cos(t) * (a + w)), e2, Math.sin(t) * (b + w)); }); };
-            path.forEach((p, i) => { const f = rgOne(rgAdd(path[Math.min(L - 1, i + 1)], path[Math.max(0, i - 1)], -1)), k = i / (L - 1), q = r(k, i), [a, b] = Array.isArray(q) ? q : [q, q], cap = s => [[0.96, 0.28], [0.76, 0.65], [0.42, 0.9], [0.02, 1]].map(([w, h]) => ring(rgAdd(p, f, s * h * Math.min(a, b)), f, a * w, b * w, k)); if (!i && o.ends !== 0) rows.push(...cap(-1).reverse()); rows.push(ring(p, f, a, b, k)); if (i === L - 1 && o.ends !== 0) rows.push(...cap(1)); }); C.skin(rows, o);
+            path.forEach((p, i) => { const f = rgOne(rgAdd(path[Math.min(L - 1, i + 1)], path[Math.max(0, i - 1)], -1)), k = i / (L - 1), q = r(k, i), [a, b] = Array.isArray(q) ? q : [q, q], cap = s => (o.pad ? [[0.88, 0.48], [0.5, 0.87], [0.02, 1]] : [[0.96, 0.28], [0.76, 0.65], [0.42, 0.9], [0.02, 1]]).map(([w, h]) => ring(rgAdd(p, f, s * h * Math.min(a, b)), f, a * w, b * w, k)); if (!i && o.ends !== 0 && !o.root) rows.push(...cap(-1).reverse()); rows.push(ring(p, f, a, b, k)); if (i === L - 1 && o.ends !== 0) rows.push(...cap(1)); }); C.skin(rows, o);
         };
         C.chain = (pts, r, ink, g = 1, n = 8) => C.tube(rgBend(pts, 0.4, 4), () => r, { ink, g, n, side: [1, 0, 0] });
         // A lit face (or, late, a pane) with its own corner-to-corner measure. A pane is drawn after all else.
@@ -1218,7 +1223,7 @@
         // A pane one looks through, of any outline (x, z); drawn after all else.
         C.pane = (pts, y, ink) => { use(ink, 'glass'); const N = pts.length, m = [0, 1].map(k => pts.reduce((t, p) => t + p[k] / N, 0)), big = [0, 1].map(k => Math.max(...pts.map(p => Math.abs(p[k] - m[k])))), at = p => put([p[0], y, p[1]], [0, -1, 0], ...[0, 1].map(k => 0.5 + 0.5 * (p[k] - m[k]) / big[k])); pts.forEach((p, i) => { at(m); at(p); at(pts[(i + 1) % N]); }); };
         // A round glass across the gun at c, s: which way along it looks; a little domed, measured from its middle (0) to its rim (1).
-        C.lens = (c, r, s, ink) => { use(ink, 'lens'); const N = 30, at = i => { const t = i / N * 6.2832, x = Math.cos(t), z = Math.sin(t); put([c[0] + r * x, c[1], c[2] + r * z], rgOne([0.42 * x, s, 0.42 * z]), x, z); }; for (let i = 0; i < N; i++) { put(c, [0, s, 0], 0, 0); at(i); at(i + 1); } };
+        C.lens = (c, r, s, ink) => { use(ink, 'lens'); const N = low ? 14 : 30, at = i => { const t = i / N * 6.2832, x = Math.cos(t), z = Math.sin(t); put([c[0] + r * x, c[1], c[2] + r * z], rgOne([0.42 * x, s, 0.42 * z]), x, z); }; for (let i = 0; i < N; i++) { put(c, [0, s, 0], 0, 0); at(i); at(i + 1); } };
         C.tri = (a, b, c, q, ink) => { use(ink, 2); flat(a, q); flat(b, q); flat(c, q); };
         C.late = f => late.push([C.part, f]);
         C.count = () => n; C.raw = () => v.subarray(0, n * 7);
@@ -1264,13 +1269,13 @@
         [[-0.0305, 0.089, [0.043, 0.026, 0.02], 0.0098, -0.05], [-0.0102, 0.094, [0.047, 0.03, 0.021], 0.0102, -0.01], [0.0102, 0.09, [0.044, 0.028, 0.02], 0.0098, 0.03], [0.0292, 0.081, [0.035, 0.021, 0.018], 0.0089, 0.09]].forEach(([x, y, long, r, lean], f) => {
             const set = (o.bend || {})[f], D = rgOne(rgAdd(Y, X, lean + ((o.lean || {})[f] || 0))), J = [at(x, y - 0.024, -0.001), at(x, y, 0.0005)], most = f === 3 ? kept.map(b => b + 0.3) : [1.6, 1.75, 1.1], way = a => rgAdd(D.map(v => v * Math.cos(a)), Z, -Math.sin(a)), dirs = []; let a = 0;
             long.forEach((l, j) => { const p = J[J.length - 1]; let b = set ? set[j] : Math.min(most[j], [1.6, 1.75, 1.1][j]); if (!set) for (; b > [-0.1, 0.05, 0.05][j]; b -= 0.04) if ([0.25, 0.5, 0.75, 1].every(q => near(rgAdd(p, way(a + b), l * q)) > r * 0.86)) break; a += b; kept[j] = b; dirs.push(way(a)); J.push(rgAdd(p, dirs[j], l)); });
-            const path = rgBend(J, 0.36, 4), L = path.length, n = 12;
-            C.tube(path, (k, i) => { const kn = [3, 8, 13].reduce((t, q) => t + 0.0007 * Math.exp(-(((i - q) / 1.1) ** 2)), 0); return [r * (1.02 - 0.14 * k) + kn * 0.6, r * (0.98 - 0.16 * k) + kn]; }, { side: X.map(v => v * s), n, g: (i, j) => (j >= 1 && j < n / 2 - 1 && i <= L + 1 ? [knit, 'knit'] : [hide, 'hide']) });
+            const path = rgBend(J, 0.36, 3), L = path.length, n = 12;
+            C.tube(path, (k, i) => { const kn = [2.5, 6.5, 10.5].reduce((t, q) => t + 0.0007 * Math.exp(-(((i - q) / 0.88) ** 2)), 0); return [r * (1.02 - 0.14 * k) + kn * 0.6, r * (0.98 - 0.16 * k) + kn]; }, { side: X.map(v => v * s), n, root: true, g: (i, j) => (j >= 1 && j < n / 2 - 1 && i <= L - 3 ? [knit, 'knit'] : [hide, 'hide']) });
             // Pads over the first two bones; the joints between them stay free to bend.
-            [[1, 0.24, 0.86, 1], [2, 0.26, 0.8, 0.86]].forEach(([i, q0, q1, k]) => { const d = dirs[i - 1], up = rgOne(rgTurn(X, d).map(v => v * s)); C.tube([q0, (q0 + q1) / 2, q1].map(q => rgAdd(rgAdd(J[i], d, long[i - 1] * q), up, r * 0.5 * k)), () => [r * 0.74 * k, r * 0.68 * k], { side: X, n: 10, ink: guard, g: 'guard' }); });
+            [[1, 0.24, 0.86, 1], [2, 0.26, 0.8, 0.86]].forEach(([i, q0, q1, k]) => { const d = dirs[i - 1], up = rgOne(rgTurn(X, d).map(v => v * s)); C.tube([q0, (q0 + q1) / 2, q1].map(q => rgAdd(rgAdd(J[i], d, long[i - 1] * q), up, r * 0.5 * k)), () => [r * 0.74 * k, r * 0.68 * k], { side: X, n: 10, ink: guard, g: 'guard', pad: true }); });
         });
         // The thumb, from its ball; nail: which way its back looks.
-        { const J = [at(-0.02, 0.012, -0.006), ...(typeof o.thumb === 'function' ? o.thumb(at) : o.thumb)], path = rgBend(J, 0.36, 4), L = path.length, d = rgOne(rgAdd(J[2], J[1], -1)), nail = o.nail || Z, up = rgOne(rgAdd(nail, d, -rgDot3(nail, d))), side = rgTurn(up, d); C.tube(path, k => [0.0165 - 0.0062 * Math.min(1, k * 1.35), 0.0158 - 0.0066 * Math.min(1, k * 1.35)], { side: side.map(v => -v), n: 12, g: (i, j) => (j >= 1 && j < 5 && i < L + 1 ? [knit, 'knit'] : [hide, 'hide']) }); C.tube([0.2, 0.5, 0.82].map(q => rgAdd(rgAdd(J[1], rgAdd(J[2], J[1], -1), q), up, 0.0066)), () => [0.0082, 0.0066], { side, n: 10, ink: guard, g: 'guard' }); }
+        { const J = [at(-0.02, 0.012, -0.006), ...(typeof o.thumb === 'function' ? o.thumb(at) : o.thumb)], path = rgBend(J, 0.36, 3), L = path.length, d = rgOne(rgAdd(J[2], J[1], -1)), nail = o.nail || Z, up = rgOne(rgAdd(nail, d, -rgDot3(nail, d))), side = rgTurn(up, d); C.tube(path, k => [0.0165 - 0.0062 * Math.min(1, k * 1.35), 0.0158 - 0.0066 * Math.min(1, k * 1.35)], { side: side.map(v => -v), n: 12, root: true, g: (i, j) => (j >= 1 && j < 5 && i < L - 3 ? [knit, 'knit'] : [hide, 'hide']) }); C.tube([0.2, 0.5, 0.82].map(q => rgAdd(rgAdd(J[1], rgAdd(J[2], J[1], -1), q), up, 0.0066)), () => [0.0082, 0.0066], { side, n: 10, ink: guard, g: 'guard', pad: true }); }
         // The guard over the knuckles: one moulded shell, a hump a knuckle, its rim let into the glove.
         C.skin(Array.from({ length: 11 }, (_, i) => Array.from({ length: 26 }, (_, j) => { const k = j / 12.5 - 1, q = i / 10, x = k * 0.0405 * Math.cbrt(Math.max(0.02, 1 - Math.pow(Math.abs(2 * q - 1), 7))) + 0.0004, y = 0.054 + 0.05 * q - 0.16 * Math.max(0, x), edge = Math.max(0, Math.min(1, 6 * q, 5 * (1 - q), 7 * (1 - Math.abs(k)))), hump = [-0.0305, -0.0102, 0.0102, 0.0292].reduce((t, c) => Math.max(t, Math.exp(-(((x - c) / 0.0068) ** 2))), 0) * Math.exp(-(((q - 0.66) / 0.3) ** 2)); return at(x, y, deep(y) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / (wide(y) + 0.001), 2.5)), 0.4) - 0.0035 + 0.0065 * Math.pow(edge, 0.6) + 0.0052 * hump - 0.013 * (Math.max(0, q - 0.66) / 0.34) ** 2); })), { open: true, inn: at(0, 0.07, -0.05), ink: guard, g: 'guard' });
         C.skin(Array.from({ length: 15 }, (_, i) => Array.from({ length: 11 }, (_, j) => { const q = i / 14, k = j / 5 - 1, x = k * (0.017 + 0.008 * q) + 0.002, y = 0.004 + 0.044 * q, e = Math.max(0, Math.min(1, 9 * q, 9 * (1 - q), 5 * (1 - Math.abs(k)))); return at(x, y, deep(y) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / wide(y), 2.5)), 0.4) - 0.002 + e * (0.0036 + 0.0013 * Math.sin(q * 25))); })), { open: true, inn: at(0, 0.03, -0.05), ink: '#34322C', g: 'guard' });
@@ -1278,7 +1283,7 @@
         // The sleeve, d metres behind the wrist: slim there, thick below the elbow. on(d, t, h): on it, t round from the back of the arm, h off it.
         const long = o.long || 0.42, up = Z, out = rgTurn(Y, Z).map(v => -v), T = d => at(0, -d, 0), swell = d => { const q = Math.min(1, Math.max(0, d - 0.03) / 0.19); return q * q * (3 - 2 * q); }, ra = d => 0.0305 + 0.0175 * swell(d), rb = d => 0.0245 + 0.0205 * swell(d), on = (d, t, h = 0) => rgAdd(rgAdd(T(d), up, Math.cos(t) * (rb(d) + h)), out, Math.sin(t) * (ra(d) + h));
         const fold = (d, t) => { const c = Math.exp(-(d - 0.028) / 0.035); return 0.0019 * c * Math.sin(d * 430 + 1.6 * Math.sin(t + 1) + 0.8 * Math.sin(2 * t)) + 0.0017 * (1 - c) * Math.sin(d * 95 + 2 * t + 1.4 * Math.sin(t * 2 + d * 30)) + 0.0011 * (1 - c) * Math.sin(d * 60 - 3 * t); }, hoop = (rows, n, look, fine) => C.skin(rows.map(([d, h]) => Array.from({ length: n }, (_, j) => { const t = j / n * 6.2832; return on(d, t, h + (fine ? fine(d, t) : 0)); })), look);
-        const M = 36; hoop(Array.from({ length: M }, (_, i) => [0.027 + (long - 0.027) * Math.pow(i / (M - 1), 1.5), 0]), 24, { ink: '#8A7B5C', g: 'camo' }, fold);
+        const M = 30; hoop(Array.from({ length: M }, (_, i) => [0.027 + (long - 0.027) * Math.pow(i / (M - 1), 1.6), 0]), 24, { ink: '#8A7B5C', g: 'camo' }, fold);
         // The cuff: a stretch band, a strap round it with its tab.
         C.tube([0.008, 0.001, -0.012, -0.026, -0.0335, -0.0345].map(y => at(0, y, 0)), (k, i) => [[0.0288, 0.0212], [0.0302, 0.0226], [0.0308, 0.0236], [0.0324, 0.0262], [0.0326, 0.0266], [0.0306, 0.0246]][i], { side: X.map(v => v * s), n: 20, ink: hide, g: 'knit', ends: 0 });
         C.tube([-0.0045, -0.0068, -0.0182, -0.0205].map(y => at(0, y, 0)), (k, i) => (i % 3 ? [0.0328, 0.0252] : [0.0308, 0.0232]), { side: X.map(v => v * s), n: 20, ink: tape, g: 'web', ends: 0 });
@@ -1641,15 +1646,18 @@
     // · gunO, gunR the gun's place (camera space) and turn, gunR.w its focal px · misc lamps, frame's light, the gun's light, dim · La RGL_LAMPS lamps and fires, the first's w how thick the air is · Mt materials
     // · Air how bright its fires burn now (0: a hall, none), the colour of its haze · Sun the light of its sky (rkSun; RGL_ROOF: under a roof); [6]: the colour of the light map's fourth number; [8] and on: by day (rkDay)
     const RGL_LAMPS = 40;
+    // HI: 1 with high graphics, 0 with low (rglInit): what a shader leaves out then. EDGE: from how solid on a cut-out's pixel is there, for only smoothed edges can be half there.
     const RGL_HEAD = `#version 300 es
+#define HI 1
+#define EDGE(x) (HI==1?x:.5)
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;
 layout(std140) uniform Fr{mat4 M;vec4 eye,rt,up,fw,flash,hall,floorUV,gunO,gunR,misc;vec4 La[${RGL_LAMPS}];vec4 Mt[16];vec4 Air;vec4 Sun[21];};
 `;
     // By day (Sun[0].w 2), for fragment shaders only: Direct3D cannot ask a depth picture anywhere else, and the whole context is lost over it. sunOf: a point as the sun sees it: where on its picture of the place, how far away. sunBy: how much of the sun gets there past what stands about (tSun), menBy: past people (tMen, a square of it each).
     const RGL_SUN = `uniform sampler2DShadow tSun,tMen;
 vec3 sunOf(vec3 P){vec4 p=vec4(P,1);return vec3(dot(Sun[8],p),dot(Sun[9],p),dot(Sun[10],p)-Sun[12].y);}
-float sunBy(vec3 q){vec2 m=abs(q.xy-.5);if(max(m.x,m.y)>.499)return 1.;float v=textureLod(tSun,q,0.);if(Sun[11].w>1.5){vec2 e=vec2(1.2,.5)*Sun[12].x;v=(v*2.+textureLod(tSun,q+vec3(e.x,e.y,0),0.)+textureLod(tSun,q+vec3(-e.y,e.x,0),0.)+textureLod(tSun,q+vec3(-e.x,-e.y,0),0.)+textureLod(tSun,q+vec3(e.y,-e.x,0),0.))/6.;}return v;}
-float menBy(vec3 q){float v=1.;for(int i=0;i<16;i++){if(i>=int(Sun[11].x))break;vec4 c=Sun[13+(i>>1)];vec2 m=(q.xy-((i&1)==0?c.xy:c.zw))*Sun[11].yz;if(max(abs(m.x),abs(m.y))<.49)v=min(v,textureLod(tMen,vec3((vec2(i&3,i>>2)+.5+m)*.25,q.z),0.));}return v;}
+float sunBy(vec3 q){vec2 m=abs(q.xy-.5);if(max(m.x,m.y)>.499)return 1.;float v=textureLod(tSun,q,0.);if(HI==1&&Sun[11].w>1.5){vec2 e=vec2(1.2,.5)*Sun[12].x;v=(v*2.+textureLod(tSun,q+vec3(e.x,e.y,0),0.)+textureLod(tSun,q+vec3(-e.y,e.x,0),0.)+textureLod(tSun,q+vec3(-e.x,-e.y,0),0.)+textureLod(tSun,q+vec3(e.y,-e.x,0),0.))/6.;}return v;}
+float menBy(vec3 q){float v=1.;if(HI==1)for(int i=0;i<16;i++){if(i>=int(Sun[11].x))break;vec4 c=Sun[13+(i>>1)];vec2 m=(q.xy-((i&1)==0?c.xy:c.zw))*Sun[11].yz;if(max(abs(m.x),abs(m.y))<.49)v=min(v,textureLod(tMen,vec3((vec2(i&3,i>>2)+.5+m)*.25,q.z),0.));}return v;}
 `;
     const RGL_FRAG = RGL_HEAD + `
 uniform sampler2D tLight,tGrid,tSign;uniform sampler2DArray tMat,tBoard;out vec4 o;
@@ -1675,7 +1683,7 @@ void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.02:.17),c=vec3(0);
         world: [RGL_WORLD + 'void main(){P=p;N=n;K=m;U=l;T=t;gl_Position=M*vec4(p,1);}', `in vec3 P,N;in vec2 U,T;flat in float K;
 void main(){int m=int(K+.5);vec4 t=Mt[m];vec3 a=texture(tMat,vec3(T,mod(t.w,16.))).rgb,l=texture(tLight,U).rgb;if(t.w>15.5){o=vec4(fin(t.rgb*misc.w),1);return;}
  a=a*a*t.rgb;l=l*l*4.*misc.w;vec3 V=eye.xyz-P;float d=length(V);V/=d;vec3 R=reflect(-V,N),c=a*l;float nv=max(dot(N,V),0.),g=m==0?.36:(m==3||m==4)?.42:m==11?.2:0.;
- if(g>0.&&R.z>.02){float s=(3.88-P.z)/R.z;vec2 q=P.xy+R.xy*s;float h=texture(tGrid,(q-hall.xy)/hall.zw).g;
+ if(HI==1&&g>0.&&R.z>.02){float s=(3.88-P.z)/R.z;vec2 q=P.xy+R.xy*s;float h=texture(tGrid,(q-hall.xy)/hall.zw).g;
   vec3 nn=vec3(0);vec2 y=(vec2(hall.x+.15,hall.x+hall.z-.15)-P.x)/R.x;if(y.x>0.)nn+=vec3(1.,.13,.40)*exp(-pow((P.z+R.z*y.x-4.43)*(m==0?.9:.7),2.));if(y.y>0.)nn+=vec3(.08,.55,1.)*exp(-pow((P.z+R.z*y.y-4.43)*(m==0?.9:.7),2.));
   c+=g*(.05+.75*pow(1.-nv,4.))*(vec3(1.,.8,.56)*h*1.5+nn*.8)*(.25+.75*min(dot(l,vec3(.5)),1.))*(.75+.5*texture(tMat,vec3(P.xy*.13,0.)).r);}
  vec3 f=flash.xyz-P;float d2=dot(f,f);c+=(a+.015)*vec3(1.,.66,.32)*flash.w*(max(dot(N,f*inversesqrt(d2)),0.)*.8+.2)/(1.+d2*.55);
@@ -1684,7 +1692,7 @@ void main(){int m=int(K+.5);vec4 t=Mt[m];vec3 a=texture(tMat,vec3(T,mod(t.w,16.)
         board: [RGL_HEAD + `uniform sampler2D tLight;layout(location=0) in vec3 p;layout(location=3) in vec4 a;layout(location=4) in vec4 b;layout(location=5) in vec4 c;out vec2 T,Q;out vec3 P,L;flat out vec4 H;flat out float B;void main(){
  float u=p.x*.45,v=p.y*.9+.3,h=b.x+v,t=(1.-a.w)*1.5+b.z*1.35;vec3 f=vec3(sin(a.z),cos(a.z),0),r=vec3(f.y,-f.x,0);P=vec3(a.xy,0)-r*u+vec3(0,0,1)*h*cos(t)-f*h*sin(t);T=vec2(p.x*.5+.5,.5-p.y*.5);Q=vec2(u,v);B=b.y;H=c;
  vec3 l=textureLod(tLight,floorUV.xy+(a.xy+f.xy*.35-hall.xy)*floorUV.zw,0.).rgb;L=l*l*4.;gl_Position=M*vec4(P,1);}`,
-            `in vec2 T,Q;in vec3 P,L;flat in vec4 H;flat in float B;void main(){vec4 s=texture(tBoard,vec3(T,B));float a=clamp((s.a-.5)/max(fwidth(s.a),.02)+.5,0.,1.);if(a<.1)discard;vec3 c=s.rgb*s.rgb;if(!gl_FrontFacing)c=vec3(.30,.21,.12)*(.7+.3*s.g);
+            `in vec2 T,Q;in vec3 P,L;flat in vec4 H;flat in float B;void main(){vec4 s=texture(tBoard,vec3(T,B));float a=clamp((s.a-.5)/max(fwidth(s.a),.02)+.5,0.,1.);if(a<EDGE(.1))discard;vec3 c=s.rgb*s.rgb;if(!gl_FrontFacing)c=vec3(.30,.21,.12)*(.7+.3*s.g);
  if(H.z>1.5){vec2 q=Q-H.xy;float d=abs(dot(q,vec2(.42,.91))+.004*sin(q.x*70.)),e=smoothstep(.2,.14,length(q));c=mix(c,vec3(.62,.46,.28),e*smoothstep(.017,.007,d));c*=1.-e*smoothstep(.006,.002,d);}
  else if(H.z>.5){float d=length(Q-H.xy);c=mix(c,vec3(.62,.46,.28),smoothstep(.034,.024,d+.007*sin(atan(Q.y-H.y,Q.x-H.x)*9.)));c*=smoothstep(.007,.013,d);}
  vec3 f=flash.xyz-P;c=c*(L*.9*misc.w+.13)+c*vec3(1.,.66,.32)*flash.w*.8/(1.+dot(f,f)*.45);o=vec4(fin(haze(c,distance(eye.xyz,P))),a);}`],
@@ -1762,6 +1770,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
 
     function rglInit(G) {
         const gl = G.gl; ['zoo', 'body', 'squad', 'places', 'town', 'spots', 'hall', 'day'].forEach(k => { delete G[k]; });    // the chip was reset: nothing of it is left
+        if (G.low && !gl.plain) { const f = gl.shaderSource; gl.plain = true; gl.shaderSource = (o, s) => f.call(gl, o, s.replace('#define HI 1', '#define HI 0')); }
         gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');    // for the daylight; asked here, where nothing is under way: later it waits for all of that
         pglPrograms(G, RGL_SRC, RGL_FRAG, 16 + 10 * 4 + RGL_LAMPS * 4 + 16 * 4 + 4 + 21 * 4, RGL_UNITS, ['Pt', 'clock', 'shape', 'afar', 'lite']);
         G.arms = {}; G.want = G.at = ''; G.todo = []; G.boards = gl.createBuffer(); G.puffs = gl.createBuffer(); G.bd = new Float32Array(RGL_BOARDS * 12); G.pf = new Float32Array(RGL_PUFFS * 12);
@@ -1770,12 +1779,14 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         [['board', G.boards, G.bd], ['puff', G.puffs, G.pf]].forEach(([n, b, d]) => { gl.bindVertexArray(G.mesh[n].vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d.byteLength, gl.DYNAMIC_DRAW); [3, 4, 5].forEach((l, i) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1); }); });
         const cone = [], rings = [[0.3, 0], [0.9, -1.2], [2.1, -3.6]].map(([r, z]) => Array.from({ length: 25 }, (_, i) => { const a = i / 24 * 6.2832; return [[r * Math.cos(a), r * Math.sin(a), z], [Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0.43]]; })); pglGrid(cone, rings, 0); pglMesh(G, 'cone', cone);
         // Made once, a piece a frame: what things are made of, the boards, the signs.
-        const layers = (unit, n, w, h) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, w, h, n); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6); }, fill = (unit, list) => { gl.activeTexture(gl.TEXTURE0 + unit); list.forEach((cv, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); };
+        const layers = (unit, n, w, h) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, w, h, n); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); rglSharp(G, gl.TEXTURE_2D_ARRAY, 6); }, fill = (unit, list) => { gl.activeTexture(gl.TEXTURE0 + unit); list.forEach((cv, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); rglHalf(G, gl.TEXTURE_2D_ARRAY); };
         layers(3, 5, RG_TILE, RG_TILE); layers(4, RG_DUMMY.length, 512, 1024); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE));
         G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true));
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RG_ATLAS, RG_ATLAS); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         G.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
+    // How sharp a surface stays at a slant; with low graphics it does not, and only from its half-size copy on is a picture looked at, which the chip reads far quicker.
+    const rglSharp = (G, kind, n) => { if (G.aniso) G.gl.texParameterf(kind, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, G.low ? 1 : n); }, rglHalf = (G, kind) => { if (G.low) G.gl.texParameteri(kind, G.gl.TEXTURE_BASE_LEVEL, 1); };
     // A picture of how far away things are, n px wide, on its unit, asked by comparing. 1 px, all of it far: no shadow at all, for a sampler must have something to ask.
     function rglDepth(G, unit, n) {
         const gl = G.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + G.units.indexOf(unit)); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT16, n, n, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_SHORT, n === 1 ? new Uint16Array([65535]) : null);
@@ -1809,10 +1820,12 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         let at = 0; attrs.forEach(([l, n]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, size * 4, at * 4); at += n; });
         gl.bindVertexArray(null); m.n = verts.length / size;
     }
+    // f, with whatever it models made of fewer faces if the graphics are low.
+    const rglLean = (G, f) => { rgClay.low = !!G.low; try { return f(); } finally { rgClay.low = false; } };
     // The guns asked for, and the knife, each made once, a step a frame: call it as soon as you know them. One that cannot be made is told once and left out ('bad').
     function rglArms(G, list) {
         if (list.every(k => G.arms[k])) return; const gl = G.gl;
-        list.concat('knife').forEach(k => { if (G.arms[k]) return; G.arms[k] = 'due'; const fail = e => { if (G.arms[k] !== 'bad') console.warn('Range: no ' + k + ' to hold.', e); G.arms[k] = 'bad'; }; let list = []; try { list = rgGunSteps(k, m => { rglMesh(G, k, m.all, [[0, 3], [1, 3], [2, 1], [3, 4], [4, 3]].concat(m.wide > 14 ? [[5, 3], [6, 3]] : [])); const M = G.mesh[k]; gl.bindVertexArray(M.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.at, gl.STATIC_DRAW); gl.bindVertexArray(null); M.n = m.at.length; M.clear = m.clear; M.load = m.load; M.body = m.body || m.load; M.mid = m.mid; M.limbs = m.limbs; }); } catch (e) { fail(e); } G.todo.push(...list.map(f => () => { if (G.arms[k] !== 'bad') try { f(); } catch (e) { fail(e); } })); });
+        list.concat('knife').forEach(k => { if (G.arms[k]) return; G.arms[k] = 'due'; const fail = e => { if (G.arms[k] !== 'bad') console.warn('Range: no ' + k + ' to hold.', e); G.arms[k] = 'bad'; }; let list = []; try { list = rgGunSteps(k, m => { rglMesh(G, k, m.all, [[0, 3], [1, 3], [2, 1], [3, 4], [4, 3]].concat(m.wide > 14 ? [[5, 3], [6, 3]] : [])); const M = G.mesh[k]; gl.bindVertexArray(M.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.at, gl.STATIC_DRAW); gl.bindVertexArray(null); M.n = m.at.length; M.clear = m.clear; M.load = m.load; M.body = m.body || m.load; M.mid = m.mid; M.limbs = m.limbs; }); } catch (e) { fail(e); } G.todo.push(...list.map(f => () => { if (G.arms[k] !== 'bad') try { rglLean(G, f); } catch (e) { fail(e); } })); });
     }
     // Where the parts of a gun are: at rest, or part i moved by [x, y, z] and turned by [a, b, c] about its middle, in the order the gun itself turns. null: out of sight.
     const rglStill = () => { const P = new Float32Array(132); for (let i = 0; i < 8; i++) if (i !== 4 && i !== 7) P[i * 12] = P[i * 12 + 5] = P[i * 12 + 10] = 1; return P; };
@@ -1857,7 +1870,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         return P;
     }
     // The same as your eyes have it: every part, its gun's own turn and place included, so that the shader need not work that out for each corner.
-    function rglSeen(P, g) { const G = rglTurn(...g.r), F = new Float32Array(132); for (let i = 0; i < 132; i += 12) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) F[i + r * 4 + c] = G[r * 3] * P[i + c] + G[r * 3 + 1] * P[i + 4 + c] + G[r * 3 + 2] * P[i + 8 + c] + (c === 3 ? g.o[r] : 0); return F; }
+    const RGL_SEEN = new Float32Array(132), RGL_THING = new Float32Array(132);    // used again each time: a new one for every picture is rubbish somebody has to clear away
+    function rglSeen(P, g) { const G = rglTurn(...g.r), F = RGL_SEEN; for (let i = 0; i < 132; i += 12) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) F[i + r * 4 + c] = G[r * 3] * P[i + c] + G[r * 3 + 1] * P[i + 4 + c] + G[r * 3 + 2] * P[i + 8 + c] + (c === 3 ? g.o[r] : 0); return F; }
     // The frame block. cam: { eye, yaw, pitch, roll, spin, focal (px), flash, gun: { o, r, focal, light, parts }, dim }; spin: [x, y, a], all of it turned by a about a level axis: head over heels.
     function rglBlock(G, cam, B, cw, ch, k = 1) {
         const D = G.data, gl = G.gl, put = (i, v) => D.set(v, 16 + i * 4);
@@ -1883,8 +1897,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         // Hands that cannot be shown are left out; those still being made hold only the first picture, never a game under way.
         const gl = G.gl; if (gun) { rglArms(G, [gun]); if (!G.mesh[gun] && (G.shown || G.arms[gun] === 'bad')) gun = ''; }
         if (!pglReady(G)) { if (G.todo.length && !G.todo[0].hall && !G.todo[0].paint) rglStep(G, view); return G.bad ? null : false; }
-        // One step a picture; while there is no place to see yet, as many as go into 9 ms, two that paint at most (over Remote Desktop there are only 32 pictures a second).
-        if (G.todo.length) { const t = performance.now(), none = G.at !== G.want || !G.at; let f, n = 0; do { f = G.todo[0]; if (f.paint) n++; rglStep(G, view); } while (none && n < 2 && G.todo.length && G.todo[0] !== f && !G.bad && performance.now() - t < 9); }
+        // As many steps as go into view.spare ms, one at least; into 9 while there is no place to see yet; two that paint at most (over Remote Desktop there are only 32 pictures a second).
+        if (G.todo.length) { const t = performance.now(), most = G.at !== G.want || !G.at ? Math.max(9, view.spare) : view.spare; let f, n = 0; do { f = G.todo[0]; if (f.paint) n++; rglStep(G, view); } while (n < 2 && G.todo.length && G.todo[0] !== f && !G.bad && performance.now() - t < most); }
         if (G.at !== G.want || !G.at || G.bad || (gun && !G.mesh[gun])) return G.bad ? null : false;
         const [cw, ch, timed] = pglFit(G, view.W, view.H, view.dpr, view.late), k = cw / view.W, use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); }, tris = m => gl.drawArrays(gl.TRIANGLES, 0, G.mesh[m].n);
         if (G.hall.aim) G.hall.aim(G, view); rglBlock(G, cam, G.hall, cw, ch, k); if (G.hall.cast) G.hall.cast(G, (cam.things || []).concat(cam.unseen || []));
@@ -1903,7 +1917,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (cam.things && cam.things.length) rglThings(G, cam.things, use);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
         use(G.hall.decals || 'mark', 'mark'); tris('mark');
-        if (!port && !G.hall.day && !G.thrift) { use('cone', 'cone'); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh.cone.n, G.hall.lamps.length); }
+        if (!port && !G.hall.day && !G.low) { use('cone', 'cone'); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh.cone.n, G.hall.lamps.length); }
         if (G.hall.glow) G.hall.glow(G, use, cam);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); use('puff', 'puff'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(puffs.length, RGL_PUFFS)); gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.disable(gl.BLEND); gl.depthMask(true);
@@ -1931,10 +1945,10 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const xs = rim.map(q => (q[0][0] + 1) / 2 * cw), ys = rim.map(q => (1 - q[0][1]) / 2 * ch), x = Math.floor(Math.min(...xs)) - 1, y = Math.floor(Math.min(...ys)) - 1; return { hide: hide && hide[2] > 0 && hide[3] > 0 ? hide : null, fan: rim.flatMap((q, i) => { const n = rim[(i + 1) % N]; return [...mid, 0, 0, ...q[0], q[1], q[2], ...n[0], n[1], n[2]]; }), port: [x, y, Math.ceil(Math.max(Math.max(...xs) - x, Math.max(...ys) - y)) + 1] };
     }
     // An office PC: the bodies are drawn with less, or the picture had to lose sharpness (then it stays so).
-    const rglLite = G => (G.body ? G.body.ease >= 1 : (G.lite = G.lite || G.q < 1)) ? 1 : 0;
+    const rglLite = G => G.low || (G.body ? G.body.ease >= 1 : (G.lite = G.lite || G.q < 1)) ? 1 : 0;
     // Things out in the world with a gun's surface (a grenade in the air): { mesh, p: where, m: its turn (9 numbers, by rows), s: how large }. At most RGL_THINGS.
     function rglThings(G, list, use) {
-        const gl = G.gl, D = G.data, eye = [D[16], D[17], D[18]], look = [20, 28, 24].map(i => [D[i], D[i + 1], D[i + 2]]), u = G.prog.gun.u, P = new Float32Array(132); rglArms(G, list.slice(0, RGL_THINGS).map(t => t.mesh));
+        const gl = G.gl, D = G.data, eye = [D[16], D[17], D[18]], look = [20, 28, 24].map(i => [D[i], D[i + 1], D[i + 2]]), u = G.prog.gun.u, P = RGL_THING.fill(0); rglArms(G, list.slice(0, RGL_THINGS).map(t => t.mesh));
         gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.depthMask(true);
         list.slice(0, RGL_THINGS).forEach(t => {
             const M = G.mesh[t.mesh]; if (!M) return; const o = rgAdd(t.p, eye, -1);
@@ -2024,6 +2038,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             sndBlast(o, 1.8, -0.9, 9.5 * sndVary(0.1)); sndBlast(o, 2.4, 0.7, 18 * sndVary(0.1)); sndBlast(o, 3.2, -0.45, 33 * sndVary(0.1));
             [[142, 0.62], [318, 0.34], [560, 0.18]].forEach(([t, a]) => { t *= sndVary(0.08); sndHiss(o, 60, 900 - t, 460, 1.9 * a, t, true); sndThump(o, 78, 30, 380, 0.9 * a, t + 20); });
             sndClank(o, 0.26, 88, 0.4, 46); sndPush(o, 3, 0.45, 88); sndClank(o, 0.4, 246 * sndVary(0.04), 0.46, 54); sndPush(o, 2.4, 0.55, 246);
+            const top = o.reduce((m, v) => Math.max(m, Math.abs(v)), 0); if (top > 5.5) for (let i = 0; i < o.length; i++) o[i] *= 5.5 / top;    // chance makes one in twelve louder than all else allows
             return o;
         },
         // A gun lifted off the bench, or brought up from its sling. A breath: 1 in, less let go, between them let go because you had to.
@@ -2133,7 +2148,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     // restyles all of it). Menus are elements; behind one, nothing is drawn unless something moves.
     // The menu's groups: the range's own six, and what other files bring (RG_MORE); everything there is to pick; the group one belongs to.
     const rgGroups = () => [['Range', RG_LIST], ...[...new Set(Object.values(RG_MORE).map(C => C.tag))].map(t => [t, Object.keys(RG_MORE).filter(k => RG_MORE[k].tag === t && !RG_MORE[k].soon)])].filter(g => g[1].length), rgAll = () => rgGroups().flatMap(g => g[1]), rgGroupOf = id => rgGroups().find(g => g[1].includes(id)) || rgGroups()[0];
-    const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload', Space: 'jump', KeyC: 'duck', KeyG: 'roll', KeyF: 'melee', KeyQ: 'nade', KeyE: 'help', KeyI: 'look', KeyH: 'heal', Tab: 'list', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Numpad1: 'g0', Numpad2: 'g1', Numpad3: 'g2', Numpad4: 'g3', Numpad5: 'g4' };
+    const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload', Space: 'jump', KeyC: 'duck', KeyG: 'roll', KeyF: 'melee', KeyQ: 'nade', KeyE: 'help', KeyI: 'look', Tab: 'look', KeyH: 'heal', KeyV: 'list', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Numpad1: 'g0', Numpad2: 'g1', Numpad3: 'g2', Numpad4: 'g3', Numpad5: 'g4' };
     // Each gun (camera space, metres): held at the hip, sighted, where its muzzle is (forward, up), how much sights enlarge (a scope: to begin with; optic: a glass with a picture of its own), how far
     // and how long (s) a shot moves its slide; dot: it has the red dot (an open window: RG_REFLEX); big: its flash, burn: how long that lasts (0.05 s); brake: it blows out to both sides (rgBang).
     const RG_HOLD = { pistol: { hip: [0.1, 0.48, -0.094], aim: [0, 0.43, -0.0595], tip: [0.119, 0.0405], zoom: 1.22, slide: [0.027, 0.08], big: 1 }, eagle: { hip: [0.104, 0.49, -0.1], aim: [0, 0.44, -0.0726], tip: [0.151, 0.0465], zoom: 1.28, slide: [0.036, 0.13], big: 1.45 }, smg: { hip: [0.12, 0.30, -0.15], aim: [0, 0.155, -RG_SIGHT], tip: [0.3206, 0.008], zoom: 1.32, slide: [0, 0.08], big: 0.85, dot: RG_REFLEX },
@@ -2184,9 +2199,10 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     };
     const rgIcon = k => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RG_ICON[k] + '"></path></svg>';
     const rgHallOf = id => (rgCard(id).place ? rgCard(id).place() : rgCard(id).hall) || (rgCard(id).map ? id : 'line');
-    const rgTag = id => { const C = rgCard(id); return (C.secs ? C.secs + ' seconds' : id === 'draw' ? C.rounds + ' draws' : C.tag) + ' · ' + (C.with || (C.arms ? 'Two rifles' : RG_GUNS[C.gun].name)); };
+    const rgTag = id => { const C = rgCard(id); if (C.places) return C.with[0].toUpperCase() + C.with.slice(1) + ' · ' + RK_PLACES[C.place(id)].name; return (C.secs ? C.secs + ' seconds' : id === 'draw' ? C.rounds + ' draws' : C.tag) + ' · ' + (C.with || (C.arms ? 'Two rifles' : RG_GUNS[C.gun].name)); };
     const rgNum = (id, v) => (rgPts(id) ? Math.round(v).toLocaleString('en-US') : id === 'draw' ? String(Math.round(v)) : (v / 1000).toFixed(2)), rgUnit = id => (RG_MORE[id] && RG_MORE[id].unit) || (rgPts(id) ? 'pts' : id === 'draw' ? 'ms' : 's');
-    const rgBest = id => rgS.bests[id] || 0;
+    // Where a best of it is kept: an event with several places has one for each. at: which place, if not the one chosen now.
+    const rgBoard = (id, at) => { const C = rgCard(id), k = C.places && (at || C.place(id)); return k && k !== C.places[0] ? id + k[0].toUpperCase() + k.slice(1) : id; }, rgBest = (id, at) => rgS.bests[rgBoard(id, at)] || 0;
     // A run to start, its rifle the one you held last. C.now: its own countdown comes instead of the three, two, one.
     const rgFresh = () => { const S = rgS, C = rgCard(S.pick), r = rgNew(rgMode(S.pick), S.pick, undefined, C.place && C.place()); rgTake(r, r.C.arms && r.C.arms.includes(S.set.arm) ? S.set.arm : ''); r.cool = r.ev.length = 0; if (C.now) { r.phase = 'run'; C.begin(r); } return r; };
     // A scope's glass on the screen: its middle, thrown about by the kick, and its radius. q: how far it is there.
@@ -2221,6 +2237,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         // Odd values left in the browser never reach the mouse or the sheet.
         [['sens', 0.1, 5, 1], ['fov', 75, 115, 95], ['size', 0.6, 2, 1]].forEach(([k, a, b, d]) => { S.set[k] = Math.max(a, Math.min(b, +S.set[k] || d)); });
         if (!/^#[0-9a-f]{6}$/i.test(S.set.ink)) S.set.ink = RG_INKS[0]; if (!RG_XH[S.set.xh]) S.set.xh = 'cross'; if (!RG_DOTS[S.set.dot]) S.set.dot = 'dot'; if (!RG_HIPS.includes(S.set.hip)) S.set.hip = 'pistol'; if (!/^#[0-9a-f]{6}$/i.test(S.set.dotInk)) S.set.dotInk = RG_DOTINKS[0];
+        if (S.set.gfx !== 'low' && S.set.gfx !== 'high') S.set.gfx = S.set.fast === true ? 'low' : ''; delete S.set.fast;
         const power = S.set.power && typeof S.set.power === 'object' ? S.set.power : {}; S.set.power = {}; ['bolt', 'lynx'].forEach(g => { const v = Math.round(+power[g]); if (v >= RG_POWER[0] && v <= RG_POWER[1]) S.set.power[g] = v; }); S.zooms = {};
         rgBests();
         if (rgAll().includes(S.set.pick)) S.pick = S.set.pick;
@@ -2238,11 +2255,10 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             S.el.innerHTML = '<div class="rg-view"><canvas class="rg-gl"></canvas><canvas class="rg-cv"></canvas><div class="rg-ui"></div></div>';
             root.innerHTML = ''; root.appendChild(S.el); S.root = root;
             S.view = S.el.firstChild; [S.gl, S.cv, S.ui] = S.view.children; S.ctx = S.cv.getContext('2d');
-            S.G = pglOpen(S.gl, rglInit); S.at = '';
+            S.G = null; rgGpu(); S.at = '';
             S.el.addEventListener('click', rgClick); S.el.addEventListener('input', rgInput); S.ui.addEventListener('pointerdown', ivDown); S.ui.addEventListener('click', ivClick);
             // In a run the page stays where it is: no menu, no scrolling, no going back on a side button. A driver reset is drawn over.
             ['contextmenu', 'wheel', 'mousedown', 'mouseup'].forEach(t => S.view.addEventListener(t, e => { if (S.bag) return; if (t === 'wheel' && rgLive() && Math.abs(e.deltaY) > 3) rgWheel(e.deltaY); if (t === 'contextmenu' ? S.state !== 'menu' : rgLive() && !e.target.closest('button')) e.preventDefault(); }, { passive: false }));
-            S.gl.addEventListener('webglcontextrestored', rgWake);
             ['pointerenter', 'pointerleave'].forEach((t, i) => S.view.addEventListener(t, () => { S.hover = !i; }));
         }
         if (S.on) return;
@@ -2272,6 +2288,20 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (W !== S.W || H !== S.H || dpr !== S.dpr || S.cv.width < 2) { Object.assign(S, { W, H, dpr }); S.cv.width = Math.round(W * dpr); S.cv.height = Math.round(H * dpr); }
         rgWake();
     }
+    // Graphics, low or high (⚙️ here): as asked for; while nobody has asked, by the chip's name. Low: guns of fewer faces with the same outline, half the texture, edges not smoothed, no mirrors, shafts of light or people's own shadows (G.low; HI in the shaders).
+    const rgLow = () => { const S = rgS; if (S.set.gfx) return S.set.gfx === 'low'; if (S.weak === undefined) { const gl = document.createElement('canvas').getContext('webgl2'), q = gl && gl.getExtension('WEBGL_debug_renderer_info'), x = gl && gl.getExtension('WEBGL_lose_context'); S.weak = !gl || RB_OFFICE.test(q ? gl.getParameter(q.UNMASKED_RENDERER_WEBGL) : ''); if (x) x.loseContext(); } return S.weak; };
+    // The picture's canvas, and with it everything on the chip: made anew when the graphics change, for a canvas smooths its edges, or does not, for good.
+    function rgGpu() {
+        const S = rgS, low = rgLow(); if (S.G) { if (S.G.low === low) return; const old = S.gl, x = S.G.gl.getExtension('WEBGL_lose_context'); S.gl = old.cloneNode(false); old.replaceWith(S.gl); if (x) x.loseContext(); }
+        S.gl.getContext('webgl2', { alpha: true, antialias: !low, depth: true, stencil: false, failIfMajorPerformanceCaveat: true }); S.G = pglOpen(S.gl, G => { G.low = low; rglInit(G); }); S.mapOf = ''; S.lit = S.steps = 0; S.gl.addEventListener('webglcontextrestored', rgWake);
+    }
+    // Is everything there that this run will show? It waits for the last of it before it begins, so that nothing is built once it is under way (online it does not wait for you).
+    const rgMade = () => { const S = rgS, r = S.run, G = S.G, C = r.C; if (!G || G.bad) return true; if (C.ready && !C.ready(G)) return false; return r.made === G || (!!S.list && !G.todo.length && S.list.every(k => G.mesh[k] || G.arms[k] === 'bad') && rgHeard() && !!(r.made = G)); };
+    // The same of what it will sound like, 8 ms of it a call: a blast made only when it is first heard holds the picture up for as long as that takes. True: it is all there, or nobody would hear it.
+    function rgHeard() {
+        const t = performance.now(), C = rgS.run.C; if (!sndDesk()) return true;
+        for (const [n, k] of rgSounds(C)) { if (!SND_MAKE[n]) continue; const h = sndStep(k), a = sndS.kept[n + h] || (sndS.kept[n + h] = []); while (a.length < sndMany(n)) { if (performance.now() - t > 8) return false; a.push(sndBuffer(SND_MAKE[n](h, 1))); } } return true;
+    }
     // What the canvas prints with: the theme's face and accent, read when the theme changes.
     function rgOnThemeChange() {
         const S = rgS; if (!S.el) return;
@@ -2298,18 +2328,19 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         rgSwitch(); rgLock(false); sndScene(''); rgUi(); rgSyncScoreBtn(); rgWake(); rgAhead(); if (RG_MORE[S.pick]) ivAhead();
     }
     const RG_SOUNDS = [['brass', 1], ['step', 1], ['step', 0.5], ['wall', 1], ['sheet', 1], ['drum', 1], ['pick', 1], ['cloth', 1], ['land', 0.8], ['jump', 1], ['slash', 1], ['swing', 1], ['clink', 1]];
+    const rgSounds = C => (C.arms || [C.gun]).map(g => [g, 1]).concat(C.ready ? RG_SPECIAL.concat(C.guns || []).filter(g => g !== 'nade').map(g => [g, 1]).concat(RH_SOUNDS) : [], RG_SOUNDS);
     // What a run will sound like, made while you are in the menu: the room's echo, what goes on in it, then the sounds, each in a moment when the page has nothing else to do.
     function rgAhead() {
         const S = rgS, room = rgRoom(), C = rgCard(S.pick), was = room + S.pick; if (S.ahead === was || typeof navigator !== 'object' || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; S.ahead = was; sndS.soon = room;
-        sndAhead([() => { if (sndS.room !== SND_ROOMS[room]) sndRoom(room); }, () => { const L = sndS.loops; if (userPreferences.gameAmbience !== 'off' && SND_LOOPS[room] && !L[room]) (L[room] = SND_LOOPS[room]()).catch(() => { delete L[room]; }); }].concat((C.arms || [C.gun]).map(g => [g, 1]), RG_MORE[S.pick] ? RH_SOUNDS : [], RG_SOUNDS));
+        sndAhead([() => { if (sndS.room !== SND_ROOMS[room]) sndRoom(room); }, () => { const L = sndS.loops; if (userPreferences.gameAmbience !== 'off' && SND_LOOPS[room] && !L[room]) (L[room] = SND_LOOPS[room]()).catch(() => { delete L[room]; }); }].concat(rgSounds(C)));
     }
     function rgSwitch() { const S = rgS, id = rgHallOf(S.pick); if (S.at !== id) { S.at = id; S.lit = 0; } }
     function rgPlay(id) {
         const S = rgS;
         if (!S.G) return;
         if (id) S.pick = id;
-        S.set.pick = S.pick; rgSave(); const lobby = !!rgCard(S.pick).lobby, run = lobby ? rnRun() : rgFresh(); if (!run) { rgMenu(); return; }
-        Object.assign(S, { state: 'run', paused: false, res: null, sheet: false, run, fly: S.state === 'menu' ? 0 : 1, raise: 0, dash: 0, kick: 0, flash: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, say: null, got: null, fizz: 0, split: null, slide: 0, toss: null, heave: 0, away: null, held: '', tip: 0, rack: 0, cue: null, hang: 0, jolt: 0, hurt: 0, fall: null, fire: false, trig: null, ads: false, keys: {}, taps: {} });
+        S.set.pick = S.pick; S.brisk = false; rgSave(); const lobby = !!rgCard(S.pick).lobby, run = lobby ? rnRun() : rgFresh(); if (!run) { rgMenu(); return; }
+        Object.assign(S, { state: 'run', board: rgBoard(S.pick), paused: false, res: null, sheet: false, run, fly: S.state === 'menu' ? 0 : 1, raise: 0, dash: 0, kick: 0, flash: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, say: null, got: null, fizz: 0, split: null, slide: 0, toss: null, heave: 0, away: null, held: '', tip: 0, rack: 0, cue: null, hang: 0, jolt: 0, hurt: 0, fall: null, fire: false, trig: null, ads: false, keys: {}, taps: {} });
         if (typeof toggleGameLeaderboard === 'function') toggleGameLeaderboard('aim', false);
         rgSize(); rgSwitch(); sndScene(rgRoom()); rgLock(true); rgUi(); rgSyncScoreBtn(); rgWake();
     }
@@ -2319,8 +2350,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     function rgFinish() {
         // The cloud or another tab may have brought better ones since.
         rgBests();
-        const S = rgS, r = S.run, id = S.pick, q = rgResult(r), old = rgBest(id), best = !q.fail && (r.hits > 0 || q.any) && rgBeats(id, q.value, old), B = S.bests, clean = r.mode === 'course' && !q.left && !r.nos;
-        if (best) { B[id] = q.value; if (r.mode === 'course') (B.splits = B.splits || {})[id] = r.splits; }
+        const S = rgS, r = S.run, id = S.pick, own = S.board || rgBoard(id), q = rgResult(r), old = S.bests[own] || 0, best = !q.fail && (r.hits > 0 || q.any) && rgBeats(id, q.value, old), B = S.bests, clean = r.mode === 'course' && !q.left && !r.nos;
+        if (best) { B[own] = q.value; if (r.mode === 'course') (B.splits = B.splits || {})[id] = r.splits; }
         if (q.medal === 3) B.golds = (B.golds || 0) + 1;
         if (clean && id === 'depot') B.clean = 1; if (r.far) B.far = 1; if (r.gun.sway) r.ads = 0;    // off the scope, or the result stands on what it showed
         const more = r.C.award ? r.C.award(r, B) : null;
@@ -2393,9 +2424,9 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const take = () => { e.preventDefault(); e.stopImmediatePropagation(); }, own = t && t.closest && t.closest('.rg-ico'), enter = !own && (e.code === 'Space' || (e.key === 'Enter' && !(t && t.tagName === 'BUTTON')));
         if (S.sheet) { if (e.key === 'Escape') { take(); rgSheet(false); } return; }
         if (rgLive()) {
-            if (e.ctrlKey || e.metaKey || /^F\d+$/.test(e.key)) return;
+            if (e.ctrlKey || e.metaKey || /^F\d+$/.test(e.key) || (e.altKey && e.code === 'Tab')) return;
             take(); if (S.bag && ivKey(e)) return; if (e.key === 'Escape') { rgPause(); return; }
-            const k = RG_KEYS[e.code]; if ((k === 'help' || k === 'look') && !e.repeat && ivOpen()) return; if (k) { S.keys[k] = true; if (!e.repeat) S.taps[k] = true; }
+            const k = RG_KEYS[e.code]; if (k === 'look') { if (!e.repeat && !ivOpen()) S.keys.list = true; return; } if (k === 'help' && !e.repeat && !S.bag) ivUse(); if (k) { S.keys[k] = true; if (!e.repeat) S.taps[k] = true; }
             return;
         }
         if (e.repeat && !/^Arrow/.test(e.key)) { if (enter) take(); return; }
@@ -2407,7 +2438,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         else if (S.state === 'run') { if (enter) { take(); rgResume(); } else if (e.code === 'KeyR' && !rgOnline()) { take(); rgAsk('play'); } else if (e.key === 'Escape') { take(); rgAsk('quit'); } }
         else if (enter) { take(); if (performance.now() - S.ended > 600) { if (rgCard(S.pick).lobby) rgMenu(); else rgPlay(); } } else if (e.code === 'KeyN' && !rgCard(S.pick).lobby) { take(); rgNext(); } else if (e.key === 'Escape') { take(); rgMenu(); }
     }
-    function rgKeyUp(e) { const k = RG_KEYS[e.code]; if (k) rgS.keys[k] = false; }
+    // Where Tab opens nothing (you are out, or it is a hall) it shows the lists instead, as V does.
+    function rgKeyUp(e) { const k = RG_KEYS[e.code]; if (k) rgS.keys[k === 'look' ? 'list' : k] = false; }
     const rgNextId = () => { const L = rgGroupOf(rgS.pick)[1]; return L[(L.indexOf(rgS.pick) + 1) % L.length]; };
     // Another group: the one you had there last, or its first.
     function rgGroup(i) { const S = rgS, g = rgGroups()[i], was = S.picked || (S.picked = {}); was[rgGroupOf(S.pick)[0]] = S.pick; rgPick(g[1].includes(was[g[0]]) ? was[g[0]] : g[1][0]); }
@@ -2426,7 +2458,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (b.dataset.act.startsWith('ry:')) { ryAct(b.dataset.act.slice(3)); return; } if (b.dataset.act.startsWith('rq:')) { rqAct(b.dataset.act.slice(3)); return; }
         const [act, arg] = b.dataset.act.split(':');
         ({ play: () => rgPlay(), next: rgNext, resume: rgResume, menu: rgMenu, quit: () => rgAsk('quit'), again: () => rgAsk('play'), sure: rgSure, max: rgToggleMax, set: () => rgSheet(true), shut: () => rgSheet(false),
-            group: () => rgGroup(+arg), xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, dot: () => { S.set.dot = arg; rgSave(); rgUi(); }, dotink: () => { S.set.dotInk = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); }, fast: () => { S.set.fast = arg === '1'; rgSave(); rgUi(); rgWake(); }, blood: () => { S.set.blood = arg === '1'; rgSave(); rgUi(); }, hip: () => { S.set.hip = arg; rgSave(); rgUi(); }, place: () => { if (S.set.place === arg) return; S.set.place = arg; rgSave(); rgMenu(); } })[act]();
+            group: () => rgGroup(+arg), xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, dot: () => { S.set.dot = arg; rgSave(); rgUi(); }, dotink: () => { S.set.dotInk = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); }, gfx: () => { S.set.gfx = arg; rgSave(); rgGpu(); rgUi(); rgWake(); }, blood: () => { S.set.blood = arg === '1'; rgSave(); rgUi(); }, hip: () => { S.set.hip = arg; rgSave(); rgUi(); }, place: () => { if (S.set.place === arg) return; S.set.place = arg; rgSave(); rgMenu(); } })[act]();
         // By keyboard, the focus stays on what was pressed.
         if (S.sheet && !e.detail) { const f = S.ui.querySelector('[data-act="' + (act === 'set' ? 'shut' : b.dataset.act) + '"]'); if (f) f.focus(); }
     }
@@ -2440,10 +2472,10 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     // ── What happened, told to the eye and the ear ────────────────────
     // Where a sound comes from: its side, how far, and how long it takes to arrive.
     function rgEar(p) { const r = rgS.run, x = p[0] - r.x, y = p[1] - r.y, d = Math.hypot(x, y); return { pan: 0.8 * (x * Math.cos(r.yaw) - y * Math.sin(r.yaw)) / Math.max(1, d), far: Math.min(1, d / 26), at: d / 0.343 }; }
-    const rgPuff = o => { const S = rgS; S.fx.push(Object.assign({ v: [0, 0, 0], s: 0.1, grow: 0, a: 0, n: [0, 0, 0], k: 0, g: 0, t: 0, life: 0.4, turn: Math.random() * 0.99 }, o)); if (S.fx.length > (S.set.fast ? 70 : 220)) S.fx.shift(); };
+    const rgPuff = o => { const S = rgS; S.fx.push(Object.assign({ v: [0, 0, 0], s: 0.1, grow: 0, a: 0, n: [0, 0, 0], k: 0, g: 0, t: 0, life: 0.4, turn: Math.random() * 0.99 }, o)); if (S.fx.length > (S.G && S.G.low ? 70 : 220)) S.fx.shift(); };
     // What a big brake does besides the flame: clouds swept out to both sides, one after the bullet, and the dust that jumps off the ground round it. p: its muzzle, d: where that points; sight: the shooter's eye is at the scope, so little hangs before it. An office PC and Performance mode get less of it (some).
     function rgBang(p, d, sight) {
-        const S = rgS, l = Math.hypot(d[0], d[1]) || 1, side = [d[1] / l, -d[0] / l, 0], some = S.set.fast ? 0 : S.G && S.G.body && S.G.body.ease ? 1 : 2, n = [2, 3, 4][some], z = Math.max(0, rgStand(S.run.w, p[0], p[1], p[2])), day = S.G && S.G.hall && S.G.hall.day ? 1 : 0.34, ink = [0.66, 0.645, 0.62].map(v => v * day), dirt = [0.56, 0.49, 0.39].map(v => v * day);
+        const S = rgS, l = Math.hypot(d[0], d[1]) || 1, side = [d[1] / l, -d[0] / l, 0], some = S.G && S.G.low ? 0 : S.G && S.G.body && S.G.body.ease ? 1 : 2, n = [2, 3, 4][some], z = Math.max(0, rgStand(S.run.w, p[0], p[1], p[2])), day = S.G && S.G.hall && S.G.hall.day ? 1 : 0.34, ink = [0.66, 0.645, 0.62].map(v => v * day), dirt = [0.56, 0.49, 0.39].map(v => v * day);
         [-1, 1].forEach(s => { for (let i = 0; i < n; i++) rgPuff({ p: rgOff(p, side, s * (0.12 + 0.2 * i), 0.04), v: side.map((v, j) => v * s * (0.7 + 2.4 * i / n) - d[j] * 0.45 + rgRnd(0.2) + (j === 2 ? 0.3 : 0)), s: 0.17 + 0.06 * i, grow: 0.62, c: ink, a: 0.74, life: [0.7, 0.8, 1.1][some] + 0.8 * Math.random() }); });
         for (let i = 0; i < (sight ? 1 : n); i++) rgPuff({ p: rgOff(p, d, 0.3 + 0.4 * i, 0.05), v: d.map((v, j) => v * (1.4 + 1.1 * i) + rgRnd(0.25) + (j === 2 ? 0.25 : 0)), s: 0.14 + 0.07 * i, grow: 0.6, c: ink, a: sight ? 0.22 : 0.5, life: sight ? 0.4 : 0.8 + 0.6 * Math.random() });
         if (p[2] - z < 2.3 && !(S.run.w.wet && S.run.w.at(Math.floor(p[0]), Math.floor(p[1])) === ' ')) for (let i = 0, m = [4, 6, 11][some]; i < m; i++) { const a = 6.2832 * (i + Math.random()) / m, u = [Math.cos(a), Math.sin(a), 0]; rgPuff({ p: [p[0] + u[0] * 0.35, p[1] + u[1] * 0.35, z + 0.08], v: [u[0] * (1.3 + 1.3 * Math.random()), u[1] * (1.3 + 1.3 * Math.random()), 0.3 + 0.5 * Math.random()], s: 0.20, grow: 0.68, c: dirt, a: 0.6, life: [0.7, 0.8, 1.2][some] + 0.7 * Math.random() }); }
@@ -2601,7 +2633,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
     function rgFrame(ts) {
         const S = rgS; S.raf = 0;
         if (!S.on || !S.run || !S.W) return;
-        const gap = S.last ? (ts - S.last) / 1000 : 0, beat = getFrameInterval() / 1000, r = S.run, run = rgLive() && (S.locked || !!S.bag) && !(r.C.ready && !r.C.ready(S.G)), dt = Math.min(gap, r.mode === 'draw' && run ? 0.5 : 0.05), k = S.keys, tap = S.taps; S.last = ts;
+        const gap = S.last ? (ts - S.last) / 1000 : 0, beat = getFrameInterval() / 1000, r = S.run, run = rgLive() && (S.locked || !!S.bag) && rgMade(), dt = Math.min(gap, r.mode === 'draw' && run ? 0.5 : 0.05), k = S.keys, tap = S.taps; S.last = ts;
         const net = rgOnline(); if (run || net) {
             if (tap.reload && r.gun.nade && !r.toss && r.cool > 0) { S.cookAt = r.t + 0.5; tap.reload = false; } if (r.gun.nade && !r.cool && S.cookAt > r.t && S.cookAt - r.t <= 0.5) { S.cookAt = 0; tap.reload = true; }    // R while it still comes up
             const inp = !run ? {} : { f: (k.f ? 1 : 0) - (k.b ? 1 : 0), s: (k.r ? 1 : 0) - (k.l ? 1 : 0), run: !!(k.run || (r.gun.sway && k.jump)), duck: !!k.duck, ads: S.ads, fire: S.fire || !!(r.gun.nade && tap.fire), trig: !!S.trig, reload: !!(tap.reload || (k.reload && !r.gun.nade)), jump: tap.jump && !(r.gun.sway && r.ads > 0.4), roll: tap.roll, melee: tap.melee, nade: tap.nade, help: !!k.help, heal: !!tap.heal && r.hp < r.most, arm: tap.g0 ? 0 : tap.g1 ? 1 : tap.g2 ? 2 : tap.g3 ? 3 : tap.g4 ? 4 : tap.swap ? 'next' : undefined };
@@ -2629,13 +2661,16 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         S.fx = S.fx.filter(f => { f.t += dt; f.v[2] -= f.g * dt; f.p = f.p.map((v, i) => v + f.v[i] * dt); return f.t < f.life && f.p[2] > 0; });
         S.pops = S.pops.filter(p => (p.t += dt) < 0.9); if (S.mark && (S.mark.t += dt) > 0.22) S.mark = null; if (S.say && (S.say.t += dt) > S.say.life) S.say = null; if (S.split && (S.split.t += dt) > 1.8) S.split = null;
         // ⚙️ Game FPS: the run goes on every frame, the picture as often as asked, to the nearest frame the screen has.
-        S.due += gap; if ((run || net) && S.due + Math.min(gap, 0.017) / 2 < beat) { rgWake(); return; }
+        // Asked for 60 on a screen of some 100: each of its pictures instead of every second one, while the chip needs less than half the time between two; late ones end that for three seconds.
+        const tick = S.tick = gap > 0.004 && gap < 0.03 ? (S.tick || gap) + (gap - (S.tick || gap)) * 0.05 : S.tick || beat, G = S.G; if (beat > 0.02 || tick < 0.0086 || tick > 0.0118 || !G || !G.timer) S.brisk = false; else if (G.n > 30) { if (S.brisk && G.late > 0.2) { S.brisk = false; S.rest = ts + 3000; } else if (!S.brisk && !(S.rest > ts && S.rest < ts + 3001)) S.brisk = G.ms > 0 && G.ms < 450 * tick; } const pace = S.brisk ? tick : beat;
+        S.due += gap; if ((run || net) && S.due + Math.min(gap, 0.017) / 2 < pace) { rgWake(); return; }
         const since = S.due; S.due = 0; S.drew = r.draw;
-        const ok = rgPaint(since > 1.4 * beat && since < 0.4), lights = ok && S.lit < 1; S.spent = 0;    // spent: s since the last picture
+        const ok = rgPaint(since > 1.4 * pace && since < 0.4), lights = ok && S.lit < 1; S.spent = 0;    // spent: s since the last picture
         if (lights) S.lit = calm ? 1 : Math.min(1, S.lit + Math.max(dt, 0.008) / 0.45);
-        // The numbers with every second picture, in Performance mode every third; but what moves with the gun (the red dot, a scope, the knife's trail) with each.
-        S.odd = (S.odd || 0) + 1; if (!run || r.ads > 0.03 || r.act || S.odd % (S.set.fast ? 3 : 2) === 0) rgPrint();
-        if (run || net || (rgLive() && S.fly < 1) || ok === false || lights || (S.G && !S.G.bad && S.G.todo.length) || S.fx.length || S.state === 'done' && (S.fly < 1 || S.flash > 0)) rgWake(); else S.last = 0;
+        // The numbers with every second picture, with low graphics every third; but what moves with the gun (the red dot, a scope, the knife's trail) with each.
+        S.odd = (S.odd || 0) + 1; if (!run || r.ads > 0.03 || r.act || S.odd % (S.G && S.G.low ? 3 : 2) === 0) rgPrint();
+        // Waiting for the last of what is built, it must go on looking whether that is there.
+        if (run || net || (rgLive() && (S.fly < 1 || S.locked)) || ok === false || lights || (S.G && !S.G.bad && S.G.todo.length) || S.fx.length || S.state === 'done' && (S.fly < 1 || S.flash > 0)) rgWake(); else S.last = 0;
     }
     // Where you look from: over the course in the menu, down to your eyes as a run starts.
     function rgCam() {
@@ -2657,15 +2692,15 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (cam.gun && cut && A.t < 0.5) { const q = rgPath(RG_SLASH, A.t); cam.blade = { o: q.slice(0, 3), r: q.slice(3) }; }
         return cam;
     }
-    // Performance mode: the least detail of the bodies and their shadows, three quarters of the sharpness, no light shafts (rglDraw); half the smoke (rgPuff).
-    function rgThrift(G) { const T = rgS.set.fast ? 1 : 0, B = G.body; G.thrift = T; if (B && B.thrift !== T) { B.thrift = T; B.keep = T ? 2 : undefined; if (!T) B.ease = B.least || 0; } }
+    // How much of the bodies: the least with low graphics, all of it with high if you asked for them; else as the pictures come (rblEase).
+    function rgThrift(G) { const B = G.body, k = G.low ? 2 : rgS.set.gfx ? 0 : -1; if (B && B.asked !== k) { B.asked = k; B.thrift = G.low ? 1 : 0; B.keep = k < 0 ? undefined : k; if (k < 0) B.ease = B.least; } }
     function rgPaint(late) {
         const S = rgS, r = S.run; if (S.G) rgThrift(S.G);
         if (S.G && S.G.bad) { S.G = null; rgUi(); }
         if (!S.G) return null;
         if (r.C.ready) r.C.ready(S.G);
         rglLoad(S.G, r.w, S.at); if (S.mapOf !== S.at && S.G.at === S.at) { S.mapOf = S.at; S.map = rdMake(r.w); }
-        rglArms(S.G, (rgArms(r) || [r.C.gun]).concat(r.C.guns ? r.C.guns.concat(RL_GOODS, RG_SPECIAL) : [], r.nades ? ['nade'] : [])); if (!S.parts) rgHands(0);
+        rglArms(S.G, S.list = (rgArms(r) || [r.C.gun]).concat(r.C.guns ? r.C.guns.concat(RL_GOODS, RG_SPECIAL) : [], r.nades ? ['nade'] : [])); if (!S.parts) rgHands(0);
         const cam = rgCam(); if (S.G.body) S.G.body.sharp = cam.lens ? 2.2 : 1; const F = S.gun = cam.gun, H = rgHold(r), boards = S.boards, puffs = S.puffs;
         boards.length = 0; puffs.length = 0;
         r.w.targets.forEach(t => {
@@ -2675,6 +2710,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             boards.push([t.x, t.y, t.dir, 1 - (1 - t.up) * (1 - t.up), t.z, rgWho(t), shake, 0, m ? (m[1] - t.y) * nx - (m[0] - t.x) * ny : 0, m ? m[2] - t.z : 0, m ? (t.mark[2] ? 2 : 1) : 0, 0]);
         });
         const bodies = r.C.draw ? r.C.draw(S, cam, puffs) : null;
+        // Low graphics: a soft dark spot under each instead of his own shadow.
+        if (bodies && S.G.low) (S.G.body.feet || []).forEach(b => { if (b.in && !b.m && !b.part) puffs.push([b.x, b.y, (b.z || 0) + 0.03, 0.62, 0, 0, 0, 0.5, 0, 0, 1, 0]); });
         S.holes.forEach(h => puffs.push(h));
         S.fx.forEach(f => { const q = 1 - f.t / f.life, c = f.a ? f.c : f.c.map(v => v * q); puffs.push([...f.p, f.s + f.grow * f.t, ...c, f.a * q, ...f.n, f.k + f.turn]); }); if (bodies && S.haze) S.haze.forEach(h => puffs.push(h));    // smoke lies over all of it
         if (S.flash > 0 && F) {
@@ -2688,14 +2725,14 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             if (f === 1 || (r.gun.sway && f > 0.6)) rgPuff({ p: at, v: [sy * 0.4, cy * 0.4, 0.28], s: 0.09, grow: 0.5, c: [0.42, 0.41, 0.42], a: 0.16, life: 0.6 });
         }
         else if (S.flash > 0) cam.flash = [r.x + 1.4 * Math.sin(r.yaw), r.y + 1.4 * Math.cos(r.yaw), 1.7, (H.brake ? 6 : 4) * S.flash];
-        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr * (S.set.fast ? 0.75 : 1), late, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.ledge ? 'nade' : S.away ? S.away.arm : r.arm) : '');
+        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr * (S.G.low ? 0.85 : 1), late, spare: S.state !== 'run' ? 5 : rgMade() ? 0 : 24, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.ledge ? 'nade' : S.away ? S.away.arm : r.arm) : '');
     }
 
     // ── What the widget may call ──────────────────────────────────────
     // ATCRange.js answers with this; the widget knows nothing else of the game.
     const RG_FACE = {
         start: initRange, stop: rgDetach,
-        live: rgLive, theme: () => { if (sndS.scene) sndTune(); rgOnThemeChange(); }, now: () => ({ mode: rgS.pick === 'bots' ? 'teams' : rgS.pick }),
+        live: rgLive, theme: () => { if (sndS.scene) sndTune(); rgOnThemeChange(); }, now: () => ({ mode: rgS.pick === 'bots' ? 'teams' : rgBoard(rgS.pick) }),
         score: rgSyncScoreBtn, sound: sndPlay
     };
 
@@ -2742,7 +2779,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const arms = rgArms(r) || [], foot = r.mode === 'course' || r.mode === 'more', many = !!r.match && r.match.players.length > 1 && r.match.kind !== 'teams', some = (q, l) => (q ? l : []);
         return [['Move', some(foot, [['WASD', 'Walk'], ['Shift', 'Run'], ['Space', r.mode === 'more' ? 'Jump, climb' : 'Jump, vault', 1], ['C', 'Crouch'], ['G', 'Roll', 1]])],
             ['Fight', [['Left click', 'Shoot'], ['Right click', r.gun.sway ? 'Scope' : 'Aim']].concat(some(r.gun.sway, [['Wheel', 'Zoom, 4× to 8×', 1], ['Space', 'Hold breath', 1]]), [['R', r.nades ? 'Reload, cook a grenade' : 'Reload']], some(arms.length > 1, [['1 – ' + arms.length, 'Change gun']]), some(r.nades, [['Q', 'Grenade', 1]]), some(foot, [['F', 'Knife', 1]]))],
-            ['Supplies', some(r.bag, [['E', many ? 'Inventory, help up' : 'Inventory', 1], ['H', 'Healing pack', 1], ['Tab', r.match && r.match.kind === 'teams' ? 'The score' : 'Guns and cards']])]].filter(g => g[1].length);
+            ['Supplies', some(r.bag, [['Tab', 'Inventory', 1], ['E', many ? 'Take, help up' : 'Take what lies there', 1], ['H', 'Healing pack', 1], ['V', r.match && r.match.kind === 'teams' ? 'The score' : 'Guns and cards']])]].filter(g => g[1].length);
     }
     const rgKeyHTML = r => '<div class="rg-keys">' + rgKeys(r).map(([g, l]) => '<section><b>' + g + '</b>' + l.map(([k, t]) => '<kbd>' + k + '</kbd><span>' + t + '</span>').join('') + '</section>').join('') + '</div>';
     // The same in the countdown, at the same place: along the foot, a column a group. In the narrow column only what you would not guess, two and two.
@@ -2766,7 +2803,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const S = rgS, c = S.ctx, W = S.W, H = S.H, r = S.run, T = S.tok;
         c.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); c.clearRect(0, 0, W, H);
         // A place that takes a while to make on the first visit says how far it is.
-        const made = r && r.C.ready && S.G && !r.C.ready(S.G) ? (S.steps = Math.max(S.steps || 1, S.G.todo.length), Math.min(99, Math.round(100 * (1 - S.G.todo.length / S.steps)))) : -1;
+        const made = r && S.G && ((r.C.ready && !r.C.ready(S.G)) || (S.state === 'run' && !rgOnline() && !rgMade())) ? (S.steps = Math.max(S.steps || 1, S.G.todo.length), Math.min(99, Math.round(100 * (1 - S.G.todo.length / S.steps)))) : -1;
         if (!rgLive() && !(made >= 0 && S.state === 'menu')) { if (S.warm !== 1 && S.lit >= 1) rgWarm(c, S.warm = 1); return; }
         const u = Math.max(0.76, Math.min(1.35, Math.sqrt(W * H) / 900)), e = 20 * u, X = W / 2, Y = H / 2, ink = { white: '#FFFFFF', gold: T.gold, hot: T.hot };
         if (c.fontStretch && c.fontStretch !== 'condensed') c.fontStretch = 'condensed'; c.textBaseline = 'alphabetic'; c.lineCap = 'butt';
@@ -2817,7 +2854,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
             if (r.gun.nade) { const N = r.nades || { n: 0, most: 0 }, m = '/' + N.most, w = wide(m, 20), n = String(N.n); put(m, bx, by - 3 * u, 20, null, 'right', 0.75); put(n, bx - w - 5 * u, by - 3 * u, 42, null, 'right'); c.globalAlpha = 0.9; rgSign(c, bx - w - wide(n, 42) - 24 * u, by - 4 * u, 27 * u, '#FFFFFF'); c.globalAlpha = 1;
                 // R, what it does now; and what is left of one that burns in your hand, under the crosshair.
                 const q = r.toss, x = bx - w - wide(n, 42) - 50 * u, t = q && q.live ? 'Pin back in' : 'Cook'; if (N.n > 0 && (!q || q.k === 'pull' || q.k === 'hold')) { put(t, x, by - 6 * u, 13, null, 'right', 0.85); c.globalAlpha = 0.85; cap('R', x - wide(t, 13) - 25 * u, by - 6 * u, 12); c.globalAlpha = 1; }
-                if (q && q.cook > 0) { const l = 92 * u, y = Y + 34 * u, k = q.cook < 0.8 ? T.hot : '#FFFFFF'; c.fillStyle = 'rgba(6,4,10,.5)'; c.fillRect(X - l / 2 - u, y - u, l + 2 * u, 6 * u); c.fillStyle = k; c.fillRect(X - l / 2, y, l * q.cook / RX_NADE.fuse, 4 * u); put(q.cook.toFixed(1), X, y + 24 * u, 18, k); } }
+                if (q && q.cook > 0) { const l = 92 * u, y = Y + 34 * u, k = q.cook < 1.5 ? T.hot : '#FFFFFF'; c.fillStyle = 'rgba(6,4,10,.5)'; c.fillRect(X - l / 2 - u, y - u, l + 2 * u, 6 * u); c.fillStyle = k; c.fillRect(X - l / 2, y, l * q.cook / RX_NADE.fuse, 4 * u); put(q.cook.toFixed(1), X, y + 24 * u, 18, k); } }
             else if (r.reload && !r.load) { const w = 92 * u; put('RELOADING', bx, by - 14 * u, 19, null, 'right'); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(bx - w, by - 5 * u, w, 4 * u); c.fillStyle = T.lite; c.fillRect(bx - w, by - 5 * u, w * (1 - r.reload / r.gun.reload), 4 * u); }
             else { const left = rgLeft(r), low = r.ammo <= Math.ceil(r.gun.mag / 5) && !r.load, m = '/' + (r.bag ? left : r.gun.mag), w = wide(m, 20); put(m, bx, by - 3 * u, 20, !left ? T.hot : left < r.gun.mag ? T.gold : null, 'right', left < r.gun.mag ? 1 : 0.75); put(String(r.ammo), bx - w - 5 * u, by - 3 * u, 42, low ? T.hot : null, 'right'); if (low && left > 0) { face(15); cap('R', bx - w - 5 * u - wide(String(r.ammo), 42) - 32 * u, by - 6 * u, 15); } if (r.load) { const L = r.load, l = 92 * u; c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(bx - l, by + 5 * u, l, 4 * u); c.fillStyle = T.lite; c.fillRect(bx - l, by + 5 * u, l * Math.min(1, (L.i + 1 - r.reload / L.T) / L.n), 4 * u); } } }
             // The crosshair steps aside for the gun's own sights.
@@ -2863,7 +2900,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
 
     // ── The menus ─────────────────────────────────────────────────────
     // Where to: a choice, if an event has more than one place.
-    const rgWhere = C => (C.places && C.places.length > 1 ? '<div class="rg-opts rg-where" role="radiogroup" aria-label="Where">' + C.places.map(k => { const on = C.place() === k; return '<button type="button" class="rg-opt" role="radio" data-act="place:' + k + '" aria-checked="' + on + '" aria-pressed="' + on + '">' + RK_PLACES[k].name + '</button>'; }).join('') + '</div>' : '');
+    const rgWhere = C => (C.places && C.places.length > 1 ? '<div class="rg-opts rg-where is-map" role="radiogroup" aria-label="Where">' + C.places.map(k => { const on = C.place() === k; return '<button type="button" class="rg-opt" role="radio" data-act="place:' + k + '" aria-checked="' + on + '" aria-pressed="' + on + '"><span>' + RK_PLACES[k].name + '<small>' + (rgBest(rgS.pick, k) ? 'Best ' + rgNum(rgS.pick, rgBest(rgS.pick, k)) : 'No best yet') + '</small></span></button>'; }).join('') + '</div>' : '');
     // Which sidearm, where there are both.
     const rgHips = C => (C.guns && C.guns.includes('eagle') ? '<div class="rg-opts rg-where" role="radiogroup" aria-label="Sidearm">' + RG_HIPS.map(k => { const on = rgS.set.hip === k; return '<button type="button" class="rg-opt" role="radio" data-act="hip:' + k + '" aria-checked="' + on + '" aria-pressed="' + on + '">' + RG_GUNS[k].name + '</button>'; }).join('') + '</div>' : '');
     const rgSetText = k => { const v = rgS.set[k]; return k === 'fov' ? v + '°' : k === 'size' ? Math.round(v * 100) + '%' : v.toFixed(2); };
@@ -2871,7 +2908,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const S = rgS, id = S.pick, C = rgCard(id), state = !S.G ? 'none' : S.sheet ? 'set' : S.state === 'run' ? S.paused ? 'pause' : S.bag ? 'bag' : 'run' : S.state;
         const btn = (act, k, t, go) => '<button type="button" class="rg-b' + (go ? ' is-go' : '') + '" data-act="' + act + '"><kbd>' + k + '</kbd>' + t + '</button>', ico = (act, k, t) => '<button type="button" class="rg-ico" data-act="' + act + '" aria-label="' + t + '" title="' + t + '">' + rgIcon(k) + '</button>';
         const pars = () => '<div class="rg-pars">' + [3, 2, 1].map((m, i) => '<span>' + rgDisc(m) + (!rgPts(id) ? C.par[i] : C.par[0] < 10000 ? C.par[i].toLocaleString('en-US') : C.par[i] / 1000 + 'K') + '</span>').join('') + '<span>' + rgUnit(id) + '</span></div>';
-        const top = t => '<div class="rg-top"><b>' + t + '</b><span>' + ico('set', 'set', 'Aim and mouse settings') + (S.max ? ico('max', 'min', 'Leave the large view') : ico('max', 'max', 'Large view')) + '</span></div>';
+        const top = t => '<div class="rg-top"><b>' + t + '</b><span>' + ico('set', 'set', 'Settings') + (S.max ? ico('max', 'min', 'Leave the large view') : ico('max', 'max', 'Large view')) + '</span></div>';
         let h = '';
         if (state === 'none') h = '<div class="rg-mid"><div class="rg-h">No 3D graphics</div><p>The range needs graphics acceleration. In the browser’s Settings, under System, turn on “Use graphics acceleration when available”, then restart it.</p></div>';
         else if (state === 'menu') h = top(S.max ? 'Shooting Range' : '') + '<div class="rg-low">' + (rgGroups().length > 1 ? '<div class="rg-tabs" role="tablist">' + rgGroups().map((g, i) => '<button type="button" role="tab" class="rg-tab" data-act="group:' + i + '" aria-selected="' + g[1].includes(id) + '">' + g[0] + '</button>').join('') + '</div>' : '') + '<div class="rg-menu" role="listbox" aria-label="What to shoot">' + rgGroupOf(id)[1].map(k => { const v = rgBest(k), m = rgMedal(k, v); return '<button type="button" role="option" class="rg-row" data-pick="' + k + '" aria-selected="' + (k === id) + '"><span class="rg-n">' + rgCard(k).name + '<small>' + rgTag(k) + '</small></span><span class="rg-v">' + (v ? rgNum(k, v) + ' <u>' + (v === 1 ? rgUnit(k).replace(/^wins$/, 'win') : rgUnit(k)) + '</u>' : '') + '</span>' + (rgCard(k).par ? rgDisc(m) : '') + '</button>'; }).join('') + '</div>' + (C.about ? '<p class="rg-about">' + (typeof C.about === 'function' ? C.about() : C.about) + '</p>' : '') + (C.lobby ? ryHTML() : (C.picks ? C.picks() : rgWhere(C) + rgHips(C)) + '<div class="rg-foot">' + (C.par ? pars() : '<span></span>') + btn('play', 'Space', 'Shoot', 1) + '</div>') + '</div>';
@@ -2887,9 +2924,9 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         } else if (state === 'set') {
             const s = S.set, bar = (k, t, a, b, n) => '<label class="rg-set"><span>' + t + '<b data-out="' + k + '">' + rgSetText(k) + '</b></span><input type="range" data-set="' + k + '" min="' + a + '" max="' + b + '" step="' + n + '" value="' + s[k] + '"></label>';
             const pick = (act, v, t, on) => '<button type="button" class="rg-opt" data-act="' + act + ':' + v + '" aria-pressed="' + !!on + '">' + t + '</button>';
-            h = '<div class="rg-sheet" role="dialog" aria-label="Aim and mouse settings"><div class="rg-top"><b>Aim and mouse</b><span>' + ico('shut', 'close', 'Close') + '</span></div>' +
+            h = '<div class="rg-sheet" role="dialog" aria-label="Settings"><div class="rg-top"><b>Settings</b><span>' + ico('shut', 'close', 'Close') + '</span></div>' +
+                '<div class="rg-set"><span>Graphics</span><div class="rg-opts">' + pick('gfx', 'low', 'Low', rgLow()) + pick('gfx', 'high', 'High', !rgLow()) + '</div><small>Low is for a slow PC: simpler guns and textures, no reflections or light rays. High has everything on.</small></div>' +
                 bar('sens', 'Sensitivity', 0.1, 5, 0.05) + bar('fov', 'Field of view', 75, 115, 1) +
-                '<div class="rg-set"><span>Performance mode</span><div class="rg-opts">' + pick('fast', 1, 'On', s.fast) + pick('fast', 0, 'Off', !s.fast) + '</div><small>Lighter bodies and shadows, a softer picture. For a slow PC.</small></div>' +
                 '<div class="rg-set"><span>Sights (right click)</span><div class="rg-opts">' + pick('hold', 1, 'Hold', s.hold) + pick('hold', 0, 'Toggle', !s.hold) + '</div></div>' +
                 '<div class="rg-set"><span>Camera in a roll (G)</span><div class="rg-opts">' + pick('spin', 1, 'Full turn', rgSpin()) + pick('spin', 0, 'Gentle', !rgSpin()) + '</div></div>' +
                 '<label class="rg-set is-row"><span>Invert up and down</span><input type="checkbox" data-set="invY"' + (s.invY ? ' checked' : '') + '></label>' +
@@ -3735,7 +3772,7 @@ void main(){vec4 V=texelFetch(tPose,ivec2(54,B),0),L0=texelFetch(tPose,ivec2(55,
  vec3 t=flash.xyz-P;float d=dot(t,t);L+=vec3(1.,.66,.32)*flash.w*(max(dot(m,t*inversesqrt(d)),0.)*.8+.2)/(1.+d*.55);
  U=vec3(u,s.w>3.5?float(textureSize(tBody,0).z-2):V.w*2.);Y=s.w<.8||s.w>3.5?vec4(1,1,1,s.w>4.5?2:0):vec4(s.w<1.5?V.rgb:vec3(1.+W.w),s.w>1.2&&s.w<1.4?W.w:1.);Z=distance(eye.xyz,P);gl_Position=M*vec4(P,1);}`,
             `uniform highp sampler2DArray tBody;in vec3 L,U;flat in vec4 Y;in float Z,C;in vec4 Dy;
-void main(){vec4 a=texture(tBody,U);float k=clamp((a.a-.4)/max(fwidth(a.a),.02)+.5,0.,1.);if(C>.01)k=1.;if(k<.1)discard;if(Y.w>1.5&&a.a>.93)k*=.42;
+void main(){vec4 a=texture(tBody,U);float k=clamp((a.a-.4)/max(fwidth(a.a),.02)+.5,0.,1.);if(C>.01)k=1.;if(k<EDGE(.1))discard;if(Y.w>1.5&&a.a>.93)k*=.42;
  vec3 l=L;if(Dy.w>0.){vec3 q=sunOf(Dy.xyz);float s=sunBy(q);if(s>0.)s*=menBy(q);l+=Sun[1].rgb*Dy.w*s;}
  vec3 c=a.rgb*a.rgb;if(Y.w<.95)c=mix(c,vec3(dot(c,vec3(.4,.45,.15))*1.12),Y.w);c*=mix(vec3(1),Y.rgb,Y.w>1.5?0.:Y.w*smoothstep(.45,.8,a.g/max(a.r,.01)))*l*mix(texture(tBody,U+vec3(0,0,1)).a,1.,.3);c=mix(c,vec3(.08,.005,.005)*l,smoothstep(.05,.3,C));o=vec4(fin(haze(c,Z)),k);}`],
         shade: [RGL_HEAD + `uniform highp sampler2D tPose;layout(location=0) in vec3 p;layout(location=2) in vec4 s;flat out vec4 C;uniform int per;
@@ -3780,7 +3817,7 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
         const cv = mk(512, 256), c = cv.getContext('2d'), put = (t, x, y, w, h) => { c.font = '900 120px "Arial Narrow", Bahnschrift, Arial, sans-serif'; const m = c.measureText(t); c.save(); c.translate(x, y + h); c.scale(w / m.width, h / 86); c.fillText(t, 0, 0); c.restore(); }; c.fillStyle = '#fff'; put('POLICE', 8, 10, 496, 108); put('27', 6, 138, 116, 108); return cv;
     }
     // How much of all this an office PC gets: 0 everything, 1 its own share, 2 the least. A body is corners more than pixels, so its detail goes down before the picture's
-    // sharpness does (pglPace), while frames come late, and comes back after a smooth spell. The chip's name says where to start.
+    // sharpness does (pglPace), while frames come late, and comes back after a smooth spell. With low graphics it is always the least (rgThrift).
     const RB_OFFICE = /Intel|Iris|UHD|Radeon\(TM\) (Vega |R\d |)\d* ?Graphics|Mali|Adreno|SwiftShader|Basic Render/i;
     function rblEase(G) {
         const B = G.body, now = performance.now(); if (B.keep !== undefined) { B.ease = B.keep; return; }
@@ -3797,7 +3834,7 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     function rblFrame(G, t, layer, depth) { const gl = G.gl, f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); if (layer === undefined) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); else gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, t, 0, layer); if (depth) { const d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, ...depth); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); return f; }
     function rblSheets(G, B, n, { W, H }) {
         const gl = G.gl; gl.activeTexture(gl.TEXTURE0 + rblUnit('tBody')); B.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, B.tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 7, gl.RGBA8, W, H, n * 2);
-        [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v)); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+        [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v)); rglSharp(G, gl.TEXTURE_2D_ARRAY, 4);
         B.fLayer = Array.from({ length: n * 2 }, (_, i) => rblFrame(G, B.tex, i));
     }
     // Paints them, a strip a step: all: the skins, the last one the gear's; mesh: their quads (B.bake); step: how a step that needs the programs is put in the queue.
@@ -3819,7 +3856,7 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     }
     // Everything a body needs, as steps to run one a frame: the mesh, then each skin painted in strips.
     function rblInit(G, skins = RB_SKINS) {
-        rzReady(G); const gl = G.gl, name = gl.getExtension('WEBGL_debug_renderer_info'), office = RB_OFFICE.test(name ? gl.getParameter(name.UNMASKED_RENDERER_WEBGL) : ''), B = rbMake(), size = rblSize(office), { W, H } = size;
+        rzReady(G); const gl = G.gl, office = !!G.low, B = rbMake(), size = rblSize(office), { W, H } = size;
         Object.assign(G.body = B, { ready: false, size, rows: new Float32Array(RBL_ROWS * RBL_WIDE * 4), worn: new Uint8Array(RBL_ROWS), ease: office ? 1 : 0, least: office ? 1 : 0, until: 0, rose: false });
         const add = f => G.todo.push(f), all = [...skins, RB_GEAR]; B.step.forEach(add);
         add(() => {
@@ -3849,10 +3886,11 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     }
     // A crowd made ready for a picture: list, each { x, y, z, yaw, S, way, t, go, … as rbPose wants it, skin, worn, dye, legs, cuts: fresh wounds } or a helmet on its own
     // { x, y, z, m: its turn, 9 numbers }, or a piece that came off { part: { M: the bones as they were, from its middle, R: its turn since, j: the joint it came off at }, lost: all the other bones }, or a teammate { mate: which look (RS_LOOK), … as rsPose wants him }. eye, yaw, focal (px), W, H: where from. Those in sight come first, near before far. dt: seconds since the last, none: a still.
-    // Posed anew every so many pictures; in between it stands as it was, where it is now.
-    function rbLazy(B, k, b, every) {
-        const R = B.rows, P = b.posed || (b.posed = { o: new Float32Array(216), n: Math.floor(Math.random() * 6), t: -9 }); if (every < 2 || ++P.n % every === 0 || B.turn - P.t > every) { rbPose(R, k, b); P.o.set(R.subarray(k, k + 216)); P.x = b.x; P.y = b.y; P.z = b.z || 0; P.t = B.turn; return; }
+    // Posed anew every so many pictures; in between it stands as it was, where it is now, with what it holds. pose: by whom.
+    function rbLazy(B, k, b, every, pose = rbPose) {
+        const R = B.rows, P = b.posed || (b.posed = { o: new Float32Array(216), n: Math.floor(Math.random() * 6), t: -9 }); if (every < 2 || ++P.n % every === 0 || B.turn - P.t > every) { pose(R, k, b); P.o.set(R.subarray(k, k + 216)); P.x = b.x; P.y = b.y; P.z = b.z || 0; P.t = B.turn; P.held = b.held && b.held.map(h => h.p); P.top = b.top; return; }
         const by = [b.x - P.x, b.y - P.y, (b.z || 0) - P.z]; R.set(P.o, k); for (let j = 0; j < 216; j += 4) R[k + j + 3] += by[(j >> 2) % 3];
+        const on = p => [p[0] + by[0], p[1] + by[1], p[2] + by[2]]; if (P.held) b.held.forEach((h, i) => { h.p = on(P.held[i]); }); if (P.top) b.top = on(P.top);
     }
     function rblCrowd(G, w, list, eye, yaw, focal, W, H, dt) {
         const B = G.body, f = [Math.sin(yaw), Math.cos(yaw)], half = W / 2 / focal, side = Math.sqrt(1 + half * half);
@@ -3862,12 +3900,12 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
             const k = i * RBL_WIDE * 4;
             if (b.m) { const m = b.m, o = [0, 0, 1.7]; for (let r = 0; r < 3; r++) B.rows.set([m[r * 3], m[r * 3 + 1], m[r * 3 + 2], [b.x, b.y, b.z][r] - m[r * 3] * o[0] - m[r * 3 + 1] * o[1] - m[r * 3 + 2] * o[2]], k + RB.head * 12 + r * 4); B.worn[i] = 3; }
             else if (b.part) { const { M, R } = b.part, to = [b.x, b.y, b.z]; for (let j = 0; j < 216; j += 12) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) B.rows[k + j + r * 4 + c] = R[r * 3] * M[j + c] + R[r * 3 + 1] * M[j + 4 + c] + R[r * 3 + 2] * M[j + 8 + c] + (c > 2 ? to[r] : 0); B.worn[i] = b.worn || 0; }
-            else { const mate = b.mate !== undefined; if (b.rest) for (let j = 0; j < 18; j++) B.rows.set([1, 0, 0, b.x, 0, 1, 0, b.y, 0, 0, 1, 0], k + j * 12); else if (mate) rsPose(B.rows, k, b); else rbLazy(B, k, b, dt === undefined ? 1 : !b.in ? (b.d > 6 * near ? 4 : 2) : b.d > 22 * near ? 3 : b.d > 9 * near ? 2 : 1); B.worn[i] = mate ? 4 + b.mate : b.worn || 0; }
+            else { const mate = b.mate !== undefined; if (b.rest) for (let j = 0; j < 18; j++) B.rows.set([1, 0, 0, b.x, 0, 1, 0, b.y, 0, 0, 1, 0], k + j * 12); else if (mate) rbLazy(B, k, b, dt === undefined ? 1 : !b.in ? (B.thrift ? 4 : 2) : !B.thrift || b.d < 7 ? 1 : b.d < 18 ? 2 : 3, rsPose); else rbLazy(B, k, b, dt === undefined ? 1 : !b.in ? (b.d > 6 * near ? 4 : 2) : b.d > 22 * near ? 3 : b.d > 9 * near ? 2 : 1); B.worn[i] = mate ? 4 + b.mate : b.worn || 0; }
             const dyes = RB_SKINS[b.skin || 0].dyes; B.rows.set(b.mate !== undefined ? [...RS_LOOK[b.mate].ink, 0] : [...dyes[(b.dye || 0) % dyes.length], b.skin || 0], k + 216); rblLight(G, w, i, b, dt); (b.cuts || []).slice(-3).forEach((q, j) => B.rows.set(q, k + 232 + j * 4)); B.rows[k + 244] = b.lost || 0; B.rows[k + 245] = b.part ? b.part.j + 1 : 0;
         });
         // Those one can see through the rifle's glass.
         B.inner = B.sharp > 1 ? seen.map(b => { const x = b.x - eye[0], y = b.y - eye[1], go = x * f[0] + y * f[1]; return go > -1 && Math.abs(x * f[1] - y * f[0]) < 1.4 + 0.1 * go; }) : null;
-        B.many = seen.length; B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal * (B.sharp || 1) / Math.max(0.1, b.d) > px).length); return seen;
+        B.feet = seen; B.many = seen.length; B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal * (B.sharp || 1) / Math.max(0.1, b.d) > px).length); return seen;
     }
     // The bodies, after the hall (its depth is still there) and before the light in its air: the first B.split[0] in the near mesh, up to B.split[1] in the second, up to
     // B.seen in the far one; those after that only cast a shadow. B.worn, a row each: 1 the vest and guards, 2 the helmet too, 3 a helmet without anybody, 4 and more a teammate (rsDraw). port: the picture is cut to a scope.
@@ -3876,13 +3914,13 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
         const B = G.body, gl = G.gl, n = Math.min(bodies, RBL_ROWS), use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); }; if (!B || !B.ready || !n) return;
         if (!twice) { gl.activeTexture(gl.TEXTURE0 + rblUnit('tPose')); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RBL_WIDE, n, gl.RGBA, gl.FLOAT, B.rows.subarray(0, n * RBL_WIDE * 4)); }
         // Their shadows, from above, a channel a lamp's edge; by day the sun has them already (rkCast).
-        if (!G.hall.day) { if (!twice) { if (port) gl.disable(gl.SCISSOR_TEST);
+        if (!G.hall.day && !G.low) { if (!twice) { if (port) gl.disable(gl.SCISSOR_TEST);
         gl.bindFramebuffer(gl.FRAMEBUFFER, B.fShade); gl.viewport(0, 0, RBL_FLOOR, RBL_FLOOR); gl.disable(gl.DEPTH_TEST); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
         const per = [4, 2, 2][B.ease], q = G.prog.shade; if (q.per === undefined) q.per = gl.getUniformLocation(q.p, 'per'); use('shade', 'body-cast'); gl.uniform1i(q.per, per); gl.drawElementsInstanced(gl.TRIANGLES, G.mesh['body-cast'].count, gl.UNSIGNED_SHORT, 0, Math.min(n, [40, 40, 12][B.ease]) * per); gl.blendEquation(gl.FUNC_ADD);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); if (port) gl.enable(gl.SCISSOR_TEST); } gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.colorMask(true, true, true, false); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); use('floor', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.POLYGON_OFFSET_FILL); }
         gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); ['body', 'speck'].forEach(k => { const p = G.prog[k]; if (p.who === undefined) p.who = gl.getUniformLocation(p.p, 'who'); });
         // Their bodies, then the gear of those who wear it; the helmet is its first part. Far off nobody looks into a sleeve: only what faces you, simply lit.
-        const put = (m, who, from, to) => { if (!who.length || to <= from) return; const far = /far/.test(m), k = far ? 'speck' : 'body'; if (far || B.ease) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE); use(k, m); gl.uniform1iv(G.prog[k].who, who); gl.drawElementsInstanced(gl.TRIANGLES, to - from, gl.UNSIGNED_SHORT, from * 2, who.length); };
+        const put = (m, who, from, to) => { if (!who.length || to <= from) return; const far = G.low || /far/.test(m), k = far ? 'speck' : 'body'; if (far || B.ease) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE); use(k, m); gl.uniform1iv(G.prog[k].who, who); gl.drawElementsInstanced(gl.TRIANGLES, to - from, gl.UNSIGNED_SHORT, from * 2, who.length); };
         [['body-near', 0, B.split[0]], ['body-mid', B.split[0], B.split[1]], ['body-far', B.split[1], Math.min(n, B.seen)]].forEach(([m, a, b]) => {
             const all = []; for (let i = a; i < b; i++) if (B.worn[i] < 4 && (!twice || !B.inner || B.inner[i])) all.push(i); const q = G.mesh[m + '-gear'], who = all.filter(i => B.worn[i] < 3), vest = who.filter(i => B.worn[i]), hats = all.filter(i => B.worn[i] > 1);
             put(m, who, 0, G.mesh[m].count); if (hats.length === vest.length && who.length === all.length) put(m + '-gear', vest, 0, q.count); else { put(m + '-gear', vest, q.first, q.count); put(m + '-gear', hats, 0, q.first); }
@@ -3970,7 +4008,7 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
             rays.forEach(([x, y]) => one(b, g0, at([x * 0.62, 0.002, 0]), 0.0195, at([x, y, -0.001]), 0.0148, 0.016)); one(b, g0, at([-0.014, 0.022, -0.008]), 0.0185, at([-0.026, 0.050, -0.012]), 0.0150, 0.016); one(b - 1, g0, at([0, -0.036, 0]), 0.0315, at([0, 0.002, 0]), 0.0255, 0.016, { m: 2 });
             // The guard over the knuckles, a pad on the back of the hand; the strap at the wrist.
             box(b, g0, at([0, 0.079, 0.0135]), [0.0375, 0.0060, 0.0190], 0.005, dir([0, 0.12, 1]), 0.003, 4, { bend: 4 }); box(b, g0, at([0.002, 0.030, 0.0165]), [0.0200, 0.0042, 0.0200], 0.0035, dir([0, 0, 1]), 0.002, 4, { bend: 5 });
-            q.lines.forEach((l, f) => { const own = g0 + 1 + f, r = f === 4 ? [0.0150, 0.0132, 0.0112, 0.0095] : f === 3 ? [0.0112, 0.0104, 0.0096, 0.0086, 0.0078] : [0.0122, 0.0112, 0.0104, 0.0094, 0.0084], k = f === 4 ? [0, 3, 8, 11] : [0, 3, 8, 13, 16]; k.forEach((c, i) => { if (i) one(b, own, at(l[k[i - 1]]), r[i - 1], at(l[c]), r[i], i > 1 ? 0.004 : 0.008); }); });
+            q.lines.forEach((l, f) => { const own = g0 + 1 + f, r = f === 4 ? [0.0150, 0.0132, 0.0112, 0.0095] : f === 3 ? [0.0112, 0.0104, 0.0096, 0.0086, 0.0078] : [0.0122, 0.0112, 0.0104, 0.0094, 0.0084], k = f === 4 ? [0, 2.5, 6.5, 9] : [0, 2.5, 6.5, 10.5, 13], joint = c => at([0, 1, 2].map(j => (l[Math.floor(c)][j] + l[Math.ceil(c)][j]) / 2)); k.forEach((c, i) => { if (i) one(b, own, joint(k[i - 1]), r[i - 1], joint(c), r[i], i > 1 ? 0.004 : 0.008); }); });
         });
         // Where the cloth over his head is, going out from its middle at height z towards (x, y).
         const skin = P.filter(q => q.g === 11), rows = skin.map((_, i) => i * 16), C = new Float64Array(skin.length * 16); skin.forEach((q, i) => C.set(rbRow(q), i * 16));
@@ -4179,7 +4217,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     function rsInit(G) {
         if (G.squad) return; const M = G.squad = Object.assign(rbMake(RS_KIT), { ready: false, linked: false, all: null }), size = Object.assign({}, G.body.size, { strips: 8 }); rsReady(G); M.step.forEach(f => G.todo.push(f));
         G.todo.push(() => { rblMeshes(G, M, 'mate'); rblSheets(G, M, 2, size); G.gl.bindTexture(G.gl.TEXTURE_2D_ARRAY, G.body.tex); });
-        RS_ARMS.concat('knife').forEach(k => G.todo.push(() => { if (G.arms['mate-' + k] !== 'made') rsArm(G, k); })); rblPaint(G, M, RS_SKINS, 'mate-paint', size, f => rsStep(G, f));
+        RS_ARMS.concat('knife').forEach(k => G.todo.push(() => { if (G.arms['mate-' + k] !== 'made') rglLean(G, () => rsArm(G, k)); })); rblPaint(G, M, RS_SKINS, 'mate-paint', size, f => rsStep(G, f));
     }
     // The teammates among a crowd, by the same programs with their own meshes and sheets: B.worn 4 + his look. put: as rblDraw draws one mesh for many.
     function rsDraw(G, n, put) {
@@ -4860,7 +4898,7 @@ ${list.map((t, i) => (i ? ' else ' : ' ') + (i < list.length - 1 ? 'if(L==' + i 
     // an if … else, which goes on to everything else; cut: a cut-out.
     const rkLook = ({ floor = '', cut }) => `uniform sampler2DArray tTown;uniform sampler2D tFront,tGlow;in vec3 P,N;in vec2 U,T;flat in vec4 K;
 void main(){vec4 t=K.w<15.5?texture(tTown,vec3(T,K.w)):texture(tFront,T);vec3 a=t.rgb*t.rgb*K.rgb,V=eye.xyz-P;float d=length(V);V/=d;
-${cut ? ' float k=clamp((t.a-.5)/max(fwidth(t.a),.04)+.5,0.,1.)*.9;if(k<.05)discard;vec3 l=lightAt(P.xy)*.6+.02,c=a*l;' : ` vec4 q=texture(tLight,U);q*=q*4.;vec3 l=(q.rgb+Sun[6].rgb*q.a*Air.x)*misc.w,c;
+${cut ? ' float k=clamp((t.a-.5)/max(fwidth(t.a),.04)+.5,0.,1.)*.9;if(k<EDGE(.05))discard;vec3 l=lightAt(P.xy)*.6+.02,c=a*l;' : ` vec4 q=texture(tLight,U);q*=q*4.;vec3 l=(q.rgb+Sun[6].rgb*q.a*Air.x)*misc.w,c;
  if(K.w>15.5)c=a*l*(1.-t.a)+a*t.a*2.1;
  else{float nv=max(dot(N,V),0.),F=.03+.97*pow(1.-nv,5.);
   ${floor}{c=a*l;if(K.w>9.5&&K.w<10.5)c+=min(F,.35)*vec3(.06,.08,.11)*(.6+.4*N.z)+.10*pow(max(dot(reflect(-V,N),normalize(vec3(.2,.1,1.))),0.),12.)*l;else if(K.w>7.5&&K.w<8.5)c+=.35*F*l;}}`}
@@ -4889,7 +4927,7 @@ void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.03:.16),c=vec3(0);float f=0.;
         decal: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,T;void main(){P=p;T=n;gl_Position=M*vec4(p,1);}', `uniform sampler2D tFront;in vec3 P,T;void main(){vec4 s=texture(tFront,T.xy);float a=s.a;if(a<.01)discard;vec2 g=P.xy+(T.z>1.5?.5*vec2(cos(T.z-2.),sin(T.z-2.)):vec2(0.));float d=distance(eye.xyz,P);if(T.z>.5&&T.z<1.5){o=vec4(s.rgb*a*.42*exp(-d*La[0].w*.6),0);return;}vec3 l=mapAt(g);if(Sun[0].w>1.5){vec3 n=T.z>1.5?vec3(cos(T.z-2.),sin(T.z-2.),0.):vec3(0,0,1);float k=dot(n,Sun[0].xyz);if(k>0.){vec3 q=sunOf(P+n*.02);k*=sunBy(q);if(k>0.)k*=menBy(q);l+=Sun[4].rgb*k;}}o=vec4(fin(haze(s.rgb*s.rgb*l*misc.w,d))*a,a);}`],
         // Fire: two sheets always turned to you, their shape a noise that rises; its smoke; a glow round it.
         // Fi: where and how big; a size below 0: only flames, no smoke and glow of its own.
-        flame: [RGL_HEAD + `layout(location=0) in vec3 p;uniform vec4 Fi[24];out vec2 Q;flat out vec2 S;out float D;void main(){int i=gl_InstanceID/4,j=gl_InstanceID%4;vec4 l=Fi[i];if(l.w<0.){l.w=-l.w;if(j>1){gl_Position=vec4(2,2,2,1);Q=vec2(0);S=vec2(0);D=0.;return;}}vec2 q=vec2(p.x,p.y*.5+.5);S=vec2(float(gl_InstanceID)*1.7,j);
+        flame: [RGL_HEAD + `layout(location=0) in vec3 p;uniform vec4 Fi[24];out vec2 Q;flat out vec2 S;out float D;void main(){int i=gl_InstanceID/4,j=gl_InstanceID%4;vec4 l=Fi[i];if(HI==0&&(j==1||j==2)){gl_Position=vec4(2,2,2,1);Q=vec2(0);S=vec2(0);D=0.;return;}if(l.w<0.){l.w=-l.w;if(j>1){gl_Position=vec4(2,2,2,1);Q=vec2(0);S=vec2(0);D=0.;return;}}vec2 q=vec2(p.x,p.y*.5+.5);S=vec2(float(gl_InstanceID)*1.7,j);
  vec3 c=l.xyz+vec3(rt.xy*(j==0?0.:j==1?.30*sin(float(i)*2.4+1.):0.)*l.w,0.);if(j==3){Q=p.xy;c.z+=l.w*.7;vec3 P=c+(rt.xyz*p.x+up.xyz*p.y)*(1.1+1.5*l.w);D=distance(eye.xyz,P);gl_Position=M*vec4(P,1);return;}vec2 z=j<2?vec2(j==0?.95:.55,j==0?1.9:1.45)*l.w:vec2(1.5,7.5)*max(l.w,.6);vec3 P=c+vec3(rt.xy,0.)*q.x*z.x*(j<2?1.:.5+q.y)+vec3(0,0,1)*(q.y*z.y+(j<2?0.:l.w*1.2))+(j<2?vec3(0):vec3(.9,.25,0.)*q.y*q.y*2.);Q=q;D=distance(eye.xyz,P);gl_Position=M*vec4(P,1);}`,
             RKL_NOISE + `in vec2 Q;flat in vec2 S;in float D;void main(){float t=eye.w,y=Q.y;if(S.y>2.5){float g=max(1.-length(Q),0.);o=vec4(vec3(1.,.42,.13)*g*g*.34*Air.x*exp(-D*La[0].w),0.);return;}
  if(S.y>1.5){float n=G(vec2(Q.x*2.2+S.x,y*3.4-t*.55),t*.12+S.x),k=smoothstep(1.,.25,abs(Q.x)+.7*(n-.5))*smoothstep(0.,.18,y)*smoothstep(1.,.35,y)*smoothstep(.30,.62,n+.10);vec3 c=mix(vec3(.10,.045,.02)*Air.x*2.,vec3(.030,.032,.038),smoothstep(0.,.35,y));o=vec4(fin(haze(c,D)),1.)*k*.50;return;}
@@ -4946,14 +4984,14 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         const gl = G.gl, N = 512, sheet = 2048, unit = n => gl.TEXTURE0 + G.units.indexOf(n), step = (f, paint) => { if (paint) rkStep(G, q, f); else G.todo.push(f); }, mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }); let fbo, tiles, front, cv;
         const own = (name, kind) => { const t = gl.createTexture(); q.tex.push([name, kind, t]); gl.activeTexture(unit(name)); gl.bindTexture(kind, t); return t; }; q.enter = () => q.tex.forEach(([n, kind, t]) => { gl.activeTexture(unit(n)); gl.bindTexture(kind, t); });
         const draw = (target, w, h, prog, set) => { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); target(); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.colorMask(true, true, true, true); gl.useProgram(G.prog[prog].p); if (set) set(G.prog[prog].p); gl.bindVertexArray(G.mesh.whole.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
-        step(() => { fbo = gl.createFramebuffer(); tiles = own('tTown', gl.TEXTURE_2D_ARRAY); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, N, N, P.tiles); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6); });
+        step(() => { fbo = gl.createFramebuffer(); tiles = own('tTown', gl.TEXTURE_2D_ARRAY); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, N, N, P.tiles); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); rglSharp(G, gl.TEXTURE_2D_ARRAY, 6); });
         for (let i = 0; i < P.tiles; i += 2) step(() => [i, i + 1].forEach(l => { if (l < P.tiles) draw(() => gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tiles, 0, l), N, N, P.tile, p => gl.uniform1i(gl.getUniformLocation(p, 'L'), l)); }), true);
-        step(() => { gl.activeTexture(unit('tTown')); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); cv = [mk(sheet, sheet), mk(sheet, sheet)]; const [c, g] = cv.map(q => q.getContext('2d')); g.fillStyle = '#000'; g.fillRect(0, 0, sheet, sheet); G.todo.unshift(...P.sheet(rkBrush(c, g, P.cells, P.seed || 31))); }, true);
+        step(() => { gl.activeTexture(unit('tTown')); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); rglHalf(G, gl.TEXTURE_2D_ARRAY); cv = [mk(sheet, sheet), mk(sheet, sheet)]; const [c, g] = cv.map(q => q.getContext('2d')); g.fillStyle = '#000'; g.fillRect(0, 0, sheet, sheet); G.todo.unshift(...P.sheet(rkBrush(c, g, P.cells, P.seed || 31))); }, true);
         step(() => {
             ['tPaint', 'tMask'].forEach((n, i) => { gl.activeTexture(unit(n)); gl.bindTexture(gl.TEXTURE_2D, G.tex[n] = gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cv[i]); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); });
-            front = own('tFront', gl.TEXTURE_2D); gl.texStorage2D(gl.TEXTURE_2D, 8, gl.RGBA8, sheet, sheet); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6);
+            front = own('tFront', gl.TEXTURE_2D); gl.texStorage2D(gl.TEXTURE_2D, 8, gl.RGBA8, sheet, sheet); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); rglSharp(G, gl.TEXTURE_2D, 6);
         }, true);
-        step(() => { draw(() => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, front, 0), sheet, sheet, 'front'); gl.activeTexture(unit('tFront')); gl.generateMipmap(gl.TEXTURE_2D); ['tPaint', 'tMask'].forEach(n => gl.deleteTexture(G.tex[n])); cv = null; gl.deleteFramebuffer(fbo); }, true);
+        step(() => { draw(() => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, front, 0), sheet, sheet, 'front'); gl.activeTexture(unit('tFront')); gl.generateMipmap(gl.TEXTURE_2D); rglHalf(G, gl.TEXTURE_2D); ['tPaint', 'tMask'].forEach(n => gl.deleteTexture(G.tex[n])); cv = null; gl.deleteFramebuffer(fbo); }, true);
         step(() => [['tSky', P.sky, gl.REPEAT], ['tGlow', P.shine, gl.CLAMP_TO_EDGE]].forEach(([n, make, round]) => { if (!make) return; own(n, gl.TEXTURE_2D); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, make(mk)); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, round); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); }));
         rkLinked(G, q);
     }
@@ -4977,7 +5015,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     }
     // Its light, once, in n steps (rglLoad): the sun's picture; the sky, bit by bit; the light map, in strips.
     function rkLight(G, i, n) {
-        const gl = G.gl, B = G.hall, C = B.day, D = G.day || (G.day = {}), R = B.sun, N = RK_DAY.ways, strips = 6, ways = n - 1 - strips, sun = gl.TEXTURE0 + G.units.indexOf('tSun'), mesh = p => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n); };
+        const gl = G.gl, B = G.hall, C = B.day, D = G.day || (G.day = {}), R = B.sun, N = G.low ? 21 : RK_DAY.ways, strips = 6, ways = n - 1 - strips, sun = gl.TEXTURE0 + G.units.indexOf('tSun'), mesh = p => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n); };
         const frame = rows => { B.sun = R.map((v, k) => rows[k] || v); rglBlock(G, null, B, 1, 1); B.sun = R; }, open = f => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, RG_ATLAS, RG_ATLAS); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.colorMask(true, true, true, true); };
         if (!i) {
             if (!D.sun) { D.sun = rkDeep(G, rglDepth(G, 'tSun', RK_DAY.sun)); D.men = rkDeep(G, rglDepth(G, 'tMen', RK_DAY.men)); } gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sun.t); frame({}); rkShade(G, D.sun, RK_DAY.sun);
@@ -4996,7 +5034,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     }
     // Before a frame: where on the sun's picture everybody is, those in sight and near first; then their pictures.
     function rkAim(G, view) {
-        const R = G.hall.sun, o = G.body && G.body.rows, n = view.bodies && G.body.ready ? Math.min(16, G.body.many || 0) : 0, at = p => [8, 9].map(k => R[k][0] * p[0] + R[k][1] * p[1] + R[k][2] * p[2] + R[k][3]), side = k => 1 / (Math.hypot(R[k][0], R[k][1], R[k][2]) * RK_DAY.wide);
+        const R = G.hall.sun, o = G.body && G.body.rows, n = view.bodies && G.body.ready && !G.low ? Math.min(16, G.body.many || 0) : 0, at = p => [8, 9].map(k => R[k][0] * p[0] + R[k][1] * p[1] + R[k][2] * p[2] + R[k][3]), side = k => 1 / (Math.hypot(R[k][0], R[k][1], R[k][2]) * RK_DAY.wide);
         for (let i = 0; i < n; i++) { const k = i * RBL_WIDE * 4, hip = o[k + 10] || o[k + 8] || o[k + 9] ? [0, 4, 8].map(j => 0.95 * o[k + j + 2] - 0.01 * o[k + j + 1] + o[k + j + 3]) : [o[k + 228], o[k + 229], 0.4], q = at(hip); R[13 + (i >> 1)].splice(i & 1 ? 2 : 0, 2, ...q); }
         R[11][0] = n; R[11][1] = side(8); R[11][2] = side(9);
     }
@@ -5017,7 +5055,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         const gl = G.gl, B = G.hall; if (!B.cuts.length) return; if (!B.fenced) { rglMesh(G, 'cuts', B.cuts, [[0, 3], [1, 3], [2, 1], [3, 2], [4, 2]]); B.fenced = true; }
         gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use(B.cut, 'cuts'); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.cuts.n); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     }
-    // G.blaze, G.booms: what burns and what has just blown up besides (range-blast.js); an office PC gets fewer lobes.
+    // G.blaze, G.booms: what burns and what has just blown up besides (range-blast.js); a slow PC gets fewer lobes.
     function rkGlow(G, use) {
         const gl = G.gl, at = G.spots || (G.spots = { Fi: gl.getUniformLocation(G.prog.flame.p, 'Fi'), Bo: gl.getUniformLocation(G.prog.boom.p, 'Bo') }), own = G.hall.fires, F = own.concat((G.blaze || []).slice(own.length - 24)), B = (G.booms || []).filter(b => b[4] < 2.8).slice(-4);
         if (F.length) { use('flame', 'whole'); gl.uniform4fv(at.Fi, F.flat()); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, F.length * 4); }
@@ -5304,9 +5342,9 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     const RTL_SRC = {
         tile: rkTiles(['tarmac', 'pave', 'brick', 'concrete', 'plaster', 'shutter', 'boards', 'rubble', 'metal', 'cloth', 'glass', 'link'].map(k => RKL_TILE[k])),
         town: [RKL_VERT, rkLook({ floor: `// Wet ground: puddles by a slow noise, in them the lamps, and both sides of the street.
-  if(N.z>.7&&K.w<1.5){float w=smoothstep(.44,.60,textureLod(tTown,vec3(P.xy*.034+.13,0.),3.5).a)*(K.w<.5?1.:.5),g=mix(.30,1.,w);a*=mix(1.,.52,w);c=a*l;vec3 R=reflect(-V,normalize(vec3((vec2(t.a,t.g*2.)-.5)*mix(.12,.03,w),1.)));
+  if(N.z>.7&&K.w<1.5){float w=smoothstep(.44,.60,textureLod(tTown,vec3(P.xy*.034+.13,0.),3.5).a)*(K.w<.5?1.:.5),g=mix(.30,1.,w);a*=mix(1.,.52,w);c=a*l+F*w*l*.16;if(HI==1){vec3 R=reflect(-V,normalize(vec3((vec2(t.a,t.g*2.)-.5)*mix(.12,.03,w),1.)));
    float s=((R.y>0.?30.:11.)-P.y)/(abs(R.y)<1e-3?1e-3:R.y);vec2 h=vec2(P.x+R.x*s,R.z*s);vec3 e=textureLod(tGlow,vec2((h.x+3.)/70.,(R.y>0.?.5:0.)+clamp(1.-h.y/8.,.02,.98)*.5),mix(3.6,2.,w)).rgb;e*=e*smoothstep(8.,6.,h.y);
-   s=(5.35-P.z)/max(R.z,.02);float m=texture(tGrid,(P.xy+R.xy*s-hall.xy)/hall.zw).g;c+=F*g*(e*3.4+vec3(1.,.78,.50)*m*m*1.6+vec3(.026,.033,.045));}
+   s=(5.35-P.z)/max(R.z,.02);float m=texture(tGrid,(P.xy+R.xy*s-hall.xy)/hall.zw).g;c+=F*g*(e*3.4+vec3(1.,.78,.50)*m*m*1.6+vec3(.026,.033,.045));}}
   else` })],
         sky: rkSky(` // Dark overhead, a dirty glow low down, most of it where the town burns; clouds with the moon behind them.
  vec3 c=mix(vec3(.062,.052,.052),vec3(.021,.030,.046),smoothstep(0.,.30,h));c=mix(c,vec3(.007,.010,.018),smoothstep(.25,.95,h));vec2 w=normalize(d.xy+1e-5);
@@ -5935,18 +5973,18 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec4 q=texture(tLight,U);q*=
  vec2 z=floorUV.xy+hall.zw*floorUV.zw;if(U.x<z.x&&U.y<z.y){float k=smoothstep(.015,.11,dot(q.rgb,vec3(.4)));l=l*(.62+.38*N.z)+(Sun[4].rgb*1.1*max(dot(N,vec3(-.95,.24,.18)),0.)+vec3(.060,.085,.125)*max(dot(N,MOON),0.))*k;}
  l*=misc.w;vec4 t=K.w>15.5?texture(tFront,T):texture(tTown,vec3(T,K.w));a=t.rgb*t.rgb*K.rgb;
  if(K.w>15.5)c=a*l*(1.-t.a)+a*t.a*2.1;
- else{bool shiny=K.w>7.5&&K.w<8.5,glass=K.w>9.5&&K.w<10.5;float h=t.a,near=smoothstep(7.,1.,d),g=near>0.?textureLod(tNoise,P*2.9,0.).y:.5,deep=shiny?.004:K.w>11.5&&K.w<12.5?.05:.022;
-  if(K.w>3.5&&K.w<4.5){float e=.80-.30*smoothstep(.42,.72,textureLod(tNoise,vec3(P.xy*.030+3.7,P.z*.042),0.).y),m=smoothstep(e,e+.014,h+.03*(g-.5)*near);a*=1.-.34*smoothstep(e-.05,e,h);h=.7-.45*m;if(m>0.){vec4 s=textureLod(tTown,vec3(T*1.2,2.),log2(max(d*.75,1.)));a=mix(a,(.35+.65*K.rgb)*s.rgb*s.rgb*vec3(.92,.80,.66)*.80,m);h+=.4*s.a*m;}}
-  if(!glass)n=slope(P,N,h+.35*(g-.5)*near,deep);a*=1.+1.1*(g-.5)*near;l*=clamp(1.+1.25*dot(n-N,vec3(-.42,-.12,.90)),.35,1.8);c=a*l;
-  if(shiny||glass){vec3 R=reflect(-V,n);float F=.03+.97*pow(clamp(1.-dot(n,V),0.,1.),5.);c+=dusk(normalize(vec3(R.xy,abs(R.z)+.05)))*F*(glass?.8:.45*t.a)*smoothstep(0.,.12,dot(l,vec3(.5)));}}
+ else{bool shiny=K.w>7.5&&K.w<8.5,glass=K.w>9.5&&K.w<10.5;float h=t.a,near=HI==1?smoothstep(7.,1.,d):0.,g=near>0.?textureLod(tNoise,P*2.9,0.).y:.5,deep=shiny?.004:K.w>11.5&&K.w<12.5?.05:.022;
+  if(HI==1&&K.w>3.5&&K.w<4.5){float e=.80-.30*smoothstep(.42,.72,textureLod(tNoise,vec3(P.xy*.030+3.7,P.z*.042),0.).y),m=smoothstep(e,e+.014,h+.03*(g-.5)*near);a*=1.-.34*smoothstep(e-.05,e,h);h=.7-.45*m;if(m>0.){vec4 s=textureLod(tTown,vec3(T*1.2,2.),log2(max(d*.75,1.)));a=mix(a,(.35+.65*K.rgb)*s.rgb*s.rgb*vec3(.92,.80,.66)*.80,m);h+=.4*s.a*m;}}
+  if(HI==1&&!glass)n=slope(P,N,h+.35*(g-.5)*near,deep);a*=1.+1.1*(g-.5)*near;l*=clamp(1.+1.25*dot(n-N,vec3(-.42,-.12,.90)),.35,1.8);c=a*l;
+  if(HI==1&&(shiny||glass)){vec3 R=reflect(-V,n);float F=.03+.97*pow(clamp(1.-dot(n,V),0.,1.),5.);c+=dusk(normalize(vec3(R.xy,abs(R.z)+.05)))*F*(glass?.8:.45*t.a)*smoothstep(0.,.12,dot(l,vec3(.5)));}}
  // The lighthouse's beam, as beam() has it for ground and sea, but with three looks and no loop: that is much cheaper here.
- {vec2 e=P.xy-LT.xy;float r=dot(e,e),k=dot(e,vec2(Sun[1].w,Sun[2].w));if(k*k>.990*r&&r>49.){r=sqrt(r);vec3 L=(LT-P)/r,q=P+N*.1+L*.5;k=smoothstep(.9950,.9993,abs(k)/r)*smoothstep(7.,13.,r)*(.35+.65/(1.+r*.04));vec2 h=texelFetch(tGrid,ivec2((q.xy-hall.xy)*8.),0).rg*8.;if(q.z<h.x-.05||h.y>q.z+.05||(h.y>.1&&q.z>h.y&&q.z<h.y+1.5))k=0.;q+=L*1.6;if(q.z<top(q.xy)-.05)k=0.;q+=L*3.;if(q.z<top(q.xy)-.05)k=0.;c+=a*vec3(.62,.70,.78)*k*max(dot(n,normalize(L)),0.)*2.4;}}
+ if(HI==1){vec2 e=P.xy-LT.xy;float r=dot(e,e),k=dot(e,vec2(Sun[1].w,Sun[2].w));if(k*k>.990*r&&r>49.){r=sqrt(r);vec3 L=(LT-P)/r,q=P+N*.1+L*.5;k=smoothstep(.9950,.9993,abs(k)/r)*smoothstep(7.,13.,r)*(.35+.65/(1.+r*.04));vec2 h=texelFetch(tGrid,ivec2((q.xy-hall.xy)*8.),0).rg*8.;if(q.z<h.x-.05||h.y>q.z+.05||(h.y>.1&&q.z>h.y&&q.z<h.y+1.5))k=0.;q+=L*1.6;if(q.z<top(q.xy)-.05)k=0.;q+=L*3.;if(q.z<top(q.xy)-.05)k=0.;c+=a*vec3(.62,.70,.78)*k*max(dot(n,normalize(L)),0.)*2.4;}}
  if(flash.w>0.)c+=spark(P,n,a);o=vec4(fin(mist(c,V,d)),1);}`],
         // Cut-outs: nets, washing, grass and leaves, their light worked out at their corners. Where others have their light: how far the wind moves this corner, and when.
         icut: [RI_CUT, `uniform sampler2D tFront;in vec3 L;in vec4 H;in vec2 T;flat in vec4 K;
-void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.);if(k<.06)discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
+void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.);if(k<EDGE(.06))discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
         inet: [RI_CUT, `uniform sampler2DArray tTown;in vec3 L;in vec4 H;in vec2 T;flat in vec4 K;
-void main(){vec4 t=texture(tTown,vec3(T,K.w));float k=mix(clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.),t.a*1.2,smoothstep(4.,11.,H.w));if(k<.06)discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
+void main(){vec4 t=texture(tTown,vec3(T,K.w));float k=mix(clamp((t.a-.45)/max(fwidth(t.a),.04)+.5,0.,1.),t.a*1.2,smoothstep(4.,11.,H.w));if(k<EDGE(.06))discard;o=vec4(fin(t.rgb*t.rgb*K.rgb*L*exp(-H.w*La[0].w)+H.rgb),k);}`],
         // The ground: turf, trodden earth, sand, road and setts, each up to where it stands higher than the next; puddles and wet sand with the sky and the lamps in them. tGlow: riShine's three maps.
         iland: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=3) in vec2 l;out vec3 P,N;out vec2 U;void main(){P=p;N=n;U=l;gl_Position=M*vec4(p,1);}', RI_WORLD + `in vec3 P,N;in vec2 U;
 void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=clamp((P.xy-hall.xy)/hall.zw,.002,.998);vec3 g=texture(tGlow,vec2(m.x,m.y/3.)).rgb,e=texture(tGlow,vec2(m.x,(m.y+1.)/3.)).rgb;
@@ -5959,27 +5997,27 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=clamp((P.xy-hall.xy)/
  k=smoothstep(.42,.58,g.r+(r.a-.5)*.35+(n1-.5)*.42);a=mix(a,r.rgb*r.rgb*(.78+.5*n2),k);h=mix(h,r.a,k);z=mix(z,.010,k);
  k=smoothstep(.44,.56,g.b+(b.a-.5)*.30+(n1-.5)*.2);a=mix(a,b.rgb*b.rgb*(.80+.4*n1),k);h=mix(h,b.a,k);z=mix(z,.020,k);
  float w=smoothstep(.46,.66,e.g+.55*(n1-.5)-.30*(h-.5))*smoothstep(.2,.6,max(g.r,g.b)),wet=max(w,sand*smoothstep(.10,-.45,P.z+.12*(n1-.5))),damp=max(wet,.45*g.b*smoothstep(.45,.7,n2)),near=smoothstep(6.,1.,d);
- if(near>0.){float q=textureLod(tNoise,P*3.1,0.).y-.5;a*=1.+1.1*q*near;h+=.3*q*near;}vec3 n=slope(P,N,h,z*(1.-w)),q=(l.rgb+Sun[6].rgb*l.a*Air.x)*misc.w,c;a*=1.-.50*damp;c=a*q*clamp(1.+1.5*dot(n-N,vec3(-.60,-.10,.70)),.30,1.9);
- if(wet>.05){vec3 R=reflect(-V,normalize(mix(n,N,w)+vec3((no(P.xy*3.+eye.w*.25)-.5)*.05*w,0.,0.)));R.z=abs(R.z)+.01;float F=(.03+.97*pow(clamp(1.-dot(N,V),0.,1.),5.))*mix(.35*wet,1.,w),x=1.;for(int i=1;i<7;i++){float t=.45*float(i*i);if(P.z+R.z*t<top(P.xy+R.xy*t)){x=.12;break;}}
+ if(HI==1&&near>0.){float q=textureLod(tNoise,P*3.1,0.).y-.5;a*=1.+1.1*q*near;h+=.3*q*near;}vec3 n=HI==1?slope(P,N,h,z*(1.-w)):N,q=(l.rgb+Sun[6].rgb*l.a*Air.x)*misc.w,c;a*=1.-.50*damp;c=a*q*clamp(1.+1.5*dot(n-N,vec3(-.60,-.10,.70)),.30,1.9);
+ if(HI==1&&wet>.05){vec3 R=reflect(-V,normalize(mix(n,N,w)+vec3((no(P.xy*3.+eye.w*.25)-.5)*.05*w,0.,0.)));R.z=abs(R.z)+.01;float F=(.03+.97*pow(clamp(1.-dot(N,V),0.,1.),5.))*mix(.35*wet,1.,w),x=1.;for(int i=1;i<7;i++){float t=.45*float(i*i);if(P.z+R.z*t<top(P.xy+R.xy*t)){x=.12;break;}}
   vec2 y=(P.xy+R.xy*(3.2/max(R.z,.04))-hall.xy)/hall.zw,o2=y.x>0.&&y.x<1.&&y.y>0.&&y.y<1.?textureLod(tGlow,vec2(y.x,(y.y+2.)/3.),mix(2.5,.0,w)).rg:vec2(0);c+=(dusk(normalize(R))*x+vec3(1.,.77,.50)*o2.r*o2.r*4.+Sun[6].rgb*o2.g*o2.g*Air.x*5.)*F;}
- float t=beam(P,6);if(t>0.)c+=a*t*vec3(.62,.70,.78)*1.5;
+ float t=HI==1?beam(P,6):0.;if(t>0.)c+=a*t*vec3(.62,.70,.78)*1.5;
  if(flash.w>0.)c+=spark(P,n,a);o=vec4(fin(mist(c,V,d)),1);}`],
         // The sea: a swell of eight waves, each bending the next, the sky and the lights in it, foam where it meets the shore; still inside the harbour.
         isea: [RGL_HEAD + `layout(location=0) in vec3 p;out vec3 P;void main(){P=vec3(hall.xy+hall.zw*.5+p.xy*310.,${RI_SEA.toFixed(2)});gl_Position=M*vec4(P,1);}`, RI_WORLD + `in vec3 P;
 void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.zw;float sh=1.,still=1.;bool in_=m.x>0.&&m.x<1.&&m.y>0.&&m.y<1.;if(in_)sh=1.-textureLod(tGlow,vec2(m.x,(m.y+1.)/3.),0.).r;if(P.x>10.&&P.x<22.4&&P.y>.8)still=.22;
- vec2 q=P.xy,s=vec2(0);float f=.55,w=.55,t=eye.w;for(int i=0;i<8;i++){float a=float(i)*2.4+3.5;vec2 D=vec2(cos(a),sin(a));float x=dot(D,q)*f+t*(.5+.9*sqrt(f)),y=exp(sin(x)-1.)*cos(x)*w*exp(-d*f*.0075);s+=D*y*f;q-=D*y*.7;f*=1.55;w*=.63;}
+ vec2 q=P.xy,s=vec2(0);float f=.55,w=.55,t=eye.w;for(int i=0;i<(HI==1?8:4);i++){float a=float(i)*2.4+3.5;vec2 D=vec2(cos(a),sin(a));float x=dot(D,q)*f+t*(.5+.9*sqrt(f)),y=exp(sin(x)-1.)*cos(x)*w*exp(-d*f*.0075);s+=D*y*f;q-=D*y*.7;f*=1.55;w*=.63;}
  vec3 n=normalize(vec3(-s*still*.75,1.)),R=reflect(-V,n);R.z=abs(R.z)+.02;R=normalize(R);float F=1.-max(dot(n,V),.03);F*=F*F*F*F;F=.02+.80*F;
  vec3 c=mix(vec3(.0045,.0125,.0175),vec3(.010,.026,.027),smoothstep(.55,.05,sh))+dusk(R)*F;float x=dot(R,MOON);if(x>.9)c+=vec3(.55,.66,.80)*pow(x,220.)*1.6;
- vec2 y=(P.xy+R.xy*(3.7/max(R.z,.05))-hall.xy)/hall.zw;if(d<60.&&y.x>0.&&y.x<1.&&y.y>0.&&y.y<1.){vec2 l=textureLod(tGlow,vec2(y.x,(y.y+2.)/3.),0.).rg;l*=l;c+=(vec3(1.,.77,.50)*l.r*5.+Sun[6].rgb*l.g*Air.x*6.)*(F+.06);}
+ vec2 y=(P.xy+R.xy*(3.7/max(R.z,.05))-hall.xy)/hall.zw;if(HI==1&&d<60.&&y.x>0.&&y.x<1.&&y.y>0.&&y.y<1.){vec2 l=textureLod(tGlow,vec2(y.x,(y.y+2.)/3.),0.).rg;l*=l;c+=(vec3(1.,.77,.50)*l.r*5.+Sun[6].rgb*l.g*Air.x*6.)*(F+.06);}
  float k=sh*6.-.25,z=no(P.xy*3.4+vec2(t*.10,-t*.07)),e=smoothstep(.62,.90,length(s)*.8)*smoothstep(.55,.7,z)*.5*smoothstep(80.,20.,d);if(in_){k+=.45*sin(t*.55+no(P.xy*.6)*9.);e=max(e,smoothstep(.75,.10,k)*smoothstep(.38,.62,z)+smoothstep(.16,.0,abs(k-1.35))*smoothstep(.52,.66,z)*.7);}e*=mix(.35,1.,still);
  c=mix(c,vec3(.62,.66,.68)*(vec3(.10,.10,.12)+(in_?lightAt(P.xy)*.65:vec3(.05))),clamp(e,0.,.75));
- float b=beam(P,0);if(b>0.)c+=b*(vec3(.02,.03,.035)+vec3(.5,.6,.7)*pow(max(dot(R,normalize(LT-P)),0.),12.)*.5);o=vec4(fin(mist(c,V,d)),1);}`],
+ float b=HI==1?beam(P,0):0.;if(b>0.)c+=b*(vec3(.02,.03,.035)+vec3(.5,.6,.7)*pow(max(dot(R,normalize(LT-P)),0.),12.)*.5);o=vec4(fin(mist(c,V,d)),1);}`],
         // Behind it all: stars where it is dark, the moon, thin clouds lit from below in the west, far land. Each only worked out where it can be.
         isky: [RKL_WHOLE, RI_DUSK + 'uniform sampler2D tSky;' + RKL_NOISE + `void main(){vec3 d=normalize(fw.xyz*fw.w+rt.xyz*(gl_FragCoord.x-rt.w*.5)+up.xyz*(gl_FragCoord.y-up.w*.5));float w=.5+.5*dot(normalize(d.xy+1e-5),vec2(-.966,.258)),w4=w*w*w*w;vec3 far=mix(vec3(.040,.044,.068),vec3(.250,.115,.070),w4);
  if(d.z<-.004){o=vec4(fin(far),1);return;}float h=max(d.z,0.),k=w*w*w,m=dot(d,MOON);vec3 c=dusk(d);vec2 v=vec2(dot(d.xy,vec2(.26,.97)),dot(d.xy,vec2(-.97,.26)))/(h+.15);
  // Clouds: long rags across the wind, their undersides red in the west.
  float n=G(vec2(v.x*.50,v.y*1.35+eye.w*.003),3.);n=n*.50+G(vec2(v.x*1.7+3.,v.y*4.6+n*3.),7.)*.32+G(vec2(v.x*6.,v.y*13.+n*5.),5.)*.18;float cl=smoothstep(.485,.625,n)*smoothstep(.0,.06,h)*.92;
- if(h>.10){vec2 u=d.xy/(1.+d.z)*70.,i=floor(u),j=fract(u)-.5;float r=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);if(r>.90){float x=fract(r*91.7),y=fract(r*37.3);c+=vec3(.75,.83,1.)*smoothstep(.10+.06*x,.0,length(j-.6*(vec2(x,y)-.5)))*(.25+1.1*x*x)*(.8+.2*sin(eye.w*(1.+3.*y)+r*90.))*smoothstep(.10,.45,h)*(1.-.9*k)*(1.-cl);}}
+ if(HI==1&&h>.10){vec2 u=d.xy/(1.+d.z)*70.,i=floor(u),j=fract(u)-.5;float r=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);if(r>.90){float x=fract(r*91.7),y=fract(r*37.3);c+=vec3(.75,.83,1.)*smoothstep(.10+.06*x,.0,length(j-.6*(vec2(x,y)-.5)))*(.25+1.1*x*x)*(.8+.2*sin(eye.w*(1.+3.*y)+r*90.))*smoothstep(.10,.45,h)*(1.-.9*k)*(1.-cl);}}
  if(m>.6){vec3 a=normalize(cross(MOON,vec3(0,0,1))),b=cross(a,MOON);vec2 e=vec2(dot(d,a),dot(d,b))/.030;float q=length(e);c+=vec3(.55,.66,.85)*(pow(m,900.)*.22+pow(m,60.)*.050+pow(m,9.)*.020);if(q<1.05)c=mix(c,vec3(.80,.86,.92)*(.62+.55*G(e*2.1+5.,2.))*1.15,smoothstep(1.03,.95,q)*(1.-.7*cl));}
  vec3 under=mix(vec3(.80,.27,.120),vec3(.200,.112,.110),smoothstep(.04,.30,h));c=mix(c,mix(vec3(.022,.026,.043)+vec3(.10,.12,.15)*(m>0.?pow(m,14.):0.),mix(under,under*.35,smoothstep(.56,.76,n)),k)*(.75+.5*n),cl*mix(.70,.88,k));
  if(h<.35){float g=dot(normalize(d.xy+1e-5),vec2(.985,-.17));if(g>.8)c+=vec3(.24,.080,.020)*pow(g,30.)*exp(-h*16.)*(.8+.2*Air.x);vec4 s=textureLod(tSky,vec2(atan(d.x,d.y)*.15915+.5,1.-clamp(h*2.9,.01,1.)),0.);c=mix(c,s.rgb*s.rgb,s.a);c=mix(c,far,smoothstep(.030,-.004,d.z)*.70);}
@@ -5999,7 +6037,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         use('iland', 'land'); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.land.n); use('isea', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(false); use('isky', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
         gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('icut', 'cuts'); gl.drawArrays(gl.TRIANGLES, 0, B.nets); use('inet', 'cuts'); gl.drawArrays(gl.TRIANGLES, B.nets, G.mesh.cuts.n - B.nets); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     }
-    function riGlow(G, use, cam) { const gl = G.gl; rkGlow(G, use, cam); use('ibeam', 'whole'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 2); use('ieye', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+    function riGlow(G, use, cam) { const gl = G.gl; rkGlow(G, use, cam); if (G.low) return; use('ibeam', 'whole'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 2); use('ieye', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); }
     Object.assign(RK_PLACES.isle, { build: riBuild, marks: riMarks, src: RI_SRC, tile: 'itile', tiles: 16, cells: RI_CELL, sheet: riSheet, sky: riSky, shine: riShine });
 
     // ═══════════════════════════════════════════════════════════════════
@@ -6376,11 +6414,12 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         yard: [RKL_VERT, `uniform sampler2DArray tTown;uniform sampler2D tFront;in vec3 P,N;in vec2 U,T;flat in vec4 K;
 ` + RWL_SKY + RWL_MEET + `void main(){vec4 t=K.w<15.5?texture(tTown,vec3(T,K.w)):texture(tFront,T);vec3 a=t.rgb*t.rgb*K.rgb,V=eye.xyz-P,n=N;float d=length(V);V/=d;
  // Ribs and boards bend the light: the fourth number of their tile is a slope along its width.
- if((K.w>3.5&&K.w<5.5)||(K.w>12.5&&K.w<13.5)){vec3 x=dFdx(P),y=dFdy(P);vec2 u=dFdx(T),v=dFdy(T);vec3 r=x*v.y-y*u.y;r*=sign(u.x*v.y-u.y*v.x);n=normalize(N-normalize(r+vec3(1e-9))*(t.a-.5)*1.5);}
+ if(HI==1&&((K.w>3.5&&K.w<5.5)||(K.w>12.5&&K.w<13.5))){vec3 x=dFdx(P),y=dFdy(P);vec2 u=dFdx(T),v=dFdy(T);vec3 r=x*v.y-y*u.y;r*=sign(u.x*v.y-u.y*v.x);n=normalize(N-normalize(r+vec3(1e-9))*(t.a-.5)*1.5);}
  vec4 q=texture(tLight,U);q*=q*4.;float open=min(q.a*2.6,1.),ks=max(dot(n,Sun[0].xyz),0.),s=0.,nv=max(dot(N,V),0.),F=.04+.96*pow(1.-nv,5.);
  if(dot(N,Sun[0].xyz)>-.35&&ks>0.){vec3 w=sunOf(P+N*.02);s=sunBy(w);if(s>0.)s*=menBy(w);}
  vec3 sun=Sun[4].rgb*s,l=q.rgb*(1.+.45*dot(n-N,vec3(-.3,-.55,.6))),c;
  if(K.w>15.5)c=a*(l+sun*ks)*(1.-t.a)+a*t.a*2.1;
+ else if(HI==0){c=a*(l+sun*ks);if(K.w<.5&&N.z>.7)c*=mix(1.,.62,smoothstep(.60,.68,textureLod(tTown,vec3(P.yx*.043+.6,0.),3.).a));else if(K.w>9.5&&K.w<10.5)c+=F*vec3(.30,.36,.44)*open;}
  else if(N.z>.7&&(K.w<1.5||K.w>13.5)){
   // The ground: lighter and darker in wide patches; in its hollows water, that mirrors the sky.
   vec3 m=textureLod(tTown,vec3(P.xy*.031+.21,0.),3.5).rgb;float g=textureLod(tTown,vec3(P.yx*.043+.6,0.),3.).a,w=K.w<.5?smoothstep(.605,.66,g+.05*(t.g-.5))*step(.35,open):0.;a*=.55+.85*m.g;a*=mix(1.,.45,smoothstep(.55,.64,g)*step(K.w,.5)*open);c=a*(l+sun*ks);vec3 R=reflect(-V,normalize(vec3((t.rg-.5)*.02,1.)));
@@ -6390,17 +6429,17 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
  o=vec4(fin(haze(c*misc.w,d)),1);}`],
         // Paint on the ground and on walls; over a container's ribs it bends as they do (W: how many ribs along).
         yardmark: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;out vec3 P,T;out float W;void main(){P=p;T=n;W=m;gl_Position=M*vec4(p,1);}', `uniform sampler2D tFront;in vec3 P,T;in float W;void main(){vec4 s=texture(tFront,T.xy);float a=s.a,x=fract(W);if(a<.01)discard;vec3 n=T.z>1.5?vec3(cos(T.z-2.),sin(T.z-2.),0.):vec3(0,0,1),N=n;float shade=1.;
- if(W>.5){float far=smoothstep(.5,.15,fwidth(W));n=normalize(N+far*vec3(N.y,-N.x,0.)*-(.75*smoothstep(.74,.79,x)*smoothstep(1.02,.97,x)-.75*smoothstep(.24,.29,x)*smoothstep(.52,.47,x)));shade=1.-.20*far*smoothstep(.46,.52,x)*smoothstep(.80,.74,x);}
+ if(HI==1&&W>.5){float far=smoothstep(.5,.15,fwidth(W));n=normalize(N+far*vec3(N.y,-N.x,0.)*-(.75*smoothstep(.74,.79,x)*smoothstep(1.02,.97,x)-.75*smoothstep(.24,.29,x)*smoothstep(.52,.47,x)));shade=1.-.20*far*smoothstep(.46,.52,x)*smoothstep(.80,.74,x);}
  vec3 l=mapAt(P.xy+.5*N.xy);float k=dot(n,Sun[0].xyz);if(k>0.){vec3 q=sunOf(P+N*.02);k*=sunBy(q);if(k>0.)k*=menBy(q);l+=Sun[4].rgb*k;}o=vec4(fin(haze(s.rgb*s.rgb*l*shade*misc.w,distance(eye.xyz,P)))*a,a);}`],
         // Weeds: cut out, the light through them.
-        yardcut: [RKL_VERT, `uniform sampler2D tFront;in vec3 P,N;in vec2 U,T;flat in vec4 K;void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.05)+.5,0.,1.);if(k<.05)discard;vec3 q=sunOf(P+vec3(0,0,.04));float s=sunBy(q);if(s>0.)s*=menBy(q);vec3 a=t.rgb*t.rgb*K.rgb,c=a*(mapAt(P.xy)*1.1+Sun[4].rgb*s*.62)*misc.w;o=vec4(fin(haze(c,distance(eye.xyz,P))),k);}`],
+        yardcut: [RKL_VERT, `uniform sampler2D tFront;in vec3 P,N;in vec2 U,T;flat in vec4 K;void main(){vec4 t=texture(tFront,T);float k=clamp((t.a-.45)/max(fwidth(t.a),.05)+.5,0.,1.);if(k<EDGE(.05))discard;vec3 q=sunOf(P+vec3(0,0,.04));float s=sunBy(q);if(s>0.)s*=menBy(q);vec3 a=t.rgb*t.rgb*K.rgb,c=a*(mapAt(P.xy)*1.1+Sun[4].rgb*s*.62)*misc.w;o=vec4(fin(haze(c,distance(eye.xyz,P))),k);}`],
         // Late light: warm round the sun, blue overhead, long thin clouds and a few heaped ones, lit from its side.
         yardsky: [RKL_WHOLE, `uniform sampler2D tSky;${RKL_NOISE}
-` + RWL_SKY + `void main(){vec3 d=normalize(fw.xyz*fw.w+rt.xyz*(gl_FragCoord.x-rt.w*.5)+up.xyz*(gl_FragCoord.y-up.w*.5));float h=max(d.z,0.),m=max(dot(d,Sun[0].xyz),0.);vec3 c=skyOf(d);
- vec2 q=d.xy/(h+.20),w=normalize(Sun[0].xy);vec2 r=vec2(dot(q,vec2(.94,.34)),dot(q,vec2(-.34,.94)));float n=G(vec2(r.x*.7,r.y*2.6)+eye.w*.002,3.)*.65+G(vec2(r.x*2.,r.y*6.)+4.,9.)*.35,k=smoothstep(.50,.72,n)*smoothstep(.02,.20,h);
+` + RWL_SKY + `void main(){vec3 d=normalize(fw.xyz*fw.w+rt.xyz*(gl_FragCoord.x-rt.w*.5)+up.xyz*(gl_FragCoord.y-up.w*.5));float h=max(d.z,0.),m=max(dot(d,Sun[0].xyz),0.),z=0.;vec3 c=skyOf(d);
+ if(HI==1){vec2 q=d.xy/(h+.20),w=normalize(Sun[0].xy);vec2 r=vec2(dot(q,vec2(.94,.34)),dot(q,vec2(-.34,.94)));float n=G(vec2(r.x*.7,r.y*2.6)+eye.w*.002,3.)*.65+G(vec2(r.x*2.,r.y*6.)+4.,9.)*.35,k=smoothstep(.50,.72,n)*smoothstep(.02,.20,h);
  c=mix(c,vec3(.92,.86,.80)+vec3(1.,.62,.32)*pow(m,4.)*.6,k*.62);
- float b=G(q*1.5+vec2(eye.w*.004,3.),6.)*.62+G(q*4.4+8.,12.)*.38,e=G((q+w*.16)*1.5+vec2(eye.w*.004,3.),6.)*.62+G((q+w*.16)*4.4+8.,12.)*.38,z=smoothstep(.545,.63,b)*smoothstep(.03,.12,h)*smoothstep(1.,.45,h);
- vec3 lit=mix(vec3(.50,.54,.61),vec3(1.12,.98,.84),clamp((b-e)*7.+.55,0.,1.))+vec3(1.,.6,.3)*pow(m,6.)*.5;c=mix(c,lit,z*.9);
+ float b=G(q*1.5+vec2(eye.w*.004,3.),6.)*.62+G(q*4.4+8.,12.)*.38,e=G((q+w*.16)*1.5+vec2(eye.w*.004,3.),6.)*.62+G((q+w*.16)*4.4+8.,12.)*.38;z=smoothstep(.545,.63,b)*smoothstep(.03,.12,h)*smoothstep(1.,.45,h);
+ vec3 lit=mix(vec3(.50,.54,.61),vec3(1.12,.98,.84),clamp((b-e)*7.+.55,0.,1.))+vec3(1.,.6,.3)*pow(m,6.)*.5;c=mix(c,lit,z*.9);}
  c+=vec3(1.,.86,.64)*(smoothstep(.99935,.9997,m)*5.+pow(m,900.)*.9)*(1.-.8*z);
  vec4 s=textureLod(tSky,vec2(atan(d.x,d.y)*.15915+.5,1.-clamp(h*2.9,.01,1.)),0.);vec3 f=s.rgb*s.rgb;c=mix(c,f*(.9+.5*pow(m,3.)),s.a*step(h,.34));c=mix(c,Air.yzw,smoothstep(.075,-.01,d.z)*.75);o=vec4(fin(c*misc.w),1);}`],
         // The light that falls through the hall's roof, as the dust shows it: a ribbon turned to you for each hole, cut to shape by the sun's own picture. Be: where the hole is, how wide.
@@ -6410,7 +6449,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     // The shafts among what you can see through, besides fires and blasts; the weeds need no more than rkSolid gives them.
     const RW_BEAMS = RW_GAPS.filter(q => q[2] < 0).map(([c, r, s, k]) => { const v = (r + k / 2) / 2, R = RW_HALL; return [R.x0 + R.c * (c + 0.5), R.y + s * R.r * (1 - v), 4.12 + 1.48 * v, 2.5]; });
     function rwGlow(G, use, cam) {
-        rkGlow(G, use, cam); const gl = G.gl, p = G.prog.shaft; if (!p) return; if (p.Be === undefined) p.Be = gl.getUniformLocation(p.p, 'Be');
+        rkGlow(G, use, cam); const gl = G.gl, p = G.prog.shaft; if (!p || G.low) return; if (p.Be === undefined) p.Be = gl.getUniformLocation(p.p, 'Be');
         use('shaft', 'whole'); gl.uniform4fv(p.Be, RW_BEAMS.flat()); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, RW_BEAMS.length);
     }
     Object.assign(RK_PLACES.yard, { build: rwBuild, marks: rwMarks, src: RW_SRC, tile: 'yardtile', tiles: 16, cells: RW_CELL, sheet: rwSheet, sky: rwRound });
@@ -6447,10 +6486,15 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     // ── The floor ─────────────────────────────────────────────────────
     // For somebody on foot; the dead go by rmField (range-climb.js).
     function rmWays(w) {
-        const W = w.W * 2, H = w.H * 2, at = (x, y) => Math.floor(x * 2) + W * Math.floor(y * 2), shut = new Uint8Array(W * H), far = new Int32Array(W * H), flat = new Int32Array(W * H), row = Array.from({ length: 16 }, () => []);
-        // 0 open, 1 shut, 2 something to climb, 3 rubble to walk over.
+        const W = w.W * 2, H = w.H * 2, at = (x, y) => Math.floor(x * 2) + W * Math.floor(y * 2), far = new Int32Array(W * H), flat = new Int32Array(W * H), row = Array.from({ length: 16 }, () => []);
+        // 0 open, 1 shut, 2 something to climb, 3 rubble to walk over: made once for all who walk there, each thing asked only of the squares it can touch.
         const cell = (i, j) => { const x = i / 2 + 0.25, y = j / 2 + 0.25; let k = w.at(i >> 1, j >> 1) === ' ' ? 1 : 0; for (const b of w.solids) { if (k === 1) break; const e = Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))); if (e >= 0.27 || b.lo > 1.7) continue; k = b.h > RG_CLIMB ? 1 : b.kind === 'heap' ? Math.max(k, 3) : 2; } shut[i + W * j] = k; };
-        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) cell(i, j);
+        if (!w.squares || w.squares.of !== w.solids) {
+            const s = new Uint8Array(W * H), to = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * 2))); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (w.at(i >> 1, j >> 1) === ' ') s[i + W * j] = 1;
+            for (const b of w.solids) { if (b.lo > 1.7) continue; for (let j = to(b.y0 - 0.6, H); j <= to(b.y1 + 0.6, H); j++) for (let i = to(b.x0 - 0.6, W); i <= to(b.x1 + 0.6, W); i++) { const e = i + W * j, x = i / 2 + 0.25, y = j / 2 + 0.25; if (s[e] === 1 || Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) >= 0.27) continue; s[e] = b.h > RG_CLIMB ? 1 : b.kind === 'heap' ? Math.max(s[e], 3) : 2; } }
+            w.squares = { of: w.solids, s };
+        }
+        const shut = w.squares.s.slice();
         // Something at (x, y) is gone: only the squares round it are looked at again.
         const redo = (x, y) => { const a = Math.floor(x * 2), b = Math.floor(y * 2); for (let j = Math.max(0, b - 2); j <= Math.min(H - 1, b + 2); j++) for (let i = Math.max(0, a - 2); i <= Math.min(W - 1, a + 2); i++) cell(i, j); };
         // From (x, y) outwards: how far it is from everywhere, climbing dear; low: for one that crawls, dearer still. In a corner your own square counts as shut: it starts from every open one you could touch. more: other places to start from; f: a list of its own to write that to.
@@ -6766,7 +6810,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     // r.nades { n, most }, r.toss { k, t, T, low, kept, live, cook }: the grenades you have, and what your hands do with one (range-ui.js draws that). kept: in the hand without the mouse; live: its lever is to go, or gone; cook: s left in the hand. r.air: those thrown.
     // m.things: { kind: 'barrel' | 'car', i, x, y, yaw, hp, fuse: s left once it burns, gone }.
     // Seconds and metres: pulling the pin, putting it back, the throw, the empty hand down again before your gun comes back; how fast it leaves the hand, overarm and low; how much higher than you look; how long it burns.
-    const RX_NADE = { gets: 3, most: 8, pull: 0.45, safe: 0.4, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 2.2 };
+    const RX_NADE = { gets: 3, most: 8, pull: 0.45, safe: 0.4, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 6 };
     // How far each reaches, what it does in the middle, how much of that to you: next to a car that goes up you are badly hurt, not dead.
     const RX_BLAST = { nade: { r: 5.5, hurt: 340, own: 0.27 }, barrel: { r: 5, hurt: 320, own: 0.27 }, car: { r: 7.5, hurt: 640, own: 0.12 } };
     // What a barrel and a car take, in a bullet's damage; how long a car burns; damage that takes a second off that.
@@ -6882,7 +6926,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         cam.things = m.players.flatMap(q => q.air || []).map(g => ({ mesh: 'nade', p: g.p, m: g.m, s: 1 }));
         if (r.toss && r.toss.k === 'hold') {
             // One that burns: to where it would go off, thrown now.
-            const g = Object.assign(rxAim(r, r.toss.low), {}), hot = r.toss.cook > 0, n = hot ? Math.max(1, Math.round(45 * (r.toss.cook - RX_NADE.throw))) : 100, ink = hot ? [1, 0.42, 0.14] : [0.95, 0.85, 0.3]; let hit = null, down = false; for (let i = 0; i < n && !g.still; i++) { if (rxFly(r, g, 1 / 45) > 0.7) down = true; hit = g.p; if (!down && i > 2 && i % 2 === 0) puffs.push([...g.p, 0.02 + 0.0016 * i, 0.55, 0.62, 0.5, 0, 0, 0, 0, 0]); }
+            const g = Object.assign(rxAim(r, r.toss.low), {}), hot = r.toss.cook > 0, n = hot ? Math.max(1, Math.min(150, Math.round(45 * (r.toss.cook - RX_NADE.throw)))) : 150, ink = hot ? [1, 0.42, 0.14] : [0.95, 0.85, 0.3]; let hit = null, down = false; for (let i = 0; i < n && !g.still; i++) { if (rxFly(r, g, 1 / 45) > 0.7) down = true; hit = g.p; if (!down && i > 2 && i % 2 === 0) puffs.push([...g.p, 0.02 + 0.0016 * i, 0.55, 0.62, 0.5, 0, 0, 0, 0, 0]); }
             if (hit) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832 + t * 0.8; puffs.push([hit[0] + 0.34 * Math.cos(a), hit[1] + 0.34 * Math.sin(a), hit[2] + 0.02, 0.045, ...ink, 0, 0, 0, 0, 0]); }
         }
     }
@@ -6958,20 +7002,24 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
             l.who |= 1 << p.seat; (l.own = l.own || {})[p.seat] = own; if (m.players.every(q => q.state === 'gone' || q.away || rlHad(l, q))) l.lit = 0; rgSay(p, 'lid');
         }
     }
+    // Which of his guns goes for a: the one at slot, else the one he holds, else the first of its kind; null: there is room.
+    const rlOut = (p, a, slot) => { const hip = RG_HIPS.includes(a), same = p.arms.filter(b => !RG_GUNS[b].nade && RG_HIPS.includes(b) === hip), held = p.gun.nade ? p.before : p.arm; return same.includes(p.arms[slot]) ? p.arms[slot] : same.length < (hip ? 1 : rlRoom(p)) ? null : same.includes(held) ? held : same[0]; };
     // Gun a, n rounds in it, into his hands; list: where the one goes whose place it takes: the one at slot, else the one he holds, else the first. His cards count for it. False: not now.
     function rlGun(p, a, n, slot, list) {
         if ((p.toss && p.toss.k === 'throw') || p.phase === 'done') return false; if (p.arms.includes(a)) { p.bag[a] = Math.min(RG_GUNS[a].keep, (p.bag[a] || 0) + n); return true; }
-        const hip = RG_HIPS.includes(a), same = p.arms.filter(b => !RG_GUNS[b].nade && RG_HIPS.includes(b) === hip), out = same.includes(p.arms[slot]) ? p.arms[slot] : same.length < (hip ? 1 : rlRoom(p)) ? null : same.includes(p.arm) ? p.arm : same[0], left = out && rlIn(p, out), held = p.arm === out;
+        const hip = RG_HIPS.includes(a), out = rlOut(p, a, slot), left = out && rlIn(p, out), held = p.arm === out || (p.gun.nade && p.before === out);
         if (out) p.arms = p.arms.map(b => (b === out ? a : b)); else p.arms = p.arms.concat(a); p.guns = p.guns || {}; p.guns[a] = Object.assign({}, RG_GUNS[a]); (p.tuned || []).forEach(f => Object.assign(p.guns[a], f(p.guns[a]))); p.mags[a] = n; p.bag[a] = p.bag[a] || 0; if (!hip || held) rgTake(p, a);
         if (out) { delete p.mags[out]; delete p.guns[out]; if (p.before === out) p.before = a; rlPut(list, 'gun', out, left); } return true;
     }
     // Where what he drops goes: the box or heap beside him, which then stays; else a new one before his feet; are there too many, the nearest.
     function rlHeapAt(m, p) { const all = m.loot.filter(l => l.kind === 'pile' && l.done === undefined && !rlEnds(l)), l = rlClose(m, p)[0] || (all.length < RL_HEAPS ? null : all.sort((a, b) => rlFar(a, p) - rlFar(b, p))[0]); if (l) { l.lasts = 0; return l.goods || (l.goods = []); } const at = rlSpot(m.w, p.x + 0.7 * Math.sin(p.yaw), p.y + 0.7 * Math.cos(p.yaw), p.z) || [p.x, p.y, Math.max(0, p.z)]; return rlLay(m, 'pile', at[0], at[1], { z: at[2], goods: [] }).goods; }
-    // op: ['open'], ['shut']; ['take', id, what, gun, how many (all), slot]; ['drop', what, gun, how many]; ['all']: everything in reach but guns; ['card', which]. True if anything came of it.
+    // op: ['open'], ['shut']; ['take', id, what, gun, how many (all), slot]; ['drop', what, gun, how many]; ['all']: everything in reach but guns; ['use']: what rlOffer says; ['card', which]. True if anything came of it.
     function rlDo(m, p, op) {
-        const [f, ...v] = op; if (f === 'card') return rmPick(p, v[0]); if (f === 'shut') { p.open = 0; return true; } if (!rlAble(p)) return false; if (f === 'open') { p.open = 1; rlLook(m, p); return true; } if (!p.open || p.act && p.act.k !== 'x') return false;
+        const [f, ...v] = op; if (f === 'card') return rmPick(p, v[0]); if (f === 'shut') { p.open = 0; return true; } if (!rlAble(p)) return false; if (f === 'open') { p.open = 1; rlLook(m, p); return true; }
+        if (f === 'use') { const o = !(p.act && p.act.k !== 'x') && rlOffer(m, p), was = p.open; if (!o) return false; p.open = 1; if (o.k === 'open') rlLook(m, p); if (o.k !== 'gun' || rlDo(m, p, ['take', o.l.id, 'gun', o.gun])) rlDo(m, p, ['all', o.k !== 'all']); p.open = was; return true; }
+        if (!p.open || p.act && p.act.k !== 'x') return false;
         const got = [], take = (list, q, most) => { const [k, a, n] = q, g = Math.min(n, most, rlMost(p, k, a) - rlHas(p, k, a)); if (!(g > 0)) return false; rlAdd(p, k, a, g); if (!(q[2] -= g)) list.splice(list.indexOf(q), 1); got.push([k === 'ammo' ? a : k, g]); return true; };
-        if (f === 'all') { for (const l of rlClose(m, p)) for (const list of [l.own && l.own[p.seat], l.goods]) (list || []).slice().forEach(q => { if (q[0] !== 'gun' && (q[0] !== 'ammo' || p.arms.includes(q[1]))) take(list, q, 1e9); }); if (!got.length) rgSay(p, 'full'); }
+        if (f === 'all') { for (const l of rlClose(m, p)) for (const list of [l.own && l.own[p.seat], l.goods]) (list || []).slice().forEach(q => { if (q[0] !== 'gun' && (q[0] !== 'ammo' || p.arms.includes(q[1]))) take(list, q, 1e9); }); if (!got.length && !v[0]) rgSay(p, 'full'); }
         else if (f === 'take') {
             const [id, k, a, n, slot] = v, l = rlClose(m, p).find(l => l.id === id), list = l && [l.own && l.own[p.seat], l.goods].find(q => q && q.some(q => q[0] === k && q[1] === a)); if (!list) return false; const q = list.find(q => q[0] === k && q[1] === a);
             if (k !== 'gun') { if (!take(list, q, n || 1e9)) { rgSay(p, 'full'); return false; } } else { list.splice(list.indexOf(q), 1); const n = l.goods.length; if (!rlGun(p, a, q[2], slot, l.goods)) { list.push(q); return false; } if (l.goods.length > n) l.lasts = 0; got.push([a, 1]); }
@@ -7033,6 +7081,9 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     const rlLeft = (l, p) => !rlHad(l, p) || rlThings(l, p).some(q => q[0] !== 'ammo' || p.arms.includes(q[1]));
     // What E would show him: a box with something for him, or what lies there.
     const rlReach = (m, p) => rlClose(m, p).find(l => rlFor(l, p)) || null, rlGuns = l => l.guns || (l.goods || []).filter(q => q[0] === 'gun').map(q => q[1]);
+    // What E does here, without opening the inventory: a box not looked into yet is opened and its supplies taken; else a gun he has not, and for which of his; else supplies. Told by what his own tab knows of it, so that both sides say the same. A mate who is down comes first.
+    function rlOffer(m, p) { const l = rlReach(m, p); if (!l) return null; if (RL_KINDS[l.kind].box && !rlHad(l, p)) return { l, k: 'open' }; const g = rlGuns(l), gun = g.find(a => !p.arms.includes(a)) || g[0]; return gun ? { l, k: 'gun', gun, out: p.arms.includes(gun) ? null : rlOut(p, gun) } : { l, k: 'all' }; }
+    const rlBusy = (m, p) => m.players.some(q => q !== p && q.state === 'down' && Math.hypot(q.x - p.x, q.y - p.y) < RM_NEAR);
     // A bag is his who walks over it first.
     function rlTake(m, p, l) { const K = RL_KINDS[l.kind], got = rlGive(p, K.share * (m.kind === 'teams' ? 1 : rlPart(p)), K.nades + (l.nades || 0), K.kits + (l.kits || 0)); if (!got) return false; l.who |= 1 << p.seat; l.open = true; rgSay(p, 'got', { kind: l.kind, list: got }); return true; }
 
@@ -7089,7 +7140,10 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
             const mid = Math.hypot((x - X) / u, (y - H / 2) / u), a = Math.min(1, 0.25 + mid / 150) * (1 - 0.6 * r.ads), ink = q.lit > 0 ? I.flare : I.loot; c.globalAlpha = a; rdBox(c, x, y, 11 * u, ink); c.globalAlpha = 1; put(Math.round(Math.hypot(rlFar(q, r), high - r.z)) + ' m', x, y + 21 * u, 13, ink, null, a);
             if (on && x === x0) return; const f = side < 0 ? -1 : 1; if (!on || x !== x0) { c.globalAlpha = a; c.fillStyle = ink; c.beginPath(); c.moveTo(x + f * 12 * u, y - 5 * u); c.lineTo(x + f * 19 * u, y); c.lineTo(x + f * 12 * u, y + 5 * u); c.fill(); c.globalAlpha = 1; }
         });
-        if (l && !m.players.some(q => q !== r && q.state === 'down' && Math.hypot(q.x - r.x, q.y - r.y) < RM_NEAR)) { const t = l.kind === 'pile' ? rlGuns(l).map(a => RG_GUNS[a].name).join(', ') || 'Supplies' : l.kind === 'drop' ? 'Supply drop' : 'Supplies', y = H * 0.64, w = wide(t, 19); if (!S.bag) { put(t, X + 14 * u, y, 19, I.loot); P.cap('E', X - w / 2 - 18 * u, y, 15); } }
+        if (l && !rlBusy(m, r)) {
+            const o = rlOffer(m, r), t = o.k === 'open' ? (l.kind === 'drop' ? 'Open the supply drop' : 'Open the supplies') : o.k === 'gun' ? 'Take ' + RG_GUNS[o.gun].name : 'Take supplies', more = o.k === 'gun' && o.out ? 'for your ' + RG_GUNS[o.out].name : '', y = H * 0.64, w = wide(t, 19);
+            if (!S.bag) { put(t, X + 14 * u, y, 19, I.loot); P.cap('E', X - w / 2 - 18 * u, y, 15); if (more) put(more, X + 14 * u, y + 19 * u, 14, null, null, 0.85); }
+        }
         else if (r.mend || (r.kits && r.kits.n && r.hp < 40 && !r.gun.nade)) { const w = 190 * u, y = H * 0.64, M = r.mend; put(M ? 'Healing' : 'H to put on a healing pack', X, y, M ? 19 : 16, null, null, M ? 1 : 0.85); if (M) { plate(X - w / 2, y + 10 * u, w, 6 * u, 'rgba(255,255,255,.22)'); plate(X - w / 2, y + 10 * u, w * Math.min(1, M.t / M.T), 6 * u, RD_INK.heal); } }
         const g = S.got, t = g ? r.t - g.at : 9; if (t >= 0 && t < 2.6) put(g.list ? g.list.map(([k, n]) => (n === 1 && RG_GUNS[k] && !RG_GUNS[k].nade ? '' : '+' + n + ' ') + (k === 'nade' ? (n > 1 ? 'grenades' : 'grenade') : k === 'kit' ? (n > 1 ? 'healing packs' : 'healing pack') : RG_GUNS[k].name)).join('    ') : 'Your bag is full', X, H * 0.73, 18, g.list ? I.loot : null, null, Math.min(1, t * 9, (2.6 - t) * 3));
         else if (!r.gun.nade && !r.ammo && !(rgLeft(r) > 0)) put('Empty', X, H / 2 + 46 * u, 15, T.hot);
@@ -7438,7 +7492,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     }
 
     // A gun as it lies there: what a mate would hold. Made ahead, for it takes a moment.
-    function rlLies(G, a) { const n = 'mate-' + a; if (!G.arms[n]) { G.arms[n] = 'due'; G.todo.push(() => { if (G.arms[n] !== 'made') rsArm(G, a); }); } return G.arms[n] === 'made' ? n : ''; }
+    function rlLies(G, a) { const n = 'mate-' + a; if (!G.arms[n]) { G.arms[n] = 'due'; G.todo.push(() => { if (G.arms[n] !== 'made') rglLean(G, () => rsArm(G, a)); }); } return G.arms[n] === 'made' ? n : ''; }
     // Everything of the supplies in one picture: the things to cam.things, shadows and glows to puffs, what lies over all else (smoke, sparks) to S.haze.
     function rlPaint(S, G, cam, puffs) {
         const r = S.run, loot = r && r.match && r.match.loot, haze = S.haze = [], things = cam.things || (cam.things = []); if (!loot || !G || !G.hall || G.at !== G.want) return;
@@ -7639,7 +7693,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     Object.assign(SND_KEEP, { snarl: 4, flesh: 4, plate: 3, fall: 3, boom: 3, leak: 3, climb: 3, all: 2, horn: 1, lift: 1, away: 1, begin: 1, heart: 1, ring: 1, bell: 1, timer: 1, nope: 1 }); SND_ROOMS.street = { size: [15, 60, 16], low: 1.5, high: 0.55, wet: 0.55 }; SND_ROOMS.yard = { size: [18, 70, 44], low: 1.1, high: 0.45, wet: 0.4 };
 
     // What is heard first and most, for rgAhead to have ready: [name, how hard].
-    const RH_SOUNDS = [['begin', 1], ['horn', 1], ['groan', 0.33], ['groan', 0.67], ['groan', 1], ['flesh', 1], ['flesh', 0.67], ['fall', 1], ['bitten', 1], ['snarl', 0.67], ['snarl', 1], ['steel', 0.5], ['shuffle', 0.33], ['boom', 1], ['scream', 1], ['heart', 1], ['roar', 1], ['gear', 0.83], ['leak', 0.67], ['mend', 1], ['fizz', 1], ['crash', 1]];
+    const RH_SOUNDS = [['begin', 1], ['horn', 1], ['groan', 0.33], ['groan', 0.67], ['groan', 1], ['flesh', 1], ['flesh', 0.67], ['fall', 1], ['bitten', 1], ['snarl', 0.67], ['snarl', 1], ['steel', 0.5], ['shuffle', 0.33], ['boom', 1], ['scream', 1], ['heart', 1], ['roar', 1], ['gear', 0.83], ['leak', 0.67], ['mend', 1], ['fizz', 1], ['crash', 1], ['gear', 0.67], ['gear', 0.33], ['refuse', 1], ['lid', 1], ['crate', 1], ['plane', 1], ['toss', 1], ['pin', 1], ['spoon', 1]];
 
     // ── Out of doors ──────────────────────────────────────────────────
     // What goes on in a place, `secs` long; fill puts it together from the pieces it is handed. All of it comes round: it is started 2 s early and cut there, so its end runs into its start.
@@ -7741,22 +7795,24 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — THE INVENTORY (what lies near you, your bag, your guns; its rules: range-supply.js)
     // ═══════════════════════════════════════════════════════════════════
-    // E opens it and lets the mouse go; you can still walk, not shoot, and nothing waits for you. A thing is dragged where it should go, or clicked: near you, it is taken; yours, it is put down. The upgrades after a wave are picked here too.
+    // Tab opens it and lets the mouse go; you can still walk, not shoot, and nothing waits for you. A thing is dragged where it should go, or clicked: near you, it is taken; yours, it is put down. The upgrades after a wave are picked here too.
     //   ivOpen, ivShut, ivKey     in and out; the keys while it is open
+    //   ivUse                     E, without opening it: what lies before you (rlOffer)
     //   ivShow                    drawn again when something in it has changed, never under a drag
     //   ivDown                    a click or a drag
     //   ivCall, ivPrint           what the picture says of upgrades; what is left of the picture's print behind it
     const IV_ROUND = { pistol: '.45', eagle: '.50 AE', smg: '.45', shotgun: '12 gauge', rifle: '5.56 mm', saw: '5.56 mm, belted', bolt: '.338', lynx: '.50 BMG' }, IV_INK = { pistol: '#D9A441', eagle: '#E07A3C', smg: '#D9A441', shotgun: '#C8453A', rifle: '#6FA85A', saw: '#6FA85A', bolt: '#B7BDC9', lynx: '#E07A3C' };
     const ivSay = op => { const r = rgS.run; if (r.match.net) rnAsk(op.map(v => (v === undefined ? null : v))); else rlDo(r.match, r, op); }, ivNear = r => (r.match.net ? (rnNet.run && rnNet.run.near) || [] : rlNear(r.match, r));
-    const ivCan = () => { const r = rgS.run; return rgLive() && !!r.match && !!r.bag && r.phase === 'run' && r.state === 'up' && !r.dying && !r.over && !(r.wait > 0) && !r.match.players.some(q => q && q !== r && q.state === 'down' && Math.hypot(q.x - r.x, q.y - r.y) < RM_NEAR); };
+    const ivCan = () => { const r = rgS.run; return rgLive() && !!r.match && !!r.bag && r.phase === 'run' && r.state === 'up' && !r.dying && !r.over && !(r.wait > 0); };
+    const ivUse = () => { const r = rgS.run; if (ivCan() && !rlBusy(r.match, r) && rlOffer(r.match, r)) ivSay(['use']); };
     function ivOpen() {
         const S = rgS; if (S.bag || !ivCan()) return false; S.bag = { sig: '', drag: null }; Object.assign(S, { fire: false, ads: false, trig: null }); ivSay(['open']); sndPlay('cloth', 1); S.letGo = document.pointerLockElement === S.view; rgLock(false); rgUi(); ivShow(); rgWake(); return true;
     }
     // back: the mouse is taken again.
     function ivShut(back = true) { const S = rgS; if (!S.bag) return; if (S.bag.drag) S.bag.drag.end(); S.bag = null; if (S.run && S.run.match) ivSay(['shut']); if (S.state !== 'run') return; sndPlay('cloth', 0.7); rgUi(); if (back && rgLive()) rgLock(true); }
     function ivKey(e) {
-        const r = rgS.run, n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (e.code === 'KeyE' || e.code === 'KeyI' || e.code === 'Tab' || e.key === 'Escape') { if (!e.repeat) ivShut(); return true; }
-        if (e.code === 'Space') { if (!e.repeat) ivSay(['all']); return true; } if (n && r.hand) { if (!e.repeat) ivSay(['card', n[1] - 1]); return true; } return false;
+        const r = rgS.run, n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (e.code === 'KeyI' || e.code === 'Tab' || e.key === 'Escape') { if (!e.repeat) ivShut(); return true; }
+        if (e.code === 'Space' || e.code === 'KeyE') { if (!e.repeat) ivSay(['all']); return true; } if (n && r.hand) { if (!e.repeat) ivSay(['card', n[1] - 1]); return true; } return false;
     }
 
     // ── What it shows ─────────────────────────────────────────────────
@@ -7776,7 +7832,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         g.putImageData(P, 0, 0); const cv = Object.assign(document.createElement('canvas'), { width: IV_W, height: IV_H }), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(big, 0, 0, IV_W, IV_H); return cv;
     }
     // All of them, one at a time, while you are in the menu; what is wanted sooner is made as it is wanted.
-    function ivAhead() { const seen = rgS.bag ? [...rgS.ui.querySelectorAll('canvas[data-gun]')].map(q => q.dataset.gun) : [], next = seen.concat(Object.keys(IV_ROUND)).find(a => !IV_PIC[a]); if (!next || rgS.picking) return; rgS.picking = true; const go = () => { rgS.picking = false; if (!rgS.on || IV_PIC[next]) return; try { IV_PIC[next] = ivPic(next); } catch (_) { IV_PIC[next] = document.createElement('canvas'); } ivPaint(); ivAhead(); }; if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 60); }
+    function ivAhead() { const seen = rgS.bag ? [...rgS.ui.querySelectorAll('canvas[data-gun]')].map(q => q.dataset.gun) : [], next = seen.concat(Object.keys(IV_ROUND)).find(a => !IV_PIC[a]); if (!next || rgS.picking) return; rgS.picking = true; const go = () => { rgS.picking = false; if (!rgS.on || IV_PIC[next]) return; rgClay.low = !!(rgS.G && rgS.G.low); try { IV_PIC[next] = ivPic(next); } catch (_) { IV_PIC[next] = document.createElement('canvas'); } rgClay.low = false; ivPaint(); ivAhead(); }; if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 60); }
     function ivPaint() { const u = rgS.ui; if (u) u.querySelectorAll('canvas[data-gun]').forEach(q => { const p = IV_PIC[q.dataset.gun]; if (!p || q.dataset.done || !p.width) return; q.dataset.done = 1; q.getContext('2d').drawImage(p, 0, 0, q.width, q.height); }); }
     const ivGun = a => '<canvas data-gun="' + a + '" width="' + IV_W + '" height="' + IV_H + '" aria-hidden="true"></canvas>';
     // Three rounds; a grenade; a cross.
@@ -7790,7 +7846,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         const cards = !r.hand ? '' : '<section class="rg-ups" aria-label="Upgrades"><h4>Pick an upgrade' + (r.draws ? '<button type="button" class="rg-off" data-iv="card:3">' + key(4) + 'Deal again (' + r.draws + ')</button>' : '') + '</h4><ul>' + r.hand.map((k, i) => { const C = RM_CARDS[k], had = r.cards[k] || 0, G = r.gun.nade ? rgGun(r, r.before) : r.gun, gain = C.tune ? rhGains(G, C).map(([n, a, b]) => n + ' ' + a + ' → ' + b).join(', ') : ''; return '<li><button type="button" class="rg-up' + (C.gun ? ' is-gun' : '') + '" data-iv="card:' + i + '">' + key(i + 1) + '<span><b>' + C.name + (had ? ' ' + 'I'.repeat(had + 1) : '') + '</b><small>' + C.say + '</small>' + (gain ? '<u>' + gain + '</u>' : '') + '</span></button></li>'; }).join('') + '</ul></section>';
         return '<div class="rg-bag' + (r.hand ? ' has-ups' : '') + '" role="dialog" aria-label="Inventory">' + cards + '<div class="rg-ivc"><section data-zone="near"><h4>Near you</h4><ul>' + lies + '</ul></section><section data-zone="bag"><h4>Your bag</h4><ul>' + bag.map(a => ivRow('bag:ammo:' + a, 'ammo', a, r.bag[a], RG_GUNS[a].keep, arms.includes(a) ? '' : ' is-odd')).join('') + ivRow('bag:nade:', 'nade', '', r.nades.n, r.nades.most) + ivRow('bag:kit:', 'kit', '', r.kits.n, RG_KIT.most) + '</ul></section>' +
             '<section data-zone="guns"><h4>Your guns</h4><ul>' + arms.filter(a => !RG_HIPS.includes(a)).map(slot).join('') + (free > 0 ? hole(free > 1 ? free + ' free slots' : 'A free slot') : '') + arms.filter(a => RG_HIPS.includes(a)).map(slot).join('') + (arms.some(a => RG_HIPS.includes(a)) ? '' : hole('No sidearm')) + '</ul></section></div>' +
-            '<div class="rg-ivf"><div class="rg-ivh" title="Health"><b></b><i></i></div><button type="button" class="rg-b is-small is-go" data-iv="all"><kbd>Space</kbd>Take supplies</button><p>Drag things, or click them. With Shift: half.</p><button type="button" class="rg-b is-small" data-iv="shut"><kbd>E</kbd>Close</button></div></div>';
+            '<div class="rg-ivf"><div class="rg-ivh" title="Health"><b></b><i></i></div><button type="button" class="rg-b is-small is-go" data-iv="all"><kbd>Space</kbd>Take supplies</button><p>Drag things, or click them. With Shift: half.</p><button type="button" class="rg-b is-small" data-iv="shut"><kbd>Tab</kbd>Close</button></div></div>';
     }
     function ivShow() {
         const S = rgS, r = S.run, B = S.bag; if (!B || B.drag) return; if (!ivCan() && !(r.wait > 0)) { ivShut(); return; }
@@ -7826,7 +7882,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     // Behind it: only the red when it hurts.
     const ivPrint = (c, W, H) => { const r = rgS.run; rhRed(c, W, H, Math.max(rgS.hurt * 0.75, r.hp < 35 ? 0.35 + 0.2 * Math.sin(r.t * 7) : 0)); };
     // Upgrades wait: a line under the count.
-    function ivCall(r, { u, X, T, top, put, wide, cap }) { const calm = r.match.calm, t = calm > 0 && calm < 4 ? 'You get the first upgrade in ' + Math.ceil(calm) : 'Upgrade ready', y = top + 40 * u; put(t, X + 14 * u, y, 18, T.gold); cap('E', X - wide(t, 18) / 2 - 18 * u, y, 14); }
+    function ivCall(r, { u, X, T, top, put, wide, cap }) { const calm = r.match.calm, t = calm > 0 && calm < 4 ? 'You get the first upgrade in ' + Math.ceil(calm) : 'Upgrade ready', y = top + 40 * u; put(t, X + 14 * u, y, 18, T.gold); cap('Tab', X - wide(t, 18) / 2 - 34 * u, y, 14); }
 
     // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — LAST SHIFT (how the match of range-match.js looks, sounds and reads; an event for RG_MORE)
@@ -7836,9 +7892,9 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     // More than one with a single pull of the trigger.
     const rhVolley = r => { const v = r.volley; if (!v || v.shot !== r.shots || v.told) return; v.told = true; if (v.down > 1) { const pts = 25 * v.down * (v.down - 1); r.score += pts; r.multi = Math.max(r.multi || 0, v.down); rgSay(r, 'multi', { n: v.down, pts }); } };
     // Where the zombies can be met. Alone it is your choice, in a squad the one of the table; the street, if there is no such place here.
-    const RH_PLACES = ['town', 'isle'].filter(k => RK_PLACES[k]), rhAt = k => (RH_PLACES.includes(k) ? k : RH_PLACES[0]), rhPlace = () => { const T = rgS.pick === 'squad' && typeof rnNet === 'object' && rnNet.table; return rhAt(T ? T.place : rgS.set && rgS.set.place); };
+    const RH_PLACES = ['town', 'isle'].filter(k => RK_PLACES[k]), rhAt = k => (RH_PLACES.includes(k) ? k : RH_PLACES[0]), rhPlace = (id = rgS.pick) => { const T = id === 'squad' && typeof rnNet === 'object' && rnNet.table; return rhAt(T ? T.place : rgS.set && rgS.set.place); };
     RG_MORE.horde = {
-        name: 'Last Shift', gun: 'smg', arms: ['smg', 'pistol'], with: 'SMG, sidearm, grenades', tag: 'Zombies', par: RG_PAR.horde, place: rhPlace, places: RH_PLACES, world: k => RK_PLACES[rhAt(k)].world(), officer: 6, guns: ['smg', 'pistol', 'eagle', 'shotgun', 'rifle'], proud: 0.034,    // proud: how far its house fronts stand before the walls the rules know
+        name: 'Last Shift', gun: 'smg', arms: ['smg', 'pistol'], with: 'alone', tag: 'Zombies', par: RG_PAR.horde, place: rhPlace, places: RH_PLACES, world: k => RK_PLACES[rhAt(k)].world(), officer: 6, guns: ['smg', 'pistol', 'eagle', 'shotgun', 'rifle'], proud: 0.034,    // proud: how far its house fronts stand before the walls the rules know
         say: 'Aim for the head. The riot officer’s helmet has to go first.', about: 'They come in waves, and ammunition is short. A box waits at a red flare after each wave, but the flare calls them too. From wave 10 there is a way out: leave with a quarter more points, or stay.',
         // What it needs is made on its first visit: a few seconds.
         ready(G) { const ok = rkReady(G, rhPlace()); if (ok && G && G.arms) Object.keys(IV_ROUND).forEach(a => rlLies(G, a)); return ok; },
@@ -8019,7 +8075,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     }
     // Whom one who is out watches: a mate who stands, else one who lies there.
     const RH_SEAT = ['#4FA8FF', '#FF9A3D', '#5CE07A', '#B98CFF'], rhMate = r => { const l = r.match.players.filter(p => p !== r && (p.state === 'up' || p.state === 'down')); return l.find(p => p.state === 'up') || l[0] || null; };
-    // The squad's part of the screen: everyone's name, health and points on the left; what to do about whoever is down; the whole list while Tab is held.
+    // The squad's part of the screen: everyone's name, health and points on the left; what to do about whoever is down; the whole list while V is held.
     function rhSquad(S, r, m, P) {
         const { c, u, W, H, X, e, T, put, wide, plate } = P, all = m.players, up = p => (p.state === 'up' ? Math.max(0, p.hp / p.most) : 0), word = p => (p.state === 'down' ? 'down ' + Math.ceil(p.bleed) : p.state === 'out' ? 'out' : p.state === 'gone' ? (p.won ? 'got out' : 'left') : p.away ? 'away' : '');
         if (W > 520 * u) all.forEach((p, i) => { const y = e + 14 * u + i * 34 * u, ink = RH_SEAT[p.seat], w = 118 * u; plate(e, y - 11 * u, 4 * u, 25 * u, ink); put((p.name || 'Player') + (p === r ? '' : ''), e + 11 * u, y, 14, null, 'left', p.state === 'gone' ? 0.5 : 1); put(word(p) || p.score.toLocaleString('en-US'), e + 11 * u + w, y, 13, word(p) ? T.hot : null, 'right', 0.85); plate(e + 11 * u, y + 6 * u, w, 4 * u, 'rgba(255,255,255,.2)'); plate(e + 11 * u, y + 6 * u, w * up(p), 4 * u, p.hp < 35 ? T.hot : '#FFFFFF'); });
@@ -8034,7 +8090,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         all.slice().sort((a, b) => b.score - a.score).forEach((p, i) => { const Y = y + row * (i + 1); plate(x + 16 * u, Y + 9 * u, 5 * u, 22 * u, RH_SEAT[p.seat]); put(p.name || 'Player', x + 30 * u, Y + 27 * u, 17, null, 'left'); [p.tally.down, p.tally.heads, p.tally.helped, p.score.toLocaleString('en-US')].forEach((t, j) => put(String(t), x + w - (270 - j * 84) * u, Y + 27 * u, 16, null, 'right')); });
     }
     // The same shift with others: the match is moved elsewhere (mp-server/range.js; range-net.js here), a player's step is only his own.
-    RG_MORE.squad = Object.assign({}, RG_MORE.horde, { name: 'Squad', with: 'online, 2 to 4 of you', about: 'The same shift together: more of them, and you can pick each other up. Hold E beside whoever is down.', lobby: true, ready(G) { const ok = RG_MORE.horde.ready(G); if (G && G.body) rsInit(G); return ok && !!G.squad && G.squad.ready; }, begin: null, step(r, dt, inp) { rhVolley(r); if (!r.over && r.match) rxHands(r, dt, inp); } });
+    RG_MORE.squad = Object.assign({}, RG_MORE.horde, { name: 'Squad', with: 'online, 2 to 4', about: 'The same shift together: more of them, and you can pick each other up. Hold E beside whoever is down.', lobby: true, ready(G) { const ok = RG_MORE.horde.ready(G); if (G && G.body) rsInit(G); return ok && !!G.squad && G.squad.ready; }, begin: null, step(r, dt, inp) { rhVolley(r); if (!r.over && r.match) rxHands(r, dt, inp); } });
 
     // ── The guns' cards ───────────────────────────────────────────────
     const RH_UP = '#7CF0A0';
@@ -8052,7 +8108,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         const N = Object.assign({}, G, C.tune(G)), a = rgStats(G), b = rgStats(N), out = []; if (N.mag !== G.mag) out.push(['Magazine', G.mag, N.mag]); if (N.reload !== G.reload) out.push(['Reload', (G.shell ? G.shell * G.mag : G.reload).toFixed(1), (N.shell ? N.shell * N.mag : N.reload).toFixed(1) + ' s']);
         RG_STATS.forEach((n, i) => { if (Math.abs(a[i] - b[i]) > 0.05) out.push([n, a[i].toFixed(1), b[i].toFixed(1)]); }); return out.slice(0, 2);
     }
-    // While Tab is held: every gun you have, as your cards made it, and the cards.
+    // While V is held: every gun you have, as your cards made it, and the cards.
     function rhKit(r, P, y) {
         const { u, W, H, X, T, put, wide, plate } = P, all = r.arms.length, n = (W - 40 * u) / all - 10 * u < 120 * u ? 2 : all, w = Math.min(204 * u, (W - 28 * u) / n - 10 * u), x0 = X - (n * w + (n - 1) * 10 * u) / 2, top = y, rows_ = Math.ceil(all / n), had = Object.keys(r.cards); if (w < 110 * u || y + rows_ * 120 * u > H) return;
         r.arms.forEach((a, i) => { const G = rgGun(r, a), x = x0 + i % n * (w + 10 * u), y = top + Math.floor(i / n) * 120 * u; plate(x, y, w, 112 * u, 'rgba(8,6,12,.8)'); plate(x, y, w, 2 * u, a === r.arm ? T.lite : 'rgba(255,255,255,.3)'); put(G.name, x + 11 * u, y + 22 * u, 16, a === r.arm ? T.lite : null, 'left'); put(r.bag ? rgLeft(r, a) + ' of ' + RG_GUNS[a].keep : G.mag + (G.pump ? ' shells' : ' rounds'), x + w - 11 * u, y + 22 * u, 12, r.bag && !rgLeft(r, a) ? T.hot : null, 'right', 0.75); put(rgStyle(G).split(' · ').slice(0, 2).join(' · '), x + 11 * u, y + 38 * u, 11, null, 'left', 0.7); rhBars(P, G, RG_GUNS[a], x + 11 * u, y + 49 * u, w - 22 * u); });
@@ -8167,7 +8223,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     const rvIdle = { f: 0, s: 0, run: false, duck: false, ads: false, fire: false, trig: false, reload: false, jump: false, roll: false, melee: false, nade: false, help: false, heal: false, arm: undefined };
     if (typeof rwWorld === 'function') RG_MORE.teams = {
         gun: 'smg', arms: ['smg', 'pistol'], guns: ['smg', 'pistol', 'eagle', 'shotgun', 'rifle', 'nade'], room: 'yard', hall: 'yard', world: rwWorld,
-        ready(G) { const ok = rkReady(G, 'yard'); if (G && G.body) rsInit(G); return ok && !!G.squad && G.squad.ready; },
+        ready(G) { const ok = rkReady(G, 'yard'); if (G && G.body) rsInit(G); if (ok && G.arms) Object.keys(IV_ROUND).forEach(a => rlLies(G, a)); return ok && !!G.squad && G.squad.ready; },
         input(r, inp) { r.helps = !!inp.help && r.state === 'up' && !(r.wait > 0); if (!r.match || (r.state === 'up' && !(r.wait > 0))) return; const i = inp.arm; if (typeof i === 'number' && (RV_PICK[i] || i === 3)) { if (i === 3) r.hip = r.hip === 'eagle' ? 'pistol' : 'eagle'; else r.pick = RV_PICK[i]; if (r.state === 'up') rvArm(r); } Object.assign(inp, rvIdle); },
         step(r, dt, inp) { if (r.wait > 0) r.wait = Math.max(0, r.wait - dt); if (!r.over && r.match) rxHands(r, dt, inp); if (r.toss && r.toss.k === 'throw') r.safe = 0; },
         shot(r, o, d, wall, more) {
@@ -8212,11 +8268,11 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     }
     // Everybody but you: those who stand and those who have just fallen. ready: whether bodies and place are made. Answers what draws them.
     function raDraw(S, cam, puffs) {
-        const r = S.run, G = S.G, m = r.match; if (!m || !G.body || !G.body.ready || !G.squad || !G.squad.ready) return null; rblEase(G);
+        const r = S.run, G = S.G, m = r.match; if (!m || !G.hall || G.at !== 'yard' || !G.body || !G.body.ready || !G.squad || !G.squad.ready) return null; rblEase(G);
         // Fallen: you see it from the ground, turned to who it was.
         const dead = r.state === 'dead', dt = S.spent || 0.016; S.feet = (S.feet === undefined ? 1 : S.feet) + ((dead ? 0 : 1) - (S.feet === undefined ? 1 : S.feet)) * Math.min(1, 7 * dt); const down = 1 - S.feet;
         if (down > 0.01) { cam.eye[2] += (0.36 - cam.eye[2]) * down; cam.roll = (cam.roll || 0) + 0.55 * down; if (cam.gun) cam.gun.o[2] -= 0.6 * down; const q = m.players[S.by]; if (dead && q && q !== r && q.state === 'up') { const a = Math.atan2(q.x - r.x, q.y - r.y), t = Math.atan2(Math.sin(a - r.yaw), Math.cos(a - r.yaw)); S.look = (S.look || 0) + (t - (S.look || 0)) * Math.min(1, 5 * dt); cam.yaw += S.look * down; } } else S.look = 0;
-        const all = m.players.filter(p => p && p !== r && (p.state === 'up' || p.state === 'dead')).map(p => Object.assign(rhFigure(r, p), { mate: raLook(p), down: 0, dead: p.state === 'dead' ? 1 : 0 })), me = G.hall.day && r.state === 'up' ? Object.assign(rhFigure(r, r), { mate: raLook(r), down: 0, dead: 0, ghost: true }) : null, seen = rblCrowd(G, r.w, me ? all.concat(me) : all, cam.eye, cam.yaw, cam.focal, S.W, S.H, dt);
+        const all = m.players.filter(p => p && p !== r && (p.state === 'up' || p.state === 'dead')).map(p => Object.assign(rhFigure(r, p), { mate: raLook(p), down: 0, dead: p.state === 'dead' ? 1 : 0 })), me = G.hall.day && !G.low && r.state === 'up' ? Object.assign(rhFigure(r, r), { mate: raLook(r), down: 0, dead: 0, ghost: true }) : null, seen = rblCrowd(G, r.w, me ? all.concat(me) : all, cam.eye, cam.yaw, cam.focal, S.W, S.H, dt);
         if (me) cam.unseen = (me.held || []).filter(h => h.gun);    // your own shadow
         rxPaint(S, G, cam, puffs); rlPaint(S, G, cam, puffs); rlHear(S); cam.things = (cam.things || []).concat(rsThings(all, cam.eye, G.body.ease)); S.mates = m.players.filter(p => p && p !== r && p.side === r.side && p.state === 'up').map(p => p.figure).filter(Boolean); S.shows = S.eyes = rsView(cam, S.W, S.H);
         // One who has just come back cannot be hurt: a shimmer round him.
@@ -8247,7 +8303,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
         const { u, W, H, X, put, plate } = P, n = RA_GUNS.length, w = Math.min(176 * u, (W - 32 * u) / n - 8 * u), h = (w > 130 * u ? 92 : 40) * u, y = H - h - 58 * u, x0 = X - (n * (w + 8 * u) - 8 * u) / 2, now = r.pick || 'smg', side = 'Sidearm: ' + RG_GUNS[r.hip || 'pistol'].name; if (r.hip && r.hip !== rgS.set.hip) { rgS.set.hip = r.hip; rgSave(); } put(side, X + 12 * u, H - 30 * u, 16); P.cap('4', X - P.wide(side, 16) / 2 - 18 * u, H - 30 * u, 13); put(r.state === 'dead' ? 'Come back with' : 'Start with', X, y - 12 * u, 14, null, null, 0.85);
         RA_GUNS.forEach((g, i) => { const x = x0 + i * (w + 8 * u), on = g === now; plate(x, y, w, h, 'rgba(8,6,12,.82)'); if (on) { P.c.globalAlpha = 0.62; plate(x, y, w, h, RA_INK[r.side]); P.c.globalAlpha = 1; plate(x, y + h, w, 3 * u, '#FFFFFF'); } else plate(x, y, 3 * u, h, RA_INK[r.side]); put(String(i + 1), x + 13 * u, y + 23 * u, 14, null, 'left', 0.75); put(RG_GUNS[g].name, x + 27 * u, y + 23.5 * u, 17, null, 'left'); if (h > 60 * u) { const v = rgStats(RG_GUNS[g]); RG_STATS.forEach((t, k) => { const Y = y + (38 + 13 * k) * u, L = 58 * u; put(t, x + 13 * u, Y + 6 * u, 11, null, 'left', 0.8); plate(x + 13 * u + L, Y, w - L - 26 * u, 4 * u, 'rgba(255,255,255,.22)'); plate(x + 13 * u + L, Y, (w - L - 26 * u) * v[k] / 10, 4 * u, '#FFFFFF'); }); } });
     }
-    // Everybody, while Tab is held.
+    // Everybody, while V is held.
     function raList(r, m, P, net) {
         const { u, W, H, X, put, wide, plate } = P, fit = (t, px, most) => { if (wide(t, px) <= most) return t; const l = [...t]; while (l.length > 1 && wide(l.join('') + '…', px) > most) l.pop(); return l.join('').trim() + '…'; }, side = W > 560 * u, w = side ? Math.min(300 * u, W / 2 - 16 * u) : W - 28 * u, row = 32 * u, h = row * 5 + 8 * u; ['red', 'blue'].forEach((s, i) => {
             const x = side ? (i ? X + 5 * u : X - 5 * u - w) : X - w / 2, y = H * 0.2 + (side ? 0 : i * (h + 8 * u)); plate(x, y, w, h, 'rgba(8,6,12,.82)'); plate(x, y, w, 3 * u, RA_INK[s]); put(RA_NAME[s], x + 13 * u, y + 23 * u, 17, RA_INK[s], 'left'); put(String(m.score[s]), x + 62 * u, y + 23 * u, 17, null, 'left'); ['Kills', 'Heads', 'Deaths'].forEach((t, k) => put(t, x + w - (118 - 52 * k) * u, y + 22 * u, 12, null, 'right', 0.7));
@@ -8387,7 +8443,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     const RN_SEEN = ['shot', 'pellet', 'reload', 'loaded', 'shell', 'arm', 'vault', 'jump', 'land', 'roll', 'swing', 'blow', 'cut', 'pin', 'lever', 'toss', 'step', 'climb'], RN_FELT = RN_SEEN.concat('safe', 'clink', 'thump', 'duck', 'inhale', 'exhale', 'none', 'dry', 'mend', 'unmend', 'mended');
     // What a tab runs on its own must read the same on both sides, or it would be set right all the time: this number is made of the words of those rules, so any change to them shows by itself.
     const rnWords = (l, h) => l.reduce((h, f) => { const s = typeof f === 'function' ? String(f).replace(/\/\/.*$/gm, '').replace(/\s+/g, '') : JSON.stringify(f); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h; }, h);
-    const RG_RULES = rnWords([rgStep, rgNear, rgReload, rgLoaded, rgLeft, rgRounds, rgFill, rgDry, rgMend, RG_KIT, RG_SPECIAL, rlPack, rlRow, rlFrom, rlDo, rlNear, RL_NAMES, RG_HIPS, rgArms, rgGun, rgHas, rgTake, rgBreathe, rgMove, rgSlide, rgEye, rgAcross, rgOver, rgSpread, rgFire, rgDir, rxToss, rxLet, rxAim, rxFly, RG_MORE.squad.input, RG_MORE.squad.arms, rtWorld, rtTop, rkStand, rkTop, rgIndex, rgDeck, rgOwn, rgStand, rgFits, rgCeil, rgGo, rgSettle, rgRise, rgClimb, rgRising, [RG_STEP, RG_MAN, RG_SOLE, RG_GRAB], rnPress, rnStep, rnRound, rnMe, rnPut, rnDiff, rnFoe, rnMix, rnMan, rnFind, rnPlace, rnPlan, RN_KEYS, RN_OWN, RN_ACTS, RN_FATE, RN_TALLY, RG_GUNS, RX_NADE, RG_ROLL, RG_BLOW, [RG_EYE, RG_BODY, RG_LOW, RG_CLIMB, RG_LEAP, RG_FALL, RG_DUCK], RT_CARS, RT_WALLS, RT_BINS, RT_BARRELS, RT_BOMBS, RT_HEAPS], 0x811C9DC5);
+    const RG_RULES = rnWords([rgStep, rgNear, rgReload, rgLoaded, rgLeft, rgRounds, rgFill, rgDry, rgMend, RG_KIT, RG_SPECIAL, rlPack, rlRow, rlFrom, rlDo, rlNear, rlOffer, rlOut, RL_NAMES, RG_HIPS, rgArms, rgGun, rgHas, rgTake, rgBreathe, rgMove, rgSlide, rgEye, rgAcross, rgOver, rgSpread, rgFire, rgDir, rxToss, rxLet, rxAim, rxFly, RG_MORE.squad.input, RG_MORE.squad.arms, rtWorld, rtTop, rkStand, rkTop, rgIndex, rgDeck, rgOwn, rgStand, rgFits, rgCeil, rgGo, rgSettle, rgRise, rgClimb, rgRising, [RG_STEP, RG_MAN, RG_SOLE, RG_GRAB], rnPress, rnStep, rnRound, rnMe, rnPut, rnDiff, rnFoe, rnMix, rnMan, rnFind, rnPlace, rnPlan, RN_KEYS, RN_OWN, RN_ACTS, RN_FATE, RN_TALLY, RG_GUNS, RX_NADE, RG_ROLL, RG_BLOW, [RG_EYE, RG_BODY, RG_LOW, RG_CLIMB, RG_LEAP, RG_FALL, RG_DUCK], RT_CARS, RT_WALLS, RT_BINS, RT_BARRELS, RT_BOMBS, RT_HEAPS], 0x811C9DC5);
     // The same for the teams, with their own rules and the yard as it is built; made when it is first asked for. 0: they are not there.
     const rnYard = { n: 0, squad: 0 }, rnRules = kind => (kind !== 'teams' ? rnYard.squad || (rnYard.squad = rnWords(RH_PLACES.map(k => rnBuilt(RK_PLACES[k].world())), RG_RULES)) : !RG_MORE.teams ? 0 : rnYard.n || (rnYard.n = rnWords([RG_MORE.teams.input, rvArm, rvBody, rvShot, rvMeet, rvReach, RV_LEGS, RV_PICK, rnBuilt(RG_MORE.teams.world())], RG_RULES)));
     function rnBuilt(w) { const h = []; for (let x = 0.25; x < w.W; x += 0.5) for (let y = 0.25; y < w.H; y += 0.5) h.push(w.top(x, y)); return JSON.stringify([w.W, w.H, w.solids, (w.decks || []).map(d => [d.x, d.y, d.a, d.hx, d.hy, d.z, d.sx, d.sy, d.t]), w.starts, w.spots, w.things, w.start, w.first, w.gates, w.lift, h], (k, v) => (typeof v === 'number' ? Math.round(v * 1e3) : v)); }
@@ -8610,8 +8666,8 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
     const rqBest = (X, p, d) => p.arms.find(a => (a === 'saw' ? d > 3 : (a === 'bolt' || a === 'lynx') && d > 9) && X.rgRounds(p, a) > 0);
 
     // off: degrees the aim is out; react: s until he reacts to what he sees; turn: radians a second; heads: how often he goes for the head; hold: how often he waits at a corner, wait: how long at most;
-    // cover: how often a hit sends him behind something; chase: how often he goes after one who is out of sight again, else he watches the place.
-    const RQ_SKILL = { fair: { off: 2.1, react: 0.42, turn: 6, heads: 0.1, hold: 0.85, wait: 6, cover: 0.55, chase: 0.45 }, good: { off: 1.15, react: 0.28, turn: 9, heads: 0.25, hold: 0.7, wait: 4, cover: 0.5, chase: 0.55 }, best: { off: 0.6, react: 0.2, turn: 14, heads: 0.5, hold: 0.5, wait: 3, cover: 0.4, chase: 0.7 } };
+    // cover: how often a hit sends him behind something; chase: how often he goes after one who is out of sight again, else he watches the place; burn: s left of a grenade's fuse when he throws it.
+    const RQ_SKILL = { fair: { off: 2.1, react: 0.42, turn: 6, heads: 0.1, hold: 0.85, wait: 6, cover: 0.55, chase: 0.45, burn: 3 }, good: { off: 1.15, react: 0.28, turn: 9, heads: 0.25, hold: 0.7, wait: 4, cover: 0.5, chase: 0.55, burn: 2.6 }, best: { off: 0.6, react: 0.2, turn: 14, heads: 0.5, hold: 0.5, wait: 3, cover: 0.4, chase: 0.7, burn: 2.2 } };
     function rqMind(X, get, seed, skill = 'fair') {
         const K = RQ_SKILL[skill], q = rqRnd(7001 + 97 * seed), B = { t: 0, way: null, to: null, plan: [], foe: null, seen: new Map(), heard: new Map(), steps: new Map(), till: 0, eye: 0, low: false, err: [0, 0], slow: 0, side: 1, turnAt: 0, hide: null, nade: 0, held: false, lane: 0, life: -1, wait: 0, look: 0, stuck: 0 }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
         B.ask = X.rnAsk || (op => { const { p, m } = get(); X.rlDo(m, p, op); });
@@ -8628,7 +8684,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
             const walk = (x, y, run, look) => { if (!B.to || Math.hypot(B.to[0] - x, B.to[1] - y) > 0.7 || t > B.to[2]) { B.to = [x, y, t + 1.5]; B.way.flood(x, y); } const g = B.way.down(p.x, p.y) || [x - p.x, y - p.y], a = Math.atan2(g[0], g[1]); if (!look) turn(a + 0.25 * Math.sin(t * 1.3 + seed), -0.02, 0.8 * K.turn); const r = wrap(a - p.yaw), f = Math.cos(r), s = Math.sin(r); inp.f = f > 0.38 ? 1 : f < -0.38 ? -1 : 0; inp.s = s > 0.38 ? 1 : s < -0.38 ? -1 : 0; inp.run = run && inp.f > 0; B.stuck = Math.hypot(p.vx, p.vy) < 0.8 ? B.stuck + dt : 0; if (B.stuck > 0.2) { inp.jump = true; inp.f = 1; if (B.stuck > 1.2) { B.stuck = 0; B.plan = []; B.to = null; } } };
             const last = [...B.seen.entries()].filter(([, s]) => !s.on && t - s.at < 6).sort((a, b) => b[1].at - a[1].at)[0], sp = p.arms.indexOf(rqBest(X, p, 12)), one = sp >= 0 ? sp : X.rgRounds(p, p.arms[0]) > 0 || !p.arms[1] ? 0 : 1, main = p.arms[one], low = p.gun.nade ? false : p.ammo < 0.34 * p.gun.mag && p.bag[p.arm] > 0, f = B.foe;
             // The grenade: at where he was seen last, when he has gone behind something.
-            if (B.nade) { const [x, y, z] = B.nade; if (f && far(f.x, f.y) < 5 || !p.nades.n && !p.toss) { B.nade = 0; if (p.gun.nade && !p.toss) inp.arm = one; } else if (!p.gun.nade) { if (t > B.nadeAt) { inp.nade = true; B.nadeAt = t + 0.6; } if (t > B.nadeTill) B.nade = 0; } else { const d = far(x, y), on = turn(Math.atan2(x - p.x, y - p.y), Math.atan2(z - eye[2], d), K.turn) < 0.12; inp.fire = !(p.toss && p.toss.k === 'hold' && on && p.toss.t > 0.12); if (p.toss && p.toss.k === 'next') B.nade = 0; return inp; } }
+            if (B.nade) { const [x, y, z] = B.nade; if (f && far(f.x, f.y) < 5 || !p.nades.n && !p.toss) { B.nade = 0; if (p.gun.nade && !p.toss) inp.arm = one; } else if (!p.gun.nade) { if (t > B.nadeAt) { inp.nade = true; B.nadeAt = t + 0.6; } if (t > B.nadeTill) B.nade = 0; } else { const d = far(x, y), on = turn(Math.atan2(x - p.x, y - p.y), Math.atan2(z - eye[2], d), K.turn) < 0.12; inp.fire = !(p.toss && p.toss.k === 'hold' && on && p.toss.t > 0.12 && (f || (p.toss.cook > 0 && p.toss.cook <= K.burn))); if (p.toss && p.toss.k === 'hold' && !p.toss.live) inp.reload = true; inp.duck = !f; if (p.toss && p.toss.k === 'next') B.nade = 0; return inp; } }
             else if (p.nades.n && !f && last && t - last[1].at > 0.7 && t - last[1].at < 2.5 && !p.reload && q() < 0.012) { const d = far(last[1].x, last[1].y), u = (last[1].x - p.x) / d, v = (last[1].y - p.y) / d; if (d > 7 && d < 22 && X.rmClear(w, eye, [p.x + 4 * u, p.y + 4 * v, eye[2] + 0.9])) { B.nade = [last[1].x, last[1].y, 0.1]; B.nadeAt = t; B.nadeTill = t + 4; } }
             if (f) {
                 const d = far(f.x, f.y), s = see(f), body = X.rvBody(f), part = body.find(b => b[7] === (B.head ? 2 : 1)) || body[0], g = [0, 1, 2].map(i => (part[i] + part[i + 3]) / 2), v = g.map((a, i) => a - eye[i]), l = Math.hypot(...v), ready = t - s.since > B.quick;
@@ -8750,7 +8806,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
             .rg-ui .rg-row:hover { background: rgba(255, 255, 255, 0.12); }
             .rg-ui .rg-row[aria-selected="true"] { background: var(--rg-lite); color: #141119; text-shadow: none; }
             .rg-n { font-size: 20px; font-weight: 700; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
-            .rg-n small { display: block; font: 500 12px/1.3 var(--rg-text); font-stretch: 100%; text-transform: none; letter-spacing: 0; opacity: 0.85; }
+            .rg-n { min-width: 0; } .rg-n small { display: block; overflow: hidden; text-overflow: ellipsis; font: 500 12px/1.3 var(--rg-text); font-stretch: 100%; text-transform: none; letter-spacing: 0; opacity: 0.85; }
             .rg-v { font-size: 18px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
             .rg-v u { font-size: 0.72em; text-decoration: none; opacity: 0.8; }
             .rg-m { --c: transparent; --d: currentColor; flex: none; display: inline-block; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--d); background: var(--c); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
@@ -8819,7 +8875,7 @@ void main(){vec3 V=eye.xyz-P;float d=length(V);V/=d;vec2 m=(P.xy-hall.xy)/hall.z
             .rg-set input[type="range"] { width: 100%; height: 20px; }
             .rg-set input[type="checkbox"] { width: 20px; height: 20px; }
             .rg-picks { display: grid; gap: 6px; margin: 10px 10px 0; } .rg-picks > div { display: flex; align-items: center; } .rg-picks b { width: 92px; font-size: 13.5px; font-weight: 600; } .rg-picks .rg-opts { flex: 1; } .rg-ui .rg-picks .rg-opt { min-height: 32px; }
-            .rg-opts { display: flex; gap: 6px; } .rg-where { margin: 12px 10px 0; } .rg-where .rg-opt { flex: 1; min-height: 34px; font-weight: 700; }
+            .rg-opts { display: flex; gap: 6px; } .rg-where { margin: 12px 10px 0; } .rg-where .rg-opt { flex: 1; min-height: 34px; font-weight: 700; } .rg-ui .is-map .rg-opt { min-height: 42px; line-height: 1.15; } .rg-where .rg-opt small { display: block; font: 500 11.5px/1.25 var(--rg-text); font-stretch: 100%; opacity: 0.8; font-variant-numeric: tabular-nums; }
             .rg-ui .rg-opt { flex: 1; min-height: 36px; display: grid; place-items: center; border-radius: 6px; background: rgba(255, 255, 255, 0.1); }
             .rg-ui .rg-opt:hover { background: rgba(255, 255, 255, 0.2); }
             .rg-ui .rg-opt[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--rg-lite); }

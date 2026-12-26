@@ -218,7 +218,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
     }
 
     // Something with his inventory: what it may be is asked here, what comes of it in the rules. His own tab hears of a changed gun by his state.
-    const OPS = { open: [], shut: [], all: [], card: [[0, 3]], take: [[0, 1e9], 'k', 'a', [0, 999], [0, 9]], drop: ['k', 'a', [0, 999]] };
+    const OPS = { open: [], shut: [], all: [], use: [], card: [[0, 3]], take: [[0, 1e9], 'k', 'a', [0, 999], [0, 9]], drop: ['k', 'a', [0, 999]] };
     function inventory(T, i, op) {
         if (!Array.isArray(op) || !Object.prototype.hasOwnProperty.call(OPS, op[0]) || op.length - 1 > OPS[op[0]].length) return;
         if (!op.slice(1).every((v, j) => { const w = OPS[op[0]][j]; return w === 'k' ? ['gun', 'ammo', 'nade', 'kit'].includes(v) : w === 'a' ? v === '' || Object.prototype.hasOwnProperty.call(X.RG_GUNS, v) : v === null || whole(v, w[0], w[1]); })) return;

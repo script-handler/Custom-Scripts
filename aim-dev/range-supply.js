@@ -51,20 +51,24 @@
             l.who |= 1 << p.seat; (l.own = l.own || {})[p.seat] = own; if (m.players.every(q => q.state === 'gone' || q.away || rlHad(l, q))) l.lit = 0; rgSay(p, 'lid');
         }
     }
+    // Which of his guns goes for a: the one at slot, else the one he holds, else the first of its kind; null: there is room.
+    const rlOut = (p, a, slot) => { const hip = RG_HIPS.includes(a), same = p.arms.filter(b => !RG_GUNS[b].nade && RG_HIPS.includes(b) === hip), held = p.gun.nade ? p.before : p.arm; return same.includes(p.arms[slot]) ? p.arms[slot] : same.length < (hip ? 1 : rlRoom(p)) ? null : same.includes(held) ? held : same[0]; };
     // Gun a, n rounds in it, into his hands; list: where the one goes whose place it takes: the one at slot, else the one he holds, else the first. His cards count for it. False: not now.
     function rlGun(p, a, n, slot, list) {
         if ((p.toss && p.toss.k === 'throw') || p.phase === 'done') return false; if (p.arms.includes(a)) { p.bag[a] = Math.min(RG_GUNS[a].keep, (p.bag[a] || 0) + n); return true; }
-        const hip = RG_HIPS.includes(a), same = p.arms.filter(b => !RG_GUNS[b].nade && RG_HIPS.includes(b) === hip), out = same.includes(p.arms[slot]) ? p.arms[slot] : same.length < (hip ? 1 : rlRoom(p)) ? null : same.includes(p.arm) ? p.arm : same[0], left = out && rlIn(p, out), held = p.arm === out;
+        const hip = RG_HIPS.includes(a), out = rlOut(p, a, slot), left = out && rlIn(p, out), held = p.arm === out || (p.gun.nade && p.before === out);
         if (out) p.arms = p.arms.map(b => (b === out ? a : b)); else p.arms = p.arms.concat(a); p.guns = p.guns || {}; p.guns[a] = Object.assign({}, RG_GUNS[a]); (p.tuned || []).forEach(f => Object.assign(p.guns[a], f(p.guns[a]))); p.mags[a] = n; p.bag[a] = p.bag[a] || 0; if (!hip || held) rgTake(p, a);
         if (out) { delete p.mags[out]; delete p.guns[out]; if (p.before === out) p.before = a; rlPut(list, 'gun', out, left); } return true;
     }
     // Where what he drops goes: the box or heap beside him, which then stays; else a new one before his feet; are there too many, the nearest.
     function rlHeapAt(m, p) { const all = m.loot.filter(l => l.kind === 'pile' && l.done === undefined && !rlEnds(l)), l = rlClose(m, p)[0] || (all.length < RL_HEAPS ? null : all.sort((a, b) => rlFar(a, p) - rlFar(b, p))[0]); if (l) { l.lasts = 0; return l.goods || (l.goods = []); } const at = rlSpot(m.w, p.x + 0.7 * Math.sin(p.yaw), p.y + 0.7 * Math.cos(p.yaw), p.z) || [p.x, p.y, Math.max(0, p.z)]; return rlLay(m, 'pile', at[0], at[1], { z: at[2], goods: [] }).goods; }
-    // op: ['open'], ['shut']; ['take', id, what, gun, how many (all), slot]; ['drop', what, gun, how many]; ['all']: everything in reach but guns; ['card', which]. True if anything came of it.
+    // op: ['open'], ['shut']; ['take', id, what, gun, how many (all), slot]; ['drop', what, gun, how many]; ['all']: everything in reach but guns; ['use']: what rlOffer says; ['card', which]. True if anything came of it.
     function rlDo(m, p, op) {
-        const [f, ...v] = op; if (f === 'card') return rmPick(p, v[0]); if (f === 'shut') { p.open = 0; return true; } if (!rlAble(p)) return false; if (f === 'open') { p.open = 1; rlLook(m, p); return true; } if (!p.open || p.act && p.act.k !== 'x') return false;
+        const [f, ...v] = op; if (f === 'card') return rmPick(p, v[0]); if (f === 'shut') { p.open = 0; return true; } if (!rlAble(p)) return false; if (f === 'open') { p.open = 1; rlLook(m, p); return true; }
+        if (f === 'use') { const o = !(p.act && p.act.k !== 'x') && rlOffer(m, p), was = p.open; if (!o) return false; p.open = 1; if (o.k === 'open') rlLook(m, p); if (o.k !== 'gun' || rlDo(m, p, ['take', o.l.id, 'gun', o.gun])) rlDo(m, p, ['all', o.k !== 'all']); p.open = was; return true; }
+        if (!p.open || p.act && p.act.k !== 'x') return false;
         const got = [], take = (list, q, most) => { const [k, a, n] = q, g = Math.min(n, most, rlMost(p, k, a) - rlHas(p, k, a)); if (!(g > 0)) return false; rlAdd(p, k, a, g); if (!(q[2] -= g)) list.splice(list.indexOf(q), 1); got.push([k === 'ammo' ? a : k, g]); return true; };
-        if (f === 'all') { for (const l of rlClose(m, p)) for (const list of [l.own && l.own[p.seat], l.goods]) (list || []).slice().forEach(q => { if (q[0] !== 'gun' && (q[0] !== 'ammo' || p.arms.includes(q[1]))) take(list, q, 1e9); }); if (!got.length) rgSay(p, 'full'); }
+        if (f === 'all') { for (const l of rlClose(m, p)) for (const list of [l.own && l.own[p.seat], l.goods]) (list || []).slice().forEach(q => { if (q[0] !== 'gun' && (q[0] !== 'ammo' || p.arms.includes(q[1]))) take(list, q, 1e9); }); if (!got.length && !v[0]) rgSay(p, 'full'); }
         else if (f === 'take') {
             const [id, k, a, n, slot] = v, l = rlClose(m, p).find(l => l.id === id), list = l && [l.own && l.own[p.seat], l.goods].find(q => q && q.some(q => q[0] === k && q[1] === a)); if (!list) return false; const q = list.find(q => q[0] === k && q[1] === a);
             if (k !== 'gun') { if (!take(list, q, n || 1e9)) { rgSay(p, 'full'); return false; } } else { list.splice(list.indexOf(q), 1); const n = l.goods.length; if (!rlGun(p, a, q[2], slot, l.goods)) { list.push(q); return false; } if (l.goods.length > n) l.lasts = 0; got.push([a, 1]); }
@@ -126,6 +130,9 @@
     const rlLeft = (l, p) => !rlHad(l, p) || rlThings(l, p).some(q => q[0] !== 'ammo' || p.arms.includes(q[1]));
     // What E would show him: a box with something for him, or what lies there.
     const rlReach = (m, p) => rlClose(m, p).find(l => rlFor(l, p)) || null, rlGuns = l => l.guns || (l.goods || []).filter(q => q[0] === 'gun').map(q => q[1]);
+    // What E does here, without opening the inventory: a box not looked into yet is opened and its supplies taken; else a gun he has not, and for which of his; else supplies. Told by what his own tab knows of it, so that both sides say the same. A mate who is down comes first.
+    function rlOffer(m, p) { const l = rlReach(m, p); if (!l) return null; if (RL_KINDS[l.kind].box && !rlHad(l, p)) return { l, k: 'open' }; const g = rlGuns(l), gun = g.find(a => !p.arms.includes(a)) || g[0]; return gun ? { l, k: 'gun', gun, out: p.arms.includes(gun) ? null : rlOut(p, gun) } : { l, k: 'all' }; }
+    const rlBusy = (m, p) => m.players.some(q => q !== p && q.state === 'down' && Math.hypot(q.x - p.x, q.y - p.y) < RM_NEAR);
     // A bag is his who walks over it first.
     function rlTake(m, p, l) { const K = RL_KINDS[l.kind], got = rlGive(p, K.share * (m.kind === 'teams' ? 1 : rlPart(p)), K.nades + (l.nades || 0), K.kits + (l.kits || 0)); if (!got) return false; l.who |= 1 << p.seat; l.open = true; rgSay(p, 'got', { kind: l.kind, list: got }); return true; }
 
@@ -182,7 +189,10 @@
             const mid = Math.hypot((x - X) / u, (y - H / 2) / u), a = Math.min(1, 0.25 + mid / 150) * (1 - 0.6 * r.ads), ink = q.lit > 0 ? I.flare : I.loot; c.globalAlpha = a; rdBox(c, x, y, 11 * u, ink); c.globalAlpha = 1; put(Math.round(Math.hypot(rlFar(q, r), high - r.z)) + ' m', x, y + 21 * u, 13, ink, null, a);
             if (on && x === x0) return; const f = side < 0 ? -1 : 1; if (!on || x !== x0) { c.globalAlpha = a; c.fillStyle = ink; c.beginPath(); c.moveTo(x + f * 12 * u, y - 5 * u); c.lineTo(x + f * 19 * u, y); c.lineTo(x + f * 12 * u, y + 5 * u); c.fill(); c.globalAlpha = 1; }
         });
-        if (l && !m.players.some(q => q !== r && q.state === 'down' && Math.hypot(q.x - r.x, q.y - r.y) < RM_NEAR)) { const t = l.kind === 'pile' ? rlGuns(l).map(a => RG_GUNS[a].name).join(', ') || 'Supplies' : l.kind === 'drop' ? 'Supply drop' : 'Supplies', y = H * 0.64, w = wide(t, 19); if (!S.bag) { put(t, X + 14 * u, y, 19, I.loot); P.cap('E', X - w / 2 - 18 * u, y, 15); } }
+        if (l && !rlBusy(m, r)) {
+            const o = rlOffer(m, r), t = o.k === 'open' ? (l.kind === 'drop' ? 'Open the supply drop' : 'Open the supplies') : o.k === 'gun' ? 'Take ' + RG_GUNS[o.gun].name : 'Take supplies', more = o.k === 'gun' && o.out ? 'for your ' + RG_GUNS[o.out].name : '', y = H * 0.64, w = wide(t, 19);
+            if (!S.bag) { put(t, X + 14 * u, y, 19, I.loot); P.cap('E', X - w / 2 - 18 * u, y, 15); if (more) put(more, X + 14 * u, y + 19 * u, 14, null, null, 0.85); }
+        }
         else if (r.mend || (r.kits && r.kits.n && r.hp < 40 && !r.gun.nade)) { const w = 190 * u, y = H * 0.64, M = r.mend; put(M ? 'Healing' : 'H to put on a healing pack', X, y, M ? 19 : 16, null, null, M ? 1 : 0.85); if (M) { plate(X - w / 2, y + 10 * u, w, 6 * u, 'rgba(255,255,255,.22)'); plate(X - w / 2, y + 10 * u, w * Math.min(1, M.t / M.T), 6 * u, RD_INK.heal); } }
         const g = S.got, t = g ? r.t - g.at : 9; if (t >= 0 && t < 2.6) put(g.list ? g.list.map(([k, n]) => (n === 1 && RG_GUNS[k] && !RG_GUNS[k].nade ? '' : '+' + n + ' ') + (k === 'nade' ? (n > 1 ? 'grenades' : 'grenade') : k === 'kit' ? (n > 1 ? 'healing packs' : 'healing pack') : RG_GUNS[k].name)).join('    ') : 'Your bag is full', X, H * 0.73, 18, g.list ? I.loot : null, null, Math.min(1, t * 9, (2.6 - t) * 3));
         else if (!r.gun.nade && !r.ammo && !(rgLeft(r) > 0)) put('Empty', X, H / 2 + 46 * u, 15, T.hot);
