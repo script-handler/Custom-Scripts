@@ -1460,7 +1460,7 @@
     let gamesGranted = gamesUnlocked;
     let gamesTagValue = null, gamesLastTry = 0, gamesTamperSent = false;
     // Premium games (gameHas, further down): this browser's wrapped keys { game: { k, d } }; what the gist last said of the account's games.
-    const GAME_KEPT = 'atc_game_keys', GAME_PCS = 3, premium = { own: {}, asks: {}, login: false, say: {}, at: {}, looked: 0 };
+    const GAME_KEPT = 'atc_game_keys', premium = { own: {}, asks: {}, login: false, say: {}, at: {}, looked: 0, out: false };
     let gameKeys = lsJSON(GAME_KEPT, {}); if (!gameKeys || typeof gameKeys !== 'object') gameKeys = {};
 
     const gamesHex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
@@ -1527,9 +1527,14 @@
     async function checkGamesUnlock() {
         const reg = await fetchRegistry();
         if (!reg) return gamesUnlocked;
-        const tag = await gamesTag(), tags = reg.gamesUnlock && reg.gamesUnlock.tags;
-        gamesSet(!!(tags && typeof tags === 'object' && tags[tag]));
+        const tag = await gamesTag(), tags = reg.gamesUnlock && reg.gamesUnlock.tags, on = !!(tags && typeof tags === 'object' && tags[tag]);
+        if (on) gamesSet(true); else gamesOut(reg);
         return gamesUnlocked;
+    }
+    // Plus is gone from here: an account is logged in on 3 computers at a time, and a 4th login logs the oldest out.
+    function gamesOut(reg) {
+        if (gamesUnlocked && lbRegistered && !reg.gamesUnlock.banned[gamesTagValue]) showXPNotification('You were logged out on this computer: your account can be in use on 3 at a time. Click the face at the top to log in again.', 'game', 'f-integrity');
+        gamesSet(false);
     }
     function gamesLockedNotice() {
         showXPNotification('Game Mode is a Plus feature. Click the face at the top to log in or activate Plus.', 'game', 'f-integrity');
@@ -1702,7 +1707,6 @@
             code_dead: 'That was too many wrong tries, so the code is dead. Ask the admin for a new one.',
             code_none: "There's no code waiting for this game. It may have expired: ask the admin for a new one.",
             not_owned: "This account doesn't have this game any more. Ask the admin.",
-            pcs_full: 'You already play premium games on ' + GAME_PCS + ' computers. Ask the admin to free one.',
         })[r.error] || 'The server had a problem' + (r.msg ? ' (' + r.msg + ')' : '') + '. Please tell the admin.';
     }
     const acctMine = reg => ((reg && reg.players) || []).find(p => p.clientId === lbClientId) || null;
@@ -1731,6 +1735,8 @@
         }
         // Nothing may write progress back before the reload.
         xpSystemReady = false;
+        // The bot forgets this login too, or it would count as a computer still in use.
+        step('Logging out…'); await Promise.race([botDispatch('login-out', { tag: await gamesTag() }), acctSleep(6000)]);
         ACCOUNT_KEYS.concat(GAMES_SECRET_KEY, GAME_KEPT).forEach(k => localStorage.removeItem(k));
         gamesTagValue = null; gamesSet(false);
         setTimeout(() => location.reload(), 1200);
@@ -1752,7 +1758,7 @@
             if (rec) restoreRecordAs(rec);
             return rec;
         };
-        const r = await botAsk('login', { tag, name, pw }, granted, step);
+        const r = await botAsk('login', { tag, name, pw, ks: Object.fromEntries(Object.entries(GAME_FILES).map(([k, F]) => [k, F.k])) }, granted, step);
         if (r.value) {
             const rec = await finish(r.value, r.reg);
             return { ok: true, message: 'Welcome back, ' + (rec && rec.displayName || name) + '! You are on Level ' + userXP.level + '.' };
@@ -1869,7 +1875,7 @@
             (value ? ' value="' + esc(value).replace(/"/g, '&quot;') + '"' : '') + '></label>';
         const link = (id, text) => '<button type="button" class="rcv-link" id="' + id + '">' + text + '</button>';
         const S = {
-            login: { title: 'Welcome back', lead: 'Game Mode is part of Plus. Log in with your leaderboard name and password to open it and bring back your progress.',
+            login: { title: 'Welcome back', lead: 'Game Mode is part of Plus. Log in with your leaderboard name and password to open it and bring back your progress. You can be logged in on 3 computers at a time.',
                 body: field('acct-name', 'Your leaderboard name', 'text', 'username', lbDisplayName) + field('acct-pw', 'Password', 'password', 'current-password'),
                 go: 'Log in', after: link('acct-to-key', 'New here? I have a Plus license key') },
             key: { title: 'Activate Plus', lead: 'Plus opens Game Mode: Snake, Tetris, Breakout, the Prayer Counter and the leaderboards. Premium games can be asked for one by one. Enter your license key.',
@@ -4093,7 +4099,7 @@
         bizStyles();
     }
 
-    // PREMIUM GAMES (GAME_FILES): each belongs to an account, on up to GAME_PCS computers. Asked for here, granted by the admin with a one-time
+    // PREMIUM GAMES (GAME_FILES): each belongs to an account, and plays wherever that is logged in. Asked for here, granted by the admin with a one-time
     // code of six digits. The files are locked: the sync bot gives a game's key to one browser at a time, wrapped with that browser's own
     // secret (gk in plus-<tag>.json), so an edited copy of this script has nothing to open them with.
     //   gameHas(game)      it can be opened here          gameLock(game)    its lock screen
@@ -4116,6 +4122,7 @@
             if (gk[k] && typeof gk[k].d === 'string') { now[k] = { k: gk[k].k, d: gk[k].d }; if (!had[k]) premium.at[k] = Date.now(); }
             else if (had[k] && Date.now() - (premium.at[k] || 0) < 120000) now[k] = had[k];     // just given: this copy of the gist may be the older one
         }
+        if (gamesUnlocked && !v.tags[tag]) { if (premium.out) gamesOut(reg); premium.out = true; } else premium.out = false;     // twice in a row: one answer may be an old one
         premium.own = reg.gameOwn[id] || {}; premium.asks = reg.gameAsks[id] || {}; premium.login = !!(reg.players.find(p => p.clientId === id) || {}).login;
         const same = Object.keys(GAME_FILES).every(k => (had[k] || {}).d === (now[k] || {}).d); gameKeys = now;
         if (!same) {
@@ -4129,7 +4136,7 @@
         for (const k in gameMods) if (!gameHas(k)) { gameLeave(k); delete gameMods[k]; gameStyle(k, ''); }
         updateGameSwitcher();
     }
-    // What this browser asks the bot for a game: request, redeem (a code), key (a game you have, on this computer or after its lock changed).
+    // What this browser asks the bot for a game: request, redeem (a code), key (a game you have, new to this computer or with a new lock).
     async function premiumAsk(key, what, more) {
         const P = premium.say[key] = { busy: 1, text: '' }, tag = await gamesTag(), k = GAME_FILES[key].k, tell = t => { P.text = t; const el = document.querySelector('#game-lock[data-game="' + key + '"] [role=status]'); if (el) el.textContent = t; };
         const done = reg => (what === 'request' ? (reg.gameAsks[(reg.gamesUnlock.grants[tag] || {}).clientId || lbClientId] || {})[key] : ((((reg.gamesUnlock.tags[tag] || {}).gk || {})[key]) || {}).k === k);
@@ -4142,12 +4149,12 @@
     }
     function gameLock(key) {
         const root = document.getElementById('game-lock'); if (!root || currentGame !== key) return;
-        const g = GAME_PANELS[key], own = (premium.own.games || {})[key], pcs = Object.keys(premium.own.pcs || {}), ask = premium.asks[key], P = premium.say[key] || {}, old = gameKeys[key], typed = root.dataset.game === key ? (root.querySelector('input') || {}).value || '' : '';
+        const g = GAME_PANELS[key], own = (premium.own.games || {})[key], ask = premium.asks[key], P = premium.say[key] || {}, typed = root.dataset.game === key ? (root.querySelector('input') || {}).value || '' : '';
         const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), code = ask && Date.parse(ask.code) > Date.now();
-        // A game you have whose lock was changed: the new key comes by itself.
-        if (own && old && !P.busy && !P.text) { premiumAsk(key, 'key'); return; }
+        // A game you have: its key comes by itself.
+        if (own && !P.busy && !P.text) { premiumAsk(key, 'key'); return; }
         const join = !own && !ask && (!lbRegistered || !premium.login);
-        const [text, act] = own ? [pcs.length < GAME_PCS ? 'Your account has this game. ' + pcs.length + ' of ' + GAME_PCS + ' computers are in use.' : 'Your account has this game, but it is open on ' + GAME_PCS + ' computers already. Ask the admin to free one.', pcs.length < GAME_PCS ? 'Play on this computer' : '']
+        const [text, act] = own ? ['Your account has this game. Getting it ready for this computer.', P.busy ? '' : 'Try again']
             : ask ? [code ? 'Your request was approved. Enter the 6‑digit code from the admin.' : 'Request sent on ' + day(ask.at) + '. The admin will give you a 6‑digit code. Enter it here.', 'Unlock']
             : join ? [lbRegistered ? 'Premium game. Set a password first, so the game can follow you to a new computer.' : 'Premium game. Join the leaderboard and set a password first, so the game can follow you to a new computer.', lbRegistered ? 'Set a password' : '']
             : ['Premium game. Ask for access, and the admin will give you a code.', 'Request access'];

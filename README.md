@@ -31,7 +31,7 @@ Plus is a per-browser licence (or a login on the leaderboard). Everything below 
 
 ## Games and progression (Plus)
 
-Snake, Breakout, Tetris and the Tasbih come with Plus. Games with a crown are **premium**: open one, press **Request access**, and the admin gives you a 6-digit code to type in there. A game belongs to your account (so set a password first) and plays on up to three computers.
+Snake, Breakout, Tetris and the Tasbih come with Plus. Games with a crown are **premium**: open one, press **Request access**, and the admin gives you a 6-digit code to type in there. A game belongs to your account, so set a password first; it then plays wherever you are logged in. You can be logged in on three computers at a time: logging in on a fourth logs the oldest one out.
 
 | Game | Modes |
 |---|---|
