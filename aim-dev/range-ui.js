@@ -6,7 +6,7 @@
     // restyles all of it). Menus are elements; behind one, nothing is drawn unless something moves.
     // The menu's groups: the range's own six, and what other files bring (RG_MORE); everything there is to pick; the group one belongs to.
     const rgGroups = () => [['Range', RG_LIST], ...[...new Set(Object.values(RG_MORE).map(C => C.tag))].map(t => [t, Object.keys(RG_MORE).filter(k => RG_MORE[k].tag === t && !RG_MORE[k].soon)])].filter(g => g[1].length), rgAll = () => rgGroups().flatMap(g => g[1]), rgGroupOf = id => rgGroups().find(g => g[1].includes(id)) || rgGroups()[0];
-    const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload', Space: 'jump', KeyC: 'duck', KeyG: 'roll', KeyF: 'melee', KeyQ: 'nade', KeyE: 'help', KeyI: 'look', KeyH: 'heal', Tab: 'list', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Numpad1: 'g0', Numpad2: 'g1', Numpad3: 'g2', Numpad4: 'g3', Numpad5: 'g4' };
+    const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload', Space: 'jump', KeyC: 'duck', KeyG: 'roll', KeyF: 'melee', KeyQ: 'nade', KeyE: 'help', KeyI: 'look', Tab: 'look', KeyH: 'heal', KeyV: 'list', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Numpad1: 'g0', Numpad2: 'g1', Numpad3: 'g2', Numpad4: 'g3', Numpad5: 'g4' };
     // Each gun (camera space, metres): held at the hip, sighted, where its muzzle is (forward, up), how much sights enlarge (a scope: to begin with; optic: a glass with a picture of its own), how far
     // and how long (s) a shot moves its slide; dot: it has the red dot (an open window: RG_REFLEX); big: its flash, burn: how long that lasts (0.05 s); brake: it blows out to both sides (rgBang).
     const RG_HOLD = { pistol: { hip: [0.1, 0.48, -0.094], aim: [0, 0.43, -0.0595], tip: [0.119, 0.0405], zoom: 1.22, slide: [0.027, 0.08], big: 1 }, eagle: { hip: [0.104, 0.49, -0.1], aim: [0, 0.44, -0.0726], tip: [0.151, 0.0465], zoom: 1.28, slide: [0.036, 0.13], big: 1.45 }, smg: { hip: [0.12, 0.30, -0.15], aim: [0, 0.155, -RG_SIGHT], tip: [0.3206, 0.008], zoom: 1.32, slide: [0, 0.08], big: 0.85, dot: RG_REFLEX },
@@ -57,9 +57,10 @@
     };
     const rgIcon = k => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RG_ICON[k] + '"></path></svg>';
     const rgHallOf = id => (rgCard(id).place ? rgCard(id).place() : rgCard(id).hall) || (rgCard(id).map ? id : 'line');
-    const rgTag = id => { const C = rgCard(id); return (C.secs ? C.secs + ' seconds' : id === 'draw' ? C.rounds + ' draws' : C.tag) + ' · ' + (C.with || (C.arms ? 'Two rifles' : RG_GUNS[C.gun].name)); };
+    const rgTag = id => { const C = rgCard(id); if (C.places) return C.with[0].toUpperCase() + C.with.slice(1) + ' · ' + RK_PLACES[C.place(id)].name; return (C.secs ? C.secs + ' seconds' : id === 'draw' ? C.rounds + ' draws' : C.tag) + ' · ' + (C.with || (C.arms ? 'Two rifles' : RG_GUNS[C.gun].name)); };
     const rgNum = (id, v) => (rgPts(id) ? Math.round(v).toLocaleString('en-US') : id === 'draw' ? String(Math.round(v)) : (v / 1000).toFixed(2)), rgUnit = id => (RG_MORE[id] && RG_MORE[id].unit) || (rgPts(id) ? 'pts' : id === 'draw' ? 'ms' : 's');
-    const rgBest = id => rgS.bests[id] || 0;
+    // Where a best of it is kept: an event with several places has one for each. at: which place, if not the one chosen now.
+    const rgBoard = (id, at) => { const C = rgCard(id), k = C.places && (at || C.place(id)); return k && k !== C.places[0] ? id + k[0].toUpperCase() + k.slice(1) : id; }, rgBest = (id, at) => rgS.bests[rgBoard(id, at)] || 0;
     // A run to start, its rifle the one you held last. C.now: its own countdown comes instead of the three, two, one.
     const rgFresh = () => { const S = rgS, C = rgCard(S.pick), r = rgNew(rgMode(S.pick), S.pick, undefined, C.place && C.place()); rgTake(r, r.C.arms && r.C.arms.includes(S.set.arm) ? S.set.arm : ''); r.cool = r.ev.length = 0; if (C.now) { r.phase = 'run'; C.begin(r); } return r; };
     // A scope's glass on the screen: its middle, thrown about by the kick, and its radius. q: how far it is there.
@@ -94,6 +95,7 @@
         // Odd values left in the browser never reach the mouse or the sheet.
         [['sens', 0.1, 5, 1], ['fov', 75, 115, 95], ['size', 0.6, 2, 1]].forEach(([k, a, b, d]) => { S.set[k] = Math.max(a, Math.min(b, +S.set[k] || d)); });
         if (!/^#[0-9a-f]{6}$/i.test(S.set.ink)) S.set.ink = RG_INKS[0]; if (!RG_XH[S.set.xh]) S.set.xh = 'cross'; if (!RG_DOTS[S.set.dot]) S.set.dot = 'dot'; if (!RG_HIPS.includes(S.set.hip)) S.set.hip = 'pistol'; if (!/^#[0-9a-f]{6}$/i.test(S.set.dotInk)) S.set.dotInk = RG_DOTINKS[0];
+        if (S.set.gfx !== 'low' && S.set.gfx !== 'high') S.set.gfx = S.set.fast === true ? 'low' : ''; delete S.set.fast;
         const power = S.set.power && typeof S.set.power === 'object' ? S.set.power : {}; S.set.power = {}; ['bolt', 'lynx'].forEach(g => { const v = Math.round(+power[g]); if (v >= RG_POWER[0] && v <= RG_POWER[1]) S.set.power[g] = v; }); S.zooms = {};
         rgBests();
         if (rgAll().includes(S.set.pick)) S.pick = S.set.pick;
@@ -111,11 +113,10 @@
             S.el.innerHTML = '<div class="rg-view"><canvas class="rg-gl"></canvas><canvas class="rg-cv"></canvas><div class="rg-ui"></div></div>';
             root.innerHTML = ''; root.appendChild(S.el); S.root = root;
             S.view = S.el.firstChild; [S.gl, S.cv, S.ui] = S.view.children; S.ctx = S.cv.getContext('2d');
-            S.G = pglOpen(S.gl, rglInit); S.at = '';
+            S.G = null; rgGpu(); S.at = '';
             S.el.addEventListener('click', rgClick); S.el.addEventListener('input', rgInput); S.ui.addEventListener('pointerdown', ivDown); S.ui.addEventListener('click', ivClick);
             // In a run the page stays where it is: no menu, no scrolling, no going back on a side button. A driver reset is drawn over.
             ['contextmenu', 'wheel', 'mousedown', 'mouseup'].forEach(t => S.view.addEventListener(t, e => { if (S.bag) return; if (t === 'wheel' && rgLive() && Math.abs(e.deltaY) > 3) rgWheel(e.deltaY); if (t === 'contextmenu' ? S.state !== 'menu' : rgLive() && !e.target.closest('button')) e.preventDefault(); }, { passive: false }));
-            S.gl.addEventListener('webglcontextrestored', rgWake);
             ['pointerenter', 'pointerleave'].forEach((t, i) => S.view.addEventListener(t, () => { S.hover = !i; }));
         }
         if (S.on) return;
@@ -145,6 +146,20 @@
         if (W !== S.W || H !== S.H || dpr !== S.dpr || S.cv.width < 2) { Object.assign(S, { W, H, dpr }); S.cv.width = Math.round(W * dpr); S.cv.height = Math.round(H * dpr); }
         rgWake();
     }
+    // Graphics, low or high (⚙️ here): as asked for; while nobody has asked, by the chip's name. Low: guns of fewer faces with the same outline, half the texture, edges not smoothed, no mirrors, shafts of light or people's own shadows (G.low; HI in the shaders).
+    const rgLow = () => { const S = rgS; if (S.set.gfx) return S.set.gfx === 'low'; if (S.weak === undefined) { const gl = document.createElement('canvas').getContext('webgl2'), q = gl && gl.getExtension('WEBGL_debug_renderer_info'), x = gl && gl.getExtension('WEBGL_lose_context'); S.weak = !gl || RB_OFFICE.test(q ? gl.getParameter(q.UNMASKED_RENDERER_WEBGL) : ''); if (x) x.loseContext(); } return S.weak; };
+    // The picture's canvas, and with it everything on the chip: made anew when the graphics change, for a canvas smooths its edges, or does not, for good.
+    function rgGpu() {
+        const S = rgS, low = rgLow(); if (S.G) { if (S.G.low === low) return; const old = S.gl, x = S.G.gl.getExtension('WEBGL_lose_context'); S.gl = old.cloneNode(false); old.replaceWith(S.gl); if (x) x.loseContext(); }
+        S.gl.getContext('webgl2', { alpha: true, antialias: !low, depth: true, stencil: false, failIfMajorPerformanceCaveat: true }); S.G = pglOpen(S.gl, G => { G.low = low; rglInit(G); }); S.mapOf = ''; S.lit = S.steps = 0; S.gl.addEventListener('webglcontextrestored', rgWake);
+    }
+    // Is everything there that this run will show? It waits for the last of it before it begins, so that nothing is built once it is under way (online it does not wait for you).
+    const rgMade = () => { const S = rgS, r = S.run, G = S.G, C = r.C; if (!G || G.bad) return true; if (C.ready && !C.ready(G)) return false; return r.made === G || (!!S.list && !G.todo.length && S.list.every(k => G.mesh[k] || G.arms[k] === 'bad') && rgHeard() && !!(r.made = G)); };
+    // The same of what it will sound like, 8 ms of it a call: a blast made only when it is first heard holds the picture up for as long as that takes. True: it is all there, or nobody would hear it.
+    function rgHeard() {
+        const t = performance.now(), C = rgS.run.C; if (!sndDesk()) return true;
+        for (const [n, k] of rgSounds(C)) { if (!SND_MAKE[n]) continue; const h = sndStep(k), a = sndS.kept[n + h] || (sndS.kept[n + h] = []); while (a.length < sndMany(n)) { if (performance.now() - t > 8) return false; a.push(sndBuffer(SND_MAKE[n](h, 1))); } } return true;
+    }
     // What the canvas prints with: the theme's face and accent, read when the theme changes.
     function rgOnThemeChange() {
         const S = rgS; if (!S.el) return;
@@ -171,18 +186,19 @@
         rgSwitch(); rgLock(false); sndScene(''); rgUi(); rgSyncScoreBtn(); rgWake(); rgAhead(); if (RG_MORE[S.pick]) ivAhead();
     }
     const RG_SOUNDS = [['brass', 1], ['step', 1], ['step', 0.5], ['wall', 1], ['sheet', 1], ['drum', 1], ['pick', 1], ['cloth', 1], ['land', 0.8], ['jump', 1], ['slash', 1], ['swing', 1], ['clink', 1]];
+    const rgSounds = C => (C.arms || [C.gun]).map(g => [g, 1]).concat(C.ready ? RG_SPECIAL.concat(C.guns || []).filter(g => g !== 'nade').map(g => [g, 1]).concat(RH_SOUNDS) : [], RG_SOUNDS);
     // What a run will sound like, made while you are in the menu: the room's echo, what goes on in it, then the sounds, each in a moment when the page has nothing else to do.
     function rgAhead() {
         const S = rgS, room = rgRoom(), C = rgCard(S.pick), was = room + S.pick; if (S.ahead === was || typeof navigator !== 'object' || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; S.ahead = was; sndS.soon = room;
-        sndAhead([() => { if (sndS.room !== SND_ROOMS[room]) sndRoom(room); }, () => { const L = sndS.loops; if (userPreferences.gameAmbience !== 'off' && SND_LOOPS[room] && !L[room]) (L[room] = SND_LOOPS[room]()).catch(() => { delete L[room]; }); }].concat((C.arms || [C.gun]).map(g => [g, 1]), RG_MORE[S.pick] ? RH_SOUNDS : [], RG_SOUNDS));
+        sndAhead([() => { if (sndS.room !== SND_ROOMS[room]) sndRoom(room); }, () => { const L = sndS.loops; if (userPreferences.gameAmbience !== 'off' && SND_LOOPS[room] && !L[room]) (L[room] = SND_LOOPS[room]()).catch(() => { delete L[room]; }); }].concat(rgSounds(C)));
     }
     function rgSwitch() { const S = rgS, id = rgHallOf(S.pick); if (S.at !== id) { S.at = id; S.lit = 0; } }
     function rgPlay(id) {
         const S = rgS;
         if (!S.G) return;
         if (id) S.pick = id;
-        S.set.pick = S.pick; rgSave(); const lobby = !!rgCard(S.pick).lobby, run = lobby ? rnRun() : rgFresh(); if (!run) { rgMenu(); return; }
-        Object.assign(S, { state: 'run', paused: false, res: null, sheet: false, run, fly: S.state === 'menu' ? 0 : 1, raise: 0, dash: 0, kick: 0, flash: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, say: null, got: null, fizz: 0, split: null, slide: 0, toss: null, heave: 0, away: null, held: '', tip: 0, rack: 0, cue: null, hang: 0, jolt: 0, hurt: 0, fall: null, fire: false, trig: null, ads: false, keys: {}, taps: {} });
+        S.set.pick = S.pick; S.brisk = false; rgSave(); const lobby = !!rgCard(S.pick).lobby, run = lobby ? rnRun() : rgFresh(); if (!run) { rgMenu(); return; }
+        Object.assign(S, { state: 'run', board: rgBoard(S.pick), paused: false, res: null, sheet: false, run, fly: S.state === 'menu' ? 0 : 1, raise: 0, dash: 0, kick: 0, flash: 0, sway: [0, 0], swing: [0, 0], fx: [], holes: [], pops: [], mark: null, say: null, got: null, fizz: 0, split: null, slide: 0, toss: null, heave: 0, away: null, held: '', tip: 0, rack: 0, cue: null, hang: 0, jolt: 0, hurt: 0, fall: null, fire: false, trig: null, ads: false, keys: {}, taps: {} });
         if (typeof toggleGameLeaderboard === 'function') toggleGameLeaderboard('aim', false);
         rgSize(); rgSwitch(); sndScene(rgRoom()); rgLock(true); rgUi(); rgSyncScoreBtn(); rgWake();
     }
@@ -192,8 +208,8 @@
     function rgFinish() {
         // The cloud or another tab may have brought better ones since.
         rgBests();
-        const S = rgS, r = S.run, id = S.pick, q = rgResult(r), old = rgBest(id), best = !q.fail && (r.hits > 0 || q.any) && rgBeats(id, q.value, old), B = S.bests, clean = r.mode === 'course' && !q.left && !r.nos;
-        if (best) { B[id] = q.value; if (r.mode === 'course') (B.splits = B.splits || {})[id] = r.splits; }
+        const S = rgS, r = S.run, id = S.pick, own = S.board || rgBoard(id), q = rgResult(r), old = S.bests[own] || 0, best = !q.fail && (r.hits > 0 || q.any) && rgBeats(id, q.value, old), B = S.bests, clean = r.mode === 'course' && !q.left && !r.nos;
+        if (best) { B[own] = q.value; if (r.mode === 'course') (B.splits = B.splits || {})[id] = r.splits; }
         if (q.medal === 3) B.golds = (B.golds || 0) + 1;
         if (clean && id === 'depot') B.clean = 1; if (r.far) B.far = 1; if (r.gun.sway) r.ads = 0;    // off the scope, or the result stands on what it showed
         const more = r.C.award ? r.C.award(r, B) : null;
@@ -266,9 +282,9 @@
         const take = () => { e.preventDefault(); e.stopImmediatePropagation(); }, own = t && t.closest && t.closest('.rg-ico'), enter = !own && (e.code === 'Space' || (e.key === 'Enter' && !(t && t.tagName === 'BUTTON')));
         if (S.sheet) { if (e.key === 'Escape') { take(); rgSheet(false); } return; }
         if (rgLive()) {
-            if (e.ctrlKey || e.metaKey || /^F\d+$/.test(e.key)) return;
+            if (e.ctrlKey || e.metaKey || /^F\d+$/.test(e.key) || (e.altKey && e.code === 'Tab')) return;
             take(); if (S.bag && ivKey(e)) return; if (e.key === 'Escape') { rgPause(); return; }
-            const k = RG_KEYS[e.code]; if ((k === 'help' || k === 'look') && !e.repeat && ivOpen()) return; if (k) { S.keys[k] = true; if (!e.repeat) S.taps[k] = true; }
+            const k = RG_KEYS[e.code]; if (k === 'look') { if (!e.repeat && !ivOpen()) S.keys.list = true; return; } if (k === 'help' && !e.repeat && !S.bag) ivUse(); if (k) { S.keys[k] = true; if (!e.repeat) S.taps[k] = true; }
             return;
         }
         if (e.repeat && !/^Arrow/.test(e.key)) { if (enter) take(); return; }
@@ -280,7 +296,8 @@
         else if (S.state === 'run') { if (enter) { take(); rgResume(); } else if (e.code === 'KeyR' && !rgOnline()) { take(); rgAsk('play'); } else if (e.key === 'Escape') { take(); rgAsk('quit'); } }
         else if (enter) { take(); if (performance.now() - S.ended > 600) { if (rgCard(S.pick).lobby) rgMenu(); else rgPlay(); } } else if (e.code === 'KeyN' && !rgCard(S.pick).lobby) { take(); rgNext(); } else if (e.key === 'Escape') { take(); rgMenu(); }
     }
-    function rgKeyUp(e) { const k = RG_KEYS[e.code]; if (k) rgS.keys[k] = false; }
+    // Where Tab opens nothing (you are out, or it is a hall) it shows the lists instead, as V does.
+    function rgKeyUp(e) { const k = RG_KEYS[e.code]; if (k) rgS.keys[k === 'look' ? 'list' : k] = false; }
     const rgNextId = () => { const L = rgGroupOf(rgS.pick)[1]; return L[(L.indexOf(rgS.pick) + 1) % L.length]; };
     // Another group: the one you had there last, or its first.
     function rgGroup(i) { const S = rgS, g = rgGroups()[i], was = S.picked || (S.picked = {}); was[rgGroupOf(S.pick)[0]] = S.pick; rgPick(g[1].includes(was[g[0]]) ? was[g[0]] : g[1][0]); }
@@ -299,7 +316,7 @@
         if (b.dataset.act.startsWith('ry:')) { ryAct(b.dataset.act.slice(3)); return; } if (b.dataset.act.startsWith('rq:')) { rqAct(b.dataset.act.slice(3)); return; }
         const [act, arg] = b.dataset.act.split(':');
         ({ play: () => rgPlay(), next: rgNext, resume: rgResume, menu: rgMenu, quit: () => rgAsk('quit'), again: () => rgAsk('play'), sure: rgSure, max: rgToggleMax, set: () => rgSheet(true), shut: () => rgSheet(false),
-            group: () => rgGroup(+arg), xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, dot: () => { S.set.dot = arg; rgSave(); rgUi(); }, dotink: () => { S.set.dotInk = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); }, fast: () => { S.set.fast = arg === '1'; rgSave(); rgUi(); rgWake(); }, blood: () => { S.set.blood = arg === '1'; rgSave(); rgUi(); }, hip: () => { S.set.hip = arg; rgSave(); rgUi(); }, place: () => { if (S.set.place === arg) return; S.set.place = arg; rgSave(); rgMenu(); } })[act]();
+            group: () => rgGroup(+arg), xh: () => { S.set.xh = arg; rgSave(); rgUi(); }, ink: () => { S.set.ink = arg; rgSave(); rgUi(); }, dot: () => { S.set.dot = arg; rgSave(); rgUi(); }, dotink: () => { S.set.dotInk = arg; rgSave(); rgUi(); }, hold: () => { S.set.hold = arg === '1'; rgSave(); rgUi(); }, spin: () => { S.set.spin = arg === '1'; rgSave(); rgUi(); }, gfx: () => { S.set.gfx = arg; rgSave(); rgGpu(); rgUi(); rgWake(); }, blood: () => { S.set.blood = arg === '1'; rgSave(); rgUi(); }, hip: () => { S.set.hip = arg; rgSave(); rgUi(); }, place: () => { if (S.set.place === arg) return; S.set.place = arg; rgSave(); rgMenu(); } })[act]();
         // By keyboard, the focus stays on what was pressed.
         if (S.sheet && !e.detail) { const f = S.ui.querySelector('[data-act="' + (act === 'set' ? 'shut' : b.dataset.act) + '"]'); if (f) f.focus(); }
     }
@@ -313,10 +330,10 @@
     // ── What happened, told to the eye and the ear ────────────────────
     // Where a sound comes from: its side, how far, and how long it takes to arrive.
     function rgEar(p) { const r = rgS.run, x = p[0] - r.x, y = p[1] - r.y, d = Math.hypot(x, y); return { pan: 0.8 * (x * Math.cos(r.yaw) - y * Math.sin(r.yaw)) / Math.max(1, d), far: Math.min(1, d / 26), at: d / 0.343 }; }
-    const rgPuff = o => { const S = rgS; S.fx.push(Object.assign({ v: [0, 0, 0], s: 0.1, grow: 0, a: 0, n: [0, 0, 0], k: 0, g: 0, t: 0, life: 0.4, turn: Math.random() * 0.99 }, o)); if (S.fx.length > (S.set.fast ? 70 : 220)) S.fx.shift(); };
+    const rgPuff = o => { const S = rgS; S.fx.push(Object.assign({ v: [0, 0, 0], s: 0.1, grow: 0, a: 0, n: [0, 0, 0], k: 0, g: 0, t: 0, life: 0.4, turn: Math.random() * 0.99 }, o)); if (S.fx.length > (S.G && S.G.low ? 70 : 220)) S.fx.shift(); };
     // What a big brake does besides the flame: clouds swept out to both sides, one after the bullet, and the dust that jumps off the ground round it. p: its muzzle, d: where that points; sight: the shooter's eye is at the scope, so little hangs before it. An office PC and Performance mode get less of it (some).
     function rgBang(p, d, sight) {
-        const S = rgS, l = Math.hypot(d[0], d[1]) || 1, side = [d[1] / l, -d[0] / l, 0], some = S.set.fast ? 0 : S.G && S.G.body && S.G.body.ease ? 1 : 2, n = [2, 3, 4][some], z = Math.max(0, rgStand(S.run.w, p[0], p[1], p[2])), day = S.G && S.G.hall && S.G.hall.day ? 1 : 0.34, ink = [0.66, 0.645, 0.62].map(v => v * day), dirt = [0.56, 0.49, 0.39].map(v => v * day);
+        const S = rgS, l = Math.hypot(d[0], d[1]) || 1, side = [d[1] / l, -d[0] / l, 0], some = S.G && S.G.low ? 0 : S.G && S.G.body && S.G.body.ease ? 1 : 2, n = [2, 3, 4][some], z = Math.max(0, rgStand(S.run.w, p[0], p[1], p[2])), day = S.G && S.G.hall && S.G.hall.day ? 1 : 0.34, ink = [0.66, 0.645, 0.62].map(v => v * day), dirt = [0.56, 0.49, 0.39].map(v => v * day);
         [-1, 1].forEach(s => { for (let i = 0; i < n; i++) rgPuff({ p: rgOff(p, side, s * (0.12 + 0.2 * i), 0.04), v: side.map((v, j) => v * s * (0.7 + 2.4 * i / n) - d[j] * 0.45 + rgRnd(0.2) + (j === 2 ? 0.3 : 0)), s: 0.17 + 0.06 * i, grow: 0.62, c: ink, a: 0.74, life: [0.7, 0.8, 1.1][some] + 0.8 * Math.random() }); });
         for (let i = 0; i < (sight ? 1 : n); i++) rgPuff({ p: rgOff(p, d, 0.3 + 0.4 * i, 0.05), v: d.map((v, j) => v * (1.4 + 1.1 * i) + rgRnd(0.25) + (j === 2 ? 0.25 : 0)), s: 0.14 + 0.07 * i, grow: 0.6, c: ink, a: sight ? 0.22 : 0.5, life: sight ? 0.4 : 0.8 + 0.6 * Math.random() });
         if (p[2] - z < 2.3 && !(S.run.w.wet && S.run.w.at(Math.floor(p[0]), Math.floor(p[1])) === ' ')) for (let i = 0, m = [4, 6, 11][some]; i < m; i++) { const a = 6.2832 * (i + Math.random()) / m, u = [Math.cos(a), Math.sin(a), 0]; rgPuff({ p: [p[0] + u[0] * 0.35, p[1] + u[1] * 0.35, z + 0.08], v: [u[0] * (1.3 + 1.3 * Math.random()), u[1] * (1.3 + 1.3 * Math.random()), 0.3 + 0.5 * Math.random()], s: 0.20, grow: 0.68, c: dirt, a: 0.6, life: [0.7, 0.8, 1.2][some] + 0.7 * Math.random() }); }
@@ -474,7 +491,7 @@
     function rgFrame(ts) {
         const S = rgS; S.raf = 0;
         if (!S.on || !S.run || !S.W) return;
-        const gap = S.last ? (ts - S.last) / 1000 : 0, beat = getFrameInterval() / 1000, r = S.run, run = rgLive() && (S.locked || !!S.bag) && !(r.C.ready && !r.C.ready(S.G)), dt = Math.min(gap, r.mode === 'draw' && run ? 0.5 : 0.05), k = S.keys, tap = S.taps; S.last = ts;
+        const gap = S.last ? (ts - S.last) / 1000 : 0, beat = getFrameInterval() / 1000, r = S.run, run = rgLive() && (S.locked || !!S.bag) && rgMade(), dt = Math.min(gap, r.mode === 'draw' && run ? 0.5 : 0.05), k = S.keys, tap = S.taps; S.last = ts;
         const net = rgOnline(); if (run || net) {
             if (tap.reload && r.gun.nade && !r.toss && r.cool > 0) { S.cookAt = r.t + 0.5; tap.reload = false; } if (r.gun.nade && !r.cool && S.cookAt > r.t && S.cookAt - r.t <= 0.5) { S.cookAt = 0; tap.reload = true; }    // R while it still comes up
             const inp = !run ? {} : { f: (k.f ? 1 : 0) - (k.b ? 1 : 0), s: (k.r ? 1 : 0) - (k.l ? 1 : 0), run: !!(k.run || (r.gun.sway && k.jump)), duck: !!k.duck, ads: S.ads, fire: S.fire || !!(r.gun.nade && tap.fire), trig: !!S.trig, reload: !!(tap.reload || (k.reload && !r.gun.nade)), jump: tap.jump && !(r.gun.sway && r.ads > 0.4), roll: tap.roll, melee: tap.melee, nade: tap.nade, help: !!k.help, heal: !!tap.heal && r.hp < r.most, arm: tap.g0 ? 0 : tap.g1 ? 1 : tap.g2 ? 2 : tap.g3 ? 3 : tap.g4 ? 4 : tap.swap ? 'next' : undefined };
@@ -502,13 +519,16 @@
         S.fx = S.fx.filter(f => { f.t += dt; f.v[2] -= f.g * dt; f.p = f.p.map((v, i) => v + f.v[i] * dt); return f.t < f.life && f.p[2] > 0; });
         S.pops = S.pops.filter(p => (p.t += dt) < 0.9); if (S.mark && (S.mark.t += dt) > 0.22) S.mark = null; if (S.say && (S.say.t += dt) > S.say.life) S.say = null; if (S.split && (S.split.t += dt) > 1.8) S.split = null;
         // ⚙️ Game FPS: the run goes on every frame, the picture as often as asked, to the nearest frame the screen has.
-        S.due += gap; if ((run || net) && S.due + Math.min(gap, 0.017) / 2 < beat) { rgWake(); return; }
+        // Asked for 60 on a screen of some 100: each of its pictures instead of every second one, while the chip needs less than half the time between two; late ones end that for three seconds.
+        const tick = S.tick = gap > 0.004 && gap < 0.03 ? (S.tick || gap) + (gap - (S.tick || gap)) * 0.05 : S.tick || beat, G = S.G; if (beat > 0.02 || tick < 0.0086 || tick > 0.0118 || !G || !G.timer) S.brisk = false; else if (G.n > 30) { if (S.brisk && G.late > 0.2) { S.brisk = false; S.rest = ts + 3000; } else if (!S.brisk && !(S.rest > ts && S.rest < ts + 3001)) S.brisk = G.ms > 0 && G.ms < 450 * tick; } const pace = S.brisk ? tick : beat;
+        S.due += gap; if ((run || net) && S.due + Math.min(gap, 0.017) / 2 < pace) { rgWake(); return; }
         const since = S.due; S.due = 0; S.drew = r.draw;
-        const ok = rgPaint(since > 1.4 * beat && since < 0.4), lights = ok && S.lit < 1; S.spent = 0;    // spent: s since the last picture
+        const ok = rgPaint(since > 1.4 * pace && since < 0.4), lights = ok && S.lit < 1; S.spent = 0;    // spent: s since the last picture
         if (lights) S.lit = calm ? 1 : Math.min(1, S.lit + Math.max(dt, 0.008) / 0.45);
-        // The numbers with every second picture, in Performance mode every third; but what moves with the gun (the red dot, a scope, the knife's trail) with each.
-        S.odd = (S.odd || 0) + 1; if (!run || r.ads > 0.03 || r.act || S.odd % (S.set.fast ? 3 : 2) === 0) rgPrint();
-        if (run || net || (rgLive() && S.fly < 1) || ok === false || lights || (S.G && !S.G.bad && S.G.todo.length) || S.fx.length || S.state === 'done' && (S.fly < 1 || S.flash > 0)) rgWake(); else S.last = 0;
+        // The numbers with every second picture, with low graphics every third; but what moves with the gun (the red dot, a scope, the knife's trail) with each.
+        S.odd = (S.odd || 0) + 1; if (!run || r.ads > 0.03 || r.act || S.odd % (S.G && S.G.low ? 3 : 2) === 0) rgPrint();
+        // Waiting for the last of what is built, it must go on looking whether that is there.
+        if (run || net || (rgLive() && (S.fly < 1 || S.locked)) || ok === false || lights || (S.G && !S.G.bad && S.G.todo.length) || S.fx.length || S.state === 'done' && (S.fly < 1 || S.flash > 0)) rgWake(); else S.last = 0;
     }
     // Where you look from: over the course in the menu, down to your eyes as a run starts.
     function rgCam() {
@@ -530,15 +550,15 @@
         if (cam.gun && cut && A.t < 0.5) { const q = rgPath(RG_SLASH, A.t); cam.blade = { o: q.slice(0, 3), r: q.slice(3) }; }
         return cam;
     }
-    // Performance mode: the least detail of the bodies and their shadows, three quarters of the sharpness, no light shafts (rglDraw); half the smoke (rgPuff).
-    function rgThrift(G) { const T = rgS.set.fast ? 1 : 0, B = G.body; G.thrift = T; if (B && B.thrift !== T) { B.thrift = T; B.keep = T ? 2 : undefined; if (!T) B.ease = B.least || 0; } }
+    // How much of the bodies: the least with low graphics, all of it with high if you asked for them; else as the pictures come (rblEase).
+    function rgThrift(G) { const B = G.body, k = G.low ? 2 : rgS.set.gfx ? 0 : -1; if (B && B.asked !== k) { B.asked = k; B.thrift = G.low ? 1 : 0; B.keep = k < 0 ? undefined : k; if (k < 0) B.ease = B.least; } }
     function rgPaint(late) {
         const S = rgS, r = S.run; if (S.G) rgThrift(S.G);
         if (S.G && S.G.bad) { S.G = null; rgUi(); }
         if (!S.G) return null;
         if (r.C.ready) r.C.ready(S.G);
         rglLoad(S.G, r.w, S.at); if (S.mapOf !== S.at && S.G.at === S.at) { S.mapOf = S.at; S.map = rdMake(r.w); }
-        rglArms(S.G, (rgArms(r) || [r.C.gun]).concat(r.C.guns ? r.C.guns.concat(RL_GOODS, RG_SPECIAL) : [], r.nades ? ['nade'] : [])); if (!S.parts) rgHands(0);
+        rglArms(S.G, S.list = (rgArms(r) || [r.C.gun]).concat(r.C.guns ? r.C.guns.concat(RL_GOODS, RG_SPECIAL) : [], r.nades ? ['nade'] : [])); if (!S.parts) rgHands(0);
         const cam = rgCam(); if (S.G.body) S.G.body.sharp = cam.lens ? 2.2 : 1; const F = S.gun = cam.gun, H = rgHold(r), boards = S.boards, puffs = S.puffs;
         boards.length = 0; puffs.length = 0;
         r.w.targets.forEach(t => {
@@ -548,6 +568,8 @@
             boards.push([t.x, t.y, t.dir, 1 - (1 - t.up) * (1 - t.up), t.z, rgWho(t), shake, 0, m ? (m[1] - t.y) * nx - (m[0] - t.x) * ny : 0, m ? m[2] - t.z : 0, m ? (t.mark[2] ? 2 : 1) : 0, 0]);
         });
         const bodies = r.C.draw ? r.C.draw(S, cam, puffs) : null;
+        // Low graphics: a soft dark spot under each instead of his own shadow.
+        if (bodies && S.G.low) (S.G.body.feet || []).forEach(b => { if (b.in && !b.m && !b.part) puffs.push([b.x, b.y, (b.z || 0) + 0.03, 0.62, 0, 0, 0, 0.5, 0, 0, 1, 0]); });
         S.holes.forEach(h => puffs.push(h));
         S.fx.forEach(f => { const q = 1 - f.t / f.life, c = f.a ? f.c : f.c.map(v => v * q); puffs.push([...f.p, f.s + f.grow * f.t, ...c, f.a * q, ...f.n, f.k + f.turn]); }); if (bodies && S.haze) S.haze.forEach(h => puffs.push(h));    // smoke lies over all of it
         if (S.flash > 0 && F) {
@@ -561,13 +583,13 @@
             if (f === 1 || (r.gun.sway && f > 0.6)) rgPuff({ p: at, v: [sy * 0.4, cy * 0.4, 0.28], s: 0.09, grow: 0.5, c: [0.42, 0.41, 0.42], a: 0.16, life: 0.6 });
         }
         else if (S.flash > 0) cam.flash = [r.x + 1.4 * Math.sin(r.yaw), r.y + 1.4 * Math.cos(r.yaw), 1.7, (H.brake ? 6 : 4) * S.flash];
-        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr * (S.set.fast ? 0.75 : 1), late, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.ledge ? 'nade' : S.away ? S.away.arm : r.arm) : '');
+        return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr * (S.G.low ? 0.85 : 1), late, spare: S.state !== 'run' ? 5 : rgMade() ? 0 : 24, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.ledge ? 'nade' : S.away ? S.away.arm : r.arm) : '');
     }
 
     // ── What the widget may call ──────────────────────────────────────
     // ATCRange.js answers with this; the widget knows nothing else of the game.
     const RG_FACE = {
         start: initRange, stop: rgDetach,
-        live: rgLive, theme: () => { if (sndS.scene) sndTune(); rgOnThemeChange(); }, now: () => ({ mode: rgS.pick === 'bots' ? 'teams' : rgS.pick }),
+        live: rgLive, theme: () => { if (sndS.scene) sndTune(); rgOnThemeChange(); }, now: () => ({ mode: rgS.pick === 'bots' ? 'teams' : rgBoard(rgS.pick) }),
         score: rgSyncScoreBtn, sound: sndPlay
     };

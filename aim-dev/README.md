@@ -24,11 +24,14 @@ Trainer and RefleX. The panel's key in the host is still `aim`, so old settings 
   always, the others hardly ever; walk over it), a box at a red flare after each wave, an air drop in every third wave or when somebody has nearly nothing left. Every bag and box has some for each gun you carry.
   The less you have, the more is in it. A flare calls the zombies: they wait round it and turn on you together. In Team Deathmatch the fallen leave a pack, and a box comes down between the sides:
   whoever looks in first gets his share, his side a little.
-- **The inventory**: `E` (or `I`) opens it anywhere and lets the mouse go; you can walk, not shoot, and nothing waits. What lies near you, your bag, your guns: drag things, or click them (with Shift half); `Space` takes the supplies, `E` or `Esc` shuts it.
+- **`E`**: takes what lies before you without opening anything, and says first what: a box is opened and its supplies taken, then its gun; if you have no room, it names the gun of yours that would stay there. Beside a mate who is down: hold it to pick him up.
+- **The inventory**: `Tab` (or `I`) opens it anywhere and lets the mouse go; you can walk, not shoot, and nothing waits. What lies near you, your bag, your guns: drag things, or click them (with Shift half); `Space` or `E` takes the supplies, `Tab` or `Esc` shuts it. `V` shows the score, or your guns and cards; so does `Tab` while you are out.
   Three long guns with the zombies, two in teams, one sidearm. What you put down lies there for everybody, 90 s. The upgrades after a wave are picked in it too.
 - **Up close**: in teams one blast of the shotgun is enough to some 7 m from the hip and 8 m with its sights, two to 10 m; from 12 m on it is little use.
 - **Reloading with the sights up**: hold right click; the shotgun keeps them up while it is pumped, too, and a click between two shells fires. Not the scoped rifles and the M249.
-- **Grenades**: `Q` takes one, hold the mouse to aim and let go to throw. `R` lets it cook: the lever goes, a bar shows what is left of the 2.2 s, a click throws it, the ring shows where it would go off. `R` again puts the pin back. Too long, and it goes off in your hand; shot with it cooking, you drop it.
+- **Grenades**: `Q` takes one, hold the mouse to aim and let go to throw. `R` lets it cook: the lever goes, a bar shows what is left of the 6 s, a click throws it, the ring shows where it would go off. `R` again puts the pin back. Too long, and it goes off in your hand; shot with it cooking, you drop it.
+- **Graphics** (the sliders at the top): Low or High; until you choose, the chip's name decides. Low is for a slow PC: guns of a third of the faces with the same outline, half the texture, no reflections, light rays or smoothed edges, a spot for a shadow. High has everything on. Neither builds anything once a run is under way: it waits for the last gun first.
+- **Bests**: the street and the island each have their own, alone and as a squad, on the boards too. Those from before they did are the street's.
 - **Sidearm**: the pistol (its model: a 1911, .45: two to the head, three in the body) or the Desert Eagle (7 rounds of .50, one to the head, two in the body), your choice before you begin; in teams also on `4` whenever you choose your gun.
 - **Recoil**: a burst climbs and wanders as its gun does (`lean`), pull down to hold it; when you let go the aim comes back, but for what you have held down yourself.
 - **Nothing you could still take vanishes**, but what the dead leave: that lies there for a minute (`RL_DEAD`). In Team Deathmatch two air drops come (`RV_AIR`), one on each side of the warehouse, and stay to the end.
@@ -93,7 +96,7 @@ of the widget it calls by its plain name (settings, XP, Max, the online connecti
 | `range-saw.js` | the M249 in your hands, and how a soldier holds it and the two sniper rifles |
 | `range-map.js` | the map in the corner: a place from above, drawn once from what stands in it, and the marks on it |
 | `range-bag.js` | the inventory's screen: `ivHTML` draws it, `ivDown` drags and clicks, `ivPic` makes the guns' pictures from their own models. Its rules are in `range-supply.js` (`rlDo`: everything a player can do with it; `rlNear`: what he can reach); online the server runs them, a tab only asks (`rnAsk`) |
-| `range-horde.js` | how that looks and reads: the events `RG_MORE.horde` (alone) and `RG_MORE.squad` (online), the print, Tab |
+| `range-horde.js` | how that looks and reads: the events `RG_MORE.horde` (alone) and `RG_MORE.squad` (online), the print, V |
 | `range-noise.js` | how it sounds: the street, the zombies, blasts. No held tones in the street: they were heard as machine beeps |
 | `range-teams.js` | Team Deathmatch's rules: who comes back where, what a hit does, the score; nothing drawn above "To the eye" |
 | `range-sides.js` | how that looks and reads: the print, the result, the lobby's two columns |

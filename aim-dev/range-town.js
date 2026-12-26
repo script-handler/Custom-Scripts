@@ -266,9 +266,9 @@
     const RTL_SRC = {
         tile: rkTiles(['tarmac', 'pave', 'brick', 'concrete', 'plaster', 'shutter', 'boards', 'rubble', 'metal', 'cloth', 'glass', 'link'].map(k => RKL_TILE[k])),
         town: [RKL_VERT, rkLook({ floor: `// Wet ground: puddles by a slow noise, in them the lamps, and both sides of the street.
-  if(N.z>.7&&K.w<1.5){float w=smoothstep(.44,.60,textureLod(tTown,vec3(P.xy*.034+.13,0.),3.5).a)*(K.w<.5?1.:.5),g=mix(.30,1.,w);a*=mix(1.,.52,w);c=a*l;vec3 R=reflect(-V,normalize(vec3((vec2(t.a,t.g*2.)-.5)*mix(.12,.03,w),1.)));
+  if(N.z>.7&&K.w<1.5){float w=smoothstep(.44,.60,textureLod(tTown,vec3(P.xy*.034+.13,0.),3.5).a)*(K.w<.5?1.:.5),g=mix(.30,1.,w);a*=mix(1.,.52,w);c=a*l+F*w*l*.16;if(HI==1){vec3 R=reflect(-V,normalize(vec3((vec2(t.a,t.g*2.)-.5)*mix(.12,.03,w),1.)));
    float s=((R.y>0.?30.:11.)-P.y)/(abs(R.y)<1e-3?1e-3:R.y);vec2 h=vec2(P.x+R.x*s,R.z*s);vec3 e=textureLod(tGlow,vec2((h.x+3.)/70.,(R.y>0.?.5:0.)+clamp(1.-h.y/8.,.02,.98)*.5),mix(3.6,2.,w)).rgb;e*=e*smoothstep(8.,6.,h.y);
-   s=(5.35-P.z)/max(R.z,.02);float m=texture(tGrid,(P.xy+R.xy*s-hall.xy)/hall.zw).g;c+=F*g*(e*3.4+vec3(1.,.78,.50)*m*m*1.6+vec3(.026,.033,.045));}
+   s=(5.35-P.z)/max(R.z,.02);float m=texture(tGrid,(P.xy+R.xy*s-hall.xy)/hall.zw).g;c+=F*g*(e*3.4+vec3(1.,.78,.50)*m*m*1.6+vec3(.026,.033,.045));}}
   else` })],
         sky: rkSky(` // Dark overhead, a dirty glow low down, most of it where the town burns; clouds with the moon behind them.
  vec3 c=mix(vec3(.062,.052,.052),vec3(.021,.030,.046),smoothstep(0.,.30,h));c=mix(c,vec3(.007,.010,.018),smoothstep(.25,.95,h));vec2 w=normalize(d.xy+1e-5);

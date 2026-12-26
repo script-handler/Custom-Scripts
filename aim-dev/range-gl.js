@@ -9,15 +9,18 @@
     // · gunO, gunR the gun's place (camera space) and turn, gunR.w its focal px · misc lamps, frame's light, the gun's light, dim · La RGL_LAMPS lamps and fires, the first's w how thick the air is · Mt materials
     // · Air how bright its fires burn now (0: a hall, none), the colour of its haze · Sun the light of its sky (rkSun; RGL_ROOF: under a roof); [6]: the colour of the light map's fourth number; [8] and on: by day (rkDay)
     const RGL_LAMPS = 40;
+    // HI: 1 with high graphics, 0 with low (rglInit): what a shader leaves out then. EDGE: from how solid on a cut-out's pixel is there, for only smoothed edges can be half there.
     const RGL_HEAD = `#version 300 es
+#define HI 1
+#define EDGE(x) (HI==1?x:.5)
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;
 layout(std140) uniform Fr{mat4 M;vec4 eye,rt,up,fw,flash,hall,floorUV,gunO,gunR,misc;vec4 La[${RGL_LAMPS}];vec4 Mt[16];vec4 Air;vec4 Sun[21];};
 `;
     // By day (Sun[0].w 2), for fragment shaders only: Direct3D cannot ask a depth picture anywhere else, and the whole context is lost over it. sunOf: a point as the sun sees it: where on its picture of the place, how far away. sunBy: how much of the sun gets there past what stands about (tSun), menBy: past people (tMen, a square of it each).
     const RGL_SUN = `uniform sampler2DShadow tSun,tMen;
 vec3 sunOf(vec3 P){vec4 p=vec4(P,1);return vec3(dot(Sun[8],p),dot(Sun[9],p),dot(Sun[10],p)-Sun[12].y);}
-float sunBy(vec3 q){vec2 m=abs(q.xy-.5);if(max(m.x,m.y)>.499)return 1.;float v=textureLod(tSun,q,0.);if(Sun[11].w>1.5){vec2 e=vec2(1.2,.5)*Sun[12].x;v=(v*2.+textureLod(tSun,q+vec3(e.x,e.y,0),0.)+textureLod(tSun,q+vec3(-e.y,e.x,0),0.)+textureLod(tSun,q+vec3(-e.x,-e.y,0),0.)+textureLod(tSun,q+vec3(e.y,-e.x,0),0.))/6.;}return v;}
-float menBy(vec3 q){float v=1.;for(int i=0;i<16;i++){if(i>=int(Sun[11].x))break;vec4 c=Sun[13+(i>>1)];vec2 m=(q.xy-((i&1)==0?c.xy:c.zw))*Sun[11].yz;if(max(abs(m.x),abs(m.y))<.49)v=min(v,textureLod(tMen,vec3((vec2(i&3,i>>2)+.5+m)*.25,q.z),0.));}return v;}
+float sunBy(vec3 q){vec2 m=abs(q.xy-.5);if(max(m.x,m.y)>.499)return 1.;float v=textureLod(tSun,q,0.);if(HI==1&&Sun[11].w>1.5){vec2 e=vec2(1.2,.5)*Sun[12].x;v=(v*2.+textureLod(tSun,q+vec3(e.x,e.y,0),0.)+textureLod(tSun,q+vec3(-e.y,e.x,0),0.)+textureLod(tSun,q+vec3(-e.x,-e.y,0),0.)+textureLod(tSun,q+vec3(e.y,-e.x,0),0.))/6.;}return v;}
+float menBy(vec3 q){float v=1.;if(HI==1)for(int i=0;i<16;i++){if(i>=int(Sun[11].x))break;vec4 c=Sun[13+(i>>1)];vec2 m=(q.xy-((i&1)==0?c.xy:c.zw))*Sun[11].yz;if(max(abs(m.x),abs(m.y))<.49)v=min(v,textureLod(tMen,vec3((vec2(i&3,i>>2)+.5+m)*.25,q.z),0.));}return v;}
 `;
     const RGL_FRAG = RGL_HEAD + `
 uniform sampler2D tLight,tGrid,tSign;uniform sampler2DArray tMat,tBoard;out vec4 o;
@@ -43,7 +46,7 @@ void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.02:.17),c=vec3(0);
         world: [RGL_WORLD + 'void main(){P=p;N=n;K=m;U=l;T=t;gl_Position=M*vec4(p,1);}', `in vec3 P,N;in vec2 U,T;flat in float K;
 void main(){int m=int(K+.5);vec4 t=Mt[m];vec3 a=texture(tMat,vec3(T,mod(t.w,16.))).rgb,l=texture(tLight,U).rgb;if(t.w>15.5){o=vec4(fin(t.rgb*misc.w),1);return;}
  a=a*a*t.rgb;l=l*l*4.*misc.w;vec3 V=eye.xyz-P;float d=length(V);V/=d;vec3 R=reflect(-V,N),c=a*l;float nv=max(dot(N,V),0.),g=m==0?.36:(m==3||m==4)?.42:m==11?.2:0.;
- if(g>0.&&R.z>.02){float s=(3.88-P.z)/R.z;vec2 q=P.xy+R.xy*s;float h=texture(tGrid,(q-hall.xy)/hall.zw).g;
+ if(HI==1&&g>0.&&R.z>.02){float s=(3.88-P.z)/R.z;vec2 q=P.xy+R.xy*s;float h=texture(tGrid,(q-hall.xy)/hall.zw).g;
   vec3 nn=vec3(0);vec2 y=(vec2(hall.x+.15,hall.x+hall.z-.15)-P.x)/R.x;if(y.x>0.)nn+=vec3(1.,.13,.40)*exp(-pow((P.z+R.z*y.x-4.43)*(m==0?.9:.7),2.));if(y.y>0.)nn+=vec3(.08,.55,1.)*exp(-pow((P.z+R.z*y.y-4.43)*(m==0?.9:.7),2.));
   c+=g*(.05+.75*pow(1.-nv,4.))*(vec3(1.,.8,.56)*h*1.5+nn*.8)*(.25+.75*min(dot(l,vec3(.5)),1.))*(.75+.5*texture(tMat,vec3(P.xy*.13,0.)).r);}
  vec3 f=flash.xyz-P;float d2=dot(f,f);c+=(a+.015)*vec3(1.,.66,.32)*flash.w*(max(dot(N,f*inversesqrt(d2)),0.)*.8+.2)/(1.+d2*.55);
@@ -52,7 +55,7 @@ void main(){int m=int(K+.5);vec4 t=Mt[m];vec3 a=texture(tMat,vec3(T,mod(t.w,16.)
         board: [RGL_HEAD + `uniform sampler2D tLight;layout(location=0) in vec3 p;layout(location=3) in vec4 a;layout(location=4) in vec4 b;layout(location=5) in vec4 c;out vec2 T,Q;out vec3 P,L;flat out vec4 H;flat out float B;void main(){
  float u=p.x*.45,v=p.y*.9+.3,h=b.x+v,t=(1.-a.w)*1.5+b.z*1.35;vec3 f=vec3(sin(a.z),cos(a.z),0),r=vec3(f.y,-f.x,0);P=vec3(a.xy,0)-r*u+vec3(0,0,1)*h*cos(t)-f*h*sin(t);T=vec2(p.x*.5+.5,.5-p.y*.5);Q=vec2(u,v);B=b.y;H=c;
  vec3 l=textureLod(tLight,floorUV.xy+(a.xy+f.xy*.35-hall.xy)*floorUV.zw,0.).rgb;L=l*l*4.;gl_Position=M*vec4(P,1);}`,
-            `in vec2 T,Q;in vec3 P,L;flat in vec4 H;flat in float B;void main(){vec4 s=texture(tBoard,vec3(T,B));float a=clamp((s.a-.5)/max(fwidth(s.a),.02)+.5,0.,1.);if(a<.1)discard;vec3 c=s.rgb*s.rgb;if(!gl_FrontFacing)c=vec3(.30,.21,.12)*(.7+.3*s.g);
+            `in vec2 T,Q;in vec3 P,L;flat in vec4 H;flat in float B;void main(){vec4 s=texture(tBoard,vec3(T,B));float a=clamp((s.a-.5)/max(fwidth(s.a),.02)+.5,0.,1.);if(a<EDGE(.1))discard;vec3 c=s.rgb*s.rgb;if(!gl_FrontFacing)c=vec3(.30,.21,.12)*(.7+.3*s.g);
  if(H.z>1.5){vec2 q=Q-H.xy;float d=abs(dot(q,vec2(.42,.91))+.004*sin(q.x*70.)),e=smoothstep(.2,.14,length(q));c=mix(c,vec3(.62,.46,.28),e*smoothstep(.017,.007,d));c*=1.-e*smoothstep(.006,.002,d);}
  else if(H.z>.5){float d=length(Q-H.xy);c=mix(c,vec3(.62,.46,.28),smoothstep(.034,.024,d+.007*sin(atan(Q.y-H.y,Q.x-H.x)*9.)));c*=smoothstep(.007,.013,d);}
  vec3 f=flash.xyz-P;c=c*(L*.9*misc.w+.13)+c*vec3(1.,.66,.32)*flash.w*.8/(1.+dot(f,f)*.45);o=vec4(fin(haze(c,distance(eye.xyz,P))),a);}`],
@@ -130,6 +133,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
 
     function rglInit(G) {
         const gl = G.gl; ['zoo', 'body', 'squad', 'places', 'town', 'spots', 'hall', 'day'].forEach(k => { delete G[k]; });    // the chip was reset: nothing of it is left
+        if (G.low && !gl.plain) { const f = gl.shaderSource; gl.plain = true; gl.shaderSource = (o, s) => f.call(gl, o, s.replace('#define HI 1', '#define HI 0')); }
         gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');    // for the daylight; asked here, where nothing is under way: later it waits for all of that
         pglPrograms(G, RGL_SRC, RGL_FRAG, 16 + 10 * 4 + RGL_LAMPS * 4 + 16 * 4 + 4 + 21 * 4, RGL_UNITS, ['Pt', 'clock', 'shape', 'afar', 'lite']);
         G.arms = {}; G.want = G.at = ''; G.todo = []; G.boards = gl.createBuffer(); G.puffs = gl.createBuffer(); G.bd = new Float32Array(RGL_BOARDS * 12); G.pf = new Float32Array(RGL_PUFFS * 12);
@@ -138,12 +142,14 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         [['board', G.boards, G.bd], ['puff', G.puffs, G.pf]].forEach(([n, b, d]) => { gl.bindVertexArray(G.mesh[n].vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d.byteLength, gl.DYNAMIC_DRAW); [3, 4, 5].forEach((l, i) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1); }); });
         const cone = [], rings = [[0.3, 0], [0.9, -1.2], [2.1, -3.6]].map(([r, z]) => Array.from({ length: 25 }, (_, i) => { const a = i / 24 * 6.2832; return [[r * Math.cos(a), r * Math.sin(a), z], [Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0.43]]; })); pglGrid(cone, rings, 0); pglMesh(G, 'cone', cone);
         // Made once, a piece a frame: what things are made of, the boards, the signs.
-        const layers = (unit, n, w, h) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, w, h, n); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6); }, fill = (unit, list) => { gl.activeTexture(gl.TEXTURE0 + unit); list.forEach((cv, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); };
+        const layers = (unit, n, w, h) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, w, h, n); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); rglSharp(G, gl.TEXTURE_2D_ARRAY, 6); }, fill = (unit, list) => { gl.activeTexture(gl.TEXTURE0 + unit); list.forEach((cv, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); rglHalf(G, gl.TEXTURE_2D_ARRAY); };
         layers(3, 5, RG_TILE, RG_TILE); layers(4, RG_DUMMY.length, 512, 1024); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE));
         G.todo.push(mk => fill(3, rgSurfaces(mk)), mk => fill(4, rgBoards(mk)), mk => pglTex(G, 'tSign', 1, () => rgSigns(mk), false, true));
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, RG_ATLAS, RG_ATLAS); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         G.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
+    // How sharp a surface stays at a slant; with low graphics it does not, and only from its half-size copy on is a picture looked at, which the chip reads far quicker.
+    const rglSharp = (G, kind, n) => { if (G.aniso) G.gl.texParameterf(kind, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, G.low ? 1 : n); }, rglHalf = (G, kind) => { if (G.low) G.gl.texParameteri(kind, G.gl.TEXTURE_BASE_LEVEL, 1); };
     // A picture of how far away things are, n px wide, on its unit, asked by comparing. 1 px, all of it far: no shadow at all, for a sampler must have something to ask.
     function rglDepth(G, unit, n) {
         const gl = G.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + G.units.indexOf(unit)); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT16, n, n, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_SHORT, n === 1 ? new Uint16Array([65535]) : null);
@@ -177,10 +183,12 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         let at = 0; attrs.forEach(([l, n]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, size * 4, at * 4); at += n; });
         gl.bindVertexArray(null); m.n = verts.length / size;
     }
+    // f, with whatever it models made of fewer faces if the graphics are low.
+    const rglLean = (G, f) => { rgClay.low = !!G.low; try { return f(); } finally { rgClay.low = false; } };
     // The guns asked for, and the knife, each made once, a step a frame: call it as soon as you know them. One that cannot be made is told once and left out ('bad').
     function rglArms(G, list) {
         if (list.every(k => G.arms[k])) return; const gl = G.gl;
-        list.concat('knife').forEach(k => { if (G.arms[k]) return; G.arms[k] = 'due'; const fail = e => { if (G.arms[k] !== 'bad') console.warn('Range: no ' + k + ' to hold.', e); G.arms[k] = 'bad'; }; let list = []; try { list = rgGunSteps(k, m => { rglMesh(G, k, m.all, [[0, 3], [1, 3], [2, 1], [3, 4], [4, 3]].concat(m.wide > 14 ? [[5, 3], [6, 3]] : [])); const M = G.mesh[k]; gl.bindVertexArray(M.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.at, gl.STATIC_DRAW); gl.bindVertexArray(null); M.n = m.at.length; M.clear = m.clear; M.load = m.load; M.body = m.body || m.load; M.mid = m.mid; M.limbs = m.limbs; }); } catch (e) { fail(e); } G.todo.push(...list.map(f => () => { if (G.arms[k] !== 'bad') try { f(); } catch (e) { fail(e); } })); });
+        list.concat('knife').forEach(k => { if (G.arms[k]) return; G.arms[k] = 'due'; const fail = e => { if (G.arms[k] !== 'bad') console.warn('Range: no ' + k + ' to hold.', e); G.arms[k] = 'bad'; }; let list = []; try { list = rgGunSteps(k, m => { rglMesh(G, k, m.all, [[0, 3], [1, 3], [2, 1], [3, 4], [4, 3]].concat(m.wide > 14 ? [[5, 3], [6, 3]] : [])); const M = G.mesh[k]; gl.bindVertexArray(M.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.at, gl.STATIC_DRAW); gl.bindVertexArray(null); M.n = m.at.length; M.clear = m.clear; M.load = m.load; M.body = m.body || m.load; M.mid = m.mid; M.limbs = m.limbs; }); } catch (e) { fail(e); } G.todo.push(...list.map(f => () => { if (G.arms[k] !== 'bad') try { rglLean(G, f); } catch (e) { fail(e); } })); });
     }
     // Where the parts of a gun are: at rest, or part i moved by [x, y, z] and turned by [a, b, c] about its middle, in the order the gun itself turns. null: out of sight.
     const rglStill = () => { const P = new Float32Array(132); for (let i = 0; i < 8; i++) if (i !== 4 && i !== 7) P[i * 12] = P[i * 12 + 5] = P[i * 12 + 10] = 1; return P; };
@@ -225,7 +233,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         return P;
     }
     // The same as your eyes have it: every part, its gun's own turn and place included, so that the shader need not work that out for each corner.
-    function rglSeen(P, g) { const G = rglTurn(...g.r), F = new Float32Array(132); for (let i = 0; i < 132; i += 12) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) F[i + r * 4 + c] = G[r * 3] * P[i + c] + G[r * 3 + 1] * P[i + 4 + c] + G[r * 3 + 2] * P[i + 8 + c] + (c === 3 ? g.o[r] : 0); return F; }
+    const RGL_SEEN = new Float32Array(132), RGL_THING = new Float32Array(132);    // used again each time: a new one for every picture is rubbish somebody has to clear away
+    function rglSeen(P, g) { const G = rglTurn(...g.r), F = RGL_SEEN; for (let i = 0; i < 132; i += 12) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) F[i + r * 4 + c] = G[r * 3] * P[i + c] + G[r * 3 + 1] * P[i + 4 + c] + G[r * 3 + 2] * P[i + 8 + c] + (c === 3 ? g.o[r] : 0); return F; }
     // The frame block. cam: { eye, yaw, pitch, roll, spin, focal (px), flash, gun: { o, r, focal, light, parts }, dim }; spin: [x, y, a], all of it turned by a about a level axis: head over heels.
     function rglBlock(G, cam, B, cw, ch, k = 1) {
         const D = G.data, gl = G.gl, put = (i, v) => D.set(v, 16 + i * 4);
@@ -251,8 +260,8 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         // Hands that cannot be shown are left out; those still being made hold only the first picture, never a game under way.
         const gl = G.gl; if (gun) { rglArms(G, [gun]); if (!G.mesh[gun] && (G.shown || G.arms[gun] === 'bad')) gun = ''; }
         if (!pglReady(G)) { if (G.todo.length && !G.todo[0].hall && !G.todo[0].paint) rglStep(G, view); return G.bad ? null : false; }
-        // One step a picture; while there is no place to see yet, as many as go into 9 ms, two that paint at most (over Remote Desktop there are only 32 pictures a second).
-        if (G.todo.length) { const t = performance.now(), none = G.at !== G.want || !G.at; let f, n = 0; do { f = G.todo[0]; if (f.paint) n++; rglStep(G, view); } while (none && n < 2 && G.todo.length && G.todo[0] !== f && !G.bad && performance.now() - t < 9); }
+        // As many steps as go into view.spare ms, one at least; into 9 while there is no place to see yet; two that paint at most (over Remote Desktop there are only 32 pictures a second).
+        if (G.todo.length) { const t = performance.now(), most = G.at !== G.want || !G.at ? Math.max(9, view.spare) : view.spare; let f, n = 0; do { f = G.todo[0]; if (f.paint) n++; rglStep(G, view); } while (n < 2 && G.todo.length && G.todo[0] !== f && !G.bad && performance.now() - t < most); }
         if (G.at !== G.want || !G.at || G.bad || (gun && !G.mesh[gun])) return G.bad ? null : false;
         const [cw, ch, timed] = pglFit(G, view.W, view.H, view.dpr, view.late), k = cw / view.W, use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); }, tris = m => gl.drawArrays(gl.TRIANGLES, 0, G.mesh[m].n);
         if (G.hall.aim) G.hall.aim(G, view); rglBlock(G, cam, G.hall, cw, ch, k); if (G.hall.cast) G.hall.cast(G, (cam.things || []).concat(cam.unseen || []));
@@ -271,7 +280,7 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         if (cam.things && cam.things.length) rglThings(G, cam.things, use);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
         use(G.hall.decals || 'mark', 'mark'); tris('mark');
-        if (!port && !G.hall.day && !G.thrift) { use('cone', 'cone'); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh.cone.n, G.hall.lamps.length); }
+        if (!port && !G.hall.day && !G.low) { use('cone', 'cone'); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.mesh.cone.n, G.hall.lamps.length); }
         if (G.hall.glow) G.hall.glow(G, use, cam);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); use('puff', 'puff'); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.min(puffs.length, RGL_PUFFS)); gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.disable(gl.BLEND); gl.depthMask(true);
@@ -299,10 +308,10 @@ void main(){vec3 n=normalize(N),V=normalize(-P),at=eye.xyz+rt.xyz*P.x+fw.xyz*P.y
         const xs = rim.map(q => (q[0][0] + 1) / 2 * cw), ys = rim.map(q => (1 - q[0][1]) / 2 * ch), x = Math.floor(Math.min(...xs)) - 1, y = Math.floor(Math.min(...ys)) - 1; return { hide: hide && hide[2] > 0 && hide[3] > 0 ? hide : null, fan: rim.flatMap((q, i) => { const n = rim[(i + 1) % N]; return [...mid, 0, 0, ...q[0], q[1], q[2], ...n[0], n[1], n[2]]; }), port: [x, y, Math.ceil(Math.max(Math.max(...xs) - x, Math.max(...ys) - y)) + 1] };
     }
     // An office PC: the bodies are drawn with less, or the picture had to lose sharpness (then it stays so).
-    const rglLite = G => (G.body ? G.body.ease >= 1 : (G.lite = G.lite || G.q < 1)) ? 1 : 0;
+    const rglLite = G => G.low || (G.body ? G.body.ease >= 1 : (G.lite = G.lite || G.q < 1)) ? 1 : 0;
     // Things out in the world with a gun's surface (a grenade in the air): { mesh, p: where, m: its turn (9 numbers, by rows), s: how large }. At most RGL_THINGS.
     function rglThings(G, list, use) {
-        const gl = G.gl, D = G.data, eye = [D[16], D[17], D[18]], look = [20, 28, 24].map(i => [D[i], D[i + 1], D[i + 2]]), u = G.prog.gun.u, P = new Float32Array(132); rglArms(G, list.slice(0, RGL_THINGS).map(t => t.mesh));
+        const gl = G.gl, D = G.data, eye = [D[16], D[17], D[18]], look = [20, 28, 24].map(i => [D[i], D[i + 1], D[i + 2]]), u = G.prog.gun.u, P = RGL_THING.fill(0); rglArms(G, list.slice(0, RGL_THINGS).map(t => t.mesh));
         gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.depthMask(true);
         list.slice(0, RGL_THINGS).forEach(t => {
             const M = G.mesh[t.mesh]; if (!M) return; const o = rgAdd(t.p, eye, -1);

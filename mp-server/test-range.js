@@ -244,9 +244,9 @@ const PARTS = {
         await start(W, tabs); tabs.forEach((t, i) => bot(t, i + 5, 'best', { wild: true })); W.safe = true; await W.run(10);
         const T = W.table(), S = T.seats[1], p = b.rnRun(), run = b.rnNet.run;
         // In the middle of a jump, with a grenade in the air.
-        const q = T.m.players[1]; Object.assign(q, { z: 0.4, vz: 2, vx: 4, vy: 1, act: null }); q.air.push({ p: [q.x > 20 ? q.x - 9 : q.x + 9, q.y, 1.6], v: [0, 0, 3], fuse: 1.2, m: [1, 0, 0, 0, 1, 0, 0, 0, 1], spin: [9, 0, 0], still: false }); T.m.calm = 9; const booms = a.ev.boom || 0;
+        const q = T.m.players[1]; Object.assign(q, { z: 0.4, vz: 2, vx: 4, vy: 1, act: null }), his = { p: [q.x > 20 ? q.x - 9 : q.x + 9, q.y, 1.6], v: [0, 0, 3], fuse: 1.2, m: [1, 0, 0, 0, 1, 0, 0, 0, 1], spin: [9, 0, 0], still: false }; q.air.push(his); T.m.calm = 9; const booms = a.ev.boom || 0;
         b.line.ws.close(); await W.until(() => S.state === 'away' && !b.line.ws); await W.run(2);
-        ok(q.z === 0 && Math.hypot(q.vx, q.vy) < 0.02 && !q.act && !q.air.length && (a.ev.boom || 0) > booms, 'cut in a jump: he lands and stands, and his grenade goes off', [q.z, q.vx, q.air.length, a.ev.boom, booms, T.live].join());
+        ok(q.z === 0 && Math.hypot(q.vx, q.vy) < 0.02 && !q.act && !q.air.includes(his) && (a.ev.boom || 0) > booms, 'cut in a jump: he lands and stands, and his grenade goes off', [q.z, q.vx, q.air.length, a.ev.boom, booms, T.live].join());
         const at = [p.x, p.y], n = S.n; await W.run(1);
         ok(b.rnRun() === p && a.rnState().table.seats[1].state === 'away', 'cut: his seat is kept, the others are told');
         ok(Math.hypot(p.x - at[0], p.y - at[1]) < 0.05, 'meanwhile he stands still at his tab');

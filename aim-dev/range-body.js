@@ -688,7 +688,7 @@ void main(){vec4 V=texelFetch(tPose,ivec2(54,B),0),L0=texelFetch(tPose,ivec2(55,
  vec3 t=flash.xyz-P;float d=dot(t,t);L+=vec3(1.,.66,.32)*flash.w*(max(dot(m,t*inversesqrt(d)),0.)*.8+.2)/(1.+d*.55);
  U=vec3(u,s.w>3.5?float(textureSize(tBody,0).z-2):V.w*2.);Y=s.w<.8||s.w>3.5?vec4(1,1,1,s.w>4.5?2:0):vec4(s.w<1.5?V.rgb:vec3(1.+W.w),s.w>1.2&&s.w<1.4?W.w:1.);Z=distance(eye.xyz,P);gl_Position=M*vec4(P,1);}`,
             `uniform highp sampler2DArray tBody;in vec3 L,U;flat in vec4 Y;in float Z,C;in vec4 Dy;
-void main(){vec4 a=texture(tBody,U);float k=clamp((a.a-.4)/max(fwidth(a.a),.02)+.5,0.,1.);if(C>.01)k=1.;if(k<.1)discard;if(Y.w>1.5&&a.a>.93)k*=.42;
+void main(){vec4 a=texture(tBody,U);float k=clamp((a.a-.4)/max(fwidth(a.a),.02)+.5,0.,1.);if(C>.01)k=1.;if(k<EDGE(.1))discard;if(Y.w>1.5&&a.a>.93)k*=.42;
  vec3 l=L;if(Dy.w>0.){vec3 q=sunOf(Dy.xyz);float s=sunBy(q);if(s>0.)s*=menBy(q);l+=Sun[1].rgb*Dy.w*s;}
  vec3 c=a.rgb*a.rgb;if(Y.w<.95)c=mix(c,vec3(dot(c,vec3(.4,.45,.15))*1.12),Y.w);c*=mix(vec3(1),Y.rgb,Y.w>1.5?0.:Y.w*smoothstep(.45,.8,a.g/max(a.r,.01)))*l*mix(texture(tBody,U+vec3(0,0,1)).a,1.,.3);c=mix(c,vec3(.08,.005,.005)*l,smoothstep(.05,.3,C));o=vec4(fin(haze(c,Z)),k);}`],
         shade: [RGL_HEAD + `uniform highp sampler2D tPose;layout(location=0) in vec3 p;layout(location=2) in vec4 s;flat out vec4 C;uniform int per;
@@ -733,7 +733,7 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
         const cv = mk(512, 256), c = cv.getContext('2d'), put = (t, x, y, w, h) => { c.font = '900 120px "Arial Narrow", Bahnschrift, Arial, sans-serif'; const m = c.measureText(t); c.save(); c.translate(x, y + h); c.scale(w / m.width, h / 86); c.fillText(t, 0, 0); c.restore(); }; c.fillStyle = '#fff'; put('POLICE', 8, 10, 496, 108); put('27', 6, 138, 116, 108); return cv;
     }
     // How much of all this an office PC gets: 0 everything, 1 its own share, 2 the least. A body is corners more than pixels, so its detail goes down before the picture's
-    // sharpness does (pglPace), while frames come late, and comes back after a smooth spell. The chip's name says where to start.
+    // sharpness does (pglPace), while frames come late, and comes back after a smooth spell. With low graphics it is always the least (rgThrift).
     const RB_OFFICE = /Intel|Iris|UHD|Radeon\(TM\) (Vega |R\d |)\d* ?Graphics|Mali|Adreno|SwiftShader|Basic Render/i;
     function rblEase(G) {
         const B = G.body, now = performance.now(); if (B.keep !== undefined) { B.ease = B.keep; return; }
@@ -750,7 +750,7 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     function rblFrame(G, t, layer, depth) { const gl = G.gl, f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); if (layer === undefined) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); else gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, t, 0, layer); if (depth) { const d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, ...depth); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); return f; }
     function rblSheets(G, B, n, { W, H }) {
         const gl = G.gl; gl.activeTexture(gl.TEXTURE0 + rblUnit('tBody')); B.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, B.tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 7, gl.RGBA8, W, H, n * 2);
-        [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v)); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+        [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v)); rglSharp(G, gl.TEXTURE_2D_ARRAY, 4);
         B.fLayer = Array.from({ length: n * 2 }, (_, i) => rblFrame(G, B.tex, i));
     }
     // Paints them, a strip a step: all: the skins, the last one the gear's; mesh: their quads (B.bake); step: how a step that needs the programs is put in the queue.
@@ -772,7 +772,7 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     }
     // Everything a body needs, as steps to run one a frame: the mesh, then each skin painted in strips.
     function rblInit(G, skins = RB_SKINS) {
-        rzReady(G); const gl = G.gl, name = gl.getExtension('WEBGL_debug_renderer_info'), office = RB_OFFICE.test(name ? gl.getParameter(name.UNMASKED_RENDERER_WEBGL) : ''), B = rbMake(), size = rblSize(office), { W, H } = size;
+        rzReady(G); const gl = G.gl, office = !!G.low, B = rbMake(), size = rblSize(office), { W, H } = size;
         Object.assign(G.body = B, { ready: false, size, rows: new Float32Array(RBL_ROWS * RBL_WIDE * 4), worn: new Uint8Array(RBL_ROWS), ease: office ? 1 : 0, least: office ? 1 : 0, until: 0, rose: false });
         const add = f => G.todo.push(f), all = [...skins, RB_GEAR]; B.step.forEach(add);
         add(() => {
@@ -802,10 +802,11 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
     }
     // A crowd made ready for a picture: list, each { x, y, z, yaw, S, way, t, go, … as rbPose wants it, skin, worn, dye, legs, cuts: fresh wounds } or a helmet on its own
     // { x, y, z, m: its turn, 9 numbers }, or a piece that came off { part: { M: the bones as they were, from its middle, R: its turn since, j: the joint it came off at }, lost: all the other bones }, or a teammate { mate: which look (RS_LOOK), … as rsPose wants him }. eye, yaw, focal (px), W, H: where from. Those in sight come first, near before far. dt: seconds since the last, none: a still.
-    // Posed anew every so many pictures; in between it stands as it was, where it is now.
-    function rbLazy(B, k, b, every) {
-        const R = B.rows, P = b.posed || (b.posed = { o: new Float32Array(216), n: Math.floor(Math.random() * 6), t: -9 }); if (every < 2 || ++P.n % every === 0 || B.turn - P.t > every) { rbPose(R, k, b); P.o.set(R.subarray(k, k + 216)); P.x = b.x; P.y = b.y; P.z = b.z || 0; P.t = B.turn; return; }
+    // Posed anew every so many pictures; in between it stands as it was, where it is now, with what it holds. pose: by whom.
+    function rbLazy(B, k, b, every, pose = rbPose) {
+        const R = B.rows, P = b.posed || (b.posed = { o: new Float32Array(216), n: Math.floor(Math.random() * 6), t: -9 }); if (every < 2 || ++P.n % every === 0 || B.turn - P.t > every) { pose(R, k, b); P.o.set(R.subarray(k, k + 216)); P.x = b.x; P.y = b.y; P.z = b.z || 0; P.t = B.turn; P.held = b.held && b.held.map(h => h.p); P.top = b.top; return; }
         const by = [b.x - P.x, b.y - P.y, (b.z || 0) - P.z]; R.set(P.o, k); for (let j = 0; j < 216; j += 4) R[k + j + 3] += by[(j >> 2) % 3];
+        const on = p => [p[0] + by[0], p[1] + by[1], p[2] + by[2]]; if (P.held) b.held.forEach((h, i) => { h.p = on(P.held[i]); }); if (P.top) b.top = on(P.top);
     }
     function rblCrowd(G, w, list, eye, yaw, focal, W, H, dt) {
         const B = G.body, f = [Math.sin(yaw), Math.cos(yaw)], half = W / 2 / focal, side = Math.sqrt(1 + half * half);
@@ -815,12 +816,12 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
             const k = i * RBL_WIDE * 4;
             if (b.m) { const m = b.m, o = [0, 0, 1.7]; for (let r = 0; r < 3; r++) B.rows.set([m[r * 3], m[r * 3 + 1], m[r * 3 + 2], [b.x, b.y, b.z][r] - m[r * 3] * o[0] - m[r * 3 + 1] * o[1] - m[r * 3 + 2] * o[2]], k + RB.head * 12 + r * 4); B.worn[i] = 3; }
             else if (b.part) { const { M, R } = b.part, to = [b.x, b.y, b.z]; for (let j = 0; j < 216; j += 12) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) B.rows[k + j + r * 4 + c] = R[r * 3] * M[j + c] + R[r * 3 + 1] * M[j + 4 + c] + R[r * 3 + 2] * M[j + 8 + c] + (c > 2 ? to[r] : 0); B.worn[i] = b.worn || 0; }
-            else { const mate = b.mate !== undefined; if (b.rest) for (let j = 0; j < 18; j++) B.rows.set([1, 0, 0, b.x, 0, 1, 0, b.y, 0, 0, 1, 0], k + j * 12); else if (mate) rsPose(B.rows, k, b); else rbLazy(B, k, b, dt === undefined ? 1 : !b.in ? (b.d > 6 * near ? 4 : 2) : b.d > 22 * near ? 3 : b.d > 9 * near ? 2 : 1); B.worn[i] = mate ? 4 + b.mate : b.worn || 0; }
+            else { const mate = b.mate !== undefined; if (b.rest) for (let j = 0; j < 18; j++) B.rows.set([1, 0, 0, b.x, 0, 1, 0, b.y, 0, 0, 1, 0], k + j * 12); else if (mate) rbLazy(B, k, b, dt === undefined ? 1 : !b.in ? (B.thrift ? 4 : 2) : !B.thrift || b.d < 7 ? 1 : b.d < 18 ? 2 : 3, rsPose); else rbLazy(B, k, b, dt === undefined ? 1 : !b.in ? (b.d > 6 * near ? 4 : 2) : b.d > 22 * near ? 3 : b.d > 9 * near ? 2 : 1); B.worn[i] = mate ? 4 + b.mate : b.worn || 0; }
             const dyes = RB_SKINS[b.skin || 0].dyes; B.rows.set(b.mate !== undefined ? [...RS_LOOK[b.mate].ink, 0] : [...dyes[(b.dye || 0) % dyes.length], b.skin || 0], k + 216); rblLight(G, w, i, b, dt); (b.cuts || []).slice(-3).forEach((q, j) => B.rows.set(q, k + 232 + j * 4)); B.rows[k + 244] = b.lost || 0; B.rows[k + 245] = b.part ? b.part.j + 1 : 0;
         });
         // Those one can see through the rifle's glass.
         B.inner = B.sharp > 1 ? seen.map(b => { const x = b.x - eye[0], y = b.y - eye[1], go = x * f[0] + y * f[1]; return go > -1 && Math.abs(x * f[1] - y * f[0]) < 1.4 + 0.1 * go; }) : null;
-        B.many = seen.length; B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal * (B.sharp || 1) / Math.max(0.1, b.d) > px).length); return seen;
+        B.feet = seen; B.many = seen.length; B.seen = seen.filter(b => b.in).length; B.split = RB_TALL[B.ease].map(px => seen.filter(b => b.in && 1.8 * focal * (B.sharp || 1) / Math.max(0.1, b.d) > px).length); return seen;
     }
     // The bodies, after the hall (its depth is still there) and before the light in its air: the first B.split[0] in the near mesh, up to B.split[1] in the second, up to
     // B.seen in the far one; those after that only cast a shadow. B.worn, a row each: 1 the vest and guards, 2 the helmet too, 3 a helmet without anybody, 4 and more a teammate (rsDraw). port: the picture is cut to a scope.
@@ -829,13 +830,13 @@ float much(vec4 L,vec2 f){vec3 t=vec3(L.xy-f,L.z);float d=dot(t,t);return L.w>1.
         const B = G.body, gl = G.gl, n = Math.min(bodies, RBL_ROWS), use = (p, m) => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh[m].vao); }; if (!B || !B.ready || !n) return;
         if (!twice) { gl.activeTexture(gl.TEXTURE0 + rblUnit('tPose')); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RBL_WIDE, n, gl.RGBA, gl.FLOAT, B.rows.subarray(0, n * RBL_WIDE * 4)); }
         // Their shadows, from above, a channel a lamp's edge; by day the sun has them already (rkCast).
-        if (!G.hall.day) { if (!twice) { if (port) gl.disable(gl.SCISSOR_TEST);
+        if (!G.hall.day && !G.low) { if (!twice) { if (port) gl.disable(gl.SCISSOR_TEST);
         gl.bindFramebuffer(gl.FRAMEBUFFER, B.fShade); gl.viewport(0, 0, RBL_FLOOR, RBL_FLOOR); gl.disable(gl.DEPTH_TEST); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
         const per = [4, 2, 2][B.ease], q = G.prog.shade; if (q.per === undefined) q.per = gl.getUniformLocation(q.p, 'per'); use('shade', 'body-cast'); gl.uniform1i(q.per, per); gl.drawElementsInstanced(gl.TRIANGLES, G.mesh['body-cast'].count, gl.UNSIGNED_SHORT, 0, Math.min(n, [40, 40, 12][B.ease]) * per); gl.blendEquation(gl.FUNC_ADD);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); if (port) gl.enable(gl.SCISSOR_TEST); } gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.colorMask(true, true, true, false); gl.depthMask(false); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); use('floor', 'whole'); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.POLYGON_OFFSET_FILL); }
         gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); ['body', 'speck'].forEach(k => { const p = G.prog[k]; if (p.who === undefined) p.who = gl.getUniformLocation(p.p, 'who'); });
         // Their bodies, then the gear of those who wear it; the helmet is its first part. Far off nobody looks into a sleeve: only what faces you, simply lit.
-        const put = (m, who, from, to) => { if (!who.length || to <= from) return; const far = /far/.test(m), k = far ? 'speck' : 'body'; if (far || B.ease) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE); use(k, m); gl.uniform1iv(G.prog[k].who, who); gl.drawElementsInstanced(gl.TRIANGLES, to - from, gl.UNSIGNED_SHORT, from * 2, who.length); };
+        const put = (m, who, from, to) => { if (!who.length || to <= from) return; const far = G.low || /far/.test(m), k = far ? 'speck' : 'body'; if (far || B.ease) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE); use(k, m); gl.uniform1iv(G.prog[k].who, who); gl.drawElementsInstanced(gl.TRIANGLES, to - from, gl.UNSIGNED_SHORT, from * 2, who.length); };
         [['body-near', 0, B.split[0]], ['body-mid', B.split[0], B.split[1]], ['body-far', B.split[1], Math.min(n, B.seen)]].forEach(([m, a, b]) => {
             const all = []; for (let i = a; i < b; i++) if (B.worn[i] < 4 && (!twice || !B.inner || B.inner[i])) all.push(i); const q = G.mesh[m + '-gear'], who = all.filter(i => B.worn[i] < 3), vest = who.filter(i => B.worn[i]), hats = all.filter(i => B.worn[i] > 1);
             put(m, who, 0, G.mesh[m].count); if (hats.length === vest.length && who.length === all.length) put(m + '-gear', vest, 0, q.count); else { put(m + '-gear', vest, q.first, q.count); put(m + '-gear', hats, 0, q.first); }

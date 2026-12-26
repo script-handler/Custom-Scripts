@@ -77,6 +77,7 @@
             sndBlast(o, 1.8, -0.9, 9.5 * sndVary(0.1)); sndBlast(o, 2.4, 0.7, 18 * sndVary(0.1)); sndBlast(o, 3.2, -0.45, 33 * sndVary(0.1));
             [[142, 0.62], [318, 0.34], [560, 0.18]].forEach(([t, a]) => { t *= sndVary(0.08); sndHiss(o, 60, 900 - t, 460, 1.9 * a, t, true); sndThump(o, 78, 30, 380, 0.9 * a, t + 20); });
             sndClank(o, 0.26, 88, 0.4, 46); sndPush(o, 3, 0.45, 88); sndClank(o, 0.4, 246 * sndVary(0.04), 0.46, 54); sndPush(o, 2.4, 0.55, 246);
+            const top = o.reduce((m, v) => Math.max(m, Math.abs(v)), 0); if (top > 5.5) for (let i = 0; i < o.length; i++) o[i] *= 5.5 / top;    // chance makes one in twelve louder than all else allows
             return o;
         },
         // A gun lifted off the bench, or brought up from its sling. A breath: 1 in, less let go, between them let go because you had to.

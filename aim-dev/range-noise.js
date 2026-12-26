@@ -92,7 +92,7 @@
     Object.assign(SND_KEEP, { snarl: 4, flesh: 4, plate: 3, fall: 3, boom: 3, leak: 3, climb: 3, all: 2, horn: 1, lift: 1, away: 1, begin: 1, heart: 1, ring: 1, bell: 1, timer: 1, nope: 1 }); SND_ROOMS.street = { size: [15, 60, 16], low: 1.5, high: 0.55, wet: 0.55 }; SND_ROOMS.yard = { size: [18, 70, 44], low: 1.1, high: 0.45, wet: 0.4 };
 
     // What is heard first and most, for rgAhead to have ready: [name, how hard].
-    const RH_SOUNDS = [['begin', 1], ['horn', 1], ['groan', 0.33], ['groan', 0.67], ['groan', 1], ['flesh', 1], ['flesh', 0.67], ['fall', 1], ['bitten', 1], ['snarl', 0.67], ['snarl', 1], ['steel', 0.5], ['shuffle', 0.33], ['boom', 1], ['scream', 1], ['heart', 1], ['roar', 1], ['gear', 0.83], ['leak', 0.67], ['mend', 1], ['fizz', 1], ['crash', 1]];
+    const RH_SOUNDS = [['begin', 1], ['horn', 1], ['groan', 0.33], ['groan', 0.67], ['groan', 1], ['flesh', 1], ['flesh', 0.67], ['fall', 1], ['bitten', 1], ['snarl', 0.67], ['snarl', 1], ['steel', 0.5], ['shuffle', 0.33], ['boom', 1], ['scream', 1], ['heart', 1], ['roar', 1], ['gear', 0.83], ['leak', 0.67], ['mend', 1], ['fizz', 1], ['crash', 1], ['gear', 0.67], ['gear', 0.33], ['refuse', 1], ['lid', 1], ['crate', 1], ['plane', 1], ['toss', 1], ['pin', 1], ['spoon', 1]];
 
     // ── Out of doors ──────────────────────────────────────────────────
     // What goes on in a place, `secs` long; fill puts it together from the pieces it is handed. All of it comes round: it is started 2 s early and cut there, so its end runs into its start.

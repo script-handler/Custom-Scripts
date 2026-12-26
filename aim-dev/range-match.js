@@ -30,10 +30,15 @@
     // ── The floor ─────────────────────────────────────────────────────
     // For somebody on foot; the dead go by rmField (range-climb.js).
     function rmWays(w) {
-        const W = w.W * 2, H = w.H * 2, at = (x, y) => Math.floor(x * 2) + W * Math.floor(y * 2), shut = new Uint8Array(W * H), far = new Int32Array(W * H), flat = new Int32Array(W * H), row = Array.from({ length: 16 }, () => []);
-        // 0 open, 1 shut, 2 something to climb, 3 rubble to walk over.
+        const W = w.W * 2, H = w.H * 2, at = (x, y) => Math.floor(x * 2) + W * Math.floor(y * 2), far = new Int32Array(W * H), flat = new Int32Array(W * H), row = Array.from({ length: 16 }, () => []);
+        // 0 open, 1 shut, 2 something to climb, 3 rubble to walk over: made once for all who walk there, each thing asked only of the squares it can touch.
         const cell = (i, j) => { const x = i / 2 + 0.25, y = j / 2 + 0.25; let k = w.at(i >> 1, j >> 1) === ' ' ? 1 : 0; for (const b of w.solids) { if (k === 1) break; const e = Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))); if (e >= 0.27 || b.lo > 1.7) continue; k = b.h > RG_CLIMB ? 1 : b.kind === 'heap' ? Math.max(k, 3) : 2; } shut[i + W * j] = k; };
-        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) cell(i, j);
+        if (!w.squares || w.squares.of !== w.solids) {
+            const s = new Uint8Array(W * H), to = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * 2))); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (w.at(i >> 1, j >> 1) === ' ') s[i + W * j] = 1;
+            for (const b of w.solids) { if (b.lo > 1.7) continue; for (let j = to(b.y0 - 0.6, H); j <= to(b.y1 + 0.6, H); j++) for (let i = to(b.x0 - 0.6, W); i <= to(b.x1 + 0.6, W); i++) { const e = i + W * j, x = i / 2 + 0.25, y = j / 2 + 0.25; if (s[e] === 1 || Math.hypot(x - Math.max(b.x0, Math.min(b.x1, x)), y - Math.max(b.y0, Math.min(b.y1, y))) >= 0.27) continue; s[e] = b.h > RG_CLIMB ? 1 : b.kind === 'heap' ? Math.max(s[e], 3) : 2; } }
+            w.squares = { of: w.solids, s };
+        }
+        const shut = w.squares.s.slice();
         // Something at (x, y) is gone: only the squares round it are looked at again.
         const redo = (x, y) => { const a = Math.floor(x * 2), b = Math.floor(y * 2); for (let j = Math.max(0, b - 2); j <= Math.min(H - 1, b + 2); j++) for (let i = Math.max(0, a - 2); i <= Math.min(W - 1, a + 2); i++) cell(i, j); };
         // From (x, y) outwards: how far it is from everywhere, climbing dear; low: for one that crawls, dearer still. In a corner your own square counts as shut: it starts from every open one you could touch. more: other places to start from; f: a list of its own to write that to.

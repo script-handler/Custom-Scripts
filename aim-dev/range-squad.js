@@ -77,7 +77,7 @@
             rays.forEach(([x, y]) => one(b, g0, at([x * 0.62, 0.002, 0]), 0.0195, at([x, y, -0.001]), 0.0148, 0.016)); one(b, g0, at([-0.014, 0.022, -0.008]), 0.0185, at([-0.026, 0.050, -0.012]), 0.0150, 0.016); one(b - 1, g0, at([0, -0.036, 0]), 0.0315, at([0, 0.002, 0]), 0.0255, 0.016, { m: 2 });
             // The guard over the knuckles, a pad on the back of the hand; the strap at the wrist.
             box(b, g0, at([0, 0.079, 0.0135]), [0.0375, 0.0060, 0.0190], 0.005, dir([0, 0.12, 1]), 0.003, 4, { bend: 4 }); box(b, g0, at([0.002, 0.030, 0.0165]), [0.0200, 0.0042, 0.0200], 0.0035, dir([0, 0, 1]), 0.002, 4, { bend: 5 });
-            q.lines.forEach((l, f) => { const own = g0 + 1 + f, r = f === 4 ? [0.0150, 0.0132, 0.0112, 0.0095] : f === 3 ? [0.0112, 0.0104, 0.0096, 0.0086, 0.0078] : [0.0122, 0.0112, 0.0104, 0.0094, 0.0084], k = f === 4 ? [0, 3, 8, 11] : [0, 3, 8, 13, 16]; k.forEach((c, i) => { if (i) one(b, own, at(l[k[i - 1]]), r[i - 1], at(l[c]), r[i], i > 1 ? 0.004 : 0.008); }); });
+            q.lines.forEach((l, f) => { const own = g0 + 1 + f, r = f === 4 ? [0.0150, 0.0132, 0.0112, 0.0095] : f === 3 ? [0.0112, 0.0104, 0.0096, 0.0086, 0.0078] : [0.0122, 0.0112, 0.0104, 0.0094, 0.0084], k = f === 4 ? [0, 2.5, 6.5, 9] : [0, 2.5, 6.5, 10.5, 13], joint = c => at([0, 1, 2].map(j => (l[Math.floor(c)][j] + l[Math.ceil(c)][j]) / 2)); k.forEach((c, i) => { if (i) one(b, own, joint(k[i - 1]), r[i - 1], joint(c), r[i], i > 1 ? 0.004 : 0.008); }); });
         });
         // Where the cloth over his head is, going out from its middle at height z towards (x, y).
         const skin = P.filter(q => q.g === 11), rows = skin.map((_, i) => i * 16), C = new Float64Array(skin.length * 16); skin.forEach((q, i) => C.set(rbRow(q), i * 16));
@@ -286,7 +286,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     function rsInit(G) {
         if (G.squad) return; const M = G.squad = Object.assign(rbMake(RS_KIT), { ready: false, linked: false, all: null }), size = Object.assign({}, G.body.size, { strips: 8 }); rsReady(G); M.step.forEach(f => G.todo.push(f));
         G.todo.push(() => { rblMeshes(G, M, 'mate'); rblSheets(G, M, 2, size); G.gl.bindTexture(G.gl.TEXTURE_2D_ARRAY, G.body.tex); });
-        RS_ARMS.concat('knife').forEach(k => G.todo.push(() => { if (G.arms['mate-' + k] !== 'made') rsArm(G, k); })); rblPaint(G, M, RS_SKINS, 'mate-paint', size, f => rsStep(G, f));
+        RS_ARMS.concat('knife').forEach(k => G.todo.push(() => { if (G.arms['mate-' + k] !== 'made') rglLean(G, () => rsArm(G, k)); })); rblPaint(G, M, RS_SKINS, 'mate-paint', size, f => rsStep(G, f));
     }
     // The teammates among a crowd, by the same programs with their own meshes and sheets: B.worn 4 + his look. put: as rblDraw draws one mesh for many.
     function rsDraw(G, n, put) {

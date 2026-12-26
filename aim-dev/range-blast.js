@@ -8,7 +8,7 @@
     // r.nades { n, most }, r.toss { k, t, T, low, kept, live, cook }: the grenades you have, and what your hands do with one (range-ui.js draws that). kept: in the hand without the mouse; live: its lever is to go, or gone; cook: s left in the hand. r.air: those thrown.
     // m.things: { kind: 'barrel' | 'car', i, x, y, yaw, hp, fuse: s left once it burns, gone }.
     // Seconds and metres: pulling the pin, putting it back, the throw, the empty hand down again before your gun comes back; how fast it leaves the hand, overarm and low; how much higher than you look; how long it burns.
-    const RX_NADE = { gets: 3, most: 8, pull: 0.45, safe: 0.4, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 2.2 };
+    const RX_NADE = { gets: 3, most: 8, pull: 0.45, safe: 0.4, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 6 };
     // How far each reaches, what it does in the middle, how much of that to you: next to a car that goes up you are badly hurt, not dead.
     const RX_BLAST = { nade: { r: 5.5, hurt: 340, own: 0.27 }, barrel: { r: 5, hurt: 320, own: 0.27 }, car: { r: 7.5, hurt: 640, own: 0.12 } };
     // What a barrel and a car take, in a bullet's damage; how long a car burns; damage that takes a second off that.
@@ -124,7 +124,7 @@
         cam.things = m.players.flatMap(q => q.air || []).map(g => ({ mesh: 'nade', p: g.p, m: g.m, s: 1 }));
         if (r.toss && r.toss.k === 'hold') {
             // One that burns: to where it would go off, thrown now.
-            const g = Object.assign(rxAim(r, r.toss.low), {}), hot = r.toss.cook > 0, n = hot ? Math.max(1, Math.round(45 * (r.toss.cook - RX_NADE.throw))) : 100, ink = hot ? [1, 0.42, 0.14] : [0.95, 0.85, 0.3]; let hit = null, down = false; for (let i = 0; i < n && !g.still; i++) { if (rxFly(r, g, 1 / 45) > 0.7) down = true; hit = g.p; if (!down && i > 2 && i % 2 === 0) puffs.push([...g.p, 0.02 + 0.0016 * i, 0.55, 0.62, 0.5, 0, 0, 0, 0, 0]); }
+            const g = Object.assign(rxAim(r, r.toss.low), {}), hot = r.toss.cook > 0, n = hot ? Math.max(1, Math.min(150, Math.round(45 * (r.toss.cook - RX_NADE.throw)))) : 150, ink = hot ? [1, 0.42, 0.14] : [0.95, 0.85, 0.3]; let hit = null, down = false; for (let i = 0; i < n && !g.still; i++) { if (rxFly(r, g, 1 / 45) > 0.7) down = true; hit = g.p; if (!down && i > 2 && i % 2 === 0) puffs.push([...g.p, 0.02 + 0.0016 * i, 0.55, 0.62, 0.5, 0, 0, 0, 0, 0]); }
             if (hit) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832 + t * 0.8; puffs.push([hit[0] + 0.34 * Math.cos(a), hit[1] + 0.34 * Math.sin(a), hit[2] + 0.02, 0.045, ...ink, 0, 0, 0, 0, 0]); }
         }
     }

@@ -1986,9 +1986,9 @@
                     notes: { easy: 'Text · 60 s · wpm × accuracy² × 10', normal: 'Text · 60 s · wpm × accuracy² × 11.5', hard: 'Text · 3 quotes · wpm × accuracy² × 13',
                              easyCode: 'Code · 4 one-liners · wpm × accuracy² × 10', normalCode: 'Code · full program · wpm × accuracy² × 11.5', hardCode: 'Code · full program · wpm × accuracy² × 13' } },
         // The shooting range: a board for each course (times, shown in seconds), the firing line, the long range and the quick draw.
-        aim:      { icon: 'g-aim', label: 'Shooting Range', unit: 's', units: { line: 'pts', long: 'pts', draw: 'ms', horde: 'pts', squad: 'pts', teams: 'wins' }, lower: { alley: true, loop: true, depot: true, draw: true }, secs: { alley: true, loop: true, depot: true },
-                    modes: { alley: 'Alley', loop: 'Loop', depot: 'Depot', line: 'Firing Line', long: 'Long Range', draw: 'Quick Draw', horde: 'Last Shift', squad: 'Squad', teams: 'Teams' },
-                    notes: { alley: '−0.5 s a head · +3 s a target left · +5 s a blue one', loop: '−0.5 s a head · +3 s a target left · +5 s a blue one', depot: '−0.5 s a head · +3 s a target left · +5 s a blue one', line: 'points in 60 seconds', long: 'points in 75 seconds · 30 to 110 m', draw: 'average of five draws', horde: 'zombies, wave after wave · 25% more for leaving by the lift', squad: 'your own points in a shift with 2 to 4', teams: 'games won, red against blue · people on both sides, two minutes at least' } },
+        aim:      { icon: 'g-aim', label: 'Shooting Range', unit: 's', units: { line: 'pts', long: 'pts', draw: 'ms', horde: 'pts', hordeIsle: 'pts', squad: 'pts', squadIsle: 'pts', teams: 'wins' }, lower: { alley: true, loop: true, depot: true, draw: true }, secs: { alley: true, loop: true, depot: true },
+                    modes: { alley: 'Alley', loop: 'Loop', depot: 'Depot', line: 'Firing Line', long: 'Long Range', draw: 'Quick Draw', horde: 'Last Shift, Street', hordeIsle: 'Last Shift, Island', squad: 'Squad, Street', squadIsle: 'Squad, Island', teams: 'Teams' },
+                    notes: { alley: '−0.5 s a head · +3 s a target left · +5 s a blue one', loop: '−0.5 s a head · +3 s a target left · +5 s a blue one', depot: '−0.5 s a head · +3 s a target left · +5 s a blue one', line: 'points in 60 seconds', long: 'points in 75 seconds · 30 to 110 m', draw: 'average of five draws', horde: 'zombies on The Street · 25% more for leaving by the lift · bests from before each map had its own are here', hordeIsle: 'zombies on The Island · 25% more for leaving by the lift', squad: 'your own points in a shift with 2 to 4, on The Street · bests from before each map had its own are here', squadIsle: 'your own points in a shift with 2 to 4, on The Island', teams: 'games won, red against blue · people on both sides, two minutes at least' } },
         // Pool ranks CPU wins by tier as Ludo does, filed under the tier locked when the frame
         // started. 'cpu' is the all-time total (older wins predate the split); 'pvp' is hot-seat;
         // 'online' is frames won against a colleague over the LAN server (mp-server/).
@@ -2020,7 +2020,7 @@
     // game's primary mode, and show nothing for the modes it cannot speak to.
     const LB_PRIMARY_MODE = { snake: 'walled', pool: 'cpu', ludo: 'cpu' };
     // The range's keys: sync.yml keeps the lower of two under 'reflex:', the higher under any other, so its times go there.
-    const rangeKey = m => (m === 'horde' ? 'aim:hordeSolo' : m === 'squad' ? 'aim:hordeSquad' : m === 'teams' ? 'aim:teamWins' : (rgPts(m) ? 'aim' : 'reflex') + ':range' + m[0].toUpperCase() + m.slice(1) + (RG_WIDE.includes(m) ? 'Wide' : ''));
+    const rangeKey = m => (m === 'horde' ? 'aim:hordeSolo' : m === 'squad' ? 'aim:hordeSquad' : m === 'hordeIsle' ? 'aim:hordeSoloIsle' : m === 'squadIsle' ? 'aim:hordeSquadIsle' : m === 'teams' ? 'aim:teamWins' : (rgPts(m) ? 'aim' : 'reflex') + ':range' + m[0].toUpperCase() + m.slice(1) + (RG_WIDE.includes(m) ? 'Wide' : ''));
 
     // A board of times ranks low first.
     const lbLower = (game, mode) => { const c = LB_BOARDS[game] || {}; return !!(c.lower && c.lower[mode]); };
@@ -2125,7 +2125,7 @@
     // Tab strip — Ludo's four tiers are otherwise only reachable through settings. Generic, so
     // Snake, the range and Pool get it too.
     // A board tab's icon: the CPU tier, or what the board counts.
-    const LB_MODE_ICON = { pro: 'pro', hard: 'hard', normal: 'normal', easy: 'easy', cpu: 'book', pvp: 'people', highBreak: 'star', endless: 'endless', walled: 'walled', levels: 'levels', alley: 'walled', loop: 'endless', depot: 'levels', line: 'g-aim', draw: 'g-reflex', horde: 'g-aim', squad: 'people', teams: 'people' };
+    const LB_MODE_ICON = { pro: 'pro', hard: 'hard', normal: 'normal', easy: 'easy', cpu: 'book', pvp: 'people', highBreak: 'star', endless: 'endless', walled: 'walled', levels: 'levels', alley: 'walled', loop: 'endless', depot: 'levels', line: 'g-aim', draw: 'g-reflex', horde: 'g-aim', hordeIsle: 'g-aim', squad: 'people', squadIsle: 'people', teams: 'people' };
     function gameLbTabsHtml(game, active) {
         const cfg = LB_BOARDS[game];
         if (!cfg || !cfg.modes) return '';
@@ -2659,7 +2659,7 @@
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
     const GAME_FILES = {
         pool: { file: 'ATCPool.js', v: '806ff91bcf8f', fit: '97ebf811' },
-        aim: { file: 'ATCRange.js', v: 'c6753d0e4974', fit: '6212e057' }
+        aim: { file: 'ATCRange.js', v: '56052d2a79e9', fit: 'e4910679' }
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -3042,8 +3042,8 @@
     // The game is a file of its own (ATCRange.js), there only while its panel is open. The boards, the badges and the cloud
     // need this much of it always; its rules, the server's too, read it here as well.
     const RG_LIST = ['alley', 'loop', 'depot', 'line', 'long', 'draw'], RG_RANK = ['No medal', 'Bronze', 'Silver', 'Gold'];
-    // Everything with a board: gold, silver, bronze. A course's in seconds, the draw's in ms, all others in points.
-    const RG_PAR = { alley: [18, 26, 42], loop: [24, 36, 54], depot: [44, 62, 92], line: [3200, 1900, 900], long: [4200, 2300, 1000], draw: [520, 650, 850], horde: [40000, 15000, 5000], squad: [40000, 15000, 5000], teams: [50, 20, 5] };
+    // Everything with a board: gold, silver, bronze. A course's in seconds, the draw's in ms, all others in points. The zombies' two places have boards of their own: horde and squad are the street's, …Isle the island's.
+    const RG_PAR = { alley: [18, 26, 42], loop: [24, 36, 54], depot: [44, 62, 92], line: [3200, 1900, 900], long: [4200, 2300, 1000], draw: [520, 650, 850], horde: [40000, 15000, 5000], hordeIsle: [40000, 15000, 5000], squad: [40000, 15000, 5000], squadIsle: [40000, 15000, 5000], teams: [50, 20, 5] };
     const RG_TIMED = ['alley', 'loop', 'depot', 'draw'], rgPts = id => !!RG_PAR[id] && !RG_TIMED.includes(id);    // rgPts: ranked by points, more is better
     const rgBeats = (id, v, old) => v > 0 && (!old || (rgPts(id) ? v > old : v < old));
     // The three courses were built anew, twice as large, on 2026-12-26: their times have boards of their own ('…Wide', letters only, as sync.yml wants), and a best from the small ones is not one here. wide: these bests know that.

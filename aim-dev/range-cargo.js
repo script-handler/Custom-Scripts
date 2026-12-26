@@ -341,7 +341,7 @@
     }
 
     // A gun as it lies there: what a mate would hold. Made ahead, for it takes a moment.
-    function rlLies(G, a) { const n = 'mate-' + a; if (!G.arms[n]) { G.arms[n] = 'due'; G.todo.push(() => { if (G.arms[n] !== 'made') rsArm(G, a); }); } return G.arms[n] === 'made' ? n : ''; }
+    function rlLies(G, a) { const n = 'mate-' + a; if (!G.arms[n]) { G.arms[n] = 'due'; G.todo.push(() => { if (G.arms[n] !== 'made') rglLean(G, () => rsArm(G, a)); }); } return G.arms[n] === 'made' ? n : ''; }
     // Everything of the supplies in one picture: the things to cam.things, shadows and glows to puffs, what lies over all else (smoke, sparks) to S.haze.
     function rlPaint(S, G, cam, puffs) {
         const r = S.run, loot = r && r.match && r.match.loot, haze = S.haze = [], things = cam.things || (cam.things = []); if (!loot || !G || !G.hall || G.at !== G.want) return;

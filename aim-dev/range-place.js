@@ -215,7 +215,7 @@ ${list.map((t, i) => (i ? ' else ' : ' ') + (i < list.length - 1 ? 'if(L==' + i 
     // an if … else, which goes on to everything else; cut: a cut-out.
     const rkLook = ({ floor = '', cut }) => `uniform sampler2DArray tTown;uniform sampler2D tFront,tGlow;in vec3 P,N;in vec2 U,T;flat in vec4 K;
 void main(){vec4 t=K.w<15.5?texture(tTown,vec3(T,K.w)):texture(tFront,T);vec3 a=t.rgb*t.rgb*K.rgb,V=eye.xyz-P;float d=length(V);V/=d;
-${cut ? ' float k=clamp((t.a-.5)/max(fwidth(t.a),.04)+.5,0.,1.)*.9;if(k<.05)discard;vec3 l=lightAt(P.xy)*.6+.02,c=a*l;' : ` vec4 q=texture(tLight,U);q*=q*4.;vec3 l=(q.rgb+Sun[6].rgb*q.a*Air.x)*misc.w,c;
+${cut ? ' float k=clamp((t.a-.5)/max(fwidth(t.a),.04)+.5,0.,1.)*.9;if(k<EDGE(.05))discard;vec3 l=lightAt(P.xy)*.6+.02,c=a*l;' : ` vec4 q=texture(tLight,U);q*=q*4.;vec3 l=(q.rgb+Sun[6].rgb*q.a*Air.x)*misc.w,c;
  if(K.w>15.5)c=a*l*(1.-t.a)+a*t.a*2.1;
  else{float nv=max(dot(N,V),0.),F=.03+.97*pow(1.-nv,5.);
   ${floor}{c=a*l;if(K.w>9.5&&K.w<10.5)c+=min(F,.35)*vec3(.06,.08,.11)*(.6+.4*N.z)+.10*pow(max(dot(reflect(-V,N),normalize(vec3(.2,.1,1.))),0.),12.)*l;else if(K.w>7.5&&K.w<8.5)c+=.35*F*l;}}`}
@@ -244,7 +244,7 @@ void main(){vec3 n=normalize(N),a=P+n*(n.z>.5?.03:.16),c=vec3(0);float f=0.;
         decal: [RGL_HEAD + 'layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 P,T;void main(){P=p;T=n;gl_Position=M*vec4(p,1);}', `uniform sampler2D tFront;in vec3 P,T;void main(){vec4 s=texture(tFront,T.xy);float a=s.a;if(a<.01)discard;vec2 g=P.xy+(T.z>1.5?.5*vec2(cos(T.z-2.),sin(T.z-2.)):vec2(0.));float d=distance(eye.xyz,P);if(T.z>.5&&T.z<1.5){o=vec4(s.rgb*a*.42*exp(-d*La[0].w*.6),0);return;}vec3 l=mapAt(g);if(Sun[0].w>1.5){vec3 n=T.z>1.5?vec3(cos(T.z-2.),sin(T.z-2.),0.):vec3(0,0,1);float k=dot(n,Sun[0].xyz);if(k>0.){vec3 q=sunOf(P+n*.02);k*=sunBy(q);if(k>0.)k*=menBy(q);l+=Sun[4].rgb*k;}}o=vec4(fin(haze(s.rgb*s.rgb*l*misc.w,d))*a,a);}`],
         // Fire: two sheets always turned to you, their shape a noise that rises; its smoke; a glow round it.
         // Fi: where and how big; a size below 0: only flames, no smoke and glow of its own.
-        flame: [RGL_HEAD + `layout(location=0) in vec3 p;uniform vec4 Fi[24];out vec2 Q;flat out vec2 S;out float D;void main(){int i=gl_InstanceID/4,j=gl_InstanceID%4;vec4 l=Fi[i];if(l.w<0.){l.w=-l.w;if(j>1){gl_Position=vec4(2,2,2,1);Q=vec2(0);S=vec2(0);D=0.;return;}}vec2 q=vec2(p.x,p.y*.5+.5);S=vec2(float(gl_InstanceID)*1.7,j);
+        flame: [RGL_HEAD + `layout(location=0) in vec3 p;uniform vec4 Fi[24];out vec2 Q;flat out vec2 S;out float D;void main(){int i=gl_InstanceID/4,j=gl_InstanceID%4;vec4 l=Fi[i];if(HI==0&&(j==1||j==2)){gl_Position=vec4(2,2,2,1);Q=vec2(0);S=vec2(0);D=0.;return;}if(l.w<0.){l.w=-l.w;if(j>1){gl_Position=vec4(2,2,2,1);Q=vec2(0);S=vec2(0);D=0.;return;}}vec2 q=vec2(p.x,p.y*.5+.5);S=vec2(float(gl_InstanceID)*1.7,j);
  vec3 c=l.xyz+vec3(rt.xy*(j==0?0.:j==1?.30*sin(float(i)*2.4+1.):0.)*l.w,0.);if(j==3){Q=p.xy;c.z+=l.w*.7;vec3 P=c+(rt.xyz*p.x+up.xyz*p.y)*(1.1+1.5*l.w);D=distance(eye.xyz,P);gl_Position=M*vec4(P,1);return;}vec2 z=j<2?vec2(j==0?.95:.55,j==0?1.9:1.45)*l.w:vec2(1.5,7.5)*max(l.w,.6);vec3 P=c+vec3(rt.xy,0.)*q.x*z.x*(j<2?1.:.5+q.y)+vec3(0,0,1)*(q.y*z.y+(j<2?0.:l.w*1.2))+(j<2?vec3(0):vec3(.9,.25,0.)*q.y*q.y*2.);Q=q;D=distance(eye.xyz,P);gl_Position=M*vec4(P,1);}`,
             RKL_NOISE + `in vec2 Q;flat in vec2 S;in float D;void main(){float t=eye.w,y=Q.y;if(S.y>2.5){float g=max(1.-length(Q),0.);o=vec4(vec3(1.,.42,.13)*g*g*.34*Air.x*exp(-D*La[0].w),0.);return;}
  if(S.y>1.5){float n=G(vec2(Q.x*2.2+S.x,y*3.4-t*.55),t*.12+S.x),k=smoothstep(1.,.25,abs(Q.x)+.7*(n-.5))*smoothstep(0.,.18,y)*smoothstep(1.,.35,y)*smoothstep(.30,.62,n+.10);vec3 c=mix(vec3(.10,.045,.02)*Air.x*2.,vec3(.030,.032,.038),smoothstep(0.,.35,y));o=vec4(fin(haze(c,D)),1.)*k*.50;return;}
@@ -301,14 +301,14 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         const gl = G.gl, N = 512, sheet = 2048, unit = n => gl.TEXTURE0 + G.units.indexOf(n), step = (f, paint) => { if (paint) rkStep(G, q, f); else G.todo.push(f); }, mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }); let fbo, tiles, front, cv;
         const own = (name, kind) => { const t = gl.createTexture(); q.tex.push([name, kind, t]); gl.activeTexture(unit(name)); gl.bindTexture(kind, t); return t; }; q.enter = () => q.tex.forEach(([n, kind, t]) => { gl.activeTexture(unit(n)); gl.bindTexture(kind, t); });
         const draw = (target, w, h, prog, set) => { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); target(); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.colorMask(true, true, true, true); gl.useProgram(G.prog[prog].p); if (set) set(G.prog[prog].p); gl.bindVertexArray(G.mesh.whole.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
-        step(() => { fbo = gl.createFramebuffer(); tiles = own('tTown', gl.TEXTURE_2D_ARRAY); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, N, N, P.tiles); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6); });
+        step(() => { fbo = gl.createFramebuffer(); tiles = own('tTown', gl.TEXTURE_2D_ARRAY); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, N, N, P.tiles); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); rglSharp(G, gl.TEXTURE_2D_ARRAY, 6); });
         for (let i = 0; i < P.tiles; i += 2) step(() => [i, i + 1].forEach(l => { if (l < P.tiles) draw(() => gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tiles, 0, l), N, N, P.tile, p => gl.uniform1i(gl.getUniformLocation(p, 'L'), l)); }), true);
-        step(() => { gl.activeTexture(unit('tTown')); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); cv = [mk(sheet, sheet), mk(sheet, sheet)]; const [c, g] = cv.map(q => q.getContext('2d')); g.fillStyle = '#000'; g.fillRect(0, 0, sheet, sheet); G.todo.unshift(...P.sheet(rkBrush(c, g, P.cells, P.seed || 31))); }, true);
+        step(() => { gl.activeTexture(unit('tTown')); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); rglHalf(G, gl.TEXTURE_2D_ARRAY); cv = [mk(sheet, sheet), mk(sheet, sheet)]; const [c, g] = cv.map(q => q.getContext('2d')); g.fillStyle = '#000'; g.fillRect(0, 0, sheet, sheet); G.todo.unshift(...P.sheet(rkBrush(c, g, P.cells, P.seed || 31))); }, true);
         step(() => {
             ['tPaint', 'tMask'].forEach((n, i) => { gl.activeTexture(unit(n)); gl.bindTexture(gl.TEXTURE_2D, G.tex[n] = gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cv[i]); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); });
-            front = own('tFront', gl.TEXTURE_2D); gl.texStorage2D(gl.TEXTURE_2D, 8, gl.RGBA8, sheet, sheet); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 6);
+            front = own('tFront', gl.TEXTURE_2D); gl.texStorage2D(gl.TEXTURE_2D, 8, gl.RGBA8, sheet, sheet); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); rglSharp(G, gl.TEXTURE_2D, 6);
         }, true);
-        step(() => { draw(() => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, front, 0), sheet, sheet, 'front'); gl.activeTexture(unit('tFront')); gl.generateMipmap(gl.TEXTURE_2D); ['tPaint', 'tMask'].forEach(n => gl.deleteTexture(G.tex[n])); cv = null; gl.deleteFramebuffer(fbo); }, true);
+        step(() => { draw(() => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, front, 0), sheet, sheet, 'front'); gl.activeTexture(unit('tFront')); gl.generateMipmap(gl.TEXTURE_2D); rglHalf(G, gl.TEXTURE_2D); ['tPaint', 'tMask'].forEach(n => gl.deleteTexture(G.tex[n])); cv = null; gl.deleteFramebuffer(fbo); }, true);
         step(() => [['tSky', P.sky, gl.REPEAT], ['tGlow', P.shine, gl.CLAMP_TO_EDGE]].forEach(([n, make, round]) => { if (!make) return; own(n, gl.TEXTURE_2D); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, make(mk)); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, round); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (G.aniso) gl.texParameterf(gl.TEXTURE_2D, G.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); }));
         rkLinked(G, q);
     }
@@ -332,7 +332,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     }
     // Its light, once, in n steps (rglLoad): the sun's picture; the sky, bit by bit; the light map, in strips.
     function rkLight(G, i, n) {
-        const gl = G.gl, B = G.hall, C = B.day, D = G.day || (G.day = {}), R = B.sun, N = RK_DAY.ways, strips = 6, ways = n - 1 - strips, sun = gl.TEXTURE0 + G.units.indexOf('tSun'), mesh = p => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n); };
+        const gl = G.gl, B = G.hall, C = B.day, D = G.day || (G.day = {}), R = B.sun, N = G.low ? 21 : RK_DAY.ways, strips = 6, ways = n - 1 - strips, sun = gl.TEXTURE0 + G.units.indexOf('tSun'), mesh = p => { gl.useProgram(G.prog[p].p); gl.bindVertexArray(G.mesh.bake.vao); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.bake.n); };
         const frame = rows => { B.sun = R.map((v, k) => rows[k] || v); rglBlock(G, null, B, 1, 1); B.sun = R; }, open = f => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, RG_ATLAS, RG_ATLAS); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.colorMask(true, true, true, true); };
         if (!i) {
             if (!D.sun) { D.sun = rkDeep(G, rglDepth(G, 'tSun', RK_DAY.sun)); D.men = rkDeep(G, rglDepth(G, 'tMen', RK_DAY.men)); } gl.activeTexture(sun); gl.bindTexture(gl.TEXTURE_2D, D.sun.t); frame({}); rkShade(G, D.sun, RK_DAY.sun);
@@ -351,7 +351,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
     }
     // Before a frame: where on the sun's picture everybody is, those in sight and near first; then their pictures.
     function rkAim(G, view) {
-        const R = G.hall.sun, o = G.body && G.body.rows, n = view.bodies && G.body.ready ? Math.min(16, G.body.many || 0) : 0, at = p => [8, 9].map(k => R[k][0] * p[0] + R[k][1] * p[1] + R[k][2] * p[2] + R[k][3]), side = k => 1 / (Math.hypot(R[k][0], R[k][1], R[k][2]) * RK_DAY.wide);
+        const R = G.hall.sun, o = G.body && G.body.rows, n = view.bodies && G.body.ready && !G.low ? Math.min(16, G.body.many || 0) : 0, at = p => [8, 9].map(k => R[k][0] * p[0] + R[k][1] * p[1] + R[k][2] * p[2] + R[k][3]), side = k => 1 / (Math.hypot(R[k][0], R[k][1], R[k][2]) * RK_DAY.wide);
         for (let i = 0; i < n; i++) { const k = i * RBL_WIDE * 4, hip = o[k + 10] || o[k + 8] || o[k + 9] ? [0, 4, 8].map(j => 0.95 * o[k + j + 2] - 0.01 * o[k + j + 1] + o[k + j + 3]) : [o[k + 228], o[k + 229], 0.4], q = at(hip); R[13 + (i >> 1)].splice(i & 1 ? 2 : 0, 2, ...q); }
         R[11][0] = n; R[11][1] = side(8); R[11][2] = side(9);
     }
@@ -372,7 +372,7 @@ void main(){float t=S.x,d=length(Q),D=distance(eye.xyz,P);if(d>1.)discard;
         const gl = G.gl, B = G.hall; if (!B.cuts.length) return; if (!B.fenced) { rglMesh(G, 'cuts', B.cuts, [[0, 3], [1, 3], [2, 1], [3, 2], [4, 2]]); B.fenced = true; }
         gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use(B.cut, 'cuts'); gl.drawArrays(gl.TRIANGLES, 0, G.mesh.cuts.n); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     }
-    // G.blaze, G.booms: what burns and what has just blown up besides (range-blast.js); an office PC gets fewer lobes.
+    // G.blaze, G.booms: what burns and what has just blown up besides (range-blast.js); a slow PC gets fewer lobes.
     function rkGlow(G, use) {
         const gl = G.gl, at = G.spots || (G.spots = { Fi: gl.getUniformLocation(G.prog.flame.p, 'Fi'), Bo: gl.getUniformLocation(G.prog.boom.p, 'Bo') }), own = G.hall.fires, F = own.concat((G.blaze || []).slice(own.length - 24)), B = (G.booms || []).filter(b => b[4] < 2.8).slice(-4);
         if (F.length) { use('flame', 'whole'); gl.uniform4fv(at.Fi, F.flat()); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, F.length * 4); }

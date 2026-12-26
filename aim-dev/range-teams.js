@@ -101,7 +101,7 @@
     const rvIdle = { f: 0, s: 0, run: false, duck: false, ads: false, fire: false, trig: false, reload: false, jump: false, roll: false, melee: false, nade: false, help: false, heal: false, arm: undefined };
     if (typeof rwWorld === 'function') RG_MORE.teams = {
         gun: 'smg', arms: ['smg', 'pistol'], guns: ['smg', 'pistol', 'eagle', 'shotgun', 'rifle', 'nade'], room: 'yard', hall: 'yard', world: rwWorld,
-        ready(G) { const ok = rkReady(G, 'yard'); if (G && G.body) rsInit(G); return ok && !!G.squad && G.squad.ready; },
+        ready(G) { const ok = rkReady(G, 'yard'); if (G && G.body) rsInit(G); if (ok && G.arms) Object.keys(IV_ROUND).forEach(a => rlLies(G, a)); return ok && !!G.squad && G.squad.ready; },
         input(r, inp) { r.helps = !!inp.help && r.state === 'up' && !(r.wait > 0); if (!r.match || (r.state === 'up' && !(r.wait > 0))) return; const i = inp.arm; if (typeof i === 'number' && (RV_PICK[i] || i === 3)) { if (i === 3) r.hip = r.hip === 'eagle' ? 'pistol' : 'eagle'; else r.pick = RV_PICK[i]; if (r.state === 'up') rvArm(r); } Object.assign(inp, rvIdle); },
         step(r, dt, inp) { if (r.wait > 0) r.wait = Math.max(0, r.wait - dt); if (!r.over && r.match) rxHands(r, dt, inp); if (r.toss && r.toss.k === 'throw') r.safe = 0; },
         shot(r, o, d, wall, more) {

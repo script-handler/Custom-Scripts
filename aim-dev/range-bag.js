@@ -1,22 +1,24 @@
     // ═══════════════════════════════════════════════════════════════════
     // SHOOTING RANGE — THE INVENTORY (what lies near you, your bag, your guns; its rules: range-supply.js)
     // ═══════════════════════════════════════════════════════════════════
-    // E opens it and lets the mouse go; you can still walk, not shoot, and nothing waits for you. A thing is dragged where it should go, or clicked: near you, it is taken; yours, it is put down. The upgrades after a wave are picked here too.
+    // Tab opens it and lets the mouse go; you can still walk, not shoot, and nothing waits for you. A thing is dragged where it should go, or clicked: near you, it is taken; yours, it is put down. The upgrades after a wave are picked here too.
     //   ivOpen, ivShut, ivKey     in and out; the keys while it is open
+    //   ivUse                     E, without opening it: what lies before you (rlOffer)
     //   ivShow                    drawn again when something in it has changed, never under a drag
     //   ivDown                    a click or a drag
     //   ivCall, ivPrint           what the picture says of upgrades; what is left of the picture's print behind it
     const IV_ROUND = { pistol: '.45', eagle: '.50 AE', smg: '.45', shotgun: '12 gauge', rifle: '5.56 mm', saw: '5.56 mm, belted', bolt: '.338', lynx: '.50 BMG' }, IV_INK = { pistol: '#D9A441', eagle: '#E07A3C', smg: '#D9A441', shotgun: '#C8453A', rifle: '#6FA85A', saw: '#6FA85A', bolt: '#B7BDC9', lynx: '#E07A3C' };
     const ivSay = op => { const r = rgS.run; if (r.match.net) rnAsk(op.map(v => (v === undefined ? null : v))); else rlDo(r.match, r, op); }, ivNear = r => (r.match.net ? (rnNet.run && rnNet.run.near) || [] : rlNear(r.match, r));
-    const ivCan = () => { const r = rgS.run; return rgLive() && !!r.match && !!r.bag && r.phase === 'run' && r.state === 'up' && !r.dying && !r.over && !(r.wait > 0) && !r.match.players.some(q => q && q !== r && q.state === 'down' && Math.hypot(q.x - r.x, q.y - r.y) < RM_NEAR); };
+    const ivCan = () => { const r = rgS.run; return rgLive() && !!r.match && !!r.bag && r.phase === 'run' && r.state === 'up' && !r.dying && !r.over && !(r.wait > 0); };
+    const ivUse = () => { const r = rgS.run; if (ivCan() && !rlBusy(r.match, r) && rlOffer(r.match, r)) ivSay(['use']); };
     function ivOpen() {
         const S = rgS; if (S.bag || !ivCan()) return false; S.bag = { sig: '', drag: null }; Object.assign(S, { fire: false, ads: false, trig: null }); ivSay(['open']); sndPlay('cloth', 1); S.letGo = document.pointerLockElement === S.view; rgLock(false); rgUi(); ivShow(); rgWake(); return true;
     }
     // back: the mouse is taken again.
     function ivShut(back = true) { const S = rgS; if (!S.bag) return; if (S.bag.drag) S.bag.drag.end(); S.bag = null; if (S.run && S.run.match) ivSay(['shut']); if (S.state !== 'run') return; sndPlay('cloth', 0.7); rgUi(); if (back && rgLive()) rgLock(true); }
     function ivKey(e) {
-        const r = rgS.run, n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (e.code === 'KeyE' || e.code === 'KeyI' || e.code === 'Tab' || e.key === 'Escape') { if (!e.repeat) ivShut(); return true; }
-        if (e.code === 'Space') { if (!e.repeat) ivSay(['all']); return true; } if (n && r.hand) { if (!e.repeat) ivSay(['card', n[1] - 1]); return true; } return false;
+        const r = rgS.run, n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (e.code === 'KeyI' || e.code === 'Tab' || e.key === 'Escape') { if (!e.repeat) ivShut(); return true; }
+        if (e.code === 'Space' || e.code === 'KeyE') { if (!e.repeat) ivSay(['all']); return true; } if (n && r.hand) { if (!e.repeat) ivSay(['card', n[1] - 1]); return true; } return false;
     }
 
     // ── What it shows ─────────────────────────────────────────────────
@@ -36,7 +38,7 @@
         g.putImageData(P, 0, 0); const cv = Object.assign(document.createElement('canvas'), { width: IV_W, height: IV_H }), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(big, 0, 0, IV_W, IV_H); return cv;
     }
     // All of them, one at a time, while you are in the menu; what is wanted sooner is made as it is wanted.
-    function ivAhead() { const seen = rgS.bag ? [...rgS.ui.querySelectorAll('canvas[data-gun]')].map(q => q.dataset.gun) : [], next = seen.concat(Object.keys(IV_ROUND)).find(a => !IV_PIC[a]); if (!next || rgS.picking) return; rgS.picking = true; const go = () => { rgS.picking = false; if (!rgS.on || IV_PIC[next]) return; try { IV_PIC[next] = ivPic(next); } catch (_) { IV_PIC[next] = document.createElement('canvas'); } ivPaint(); ivAhead(); }; if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 60); }
+    function ivAhead() { const seen = rgS.bag ? [...rgS.ui.querySelectorAll('canvas[data-gun]')].map(q => q.dataset.gun) : [], next = seen.concat(Object.keys(IV_ROUND)).find(a => !IV_PIC[a]); if (!next || rgS.picking) return; rgS.picking = true; const go = () => { rgS.picking = false; if (!rgS.on || IV_PIC[next]) return; rgClay.low = !!(rgS.G && rgS.G.low); try { IV_PIC[next] = ivPic(next); } catch (_) { IV_PIC[next] = document.createElement('canvas'); } rgClay.low = false; ivPaint(); ivAhead(); }; if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 60); }
     function ivPaint() { const u = rgS.ui; if (u) u.querySelectorAll('canvas[data-gun]').forEach(q => { const p = IV_PIC[q.dataset.gun]; if (!p || q.dataset.done || !p.width) return; q.dataset.done = 1; q.getContext('2d').drawImage(p, 0, 0, q.width, q.height); }); }
     const ivGun = a => '<canvas data-gun="' + a + '" width="' + IV_W + '" height="' + IV_H + '" aria-hidden="true"></canvas>';
     // Three rounds; a grenade; a cross.
@@ -50,7 +52,7 @@
         const cards = !r.hand ? '' : '<section class="rg-ups" aria-label="Upgrades"><h4>Pick an upgrade' + (r.draws ? '<button type="button" class="rg-off" data-iv="card:3">' + key(4) + 'Deal again (' + r.draws + ')</button>' : '') + '</h4><ul>' + r.hand.map((k, i) => { const C = RM_CARDS[k], had = r.cards[k] || 0, G = r.gun.nade ? rgGun(r, r.before) : r.gun, gain = C.tune ? rhGains(G, C).map(([n, a, b]) => n + ' ' + a + ' → ' + b).join(', ') : ''; return '<li><button type="button" class="rg-up' + (C.gun ? ' is-gun' : '') + '" data-iv="card:' + i + '">' + key(i + 1) + '<span><b>' + C.name + (had ? ' ' + 'I'.repeat(had + 1) : '') + '</b><small>' + C.say + '</small>' + (gain ? '<u>' + gain + '</u>' : '') + '</span></button></li>'; }).join('') + '</ul></section>';
         return '<div class="rg-bag' + (r.hand ? ' has-ups' : '') + '" role="dialog" aria-label="Inventory">' + cards + '<div class="rg-ivc"><section data-zone="near"><h4>Near you</h4><ul>' + lies + '</ul></section><section data-zone="bag"><h4>Your bag</h4><ul>' + bag.map(a => ivRow('bag:ammo:' + a, 'ammo', a, r.bag[a], RG_GUNS[a].keep, arms.includes(a) ? '' : ' is-odd')).join('') + ivRow('bag:nade:', 'nade', '', r.nades.n, r.nades.most) + ivRow('bag:kit:', 'kit', '', r.kits.n, RG_KIT.most) + '</ul></section>' +
             '<section data-zone="guns"><h4>Your guns</h4><ul>' + arms.filter(a => !RG_HIPS.includes(a)).map(slot).join('') + (free > 0 ? hole(free > 1 ? free + ' free slots' : 'A free slot') : '') + arms.filter(a => RG_HIPS.includes(a)).map(slot).join('') + (arms.some(a => RG_HIPS.includes(a)) ? '' : hole('No sidearm')) + '</ul></section></div>' +
-            '<div class="rg-ivf"><div class="rg-ivh" title="Health"><b></b><i></i></div><button type="button" class="rg-b is-small is-go" data-iv="all"><kbd>Space</kbd>Take supplies</button><p>Drag things, or click them. With Shift: half.</p><button type="button" class="rg-b is-small" data-iv="shut"><kbd>E</kbd>Close</button></div></div>';
+            '<div class="rg-ivf"><div class="rg-ivh" title="Health"><b></b><i></i></div><button type="button" class="rg-b is-small is-go" data-iv="all"><kbd>Space</kbd>Take supplies</button><p>Drag things, or click them. With Shift: half.</p><button type="button" class="rg-b is-small" data-iv="shut"><kbd>Tab</kbd>Close</button></div></div>';
     }
     function ivShow() {
         const S = rgS, r = S.run, B = S.bag; if (!B || B.drag) return; if (!ivCan() && !(r.wait > 0)) { ivShut(); return; }
@@ -86,4 +88,4 @@
     // Behind it: only the red when it hurts.
     const ivPrint = (c, W, H) => { const r = rgS.run; rhRed(c, W, H, Math.max(rgS.hurt * 0.75, r.hp < 35 ? 0.35 + 0.2 * Math.sin(r.t * 7) : 0)); };
     // Upgrades wait: a line under the count.
-    function ivCall(r, { u, X, T, top, put, wide, cap }) { const calm = r.match.calm, t = calm > 0 && calm < 4 ? 'You get the first upgrade in ' + Math.ceil(calm) : 'Upgrade ready', y = top + 40 * u; put(t, X + 14 * u, y, 18, T.gold); cap('E', X - wide(t, 18) / 2 - 18 * u, y, 14); }
+    function ivCall(r, { u, X, T, top, put, wide, cap }) { const calm = r.match.calm, t = calm > 0 && calm < 4 ? 'You get the first upgrade in ' + Math.ceil(calm) : 'Upgrade ready', y = top + 40 * u; put(t, X + 14 * u, y, 18, T.gold); cap('Tab', X - wide(t, 18) / 2 - 34 * u, y, 14); }
