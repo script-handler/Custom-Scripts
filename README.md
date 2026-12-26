@@ -49,6 +49,7 @@ Snake, Breakout, Tetris and the Tasbih come with Plus. Games with a crown are **
 - **Streak**: worked weekdays in a row. Weekends, approved leave and holidays don't break it. Every 5 days in a row banks a **streak freeze** (up to 2) that covers a missed day.
 - **Today's tasks**: an easy, a medium and a hard task each day, the same for everyone: +200, +300 and +500 XP, with progress bars in a pop-up.
 - **Leaderboard**: total XP plus a board per game and tier, synced through a GitHub gist by a bot. Passwords never leave the browser (only a salted hash is sent).
+- **Player cards and chat**: a row opens a card with that player's cover image (your own from a file or an image link), rank and rarest medals. **Message**, or the chat button on the board, opens a chat with anybody on it. A message takes about 30 seconds, is stored encrypted, and is deleted after 7 days; the admin can read it.
 
 ## Themes
 

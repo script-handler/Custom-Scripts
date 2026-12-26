@@ -135,6 +135,7 @@
         sticky: ['M12 3.5c3.5 4.3 5.8 7.6 5.8 10.6a5.8 5.8 0 0 1-11.6 0c0-3 2.3-6.3 5.8-10.6z', 'M9.5 14.5a2.6 2.6 0 0 0 2.2 2.4', 'violet'],
         laser: ['M10.3 2.5h3.4V15h-3.4z', 'M12 18v3.5M8 19l-2 2M16 19l2 2', 'pink'],
         burst: ['M12 2.5l1.9 4.8 4.8-2.1-2.1 4.8 4.8 1.9-4.8 1.9 2.1 4.8-4.8-2.1-1.9 4.8-1.9-4.8-4.8 2.1 2.1-4.8-4.8-1.9 4.8-1.9-2.1-4.8 4.8 2.1z', '', 'orange'],
+        chat: ['M20.5 11.5a8 8 0 0 1-11.9 7L4 20l1.5-4.6a8 8 0 1 1 15-3.9z', 'M8.8 11.5h.01M12.5 11.5h.01M16.2 11.5h.01', 'violet'],
         calendar: ['M5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5z', 'M8.5 3v4M15.5 3v4M4 9.5h16M8.3 13h.4M11.8 13h.4M15.3 13h.4M8.3 16.5h.4M11.8 16.5h.4', 'blue'],
     };
     const attDuo = ([b, o, pal]) => { const [l, m, d] = ATT_PAL[pal].split(' ');
@@ -666,7 +667,7 @@
     const ACCOUNT_KEYS = ['userXP', '_xpSig', 'atc_lb_profile', SYNC_LEDGER_KEY, 'snakeHighScore', 'snakeHighScores', 'snakeLevelsBest', 'flappyHighScore', 'tetrisHighScore',
         'breakoutHighScore', 'rangeBests', 'prayerCount', 'prayerReset', 'customQuotes', 'poolGamesWon', 'poolWinsByMode', 'poolWinsByTier', 'poolRecord',
         'poolCueRecord', 'poolCpuRecord', 'poolNetRecord', 'snookerRecord', 'snookerWinsByMode', 'snookerWinsByTier', 'snookerHighBreak', 'snookerCpuRecord',
-        'snookerNetRecord', 'nineRecord', 'nineWinsByMode', 'nineWinsByTier', 'nineCpuRecord', 'nineNetRecord', 'poolQuickBest', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord', 'ludoNetRecord', 'keystorm'];
+        'snookerNetRecord', 'nineRecord', 'nineWinsByMode', 'nineWinsByTier', 'nineCpuRecord', 'nineNetRecord', 'poolQuickBest', 'ludoGamesWon', 'ludoWinsByTier', 'ludoRecord', 'ludoNetRecord', 'keystorm', 'atcChat'];
 
     let lbClientId = null;
     let lbDisplayName = '';
@@ -674,7 +675,7 @@
     let leaderboardData = [];
     let lbFetching = false;
     let lbLastLocalSyncMs = 0; // Local cooldown — prevents rapid-fire syncs regardless of gist propagation delay
-    let lbAchPopoverInit = false; // guards the one-time delegated hover-popover listeners
+    let lbCardInit = false; // guards the player card's one-time listeners
 
     function loadLeaderboardProfile() {
         const saved = localStorage.getItem('atc_lb_profile');
@@ -713,7 +714,7 @@
             if (!res.ok) throw new Error(`gist fetch ${res.status}`);
             const gist = await res.json();
             if (gist.truncated) throw new Error('gist truncated'); for (const f of Object.values(gist.files || {})) if (f && f.truncated && f.raw_url) { const r = await fetch(f.raw_url, { cache: 'no-store' }); if (!r.ok) throw new Error('gist raw ' + r.status); f.content = await r.text(); } // never a partial board
-            const reg = registryView(gist && gist.files || {}); try { await premiumRead(reg); } catch (e) { console.warn('[Premium]', e); } return reg;
+            const reg = registryView(gist && gist.files || {}); try { await premiumRead(reg); } catch (e) { console.warn('[Premium]', e); } Object.assign(atcSocial, { covers: reg.covers, chat: reg.chat }); return reg;
         } catch (e) {
             console.warn('[Leaderboard] fetchRegistry error:', e);
             return null;
@@ -723,7 +724,7 @@
     // The gist holds the board (REGISTRY_GIST_FILE) and, beside it, small files the sync bot writes
     // for accounts: plus-<tag>.json (a Plus browser, with its login grant), acct-<clientId>.json
     // (login, loginAt, name), keys.json (the key counter) and status-<tag>.json (the answer to a
-    // browser's last request), server-<addr>.json (a LAN game server), game-own.json and game-asks.json (premium games had and asked for). This folds them into the shape the widget always read:
+    // browser's last request), server-<addr>.json (a LAN game server), game-own.json and game-asks.json (premium games had and asked for), covers.json (the player cards' pictures) and chat.json (which gist the chat is in). This folds them into the shape the widget always read:
     // registry.gamesUnlock { n, tags, grants }, players with login / loginAt / displayName, and
     // registry.status { tag: answer }. Older data on the board itself still counts.
     function registryView(files) {
@@ -746,6 +747,7 @@
         reg.gamesUnlock = { n, tags, grants, banned };
         const json = name => { const v = parse(files[name] && files[name].content); return v && typeof v === 'object' ? v : {}; };
         reg.status = status; reg.servers = servers; reg.gameOwn = json('game-own.json'); reg.gameAsks = json('game-asks.json');
+        reg.covers = json('covers.json').who || {}; reg.chat = json('chat.json'); if (!/^[0-9a-f]{20,40}$/.test(reg.chat.id || '')) reg.chat = null;
         return reg;
     }
 
@@ -768,7 +770,7 @@
             body: JSON.stringify({
                 event_type: 'registry-update',
                 // admin_key: an admin restore may sync an account this browser doesn't own
-                client_payload: { player, plus: await plusProof(), build_token: BUILD_TOKEN, build_label: BUILD_LABEL, ...(_adminKey ? { admin_key: _adminKey } : {}) }
+                client_payload: { player, plus: await plusProof(), build_token: BUILD_TOKEN, build_label: BUILD_LABEL, ...(atcSocial.needKey ? { need_key: true } : {}), ...(_adminKey ? { admin_key: _adminKey } : {}) }
             })
         });
         if (!res.ok) {
@@ -890,6 +892,8 @@
             customImageAspectRatio: localStorage.getItem('customImageAspectRatio') || '16:9',
             customQuotes: lsJSON('customQuotes', null),
             userPreferences: lsJSON('attendancePrefs', null),
+            // Chat read up to here (ATCChat.js), for the next computer.
+            chatSeen: Math.max(lsJSON('atcChat', {}).all || 0, (leaderboardData.find(p => p.clientId === lbClientId) || {}).chatSeen || 0) || undefined,
             buildLabel: BUILD_LABEL,
             lastSync: new Date().toISOString()
         };
@@ -1717,6 +1721,9 @@
             code_wrong: "That code didn't work." + (+r.msg > 0 ? ' ' + r.msg + (+r.msg === 1 ? ' try' : ' tries') + ' left.' : ''),
             code_dead: 'That was too many wrong tries, so the code is dead. Ask the admin for a new one.',
             code_none: "There's no code waiting for this game. It may have expired: ask the admin for a new one.",
+            cover_image: 'That picture could not be used. Try another one.',
+            cover_link: 'That link could not be used. It has to start with https:// and be 500 characters at most.',
+            chat_rest: 'Chat has used its share of messages for this month. It opens again on the 1st.',
             not_owned: "This account doesn't have this game any more. Ask the admin.",
         })[r.error] || 'The server had a problem' + (r.msg ? ' (' + r.msg + ')' : '') + '. Please tell the admin.';
     }
@@ -2270,74 +2277,160 @@
         return div.innerHTML;
     }
 
-    // Achievement-badge hover popover. One shared popover fixed to the viewport and positioned
-    // from getBoundingClientRect on hover/focus — an absolutely-positioned one gets clipped by
-    // the panel's two scroll containers.
-    function ensureLbAchPopover() {
-        let pop = document.getElementById('lb-ach-popover');
-        if (!pop) {
-            pop = document.createElement('div');
-            pop.id = 'lb-ach-popover';
-            pop.className = 'lb-ach-popover ach-ui';
-            document.body.appendChild(pop);
+    // PLAYER CARD: a row's hover, focus or click opens it beside the board: cover, who it is, the rarest medals, and Message, or on
+    // your own the cover's menu. One for the page, on <body>: inside the panel its scroll boxes would cut it off.
+    const pcard = { el: null, row: null, id: '', t: 0, menu: '', say: '', busy: false, mine: null, pics: {} };
+    // What the board's gist says of covers ({ id: { raw | url, at } }) and of the chat's own gist ({ id, at, cap }); chat's unread count.
+    const atcSocial = { covers: {}, chat: null, unread: 0, needKey: false };
+    const PC_CHAT_D = 'M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.9A8.5 8.5 0 1 1 21 11.5zM8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01';
+    // An uploaded cover comes as text from its gist, once per version; a link is what it is.
+    function pcardPic(id) {
+        if (id === lbClientId && pcard.mine) return Promise.resolve(pcard.mine);
+        const c = atcSocial.covers[id]; if (!c) return Promise.resolve('');
+        if (/^https:\/\//.test(c.url || '')) return Promise.resolve(c.url);
+        if (!/^https:\/\/gist\.githubusercontent\.com\//.test(c.raw || '')) return Promise.resolve('');
+        return pcard.pics[c.raw] || (pcard.pics[c.raw] = fetch(c.raw).then(r => (r.ok ? r.text() : Promise.reject(r.status)))
+            .then(t => (/^(UklG|\/9j\/)[A-Za-z0-9+/]+={0,2}$/.test(t) ? 'data:image/' + (t[0] === 'U' ? 'webp' : 'jpeg') + ';base64,' + t : '')).catch(() => { delete pcard.pics[c.raw]; return ''; }));
+    }
+    const pcardShut = () => !pcard.el || pcard.el.hidden;
+    function showPlayerCard(row) {
+        clearTimeout(pcard.t);
+        if (!pcard.el) {
+            const el = pcard.el = Object.assign(document.createElement('div'), { id: 'player-card', className: 'pcard ach-ui', hidden: true, onclick: pcardClick });
+            el.setAttribute('role', 'group');
+            el.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { const r = pcard.row; if (pcard.menu === 'link') { pcard.menu = 'open'; pcardDraw(); } else { hidePlayerCard(); if (r) { r.focus(); hidePlayerCard(); } } } };
+            el.onsubmit = e => { e.preventDefault(); coverLink(el.querySelector('input').value.trim()); };
+            document.body.appendChild(el);
         }
-        return pop;
+        if (pcard.id !== row.dataset.player || pcardShut()) Object.assign(pcard, { menu: '', say: pcard.busy ? pcard.say : '' });
+        document.querySelectorAll('.ws-row[aria-expanded="true"]').forEach(r => { if (r !== row) r.setAttribute('aria-expanded', 'false'); });
+        row.setAttribute('aria-expanded', 'true');
+        Object.assign(pcard, { row, id: row.dataset.player }); pcard.el.hidden = false;
+        pcardDraw();
     }
-
-    function showLbAchPopover(badge) {
-        const pop = ensureLbAchPopover();
-        const keys = achRarestFirst((badge.dataset.achKeys || '').split(','));
-        pop.innerHTML = '<div class="lb-ach-pop-head"><span class="lb-ach-pop-name">' + escapeHtml(badge.dataset.achName || '') + '</span>' +
-            '<span class="lb-ach-pop-count">' + keys.length + ' of ' + Object.keys(ACHIEVEMENTS).filter(k => achOn(k, keys)).length + ' achievements</span></div>' +
-            (keys.length ? '<div class="lb-ach-pop-row" role="list">' +
-                keys.slice(0, 9).map(k => '<span role="listitem" aria-label="' + ACHIEVEMENTS[k].name + ', ' + ACH_TIER_NAME[achTier(k)] + '">' + achMedal(k, 20) + '</span>').join('') +
-                (keys.length > 9 ? '<span class="lb-ach-pop-more">+' + (keys.length - 9) + '</span>' : '') +
-                '</div><span class="lb-ach-pop-foot">Rarest first · Legendary, Epic, Rare, Common</span>'
-                : '<span class="lb-ach-pop-foot">No achievements yet</span>');
-        pop.style.display = 'flex';
-        document.querySelectorAll('.ws-row[aria-expanded="true"]').forEach(r => { if (r !== badge) r.setAttribute('aria-expanded', 'false'); });
-        badge.setAttribute('aria-expanded', 'true');
-
-        // As AchPopover: 8 px in from the row's right, under the top three rows and over the rest,
-        // turned the other way if that side has no room.
-        const rect = badge.getBoundingClientRect();
-        const popRect = pop.getBoundingClientRect();
-        const idx = Array.prototype.indexOf.call(badge.parentNode ? badge.parentNode.children : [], badge);
-        const under = rect.bottom + 6, over = rect.top - popRect.height - 4;
-        let top = idx < 3 ? under : over;
-        if (top + popRect.height > window.innerHeight - 4) top = over;
-        if (top < 4) top = under;
-        const left = Math.max(4, Math.min(rect.right - 8 - popRect.width, window.innerWidth - popRect.width - 4));
-        pop.style.top = `${top}px`;
-        pop.style.left = `${left}px`;
+    function pcardDraw() {
+        const el = pcard.el, id = pcard.id, i = leaderboardData.slice().sort((a, b) => (b.totalXP || 0) - (a.totalXP || 0)).findIndex(p => p.clientId === id), p = i < 0 ? null : leaderboardData.find(x => x.clientId === id);
+        if (!p) { hidePlayerCard(); return; }
+        const me = id === lbClientId, keys = achRarestFirst(Array.isArray(p.achievements) ? p.achievements : []), stat = (v, l) => '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>';
+        const btn = (act, d, text, cls) => '<button type="button" class="pc-btn' + (cls || '') + '" data-pc="' + act + '"' + (pcard.busy ? ' disabled' : '') + '>' + achSvg(d, 15, 1.9) + '<span>' + text + '</span></button>';
+        // The light on a bare cover lies elsewhere for each player.
+        let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 9973;
+        const has = !!(pcard.mine || atcSocial.covers[id]);
+        el.setAttribute('aria-label', p.displayName || 'Player');
+        el.innerHTML = '<div class="pc-cover" style="--pc-x: ' + (8 + h % 84) + '%; --pc-y: ' + (h % 70) + '%"></div>' +
+            '<div class="pc-top"><em class="pc-av">' + escapeHtml(lbInitials(p.displayName)) + '</em>' + (me ? (gamesUnlocked ? btn('cover', DESK_D.image, 'Change cover', pcard.menu ? ' is-on' : '') : '') : btn('chat', PC_CHAT_D, 'Message', ' is-go')) + '</div>' +
+            '<div class="pc-who"><b>' + escapeHtml(p.displayName || '') + (me ? ' <small>You</small>' : '') + '</b><span>' + levelTitle(p.level) + ' · Level ' + (parseInt(p.level, 10) || 1) + '</span></div>' +
+            (pcard.menu === 'open' ? '<div class="pc-menu">' + btn('file', DESK_D.image, 'Browse…') + btn('link', DESK_D.link, 'Use an image link…') + (has ? btn('none', DESK_D.trash, 'Remove', ' is-danger') : '') + '</div>'
+                : pcard.menu === 'link' ? '<form class="pc-link" novalidate><input type="url" placeholder="https://…" aria-label="Image link" autocomplete="off" spellcheck="false" maxlength="500"><button type="submit" class="pc-btn is-go">Use</button></form>'
+                : '<dl class="pc-stats">' + stat('#' + (i + 1), 'Rank') + stat((p.totalXP || 0).toLocaleString(), 'Total XP') + stat(keys.length + '<small> / ' + Object.keys(ACHIEVEMENTS).filter(k => achOn(k, keys)).length + '</small>', 'Achievements') + '</dl>' +
+                    (keys.length ? '<div class="pc-medals" role="list" aria-label="Rarest achievements">' + keys.slice(0, 9).map(k => '<span role="listitem" title="' + ACHIEVEMENTS[k].name + '" aria-label="' + ACHIEVEMENTS[k].name + ', ' + ACH_TIER_NAME[achTier(k)] + '">' + achMedal(k, 24) + '</span>').join('') + (keys.length > 9 ? '<i>+' + (keys.length - 9) + '</i>' : '') + '</div>' : '')) +
+            '<div class="pc-say" role="status">' + escapeHtml(pcard.say) + '</div>';
+        pcardPic(id).then(src => {
+            const box = el.querySelector('.pc-cover'); if (!src || pcard.id !== id || !box || box.firstChild) return;
+            const im = Object.assign(new Image(), { alt: '', draggable: false, referrerPolicy: 'no-referrer', onload: () => im.classList.add('is-in'), onerror: () => im.remove() }); im.src = src; box.appendChild(im);
+        });
+        pcardPlace();
     }
-
-    function hideLbAchPopover() {
-        const pop = document.getElementById('lb-ach-popover');
-        if (pop) pop.style.display = 'none';
+    // Right of the board, level with its row; where there is no room, under it or over it.
+    function pcardPlace() {
+        const el = pcard.el, r = pcard.row.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, box = (pcard.row.closest('.ws-board') || pcard.row).getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+        if (!r.width) return;
+        const side = box.right + 8 + w < W - 4, under = r.bottom + 4;
+        el.style.left = Math.max(4, side ? box.right + 8 : Math.min(r.right - 8 - w, W - w - 4)) + 'px';
+        el.style.top = Math.max(4, side ? Math.min(r.top - 40, H - h - 8) : under + h < H - 4 ? under : r.top - h - 4) + 'px';
+    }
+    function hidePlayerCard() {
+        clearTimeout(pcard.t); pcard.t = 0; pcard.menu = '';
+        if (pcard.el) pcard.el.hidden = true;
         document.querySelectorAll('.ws-row[aria-expanded="true"]').forEach(r => r.setAttribute('aria-expanded', 'false'));
     }
+    // Away from row and card for a moment, nothing open or being saved in it: it goes.
+    function pcardLeave() {
+        clearTimeout(pcard.t);
+        pcard.t = setTimeout(() => { const { el, row } = pcard; if (pcardShut() || pcard.menu || pcard.busy || el.matches(':hover') || row.matches(':hover') || row.matches(':focus-visible') || el.contains(document.activeElement)) return; hidePlayerCard(); }, 240);
+    }
+    function pcardClick(e) {
+        const b = e.target.closest('[data-pc]'), a = b && b.dataset.pc; if (!a) return;
+        if (a === 'chat') { const id = pcard.id; hidePlayerCard(); openChat(id); return; }
+        if (a === 'file') { const f = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' }); f.onchange = () => { if (f.files[0]) coverFile(f.files[0]); }; f.click(); return; }
+        if (a === 'none') { coverSave({}, null, 'Cover removed'); return; }
+        pcard.menu = a === 'link' ? 'link' : pcard.menu ? '' : 'open'; pcard.say = '';
+        pcardDraw(); (pcard.el.querySelector('.pc-link input, .pc-menu button') || pcard.el.querySelector('[data-pc]')).focus({ preventScroll: true });
+    }
+    const pcardSay = t => { pcard.say = t; const el = pcard.el && pcard.el.querySelector('.pc-say'); if (el && !pcardShut() && pcard.id === lbClientId) { el.textContent = t; pcardPlace(); } };
+    // A picture as the card shows it: 640 × 240 from its middle, 40 KB at most (the bot takes no more). Rejects what is no picture.
+    async function coverShrink(blob) {
+        const pic = await createImageBitmap(blob), c = Object.assign(document.createElement('canvas'), { width: 640, height: 240 }), g = c.getContext('2d'), k = Math.max(640 / pic.width, 240 / pic.height);
+        g.imageSmoothingQuality = 'high'; g.fillStyle = '#1B1826'; g.fillRect(0, 0, 640, 240); g.drawImage(pic, (640 - pic.width * k) / 2, (240 - pic.height * k) / 2, pic.width * k, pic.height * k);
+        for (const q of [0.84, 0.72, 0.58, 0.42, 0.26, 0.12]) for (const type of ['image/webp', 'image/jpeg']) {
+            const out = await new Promise(r => c.toBlob(r, type, q));
+            if (out && out.type === type && out.size <= 40000) return new Promise((r, no) => Object.assign(new FileReader(), { onload() { r(this.result); }, onerror: no }).readAsDataURL(out));
+        }
+        throw new Error('too large');
+    }
+    async function coverFile(file) {
+        pcardSay('Getting it ready…');
+        let url; try { url = await coverShrink(file); } catch (_) { pcardSay('That file couldn’t be read as an image. Try a JPG, PNG or WebP.'); return; }
+        coverSave({ image: url.split(',')[1] }, url, 'Cover saved');
+    }
+    // A link: a copy of it if its site allows one (a GIF would stop moving), else the link itself.
+    async function coverLink(link) {
+        let u = null; try { u = new URL(link); } catch (_) {}
+        if (!u || u.protocol !== 'https:') { pcardSay('Paste a full link that starts with https://'); return; }
+        pcardSay('Looking at that link…');
+        const seen = await new Promise(r => { const im = Object.assign(new Image(), { referrerPolicy: 'no-referrer', onload: () => r(im.naturalWidth > 1), onerror: () => r(false) }); im.src = u.href; setTimeout(r, 15000, false); });
+        if (!seen) { pcardSay('No image came from that link. Open the image itself, copy its address, and try that.'); return; }
+        let copy = ''; try { const b = await (await fetch(u.href, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) })).blob(); if (b.type !== 'image/gif') copy = await coverShrink(b); } catch (_) {}
+        coverSave(copy ? { image: copy.split(',')[1] } : { url: u.href }, copy || u.href, 'Cover saved');
+    }
+    // Shown at once; true for everybody when the bot has it (15 to 40 seconds).
+    async function coverSave(what, src, done) {
+        if (pcard.busy) return;
+        const was = (atcSocial.covers[lbClientId] || {}).at, old = pcard.mine, redraw = () => { if (!pcardShut() && pcard.id === lbClientId) pcardDraw(); };
+        if (src === null && !was) { pcard.mine = null; pcard.menu = ''; redraw(); return; }
+        Object.assign(pcard, { mine: src, menu: '', busy: true, say: 'Saving…' }); redraw();
+        const r = await botAsk('cover-set', what, reg => { const c = reg.covers[lbClientId]; return (src === null ? !c : c && c.at !== was) ? 1 : null; }, pcardSay).catch(() => ({ offline: true }));
+        pcard.busy = false;
+        if (r.value) { pcard.mine = null; pcard.say = ''; if (src && atcSocial.covers[lbClientId].raw) pcard.pics[atcSocial.covers[lbClientId].raw] = Promise.resolve(src); showXPNotification(done, 'hourly', 'image'); }
+        else { if (!r.timeout) pcard.mine = old; pcard.say = acctProblem(r); if (pcardShut()) showXPNotification(pcard.say, 'hourly', 'image'); }
+        redraw(); pcardLeave();
+    }
+    // Admin (after atcAdminLogin): take somebody's cover off.
+    window.atcAdminCover = async clientId => { const r = await _adminDispatch('cover-set', { client_id: clientId }); if (r?.ok) console.log('[Admin] ✓ Cover removal queued (~30 s)'); return !!r?.ok; };
 
-    function initLbAchPopoverDelegation() {
-        if (lbAchPopoverInit) return;
-        lbAchPopoverInit = true;
-        const rowOf = e => e.target.closest && e.target.closest('.ws-row[data-ach-name]');
-        document.addEventListener('mouseover', (e) => { const row = rowOf(e); if (row) showLbAchPopover(row); });
-        document.addEventListener('mouseout', (e) => {
-            const row = rowOf(e);
-            if (row && !row.contains(e.relatedTarget)) hideLbAchPopover();
-        });
-        document.addEventListener('focusin', (e) => { const row = rowOf(e); if (row) showLbAchPopover(row); });
-        document.addEventListener('focusout', (e) => { if (rowOf(e)) hideLbAchPopover(); });
-        document.addEventListener('click', (e) => { const row = rowOf(e); if (row) showLbAchPopover(row); });
-        // Positions go stale once the row moves under a scroll/resize — just hide.
-        document.addEventListener('scroll', hideLbAchPopover, true);
-        window.addEventListener('resize', hideLbAchPopover);
+    // CHAT is ATCChat.js: fetched once there is something to read, or when it is opened. It answers with ATC.chat = { open(id), close() }.
+    let chatGet = null, chatTry = 0;
+    function loadChat() {
+        chatTry = Date.now();
+        return chatGet || (chatGet = fetch(localStorage.getItem('atcChatUrl') || atcDir() + 'ATCChat.js?v=' + Date.now()).then(r => (r.ok ? r.text() : Promise.reject(r.status)))
+            .then(code => { new Function('ATC', code)(ATC); return ATC.chat; }).catch(e => { chatGet = null; console.warn('ATCChat:', e); return null; }));
+    }
+    async function openChat(id) {
+        if (!gamesOpen()) { gamesLockedNotice(); return; }
+        const chat = await loadChat();
+        if (chat) chat.open(typeof id === 'string' ? id : ''); else showXPNotification('The chat could not be loaded. Try again in a minute.', 'hourly', 'cross');
+    }
+    window.atcChat = openChat;
+
+    function initPlayerCard() {
+        if (lbCardInit) return;
+        lbCardInit = true;
+        const rowOf = e => e.target.closest && e.target.closest('.ws-row[data-player]'), inCard = e => !!(pcard.el && pcard.el.contains(e.target));
+        // A pointer only passing over the rows opens nothing, nor does it take an open menu away.
+        document.addEventListener('mouseover', (e) => { const row = rowOf(e); if (!row || pcard.menu || pcard.busy) return; clearTimeout(pcard.t); pcard.t = setTimeout(() => { if (row.isConnected) showPlayerCard(row); }, pcardShut() ? 90 : 160); });
+        document.addEventListener('mouseout', (e) => { const from = rowOf(e) || (inCard(e) && pcard.el); if (from && !from.contains(e.relatedTarget)) pcardLeave(); });
+        document.addEventListener('focusin', (e) => { const row = rowOf(e); if (row && row.matches(':focus-visible')) showPlayerCard(row); });
+        document.addEventListener('focusout', (e) => { if (rowOf(e) || inCard(e)) pcardLeave(); });
+        // Enter on a row goes on into its card.
+        document.addEventListener('click', (e) => { const row = rowOf(e); if (row) { showPlayerCard(row); if (!e.detail) pcard.el.querySelector('[data-pc]')?.focus({ preventScroll: true }); } else if (!inCard(e) && e.target.isConnected && !pcardShut() && pcard.menu) hidePlayerCard(); });
+        // It stands where the row was: gone once that moves.
+        document.addEventListener('scroll', (e) => { if (!pcardShut() && !inCard(e) && !pcard.menu) hidePlayerCard(); }, true);
+        window.addEventListener('resize', hidePlayerCard);
     }
 
     // Runs once at start: the board then refreshes itself every five minutes while the tab is visible.
     function initLeaderboard() {
-        initLbAchPopoverDelegation();
+        initPlayerCard();
         loadLeaderboardProfile();
         if (lbRegistered) fetchLeaderboard().then(() => { renderMiniBoard(); checkBuildVersion(); });
         setInterval(() => { if (lbRegistered && !document.hidden) fetchLeaderboard().then(renderMiniBoard); }, 300000);
@@ -5720,7 +5813,6 @@
             .ws-board { flex-grow: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
             .ws-board-head { height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
             .ws-board-head > span { display: flex; align-items: center; gap: 8px; }
-            .ws-board-sub { white-space: nowrap; margin-right: 4px; font-size: 11px; font-weight: 400; color: var(--att-muted); }
             .ws-row { height: 40px; box-sizing: border-box; padding: 0 8px; border-radius: 10px; display: flex; align-items: center; gap: 10px; border: 1px solid transparent; font-size: 13px; font-weight: 600; }
             .ws-row.is-me { background: var(--att-inner); border-color: var(--att-accent); }
             .ws-row i { width: 16px; font-style: normal; font-size: 12px; font-weight: 700; color: var(--att-muted); font-variant-numeric: tabular-nums; }
@@ -5731,7 +5823,9 @@
             .ws-board-sync { width: 28px; height: 28px; padding: 0; border-radius: 8px; border: 1px solid var(--att-inner-b); background: none; display: flex; align-items: center; justify-content: center; font: 400 11px 'Sora', system-ui, sans-serif; color: var(--att-muted); cursor: pointer; }
             .ws-board-sync:hover { background: var(--att-inner); color: var(--att-text); }
             .ws-board-sync[hidden] { display: none; }
-            .ws-board-rcv { position: relative; }
+            .ws-board-rcv, .ws-board-chat { position: relative; }
+            .ws-board-chat i { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: #E5405E; color: #FFFFFF; font: 700 10px/16px 'Sora', system-ui, sans-serif; text-align: center; }
+            .ws-board-chat i:empty { display: none; }
             .ws-board-rcv.is-nudge::after { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--att-accent); }
             .ws-rcv-link { align-self: center; border: 0; background: none; padding: 6px 4px; font: 500 12px 'Sora', system-ui, sans-serif; color: var(--att-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
             .ws-rcv-link:hover { color: var(--att-text); }
@@ -6716,7 +6810,7 @@
             }
 
             /* MAIN CONTAINER — never a filter: it would become the containing block
-               for the position:fixed .lb-ach-popover. */
+               for the position:fixed .pcard. */
 
             .attendance-summary.retro-theme {
                 background:
@@ -7398,7 +7492,7 @@
 
             /* SIDE PANELS — border-radius only, never clip-path or filter: these hold
                game canvases, trays, popovers and the two position:fixed elements
-               (.lb-ach-popover). */
+               (.pcard). */
 
             .attendance-summary.retro-theme .snake-game-container {
                 background:
@@ -9098,67 +9192,44 @@
                 opacity: 0.5;
                 padding: 20px !important;
             }
-            /* Fixed to the viewport (not the scrolling table) so it's never clipped
-               by .leaderboard-panel/.lb-table-wrap's overflow:auto. */
-            /* AchPopover: the player's medallions, rarest first, nine and then +N. */
-            .lb-ach-popover {
-                display: none;
-                position: fixed;
-                z-index: 99999;
-                flex-direction: column;
-                gap: 10px;
-                width: 290px;
-                max-width: calc(100vw - 8px);
-                box-sizing: border-box;
-                padding: 12px;
-                border-radius: 14px;
-                background: var(--ach-surface);
-                border: 1px solid var(--ach-border);
-                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
-                color: var(--ach-text);
-                font-family: var(--ach-font);
-                line-height: 1.3;
-                pointer-events: none;
-            }
-            .lb-ach-pop-head {
-                display: flex;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 8px;
-            }
-            .lb-ach-pop-name {
-                min-width: 0;
-                font-size: 13px;
-                font-weight: 600;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-            .lb-ach-pop-count,
-            .lb-ach-pop-foot {
-                font-size: 11px;
-                color: var(--ach-muted);
-                font-variant-numeric: tabular-nums;
-                white-space: nowrap;
-            }
-            .lb-ach-pop-row {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-            }
-            .lb-ach-pop-row > span { display: flex; }
-            .lb-ach-pop-more {
-                height: 20px;
-                padding: 0 7px;
-                border-radius: 10px;
-                display: flex;
-                align-items: center;
-                background: var(--ach-track);
-                color: var(--ach-text);
-                font-size: 10px;
-                font-weight: 700;
-                font-variant-numeric: tabular-nums;
-            }
+            /* PLAYER CARD: fixed to the viewport, so that no scroll box cuts it off. */
+            .pcard { position: fixed; z-index: 9997; width: 320px; max-width: calc(100vw - 8px); box-sizing: border-box; border-radius: 18px; overflow: hidden; background: var(--ach-surface); border: 1px solid var(--ach-border);
+                box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32); color: var(--ach-text); font: 400 13px/1.35 var(--ach-font); animation: pcIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1); }
+            .pcard[hidden], .pcard .pc-say:empty { display: none; }
+            @keyframes pcIn { from { opacity: 0; transform: translateX(-6px); } }
+            .pc-cover { position: relative; height: 112px; overflow: hidden; --pc-1: var(--md-sys-color-primary, var(--ach-accent)); --pc-2: var(--md-sys-color-tertiary, var(--ach-ink));
+                background: radial-gradient(90% 150% at var(--pc-x) var(--pc-y), color-mix(in srgb, var(--pc-1) 82%, #0E1020), transparent 62%), linear-gradient(120deg, color-mix(in srgb, var(--pc-1) 44%, #0E1020), color-mix(in srgb, var(--pc-2) 52%, #0E1020)); }
+            .pc-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.2s; }
+            .pc-cover img.is-in { opacity: 1; }
+            .pc-top { position: relative; height: 40px; padding: 0 14px; display: flex; align-items: flex-end; justify-content: space-between; }
+            .pc-av { width: 60px; height: 60px; margin-left: -4px; box-sizing: border-box; border-radius: 50%; border: 4px solid var(--ach-surface); background: linear-gradient(var(--ach-track), var(--ach-track)), var(--ach-surface); display: flex; align-items: center; justify-content: center; font: 600 17px/1 var(--ach-display); font-style: normal; }
+            .pc-btn { height: 32px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--ach-inner-border); border-radius: 10px; background: var(--ach-inner); color: var(--ach-text); display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: 600 12px/1 var(--ach-font); white-space: nowrap; cursor: pointer; }
+            .pc-btn:hover, .pc-btn.is-on { background: var(--ach-track); }
+            .pc-btn.is-go { border-color: transparent; background: var(--ach-accent); color: var(--ach-on-accent); }
+            .pc-btn.is-go:hover { filter: brightness(1.08); }
+            .pc-btn:focus-visible, .pc-link input:focus-visible { outline: 2px solid var(--ach-focus); outline-offset: 2px; }
+            .pc-btn:disabled { opacity: 0.5; cursor: default; }
+            .pc-who { padding: 8px 14px 0; }
+            .pc-who b, .pc-who span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .pc-who b { font: 600 17px/1.3 var(--ach-display); }
+            .pc-who small { margin-left: 4px; padding: 2px 7px; border-radius: 999px; background: var(--ach-track); font: 600 10px/1 var(--ach-font); vertical-align: 2px; }
+            .pc-who span { font-size: 12px; color: var(--ach-muted); }
+            .pc-stats { margin: 12px 14px 0; padding: 10px 0 0; border-top: 1px solid var(--ach-inner-border); display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 8px; }
+            .pc-stats dt { margin: 0; font-weight: 400; font-size: 11px; color: var(--ach-muted); }
+            .pc-stats dd { margin: 0; font: 600 15px/1.3 var(--ach-display); font-variant-numeric: tabular-nums; }
+            .pc-stats small { font-size: 11px; font-weight: 400; color: var(--ach-muted); }
+            .pc-medals { padding: 10px 14px 0; display: flex; align-items: center; justify-content: space-between; }
+            .pc-medals span { display: flex; }
+            .pc-medals i { font: 600 11px/1 var(--ach-font); color: var(--ach-muted); font-variant-numeric: tabular-nums; }
+            .pc-menu { margin: 12px 14px 0; display: grid; gap: 6px; }
+            .pc-menu .pc-btn { justify-content: flex-start; height: 36px; }
+            .pc-menu .is-danger { color: #E5566B; }
+            .pc-link { margin: 12px 14px 0; display: flex; gap: 6px; }
+            .pc-link input { flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--ach-inner-border); border-radius: 10px; background: var(--ach-inner); color: var(--ach-text); font: 400 13px/1 var(--ach-font); }
+            .pc-link .pc-btn { height: 36px; }
+            .pc-say { padding: 10px 14px 0; font-size: 12px; color: var(--ach-muted); }
+            .pcard::after { content: ''; display: block; height: 14px; }
+            @media (prefers-reduced-motion: reduce) { .pcard { animation: none; } }
             /* Light mode: the boards' own surfaces (their text already follows the widget's).
                The sticky rank and name cells stay opaque, so scrolled scores never show through. */
             @media (prefers-color-scheme: light) {
@@ -10632,12 +10703,18 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 <button type="button" class="ws-rcv-link" onclick="window.atcAccountDialog('login')">Already on the leaderboard? Log in</button></div>`
             : leaderboardData.map(p => ({ p, v: p.totalXP || 0 })).sort((a, b) => b.v - a.v).map((r, i) => {
                 const me = r.p.clientId === lbClientId, name = String(r.p.displayName || '') + (me ? ' (you)' : '');
-                const keys = (Array.isArray(r.p.achievements) ? r.p.achievements : []).filter(k => ACHIEVEMENTS[k]).join(',');
-                return `<button type="button" class="ws-row${me ? ' is-me' : ''}" data-ach-name="${attr(name)}" data-ach-keys="${keys}" aria-label="${attr(name + ', rank ' + (i + 1) + ', ' + r.v.toLocaleString())}"><i>${i + 1}</i><em>${escapeHtml(lbInitials(r.p.displayName))}</em><span>${escapeHtml(name)} <small>· ${levelTitle(r.p.level)}</small></span><b>${r.v.toLocaleString()}</b></button>`;
+                return `<button type="button" class="ws-row${me ? ' is-me' : ''}" data-player="${attr(r.p.clientId)}" aria-label="${attr(name + ', rank ' + (i + 1) + ', ' + r.v.toLocaleString() + ' XP')}"><i>${i + 1}</i><em>${escapeHtml(lbInitials(r.p.displayName))}</em><span>${escapeHtml(name)} <small>· ${levelTitle(r.p.level)}</small></span><b title="Total XP">${r.v.toLocaleString()}</b></button>`;
             }).join('') || `<div class="ws-board-empty">${lbFetching ? 'Loading the board…' : 'No scores on this board yet.'}</div>`;
-        const list = box.querySelector('.ws-board-rows'), sync = box.querySelector('.ws-board-sync:not(.ws-board-rcv):not(.ws-board-out)'), rcv = box.querySelector('.ws-board-rcv'), out = box.querySelector('.ws-board-out');
+        const list = box.querySelector('.ws-board-rows'), sync = box.querySelector('.ws-board-up'), chat = box.querySelector('.ws-board-chat'), rcv = box.querySelector('.ws-board-rcv'), out = box.querySelector('.ws-board-out');
         if (sync) sync.hidden = !lbRegistered;
         if (out) out.hidden = !lbRegistered;
+        if (chat) {
+            const n = atcSocial.unread, num = chat.querySelector('i'), text = n > 99 ? '99+' : n ? String(n) : '', say = n ? `Chat, ${n} unread` : 'Chat';
+            chat.hidden = !lbRegistered;
+            if (num.textContent !== text) num.textContent = text;
+            if (chat.title !== say) { chat.title = say; chat.setAttribute('aria-label', say); }
+            if (lbRegistered && gamesUnlocked && atcSocial.chat && !chatGet && Date.now() - chatTry > 300000) loadChat();
+        }
         if (rcv) {
             // The key: this account's password; a dot until one is set.
             const own = leaderboardData.find(p => p.clientId === lbClientId), bare = !!own && !own.login;
@@ -10935,7 +11012,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
 
                 <section class="ws-card ws-board" aria-label="Leaderboard">
-                    <div class="ws-board-head"><span>${attIcon('g-board')} Leaderboard</span><span class="ws-board-tools"><span class="ws-board-sub" title="Total XP">XP</span><button type="button" class="ws-board-sync ws-board-rcv" onclick="window.atcAccountDialog()" title="Password" aria-label="Password" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"></path></svg></button><button type="button" class="ws-board-sync ws-board-out" onclick="window.atcAccountDialog('logout')" title="Log out" aria-label="Log out" hidden>${achSvg('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', 16, 2)}</button><button type="button" class="ws-board-sync" onclick="window.lbSync()" title="Sync and refresh" aria-label="Sync and refresh">${attIcon('f-cloud', '18px')}</button></span></div>
+                    <div class="ws-board-head"><span>${attIcon('g-board')} Leaderboard</span><span class="ws-board-tools"><button type="button" class="ws-board-sync ws-board-chat" onclick="window.atcChat()" title="Chat" aria-label="Chat" hidden>${achSvg(PC_CHAT_D, 16, 2)}<i></i></button><button type="button" class="ws-board-sync ws-board-rcv" onclick="window.atcAccountDialog()" title="Password" aria-label="Password" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"></path></svg></button><button type="button" class="ws-board-sync ws-board-out" onclick="window.atcAccountDialog('logout')" title="Log out" aria-label="Log out" hidden>${achSvg('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', 16, 2)}</button><button type="button" class="ws-board-sync ws-board-up" onclick="window.lbSync()" title="Sync and refresh" aria-label="Sync and refresh">${attIcon('f-cloud', '18px')}</button></span></div>
                     <div class="ws-board-rows"></div>
                 </section>
             </div>
@@ -11268,6 +11345,9 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
     // ATCShell.js bridge: read-only views of widget state; the shell adds tick/apply and follows displayTheme.
     Object.assign(ATC, { prefs: () => userPreferences, shift: getShiftSeconds, fmt: secondsToHHMMSS, att: () => ({ worked: lastTotalWorkedTime, live: lastAttLive }), onAtt, plus: gamesOpen, float: togglePictureInPicture, img: loadImageBlob, title: levelTitle, calc: insertAndCalculate, face: w => attMood(w, getShiftSeconds()).id, icon: attIcon });
+    // …and what ATCChat.js needs. gist: a gist if it changed since etag (an unchanged one is free of GitHub's limit).
+    Object.assign(ATC, { social: atcSocial, me: () => lbClientId, players: () => leaderboardData, initials: lbInitials, esc: escapeHtml, svg: achSvg, bot: botDispatch, tag: gamesTag, proof: plusProof, reg: fetchRegistry, say: showXPNotification, problem: acctProblem, rid: acctRid, cover: pcardPic,
+        gist: (id, etag) => fetch('https://api.github.com/gists/' + id, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + GH_DISPATCHER_PAT, ...(etag ? { 'If-None-Match': etag } : {}) } }) });
     // A fresh browser off Attendance (no XP/leaderboard init there): take only the account's prefs from the gist, local wins as in applyPlayerRecordToLocal.
     async function prefsFromGist() {
         const prof = lsJSON('atc_lb_profile', null); if (!prof || !prof.registered || lsJSON('attendancePrefs', {}).displayTheme) return;
