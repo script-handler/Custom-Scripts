@@ -43,11 +43,11 @@
             // Whose shot, whose kill: only yours is marked and counted on your screen.
             const mine = e.by === undefined || e.by === r.seat, name = i => (r.match && r.match.players[i] || {}).name || 'A mate';
             if (e.k === 'foe') {
-                // A blast of pellets is many hits at once: the first few are shown in full, the rest only bleed.
-                S.wet = S.wetAt === r.t ? S.wet + 1 : 1; S.wetAt = r.t; if (S.wet > 6) return true; const loud = S.wet < 4;
+                // A blast of pellets is many hits at once: the first few, those from its middle, are shown in full, the rest only bleed; the mark is a head's if a third of them met one.
+                S.wet = S.wetAt === r.t ? S.wet + 1 : 1; S.wetAt = r.t; if (S.wet > 6) return true; const loud = S.wet < 4; S.faces = (S.wet > 1 ? S.faces || 0 : 0) + (e.head ? 1 : 0);
                 const { p, d, what, b } = e, back = d.map(v => -v), ink = rhClean() ? [0.05, 0.045, 0.04] : RG_BLOOD.map(v => v * 3);
                 if (what === 'flesh') {
-                    if (mine) S.mark = { t: 0, head: e.head || (S.wet > 1 && S.mark && S.mark.head) }; if (loud) sndPlay('flesh', e.head ? 1 : 0.5, '', ear);
+                    if (mine) S.mark = { t: 0, head: S.faces * 3 >= S.wet }; if (loud) sndPlay('flesh', e.head ? 1 : 0.5, '', ear);
                     rgPuff({ p: rgOff(p, back, 0.03), v: back.map(v => v * 0.7), s: 0.05, grow: 0.7, c: rhClean() ? [0.12, 0.11, 0.10] : [0.16, 0.008, 0.008], a: 0.5, life: 0.32 }); rgPuff({ p: rgOff(p, d, 0.16), v: d.map((v, i) => v * 2.2 + (i === 2 ? 0.4 : 0)), s: 0.05, grow: e.head ? 1.5 : 0.9, c: rhClean() ? [0.10, 0.09, 0.08] : [0.13, 0.006, 0.006], a: 0.45, life: 0.36 });
                     for (let i = 0; i < (e.head ? 14 : 8); i++) rgPuff({ p: rgOff(p, d, 0.1), v: d.map((v, j) => v * (1.2 + 2.6 * Math.random()) + rgRnd(1) + (j === 2 ? 0.9 : 0)), s: 0.008 + 0.014 * Math.random(), c: ink, a: 1, k: 3, g: 9, life: 0.7 });
                     // What went through him lands on the wall behind, or the ground.
@@ -184,7 +184,7 @@
             if (e.k === 'shot') { sndPlay(p.arm, 0.75, '', ear); const s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = Math.cos(p.pitch || 0), held = p.figure && p.figure.held ? rsMuzzle(p.figure) : null, tip = held ? held.p : [p.x + 0.14 * c + 0.85 * s * k, p.y - 0.14 * s + 0.85 * c * k, z + 0.85 * Math.sin(p.pitch || 0)], brake = (RG_HOLD[p.arm] || {}).brake, big = brake ? 3 : gun.pellets ? 1.5 : 1; p.flash = r.t; p.spot = [p.x, p.y, r.t]; rgPuff({ p: tip, s: 0.2 * big, c: [1, 0.5, 0.14], k: 1, life: 0.06 }); rgPuff({ p: tip, s: 0.1 * big, c: [1, 0.85, 0.5], life: 0.05 }); if (brake) { const d = [s * k, c * k, Math.sin(p.pitch || 0)]; [-1, 1].forEach(o => rgPuff({ p: [tip[0] + o * 0.4 * c, tip[1] - o * 0.4 * s, tip[2]], v: [o * 3 * c, -o * 3 * s, 0], s: 0.34, c: [1, 0.46, 0.12], k: 1, life: 0.09 })); rgPuff({ p: rgOff(tip, d, 0.7), v: d.map(v => v * 5), s: 0.5, c: [1, 0.5, 0.15], k: 1, life: 0.09 }); rgBang(tip, d); if (ear.far < 0.5) S.jolt = Math.max(S.jolt || 0, 1.2 * (1 - 2 * ear.far)); } }
             if (e.kind && e.kind !== 'flesh' && e.kind !== 'armour' && e.p && e.n) { S.near = S.nearAt === r.t ? S.near + 1 : 1; S.nearAt = r.t; if (S.near < 5) rgImpact(e, false); } return;
         }
-        const say = { reload: ['mag', 0.5], shell: ['shell', 0.5], arm: ['pick', 0.5], vault: ['vault', 0.5], climb: ['climb', 0.5], land: ['land', 0.4], roll: ['roll', 0.6], swing: ['swing', 0.6], cut: ['slash', 0.7], pin: ['pin', 0.6], toss: ['toss', 0.6], step: ['step', e.run ? 0.7 : 0.3] }[e.k];
+        const say = { reload: ['mag', 0.5], shell: ['shell', 0.5], arm: ['pick', 0.5], vault: ['vault', 0.5], climb: ['climb', 0.5], land: ['land', 0.4], roll: ['roll', 0.6], swing: ['swing', 0.6], cut: ['slash', 0.7], pin: ['pin', 0.6], lever: ['spoon', 0.7], toss: ['toss', 0.6], step: ['step', e.run ? 0.7 : 0.3] }[e.k];
         if (say && ear.far < (e.k === 'step' ? 0.35 : 0.8)) sndPlay(SND_MAKE[say[0]] ? say[0] : 'cloth', say[1], '', ear);
     }
     // Whom one who is out watches: a mate who stands, else one who lies there.

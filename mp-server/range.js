@@ -188,7 +188,7 @@ module.exports = function createRange({ o, clients, send, lobby, say, shortId, s
         if (ms < STALL_MS) return;
         p.helps = false;
         if (!(p.z > 0 || Math.hypot(p.vx, p.vy) > 0.01 || p.reload || p.air.length || (p.act && p.act.k !== 'down'))) return;
-        const held = p.gun.nade && p.toss ? 128 | (p.toss.low ? 64 : 0) : 0;       // a grenade in his hand stays there
+        const held = p.gun.nade && p.toss && !p.toss.kept ? 128 | (p.toss.low ? 64 : 0) : 0;       // a grenade in his hand stays there
         for (let i = 0; i < 2; i++) X.rnStep(p, [held, Math.round(p.yaw * 1e4), Math.round(p.pitch * 1e4), 0], T.seed, s.n);
     }
     const cost = { ticks: 0, sum: 0, most: 0, last: [], steps: 0, stepSum: 0, stepMost: 0, bytes: 0 };

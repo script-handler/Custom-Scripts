@@ -197,9 +197,9 @@
         r.t += dt;
         if (r.C.input) r.C.input(r, inp); if (inp.nade && r.nades) { if (!r.gun.nade && !r.nades.n) rgSay(r, 'none'); else rgTake(r, r.gun.nade ? r.before : 'nade'); }
         const G = r.gun; r.bloom = Math.max(0, r.bloom - 4.5 * dt); r.cool = Math.max(0, r.cool - dt);
-        // The bolt is worked with the eye off the scope, once you have seen where the shot went.
+        // A reload, and the pump, with the sights up (rgNear). The bolt is worked with the eye off the scope, once you have seen where the shot went.
         if (r.work && !r.cool) r.work = false;
-        r.ads += ((inp.ads && !G.nade && !r.reload && !r.mend && !r.act && !(r.work && r.cool > 0.42 && r.cool < G.gap - 0.16) ? 1 : 0) - r.ads) * Math.min(1, dt * (G.sight || 14));
+        r.ads += ((inp.ads && !G.nade && !(r.reload && !rgNear(G)) && !r.mend && !r.act && !(r.work && G.bolt && r.cool > 0.42 && r.cool < G.gap - 0.16) ? 1 : 0) - r.ads) * Math.min(1, dt * (G.sight || 14));
         if (G.sway) rgBreathe(r, dt, inp.run);
         if (r.kits) rgMend(r, dt, inp);
         const arms = rgArms(r); if (inp.arm !== undefined && arms) { let i = inp.arm; if (i === 'next') for (i = (arms.indexOf(r.arm) + 1) % arms.length; !rgHas(r, arms[i]); i = (i + 1) % arms.length); rgTake(r, arms[i]); }
@@ -218,6 +218,8 @@
         if (r.mode === 'line') rgLine(r, dt); else if (r.mode === 'draw') rgDraw(r); else if (r.C.step) r.C.step(r, dt, inp);
         if (inp.trig || (inp.fire && r.gun.auto)) rgFire(r);
     }
+    // The guns that are loaded before the eye: not a scoped rifle, nor the M249, whose cover carries its sight.
+    const rgNear = G => !G.sway && !G.belt;
     function rgReload(r) {
         const G = r.gun, n = Math.min(G.mag - r.ammo, rgLeft(r)), empty = r.ammo === 0; r.load = G.shell ? { i: 0, n, T: G.shell + 0.3, empty } : null; r.reload = r.load ? r.load.T : G.reload; rgSay(r, 'reload', r.load ? { empty, shells: n } : { empty });
     }

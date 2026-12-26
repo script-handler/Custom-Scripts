@@ -5,10 +5,10 @@
     //   rxJoin, rxHands    a player's grenades; his hands with one, and those he has in the air
     //   rxShot, rxBoom     a bullet that hits a barrel or a car; an explosion and all it does
     //   rxPaint, rxSound   how it looks, how it sounds
-    // r.nades { n, most }, r.toss { k, t, T, low }: the grenades you have, and what your hands do with one (range-ui.js draws that). r.air: those thrown.
+    // r.nades { n, most }, r.toss { k, t, T, low, kept, live, cook }: the grenades you have, and what your hands do with one (range-ui.js draws that). kept: in the hand without the mouse; live: its lever is to go, or gone; cook: s left in the hand. r.air: those thrown.
     // m.things: { kind: 'barrel' | 'car', i, x, y, yaw, hp, fuse: s left once it burns, gone }.
-    // Seconds and metres: pulling the pin, the throw, the empty hand down again before your gun comes back; how fast it leaves the hand, overarm and low; how much higher than you look; how long it burns.
-    const RX_NADE = { gets: 3, most: 8, pull: 0.45, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 2.2 };
+    // Seconds and metres: pulling the pin, putting it back, the throw, the empty hand down again before your gun comes back; how fast it leaves the hand, overarm and low; how much higher than you look; how long it burns.
+    const RX_NADE = { gets: 3, most: 8, pull: 0.45, safe: 0.4, throw: 0.22, next: 0.3, fast: 14.5, slow: 7.5, fuse: 2.2 };
     // How far each reaches, what it does in the middle, how much of that to you: next to a car that goes up you are badly hurt, not dead.
     const RX_BLAST = { nade: { r: 5.5, hurt: 340, own: 0.27 }, barrel: { r: 5, hurt: 320, own: 0.27 }, car: { r: 7.5, hurt: 640, own: 0.12 } };
     // What a barrel and a car take, in a bullet's damage; how long a car burns; damage that takes a second off that.
@@ -34,18 +34,24 @@
     const rxHeat = t => (t.fuse > 0 ? 1 - Math.min(1, t.fuse / RX_FUSE) : 0);
 
     // ── The hand ──────────────────────────────────────────────────────
-    // Pressed: the pin; held: it is aimed; let go: thrown. The right button makes it a toss from below.
+    // Pressed: the pin; held: it is aimed; let go: thrown. The right button makes it a toss from below. R lets its lever go, with the mouse or without (then it waits for a click): it burns in your hand from there.
+    // R again: lever and pin back, it is safe. Kept too long it goes off where it is.
     function rxToss(r, dt, inp) {
         const N = r.nades, T = r.toss; if (!r.gun.nade) { r.toss = null; return; } const busy = r.dying || (r.act && r.act.k !== 'x');
-        if (!T) { if (N.n > 0 && inp.fire && !r.cool && !busy) r.toss = { k: 'pull', t: 0, T: RX_NADE.pull, low: !!inp.ads }; return; }
+        if (!T) { if (r.cool || busy) return; if (N.n < 1) rgTake(r, r.before || rgArms(r)[0]); else if (inp.fire || inp.reload) r.toss = { k: 'pull', t: 0, T: RX_NADE.pull, low: !!inp.ads, kept: !inp.fire, live: !!inp.reload, cook: 0 }; return; }
+        if (T.cook > 0 && (T.cook -= dt) < dt / 2) { rxLet(r, [r.x + 0.25 * Math.cos(r.yaw), r.y - 0.25 * Math.sin(r.yaw), rgEye(r) - 0.12], 0); r.toss = { k: 'next', t: 0, T: RX_NADE.next, low: T.low }; return; }
+        if (T.k === 'pull' || T.k === 'hold') { if (inp.fire) T.kept = false; if (inp.reload) { T.live = !T.live; if (!T.live) { T.cook = 0; rgSay(r, 'safe'); if (T.kept) Object.assign(T, { k: 'safe', t: 0, T: RX_NADE.safe }); } } }
         if (busy && T.k !== 'throw' && T.k !== 'next') return; T.t += dt;
         if (T.k === 'pull') { T.low = !!inp.ads; if (!T.pin && T.t >= 0.6 * T.T) { T.pin = true; rgSay(r, 'pin'); } if (T.t >= T.T) Object.assign(T, { k: 'hold', t: 0, T: 0 }); }
-        else if (T.k === 'hold') { T.low = !!inp.ads; if (!inp.fire) Object.assign(T, { k: 'throw', t: 0, T: RX_NADE.throw }); }
+        else if (T.k === 'hold') { T.low = !!inp.ads; if (T.live && !T.cook) { T.cook = RX_NADE.fuse; rgSay(r, 'lever'); } if (!inp.fire && !T.kept) Object.assign(T, { k: 'throw', t: 0, T: RX_NADE.throw }); }
         else if (T.t >= T.T) {
-            if (T.k === 'throw') { const g = rxAim(r, T.low); r.air.push(Object.assign(g, { fuse: RX_NADE.fuse, m: [1, 0, 0, 0, 1, 0, 0, 0, 1], spin: [9 + 5 * r.rnd(), 3 * (r.rnd() - 0.5), 4 * (r.rnd() - 0.5)], still: false })); N.n--; r.threw = (r.threw || 0) + 1; rgSay(r, 'toss', { low: T.low }); r.toss = { k: 'next', t: 0, T: RX_NADE.next, low: T.low }; }
-            else { r.toss = null; rgTake(r, r.before || rgArms(r)[0]); }
+            if (T.k === 'throw') { const g = rxAim(r, T.low); r.air.push(Object.assign(g, { fuse: T.cook || RX_NADE.fuse, m: [1, 0, 0, 0, 1, 0, 0, 0, 1], spin: [9 + 5 * r.rnd(), 3 * (r.rnd() - 0.5), 4 * (r.rnd() - 0.5)], still: false })); N.n--; r.threw = (r.threw || 0) + 1; rgSay(r, 'toss', { low: T.low, live: T.live }); r.toss = { k: 'next', t: 0, T: RX_NADE.next, low: T.low }; }
+            else { r.toss = null; if (T.k === 'next') rgTake(r, r.before || rgArms(r)[0]); }
         }
     }
+    // Out of the hand unthrown, s left: held too long; or he who held it has fallen.
+    function rxLet(r, p, s) { r.air.push({ p, v: [0, 0, 0], fuse: s, m: [1, 0, 0, 0, 1, 0, 0, 0, 1], spin: [3, 1, -2], still: !s }); r.nades.n--; }
+    function rxFall(r) { const T = r.toss; if (T && T.cook > 0) rxLet(r, [r.x, r.y, r.z + 1], T.cook); r.toss = null; }
     // Where it leaves the hand, and how: so that it comes down where you look, as hard as that takes and no harder; at your feet it is let drop. Further than you can throw: as far as you can.
     function rxAim(r, low) {
         const e = rgEye(r), o = [r.x, r.y, e], d = rgDir(r.yaw, r.pitch), hit = rgCast(r.w, o, d), far = hit.kind === 'roof' ? 40 : Math.min(40, hit.d), near = Math.min(1, far * Math.hypot(d[0], d[1]) / 1.6), s = Math.sin(r.yaw), c = Math.cos(r.yaw), at = [r.x + (0.2 * c + 0.45 * s) * near + 0.3 * s * (1 - near), r.y + (0.45 * c - 0.2 * s) * near + 0.3 * c * (1 - near), e + (low ? -0.5 : 0.05) - 0.3 * (1 - near)], p = rgTop(r.w, at[0], at[1], at[2]) > at[2] - 0.05 ? [r.x, r.y, e - 0.1] : at;
@@ -117,8 +123,9 @@
         // Those in the air; and while one is aimed, its way and where it comes down.
         cam.things = m.players.flatMap(q => q.air || []).map(g => ({ mesh: 'nade', p: g.p, m: g.m, s: 1 }));
         if (r.toss && r.toss.k === 'hold') {
-            const g = Object.assign(rxAim(r, r.toss.low), {}); let hit = null, down = false; for (let i = 0; i < 100 && !g.still; i++) { if (rxFly(r, g, 1 / 45) > 0.7) down = true; hit = g.p; if (!down && i > 2 && i % 2 === 0) puffs.push([...g.p, 0.02 + 0.0016 * i, 0.55, 0.62, 0.5, 0, 0, 0, 0, 0]); }
-            if (hit) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832 + t * 0.8; puffs.push([hit[0] + 0.34 * Math.cos(a), hit[1] + 0.34 * Math.sin(a), hit[2] + 0.02, 0.045, 0.95, 0.85, 0.3, 0, 0, 0, 0, 0]); }
+            // One that burns: to where it would go off, thrown now.
+            const g = Object.assign(rxAim(r, r.toss.low), {}), hot = r.toss.cook > 0, n = hot ? Math.max(1, Math.round(45 * (r.toss.cook - RX_NADE.throw))) : 100, ink = hot ? [1, 0.42, 0.14] : [0.95, 0.85, 0.3]; let hit = null, down = false; for (let i = 0; i < n && !g.still; i++) { if (rxFly(r, g, 1 / 45) > 0.7) down = true; hit = g.p; if (!down && i > 2 && i % 2 === 0) puffs.push([...g.p, 0.02 + 0.0016 * i, 0.55, 0.62, 0.5, 0, 0, 0, 0, 0]); }
+            if (hit) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832 + t * 0.8; puffs.push([hit[0] + 0.34 * Math.cos(a), hit[1] + 0.34 * Math.sin(a), hit[2] + 0.02, 0.045, ...ink, 0, 0, 0, 0, 0]); }
         }
     }
     const rxFar = (cam, p) => { const x = p[0] - cam.eye[0], y = p[1] - cam.eye[1]; return x * x + y * y; };
