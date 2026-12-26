@@ -1876,7 +1876,7 @@ ${T} .ws-tot{height:68px;padding:0 0 0 14px;border:0;border-radius:4px;backgroun
 ${T} .ws-tot b{font:650 clamp(12px,4.5cqi,20px)/24px ${MYF};font-variation-settings:'ROND' 100;overflow:hidden;text-overflow:ellipsis}
 ${T} .game-switcher{border:0;border-radius:999px;background:var(--m-sch);padding:5px;color:${MSC('on-surface-variant')}}
 ${T} .game-switch-btn{border:0!important;border-radius:999px;background:none!important;color:inherit;transition:border-radius var(--x-spatial-fast),background-color .2s}${T} .game-switch-btn:hover{transform:none;background:color-mix(in srgb,currentColor 8%,transparent)!important}
-${T} .game-switch-btn.active{background:var(--att-accent)!important;color:var(--att-on-accent);box-shadow:none}${T} .game-switch-btn:active{border-radius:12px}${T} .game-switch-btn svg{width:24px;height:24px}
+${T} .game-switch-btn.active{background:var(--att-accent)!important;color:var(--att-on-accent);box-shadow:none}${T} .game-switch-btn:active{border-radius:12px}${T} .game-switch-btn svg:not(.game-crown){width:24px;height:24px}
 ${T} .snake-game-title{font:650 18px/24px ${MYF};font-variation-settings:'ROND' 60}
 ${T} .snake-btn,${T} .desk-ghost{border:0;background-color:${MSC('secondary-container')};color:${MSC('on-secondary-container')};font:600 14px/20px ${MYF}}
 ${T} :is(.snake-btn.is-primary,.desk-primary){background-color:var(--att-accent);color:var(--att-on-accent);font-weight:650}
@@ -2256,7 +2256,7 @@ ${Y} :is(.desk-menu,.desk-toast,.desk-empty){border-radius:0}${Y} .desk-kebab{bo
 /* game tabs and buttons; the games draw themselves */
 ${Y} .game-switch-btn,${Y} .snake-btn{background:${FR(12)}!important;border:1px solid ${FR(45)}!important;${YC(8)};color:var(--rt-text)!important}${Y} .snake-btn{font:700 15px/20px ${CYL}!important;letter-spacing:.02em!important;text-shadow:none!important}
 ${Y} :is(.game-switch-btn,.snake-btn):hover{background:${FR(26)}!important;color:var(--rt-text)!important}${Y} .game-switch-btn.active,${Y} .snake-btn.is-primary{background:var(--att-accent)!important;border-color:var(--att-accent)!important;color:var(--att-on-accent)!important}
-${Y} .snake-btn.is-primary:hover{background:color-mix(in srgb,var(--att-accent) 82%,#FFFFFF)!important;color:var(--att-on-accent)!important}${Y} .game-switch-btn svg{width:22px;height:22px}${Y} .game-switcher{padding-top:0}
+${Y} .snake-btn.is-primary:hover{background:color-mix(in srgb,var(--att-accent) 82%,#FFFFFF)!important;color:var(--att-on-accent)!important}${Y} .game-switch-btn svg:not(.game-crown){width:22px;height:22px}${Y} .game-switcher{padding-top:0}
 ${Y} :is(.snake-mode-chip,.game-score-btn,.snake-score){border-radius:0;font:600 14px/18px ${CYL}!important}${Y} .snake-canvas{border:1px solid ${FR(42)}!important}
 ${Y} :is(.pip-ph-back){background:var(--att-accent);box-shadow:none;color:var(--att-on-accent);${YC(8)};font:700 15px/20px ${CYL}}
 /* Performance: no shadow, blur or filter on the panel's own cards */

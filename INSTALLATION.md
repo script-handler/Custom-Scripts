@@ -24,7 +24,7 @@ This method loads `AttendanceTimeCheckerPlus.js` directly from GitHub, so it alw
    ```
 5. Save and enable the site entry
 6. Refresh the attendance page — the script fetches and runs the latest version automatically each time
-   (it also fetches its companion `ATCShell.js` for the navbar time chip on every page, and Pool or the Shooting Range when you open them; with Plus, Timeline and Attendance follow your
+   (it also fetches its companion `ATCShell.js` for the navbar time chip on every page, and a premium game when you open it; with Plus, Timeline and Attendance follow your
    Display Theme too, which Settings › Theme › Web Theme turns off; no loader change needed)
 
 ### Method 2: Using Tampermonkey
@@ -45,7 +45,7 @@ This method loads `AttendanceTimeCheckerPlus.js` directly from GitHub, so it alw
 ```
 5. Save (Ctrl+S) and enable the script
 
-*Note: a pasted copy does not update itself. When Pool or the Shooting Range say "ATC has been updated" and a reload does not help, paste the newest `AttendanceTimeCheckerPlus.js`.*
+*Note: a pasted copy does not update itself. When a premium game says "ATC has been updated" and a reload does not help, paste the newest `AttendanceTimeCheckerPlus.js`.*
 
 ### Method 3: Browser Console (Temporary)
 1. Open attendance page

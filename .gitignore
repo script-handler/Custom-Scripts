@@ -12,3 +12,8 @@ glass theme mock
 
 .playwright-mcp/
 .vscode/settings.json
+
+# The premium games: their secret, and the readable files they were before 2026-12-26
+.secrets/
+ATCPool.js
+ATCRange.js

@@ -468,12 +468,13 @@
     function lsJSON(key, fallback) {
         try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (_) { return fallback; }
     }
-    // TODAY'S TASKS: an easy, a medium and a hard one a day, date-seeded: [goal, label, count, abs]. abs counts the day itself
+    // TODAY'S TASKS: an easy, a medium and a hard one a day, date-seeded: [goal, label, count, abs, game]. game: a premium one it needs. abs counts the day itself
     // (hours, the shift); the rest count up from the first look today. 200/300/500 XP: sync.yml's day budget holds the 1,000.
     const TASK_XP = [200, 300, 500], dayE = () => (userXP.dayLog || {})[attendanceDay().toDateString()] || {}, G = () => userXP.gameSessions || 0, Hr = () => dayE().h || 0;
-    const TASKS = [[[1, 'Play any game', G], [2, 'Work 2 hours', Hr, 1], [3, 'Play 3 games', G]], [[5, 'Play 5 games', G], [1, 'Win a Ludo game', () => lsInt('ludoGamesWon') + ((lsJSON('ludoNetRecord', {}) || {}).wins || 0)], [5, 'Work 5 hours', Hr, 1]],
-        [[2, 'Win 2 cue games', () => lsInt('poolGamesWon')], [1, 'Finish your full shift', () => dayE().s ? 1 : 0, 1], [10, 'Play 10 games', G]]];
-    const todayTasks = () => { const day = attendanceDay().toDateString(), h = [...day].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), t = TASKS.map((l, i) => l[(h >>> i * 3) % l.length]); t.day = day; return t; };
+    const TASKS = [[[1, 'Play any game', G], [2, 'Work 2 hours', Hr, 1], [3, 'Play 3 games', G]], [[5, 'Play 5 games', G], [1, 'Win a Ludo game', () => lsInt('ludoGamesWon') + ((lsJSON('ludoNetRecord', {}) || {}).wins || 0), 0, 'ludo'], [5, 'Work 5 hours', Hr, 1]],
+        [[2, 'Win 2 cue games', () => lsInt('poolGamesWon'), 0, 'pool'], [1, 'Finish your full shift', () => dayE().s ? 1 : 0, 1], [10, 'Play 10 games', G]]];
+    const todayTasks = () => { const day = attendanceDay().toDateString(), h = [...day].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), ds = lsJSON('atcDaily', {});
+        const plain = TASKS.map((l, i) => (h >>> i * 3) % l.length), pick = ds.day === day && Array.isArray(ds.pick) ? ds.pick : TASKS.map((l, i) => { let n = plain[i]; while (l[n][4] && !gameHas(l[n][4])) n = (n + 1) % l.length; return n; }), t = TASKS.map((l, i) => l[pick[i]] || l[0]); t.day = day; t.pick = pick; t.plain = plain; return t; };
     // A cloud restore moves the counters: the bases move with them, so what was played on another PC ends no task here. No task is looked at meanwhile.
     let tkIn = 0; const tasksKeep = f => { if (tkIn) return f(); const t = todayTasks(), pre = t.map(x => x[2]()); tkIn = 1;
         try { return f(); } finally { tkIn = 0; const ds = lsJSON('atcDaily', {}); if (ds.day === t.day && Array.isArray(ds.base)) { t.forEach((x, i) => { if (!x[3]) ds.base[i] += x[2]() - pre[i]; }); localStorage.setItem('atcDaily', JSON.stringify(ds)); } } };
@@ -712,7 +713,7 @@
             if (!res.ok) throw new Error(`gist fetch ${res.status}`);
             const gist = await res.json();
             if (gist.truncated) throw new Error('gist truncated'); for (const f of Object.values(gist.files || {})) if (f && f.truncated && f.raw_url) { const r = await fetch(f.raw_url, { cache: 'no-store' }); if (!r.ok) throw new Error('gist raw ' + r.status); f.content = await r.text(); } // never a partial board
-            return registryView(gist && gist.files || {});
+            const reg = registryView(gist && gist.files || {}); try { await premiumRead(reg); } catch (e) { console.warn('[Premium]', e); } return reg;
         } catch (e) {
             console.warn('[Leaderboard] fetchRegistry error:', e);
             return null;
@@ -722,7 +723,7 @@
     // The gist holds the board (REGISTRY_GIST_FILE) and, beside it, small files the sync bot writes
     // for accounts: plus-<tag>.json (a Plus browser, with its login grant), acct-<clientId>.json
     // (login, loginAt, name), keys.json (the key counter) and status-<tag>.json (the answer to a
-    // browser's last request), and server-<addr>.json (a LAN game server). This folds them into the shape the widget always read:
+    // browser's last request), server-<addr>.json (a LAN game server), game-own.json and game-asks.json (premium games had and asked for). This folds them into the shape the widget always read:
     // registry.gamesUnlock { n, tags, grants }, players with login / loginAt / displayName, and
     // registry.status { tag: answer }. Older data on the board itself still counts.
     function registryView(files) {
@@ -743,7 +744,8 @@
         });
         reg.players = reg.players.map(p => { const a = p && accts[p.clientId]; return a ? Object.assign({}, p, { login: !!a.login }, a.loginAt ? { loginAt: a.loginAt } : {}, a.name ? { displayName: a.name } : {}) : p; });
         reg.gamesUnlock = { n, tags, grants, banned };
-        reg.status = status; reg.servers = servers;
+        const json = name => { const v = parse(files[name] && files[name].content); return v && typeof v === 'object' ? v : {}; };
+        reg.status = status; reg.servers = servers; reg.gameOwn = json('game-own.json'); reg.gameAsks = json('game-asks.json');
         return reg;
     }
 
@@ -1457,6 +1459,9 @@
     // Set only beside gamesUnlocked, here and in gamesSet: open without it, the lock was edited out.
     let gamesGranted = gamesUnlocked;
     let gamesTagValue = null, gamesLastTry = 0, gamesTamperSent = false;
+    // Premium games (gameHas, further down): this browser's wrapped keys { game: { k, d } }; what the gist last said of the account's games.
+    const GAME_KEPT = 'atc_game_keys', GAME_PCS = 3, premium = { own: {}, asks: {}, login: false, say: {}, at: {}, looked: 0 };
+    let gameKeys = lsJSON(GAME_KEPT, {}); if (!gameKeys || typeof gameKeys !== 'object') gameKeys = {};
 
     const gamesHex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
     async function gamesTag() {
@@ -1692,6 +1697,12 @@
             revoked: 'The admin revoked Plus on this computer. Ask the admin to restore it.',
             blocked: 'This account is blocked. Ask the admin.',
             malformed: 'Something in the request was off. Reload the page and try again.',
+            need_login: 'Join the leaderboard and set a password first, so the game can follow you to a new computer.',
+            code_wrong: "That code didn't work." + (+r.msg > 0 ? ' ' + r.msg + (+r.msg === 1 ? ' try' : ' tries') + ' left.' : ''),
+            code_dead: 'That was too many wrong tries, so the code is dead. Ask the admin for a new one.',
+            code_none: "There's no code waiting for this game. It may have expired: ask the admin for a new one.",
+            not_owned: "This account doesn't have this game any more. Ask the admin.",
+            pcs_full: 'You already play premium games on ' + GAME_PCS + ' computers. Ask the admin to free one.',
         })[r.error] || 'The server had a problem' + (r.msg ? ' (' + r.msg + ')' : '') + '. Please tell the admin.';
     }
     const acctMine = reg => ((reg && reg.players) || []).find(p => p.clientId === lbClientId) || null;
@@ -1720,7 +1731,7 @@
         }
         // Nothing may write progress back before the reload.
         xpSystemReady = false;
-        ACCOUNT_KEYS.concat(GAMES_SECRET_KEY).forEach(k => localStorage.removeItem(k));
+        ACCOUNT_KEYS.concat(GAMES_SECRET_KEY, GAME_KEPT).forEach(k => localStorage.removeItem(k));
         gamesTagValue = null; gamesSet(false);
         setTimeout(() => location.reload(), 1200);
         return { ok: true, message: 'Logged out. Reloading…' };
@@ -1861,7 +1872,7 @@
             login: { title: 'Welcome back', lead: 'Game Mode is part of Plus. Log in with your leaderboard name and password to open it and bring back your progress.',
                 body: field('acct-name', 'Your leaderboard name', 'text', 'username', lbDisplayName) + field('acct-pw', 'Password', 'password', 'current-password'),
                 go: 'Log in', after: link('acct-to-key', 'New here? I have a Plus license key') },
-            key: { title: 'Activate Plus', lead: 'Plus opens Game Mode: every game, online play and the game leaderboards. Enter your license key.',
+            key: { title: 'Activate Plus', lead: 'Plus opens Game Mode: Snake, Tetris, Breakout, the Prayer Counter and the leaderboards. Premium games can be asked for one by one. Enter your license key.',
                 body: field('acct-key', 'License key', 'text', 'off'), go: 'Activate', after: link('acct-to-login', 'Already have Plus? Log in instead') },
             set: { title: 'Set your password', lead: 'With a password you can log in on any computer, and your progress comes with you.',
                 body: '<p class="rcv-lead" id="acct-name-line">Your login name is <b>' + esc(lbDisplayName) + '</b> ' + link('acct-rename', 'change') + '</p>' +
@@ -2094,11 +2105,11 @@
                 const { mode, tier } = gameMods.pool ? gameMods.pool.now() : { mode: 'cpu', tier: 'normal' };
                 return mode === 'pvp' ? 'pvp' : mode === 'net' ? 'online' : mode === 'cpu' && cfg.modes[tier] ? tier : 'cpu';
             }
-            // Ludo splits by CPU tier; ludoCpuTier locks at match start and decides where a win is filed,
+            // Ludo splits by CPU tier, which locks at match start and decides where a win is filed,
             // so the board shown is always the one being played for.
-            if (game === 'ludo')   return ludoMode === 'net' ? 'online' : LB_BOARDS.ludo.modes[ludoCpuTier] ? ludoCpuTier : 'normal';
+            if (game === 'ludo')   { const { mode, tier } = gameMods.ludo ? gameMods.ludo.now() : {}; return mode === 'net' ? 'online' : LB_BOARDS.ludo.modes[tier] ? tier : 'normal'; }
             // Keystorm: the tier being played (its Text | Code is the dims toggle).
-            if (game === 'typist') return ksLbMode();
+            if (game === 'typist') return gameMods.typist ? gameMods.typist.now().mode : 'normal';
         } catch (_) {}
         return Object.keys(cfg.modes)[0];
     }
@@ -2111,7 +2122,7 @@
         const cfg = LB_BOARDS[game];
         if (!cfg || !cfg.dims) return '2d';
         if (gameLbDimOverride) return gameLbDimOverride;
-        try { if (game === 'typist') return ksLbDim() === 'code' ? '3d' : '2d'; } catch (_) {}
+        try { if (game === 'typist') return gameMods.typist?.now().dim === 'code' ? '3d' : '2d'; } catch (_) {}
         return '2d';
     }
 
@@ -2655,11 +2666,20 @@
     }
     // ═══ END BREAKOUT ═══
 
-    // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js from pool-dev/ and aim-dev/, do not edit here ═══
-    // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
+    // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js, do not edit here ═══
+    // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.js', v: '806ff91bcf8f', fit: '97ebf811' },
-        aim: { file: 'ATCRange.js', v: '56052d2a79e9', fit: 'e4910679' }
+        pool: { file: 'ATCPool.atc', v: '6bb6928f3c3d', fit: 'bb31a562', k: 1 },
+        aim: { file: 'ATCRange.atc', v: '99662b720f1a', fit: '2f06f641', k: 1 },
+        ludo: { file: 'ATCLudo.atc', v: '267284909129', fit: '10474d5d', k: 1 },
+        typist: { file: 'ATCKeystorm.atc', v: '0c7815e39018', fit: '91c61081', k: 1 }
+    };
+    // Their lock screens' pictures (tools/stills/).
+    const GAME_STILLS = {
+        pool: 'data:image/webp;base64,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',
+        aim: 'data:image/webp;base64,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',
+        ludo: 'data:image/webp;base64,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',
+        typist: 'data:image/webp;base64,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'
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -3051,6 +3071,29 @@
     function rgMine() { const q = lsJSON('rangeBests', null), B = q && typeof q === 'object' && !Array.isArray(q) ? q : {}; if (!B.wide) { RG_WIDE.forEach(k => { delete B[k]; if (B.splits) delete B.splits[k]; }); B.wide = 1; } return B; }
     // A result's medal: 3 gold, 2 silver, 1 bronze, 0. v: ms or points, as the board keeps it.
     function rgMedal(id, v) { const i = v > 0 && RG_PAR[id] ? RG_PAR[id].findIndex(p => (rgPts(id) ? v >= p : (id === 'draw' ? v : v / 1000) <= p)) : -1; return i < 0 ? 0 : 3 - i; }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // LUDO — WHAT STAYS IN THE WIDGET
+    // ═══════════════════════════════════════════════════════════════════
+    // The game is a file of its own (ATCLudo.atc). The boards and the cloud need its wins without it.
+    const LUDO_TIERS = ['easy', 'normal', 'hard'];
+    // Wins by the tier locked at match start. Never seeded from ludoGamesWon: older wins have no known tier.
+    function ludoLoadWinsByTier() {
+        const out = { easy: 0, normal: 0, hard: 0 };
+        try {
+            const raw = JSON.parse(localStorage.getItem('ludoWinsByTier') || 'null');
+            if (raw && typeof raw === 'object') {
+                LUDO_TIERS.forEach(t => { out[t] = parseInt(raw[t], 10) || 0; });
+            }
+        } catch (err) { /* corrupt storage reads as no wins, never as a throw */ }
+        return out;
+    }
+    // Online games won and lost: { wins, losses }.
+    function ludoLoadNetRecord() {
+        try { return JSON.parse(localStorage.getItem('ludoNetRecord') || 'null') || { wins: 0, losses: 0 }; }
+        catch (err) { return { wins: 0, losses: 0 }; }
+    }
+    function ludoTierWins(tier) { return (tier === 'online' ? ludoLoadNetRecord().wins : ludoLoadWinsByTier()[tier]) || 0; }
     // ═══ END GAMES IN THEIR OWN FILES ═══
 
     // GAME SOUNDS: one context and one level for every game (⚙️ Game Sounds, or Off); nothing plays while the tab is hidden.
@@ -3660,610 +3703,6 @@
     // ═══ END SNAKE ENGINE ═══
 
 
-    // ═══ KEYSTORM ENGINE — generated from typist-dev/, do not edit here ═══
-    // ═══ Keystorm core: text, typing model, metrics, ghost, weak keys, storage. No DOM ═══
-    const KS_SECS = 60;
-    const KS_TIERS = { easy: { name: 'Easy', mult: 1 }, normal: { name: 'Normal', mult: 1.15 }, hard: { name: 'Hard', mult: 1.3 } };
-    const KS_MODES = { text: 'Text', code: 'Code' };
-    // Words by frequency; Easy draws the first 200.
-    const KS_WORDS = ('the be of and a to in he have it that for they with as not on she at by this we you do but from or which one would all will there say who make when can more if no man out ' +
-        'other so what time up go about than into could state only new year some take come these know see use get like then first any work now may such give over think most even find day also after ' +
-        'way many must look before great back through long where much should well people down own just because good each those feel seem how high too place little world very still nation hand old life ' +
-        'tell write become here show house both between need mean call develop under last right move thing general school never same another begin while number part turn real leave might want point ' +
-        'form off child few small since against ask late home interest large person end open public follow during present without again hold around possible head consider word program problem however ' +
-        'lead system set order eye plan run keep face fact group play stand increase early course change help line ' +
-        'city put close case force meet once water upon war build hear light unite live every country bring center let side try provide continue name certain power pay result question study woman member ' +
-        'until far night always service away report something company week church toward start social room figure nature though young less enough almost read include president nothing yet better big boy ' +
-        'cost business value second why clear expect family complete act sense mind experience art next near direct car law industry important girl food several matter usual rather per often kind among ' +
-        'white reason action return foot care simple within love human along appear doctor believe speak active student month drive concern best door hope example inform body ever least probable ' +
-        'understand reach effect different idea whole control condition field pass fall note special talk particular today measure walk teacher low hour type carry rate remain full street easy although ' +
-        'record sit determine level local sure receive thus moment spirit train college religion perhaps music grow free cause serve age book board recent sound office cut step class true history position ' +
-        'above strong friend necessary add court deal tax support party whether either land material happen education death agree arm mother across quite anything town past view society manage answer break ' +
-        'organize half fire lose money stop actual already effort wait department able political learn voice air together shall cover common subject draw short wife treat limit road letter color behind ' +
-        'produce send term total university rise century success minute remember purpose test fight watch situation south ago difference stage father table rest bear entire market prepare explain offer plant ' +
-        'charge ground west picture hard front lie modern dark surface rule regard dance peace observe future wrong morning ready private produce paper story job period energy design minute clean answer ' +
-        'island visit square music shape nearly river garden window simple bright happy bridge travel sudden pretty flower winter summer spring autumn hungry quiet gentle animal letter middle number planet ' +
-        'chance silver golden yellow purple orange coffee dinner breakfast kitchen pocket button basket bottle castle forest valley desert ocean harbor rocket engine signal machine puzzle riddle secret ' +
-        'promise journey moment memory reason season shadow thunder blanket candle ladder marble mirror needle pencil pepper rabbit saddle tunnel velvet wagon whistle yellow zipper ticket travel trophy ' +
-        'office meeting project report schedule budget client update review contract deadline invoice payment balance account claim patient doctor nurse clinic record billing coding insurance policy ' +
-        'approve submit reject resolve process manage assign request respond confirm deliver improve measure average simple sample signal steady strong quick brown jumps lazy fox over').split(' ');
-    const KS_QUOTES = [
-        'Well done is better than well said.', 'An investment in knowledge pays the best interest.', 'Energy and persistence conquer all things.',
-        'Whatever you are, be a good one.', 'Knowing is not enough; we must apply. Willing is not enough; we must do.',
-        'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', 'Nothing in life is to be feared, it is only to be understood.',
-        'He who has a why to live can bear almost any how.', 'The journey of a thousand miles begins with one step.',
-        'It does not matter how slowly you go, as long as you do not stop.', 'Do what you can, with what you have, where you are.',
-        'In the middle of difficulty lies opportunity.', 'Tell me and I forget; teach me and I remember; involve me and I learn.',
-        'The only thing we have to fear is fear itself.', 'Lost time is never found again.', 'Little strokes fell great oaks.',
-        'Light from the Sun needs about 8 minutes and 20 seconds to reach Earth.', 'The first commercial typewriter, sold in 1874, already used the QWERTY layout.',
-        'Water boils at 100 degrees Celsius, or 212 degrees Fahrenheit, at sea level.', 'There are 86,400 seconds in a day and 604,800 in a week.',
-        'Mount Everest stands 8,849 metres above sea level.', 'A marathon covers 42.195 kilometres, roughly 26.2 miles.',
-        'The human heart beats about 100,000 times each day.', 'Sound travels at roughly 343 metres per second through dry air.',
-        'Honey found in ancient tombs, over 3,000 years old, was still edible.', 'A full-size keyboard has 104 keys; touch typists rest 8 fingers on the home row.',
-        'Quality is not an act; it is a habit, built one keystroke at a time.', 'Measure twice, cut once: haste rarely saves the 5 minutes it promises.'
-    ];
-    // Menu text per mode and tier: what it is, how long a run lasts. Text Easy/Normal are timed; passages are finished.
-    const KS_DESC = { text: { easy: ['200 common words', '60 s'], normal: ['1k words, capitals, commas', '60 s'], hard: ['Real quotes, numbers', 'finish 3 quotes'] },
-        code: { easy: ['Interview one-liners', 'finish all 4'], normal: ['Classic warm-ups', 'finish the program'], hard: ['Interview algorithms', 'finish the program'] } };
-    // Code: [note, src] short interview problems. Easy = one-liners, Normal = classic warm-ups, Hard = algorithms (lines <= 34 cols, 2-space indents, single spaces).
-    const KS_CODE = {
-        easy: [
-            ['Reverse a string', "const reverse = s =>\n  [...s].reverse().join('');"], ['Same string backwards?', "const isPalindrome = s =>\n  s === [...s].reverse().join('');"], ['Sum an array', 'const sum = a =>\n  a.reduce((x, y) => x + y, 0);'], ['Largest number in an array', 'const max = a => Math.max(...a);'],
-            ['Drop duplicate values', 'const unique = a =>\n  [...new Set(a)];'], ['Is a number even?', 'const isEven = n => n % 2 === 0;'], ['Factorial, recursively', 'const fact = n =>\n  n <= 1 ? 1 : n * fact(n - 1);'], ['Count how often x appears', 'const countOf = (a, x) =>\n  a.filter(y => y === x).length;'],
-            ['Last item of an array', 'const last = a => a[a.length - 1];'], ['Is a letter a vowel?', "const isVowel = c =>\n  'aeiou'.includes(c);"], ['Keep only the even numbers', 'const evens = a =>\n  a.filter(n => n % 2 === 0);'], ['Square every number', 'const squares = a =>\n  a.map(x => x * x);'],
-            ['Capitalize the first letter', 'const capitalize = w =>\n  w[0].toUpperCase() + w.slice(1);'], ['Does an array repeat a value?', 'const hasDupes = a =>\n  new Set(a).size !== a.length;'], ['A number in binary', 'const toBinary = n =>\n  n.toString(2);'], ['The numbers 0 to n - 1', 'const range = n =>\n  [...Array(n).keys()];'],
-            ['Is n a power of two? (bit trick)', 'const isPow2 = n =>\n  n > 0 && (n & (n - 1)) === 0;'], ['Count the words in a sentence', "const wordCount = s =>\n  s.trim().split(' ').length;"], ['Swap two values', 'const swap = ([a, b]) => [b, a];'], ['Flatten nested arrays', 'const flat = a =>\n  a.flat(Infinity);']],
-        normal: [
-            ['Palindrome check by reversing', "function isPalindrome(s) {\n  const r = s.split('').reverse();\n  return s === r.join('');\n}"],
-            ['Factorial with a base case', 'function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}'],
-            ['FizzBuzz from 1 to 15', "for (let i = 1; i <= 15; i++) {\n  let out = '';\n  if (i % 3 === 0) out += 'Fizz';\n  if (i % 5 === 0) out += 'Buzz';\n  console.log(out || i);\n}"],
-            ['Count vowels with a regex', 'function countVowels(s) {\n  const m = s.match(/[aeiou]/gi);\n  return m ? m.length : 0;\n}'],
-            ['Find the largest number', 'function largest(nums) {\n  let max = nums[0];\n  for (const n of nums) {\n    if (n > max) max = n;\n  }\n  return max;\n}'],
-            ['Reverse the order of words', "function reverseWords(s) {\n  const w = s.split(' ');\n  return w.reverse().join(' ');\n}"],
-            ['Missing number in 1..n', 'function missing(a, n) {\n  let s = n * (n + 1) / 2;\n  for (const x of a) s -= x;\n  return s;\n}'],
-            ['Add up the digits of n', 'function digitSum(n) {\n  let s = 0;\n  while (n > 0) {\n    s += n % 10;\n    n = Math.floor(n / 10);\n  }\n  return s;\n}'],
-            ['Are two words anagrams?', "const sorted = s =>\n  [...s].sort().join('');\nconst isAnagram = (a, b) =>\n  sorted(a) === sorted(b);"],
-            ['Greatest common divisor', 'function gcd(a, b) {\n  while (b !== 0) {\n    [a, b] = [b, a % b];\n  }\n  return a;\n}'],
-            ['Nth Fibonacci, iteratively', 'function fib(n) {\n  let a = 0, b = 1;\n  for (let i = 0; i < n; i++) {\n    [a, b] = [b, a + b];\n  }\n  return a;\n}'],
-            ['Is a year a leap year?', 'function isLeapYear(y) {\n  if (y % 400 === 0) return true;\n  if (y % 100 === 0) return false;\n  return y % 4 === 0;\n}'],
-            ['Average of an array', 'function average(nums) {\n  let s = 0;\n  for (const n of nums) s += n;\n  return s / nums.length;\n}'],
-            ['Is n prime? (trial division)', 'function isPrime(n) {\n  if (n < 2) return false;\n  let i = 2;\n  while (i * i <= n) {\n    if (n % i === 0) return false;\n    i++;\n  }\n  return true;\n}']],
-        hard: [
-            ['Two sum: indices adding to t', 'function twoSum(a, t) {\n  const seen = new Map();\n  let i = 0;\n  for (const n of a) {\n    if (seen.has(t - n)) {\n      return [seen.get(t - n), i];\n    }\n    seen.set(n, i++);\n  }\n  return null;\n}'],
-            ['Binary search a sorted array', 'function search(a, x) {\n  let lo = 0, hi = a.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] === x) return mid;\n    if (a[mid] < x) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}'],
-            ['Bubble sort, in place', 'function bubbleSort(a) {\n  let n = a.length;\n  while (n > 1) {\n    for (let i = 1; i < n; i++) {\n      if (a[i - 1] > a[i]) {\n        const t = a[i];\n        a[i] = a[i - 1];\n        a[i - 1] = t;\n      }\n    }\n    n--;\n  }\n  return a;\n}'],
-            ['Max subarray sum (Kadane)', 'function maxSubarray(a) {\n  let best = a[0], cur = 0;\n  for (const x of a) {\n    cur = Math.max(x, cur + x);\n    best = Math.max(best, cur);\n  }\n  return best;\n}'],
-            ['Are the brackets balanced?', "function balanced(s) {\n  let depth = 0;\n  for (const c of s) {\n    if (c === '(') depth++;\n    if (c === ')') depth--;\n    if (depth < 0) return false;\n  }\n  return depth === 0;\n}"],
-            ['First character seen only once', 'function firstUnique(s) {\n  const n = {};\n  for (const c of s) {\n    n[c] = (n[c] || 0) + 1;\n  }\n  for (const c of s) {\n    if (n[c] === 1) return c;\n  }\n  return null;\n}'],
-            ['Merge two sorted arrays', 'function merge(a, b) {\n  const out = [];\n  while (a.length && b.length) {\n    out.push(a[0] < b[0]\n      ? a.shift() : b.shift());\n  }\n  return [...out, ...a, ...b];\n}'],
-            ['Fibonacci with memoization', 'function fib(n, memo = {}) {\n  if (n < 2) return n;\n  if (memo[n]) return memo[n];\n  memo[n] = fib(n - 1, memo) +\n    fib(n - 2, memo);\n  return memo[n];\n}'],
-            ['Best profit from one trade', 'function maxProfit(prices) {\n  let low = Infinity, max = 0;\n  for (const p of prices) {\n    low = Math.min(low, p);\n    max = Math.max(max, p - low);\n  }\n  return max;\n}'],
-            ['Deep-flatten nested arrays', 'function flatten(arr) {\n  const out = [];\n  for (const x of arr) {\n    if (Array.isArray(x)) {\n      out.push(...flatten(x));\n    } else out.push(x);\n  }\n  return out;\n}'],
-            ['Split an array into chunks', 'function chunk(a, n) {\n  const out = [];\n  for (let i = 0; i < a.length;) {\n    out.push(a.slice(i, i += n));\n  }\n  return out;\n}'],
-            ['Rotate an array right by k', 'function rotate(a, k) {\n  k %= a.length;\n  return [\n    ...a.slice(-k),\n    ...a.slice(0, -k)\n  ];\n}'],
-            ['Debounce: wait for a quiet gap', 'const debounce = (fn, ms) => {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(fn, ms, ...a);\n  };\n};'],
-            ['Group items by a key', 'function groupBy(a, fn) {\n  const out = {};\n  for (const x of a) {\n    const k = fn(x);\n    (out[k] ||= []).push(x);\n  }\n  return out;\n}']]
-    };
-
-    function ksRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-    const ksPick = (a, r) => a[Math.floor(r() * a.length)];
-    const ksCodeWords = (src, n) => src.split('\n').flatMap(line => { const s = line.trimStart(), ind = (line.length - s.length) / 2, ws = s.split(' '); return ws.map((t, i) => ({ t, ind, nl: i === ws.length - 1, n })); });
-
-    // Drill weight: words holding the target keys, more of them weighs more.
-    function ksDrillPool(keys) { const pool = []; KS_WORDS.forEach(w => { const n = w.split('').filter(c => keys.includes(c)).length; for (let i = 0; i < n * n; i++) pool.push(w); }); return pool.length ? pool : KS_WORDS; }
-
-    // Appends at least n words to the run's text.
-    function ksFill(run, n) {
-        const r = run.rng, W = run.W, end = W.length + n;
-        while (W.length < end) {
-            if (run.drill) { W.push({ t: ksPick(run.pool || (run.pool = ksDrillPool(run.drill)), r), ind: 0, nl: false }); continue; }
-            if (run.mode === 'code') { const P = KS_CODE[run.tier]; if (!run.bag || !run.bag.length) { run.bag = P.map((x, i) => [r(), i]).sort((x, y) => x[0] - y[0]).map(x => x[1]); if (!W.length && run.p != null) { run.bag.splice(run.bag.indexOf(run.p), 1); run.bag.push(run.p); } } const i = run.bag.pop(); W.push(...ksCodeWords(P[i][1], i)); continue; }
-            if (run.tier === 'easy') { W.push({ t: KS_WORDS[Math.floor(r() * 200)], ind: 0, nl: false }); continue; }
-            // A passage's quotes step 11 apart (coprime with the count), so none repeats.
-            if (run.tier === 'hard') { const k = run.q = (run.q || 0) + 1; (run.p != null ? KS_QUOTES[(run.p + (k - 1) * 11) % KS_QUOTES.length] : ksPick(KS_QUOTES, r)).split(' ').forEach(t => W.push({ t, ind: 0, nl: false })); continue; }
-            const len = 6 + Math.floor(r() * 7);
-            for (let i = 0; i < len; i++) {
-                let t = ksPick(KS_WORDS, r);
-                if (i === 0) t = t[0].toUpperCase() + t.slice(1);
-                if (i === len - 1) t += '.'; else if (i > 1 && r() < 0.12) t += ',';
-                W.push({ t, ind: 0, nl: false });
-            }
-        }
-    }
-
-    // Passages: each tier has a fixed set of texts, and each one keeps its own ghost.
-    const ksPassages = (mode, tier) => mode === 'code' ? KS_CODE[tier].length : tier === 'hard' ? KS_QUOTES.length : 24;
-    const ksGhostKey = run => run.mode + '|' + run.tier + '|' + run.p;
-
-    function ksNewRun(mode, tier, opts) {
-        opts = opts || {};
-        const p = opts.p != null ? opts.p : null;
-        const run = { mode, tier, p, drill: opts.drill || null, rng: ksRng(p != null ? p * 7919 + 17 : opts.seed != null ? opts.seed : Date.now()), W: [], inp: [''], cur: 0, keys: 0, good: 0,
-            t0: 0, el: 0, lastAt: 0, net: [0], raw: [0], errs: [0], rawN: 0, errN: 0, ks: {} };
-        // Passages end when typed (end = word count): Code (Easy deals 4), Text Hard (3 quotes), drills (40 words). The rest is a 60 s stream.
-        const units = run.drill ? 40 : mode === 'code' ? (tier === 'easy' ? 4 : 1) : tier === 'hard' ? 3 : 0;
-        if (!units) ksFill(run, 120);
-        else { for (let i = 0; i < units; i++) ksFill(run, 1); run.end = run.W.length; run.chars = run.W.reduce((n, w) => n + w.t.length + 1, -1); }
-        return run;
-    }
-    const ksDone = run => !!run.end && (run.cur >= run.end || run.cur === run.end - 1 && run.inp[run.cur] === run.W[run.cur].t);
-
-    // One keystroke: a character, ' ', 'Enter' or 'Backspace' ('Clear' wipes the word). Returns the words to redraw, or null.
-    function ksKey(run, key, now) {
-        if (run.end && run.cur >= run.end) return null;
-        const w = run.cur, W = run.W[w], inp = run.inp[w], sep = W.nl ? 'Enter' : ' ';
-        if (key === 'Backspace' || key === 'Clear') {
-            if (inp) { run.inp[w] = key === 'Clear' ? '' : inp.slice(0, -1); return [w]; }
-            if (w > 0 && !run.W[w - 1].nl && run.inp[w - 1] !== run.W[w - 1].t) { run.cur--; return [w - 1, w]; }
-            return null;
-        }
-        if (key === 'Enter' && sep !== 'Enter') return null;
-        const dt = run.lastAt ? now - run.lastAt : 0;
-        run.lastAt = now;
-        if (key === sep) {
-            if (!inp) return null;
-            run.keys++; run.rawN++;
-            if (inp === W.t) run.good++; else run.errN++;
-            run.cur++;
-            if (run.inp.length <= run.cur) run.inp.push('');
-            if (!run.end && run.W.length - run.cur < 60) ksFill(run, 60);
-            return [w, w + 1];
-        }
-        if (key.length !== 1 || inp.length >= W.t.length + 8) return null;
-        const want = W.t[inp.length], ok = key === want;
-        run.keys++; run.rawN++;
-        if (ok) run.good++; else run.errN++;
-        if (want) { const s = run.ks[want] || (run.ks[want] = [0, 0, 0]); if (ok) { s[0]++; if (dt > 0 && dt < 2000) s[2] += dt; } else s[1]++; }
-        run.inp[w] = inp + key;
-        return [w];
-    }
-
-    // Characters typed right: finished correct words with their separator, plus a clean prefix of the current word.
-    function ksNetChars(run) {
-        let n = 0;
-        for (let i = 0; i < run.cur; i++) if (run.inp[i] === run.W[i].t) n += run.W[i].t.length + 1;
-        const c = run.inp[run.cur] || '';
-        if (c && run.W[run.cur].t.startsWith(c)) n += c.length;
-        return n;
-    }
-    const ksWpm = (chars, ms) => ms > 0 ? chars / 5 / (ms / 60000) : 0;
-    const ksAcc = run => run.keys ? run.good / run.keys : 1;
-    const ksScore = (wpm, acc, tier) => Math.round(wpm * acc * acc * 10 * KS_TIERS[tier].mult);
-    // Seconds stamp the cumulative net and raw characters, and that second's errors.
-    function ksSample(run, sec) { while (run.net.length <= sec) { run.net.push(ksNetChars(run)); run.raw.push(run.rawN); run.errs.push(run.errN - run.errs.reduce((a, b) => a + b, 0)); } }
-    // The ghost: a best run's net characters per second, read at t ms.
-    function ksGhostAt(curve, ms) { if (!curve || !curve.length) return 0; const s = ms / 1000, i = Math.floor(s); if (i >= curve.length - 1) return curve[curve.length - 1]; return curve[i] + (curve[i + 1] - curve[i]) * (s - i); }
-
-    // Per word: how each displayed character shows. o ok, b wrong (shows the wanted letter), x extra, m missed, '' not yet.
-    function ksWordState(run, w) {
-        const t = run.W[w].t, inp = run.inp[w] || '', past = w < run.cur, out = [];
-        for (let i = 0; i < Math.max(t.length, inp.length); i++) {
-            if (i >= t.length) out.push([inp[i] === ' ' ? '·' : inp[i], 'x']);
-            else if (i < inp.length) out.push([t[i], inp[i] === t[i] ? 'o' : 'b']);
-            else out.push([t[i], past ? 'm' : '']);
-        }
-        return out;
-    }
-
-    function ksSummary(run) {
-        let ok = 0, bad = 0, extra = 0, miss = 0;
-        for (let w = 0; w <= run.cur && w < run.W.length; w++) ksWordState(run, w).forEach(c => { if (c[1] === 'o') ok++; else if (c[1] === 'b') bad++; else if (c[1] === 'x') extra++; else if (c[1] === 'm') miss++; });
-        // A passage counts its own time; consistency skips its last, partial second.
-        const ms = run.end ? Math.max(1, run.el) : KS_SECS * 1000, wpm = ksWpm(ksNetChars(run), ms), acc = ksAcc(run), full = run.raw.slice(0, Math.floor(ms / 1000) + 1);
-        const per = full.slice(1).map((v, i) => (v - full[i]) * 12), mean = per.reduce((a, b) => a + b, 0) / (per.length || 1);
-        const sd = Math.sqrt(per.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (per.length || 1));
-        return { wpm: Math.round(wpm), raw: Math.round(ksWpm(run.rawN, ms)), acc: Math.round(acc * 100), cons: mean ? Math.max(0, Math.min(100, Math.round(100 - sd / mean * 100))) : 0,
-            score: ksScore(wpm, acc, run.tier), chars: [ok, bad, extra, miss], keys: run.keys, curve: run.net.slice(), errs: run.errs.slice(), ms: Math.round(ms) };
-    }
-
-    // Line breaks: code keeps its own lines; text wraps greedily at cpl characters (target widths).
-    function ksWrap(W, cpl, from) {
-        const starts = [from || 0];
-        let col = 0;
-        for (let i = from || 0; i < W.length; i++) {
-            const len = W[i].t.length + (col ? 1 : W[i].ind * 2);
-            if (col && col + len > cpl) { starts.push(i); col = W[i].ind * 2 + W[i].t.length; } else col += len;
-            if (W[i].nl && i + 1 < W.length) { starts.push(i + 1); col = 0; }
-        }
-        return starts;
-    }
-
-    // ── Storage: prefs, bests, per-passage ghosts, key stats ──
-    const ksBestKey = (mode, tier) => mode + '|' + tier;
-    function ksLoad() {
-        const d = lsJSON('keystorm', null) || {};
-        const st = { v: 2, mode: KS_MODES[d.mode] ? d.mode : 'text', tier: KS_TIERS[d.tier] ? d.tier : 'normal', gh: d.gh !== false, bests: d.bests || {}, gs: d.gs || {}, keys: d.keys || {}, runs: d.runs || 0 };
-        // Dropped: old per-tier ghosts (raced any text), and v1 passage ghosts (cut off at 60 s, before passages had an end).
-        if (d.v !== 2 && d.gs) Object.keys(st.gs).forEach(k => { if (/^(code|text\|hard)\|/.test(k)) delete st.gs[k]; });
-        if (d.curves || d.v !== 2 && d.gs) ksSave(st);
-        return st;
-    }
-    function ksSave(st) { try { localStorage.setItem('keystorm', JSON.stringify(st)); } catch (_) {} }
-    // Records a finished run; key stats fade 10% a run so the heatmap follows recent play.
-    function ksRecord(st, run, sm) {
-        Object.keys(st.keys).forEach(k => { st.keys[k] = st.keys[k].map(v => Math.round(v * 0.9 * 10) / 10); });
-        Object.keys(run.ks).forEach(k => { const a = st.keys[k] || [0, 0, 0], b = run.ks[k]; st.keys[k] = [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; });
-        st.runs++;
-        const key = ksBestKey(run.mode, run.tier), prev = (st.bests[key] || {}).score || 0, valid = !run.drill && sm.keys >= 10 && sm.wpm <= 250;
-        const isBest = valid && sm.score > prev;
-        if (isBest) st.bests[key] = { score: sm.score, wpm: sm.wpm, acc: sm.acc };
-        const g = st.gs[ksGhostKey(run)];
-        if (valid && run.p != null && (!g || sm.score > g[0])) st.gs[ksGhostKey(run)] = [sm.score, sm.curve, sm.ms];
-        ksSave(st);
-        return { prev, isBest, valid };
-    }
-    // Weakest letters by miss rate, with enough presses to judge.
-    function ksWeak(st, n) {
-        return Object.keys(st.keys).filter(k => /^[a-z]$/.test(k) && st.keys[k][0] + st.keys[k][1] >= 15)
-            .map(k => { const s = st.keys[k]; return { k, rate: s[1] / (s[0] + s[1]), ms: s[0] ? Math.round(s[2] / s[0]) : 0 }; })
-            .sort((a, b) => b.rate - a.rate).slice(0, n || 3).filter(x => x.rate > 0);
-    }
-    const ksMissRate = (st, k) => { const s = st.keys[k]; return s && s[0] + s[1] ? s[1] / (s[0] + s[1]) : 0; };
-
-    // ═══ Keystorm UI: panel, input, caret and ghost, HUD, results, weak keys, Max ═══
-    const KS_I = {
-        kb: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
-        ghost: '<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6Z"/><circle cx="9.5" cy="11" r="1"/><circle cx="14.5" cy="11" r="1"/>',
-        max: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', exit: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
-        trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/>',
-        restart: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', chev: '<path d="m6 9 6 6 6-6"/>'
-    };
-    const ksSvg = (k, cls) => `<svg class="ks-i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${KS_I[k]}</svg>`;
-    const ksEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const KS_TOK = ['panel', 'border', 'inner', 'inner-b', 'track', 'text', 'muted', 'accent', 'on-accent', 'ink', 'ok', 'danger', 'display'];
-    const KS_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-    const ksS = { root: null, el: null, st: null, run: null, phase: 'ready', paused: false, raf: 0, cw: 10, lh: 36, cpl: 30, rows: 3, top: 0, starts: [0], wEls: {}, cum: [], tabAt: 0, res: null, max: false, lastSec: 0, menu: false, sheet: false, note: -1, gms: null };
-    const ksQ = s => ksS.el.querySelector(s);
-    const ksNum = (el, v) => { if (el && el._v !== v) { el._v = v; el.style.setProperty('--n', Math.abs(v)); el.classList.toggle('is-neg', v < 0); } };
-
-    // ── Build ─────────────────────────────────────────────────────────
-    function ksBuild(root) {
-        const h = document.createElement('div'), tile = (k, l) => `<div class="ks-tile t-${k}"><span class="l">${l}</span><span class="v"><b class="ks-n"></b><u></u></span><i class="ks-bar"><i></i></i></div>`;
-        h.className = 'ks'; h.dataset.layout = 'compact';
-        h.innerHTML =
-            // Compact: one chip opens the menu, and the HUD takes the chip's row during a run. Max: the full row.
-            `<div class="ks-top"><span class="ks-brand"><i>${ksSvg('kb')}</i><b>Keystorm</b></span>` +
-            `<button type="button" class="ks-pick" data-act="menu" aria-label="Mode and difficulty">${ksSvg('kb')}<span class="ks-pick-t"><b></b><i></i></span>${ksSvg('chev', 'is-chev')}</button>` +
-            `<div class="ks-seg" role="group" aria-label="Mode"><button type="button" data-act="mode:text">Text</button><button type="button" data-act="mode:code">Code</button></div>` +
-            `<div class="ks-tiers" role="group" aria-label="Difficulty">${Object.keys(KS_TIERS).map(t => `<button type="button" data-act="tier:${t}">${KS_TIERS[t].name}</button>`).join('')}</div>` +
-            `<span class="ks-prac"><b>Practice</b><span>Drilling <em class="ks-dk"></em> · no records saved</span></span>` +
-            `<span class="ks-rt"><button type="button" class="ks-b ks-gh" data-act="ghost">${ksSvg('ghost')}Ghost</button><button type="button" class="ks-b ks-xd" data-act="undrill">Exit drill</button>` +
-            `<span class="ks-best">${ksSvg('trophy')}<b></b><i>best</i></span><button type="button" class="ks-b ks-mx" data-act="max" aria-label="Max view" title="Max view">${ksSvg('max', 'is-in')}${ksSvg('exit', 'is-out')}<span>Exit</span></button></span></div>` +
-            `<div class="ks-hud">${tile('time', 'Time') + tile('wpm', 'WPM') + tile('acc', 'Accuracy') + tile('gh', 'Ghost')}</div>` +
-            `<div class="ks-box"><div class="ks-info"></div><div class="ks-txt"></div>` +
-            `<div class="ks-focus"><button type="button" class="ks-b is-p" data-act="focus">${ksSvg('kb')}Click to focus</button><span></span></div>` +
-            `</div>` +
-            `<div class="ks-res"></div><div class="ks-keys" role="dialog" aria-label="Weak keys"></div><div class="ks-menu" role="dialog" aria-label="Mode and difficulty"></div>` +
-            `<div class="ks-foot"><span class="ks-fl"></span><span class="ks-gl">${ksSvg('ghost')}<b class="ks-n"></b> wpm <i class="a">ahead of</i><i class="z">behind</i> your ghost</span><span><kbd>Esc</kbd>restart</span></div>` +
-            // The input sits on the panel, not in the text box, so results keep Esc and Tab+Enter.
-            `<textarea class="ks-in" aria-label="Type the text shown" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>`;
-        root.innerHTML = ''; root.appendChild(h);
-        ksS.root = root; ksS.el = h; ksS.inp = ksQ('.ks-in'); ksS.txt = ksQ('.ks-txt'); ksS.info = ksQ('.ks-info');
-        ksS.n = { time: ksQ('.t-time .ks-n'), bar: ksQ('.t-time .ks-bar i'), wpm: ksQ('.t-wpm .ks-n'), acc: ksQ('.t-acc .ks-n'), gh: ksQ('.t-gh .ks-n'), gl: ksQ('.ks-gl .ks-n') };
-        h.addEventListener('click', ksOnClick);
-        const i = ksS.inp;
-        i.addEventListener('keydown', ksOnKey);
-        i.addEventListener('focus', () => ksFocus(true)); i.addEventListener('blur', () => ksFocus(false));
-        ['paste', 'drop', 'cut'].forEach(ev => i.addEventListener(ev, e => e.preventDefault()));
-        i.addEventListener('input', () => { i.value = ''; });
-        ksQ('.ks-box').addEventListener('mousedown', e => { if (!e.target.closest('button')) { e.preventDefault(); i.focus({ preventScroll: true }); } });
-        if (window.ResizeObserver) new ResizeObserver(() => ksMeasure() && ksRender()).observe(ksQ('.ks-box'));
-        if (document.fonts) document.fonts.addEventListener('loadingdone', () => ksMeasure() && ksRender());
-    }
-
-    // ── Lifecycle ─────────────────────────────────────────────────────
-    function initKeystorm() {
-        const root = document.getElementById('typist-root'); if (!root) return;
-        if (!ksS.st) ksS.st = ksLoad();
-        if (!ksS.el || !root.contains(ksS.el)) { if (!ksS.max) ksBuild(root); }
-        if (!ksS.run) ksNew();
-        ksSync(); ksMeasure(); ksRender();
-        ksS.inp.focus({ preventScroll: true });
-    }
-    // Leaving the panel: Max closes and a run in progress is dropped (no XP).
-    function ksDetach() {
-        if (ksS.max) ksToggleMax();
-        if (ksS.menu) ksMenu(false);
-        if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
-        if (ksS.phase === 'run') ksNew();
-    }
-    // same: replay the last passage (race its ghost); otherwise a random one, never the last.
-    function ksNew(drill, same) {
-        const st = ksS.st, o = ksS.run, n = ksPassages(st.mode, st.tier), last = o && !o.drill && o.mode === st.mode && o.tier === st.tier ? o.p : -1;
-        let p = same && last >= 0 ? last : Math.floor(Math.random() * (last >= 0 ? n - 1 : n)); if (!same && last >= 0 && p >= last) p++;
-        ksS.run = drill ? ksNewRun('text', 'normal', { drill }) : ksNewRun(st.mode, st.tier, { p });
-        ksS.phase = 'ready'; ksS.paused = false; ksS.top = 0; ksS.lastSec = 0; ksS.res = null; ksS.cum = [];
-        const g = !drill && st.gh && st.gs[ksGhostKey(ksS.run)]; ksS.curve = g ? g[1] : null; ksS.gms = g ? g[2] : null;
-        if (ksS.raf) cancelAnimationFrame(ksS.raf); ksS.raf = 0;
-        if (ksS.el) { ksQ('.ks-res').innerHTML = ''; ksSheet(false); ksSync(); ksMeasure(); ksRender(); ksHud(0); }
-    }
-    const ksRestart = () => { ksNew(ksS.run && ksS.run.drill); ksS.inp.focus({ preventScroll: true }); };
-
-    // Classes, labels and the best: everything that only changes with the state.
-    function ksSync() {
-        const S = ksS, st = S.st, run = S.run, h = S.el; if (!h) return;
-        const drill = !!run.drill, code = run.mode === 'code', dk = drill ? run.drill.join(' · ') : '';
-        h.classList.toggle('is-run', S.phase === 'run'); h.classList.toggle('is-done', S.phase === 'done'); h.classList.toggle('is-fin', !!run.end);
-        h.classList.toggle('is-drill', drill); h.classList.toggle('is-code', code); h.classList.toggle('is-gh', !!S.curve); h.classList.toggle('is-menu', S.menu);
-        if (S.menu) ksQ('.ks-menu').innerHTML = ksMenuHtml();
-        h.querySelectorAll('[data-act^="mode:"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === 'mode:' + st.mode));
-        h.querySelectorAll('[data-act^="tier:"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === 'tier:' + st.tier));
-        h.querySelectorAll('[data-act="ghost"]').forEach(b => b.setAttribute('aria-pressed', st.gh));
-        ksQ('.ks-dk').textContent = dk;
-        const b = st.bests[ksBestKey(st.mode, st.tier)];
-        ksQ('.ks-best b').textContent = b ? b.score.toLocaleString('en-US') : '—';
-        ksQ('.ks-pick b').textContent = drill ? 'Drill · ' + dk : KS_MODES[st.mode] + ' · ' + KS_TIERS[st.tier].name;
-        ksQ('.ks-pick i').textContent = drill ? '40 words · practice, no records' : KS_DESC[st.mode][st.tier][1] + (st.gh ? S.curve ? ' · ghost ready' : ' · no ghost on this text yet' : '');
-        ksQ('.ks-fl').innerHTML = (code ? '<kbd>Enter</kbd>new line <kbd>Space</kbd>' : '<kbd>Space</kbd>') + 'next word';
-        ksInfo(true); ksSyncScoreBtn();
-    }
-    // The line above the text: code names its snippet (changes once per snippet); text says how to move on.
-    function ksInfo(force) {
-        const S = ksS, run = S.run, el = S.info; if (!el) return;
-        if (run.mode === 'code') { const n = run.W[Math.min(run.cur, run.W.length - 1)].n; if (force || n !== S.note) { S.note = n; el.textContent = '// ' + KS_CODE[run.tier][n][0]; } return; }
-        if (force) el.textContent = (run.drill ? 'Drilling ' + run.drill.join(' · ') : run.end ? 'Finish 3 quotes' : '60 s') + ' · Space for the next word, not Enter';
-    }
-    // Compact menu: mode, difficulty (with what it is and how long it lasts), ghost, practice.
-    function ksMenuHtml() {
-        const st = ksS.st, w = ksWeak(st).map(x => x.k).join(' · '), row = (act, b, d, cls) => `<button type="button" class="ks-opt${cls || ''}" data-act="${act}"><i></i><span><b>${b}</b><em>${d}</em></span></button>`;
-        return `<div class="ks-kh"><div><b>Keystorm</b><span>Pick what to type</span></div><button type="button" class="ks-b" data-act="menu:0" aria-label="Close">${ksSvg('x')}</button></div>` +
-            `<div class="ks-seg" role="group" aria-label="Mode"><button type="button" data-act="mode:text">Text</button><button type="button" data-act="mode:code">Code</button></div>` +
-            `<div class="ks-opts" role="group" aria-label="Difficulty">${Object.keys(KS_TIERS).map(t => row('tier:' + t, KS_TIERS[t].name, KS_DESC[st.mode][t].join(' · '))).join('')}</div>` +
-            row('ghost', 'Ghost race', 'Race your best run on the same text', ' is-tg') +
-            `<div class="ks-btns"><button type="button" class="ks-b" data-act="keys">${ksSvg('kb')}Weak keys</button><button type="button" class="ks-b is-p" data-act="drill"${w ? '' : ' disabled'}>${w ? 'Drill ' + w : 'Drill'}</button></div>`;
-    }
-    function ksMenu(on) { ksS.menu = on; if (!on) ksQ('.ks-menu').innerHTML = ''; ksSync(); }
-    function ksSyncScoreBtn() {
-        const S = ksS; if (!S.st || typeof updateGameScoreBtn !== 'function') return;
-        const b = S.st.bests[ksBestKey(S.st.mode, S.st.tier)];
-        updateGameScoreBtn('typist', S.res && S.res.valid ? S.res.score : null, b ? b.score : null);
-    }
-    const ksLbMode = () => ksS.st ? ksS.st.tier : 'normal';
-    const ksLbDim = () => ksS.st ? ksS.st.mode : 'text';
-
-    // ── Text window: measured once per layout, redrawn when the current word leaves its line ──
-    function ksMeasure() {
-        const S = ksS, t = S.txt; if (!t || !t.offsetWidth) return false;
-        const p = document.createElement('span'); p.className = 'ks-probe'; p.textContent = '0123456789'.repeat(10); t.appendChild(p);
-        const cw = p.offsetWidth / 100, lh = parseFloat(getComputedStyle(t).lineHeight) || 36; p.remove();
-        // Rows fill the box: text 3–7, code at least 5 (most programs show whole).
-        const n = Math.floor(t.clientHeight / lh), rows = S.run && S.run.mode === 'code' ? Math.max(5, n) : Math.max(3, Math.min(7, n));
-        const cpl = Math.max(12, Math.floor(t.clientWidth / cw) - 1), ch = cpl !== S.cpl || Math.abs(cw - S.cw) > 0.01 || lh !== S.lh || rows !== S.rows;
-        S.cw = cw; S.lh = lh; S.cpl = cpl; S.rows = rows;
-        return ch;
-    }
-    const ksRows = () => ksS.rows;
-    // Lines kept above the caret: text scrolls early; code stays put until 2 lines from the bottom.
-    const ksKeep = () => ksS.run.mode === 'code' ? Math.max(2, ksS.rows - 3) : 1;
-    function ksLineOf(w) { const s = ksS.starts; let lo = 0, hi = s.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (s[m] <= w) lo = m; else hi = m - 1; } return lo; }
-    function ksRender() {
-        const S = ksS, run = S.run, t = S.txt; if (!t || !run) return;
-        S.starts = ksWrap(run.W, S.cpl);
-        const rows = ksRows(), cur = ksLineOf(run.cur), keep = ksKeep();
-        S.top = Math.max(0, Math.min(S.top, cur), cur - keep);
-        let html = '';
-        S.wEls = {};
-        for (let l = S.top; l < S.top + rows && l < S.starts.length; l++) {
-            const a = S.starts[l], b = l + 1 < S.starts.length ? S.starts[l + 1] : run.W.length;
-            html += '<div class="ks-l">' + '<span class="ks-ind"></span>'.repeat(run.W[a].ind);
-            for (let w = a; w < b; w++) html += (w > a ? ' ' : '') + `<span class="ks-w" data-w="${w}">` + ksWordState(run, w).map(c => `<i class="${c[1]}">${ksEsc(c[0])}</i>`).join('') + '</span>';
-            html += (run.W[b - 1].nl ? '<span class="ks-nl">↵</span>' : '') + '</div>';
-        }
-        t.innerHTML = html + '<i class="ks-car"></i><i class="ks-gc"><b>PB</b></i>';
-        t.querySelectorAll('.ks-w').forEach(e => { S.wEls[e.dataset.w] = e; });
-        S.car = t.querySelector('.ks-car'); S.gc = t.querySelector('.ks-gc'); S.gcAt = null;
-        ksCaret(); ksGhost();
-    }
-    // A word's letters: classes change, extras come and go.
-    function ksPaint(w) {
-        const el = ksS.wEls[w]; if (!el) return;
-        const st = ksWordState(ksS.run, w);
-        while (el.children.length > st.length) el.lastChild.remove();
-        st.forEach((c, i) => {
-            let e = el.children[i];
-            if (!e) { e = document.createElement('i'); el.appendChild(e); }
-            if (e.className !== c[1]) e.className = c[1];
-            if (c[1] === 'x' && e.textContent !== c[0]) e.textContent = c[0];
-        });
-    }
-    // Column of a word's first letter on its line: displayed widths (extras push the rest along).
-    function ksCol(w) {
-        const run = ksS.run, a = ksS.starts[ksLineOf(w)];
-        let c = run.W[a].ind * 2;
-        for (let i = a; i < w; i++) c += Math.max(run.W[i].t.length, (run.inp[i] || '').length) + 1;
-        return c;
-    }
-    // x from the letter itself when it is drawn (a measured width drifts over a long word if the font settles late); else col × width.
-    const ksXY = (row, col, w, k) => { const c = ksS.wEls[w] && ksS.wEls[w].children, n = c ? c.length : 0, x = !n ? col * ksS.cw : k < n ? c[k].offsetLeft : c[n - 1].offsetLeft + c[n - 1].offsetWidth; return `translate(${x.toFixed(1)}px,${(row * ksS.lh).toFixed(1)}px)`; };
-    function ksCaret() {
-        const S = ksS, run = S.run; if (!S.car) return;
-        S.car.style.transform = ksXY(ksLineOf(run.cur) - S.top, ksCol(run.cur) + (run.inp[run.cur] || '').length, run.cur, (run.inp[run.cur] || '').length);
-    }
-    // The ghost reads its best run's characters at this moment and walks the same text.
-    function ksGhost() {
-        const S = ksS, run = S.run, gc = S.gc; if (!gc) return;
-        if (!S.curve) { gc.style.opacity = '0'; return; }
-        const W = run.W, cum = S.cum;
-        while (cum.length <= W.length) cum.push(cum.length ? cum[cum.length - 1] + W[cum.length - 1].t.length + 1 : 0);
-        const g = ksGhostAt(S.curve, S.phase === 'run' ? run.el : 0);
-        let lo = 0, hi = W.length - 1;
-        while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cum[m] <= g) lo = m; else hi = m - 1; }
-        const row = ksLineOf(lo) - S.top, at = row < 0 || row >= ksRows() ? null : ksXY(row, ksCol(lo) + Math.min(W[lo].t.length, Math.floor(g - cum[lo])), lo, Math.min(W[lo].t.length, Math.floor(g - cum[lo])));
-        if (at === S.gcAt) return;
-        S.gcAt = at; gc.style.opacity = at ? '' : '0'; if (at) gc.style.transform = at;
-    }
-
-    // ── Input ─────────────────────────────────────────────────────────
-    function ksOnKey(e) {
-        const S = ksS, now = performance.now(), k = e.key;
-        if (!e.isTrusted || e.isComposing || e.altKey || e.metaKey) return;
-        // A sheet over the text takes Esc and swallows typing, so no run starts behind it.
-        if (S.menu || S.sheet) { if (k === 'Escape') { e.stopPropagation(); if (S.menu) ksMenu(false); else ksSheet(false); } if (k.length === 1 || k === 'Enter' || k === 'Backspace' || k === 'Escape') e.preventDefault(); return; }
-        if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); ksRestart(); return; }
-        if (k === 'Tab') { e.preventDefault(); S.tabAt = now; return; }
-        if (k === 'Enter' && now - S.tabAt < 1000) { e.preventDefault(); S.tabAt = 0; ksRestart(); return; }
-        if (e.ctrlKey && k !== 'Backspace') return;
-        if (k.length !== 1 && k !== 'Enter' && k !== 'Backspace') return;
-        e.preventDefault();
-        if (S.phase === 'done' || S.paused) return;
-        if (S.phase === 'ready') { if (k === 'Backspace' || k === 'Enter') return; S.phase = 'run'; S.run.t0 = now; S.run.lastAt = now; ksSync(); S.raf = requestAnimationFrame(ksLoop); }
-        const run = S.run, ch = ksKey(run, e.ctrlKey ? 'Clear' : k, now);
-        if (!ch) return;
-        if (ksDone(run)) { run.el = now - run.t0; ksFinish(); return; }
-        const cur = ksLineOf(run.cur);
-        if (cur - S.top > ksKeep() || cur < S.top || run.W.length > S.starts[S.starts.length - 1] + 40) ksRender();
-        else { ch.forEach(ksPaint); ksCaret(); }
-        ksNum(S.n.acc, Math.round(ksAcc(run) * 100));
-        if (run.mode === 'code') ksInfo();
-    }
-    // Focus: blurring a live run pauses the clock; focusing again resumes it.
-    function ksFocus(on) {
-        const S = ksS; if (!S.el) return;
-        const now = performance.now(), live = S.phase === 'run';
-        S.el.classList.toggle('is-blur', !on && S.phase !== 'done');
-        if (!on) ksQ('.ks-focus span').textContent = (live ? 'Paused at ' + ksClock(S.run.end ? now - S.run.t0 : KS_SECS * 1000 - (now - S.run.t0)) + ' · k' : 'K') + 'eys reach the game only while it has focus';
-        if (!live) return;
-        if (!on && !S.paused) { S.paused = true; S.run.el = now - S.run.t0; if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; }
-        if (on && S.paused) { S.paused = false; S.run.t0 = now - S.run.el; S.raf = requestAnimationFrame(ksLoop); }
-    }
-    const ksClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-
-    function ksOnClick(e) {
-        const b = e.target.closest('[data-act]'); if (!b) return;
-        const S = ksS, st = S.st, [act, arg] = b.dataset.act.split(':');
-        // In the menu: a tier is the last pick, so it closes it; mode and ghost keep it open.
-        if (act === 'mode' || act === 'tier') { st[act] = arg; ksSave(st); ksNew(); if (act === 'tier' && S.menu) ksMenu(false); }
-        else if (act === 'ghost') { st.gh = !st.gh; ksSave(st); ksNew(); }
-        else if (act === 'menu') ksMenu(!arg && !S.menu);
-        else if (act === 'restart') ksNew(S.res && S.res.drill);
-        else if (act === 'again') ksNew(null, true);
-        else if (act === 'undrill') ksNew();
-        else if (act === 'drill') { const w = ksWeak(st).map(x => x.k); if (w.length) { if (S.menu) ksMenu(false); ksNew(w); } }
-        else if (act === 'keys') { if (S.menu) ksMenu(false); ksSheet(true); }
-        else if (act === 'back') ksSheet(false);
-        else if (act === 'max') { ksToggleMax(); return; }
-        if (S.inp) S.inp.focus({ preventScroll: true });   // keeps Esc working, sheets included
-    }
-
-    // ── Clock and HUD: live numbers are custom properties (counters), never text ──
-    function ksLoop(ts) {
-        const S = ksS, run = S.run; S.raf = 0;
-        if (S.phase !== 'run' || S.paused) return;
-        run.el = ts - run.t0;
-        const sec = run.end ? Math.floor(run.el / 1000) : Math.min(KS_SECS, Math.floor(run.el / 1000));
-        if (sec > S.lastSec) { S.lastSec = sec; ksSample(run, sec); ksHud(sec); }
-        if (!run.end && run.el >= KS_SECS * 1000) { ksFinish(); return; }
-        ksGhost();
-        S.raf = requestAnimationFrame(ksLoop);
-    }
-    function ksHud(sec) {
-        // A passage's clock counts up and its bar shows how much is typed; the 60 s stream counts down.
-        const S = ksS, run = S.run, left = run.end ? sec : KS_SECS - sec, N = S.n, tm = N.time, net = run.net[sec] || 0;
-        tm.style.setProperty('--m', Math.floor(left / 60)); tm.style.setProperty('--s', left % 60);
-        N.bar.style.transform = `scaleX(${Math.min(1, run.end ? net / run.chars : sec / KS_SECS).toFixed(3)})`;
-        const wpm = sec ? Math.round(ksWpm(net, sec * 1000)) : 0;
-        ksNum(N.wpm, wpm); ksNum(N.acc, Math.round(ksAcc(run) * 100));
-        S.el.classList.toggle('is-live', sec > 0);
-        if (S.curve && sec) {
-            const d = Math.round(ksWpm(net - ksGhostAt(S.curve, sec * 1000), sec * 1000));
-            ksNum(N.gh, d); ksNum(N.gl, d);
-            S.el.classList.toggle('is-behind', d < 0);
-        }
-    }
-
-    // ── Results ───────────────────────────────────────────────────────
-    function ksXp(fn) { const x0 = typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0; try { fn(); } catch (_) {} return Math.max(0, (typeof userXP === 'object' && userXP ? userXP.totalXP || 0 : 0) - x0); }
-    function ksFinish() {
-        const S = ksS, run = S.run, st = S.st;
-        if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
-        ksSample(run, run.end ? Math.ceil(run.el / 1000) : KS_SECS);
-        const sm = ksSummary(run), rec = ksRecord(st, run, sm), gw = S.curve && !run.end ? Math.round(ksWpm(S.curve[KS_SECS] || 0, KS_SECS * 1000)) : null;
-        const xp = rec.valid ? ksXp(() => awardGameXP('typist', { score: sm.score, wpm: sm.wpm, accuracy: sm.acc, tier: run.tier, mode: run.mode, isHighScore: rec.isBest })) : 0;
-        S.res = Object.assign({ drill: run.drill, mode: run.mode, tier: run.tier, fin: !!run.end, xp, ghostW: gw, ghostMs: S.curve && run.end ? S.gms : null, ghostC: S.curve }, sm, rec);
-        S.phase = 'done'; S.el.classList.remove('is-blur');
-        if (typeof sfxTone === 'function') sfxTone(rec.isBest ? 1320 : 740, 220, 'triangle', 0.07);
-        ksQ('.ks-res').innerHTML = ksResHtml(S.res);
-        ksSync();
-    }
-    function ksChart(r, W, H, cls) {
-        const N = Math.max(1, r.curve.length - 1, r.ghostC ? r.ghostC.length - 1 : 0), X = i => (W * 0.06 + i * (W * 0.94 - 4) / N).toFixed(1), wp = (c, i) => i ? ksWpm(c, i * 1000) : 0;
-        const ys = r.curve.map(wp).slice(1), gs = r.ghostC ? r.ghostC.map(wp).slice(1) : [], hi = Math.min(300, Math.max(60, ...ys.slice(2), ...gs.slice(2)) * 1.1), lo = Math.min(...ys.slice(4), ...gs.slice(4), hi) * 0.8;
-        const Y = v => (H - 6 - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * (H - 14)).toFixed(1), line = a => a.map((v, i) => X(i + 1) + ',' + Y(v)).join(' ');
-        const g = [Math.ceil(lo / 20) * 20, Math.floor(hi / 20) * 20].filter((v, i, a) => v > lo && v < hi && a.indexOf(v) === i);
-        return `<svg class="${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="WPM each second, ending at ${r.wpm}">` +
-            g.map(v => `<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}"/><text x="0" y="${Y(v) - 3}">${v}</text>`).join('') +
-            (gs.length ? `<polyline class="g" points="${line(gs)}"/>` : '') + `<polyline class="y" points="${line(ys)}"/>` +
-            r.errs.slice(1).map((n, i) => n ? `<circle cx="${X(i + 1)}" cy="${Y(ys[i])}" r="3.5"/>` : '').join('') + '</svg>';
-    }
-    function ksHeat(big) {
-        const st = ksS.st, weak = ksWeak(st).map(x => x.k);
-        return `<div class="ks-kb${big ? ' is-big' : ''}" role="img" aria-label="Keyboard heatmap${weak.length ? ': ' + weak.join(', ') + ' are missed most' : ''}">` +
-            KS_ROWS.map((r, i) => `<div style="padding-left:${i * (big ? 16 : 10) + (i > 1 ? 12 : 0)}px">` + r.split('').map(k =>
-                `<span class="${weak.includes(k) ? 'is-w' : ''}" style="--h:${Math.min(45, Math.round(ksMissRate(st, k) * 340))}%">${k}</span>`).join('') + '</div>').join('') + '</div>';
-    }
-    function ksResHtml(r) {
-        const fmt = n => n.toLocaleString('en-US'), weak = ksWeak(ksS.st), wk = weak.map(x => x.k).join(' · ');
-        const gd = r.ghostMs != null ? (r.ms - r.ghostMs) / 1000 : 0, gs = Math.abs(gd).toFixed(1);
-        const gv = r.ghostMs != null ? gd <= 0 ? `<span class="is-ok">${ksSvg('ghost')}Finished ${gs} s ahead of your ghost</span>` : `<span class="is-bad">${ksSvg('ghost')}Ghost finished ${gs} s sooner</span>`
-            : r.ghostW === null ? '' : r.wpm >= r.ghostW ? `<span class="is-ok">${ksSvg('ghost')}Beat your ghost by +${r.wpm - r.ghostW} wpm</span>` : `<span class="is-bad">${ksSvg('ghost')}Ghost won by ${r.ghostW - r.wpm} wpm</span>`;
-        const tag = r.drill ? '<span class="ks-nb">Practice</span>' : !r.valid ? '<span class="ks-nb is-bad">Not saved</span>' : r.isBest ? '<span class="ks-nb is-ok">New best</span>' : '';
-        const delta = r.drill || !r.valid ? '' : r.prev ? `<em class="${r.score >= r.prev ? 'is-ok' : ''}">${r.score >= r.prev ? '+' : '−'}${fmt(Math.abs(r.score - r.prev))} vs your best</em>` : '<em>First best set</em>';
-        return `<div class="ks-rl"><div class="ks-rh"><span class="ks-chip">${r.drill ? 'Drill' : KS_MODES[r.mode] + ' · ' + KS_TIERS[r.tier].name} · ${r.fin ? (r.ms / 1000).toFixed(1) : KS_SECS} s</span>${tag}</div>` +
-            `<div class="ks-score"><b>${fmt(r.score)}</b><i>pts</i>${delta}</div>` +
-            `<div class="ks-t4">${[['WPM', r.wpm, 1], ['Accuracy', r.acc + '%'], ['Raw', r.raw], ['Consistency', r.cons + '%']].map(t => `<div${t[2] ? ' class="is-ink"' : ''}><span>${t[0]}</span><b>${t[1]}</b></div>`).join('')}</div>` +
-            `<div class="ks-chars"><b>${r.chars[0]}</b> correct · <b>${r.chars[1]}</b> wrong · <b>${r.chars[2]}</b> extra · <b>${r.chars[3]}</b> missed</div>` +
-            `<div class="ks-gv">${gv}${r.xp ? `<span class="ks-xp">+${r.xp} XP</span>` : ''}</div>` +
-            `<div class="ks-btns"><button type="button" class="ks-b is-p" data-act="restart">${ksSvg('restart')}Restart</button>${r.drill ? '' : `<button type="button" class="ks-b" data-act="again">${ksSvg('ghost')}Same text</button>`}` +
-            `<button type="button" class="ks-b is-cmp" data-act="keys">${ksSvg('kb')}Weak keys</button><button type="button" class="ks-b is-mx" data-act="drill"${weak.length ? '' : ' disabled'}>${weak.length ? 'Drill ' + wk : 'Drill: play more first'}</button></div></div>` +
-            `<div class="ks-rr"><div class="ks-card ks-chart"><div class="ks-lg"><b>WPM each second</b><span class="y">You</span>${r.ghostC ? '<span class="g">Ghost</span>' : ''}<span class="e">Error</span></div>${ksChart(r, 346, 96, 'c-s')}${ksChart(r, 674, 220, 'c-m')}</div>` +
-            `<div class="ks-card ks-heat"><div class="ks-lg"><b>Weak keys</b><span class="n">Miss rate per key, recent runs count most${wk ? ' · ' + wk + ' missed most' : ''}</span></div>${ksHeat(true)}</div></div>`;
-    }
-    // Compact: the weak-keys sheet over the results.
-    function ksSheet(on) {
-        const S = ksS, box = ksQ('.ks-keys'); S.el.classList.toggle('is-sheet', on); S.sheet = on;
-        if (!on) { box.innerHTML = ''; return; }
-        const weak = ksWeak(S.st);
-        box.innerHTML = `<div class="ks-kh"><div><b>Weak keys</b><span>Miss rate per key, recent runs count most</span></div><button type="button" class="ks-b" data-act="back" aria-label="Close">${ksSvg('x')}</button></div>` + ksHeat(false) +
-            `<div class="ks-leg">Miss rate <span>0%</span>${[0, 3, 6, 9, 12].map(p => `<i style="--h:${Math.round(p * 3.4)}%"></i>`).join('')}<span>12%+</span></div>` +
-            (weak.length ? '<div class="ks-wl"><span class="ks-cap">Weakest three</span>' + weak.map(x => `<div><kbd>${x.k}</kbd><b>${Math.round(x.rate * 100)}% missed</b><i>${x.ms} ms avg</i></div>`).join('') + '</div>'
-                : '<p class="ks-cap">Play a few runs to find your weak keys.</p>') +
-            `<div class="ks-btns"><button type="button" class="ks-b is-p" data-act="drill"${weak.length ? '' : ' disabled'}>Drill ${weak.map(x => x.k).join(' · ')}</button><button type="button" class="ks-b" data-act="back">Back</button></div>`;
-    }
-
-    // ── Max: 1280 × 800, scaled to fit; the panel moves in whole and copies the widget's theme tokens ──
-    function ksOnThemeChange() { ksSyncMaxTheme(); if (ksS.el && ksMeasure()) ksRender(); }
-    function ksSyncMaxTheme() {
-        const f = ksS.maxFrame, src = document.getElementById('total-time-summary'); if (!f || !src) return;
-        const cs = getComputedStyle(src);
-        KS_TOK.forEach(k => f.style.setProperty('--att-' + k, cs.getPropertyValue('--att-' + k)));
-        f.classList.toggle('retro-theme', src.classList.contains('retro-theme'));
-    }
-    function ksFitMax() {
-        const S = ksS; if (!S.maxFrame) return;
-        const k = Math.min(1, (window.innerWidth - 32) / 1280, (window.innerHeight - 32) / 800);
-        S.maxPanel.style.width = Math.round(1280 * k) + 'px'; S.maxPanel.style.height = Math.round(800 * k) + 'px';
-        S.maxFrame.style.transform = 'scale(' + k + ')';
-    }
-    // The host's overlay fades in (0.3 s), and focus cannot land in a hidden element: retry until it sticks.
-    function ksLayout(max) { const S = ksS, f = (n) => { S.inp.focus({ preventScroll: true }); if (document.activeElement !== S.inp && n < 12) setTimeout(f, 50, n + 1); }; if (S.menu) ksMenu(false); S.el.dataset.layout = max ? 'max' : 'compact'; S.max = max; ksMeasure(); ksRender(); f(0); }
-    function ksBuildMax(panel) {
-        const S = ksS;
-        S.maxPanel = panel; S.maxFrame = document.createElement('div'); S.maxFrame.className = 'ks-max-frame';
-        panel.appendChild(S.maxFrame); S.maxFrame.appendChild(S.el);
-        ksSyncMaxTheme(); ksFitMax(); window.addEventListener('resize', ksFitMax); ksLayout(true);
-    }
-    function ksUnbuildMax() {
-        const S = ksS;
-        window.removeEventListener('resize', ksFitMax);
-        if (S.root) S.root.appendChild(S.el);
-        S.maxFrame = null; S.maxPanel = null; ksLayout(false);
-    }
-    function ksToggleMax() {
-        if (!ksS.el || typeof toggleGameMaxModal !== 'function') return;
-        ksS.max = toggleGameMaxModal({ canvasId: 'typist-root', title: 'Keystorm', panelClass: 'ks-max-panel', build: ksBuildMax, unbuild: ksUnbuildMax, onToggle: ksToggleMax });
-    }
-    // ═══ END KEYSTORM ENGINE ═══
-
     // ═══ TETRIS ═══
     // The well is a glass case in one-point perspective before the evening sky, the blocks are boxes in its front, and the eye leans after the piece.
     // Bright is a block, dark is empty: the boxes are flat (box) in a deeper case (deep), their sides dark, and each empty cell has its frame in front.
@@ -4528,2111 +3967,6 @@
     }
     // ═══ END TASBIH ═══
 
-    // ═══ LUDO ENGINE — generated from ludo-dev/, do not edit here ═══
-    // ═══════════════════════════════════════════════════════════════════
-    // LUDO GAME (ludo-core: rules, ludo-ui: canvas, ludo-net: online tables and the menu)
-    // ═══════════════════════════════════════════════════════════════════
-    // 15×15 grid, 20px cells → a 300×300 board inside a 344×416 canvas, leaving 58px HUD strips top and bottom
-
-    const LUDO_GRID       = 15;
-    const LUDO_CELL       = 20;
-    const LUDO_BOARD      = LUDO_GRID * LUDO_CELL;            // 300
-    const LUDO_STRIP_H    = 58;                               // HUD strip, top and bottom
-    const LUDO_CANVAS_W   = 344;
-    const LUDO_CANVAS_H   = LUDO_BOARD + LUDO_STRIP_H * 2;    // 404
-    const LUDO_BOARD_X    = (LUDO_CANVAS_W - LUDO_BOARD) / 2; // 34
-    const LUDO_BOARD_Y    = LUDO_STRIP_H;
-
-    const LUDO_TURN_CLOCK   = 20;    // seconds per turn
-    const LUDO_DICE_MS      = 700;   // dice tumble
-    const LUDO_HOP_MS       = 95;    // per square hopped
-    const LUDO_AUTOPLAY_MS  = 420;   // pause before auto-playing a forced move
-    const LUDO_PASS_MS      = 850;   // "no moves" banner dwell
-    const LUDO_CPU_THINK_MS = 520;   // CPU hesitation, so it reads as deliberate
-
-    // The 52-square shared ring, clockwise from Blue's start. 4→5, 17→18, 30→31 and 43→44 are diagonal steps.
-    const LUDO_RING = (() => {
-        const seg = (r0, c0, r1, c1) => {
-            const dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0);
-            const n  = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
-            const out = [];
-            for (let i = 0; i <= n; i++) out.push({ r: r0 + dr * i, c: c0 + dc * i });
-            return out;
-        };
-        return [
-            ...seg( 6,  1,  6,  5),   //  0–4   Blue start, right along the left arm
-            ...seg( 5,  6,  0,  6),   //  5–10  up the top arm's left column
-            ...seg( 0,  7,  0,  7),   //  11    Red's gate
-            ...seg( 0,  8,  5,  8),   //  12–17 down the top arm's right column
-            ...seg( 6,  9,  6, 14),   //  18–23 right along the right arm's top row
-            ...seg( 7, 14,  7, 14),   //  24    Green's gate
-            ...seg( 8, 14,  8,  9),   //  25–30 left along the right arm's bottom row
-            ...seg( 9,  8, 14,  8),   //  31–36 down the bottom arm's right column
-            ...seg(14,  7, 14,  7),   //  37    Yellow's gate
-            ...seg(14,  6,  9,  6),   //  38–43 up the bottom arm's left column
-            ...seg( 8,  5,  8,  0),   //  44–49 left along the left arm's bottom row
-            ...seg( 7,  0,  7,  0),   //  50    Blue's gate
-            ...seg( 6,  0,  6,  0),   //  51    last square before Blue's start
-        ];
-    })();
-
-    // Turn order is clockwise; starts are 13 apart, so every colour walks 51 shared squares.
-    const LUDO_COLORS = [
-        {
-            key: 'blue',  label: 'Blue',  hex: '#3a7fe0', deep: '#1d4f9f', lite: '#a9c9f7',
-            startIndex: 0,
-            quad:      { r0:  0, c0:  0, r1:  6, c1:  6 },
-            basePanel: { r0:  1, c0:  1, r1:  5, c1:  5 },
-            baseSlots: [{ r: 2, c: 2 }, { r: 2, c: 4 }, { r: 4, c: 2 }, { r: 4, c: 4 }],
-            homeCol:   [{ r: 7, c: 1 }, { r: 7, c: 2 }, { r: 7, c: 3 }, { r: 7, c: 4 }, { r: 7, c: 5 }],
-            apex:      [{ r: 6, c: 6 }, { r: 9, c: 6 }],   // left triangle
-        },
-        {
-            key: 'red',   label: 'Red',   hex: '#e54b42', deep: '#a12a26', lite: '#f7b4ae',
-            startIndex: 13,
-            quad:      { r0:  0, c0:  9, r1:  6, c1: 15 },
-            basePanel: { r0:  1, c0: 10, r1:  5, c1: 14 },
-            baseSlots: [{ r: 2, c: 11 }, { r: 2, c: 13 }, { r: 4, c: 11 }, { r: 4, c: 13 }],
-            homeCol:   [{ r: 1, c: 7 }, { r: 2, c: 7 }, { r: 3, c: 7 }, { r: 4, c: 7 }, { r: 5, c: 7 }],
-            apex:      [{ r: 6, c: 6 }, { r: 6, c: 9 }],   // top triangle
-        },
-        {
-            key: 'green', label: 'Green', hex: '#36a566', deep: '#1b6b3d', lite: '#a5dcbb',
-            startIndex: 26,
-            quad:      { r0:  9, c0:  9, r1: 15, c1: 15 },
-            basePanel: { r0: 10, c0: 10, r1: 14, c1: 14 },
-            baseSlots: [{ r: 11, c: 11 }, { r: 11, c: 13 }, { r: 13, c: 11 }, { r: 13, c: 13 }],
-            homeCol:   [{ r: 7, c: 13 }, { r: 7, c: 12 }, { r: 7, c: 11 }, { r: 7, c: 10 }, { r: 7, c: 9 }],
-            apex:      [{ r: 6, c: 9 }, { r: 9, c: 9 }],   // right triangle
-        },
-        {
-            key: 'yellow', label: 'Yellow', hex: '#f3b92f', deep: '#b57b0c', lite: '#fbe2a0',
-            startIndex: 39,
-            quad:      { r0:  9, c0:  0, r1: 15, c1:  6 },
-            basePanel: { r0: 10, c0:  1, r1: 14, c1:  5 },
-            baseSlots: [{ r: 11, c: 2 }, { r: 11, c: 4 }, { r: 13, c: 2 }, { r: 13, c: 4 }],
-            homeCol:   [{ r: 13, c: 7 }, { r: 12, c: 7 }, { r: 11, c: 7 }, { r: 10, c: 7 }, { r: 9, c: 7 }],
-            apex:      [{ r: 9, c: 6 }, { r: 9, c: 9 }],   // bottom triangle
-        },
-    ];
-
-    // 4 start squares + 4 ★ squares, each 8 past a start. No capture here.
-    const LUDO_SAFE_RING = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
-
-    // ringIndex → colour index, for the four coloured start squares.
-    const LUDO_START_OWNER = (() => {
-        const m = {};
-        LUDO_COLORS.forEach((col, ci) => { m[col.startIndex] = ci; });
-        return m;
-    })();
-
-    const LUDO_HOME_STEP = 56;   // 51 ring squares (0–50) + 5 home column (51–55) + centre
-
-    // Dice accumulate before anything moves: a 6 buys another roll, up to three values to spend.
-    const LUDO_MAX_DICE = 3;
-
-    // ── State ──────────────────────────────────────────────────────────
-    let ludoActive    = [0, 2];   // colour indices in play; default 2P diagonal
-    let ludoTokens    = [];       // [{ ci, i, step, inBase, home }]
-    let ludoTurn      = 0;        // index into ludoActive
-    let ludoMessage   = '';
-    let ludoCpuTier   = 'normal';
-    let ludoMode      = 'cpu2';   // cpu2–4 | pvp2–4 | net
-    let ludoRoom      = null;     // the online game being played (ludo-net.js)
-    let ludoDebugRing = false;    // harness-only: overlay ring indices
-
-    let ludoRoll       = 0;       // 0 = not rolled yet this turn
-    let ludoSixStreak  = 0;       // consecutive 6s by the player to move
-    let ludoGameOver   = false;
-    let ludoPlacements = [];      // colour indices, in finishing order
-    let ludoStats      = {};      // ci -> { captures, lost }
-
-    // This turn's faces, and the last turn's (the HUD's dimmed dice).
-    let ludoTurnRolls  = [];      // faces rolled so far this turn
-    let ludoRecap      = null;    // { ci, faces } from the last completed turn
-
-    // Values not yet spent, and whether a capture or a token home has earned a fresh sequence.
-    let ludoPool       = [];
-    let ludoTurnEarned = false;
-
-    function ludoResetTokens() {
-        ludoTokens = [];
-        ludoStats  = {};
-        ludoActive.forEach(ci => {
-            ludoStats[ci] = { captures: 0, lost: 0 };
-            for (let i = 0; i < 4; i++) {
-                ludoTokens.push({ ci, i, step: -1, inBase: true, home: false });
-            }
-        });
-        ludoRoll       = 0;
-        ludoSixStreak  = 0;
-        ludoGameOver   = false;
-        ludoPlacements = [];
-        ludoTurnRolls  = [];
-        ludoRecap      = null;
-        ludoPool       = [];
-        ludoTurnEarned = false;
-    }
-
-    // ── Rules ──────────────────────────────────────────────────────────
-    // ⚙️'s toggles, live mid-match; online, the host's rules for everyone.
-    function ludoRules() {
-        if (ludoRoom) return ludoRoom.rules;
-        const P = (typeof userPreferences === 'object' && userPreferences) ? userPreferences : {};
-        return {
-            blocks:      P.ludoBlocks      !== false,
-            // On: a block also seals the track. Off: hop over it, never land on it.
-            blockPassing: P.ludoBlockPassing !== false,
-            threeSixes:  P.ludoThreeSixes  !== false,
-            exactHome:   P.ludoExactHome   !== false,
-            freeRelease: P.ludoFreeRelease === true,
-        };
-    }
-
-    function ludoRollDice() {
-        return 1 + Math.floor(Math.random() * 6);
-    }
-
-    // Ring squares holding 2+ tokens of one other colour. Safe squares never block: a refilled start would wall the track.
-    function ludoBlockRings(forCi) {
-        const per = {};
-        ludoTokens.forEach(t => {
-            if (t.inBase || t.home || t.ci === forCi) return;
-            const ri = ludoStepToRing(t.ci, t.step);
-            if (ri < 0 || LUDO_SAFE_RING.has(ri)) return;
-            const k = t.ci + ':' + ri;
-            per[k] = (per[k] || 0) + 1;
-        });
-        const blocked = new Set();
-        Object.keys(per).forEach(k => {
-            if (per[k] >= 2) blocked.add(parseInt(k.split(':')[1], 10));
-        });
-        return blocked;
-    }
-
-    // Opponent tokens on the square `ci` lands on; none on a safe square or in a home column.
-    function ludoCaptures(ci, to) {
-        if (to > 50) return [];
-        const ri = ludoStepToRing(ci, to);
-        if (LUDO_SAFE_RING.has(ri)) return [];
-        return ludoTokens.filter(t =>
-            t.ci !== ci && !t.inBase && !t.home && ludoStepToRing(t.ci, t.step) === ri);
-    }
-
-    // Every move `ci` may legally make with `roll`. { token, from, to, release, captures, finishes }
-    function ludoLegalMoves(ci, roll) {
-        if (!roll) return [];
-        const R = ludoRules();
-        const blocked = R.blocks ? ludoBlockRings(ci) : new Set();
-        const moves = [];
-
-        ludoTokens.forEach(t => {
-            if (t.ci !== ci || t.home) return;
-
-            let to;
-            if (t.inBase) {
-                if (roll !== 6 && !R.freeRelease) return;
-                to = 0;
-            } else {
-                to = t.step + roll;
-                if (to > LUDO_HOME_STEP) {
-                    if (R.exactHome) return;    // must land exactly on 56
-                    to = LUDO_HOME_STEP;        // otherwise an overshoot still finishes
-                }
-                // A block bars passage too, unless jumping is allowed.
-                if (R.blockPassing) {
-                    for (let s = t.step + 1; s <= Math.min(to, 50); s++) {
-                        if (blocked.has(ludoStepToRing(ci, s))) return;
-                    }
-                }
-            }
-            if (to <= 50 && blocked.has(ludoStepToRing(ci, to))) return;
-
-            moves.push({
-                token: t, from: t.inBase ? -1 : t.step, to,
-                release:  !!t.inBase,
-                captures: to === LUDO_HOME_STEP ? [] : ludoCaptures(ci, to),
-                finishes: to === LUDO_HOME_STEP,
-            });
-        });
-        return moves;
-    }
-
-    // Commits a move and returns what it earned. Does not advance the turn.
-    function ludoApplyMove(move) {
-        const t  = move.token;
-        const ci = t.ci;
-
-        t.inBase = false;
-        t.step   = move.to;
-        t.home   = move.to === LUDO_HOME_STEP;
-
-        const caps = move.captures || [];
-        caps.forEach(o => {
-            o.inBase = true; o.step = -1; o.home = false;
-            if (ludoStats[o.ci]) ludoStats[o.ci].lost++;
-        });
-        if (ludoStats[ci]) ludoStats[ci].captures += caps.length;
-
-        // Record finishing order the first time a colour gets all four home.
-        if (t.home && ludoTokensHome(ci) === 4 && ludoPlacements.indexOf(ci) === -1) {
-            ludoPlacements.push(ci);
-        }
-        if (move.value) ludoConsumeValue(move.value);
-        return { captured: caps.length, finished: t.home };
-    }
-
-    const ludoTokensHome = ci => ludoTokens.filter(t => t.ci === ci && t.home).length;
-
-    // ── Dice pool ──────────────────────────────────────────────────────
-    // Every legal (token, value) pair across the distinct unspent values.
-    function ludoPoolMoves(ci) {
-        const seen = {}, out = [];
-        ludoPool.forEach(v => {
-            if (seen[v]) return;
-            seen[v] = true;
-            ludoLegalMoves(ci, v).forEach(m => { m.value = v; out.push(m); });
-        });
-        return out;
-    }
-
-    // The unspent values this token could use (the die popover).
-    function ludoValuesForToken(ci, token) {
-        const out = [];
-        ludoPoolMoves(ci).forEach(m => {
-            if (m.token === token && out.indexOf(m.value) === -1) out.push(m.value);
-        });
-        return out.sort((a, b) => a - b);
-    }
-
-    function ludoConsumeValue(v) {
-        const i = ludoPool.indexOf(v);
-        if (i !== -1) ludoPool.splice(i, 1);
-    }
-
-    // Only a capture or a token reaching home buys a fresh sequence.
-    function ludoEarnsAnotherRoll(result) {
-        return !!(result && (result.captured > 0 || result.finished));
-    }
-
-    function ludoAdvanceTurn() {
-        if (ludoActive.length && ludoTurnRolls.length) {
-            ludoRecap = { ci: ludoActive[ludoTurn], faces: ludoTurnRolls.slice() };
-        }
-        ludoTurnRolls  = [];
-        ludoPool       = [];
-        ludoTurnEarned = false;
-
-        ludoSixStreak = 0;
-        ludoRoll = 0;
-        if (ludoActive.length === 0) return;
-        let guard = 0;
-        do {
-            ludoTurn = (ludoTurn + 1) % ludoActive.length;
-        } while (ludoTokensHome(ludoActive[ludoTurn]) === 4 && ++guard < ludoActive.length);
-    }
-
-    // Over once only one player still has tokens to bring home.
-    function ludoCheckGameOver() {
-        const unfinished = ludoActive.filter(ci => ludoTokensHome(ci) < 4);
-        if (ludoPlacements.length === 0) return false;
-        return unfinished.length <= 1;
-    }
-
-    // ── Turn flow ──────────────────────────────────────────────────────
-    // No animation here, so it runs headlessly: ludoRegisterRoll as the die settles, ludoFinishMove after the hop.
-
-    // Banks the face → { rollAgain } a 6 · { voided } three sixes · { passed } nothing playable · { moves }.
-    function ludoRegisterRoll(ci, roll) {
-        const R = ludoRules();
-        const done = (extra) => Object.assign(
-            { voided: false, rollAgain: false, passed: false, moves: [] }, extra);
-
-        ludoRoll = roll;
-        ludoTurnRolls.push(roll);
-        ludoSixStreak = roll === 6 ? ludoSixStreak + 1 : 0;
-
-        // Three 6s in a row forfeit the whole sequence.
-        if (R.threeSixes && ludoSixStreak >= 3) {
-            ludoPool = [];
-            ludoRoll = 0;
-            ludoAdvanceTurn();
-            return done({ voided: true });
-        }
-
-        ludoPool.push(roll);
-
-        // A 6 buys another die rather than forcing an immediate move.
-        if (roll === 6 && ludoPool.length < LUDO_MAX_DICE) {
-            return done({ rollAgain: true });
-        }
-
-        const moves = ludoPoolMoves(ci);
-        if (moves.length === 0) {
-            ludoPool = [];
-            ludoRoll = 0;
-            ludoAdvanceTurn();
-            return done({ passed: true });
-        }
-        return done({ moves });
-    }
-
-    // After a move: keep spending, a fresh sequence, or hand over.
-    function ludoFinishMove(result) {
-        if (ludoEarnsAnotherRoll(result)) ludoTurnEarned = true;
-
-        if (ludoCheckGameOver()) {
-            ludoGameOver = true;
-            ludoPool = [];
-            ludoRoll = 0;
-            return { gameOver: true, continueTurn: false, extraRoll: false, moves: [] };
-        }
-
-        const moves = ludoPool.length ? ludoPoolMoves(ludoActive[ludoTurn]) : [];
-        if (moves.length) {
-            return { gameOver: false, continueTurn: true, extraRoll: false, moves };
-        }
-
-        // Pool spent, or whatever is left of it is unplayable.
-        ludoPool = [];
-        ludoRoll = 0;
-        if (ludoTurnEarned) {
-            ludoTurnEarned = false;
-            ludoSixStreak  = 0;      // a captured-into sequence starts clean
-            return { gameOver: false, continueTurn: false, extraRoll: true, moves: [] };
-        }
-        ludoAdvanceTurn();
-        return { gameOver: false, continueTurn: false, extraRoll: false, moves: [] };
-    }
-
-    // ── Modes ──────────────────────────────────────────────────────────
-    // <kind><players>: vs CPUs or sharing the screen. 2P is the diagonal pair, so neither starts closer.
-    const LUDO_MODES = ['cpu2', 'cpu3', 'cpu4', 'pvp2', 'pvp3', 'pvp4'];
-    const LUDO_MODE_COLORS = {};
-    LUDO_MODES.forEach(m => { LUDO_MODE_COLORS[m] = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }[m[3]]; });
-    const LUDO_MODE_LABEL = {
-        cpu2: 'Vs CPU', cpu3: 'Vs 2 CPUs', cpu4: 'Vs 3 CPUs', pvp2: '2 Players', pvp3: '3 Players', pvp4: '4 Players', net: 'Online',
-    };
-
-    // Against CPUs the human is Blue.
-    const LUDO_HUMAN_CI = 0;
-    const ludoVsCPU = () => ludoMode.slice(0, 3) === 'cpu';
-    const ludoIsCPUSeat = ci => ludoVsCPU() && ci !== LUDO_HUMAN_CI;
-
-    function ludoSetMode(m) {
-        if (LUDO_MODE_COLORS[m] === undefined) return;
-        ludoMode   = m;
-        ludoActive = LUDO_MODE_COLORS[m].slice();
-        ludoTurn   = 0;
-        ludoResetTokens();
-    }
-
-    // ── CPU ────────────────────────────────────────────────────────────
-    // ⚙️ pins a tier; 'adaptive' follows the win rate. Locked at match start (ludoCpuTier).
-    const LUDO_TIERS = ['easy', 'normal', 'hard'];
-    function ludoDifficultyTier(rec) {
-        const P = (typeof userPreferences === 'object' && userPreferences) ? userPreferences : {};
-        if (LUDO_TIERS.indexOf(P.ludoDifficulty) !== -1) return P.ludoDifficulty;
-        const wins = (rec && rec.wins) || 0, losses = (rec && rec.losses) || 0;
-        const games = wins + losses;
-        if (games < 5) return 'normal';        // too small a sample to judge
-        const rate = wins / games;
-        if (rate < 0.40) return 'easy';
-        if (rate <= 0.65) return 'normal';
-        return 'hard';
-    }
-
-    // Is ring square `ri` within one roll of an opponent that could still reach it?
-    function ludoUnderThreat(ci, ri) {
-        return ludoTokens.some(t => {
-            if (t.ci === ci || t.inBase || t.home) return false;
-            const ori = ludoStepToRing(t.ci, t.step);
-            if (ori < 0) return false;
-            const gap = (ri - ori + 52) % 52;
-            if (gap < 1 || gap > 6) return false;
-            return t.step + gap <= 50;
-        });
-    }
-
-    function ludoScoreMove(ci, move, tier) {
-        let s = 0;
-        if (move.captures.length) s += 120 * move.captures.length;
-        if (move.finishes)        s += 100;
-        if (move.release)         s += 30;
-        s += 0.4 * move.to;                       // general forward progress
-
-        if (move.to <= 50) {
-            const ri = ludoStepToRing(ci, move.to);
-            if (LUDO_SAFE_RING.has(ri)) s += 45;
-            const pairsUp = ludoTokens.some(t =>
-                t.ci === ci && t !== move.token && !t.inBase && !t.home &&
-                ludoStepToRing(t.ci, t.step) === ri);
-            if (pairsUp) s += 35;                 // forms a block
-
-            // Only 'hard' sees danger.
-            if (tier === 'hard' && !LUDO_SAFE_RING.has(ri) && ludoUnderThreat(ci, ri)) {
-                s -= 60;
-            }
-        }
-        return s;
-    }
-
-    function ludoAIChooseMove(ci, moves, tier) {
-        if (!moves || moves.length === 0) return null;
-        if (moves.length === 1) return moves[0];
-        if (tier === 'easy' && Math.random() < 0.70) {
-            return moves[Math.floor(Math.random() * moves.length)];
-        }
-        let best = moves[0], bestScore = -Infinity;
-        moves.forEach(m => {
-            const s = ludoScoreMove(ci, m, tier);
-            if (s > bestScore) { bestScore = s; best = m; }
-        });
-        return best;
-    }
-
-    // Finishers in order, then the rest by tokens home, then distance.
-    function ludoStandings() {
-        const rest = ludoActive
-            .filter(ci => ludoPlacements.indexOf(ci) === -1)
-            .map(ci => ({
-                ci,
-                home:  ludoTokensHome(ci),
-                steps: ludoTokens.filter(t => t.ci === ci)
-                                 .reduce((n, t) => n + Math.max(0, t.step), 0),
-            }))
-            .sort((a, b) => b.home - a.home || b.steps - a.steps)
-            .map(x => x.ci);
-        return ludoPlacements.concat(rest);
-    }
-
-    // ── Step → board cell ──────────────────────────────────────────────
-
-    // Returns null at step 56 (the centre), which occupies no single cell.
-    function ludoStepToCell(ci, step) {
-        const col = LUDO_COLORS[ci];
-        if (step < 0)   return null;                                   // still in base
-        if (step <= 50) return LUDO_RING[(col.startIndex + step) % 52];
-        if (step <= 55) return col.homeCol[step - 51];
-        return null;                                                   // home
-    }
-
-    // step → ring index, or -1 off the shared ring (base, home column, home).
-    function ludoStepToRing(ci, step) {
-        if (step < 0 || step > 50) return -1;
-        return (LUDO_COLORS[ci].startIndex + step) % 52;
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // LUDO — presentation and interaction
-    // ═══════════════════════════════════════════════════════════════════
-    // Canvas-drawn, in fixed 344 × 416 space: a 58px strip of player chips and the dice, the
-    // 300px board, another strip. Chips and dice sit on their quadrant's side (ludoSeat).
-
-    // ── Board rotation ─────────────────────────────────────────────────
-    // Quarter-turns, counter-clockwise. Coordinates rotate (ludoPointXY), never the model or the
-    // canvas, so rules and glyphs are untouched. Online, your colour always sits bottom-left.
-    function ludoRotation() {
-        if (ludoRoom) return (ludoMe() + 1) % 4;
-        const P = (typeof userPreferences === 'object' && userPreferences) ? userPreferences : {};
-        const n = parseInt(P.ludoRotation, 10);
-        return Number.isFinite(n) ? ((n % 4) + 4) % 4 : 0;
-    }
-
-    // Grid-line coordinates in [0, LUDO_GRID]: corners, cell centres (x.5) and base slots alike.
-    function ludoRotateGrid(gr, gc) {
-        const G = LUDO_GRID;
-        switch (ludoRotation()) {
-            case 1:  return { r: G - gc, c: gr };        // 90° CCW
-            case 2:  return { r: G - gr, c: G - gc };    // 180°
-            case 3:  return { r: gc,     c: G - gr };    // 90° CW
-            default: return { r: gr,     c: gc };
-        }
-    }
-
-    // The HUD slot a colour's chip belongs in, from where its quadrant ended up.
-    function ludoSeat(ci) {
-        const q = LUDO_COLORS[ci].quad;
-        const p = ludoRotateGrid((q.r0 + q.r1) / 2, (q.c0 + q.c1) / 2);
-        return { strip: p.r < LUDO_GRID / 2 ? 'top' : 'bottom', side: p.c < LUDO_GRID / 2 ? 'left' : 'right' };
-    }
-
-    // ── Interaction state ──────────────────────────────────────────────
-    let ludoPhase      = 'idle';   // idle | awaitRoll | rolling | awaitMove | moving | over
-    let ludoAnimFrame  = null;
-    let ludoLastFrame  = 0;
-    let ludoDiceFace   = 1;
-    let ludoDiceTo     = 0;        // the face this tumble lands on
-    let ludoDiceTurns  = [2, 2];   // and its turns about each axis
-    let ludoDiceSpin   = 0;        // ms left of the tumble
-    let ludoTurnLeft   = LUDO_TURN_CLOCK;
-    let ludoLegal      = [];       // legal moves for the current roll
-    let ludoHop        = null;     // { move, path, idx, t }
-    let ludoPulse      = 0;        // drives markers, glows and the dice bob
-    let ludoBanner     = null;     // { text, ttl, tone }
-    let ludoPending    = null;     // { ms, fn } — loop-driven timer, see ludoAfter
-    let ludoRenderPos  = new Map();// token -> drawn position, for hit-testing
-    let ludoPopover    = null;     // { token } — which die to spend on that token
-    let ludoAwarded    = false;    // endLudoGame idempotency guard
-    let ludoStarted    = false;
-    let ludoCanvasEl   = null;
-    let ludoFx         = [];       // particles
-    let ludoFly        = new Map();// captured token → { x, y, t } on its way back to base
-    let ludoInk        = '255,255,255';   // the theme's text colour
-
-    // Loop-driven, so cancelling the frame stops every timer too.
-    function ludoAfter(ms, fn) { ludoPending = { ms, fn }; }
-    function ludoClearPending() { ludoPending = null; }
-
-    // ── Pixel geometry ─────────────────────────────────────────────────
-    function ludoPointXY(r, c) {
-        const p = ludoRotateGrid(r, c);
-        return { x: LUDO_BOARD_X + p.c * LUDO_CELL, y: LUDO_BOARD_Y + p.r * LUDO_CELL };
-    }
-    function ludoCellCenter(r, c) {
-        return ludoPointXY(r + 0.5, c + 0.5);
-    }
-
-    // The rect spanning grid lines [r0,r1] × [c0,c1], from both rotated corners.
-    function ludoRectXY(r0, c0, r1, c1) {
-        const a = ludoPointXY(r0, c0), b = ludoPointXY(r1, c1);
-        return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
-    }
-
-    // Where token `i` of colour `ci` sits at any step, base (-1) and centre (56) included.
-    function ludoPosForStep(ci, i, step) {
-        const col = LUDO_COLORS[ci], mid = ludoPointXY(7.5, 7.5);
-        if (step >= LUDO_HOME_STEP) {
-            // A row across the wide end of its own triangle.
-            const a = ludoPointXY((col.apex[0].r + col.apex[1].r) / 2, (col.apex[0].c + col.apex[1].c) / 2);
-            const dx = (a.x - mid.x) / 30, dy = (a.y - mid.y) / 30, off = (i - 1.5) * 9;
-            return { x: mid.x + dx * 21 - dy * off, y: mid.y + dy * 21 + dx * off };
-        }
-        if (step < 0) return ludoPointXY(col.baseSlots[i].r, col.baseSlots[i].c);
-        const cell = ludoStepToCell(ci, step);
-        return cell ? ludoCellCenter(cell.r, cell.c) : mid;
-    }
-
-    function ludoTokenXY(t) {
-        return ludoPosForStep(t.ci, t.i, t.home ? LUDO_HOME_STEP : (t.inBase ? -1 : t.step));
-    }
-
-    // ── Colour ─────────────────────────────────────────────────────────
-    function ludoMix(a, b, k) {
-        const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
-        return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join('');
-    }
-    const ludoIsActive = ci => ludoActive.indexOf(ci) !== -1;
-    const ludoCurrentCi = () => ludoActive[ludoTurn];
-    // A colour's tones; a seat nobody plays fades into the board.
-    function ludoTone(ci) {
-        const c = LUDO_COLORS[ci], f = (h, k) => ludoMix(h, '#ddd3c0', k);
-        return ludoIsActive(ci) ? c : { hex: f(c.hex, 0.78), deep: f(c.deep, 0.72), lite: f(c.lite, 0.7) };
-    }
-
-    function ludoRoundRect(ctx, x, y, w, h, r) {
-        const k = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + k, y);
-        ctx.arcTo(x + w, y,     x + w, y + h, k);
-        ctx.arcTo(x + w, y + h, x,     y + h, k);
-        ctx.arcTo(x,     y + h, x,     y,     k);
-        ctx.arcTo(x,     y,     x + w, y,     k);
-        ctx.closePath();
-    }
-    function ludoBox(ctx, x, y, w, h, r, fill) { ctx.fillStyle = fill; ludoRoundRect(ctx, x, y, w, h, r); ctx.fill(); }
-    function ludoDot(ctx, x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
-    function ludoFade(ctx, x0, y0, x1, y1, stops) {
-        const g = ctx.createLinearGradient(x0, y0, x1, y1);
-        stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s));
-        return g;
-    }
-
-    // Tokens sharing a square spread apart; the last of them carries the count.
-    function ludoComputeLayout() {
-        const groups = new Map();
-        ludoTokens.forEach(t => {
-            const p = ludoTokenXY(t);
-            const k = Math.round(p.x) + ':' + Math.round(p.y);
-            if (!groups.has(k)) groups.set(k, []);
-            groups.get(k).push({ t, p });
-        });
-        const pos = new Map();
-        groups.forEach(list => {
-            const n = list.length, spread = Math.min(7, 14 / n);
-            list.forEach((entry, idx) => {
-                const off = (idx - (n - 1) / 2) * spread;
-                pos.set(entry.t, { x: entry.p.x + off, y: entry.p.y, scale: entry.t.home ? 0.6 : n > 1 ? 0.84 : 1, stack: n, idx });
-            });
-        });
-        return pos;
-    }
-
-    // ── Board ──────────────────────────────────────────────────────────
-    const LUDO_IVORY = '#f5eee0', LUDO_IVORY_EDGE = '#cbbd9f', LUDO_PAPER = '#fffdf8';
-
-    // A raised tile: its edge shows along the bottom.
-    function ludoDrawCell(ctx, r, c, fill, edge) {
-        const q = ludoRectXY(r, c, r + 1, c + 1);
-        ludoBox(ctx, q.x + 0.8, q.y + 0.8, q.w - 1.6, q.h - 1.6, 4, edge);
-        ludoBox(ctx, q.x + 0.8, q.y + 0.8, q.w - 1.6, q.h - 3.2, 4, fill);
-    }
-
-    function ludoDrawStar(ctx, r, c, colour) {
-        const p = ludoCellCenter(r, c), R = LUDO_CELL * 0.34;
-        ctx.beginPath();
-        for (let i = 0; i < 10; i++) {
-            const rad = i % 2 ? R * 0.46 : R, a = -Math.PI / 2 + i * Math.PI / 5;
-            ctx[i ? 'lineTo' : 'moveTo'](p.x + Math.cos(a) * rad, p.y - 0.8 + Math.sin(a) * rad);
-        }
-        ctx.closePath();
-        ctx.fillStyle = colour;
-        ctx.fill();
-    }
-
-    // Each start square's arrow, its heading taken from the drawn squares so it turns with the board.
-    function ludoDrawStartArrow(ctx, ci) {
-        const at = LUDO_COLORS[ci].startIndex, cur = LUDO_RING[at], next = LUDO_RING[(at + 1) % 52];
-        const p = ludoCellCenter(cur.r, cur.c), n = ludoCellCenter(next.r, next.c), L = LUDO_CELL * 0.28;
-        ctx.save();
-        ctx.translate(p.x, p.y - 0.8);
-        ctx.rotate(Math.atan2(n.y - p.y, n.x - p.x));
-        ctx.beginPath();
-        ctx.moveTo(L, 0); ctx.lineTo(-L * 0.65, -L * 0.85); ctx.lineTo(-L * 0.2, 0); ctx.lineTo(-L * 0.65, L * 0.85);
-        ctx.closePath();
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.restore();
-    }
-
-    // The still board, painted once per size, rotation and set of colours, then copied each frame.
-    const ludoCache = { key: '', cv: null };
-    function ludoDrawBoard(ctx) {
-        const w = ludoCanvasEl ? ludoCanvasEl.width : 0;
-        if (!w || typeof document === 'undefined' || !document.createElement) ludoPaintBoard(ctx);
-        else {
-            const key = [w, ludoRotation(), ludoActive.join('')].join('|');
-            if (ludoCache.key !== key) {
-                const cv = document.createElement('canvas'), s = w / LUDO_CANVAS_W;
-                cv.width = w; cv.height = Math.round(LUDO_CANVAS_H * s);
-                const g = cv.getContext('2d');
-                g.setTransform(s, 0, 0, s, 0, 0);
-                ludoPaintBoard(g);
-                ludoCache.key = key; ludoCache.cv = cv;
-            }
-            ctx.drawImage(ludoCache.cv, 0, 0, LUDO_CANVAS_W, LUDO_CANVAS_H);
-        }
-        if (!ludoDebugRing) return;
-        ctx.font = '8px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c2185b';
-        LUDO_RING.forEach((cell, idx) => { const p = ludoCellCenter(cell.r, cell.c); ctx.fillText(String(idx), p.x, p.y); });
-    }
-
-    function ludoPaintBoard(ctx) {
-        const X = LUDO_BOARD_X, Y = LUDO_BOARD_Y, B = LUDO_BOARD, P = 8;
-        // The slab and its recessed tray.
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.34)'; ctx.shadowBlur = 9; ctx.shadowOffsetY = 3;
-        ludoBox(ctx, X - P, Y - P + 2, B + P * 2, B + P * 2, 18, LUDO_IVORY_EDGE);
-        ctx.restore();
-        ludoBox(ctx, X - P, Y - P, B + P * 2, B + P * 2, 18, LUDO_IVORY);
-        ludoBox(ctx, X - 1.5, Y - 1.5, B + 3, B + 3, 13, '#d9ccb1');
-
-        LUDO_COLORS.forEach((col, ci) => {
-            const T = ludoTone(ci), q = ludoRectXY(col.quad.r0, col.quad.c0, col.quad.r1, col.quad.c1);
-            const b = ludoRectXY(col.basePanel.r0, col.basePanel.c0, col.basePanel.r1, col.basePanel.c1);
-            ludoBox(ctx, q.x + 0.8, q.y + 0.8, q.w - 1.6, q.h - 1.6, 12, T.deep);
-            ludoBox(ctx, q.x + 0.8, q.y + 0.8, q.w - 1.6, q.h - 4.2, 12, ludoFade(ctx, 0, q.y, 0, q.y + q.h, [ludoMix(T.hex, '#ffffff', 0.1), T.hex, ludoMix(T.hex, T.deep, 0.25)]));
-            // The yard is cut in: shaded along its top edge.
-            ludoBox(ctx, b.x - 1, b.y - 2, b.w + 2, b.h + 3, 17, ludoMix(T.hex, T.deep, 0.75));
-            ludoBox(ctx, b.x - 1, b.y + 0.5, b.w + 2, b.h + 1.5, 16, LUDO_PAPER);
-            col.baseSlots.forEach(s => {
-                const p = ludoPointXY(s.r, s.c);
-                ludoDot(ctx, p.x, p.y, 11.5, ludoMix(T.lite, T.hex, 0.45));
-                ludoDot(ctx, p.x, p.y + 1, 10.5, T.lite);
-            });
-            col.homeCol.forEach(cell => ludoDrawCell(ctx, cell.r, cell.c, T.hex, T.deep));
-        });
-
-        LUDO_RING.forEach((cell, idx) => {
-            const owner = LUDO_START_OWNER[idx], T = owner === undefined ? null : ludoTone(owner);
-            ludoDrawCell(ctx, cell.r, cell.c, T ? T.hex : LUDO_PAPER, T ? T.deep : LUDO_IVORY_EDGE);
-        });
-        LUDO_SAFE_RING.forEach(idx => {
-            if (LUDO_START_OWNER[idx] === undefined) ludoDrawStar(ctx, LUDO_RING[idx].r, LUDO_RING[idx].c, '#b9a47a');
-        });
-        LUDO_COLORS.forEach((col, ci) => ludoDrawStartArrow(ctx, ci));
-
-        // The centre: four triangles, each darkening toward the middle.
-        const mid = ludoPointXY(7.5, 7.5), cr = ludoRectXY(6, 6, 9, 9);
-        ludoBox(ctx, cr.x + 0.4, cr.y + 0.4, cr.w - 0.8, cr.h - 0.8, 3, LUDO_PAPER);
-        LUDO_COLORS.forEach((col, ci) => {
-            const T = ludoTone(ci), pt = v => { const p = ludoPointXY(v.r, v.c); return { x: p.x + (mid.x - p.x) * 0.055, y: p.y + (mid.y - p.y) * 0.055 }; };
-            const a = pt(col.apex[0]), b = pt(col.apex[1]);
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(mid.x, mid.y);
-            ctx.closePath();
-            ctx.fillStyle = ludoFade(ctx, (a.x + b.x) / 2, (a.y + b.y) / 2, mid.x, mid.y, [T.hex, ludoMix(T.hex, T.deep, 0.7)]);
-            ctx.fill();
-            ctx.strokeStyle = LUDO_PAPER; ctx.lineWidth = 1.4;
-            ctx.stroke();
-        });
-    }
-
-    // The yard of the player to move breathes a pale outline.
-    function ludoDrawTurnGlow(ctx) {
-        if (!ludoStarted || ludoPhase === 'over') return;
-        const q = LUDO_COLORS[ludoCurrentCi()].quad, r = ludoRectXY(q.r0, q.c0, q.r1, q.c1);
-        ctx.strokeStyle = 'rgba(255,255,255,' + (0.62 + Math.sin(ludoPulse * 4) * 0.28).toFixed(3) + ')';
-        ctx.lineWidth = 2.4;
-        ludoRoundRect(ctx, r.x + 3.6, r.y + 3.6, r.w - 7.2, r.h - 8.6, 9.5);
-        ctx.stroke();
-    }
-
-    // ── Tokens ─────────────────────────────────────────────────────────
-    // A pawn standing on (x, y): R is its foot's half-width, `lift` how far it is off the board.
-    function ludoDrawPawn(ctx, x, y, R, T, lift) {
-        const up = lift || 0, k = Math.max(0.5, 1 - up / 40);
-        ctx.beginPath();
-        ctx.ellipse(x + up * 0.12, y + R * 0.7, R * 1.02 * k, R * 0.4 * k, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(48,34,12,' + (0.32 * k).toFixed(3) + ')';
-        ctx.fill();
-        y -= up;
-        const body = () => {
-            ctx.beginPath();
-            ctx.moveTo(x - R * 0.86, y + R * 0.52);
-            ctx.quadraticCurveTo(x - R * 0.3, y + R * 0.12, x - R * 0.27, y - R * 0.5);
-            ctx.lineTo(x + R * 0.27, y - R * 0.5);
-            ctx.quadraticCurveTo(x + R * 0.3, y + R * 0.12, x + R * 0.86, y + R * 0.52);
-            ctx.quadraticCurveTo(x, y + R * 1.22, x - R * 0.86, y + R * 0.52);
-            ctx.closePath();
-        };
-        const head = () => { ctx.beginPath(); ctx.arc(x, y - R * 0.86, R * 0.56, 0, Math.PI * 2); };
-        // A white rim keeps it clear of its own colour's squares.
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.4, R * 0.3); ctx.lineJoin = 'round';
-        body(); ctx.stroke(); head(); ctx.stroke();
-        body(); ctx.fillStyle = ludoFade(ctx, x - R * 0.8, 0, x + R * 0.8, 0, [ludoMix(T.hex, T.lite, 0.45), T.hex, T.deep]); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(x, y - R * 0.42, R * 0.44, R * 0.15, 0, 0, Math.PI * 2);
-        ctx.fillStyle = T.deep; ctx.fill();
-        const g = ctx.createRadialGradient(x - R * 0.2, y - R * 1.06, R * 0.06, x, y - R * 0.86, R * 0.6);
-        g.addColorStop(0, T.lite); g.addColorStop(0.45, T.hex); g.addColorStop(1, T.deep);
-        head(); ctx.fillStyle = g; ctx.fill();
-        ctx.beginPath(); ctx.ellipse(x - R * 0.2, y - R * 1.08, R * 0.15, R * 0.1, -0.6, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
-    }
-
-    function ludoDrawToken(ctx, x, y, ci, opt) {
-        const o = opt || {}, T = ludoTone(ci), R = LUDO_CELL * 0.39 * (o.scale || 1);
-        ctx.save();
-        if (o.ghost) {
-            // Where a move lands: a dashed ring in the mover's colour.
-            ludoDot(ctx, x, y - 0.8, R, 'rgba(255,255,255,0.7)');
-            ctx.setLineDash([3.5, 2.5]);
-            ctx.lineWidth = 1.8; ctx.strokeStyle = T.deep; ctx.stroke();
-            ctx.setLineDash([]);
-            ludoDot(ctx, x, y - 0.8, R * 0.34, T.hex);
-            ctx.restore();
-            return;
-        }
-        if (o.glow) {
-            const g = 1.28 + Math.sin(ludoPulse * 5) * 0.12;
-            ctx.beginPath(); ctx.ellipse(x, y + R * 0.55, R * g, R * g * 0.56, 0, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255,196,41,0.55)'; ctx.fill();
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.stroke();
-        }
-        ludoDrawPawn(ctx, x, y, R, T, o.lift);
-        if (o.stack > 1) {
-            ludoDot(ctx, x + R * 0.95, y - R * 1.2, 4.6, '#ffffff');
-            ludoDot(ctx, x + R * 0.95, y - R * 1.2, 3.9, '#2a2536');
-            ctx.font = 'bold 6.5px system-ui, sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(String(o.stack), x + R * 0.95, y - R * 1.2 + 0.4);
-        }
-        ctx.restore();
-    }
-
-    // ── Die-choice popover ─────────────────────────────────────────────
-    // Which die to spend on the tapped token. The draw and the hit-test share this layout.
-    const LUDO_POP_D   = 22;
-    const LUDO_POP_GAP = 5;
-    const LUDO_POP_PAD = 5;
-
-    function ludoPopoverLayout() {
-        if (!ludoPopover) return null;
-        const values = ludoValuesForToken(ludoPopover.token.ci, ludoPopover.token);
-        if (values.length < 2) return null;
-
-        const n = values.length;
-        const w = n * LUDO_POP_D + (n - 1) * LUDO_POP_GAP + LUDO_POP_PAD * 2;
-        const h = LUDO_POP_D + LUDO_POP_PAD * 2;
-        const p = ludoRenderPos.get(ludoPopover.token) || ludoTokenXY(ludoPopover.token);
-
-        let y = p.y - LUDO_CELL - h;
-        if (y < LUDO_BOARD_Y + 2) y = p.y + LUDO_CELL * 0.7;   // flip below near the top edge
-        const x = Math.max(LUDO_BOARD_X + 2,
-                  Math.min(p.x - w / 2, LUDO_BOARD_X + LUDO_BOARD - w - 2));
-
-        return {
-            x, y, w, h, values,
-            cells: values.map((v, i) => ({
-                value: v,
-                x: x + LUDO_POP_PAD + i * (LUDO_POP_D + LUDO_POP_GAP) + LUDO_POP_D / 2,
-                y: y + LUDO_POP_PAD + LUDO_POP_D / 2,
-            })),
-        };
-    }
-
-    function ludoDrawPopover(ctx) {
-        const L = ludoPopoverLayout();
-        if (!L) return;
-        const anchor = ludoRenderPos.get(ludoPopover.token) || ludoTokenXY(ludoPopover.token);
-        const below = L.y > anchor.y, ty = below ? L.y : L.y + L.h, tx = Math.max(L.x + 8, Math.min(anchor.x, L.x + L.w - 8));
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 8;
-        ludoBox(ctx, L.x, L.y, L.w, L.h, 9, '#2a2536');
-        ctx.shadowBlur = 0;
-        ctx.beginPath();
-        ctx.moveTo(tx - 5, ty); ctx.lineTo(tx + 5, ty); ctx.lineTo(tx, ty + (below ? -5 : 5));
-        ctx.closePath();
-        ctx.fill();
-        L.cells.forEach(c => ludoDrawMiniDie(ctx, c.x, c.y, LUDO_POP_D, c.value, true));
-        ctx.restore();
-    }
-
-    // Bouncing chevron over a token that can move.
-    function ludoDrawMarker(ctx, x, y) {
-        const yy = y - LUDO_CELL * 1.02 + Math.sin(ludoPulse * 6) * 1.8;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(x - 4.6, yy - 4); ctx.lineTo(x + 4.6, yy - 4); ctx.lineTo(x, yy + 2.6);
-        ctx.closePath();
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#2a2536'; ctx.lineWidth = 2.4; ctx.stroke();
-        ctx.fillStyle = '#ffc429'; ctx.fill();
-        ctx.restore();
-    }
-
-    function ludoDrawTokens(ctx) {
-        ludoRenderPos = ludoComputeLayout();
-        const mine = ludoMine(ludoCurrentCi());
-
-        // Destinations, while the choice is narrow: one value left, or a token already picked.
-        if (ludoPhase === 'awaitMove') {
-            const distinct = ludoPool.filter((v, i) => ludoPool.indexOf(v) === i).length;
-            const ghosts = ludoPopover
-                ? ludoLegal.filter(m => m.token === ludoPopover.token)
-                : (distinct <= 1 && mine ? ludoLegal : []);
-            ghosts.forEach(m => {
-                const p = ludoPosForStep(m.token.ci, m.token.i, m.to);
-                ludoDrawToken(ctx, p.x, p.y, m.token.ci, { ghost: true, scale: m.finishes ? 0.6 : 0.95 });
-            });
-        }
-
-        // Back to front, so a pawn's head covers the square behind it.
-        const hopTok = ludoHop && ludoHop.move.token;
-        const can = t => ludoPhase === 'awaitMove' && ludoLegal.some(m => m.token === t);
-        ludoTokens.filter(t => t !== hopTok && !ludoFly.has(t))
-            .sort((a, b) => ludoRenderPos.get(a).y - ludoRenderPos.get(b).y)
-            .forEach(t => {
-                const p = ludoRenderPos.get(t);
-                ludoDrawToken(ctx, p.x, p.y, t.ci, { scale: p.scale, stack: p.idx === p.stack - 1 ? p.stack : 1, glow: can(t) });
-            });
-        ludoFly.forEach((f, t) => {
-            const p = ludoRenderPos.get(t), k = f.t / LUDO_FLY_MS, e = k * k * (3 - 2 * k);
-            ludoDrawToken(ctx, f.x + (p.x - f.x) * e, f.y + (p.y - f.y) * e, t.ci, { lift: Math.sin(k * Math.PI) * 30 });
-        });
-        if (hopTok) {
-            const p = ludoHopXY();
-            ludoDrawToken(ctx, p.x, p.y, hopTok.ci, { scale: 1.08, lift: p.lift });
-        }
-        if (ludoPhase === 'awaitMove' && mine) {
-            ludoTokens.filter(can).forEach(t => { const p = ludoRenderPos.get(t); ludoDrawMarker(ctx, p.x, p.y); });
-        }
-    }
-
-    // Position mid-hop; `lift` is its height over the square.
-    function ludoHopXY() {
-        const h  = ludoHop, t = h.move.token;
-        const fromStep = h.idx === 0 ? (h.move.release ? -1 : h.move.from) : h.path[h.idx - 1];
-        const a = ludoPosForStep(t.ci, t.i, fromStep), b = ludoPosForStep(t.ci, t.i, h.path[h.idx]);
-        const k = Math.min(1, h.t / LUDO_HOP_MS);
-        return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, lift: Math.sin(k * Math.PI) * 8 };
-    }
-
-    // ── Effects ────────────────────────────────────────────────────────
-    const LUDO_FLY_MS = 460;
-    // No particles for reduced motion, or while an online game catches up.
-    const ludoCalm = () => ludoNet.ff || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    function ludoSfx(name, k) { if (typeof sfxPlay === 'function' && !ludoNet.ff) sfxPlay(name, k); }
-
-    function ludoBurst(x, y, cols, n, pow) {
-        if (ludoCalm()) return;
-        for (let i = 0; i < n; i++) {
-            const a = Math.random() * Math.PI * 2, v = pow * (0.35 + Math.random() * 0.65);
-            ludoFx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - pow * 0.5, t: 0, ttl: 480 + Math.random() * 380, c: cols[i % cols.length], r: 1.3 + Math.random() * 1.7 });
-        }
-    }
-    function ludoConfetti(cols) {
-        if (ludoCalm()) return;
-        for (let i = 0; i < 70; i++) {
-            ludoFx.push({ x: LUDO_BOARD_X + Math.random() * LUDO_BOARD, y: LUDO_BOARD_Y - Math.random() * 90, vx: (Math.random() - 0.5) * 30, vy: 40 + Math.random() * 60,
-                t: 0, ttl: 2600 + Math.random() * 900, c: cols[i % cols.length], r: 2 + Math.random() * 1.6, sq: Math.random() * 6 });
-        }
-    }
-    function ludoStepFx(dt) {
-        ludoFly.forEach((f, t) => { f.t += dt; if (f.t >= LUDO_FLY_MS) ludoFly.delete(t); });
-        if (!ludoFx.length) return;
-        const s = dt / 1000;
-        ludoFx = ludoFx.filter(p => { p.t += dt; p.vy += (p.sq ? 26 : 210) * s; p.x += p.vx * s; p.y += p.vy * s; return p.t < p.ttl; });
-    }
-    function ludoDrawFx(ctx) {
-        if (!ludoFx.length) return;
-        ctx.save();
-        ludoFx.forEach(p => {
-            ctx.globalAlpha = Math.min(1, (p.ttl - p.t) / 260);
-            if (p.sq) { ctx.fillStyle = p.c; const w = p.r * 2 * Math.abs(Math.cos(p.t / 130 + p.sq)); ctx.fillRect(p.x - w / 2, p.y - p.r, w, p.r * 1.7); }
-            else ludoDot(ctx, p.x, p.y, p.r, p.c);
-        });
-        ctx.restore();
-    }
-
-    // ── Dice ───────────────────────────────────────────────────────────
-    const LUDO_PIPS = {
-        1: [[0, 0]],
-        2: [[-1, -1], [1, 1]],
-        3: [[-1, -1], [0, 0], [1, 1]],
-        4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
-        5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
-        6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
-    };
-    // Each face's normal and its two in-plane axes (y down, z toward you); opposite faces add up to 7.
-    const LUDO_CUBE = {
-        1: [[0, 0, 1], [1, 0, 0], [0, 1, 0]],  6: [[0, 0, -1], [-1, 0, 0], [0, 1, 0]],
-        2: [[0, -1, 0], [1, 0, 0], [0, 0, 1]], 5: [[0, 1, 0], [1, 0, 0], [0, 0, -1]],
-        3: [[1, 0, 0], [0, 0, -1], [0, 1, 0]], 4: [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],
-    };
-    // The turn about x and y that brings each face to the front.
-    const LUDO_FACE_ROT = { 1: [0, 0], 6: [0, Math.PI], 2: [-Math.PI / 2, 0], 5: [Math.PI / 2, 0], 3: [0, -Math.PI / 2], 4: [0, Math.PI / 2] };
-    const LUDO_DICE_TILT = [-0.27, -0.23];     // at rest it leans a little, so its top and one side show
-
-    function ludoDrawPips(ctx, face, h, k) {
-        (LUDO_PIPS[face] || []).forEach(p => ludoDot(ctx, p[0] * h * 0.52, p[1] * h * 0.52, h * k, '#2a2536'));
-    }
-
-    // A real cube: `spin` runs 1 → 0 through the tumble and ends exactly on the face.
-    function ludoDrawDice(ctx, cx, cy, size, face, opts) {
-        const o = opts || {}, k = o.spin || 0, e = k * k;
-        const h = size / 2 * (o.glow ? 1 + Math.sin(ludoPulse * 4) * 0.05 : 1), rest = LUDO_FACE_ROT[face] || LUDO_FACE_ROT[1];
-        const lift = Math.abs(Math.sin(k * Math.PI * 2.5)) * k * 12;
-        const ax = rest[0] + e * ludoDiceTurns[0] * Math.PI * 2, ay = rest[1] + e * ludoDiceTurns[1] * Math.PI * 2;
-        const rx = (v, a) => [v[0], v[1] * Math.cos(a) - v[2] * Math.sin(a), v[1] * Math.sin(a) + v[2] * Math.cos(a)];
-        const ry = (v, a) => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], v[2] * Math.cos(a) - v[0] * Math.sin(a)];
-        const turn = v => rx(ry(rx(ry(v, ay), ax), LUDO_DICE_TILT[1]), LUDO_DICE_TILT[0]);
-
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + h * 1.12, h * (1.1 - lift * 0.03), h * 0.3, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0,0,0,' + (0.26 - lift * 0.012).toFixed(3) + ')';
-        ctx.fill();
-        cy -= lift;
-        [1, 2, 3, 4, 5, 6].forEach(f => {
-            const [n, u, v] = LUDO_CUBE[f].map(turn);
-            if (n[2] < 0.03) return;
-            // Lit from above, slightly left.
-            const lit = Math.max(0, Math.min(1, 0.42 + n[2] * 0.4 - n[1] * 0.34 - n[0] * 0.12)), s = h * 0.92;
-            ctx.save();
-            ctx.transform(u[0], u[1], v[0], v[1], cx + n[0] * s, cy + n[1] * s);
-            ludoBox(ctx, -s, -s, s * 2, s * 2, s * 0.16, ludoMix('#b9ad97', '#ffffff', lit * 0.75));
-            ludoBox(ctx, -s * 0.96, -s * 0.96, s * 1.92, s * 1.92, s * 0.42, ludoMix('#cfc4ae', '#ffffff', lit));
-            ludoDrawPips(ctx, f, s, f === 1 ? 0.27 : 0.19);
-            ctx.restore();
-        });
-    }
-
-    // The turn clock: a ring that runs down around the dice.
-    function ludoDrawTurnRing(ctx, cx, cy, radius) {
-        const frac = Math.max(0, ludoTurnLeft / LUDO_TURN_CLOCK), low = frac < 0.25;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(' + ludoInk + ',0.14)';
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
-        if (ludoStarted) {
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-            ctx.strokeStyle = low ? '#e5484d' : LUDO_COLORS[ludoCurrentCi()].hex;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-        }
-        ctx.restore();
-    }
-
-    // ── HUD ────────────────────────────────────────────────────────────
-    // 88 wide, so three recap dice fit between a chip and the dice's ring (centre ± 19).
-    const LUDO_CHIP_W    = 88;
-    const LUDO_CHIP_H    = 38;
-    const LUDO_CHIP_PAD  = 6;
-    const LUDO_RECAP_GAP = 6;
-    const ludoChipX = side =>
-        side === 'left' ? LUDO_CHIP_PAD : LUDO_CANVAS_W - LUDO_CHIP_W - LUDO_CHIP_PAD;
-
-    // A seat's name: online the player's, else the CPU or the colour.
-    function ludoName(ci, short) {
-        if (ludoRoom) { const s = ludoRoom.seats[ludoActive.indexOf(ci)]; return s ? s.name : ''; }
-        return !ludoIsCPUSeat(ci) ? LUDO_COLORS[ci].label : short || ludoActive.length < 3 ? 'CPU' : LUDO_COLORS[ci].label + ' CPU';
-    }
-    function ludoFit(ctx, text, w) {
-        if (ctx.measureText(text).width <= w) return text;
-        const a = Array.from(text);
-        while (a.length > 1 && ctx.measureText(a.join('') + '…').width > w) a.pop();
-        return a.join('') + '…';
-    }
-
-    // A chip's: the whole name, else the first word of it (a size down if need be), else cut.
-    function ludoFitName(ctx, name, w) {
-        const first = name.split(' ')[0];
-        if (ctx.measureText(first).width > w) ctx.font = '600 10px system-ui, sans-serif';
-        return ctx.measureText(name).width > w && ctx.measureText(first).width <= w ? first : ludoFit(ctx, name, w);
-    }
-
-    function ludoDrawChip(ctx, ci, x, y, isCurrent) {
-        const col  = LUDO_COLORS[ci], home = ludoTokensHome(ci), cy = y + LUDO_CHIP_H / 2;
-        const seat = ludoRoom ? ludoRoom.seats[ludoActive.indexOf(ci)] : null, gone = seat && seat.state === 'away';
-        ludoBox(ctx, x, y, LUDO_CHIP_W, LUDO_CHIP_H, 12, 'rgba(' + ludoInk + (isCurrent ? ',0.12)' : ',0.05)'));
-        if (isCurrent) {
-            ctx.strokeStyle = col.hex; ctx.lineWidth = 1.8;
-            ludoRoundRect(ctx, x + 0.9, y + 0.9, LUDO_CHIP_W - 1.8, LUDO_CHIP_H - 1.8, 11);
-            ctx.stroke();
-        }
-        ludoDrawPawn(ctx, x + 14, cy + 3.5, 8, col);
-
-        ctx.font = (isCurrent ? 'bold ' : '600 ') + '11px system-ui, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = 'rgba(' + ludoInk + (isCurrent ? ',1)' : ',0.72)');
-        const name = ludoFitName(ctx, ludoName(ci, true), LUDO_CHIP_W - 31), tag = seat ? '' : ludoIsCPUSeat(ci) ? ludoCpuTier : '';
-        ctx.fillText(name, x + 27, cy - 1.5);
-        if (tag) {
-            const nameW = ctx.measureText(name).width;
-            ctx.font = '8px system-ui, sans-serif';
-            ctx.fillStyle = 'rgba(' + ludoInk + ',0.6)';
-            ctx.fillText(ludoFit(ctx, tag, LUDO_CHIP_W - 36 - nameW), x + 27 + nameW + 4, cy - 1.5);
-        }
-        if (gone) {
-            ctx.font = '8.5px system-ui, sans-serif';
-            ctx.fillStyle = 'rgba(' + ludoInk + ',0.7)';
-            ctx.fillText(ludoFit(ctx, 'reconnecting…', LUDO_CHIP_W - 32), x + 27, cy + 11);
-            return;
-        }
-        for (let k = 0; k < 4; k++) ludoDot(ctx, x + 30.5 + k * 9, cy + 8.5, 3.1, k < home ? col.hex : 'rgba(' + ludoInk + ',0.2)');
-    }
-
-    // The unspent pool (bright), and the recap (dimmed).
-    function ludoDrawMiniDie(ctx, cx, cy, size, face, bright) {
-        const half = size / 2;
-        ctx.save();
-        ctx.globalAlpha = bright ? 1 : 0.7;
-        ludoBox(ctx, cx - half, cy - half, size, size, size * 0.26, bright ? '#c9bda6' : '#aba493');
-        ludoBox(ctx, cx - half, cy - half, size, size - 1.2, size * 0.26, bright ? '#ffffff' : '#e3dccd');
-        if (bright) { ctx.strokeStyle = '#ffc429'; ctx.lineWidth = 1.4; ludoRoundRect(ctx, cx - half, cy - half, size, size, size * 0.26); ctx.stroke(); }
-        ctx.translate(cx, cy - 0.5);
-        ludoDrawPips(ctx, face, half, 0.22);
-        ctx.restore();
-    }
-
-    // A row of small dice beside a seat's chip.
-    function ludoDrawDiceRow(ctx, ci, strip, faces, bright) {
-        const seat = ludoSeat(ci);
-        if (seat.strip !== strip) return;
-        const D = faces.length <= 3 ? 15 : 11, GAP = 2, w = faces.length * D + (faces.length - 1) * GAP;   // <= 50
-        const cy = (strip === 'top' ? 0 : LUDO_CANVAS_H - LUDO_STRIP_H) + LUDO_STRIP_H / 2;
-        const x0 = seat.side === 'left'
-            ? ludoChipX('left') + LUDO_CHIP_W + LUDO_RECAP_GAP
-            : ludoChipX('right') - LUDO_RECAP_GAP - w;
-        faces.forEach((f, k) => ludoDrawMiniDie(ctx, x0 + k * (D + GAP) + D / 2, cy, D, f, bright));
-    }
-
-    function ludoDrawHud(ctx) {
-        const cur = ludoCurrentCi(), over = ludoPhase === 'over', curStrip = over ? null : ludoSeat(cur).strip;
-        ['top', 'bottom'].forEach(strip => {
-            const y0 = strip === 'top' ? 0 : LUDO_CANVAS_H - LUDO_STRIP_H;
-            ludoActive.forEach(ci => {
-                const seat = ludoSeat(ci);
-                if (seat.strip === strip) ludoDrawChip(ctx, ci, ludoChipX(seat.side), y0 + (LUDO_STRIP_H - LUDO_CHIP_H) / 2, ci === cur && !over);
-            });
-            if (ludoRecap && ludoRecap.faces.length && ludoIsActive(ludoRecap.ci)) ludoDrawDiceRow(ctx, ludoRecap.ci, strip, ludoRecap.faces.slice(-4), false);
-            if (ludoStarted && !over && ludoPool.length) ludoDrawDiceRow(ctx, cur, strip, ludoPool, true);
-            if (strip === curStrip) {
-                const cx = LUDO_CANVAS_W / 2, cy = y0 + LUDO_STRIP_H / 2;
-                ludoDrawTurnRing(ctx, cx, cy, 18.5);
-                ludoDrawDice(ctx, cx, cy, 21, ludoPhase === 'rolling' ? ludoDiceTo : ludoDiceFace, {
-                    glow: ludoPhase === 'awaitRoll' && ludoMine(cur),
-                    spin: ludoPhase === 'rolling' ? ludoDiceSpin / LUDO_DICE_MS : 0,
-                });
-            }
-        });
-        // Online: what each player just said, by their chip.
-        ludoActive.forEach(ci => {
-            const said = ludoRoom && ludoNet.said[ci];
-            if (!said || Date.now() - said.at > 4000) return;
-            const seat = ludoSeat(ci), top = seat.strip === 'top';
-            ctx.font = '600 12px system-ui, sans-serif';
-            const text = ludoFit(ctx, said.text, LUDO_CANVAS_W / 2 - 32), w = ctx.measureText(text).width + 18, x = seat.side === 'left' ? 10 : LUDO_CANVAS_W - 10 - w, y = top ? LUDO_STRIP_H - 6 : LUDO_CANVAS_H - LUDO_STRIP_H - 18;
-            ctx.save();
-            ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 6;
-            ludoBox(ctx, x, y, w, 24, 12, '#ffffff');
-            ctx.restore();
-            ctx.fillStyle = '#2a2536'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(text, x + w / 2, y + 12.5);
-        });
-    }
-
-    function ludoDrawBanner(ctx) {
-        if (!ludoBanner) return;
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, ludoBanner.ttl / 260);
-        ctx.font = 'bold 13px system-ui, sans-serif';
-        const text = ludoFit(ctx, ludoBanner.text, LUDO_CANVAS_W - 60), w = ctx.measureText(text).width + 32, x = (LUDO_CANVAS_W - w) / 2, y = LUDO_CANVAS_H / 2 - 17;
-        ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2;
-        ludoBox(ctx, x, y, w, 34, 17, ludoBanner.tone === 'bad' ? '#a12a26' : ludoBanner.tone === 'good' ? '#1b6b3d' : '#2a2536');
-        ctx.shadowColor = 'transparent';
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, LUDO_CANVAS_W / 2, y + 17.5);
-        ctx.restore();
-    }
-
-    // A card over the dimmed board: the start screen and the standings.
-    function ludoCard(ctx, w, h) {
-        const x = (LUDO_CANVAS_W - w) / 2, y = LUDO_BOARD_Y + (LUDO_BOARD - h) / 2;
-        ludoBox(ctx, LUDO_BOARD_X - 8, LUDO_BOARD_Y - 8, LUDO_BOARD + 16, LUDO_BOARD + 18, 18, 'rgba(28,23,40,0.55)');
-        ludoBox(ctx, x, y + 2, w, h, 16, LUDO_IVORY_EDGE);
-        ludoBox(ctx, x, y, w, h, 16, LUDO_PAPER);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        return { x, y };
-    }
-
-    function ludoDrawIdle(ctx) {
-        if (ludoStarted) return;
-        ctx.save();
-        const { y } = ludoCard(ctx, 184, 92), cx = LUDO_CANVAS_W / 2;
-        LUDO_COLORS.forEach((c, i) => { if (ludoIsActive(i)) ludoDrawPawn(ctx, cx + (ludoActive.indexOf(i) - (ludoActive.length - 1) / 2) * 24, y + 27, 8.5, c); });
-        ctx.fillStyle = '#2a2536';
-        ctx.font = 'bold 15px system-ui, sans-serif';
-        ctx.fillText(LUDO_MODE_LABEL[ludoMode], cx, y + 52);
-        ctx.font = '11.5px system-ui, sans-serif';
-        ctx.fillStyle = '#6b6353';
-        ctx.fillText('Tap the board to play', cx, y + 72);
-        ctx.restore();
-    }
-
-    function ludoDrawGameOver(ctx) {
-        if (ludoPhase !== 'over') return;
-        const order = ludoStandings(), w = 212, h = 72 + order.length * 24;
-        ctx.save();
-        const { x, y } = ludoCard(ctx, w, h);
-        ctx.font = 'bold 15px system-ui, sans-serif';
-        ctx.fillStyle = '#2a2536';
-        ludoIconText(ctx, 'trophy', ludoFit(ctx, ludoName(order[0]), 120) + ' wins', x + w / 2, y + 24, 18);
-        order.forEach((ci, k) => {
-            const ry = y + 53 + k * 24;
-            if (ludoMine(ci) && (ludoRoom || ludoVsCPU())) ludoBox(ctx, x + 10, ry - 11, w - 20, 22, 8, LUDO_IVORY);
-            ludoDrawPawn(ctx, x + 40, ry + 2.5, 6.5, LUDO_COLORS[ci]);
-            ctx.font = '600 11.5px system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#6b6353';
-            ctx.fillText(String(k + 1), x + 19, ry);
-            ctx.fillStyle = '#2a2536';
-            const at = ludoTokensHome(ci) + '/4 home';
-            ctx.fillText(ludoFit(ctx, ludoName(ci), w - 80 - ctx.measureText(at).width), x + 54, ry);
-            ctx.textAlign = 'right';
-            ctx.fillStyle = '#6b6353';
-            ctx.fillText(at, x + w - 18, ry);
-        });
-        ctx.textAlign = 'center';
-        ctx.font = '11.5px system-ui, sans-serif';
-        ctx.fillStyle = '#6b6353';
-        ctx.fillText(ludoFit(ctx, ludoNetAgainText() || 'Tap to play again', w - 28), x + w / 2, y + h - 17);
-        ctx.restore();
-    }
-
-    function ludoRender() {
-        const canvas = ludoCanvasEl || document.getElementById('ludo-canvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-
-        // Drawn in 344×416 space; the backing store (2×, or 4× in Max) sets the scale.
-        const s = (canvas.width || LUDO_CANVAS_W) / LUDO_CANVAS_W;
-        ctx.setTransform(s, 0, 0, s, 0, 0);
-
-        ctx.clearRect(0, 0, LUDO_CANVAS_W, LUDO_CANVAS_H);
-        ludoDrawBoard(ctx);
-        ludoDrawTurnGlow(ctx);
-        ludoDrawTokens(ctx);
-        ludoDrawPopover(ctx);
-        ludoDrawHud(ctx);
-        ludoDrawIdle(ctx);
-        ludoDrawGameOver(ctx);
-        ludoDrawFx(ctx);
-        ludoDrawBanner(ctx);
-    }
-
-    // ── Turn orchestration ─────────────────────────────────────────────
-    function ludoSay(text, tone, ms) {
-        ludoBanner = { text, tone: tone || 'info', ttl: ms || 900 };
-    }
-
-    // Starts a turn, or a follow-up roll after a 6 or a capture.
-    function ludoBeginTurn() {
-        if (ludoPhase === 'over') return;
-        ludoPhase    = 'awaitRoll';
-        ludoTurnLeft = LUDO_TURN_CLOCK;
-        ludoLegal    = [];
-        ludoHop      = null;
-        ludoPopover  = null;
-        updateLudoScoreboard();
-        if (ludoIsCPUSeat(ludoCurrentCi())) ludoAfter(LUDO_CPU_THINK_MS, () => ludoDoRoll());
-    }
-
-    // The CPU spends the pool greedily; a player's only option is played for them (online, on every tab).
-    function ludoAwaitMove(moves) {
-        ludoLegal   = moves;
-        ludoPhase   = 'awaitMove';
-        ludoPopover = null;
-
-        const ci = ludoCurrentCi();
-        if (ludoIsCPUSeat(ci)) {
-            ludoAfter(LUDO_CPU_THINK_MS, () => {
-                const m = ludoAIChooseMove(ci, ludoLegal, ludoCpuTier);
-                if (m) ludoPlayMove(m);
-            });
-        } else if (ludoLegal.length === 1) {
-            ludoAfter(LUDO_AUTOPLAY_MS, () => {
-                if (ludoPhase === 'awaitMove' && ludoLegal.length === 1) ludoPlayMove(ludoLegal[0]);
-            });
-        }
-    }
-
-    // `face`: online, the server's roll.
-    function ludoDoRoll(face) {
-        if (ludoPhase !== 'awaitRoll') return;
-        ludoDiceTo = face || ludoRollDice();
-        ludoDiceTurns = [1, 2].map(() => (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 2)));
-        ludoSfx('dice');
-        ludoRecap = null;                 // last turn's dice clear as the new roll starts
-        ludoPhase = 'rolling';
-        ludoDiceSpin = LUDO_DICE_MS;
-    }
-
-    function ludoSettleRoll() {
-        const ci = ludoCurrentCi();
-        ludoDiceFace = ludoDiceTo || ludoRollDice();
-        ludoDiceTo = 0;
-        if (!ludoRoom) ludoLogRoll(ci, ludoDiceFace);          // audit trail; see ludoDiceStats
-        const res = ludoRegisterRoll(ci, ludoDiceFace);
-
-        if (res.voided) {
-            ludoSfx('foul');
-            ludoSay('Three sixes — turn lost', 'bad', LUDO_PASS_MS);
-            ludoAfter(LUDO_PASS_MS, ludoBeginTurn);
-            return;
-        }
-        // A 6 banks a die and hands the dice straight back.
-        if (res.rollAgain) {
-            ludoSay('Six — roll again', 'good', 700);
-            ludoBeginTurn();
-            return;
-        }
-        if (res.passed) {
-            const stuck = ludoTokens.filter(t => t.ci === ci).every(t => t.inBase || t.home);
-            // The turn has already passed, so its faces are in the recap.
-            const faces = (ludoRecap && ludoRecap.ci === ci && ludoRecap.faces.length)
-                ? ludoRecap.faces : [ludoDiceFace];
-            const rolled = faces.slice(-LUDO_MAX_DICE).join(', ');
-            ludoSay(stuck && ludoDiceFace !== 6
-                ? `Rolled ${rolled} — need a 6`
-                : `Rolled ${rolled} — no moves`, 'info', LUDO_PASS_MS);
-            ludoAfter(LUDO_PASS_MS, ludoBeginTurn);
-            return;
-        }
-        ludoAwaitMove(res.moves);
-    }
-
-    function ludoPlayMove(move) {
-        if (ludoPhase !== 'awaitMove') return;
-        ludoClearPending();
-        const path = [];
-        if (move.release) path.push(0);
-        else for (let s = move.from + 1; s <= move.to; s++) path.push(s);
-
-        ludoPhase   = 'moving';
-        ludoLegal   = [];
-        ludoPopover = null;
-        ludoHop     = { move, path, idx: 0, t: 0 };
-    }
-
-    function ludoCompleteMove() {
-        const move = ludoHop.move;
-        ludoHop = null;
-
-        const at     = ludoPosForStep(move.token.ci, move.token.i, move.to), T = LUDO_COLORS[move.token.ci];
-        const taken  = move.captures.map(t => ({ t, p: ludoRenderPos.get(t) || ludoTokenXY(t) }));
-        const result = ludoApplyMove(move);        // also spends move.value
-        const after  = ludoFinishMove(result);
-        if (result.captured) {
-            if (!ludoCalm()) taken.forEach(c => ludoFly.set(c.t, { x: c.p.x, y: c.p.y, t: 0 }));
-            ludoBurst(at.x, at.y, [T.hex, T.lite, LUDO_COLORS[taken[0].t.ci].hex, '#ffffff'], 20, 95);
-            ludoSfx('capture');
-        } else if (result.finished) { ludoBurst(at.x, at.y, [T.hex, T.lite, '#ffc429'], 24, 80); ludoSfx('home'); }
-
-        if (after.gameOver) {
-            ludoPhase = 'over';
-            ludoOverAt = Date.now();
-            ludoConfetti([0, 1, 2, 3].map(i => LUDO_COLORS[i].hex));
-            endLudoGame();
-            updateLudoScoreboard();
-            return;
-        }
-        if (result.captured)      ludoSay(after.extraRoll ? 'Captured — roll again' : 'Captured!', 'good', 850);
-        else if (result.finished) ludoSay(after.extraRoll ? 'Home — roll again' : 'Home!', 'good', 850);
-
-        // Still holding dice: keep spending without re-rolling.
-        if (after.continueTurn) { ludoAwaitMove(after.moves); updateLudoScoreboard(); return; }
-        ludoBeginTurn();
-    }
-
-    // Clock expiry: roll for them, or play the scorer's pick.
-    function ludoTimeout() {
-        if (ludoPhase === 'awaitRoll') { ludoSay('Time — rolling', 'info', 700); ludoDoRoll(); return; }
-        if (ludoPhase === 'awaitMove') {
-            const m = ludoAIChooseMove(ludoCurrentCi(), ludoLegal, 'normal');
-            ludoSay('Time — auto-move', 'info', 700);
-            if (m) ludoPlayMove(m);
-        }
-    }
-
-    // ── Loop ───────────────────────────────────────────────────────────
-    function ludoUpdate(dt) {
-        ludoPulse += dt / 1000;
-        ludoStepFx(dt);
-
-        if (ludoBanner) {
-            ludoBanner.ttl -= dt;
-            if (ludoBanner.ttl <= 0) ludoBanner = null;
-        }
-        if (ludoPending) {
-            ludoPending.ms -= dt;
-            if (ludoPending.ms <= 0) {
-                const fn = ludoPending.fn;
-                ludoPending = null;
-                fn();
-            }
-        }
-        if (ludoDiceSpin > 0) {
-            ludoDiceSpin -= dt;
-            if (ludoDiceSpin <= 0) { ludoDiceSpin = 0; ludoSettleRoll(); }
-        }
-        if (ludoHop) {
-            ludoHop.t += dt;
-            while (ludoHop && ludoHop.t >= LUDO_HOP_MS) {
-                ludoHop.t -= LUDO_HOP_MS;
-                ludoHop.idx++;
-                ludoSfx('hop', ludoHop.idx / ludoHop.path.length);
-                if (ludoHop.idx >= ludoHop.path.length) { ludoCompleteMove(); break; }
-            }
-        }
-        if (ludoRoom) ludoNetTick(dt);
-        if ((ludoPhase === 'awaitRoll' || ludoPhase === 'awaitMove') && ludoStarted) {
-            ludoTurnLeft -= dt / 1000;
-            if (ludoTurnLeft <= 0) {
-                if (ludoRoom) ludoTurnLeft = 0;          // ludoNetTick acts on it
-                else { ludoTurnLeft = LUDO_TURN_CLOCK; ludoTimeout(); }
-            }
-        }
-    }
-
-    // Full rate only while something moves: 30 fps for the glow and the clock, a slow tick when still.
-    function ludoLoop(now) {
-        ludoAnimFrame = requestAnimationFrame(ludoLoop);
-        const moving = ludoHop || ludoDiceSpin > 0 || ludoFx.length || ludoFly.size || ludoBanner;
-        const interval = moving ? ((typeof getFrameInterval === 'function') ? getFrameInterval() : 1000 / 60) : !ludoStarted || ludoPhase === 'over' ? 300 : 32;
-        const elapsed = now - ludoLastFrame;
-        if (elapsed < interval) return;
-        ludoLastFrame = now;
-        if (Date.now() - ludoInkAt > 2000) ludoReadInk();      // a theme change
-        if (ludoRoom) ludoNetCatchUp();
-        ludoUpdate(Math.min(elapsed, 100));
-        ludoRender();
-        ludoMenuSync();
-    }
-
-    // ── Input ──────────────────────────────────────────────────────────
-    // Scaled: the canvas is laid out at width:100%.
-    function ludoEventXY(e) {
-        const canvas = ludoCanvasEl || document.getElementById('ludo-canvas');
-        if (!canvas) return null;
-        const rect = canvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return null;
-        const src = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
-        return {
-            x: (src.clientX - rect.left) * (LUDO_CANVAS_W / rect.width),
-            y: (src.clientY - rect.top)  * (LUDO_CANVAS_H / rect.height),
-        };
-    }
-
-    function ludoDiceHit(p) {
-        if (ludoPhase === 'over') return false;
-        const seat = ludoSeat(ludoCurrentCi());
-        const cy = seat.strip === 'top'
-            ? LUDO_STRIP_H / 2
-            : LUDO_CANVAS_H - LUDO_STRIP_H / 2;
-        return Math.abs(p.x - LUDO_CANVAS_W / 2) <= 22 && Math.abs(p.y - cy) <= 22;
-    }
-
-    const ludoChoose = m => { if (ludoRoom) ludoNetSend('move', { i: m.token.i, v: m.value }); else ludoPlayMove(m); };
-
-    function handleLudoPointerDown(e) {
-        const p = ludoEventXY(e);
-        if (!p) return;
-        if (!ludoStarted || ludoPhase === 'over') {
-            // The card's tap; a moment's pause so the winning move's tap cannot restart it.
-            if (e.preventDefault) e.preventDefault();
-            if (!ludoStarted || Date.now() - ludoOverAt > 900) startLudoGame();
-            return;
-        }
-        const ci = ludoCurrentCi();
-        if (!ludoMine(ci)) return;                   // hands off during another seat's turn
-
-        if (ludoPhase === 'awaitRoll' && ludoDiceHit(p)) {
-            if (e.preventDefault) e.preventDefault();
-            if (ludoRoom) { ludoNetSend('roll'); return; }
-            ludoClearPending();
-            ludoDoRoll();
-            return;
-        }
-        // Online, an only move plays itself on every tab.
-        if (ludoPhase !== 'awaitMove' || (ludoRoom && ludoLegal.length < 2)) return;
-
-        // An open popover owns the next tap: either it picks a die, or it closes.
-        if (ludoPopover) {
-            const L = ludoPopoverLayout();
-            const r = LUDO_POP_D / 2 + 3;
-            const hit = L && L.cells.filter(c =>
-                Math.abs(p.x - c.x) <= r && Math.abs(p.y - c.y) <= r)[0];
-            const token = ludoPopover.token;
-            ludoPopover = null;
-            if (hit) {
-                const m = ludoLegal.filter(x => x.token === token && x.value === hit.value)[0];
-                if (m) { if (e.preventDefault) e.preventDefault(); ludoChoose(m); }
-                return;
-            }
-            // fall through — a tap outside dismisses, and may select another token
-        }
-
-        // Nearest movable token within a cell's reach wins, so near-misses still register.
-        let best = null, bestD = 15 * 15;
-        ludoLegal.forEach(m => {
-            const rp = ludoRenderPos.get(m.token);
-            if (!rp) return;
-            const d = (rp.x - p.x) * (rp.x - p.x) + (rp.y - p.y) * (rp.y - p.y);
-            if (d < bestD) { bestD = d; best = m.token; }
-        });
-        if (!best) return;
-        if (e.preventDefault) e.preventDefault();
-
-        // One playable die for this token → just move. More than one → ask.
-        const values = ludoValuesForToken(best.ci, best);
-        if (values.length <= 1) {
-            const m = ludoLegal.filter(x => x.token === best)[0];
-            if (m) ludoChoose(m);
-        } else {
-            ludoPopover = { token: best };
-        }
-    }
-
-    // ── Host panel glue ────────────────────────────────────────────────
-    // The header's scoreboard. Called at state changes only: it writes to the DOM.
-    const LUDO_TIER_ICON = { easy: 'easy', normal: 'normal', hard: 'hard' };
-    // The host's colour icons (attIcon / attIconText); the standalone harness has none and shows text.
-    const ludoIco = id => typeof attIcon === 'function' ? attIcon(id) + ' ' : '';
-    function ludoIconText(ctx, id, text, x, y, n) {
-        if (typeof attIconText === 'function') attIconText(ctx, id, text, x, y, n); else ctx.fillText(text, x, y);
-    }
-
-    let ludoInkAt = 0;
-    function ludoReadInk() {
-        ludoInkAt = Date.now();
-        const rgb = ludoCanvasEl && typeof getComputedStyle === 'function' ? /(\d+)[, ]+(\d+)[, ]+(\d+)/.exec(getComputedStyle(ludoCanvasEl).color || '') : null;
-        if (rgb) ludoInk = rgb.slice(1, 4).join();
-    }
-    function updateLudoScoreboard() {
-        const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; return el; };
-        ludoReadInk();
-        set('ludo-mode-btn', ludoIco('swap') + LUDO_MODE_LABEL[ludoMode]);
-        const tier = LUDO_TIER_ICON[ludoCpuTier] ? ludoCpuTier : 'normal', tierEl = set('ludo-tier-label', ludoIco(LUDO_TIER_ICON[tier]) + tier);
-        if (tierEl) tierEl.style.display = ludoVsCPU() ? '' : 'none';
-        set('ludo-home-label', ludoIco('home') + ludoTokensHome(ludoMe()) + '/4');
-        const turnEl = document.getElementById('ludo-turn-label');
-        if (!turnEl) return;
-        const cut = ci => { const a = Array.from(ludoName(ci)); return a.length > 10 ? a.slice(0, 9).join('') + '…' : a.join(''); };
-        turnEl.textContent = ludoPhase === 'over' ? cut(ludoStandings()[0]) + ' wins!' : !ludoStarted ? 'Press Play'
-            : ludoMine(ludoCurrentCi()) && (ludoRoom || ludoVsCPU()) ? 'Your turn' : 'Turn: ' + cut(ludoCurrentCi());
-    }
-
-    // ⛶ Max: the whole panel (board, menu, buttons) moves into the host's modal, theme tokens and all.
-    let ludoMaximized = false, ludoOverAt = 0;
-    const LUDO_SCALE = 2, LUDO_MAX_SCALE = 4;
-    function ludoSizeCanvas(k) { if (ludoCanvasEl) { ludoCanvasEl.width = LUDO_CANVAS_W * k; ludoCanvasEl.height = LUDO_CANVAS_H * k; } }
-    function toggleLudoMaximize() {
-        const root = document.getElementById('ludo-root');
-        if (typeof toggleGameMaxModal !== 'function' || !root) return;
-        ludoMaximized = toggleGameMaxModal({
-            canvasId: 'ludo-root', title: 'Ludo', panelClass: 'ludo-max', onToggle: toggleLudoMaximize,
-            build: panel => {
-                const cs = getComputedStyle(root), hold = document.createElement('div');
-                panel.style.fontFamily = cs.fontFamily;
-                ['panel', 'border', 'text', 'muted', 'accent', 'on-accent', 'ink', 'inner', 'inner-b', 'danger'].forEach(k => panel.style.setProperty('--att-' + k, cs.getPropertyValue('--att-' + k)));
-                hold.id = 'ludo-hold'; hold.style.height = root.offsetHeight + 'px';
-                root.parentNode.insertBefore(hold, root);
-                panel.appendChild(root);
-                ludoSizeCanvas(LUDO_MAX_SCALE);
-            },
-            unbuild: () => {
-                const hold = document.getElementById('ludo-hold');
-                if (hold) { hold.parentNode.insertBefore(root, hold); hold.parentNode.removeChild(hold); }
-                ludoSizeCanvas(LUDO_SCALE);
-            },
-        });
-        const btn = document.getElementById('ludo-max-btn');
-        if (btn) btn.textContent = ludoMaximized ? '✕ Close' : '⛶ Max';
-        updateLudoScoreboard();
-        ludoRender();
-    }
-
-    // ── Dice audit log ─────────────────────────────────────────────────
-    // Every settled offline roll per colour, so the die can be audited from real play.
-    function ludoLogRoll(ci, face) {
-        try {
-            const log = JSON.parse(localStorage.getItem('ludoDiceLog') || '{}');
-            if (!log[ci]) log[ci] = [0, 0, 0, 0, 0, 0, 0];
-            log[ci][face]++;
-            localStorage.setItem('ludoDiceLog', JSON.stringify(log));
-        } catch (err) { /* quota or private mode — auditing is strictly optional */ }
-    }
-
-    // One row per colour: its rolls, and each face as a percentage.
-    function ludoDiceStats() {
-        let log = {};
-        try { log = JSON.parse(localStorage.getItem('ludoDiceLog') || '{}'); } catch (err) { /* ignore */ }
-        const out = {};
-        Object.keys(log).forEach(ci => {
-            const row = log[ci];
-            const n = row.reduce((a, b) => a + b, 0);
-            if (!n) return;
-            const col = LUDO_COLORS[ci];
-            const p = f => (100 * row[f] / n).toFixed(1) + '%';
-            out[(col ? col.label : 'seat ' + ci) + (ludoIsCPUSeat(Number(ci)) ? ' (CPU)' : '')] = {
-                rolls: n,
-                '1': p(1), '2': p(2), '3': p(3), '4': p(4), '5': p(5), '6': p(6),
-            };
-        });
-        return out;
-    }
-
-    // One line of six rates, for ⚙️.
-    function ludoDiceSummary() {
-        let log = {};
-        try { log = JSON.parse(localStorage.getItem('ludoDiceLog') || '{}'); } catch (err) { /* ignore */ }
-        const parts = Object.keys(log).map(ci => {
-            const row = log[ci] || [];
-            const n = row.reduce((a, b) => a + b, 0);
-            if (!n) return null;
-            const col = LUDO_COLORS[ci];
-            const who = Number(ci) === LUDO_HUMAN_CI ? 'you' : (col ? col.label.toLowerCase() : 'seat ' + ci);
-            return `${who} ${(100 * row[6] / n).toFixed(1)}% (${n})`;
-        }).filter(Boolean);
-        return parts.length ? parts.join(' · ') : 'no rolls recorded yet';
-    }
-
-    function ludoDiceReset() {
-        try { localStorage.removeItem('ludoDiceLog'); } catch (err) { /* ignore */ }
-        return 'dice log cleared';
-    }
-
-    // ── Lifecycle ──────────────────────────────────────────────────────
-    function ludoLoadWins() {
-        try { return parseInt(localStorage.getItem('ludoGamesWon') || '0', 10) || 0; }
-        catch (err) { return 0; }
-    }
-    function ludoSaveWins(n) {
-        try { localStorage.setItem('ludoGamesWon', String(n)); } catch (err) { /* quota */ }
-    }
-    function ludoLoadRecord() {
-        try {
-            return JSON.parse(localStorage.getItem('ludoRecord') || 'null') || { wins: 0, losses: 0 };
-        } catch (err) { return { wins: 0, losses: 0 }; }
-    }
-    function ludoSaveRecord(rec) {
-        try { localStorage.setItem('ludoRecord', JSON.stringify(rec)); } catch (err) { /* quota */ }
-    }
-
-    // Wins by the tier locked at match start. Never seeded from ludoGamesWon: older wins have no known tier.
-    function ludoLoadWinsByTier() {
-        const out = { easy: 0, normal: 0, hard: 0 };
-        try {
-            const raw = JSON.parse(localStorage.getItem('ludoWinsByTier') || 'null');
-            if (raw && typeof raw === 'object') {
-                LUDO_TIERS.forEach(t => { out[t] = parseInt(raw[t], 10) || 0; });
-            }
-        } catch (err) { /* corrupt storage reads as no wins, never as a throw */ }
-        return out;
-    }
-    function ludoSaveWinsByTier(byTier) {
-        try { localStorage.setItem('ludoWinsByTier', JSON.stringify(byTier)); }
-        catch (err) { /* quota */ }
-    }
-    function ludoRecordTierWin(tier) {
-        if (LUDO_TIERS.indexOf(tier) === -1) return;
-        const byTier = ludoLoadWinsByTier();
-        byTier[tier]++;
-        ludoSaveWinsByTier(byTier);
-    }
-    // Online games won and lost: { wins, losses }.
-    function ludoLoadNetRecord() {
-        try { return JSON.parse(localStorage.getItem('ludoNetRecord') || 'null') || { wins: 0, losses: 0 }; }
-        catch (err) { return { wins: 0, losses: 0 }; }
-    }
-    function ludoTierWins(tier) { return (tier === 'online' ? ludoLoadNetRecord().wins : ludoLoadWinsByTier()[tier]) || 0; }
-
-    // Pays once (ludoAwarded; online, also once across a reload: ludoNetOnce).
-    function endLudoGame() {
-        if (ludoAwarded) return;
-        ludoAwarded = true;
-        ludoGameOver = true;
-
-        const order   = ludoStandings();
-        const me      = ludoMe();
-        const place   = order.indexOf(me);
-        const vsCPU   = ludoVsCPU(), online = !!ludoRoom;
-        const home    = ludoTokensHome(me);
-        const caps    = (ludoStats[me] && ludoStats[me].captures) || 0;
-        const lost    = (ludoStats[me] && ludoStats[me].lost) || 0;
-        const won     = place === 0;
-        const bigBoard = ludoActive.length >= 3;
-
-        if (online) {
-            ludoNetVerdict();
-            if (!ludoNetOnce()) return 0;
-            const rec = ludoLoadNetRecord();
-            rec[won ? 'wins' : 'losses']++;
-            try { localStorage.setItem('ludoNetRecord', JSON.stringify(rec)); } catch (err) { /* quota */ }
-        }
-        if (online || vsCPU) ludoSfx(won ? 'win' : 'lose'); else ludoSfx('win');
-        if (vsCPU) {
-            const rec = ludoLoadRecord();
-            if (won) {
-                rec.wins++;
-                ludoSaveWins(ludoLoadWins() + 1);
-                ludoRecordTierWin(ludoCpuTier);
-            }
-            else rec.losses++;
-            ludoSaveRecord(rec);
-        }
-
-        let xp;
-        if (!vsCPU && !online) {
-            xp = 20;                                    // hot-seat: nothing to beat
-        } else {
-            const mult = online ? 1 : { easy: 0.6, normal: 1.0, hard: 1.35 }[ludoCpuTier] || 1;
-            xp = (won ? 90 : place === 1 && bigBoard ? 40 : 15)
-               + Math.min(32, home * 8)
-               + Math.min(18, caps * 3);
-            xp = Math.round(xp * mult * (bigBoard ? 1.15 : 1));
-        }
-        xp = Math.max(0, Math.min(300, xp));
-
-        if (typeof awardGameXP === 'function') {
-            awardGameXP('ludo', {
-                won, placement: place + 1, players: ludoActive.length,
-                tokensHome: home, captures: caps, tokensLost: lost,
-                tier: ludoCpuTier, vsCPU, online, xp,
-                gamesWon: ludoLoadWins(),
-            });
-        }
-        if (typeof refreshGameScoreBtn === 'function') refreshGameScoreBtn('ludo');
-        return xp;
-    }
-
-    function initLudoGame() {
-        ludoCanvasEl = document.getElementById('ludo-canvas');
-        if (!ludoCanvasEl) return;
-        ludoSizeCanvas(LUDO_SCALE);
-        ludoCanvasEl.addEventListener('mousedown', handleLudoPointerDown);
-        ludoCanvasEl.addEventListener('touchstart', handleLudoPointerDown, { passive: false });
-        ludoMenuBind();
-        ludoNetInit();
-        // An online game kept running while another panel was up.
-        if (!ludoRoom) {
-            const P = typeof userPreferences === 'object' && userPreferences ? userPreferences : {};
-            ludoSetMode(LUDO_MODE_COLORS[P.ludoLastMode] && ludoMode === 'cpu2' ? P.ludoLastMode : ludoMode);
-            ludoCpuTier = ludoDifficultyTier(ludoLoadRecord());
-            ludoStarted = false;
-            ludoPhase   = 'idle';
-        }
-        updateLudoScoreboard();
-        if (!ludoAnimFrame) { ludoLastFrame = 0; ludoAnimFrame = requestAnimationFrame(ludoLoop); }
-    }
-
-    // The board cleared, whatever the mode.
-    function ludoClearBoard() {
-        ludoClearPending();
-        ludoResetTokens();
-        ludoStarted  = false;
-        ludoAwarded  = false;
-        ludoPhase    = 'idle';
-        ludoTurn     = 0;
-        ludoFx       = [];
-        ludoFly.clear();
-        ludoDiceTo   = 0;
-        ludoHop      = null;
-        ludoLegal    = [];
-        ludoBanner   = null;
-        ludoDiceSpin = 0;
-        ludoDiceFace = 1;
-        ludoTurnLeft = LUDO_TURN_CLOCK;
-        ludoPopover  = null;
-    }
-
-    // Reset and Escape leave an online game alone; its way out is the menu.
-    function resetLudoGame() {
-        if (ludoRoom && !ludoRoom.closed) { ludoMenuOpen(true); return; }
-        if (ludoRoom) { ludoRoom = null; ludoSetMode('cpu2'); }
-        ludoClearBoard();
-        ludoCpuTier = ludoDifficultyTier(ludoLoadRecord());
-        updateLudoScoreboard();
-        ludoRender();
-    }
-
-    function startLudoGame() {
-        if (ludoRoom && !ludoRoom.closed) { ludoNetAgain(); return; }
-        ludoMenuOpen(false);
-        // A finished match resets first, so ▶ Play cannot pay it again.
-        if (ludoGameOver || ludoPhase === 'over' || ludoAwarded) resetLudoGame();
-        if (ludoStarted && ludoPhase !== 'idle') return;
-        ludoResetTokens();
-        ludoAwarded = false;
-        ludoCpuTier = ludoDifficultyTier(ludoLoadRecord());
-        ludoStarted = true;
-        ludoTurn    = 0;
-        ludoBeginTurn();
-    }
-
-    function cleanupLudoGame() {
-        // Max first: it holds the panel.
-        if (ludoMaximized) toggleLudoMaximize();
-        if (ludoAnimFrame) { cancelAnimationFrame(ludoAnimFrame); ludoAnimFrame = null; }
-        if (!ludoRoom) ludoClearPending();                 // an online game goes on from where it is
-        if (ludoCanvasEl) {
-            ludoCanvasEl.removeEventListener('mousedown', handleLudoPointerDown);
-            ludoCanvasEl.removeEventListener('touchstart', handleLudoPointerDown);
-        }
-        ludoCanvasEl = null;
-        ludoPopover  = null;
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // LUDO — online tables and the game menu
-    // ═══════════════════════════════════════════════════════════════════
-    // Over Pool's connection (poolNet) to mp-server/ludo.js. The server rolls the dice and keeps one
-    // ordered log per game; every tab, the player's own included, moves only by playing that log
-    // through ludo-core's rules. An entry that is not legal where it lands is skipped by all alike.
-
-    const ludoNet = {
-        tables: null,            // open tables: [{ id, host, size, names, rules }]; null: not told yet
-        table: null,             // ours, waiting or playing: { id, n, live, size, host, you, seats, rules }
-        log: [], at: 0,          // this game's entries { s, m }, and how many are played here
-        sent: -1, wait: 0,       // the log length our last input was for; ms with nothing to play
-        said: {}, note: '', rev: 0,
-        ff: false,               // catching up: no sound, no particles
-    };
-    const ludoMe = () => (ludoRoom ? ludoActive[ludoRoom.you] : LUDO_HUMAN_CI);
-    const ludoMine = ci => (ludoRoom ? ci === ludoMe() : !ludoIsCPUSeat(ci));
-    const ludoNetUp = () => typeof poolNet === 'object' && poolNet.state === 'open';
-    const ludoNetRaw = (a, m) => { if (ludoNetUp()) poolNetRaw(Object.assign({ t: 'ludo', a }, m)); };
-    // Filed once per browser, a reload's replay included.
-    const ludoNetOnce = () => typeof poolNetMarkAwarded !== 'function' || poolNetMarkAwarded('ludo-' + ludoRoom.id, ludoRoom.n);
-
-    function ludoNetInit() {
-        if (typeof poolNet !== 'object') return;
-        poolNet.on.ludo = ludoNetOn;
-        if (ludoNetUp()) ludoNetRaw('sync');
-        else if (userPreferences.poolNetAuto && userPreferences.poolNetServer && poolNet.state === 'off' && !poolNet.wanted) poolNetConnect(userPreferences.poolNetServer);
-    }
-
-    function ludoNetOn(m) {
-        const N = ludoNet, T = N.table;
-        N.rev++;
-        switch (m.a) {
-        case 'tables': {
-            N.tables = m.list || [];
-            if (T && m.you !== T.id) ludoNetClosed('gone');
-            const btn = document.getElementById('ludo-mode-btn');
-            if (btn && btn.classList) btn.classList.toggle('has-table', !N.table && N.tables.length > 0);
-            break;
-        }
-        case 'table': {
-            const fresh = m.live && !(ludoRoom && !ludoRoom.closed && ludoRoom.id === m.id && ludoRoom.n === m.n);
-            N.table = m; N.sent = -1; N.note = '';
-            if (!m.live) break;
-            poolNet.hold = true;
-            ludoRoom = m; N.log = m.log || [];
-            if (fresh) ludoNetBegin(); else updateLudoScoreboard();
-            break;
-        }
-        case 'seats':
-            if (T) { T.seats = m.seats; T.host = m.host; updateLudoScoreboard(); }
-            break;
-        case 'log':
-            if (T && m.i === N.log.length) N.log.push({ s: m.s, m: m.m });
-            break;
-        case 'say':
-            if (T && T.live) N.said[ludoActive[m.s]] = { text: m.text, at: Date.now() };
-            break;
-        case 'closed': ludoNetClosed(m.reason); break;
-        case 'note': N.note = m.msg || ''; break;
-        }
-        ludoMenuSync();
-    }
-
-    function ludoNetBegin() {
-        const N = ludoNet;
-        ludoMode = 'net';
-        ludoActive = LUDO_MODE_COLORS['pvp' + ludoRoom.size].slice();
-        ludoClearBoard();
-        N.at = 0; N.wait = 0; N.said = {};
-        ludoStarted = true;
-        ludoMenuOpen(false);
-        ludoBeginTurn();
-        if (!N.log.length) ludoSay(ludoMine(ludoCurrentCi()) ? 'You start' : ludoName(ludoCurrentCi()) + ' starts', 'info', 1400);
-    }
-
-    // The table is over: everyone else left (a live game is ours), or the server lost it.
-    function ludoNetClosed(reason) {
-        const N = ludoNet, live = ludoRoom && ludoStarted && ludoPhase !== 'over';
-        N.table = null; N.said = {};
-        if (typeof poolNet === 'object') poolNet.hold = false;
-        if (!ludoRoom) return;
-        ludoRoom.closed = true;
-        if (!live) return;
-        if (reason === 'left') {
-            const me = ludoMe();
-            if (ludoPlacements.indexOf(me) < 0) ludoPlacements.push(me);     // behind anyone already home
-            const first = ludoPlacements[0] === me;
-            ludoClearPending(); ludoHop = null; ludoDiceSpin = 0; ludoPopover = null;
-            ludoPhase = 'over'; ludoOverAt = Date.now();
-            endLudoGame();
-            updateLudoScoreboard();
-            ludoSay('Everyone else left' + (first ? ' — you win' : ''), first ? 'good' : 'info', 2200);
-        } else {
-            resetLudoGame();
-            ludoSay('The online game ended', 'info', 2200);
-        }
-    }
-
-    // Leaving a live game loses it, unless your pieces are all home: then your place stands.
-    function ludoNetLeave() {
-        const live = ludoRoom && !ludoRoom.closed && ludoPhase !== 'over';
-        if (live && ludoPlacements.indexOf(ludoMe()) >= 0) endLudoGame();
-        ludoNetRaw('leave');
-        if (live && !ludoAwarded && ludoNetOnce()) {
-            const rec = ludoLoadNetRecord();
-            rec.losses++;
-            try { localStorage.setItem('ludoNetRecord', JSON.stringify(rec)); } catch (err) { /* quota */ }
-        }
-        ludoNet.table = null;
-        if (typeof poolNet === 'object') poolNet.hold = false;
-        if (ludoRoom) { ludoRoom.closed = true; resetLudoGame(); }
-    }
-    function ludoNetAgain() {
-        if (ludoPhase !== 'over') return;
-        if (ludoRoom.you === ludoRoom.host) ludoNetRaw('again');
-    }
-    const ludoNetAgainText = () => (!ludoRoom || ludoRoom.closed ? '' : ludoRoom.you === ludoRoom.host ? 'Tap for a rematch' : 'Waiting for ' + ludoRoom.seats[ludoRoom.host].name);
-
-    // An input for the game as it stands here; one per state, and only once the log is played out.
-    function ludoNetSend(a, m) {
-        const N = ludoNet;
-        if (N.at < N.log.length || N.sent === N.log.length) return;
-        N.sent = N.log.length;
-        ludoNetRaw(a, Object.assign({ n: ludoRoom.n, have: N.log.length }, m));
-    }
-
-    // One entry, once the board is still.
-    function ludoNetPlay(e) {
-        const m = e.m || {};
-        if (ludoActive[e.s] !== ludoCurrentCi()) return;
-        if (ludoPhase === 'awaitRoll') { if (m.k !== 'm') ludoDoRoll(m.v); return; }
-        const pick = m.k === 'm' ? ludoLegal.filter(x => x.token.i === m.i && x.value === m.v)[0]
-            : m.k === 'a' ? ludoAIChooseMove(ludoCurrentCi(), ludoLegal, 'normal') : null;
-        if (pick) ludoPlayMove(pick);
-    }
-    function ludoNetTick(dt) {
-        const N = ludoNet, R = ludoRoom;
-        if (R.closed || !ludoStarted) return;
-        // An only move plays itself (ludoAwaitMove), so nothing in the log is waiting on it.
-        if (ludoPhase !== 'awaitRoll' && !(ludoPhase === 'awaitMove' && ludoLegal.length > 1)) return;
-        if (N.at < N.log.length) { N.wait = 0; ludoTurnLeft = LUDO_TURN_CLOCK; ludoNetPlay(N.log[N.at++]); return; }
-        if (N.ff) return;
-        N.wait += dt;
-        const mine = ludoTurn === R.you, seat = R.seats[ludoTurn];
-        if (N.wait < (mine ? LUDO_TURN_CLOCK * 1000 : seat && seat.state === 'here' ? LUDO_TURN_CLOCK * 1000 + 4000 : seat && seat.state === 'away' ? 8000 : 950)) return;
-        N.wait -= 1200;                                    // asked again until the log moves
-        N.sent = -1;
-        if (!mine) { ludoNetSend('auto', { s: ludoTurn }); N.sent = -1; }
-        else if (ludoPhase === 'awaitRoll') ludoNetSend('roll');
-        else { const m = ludoAIChooseMove(ludoCurrentCi(), ludoLegal, 'normal'); if (m) ludoNetSend('move', { i: m.token.i, v: m.value }); }
-    }
-    // Back from a reload, a hidden tab or another panel: play the backlog at once.
-    function ludoNetCatchUp() {
-        const N = ludoNet;
-        if (N.log.length - N.at < 5) return;
-        N.ff = true;
-        try { for (let i = 0; i < 200000 && N.at < N.log.length && ludoPhase !== 'over' && ludoStarted; i++) ludoUpdate(80); } finally { N.ff = false; }
-        ludoBanner = null;
-        updateLudoScoreboard();
-    }
-    // Told to the server once per game, so the host can deal the next.
-    function ludoNetVerdict() { if (ludoRoom && !ludoRoom.closed) ludoNetRaw('over', { n: ludoRoom.n, win: ludoActive.indexOf(ludoStandings()[0]) }); }
-
-    // ── Menu ───────────────────────────────────────────────────────────
-    // A sheet over the board: who you play, how many, and the online tables.
-    const ludoMenu = { open: false, tab: 'cpu', n: 2, host: 4, rev: '', html: '' };
-    const LUDO_REACTIONS = ['👍', '😂', '😮', '😤', '🔥', 'GG'];
-    const ludoEsc = s => String(s === undefined ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-
-    function ludoMenuOpen(on) {
-        const M = ludoMenu, live = ludoRoom && !ludoRoom.closed;
-        if (on && !M.open) { M.tab = live || ludoNet.table ? 'net' : ludoMode.slice(0, 3); M.n = ludoMode === 'net' ? 2 : ludoActive.length; }
-        M.open = !!on; M.rev = '';
-        ludoMenuSync();
-    }
-    // Redrawn only when something it shows changed, never under a half-typed address.
-    function ludoMenuSync() {
-        const M = ludoMenu, box = document.getElementById('ludo-sheet'), react = document.getElementById('ludo-react');
-        if (react) react.style.display = ludoRoom && !ludoRoom.closed ? '' : 'none';
-        if (!box) return;
-        box.style.display = M.open ? '' : 'none';
-        if (ludoCanvasEl && ludoCanvasEl.style) ludoCanvasEl.style.visibility = M.open ? 'hidden' : '';     // see-through themes
-        if (!M.open) return;
-        if (M.tab === 'net' && !ludoNet.table && typeof poolNetFind === 'function' && (poolNet.state === 'off' || poolNet.state === 'down')) poolNetFind();
-        const rev = [ludoNet.rev, typeof poolNet === 'object' ? poolNet.rev : 0, M.tab, M.n, M.host, ludoPhase === 'over', ludoPlacements.length].join();
-        if (rev === M.rev) return;
-        const at = document.activeElement, had = at && box.contains && box.contains(at) ? at : null;
-        if (had && had.tagName === 'INPUT') return;
-        M.rev = rev;
-        const html = ludoMenuHTML(), key = had && had.getAttribute('data-l');
-        if (html === M.html) return;
-        box.innerHTML = M.html = html;
-        if (key) { const el = [...box.querySelectorAll('[data-l]')].find(b => b.getAttribute('data-l') === key); if (el) el.focus(); }
-    }
-
-    function ludoRulesText(r) {
-        const out = [!r.blocks && 'no blocks', r.blocks && !r.blockPassing && 'hop over blocks', !r.threeSixes && 'three 6s allowed', !r.exactHome && 'no exact roll home', r.freeRelease && 'leave base on any roll'].filter(Boolean);
-        return out.length ? out.join(', ') : 'standard rules';
-    }
-    function ludoMenuHTML() {
-        const M = ludoMenu, T = ludoNet.table;
-        const btn = (act, label, cls) => '<button type="button" class="snake-btn' + (cls ? ' ' + cls : '') + '" data-l="' + ludoEsc(act) + '">' + label + '</button>';
-        const seg = (label, act, cur, opts) => '<div class="ludo-row is-line">' + (act === 'tab' ? '' : '<span class="ludo-label">' + label + '</span>') + '<div class="ludo-seg" role="radiogroup" aria-label="' + label + '">' + opts.map(o =>
-            '<button type="button" role="radio" aria-checked="' + (o[0] === cur) + '" data-l="' + act + ':' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>';
-        const sub = t => '<p class="ludo-sub">' + t + '</p>';
-        const seats = [[2, '2'], [3, '3'], [4, '4']];
-        let h = '<div class="ludo-sheet-head"><b>Ludo</b><button type="button" class="ludo-x" data-l="close" aria-label="Close">✕</button></div>' +
-            (T ? '' : seg('Play', 'tab', M.tab, [['cpu', 'Vs CPU'], ['pvp', 'One screen'], ['net', 'Online']]));
-        if (T || M.tab === 'net') return h + ludoNetHTML(btn, seg, sub, seats);
-        h += seg('Players', 'n', M.n, seats);
-        if (M.tab === 'cpu') h += seg('CPU', 'tier', (userPreferences.ludoDifficulty || 'adaptive'), [['adaptive', 'Auto'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']]);
-        return h + sub(M.tab === 'cpu' ? 'You are Blue. Wins count on the board of the level you beat.' : 'Pass the mouse: each colour plays from this screen.') + btn('go', 'Start game', 'is-primary');
-    }
-    function ludoNetHTML(btn, seg, sub, seats) {
-        const M = ludoMenu, N = ludoNet, T = N.table, P = typeof poolNet === 'object' ? poolNet : { state: 'off' };
-        const note = N.note ? '<p class="ludo-sub is-hot" role="status">' + ludoEsc(N.note) + '</p>' : '';
-        const who = T && T.seats.map((s, i) => '<li><i style="background:' + LUDO_COLORS[LUDO_MODE_COLORS['pvp' + T.size][i]].hex + '"></i>' + ludoEsc(s.name) + (i === T.you ? ' <small>you</small>' : i === T.host ? ' <small>host</small>' : '') +
-            (s.state === 'away' ? ' <small>reconnecting</small>' : s.state === 'cpu' && s.name !== 'CPU' ? ' <small>left, CPU plays</small>' : '') + '</li>').join('');
-        if (T && T.live) return '<ul class="ludo-seats">' + who + '</ul>' + sub(ludoPhase === 'over' || ludoPlacements.indexOf(ludoMe()) >= 0 ? 'You have finished this game, so your result is safe.' : 'If you leave, you lose this game and the CPU plays your pieces.') + btn('leave', 'Leave game', 'is-hot');
-        if (T) {
-            const free = T.size - T.seats.length, host = T.you === T.host;
-            return '<ul class="ludo-seats">' + who + '<li class="is-free">' + free + ' seat' + (free > 1 ? 's' : '') + ' open</li></ul>' +
-                sub('Starts when the table is full. Colours are drawn at random; ' + ludoRulesText(T.rules) + '.') +
-                (host && T.seats.length > 1 ? btn('begin', 'Start now, CPUs fill in', 'is-primary') : '') + btn('leave', 'Leave table');
-        }
-        if (P.state !== 'open') {
-            const busy = P.state === 'connecting' || (P.state === 'down' && P.wanted);
-            const found = busy || typeof poolNetFind !== 'function' ? '' : '<ul class="ludo-tables">' + (P.servers || []).map(s => '<li><span><b>' + ludoEsc(s.name) + '</b><small>' + poolNetServerText(s) + '</small></span>' +
-                (s.state === 'down' ? '<a class="snake-btn" data-l="trust" href="https://' + ludoEsc(s.addr) + '/" target="_blank" rel="noopener">Open</a>' : s.state === 'up' ? btn('srv:' + s.addr, 'Join', 'is-primary') : '') + '</li>').join('') +
-                '<li><span><small role="status">' + poolNetFindText(P) + '</small></span>' + btn('find', 'Refresh') + '</li></ul>';
-            return '<div class="ludo-row is-line"><input type="text" id="ludo-server" aria-label="Server address" autocomplete="off" spellcheck="false" placeholder="Server address" value="' + ludoEsc(userPreferences.poolNetServer || '') + '">' + (busy ? btn('off', 'Cancel') : btn('connect', 'Connect', 'is-primary')) + '</div>' +
-                (P.err ? '<p class="ludo-sub is-hot" role="status">' + ludoEsc(P.err).replace(/https:\/\/[^\s&<]+/, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>') + '</p>' : busy ? sub('Connecting…') : (P.servers || []).length ? '' : sub('Play colleagues on the office network. It is the same server as online Pool.')) + found;
-        }
-        if (!N.tables) return sub('Looking for tables. If nothing appears, the server needs the latest version.') + btn('off', 'Disconnect');
-        return note + (N.tables.length ? '<ul class="ludo-tables">' + N.tables.map(t => '<li><span><b>' + ludoEsc(t.host) + '</b><small>' + t.names.length + ' of ' + t.size + ' seated, ' + ludoRulesText(t.rules) + '</small></span>' + btn('join:' + t.id, 'Join', 'is-primary') + '</li>').join('') + '</ul>'
-            : sub('No open tables. ' + (P.lobby.length ? P.lobby.length + ' colleague' + (P.lobby.length > 1 ? 's' : '') + ' online.' : 'Nobody else is online yet.'))) +
-            seg('Seats', 'host', M.host, seats) + btn('open', 'Open a table', N.tables.length ? '' : 'is-primary') + btn('off', 'Disconnect');
-    }
-
-    function ludoMenuAct(act) {
-        const M = ludoMenu, i = act.indexOf(':'), a = i < 0 ? act : act.slice(0, i), v = i < 0 ? '' : act.slice(i + 1);
-        const save = () => { if (typeof savePreferences === 'function') savePreferences(); };
-        switch (a) {
-        case 'close': ludoMenuOpen(false); return;
-        case 'tab': M.tab = v; break;
-        case 'n': M.n = +v; break;
-        case 'host': M.host = +v; break;
-        case 'tier': userPreferences.ludoDifficulty = v; M.rev = ''; save(); break;
-        case 'go':
-            userPreferences.ludoLastMode = M.tab + M.n; save();
-            ludoRoom = null;
-            ludoSetMode(M.tab + M.n);
-            resetLudoGame();
-            startLudoGame();
-            return;
-        case 'connect': {
-            const el = document.getElementById('ludo-server');
-            userPreferences.poolNetServer = String((el && el.value) || '').trim(); userPreferences.poolNetAuto = true; save();
-            if (el) el.blur();
-            poolNetConnect(userPreferences.poolNetServer);
-            break;
-        }
-        case 'srv': userPreferences.poolNetServer = v; userPreferences.poolNetAuto = true; save(); poolNetConnect(v); break;
-        case 'find': poolNetFind(true); break;
-        case 'trust': poolNetTrust(); return;
-        case 'off': userPreferences.poolNetAuto = false; save(); ludoNet.tables = null; poolNetDisconnect(); break;
-        case 'open': ludoNetRaw('host', { size: M.host, rules: ludoRules() }); break;
-        case 'join': ludoNetRaw('join', { id: v }); break;
-        case 'begin': ludoNetRaw('begin'); break;
-        case 'leave': ludoNetLeave(); M.tab = 'net'; M.rev = ''; break;
-        case 'say': ludoNetRaw('say', { text: v }); return;
-        }
-        ludoMenuSync();
-    }
-    // One listener on the panel, bound once: the sheet's buttons and the reactions.
-    function ludoMenuBind() {
-        const root = document.getElementById('ludo-root'), react = document.getElementById('ludo-react');
-        if (!root || !root.addEventListener || root.ludoBound) return;
-        root.ludoBound = true;
-        if (react) react.innerHTML = LUDO_REACTIONS.map(t => '<button type="button" data-l="say:' + t + '" aria-label="Send ' + t + '">' + t + '</button>').join('');
-        root.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-l]'); if (b) ludoMenuAct(b.getAttribute('data-l')); });
-        root.addEventListener('keydown', e => {
-            if (!ludoMenu.open) return;
-            if (e.key === 'Enter' && e.target.id === 'ludo-server') ludoMenuAct('connect');
-            else if (e.key === 'Escape') ludoMenuOpen(false);
-            e.stopPropagation();                           // the panel's shortcuts stay out of the menu
-        });
-    }
-    // ═══ END LUDO ENGINE ═══
-
     // GAME SWITCHING SYSTEM (ludo-dev/integration-verify.js anchors on this line)
     function switchToGame(gameKey) {
         if (currentGame === gameKey) return;
@@ -6656,13 +3990,8 @@
                 leaveSnakeGame();
                 break;
 
-            case 'aim':
-            case 'pool':
+            case 'aim': case 'pool': case 'typist': case 'ludo':
                 gameLeave(currentGame);
-                break;
-
-            case 'typist':
-                ksDetach();
                 break;
 
             case 'tetris':
@@ -6670,11 +3999,6 @@
                 break;
             case 'breakout':
                 leaveBreakoutGame();
-                break;
-            case 'ludo':
-                // cleanupLudoGame cancels ludoAnimFrame, drains the pending loop-timer, detaches both pointer
-                // listeners and closes the Max modal. Ludo schedules off the animation loop so one call stops all.
-                cleanupLudoGame();
                 break;
             case 'prayer':
                 break;
@@ -6685,26 +4009,25 @@
     // starts it. Its controls row and scoreboard are '<key>-controls' and '<key>-scoreboard'.
     const GAME_PANELS = {
         snake: { el: 'snake-canvas', icon: 'g-snake', title: 'Snake', start: () => initSnakeGame() },
-        // The shooting range (aim-dev/) and pool are files of their own, and build their own panels.
+        // The premium games are files of their own, and build their own panels.
         aim: { el: 'aim-root', noControls: true, icon: 'g-aim', title: 'Shooting Range', start: () => gameOpen('aim'), shown: () => gameMods.aim?.score() },
-        // Keystorm (typist-dev/) builds its own panel; Esc and Tab+Enter restart inside it.
-        typist: { el: 'typist-root', noControls: true, icon: 'g-typist', title: 'Keystorm', start: () => initKeystorm(), shown: () => ksSyncScoreBtn() },
+        typist: { el: 'typist-root', noControls: true, icon: 'g-typist', title: 'Keystorm', start: () => gameOpen('typist'), shown: () => gameMods.typist?.score() },
         tetris: { el: 'tetris-canvas', icon: 'g-tetris', title: 'Tetris', start: () => initTetrisGame() },
         breakout: { el: 'breakout-canvas', icon: 'g-breakout', title: 'Breakout', start: () => initBreakoutGame() },
         // Pool has no controls row (its panel has its own footer), and its title is the switch
-        // between 8-Ball Pool and Snooker once the game is there. initLudoGame builds Ludo's panel once,
-        // binds its own input and starts the loop.
+        // between 8-Ball Pool and Snooker once the game is there.
         pool: { el: 'pool-root', noControls: true, icon: 'g-pool', title: () => ({ snooker: 'Snooker', nine: '9-Ball', quick: 'Quick Fire' }[userPreferences.poolVariant] || '8-Ball Pool'), start: () => gameOpen('pool') },
-        ludo: { el: 'ludo-root', show: 'flex', icon: 'g-ludo', title: 'Ludo', start: () => initLudoGame(), shown: () => { updateLudoScoreboard(); refreshGameScoreBtn('ludo'); } },
+        ludo: { el: 'ludo-root', show: 'flex', icon: 'g-ludo', title: 'Ludo', start: () => gameOpen('ludo'), shown: () => gameMods.ludo?.score() },
         prayer: { el: 'prayer-panel', show: 'flex', icon: 'g-tasbih', title: 'Prayer Counter', start: () => initPrayerCounter() }
     };
     const showById = (id, display) => { const el = document.getElementById(id); if (el) el.style.display = display; };
     const gameTitle = key => { const t = GAME_PANELS[key].title; return typeof t === 'function' ? t() : t; };
 
-    // GAMES IN THEIR OWN FILES (GAME_FILES above): fetched when their panel first opens. When another game takes it, a game stands
-    // still but stays: you come back to the very moment you left, at once and without a connection. (Unloading it saved 2 to 4 MB, and cost a second on a slow PC.)
+    // GAMES IN THEIR OWN FILES (GAME_FILES above): premium, each unlocked by itself; fetched when their panel first opens and this browser has
+    // the game's key. When another game takes it, a game stands still but stays: you come back to the very moment you left, at once and without
+    // a connection. (Unloading it saved 2 to 4 MB, and cost a second on a slow PC.)
     // A file runs inside this scope and answers with all that may be called of it:
-    //   start() · stop() · live() · theme() · now() · score() · sound(); pool also pref() · title() · cues()
+    //   start() · stop() · live() · theme() · now() · score() · sound(); pool also pref() · title() · cues(); Ludo play() · reset() · menu() · max() · dice…()
     const gameMods = {}, gameGets = {};                      // here; on their way
     const gameRun = code => eval(code);                      // direct, so the game sees this scope
     // Where this widget came from: its other files lie beside it (a branch's beside the branch's, shell-dev/serve.js's beside its own).
@@ -6714,10 +4037,10 @@
         return atcFrom || 'https://raw.githubusercontent.com/script-handler/Custom-Scripts/refs/heads/main/';
     }
     atcDir();
-    // Its text, whole and made for this widget. The address holds the version, so the browser's own cache serves it again (not after a failure: fresh).
+    // Its text, opened with this browser's key, whole and made for this widget. The address holds the version, so the browser's own cache serves it again (not after a failure: fresh).
     function gameFetch(key, fresh) {
         const F = GAME_FILES[key];
-        return gameGets[key] || (gameGets[key] = fetch(atcDir() + F.file + '?v=' + F.v, { cache: fresh ? 'reload' : 'default', signal: AbortSignal.timeout(60000) }).then(r => (r.ok ? r.text() : Promise.reject(r.status))).then(code => {
+        return gameGets[key] || (gameGets[key] = fetch(atcDir() + F.file + '?v=' + F.v, { cache: fresh ? 'reload' : 'default', signal: AbortSignal.timeout(60000) }).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(box => gameUnseal(key, new Uint8Array(box))).then(code => {
             if (!/\n\/\/ end of ATC game file\s*$/.test(code)) throw 'not whole';
             if (!code.startsWith('// ATC game file · ' + key + ' · fit ' + F.fit + ' ')) throw 'other version';
             return code;
@@ -6725,6 +4048,7 @@
     }
     async function gameOpen(key, fresh) {
         try {
+            if (!gameHas(key)) { gameLock(key); return; }
             if (!gameMods[key]) {
                 gameSay(key, 'Loading ' + gameTitle(key) + '…');
                 const code = await gameFetch(key, fresh);
@@ -6737,7 +4061,8 @@
             try { gameLeave(key); } catch (_) {}
             delete gameMods[key]; gameStyle(key, '');
             if (currentGame !== key) return;
-            if (e === 'other version') gameSay(key, 'ATC has been updated', 'Reload the page to play ' + gameTitle(key) + '.', 'Reload', () => location.reload());
+            if (e === 'no key') { delete gameKeys[key]; gameLock(key); }
+            else if (e === 'other version') gameSay(key, 'ATC has been updated', 'Reload the page to play ' + gameTitle(key) + '.', 'Reload', () => location.reload());
             else gameSay(key, 'Couldn’t load ' + gameTitle(key), 'Check your connection, then try again.', 'Try again', () => { if (currentGame === key) gameOpen(key, true); });
         }
     }
@@ -6768,10 +4093,84 @@
         bizStyles();
     }
 
+    // PREMIUM GAMES (GAME_FILES): each belongs to an account, on up to GAME_PCS computers. Asked for here, granted by the admin with a one-time
+    // code of six digits. The files are locked: the sync bot gives a game's key to one browser at a time, wrapped with that browser's own
+    // secret (gk in plus-<tag>.json), so an edited copy of this script has nothing to open them with.
+    //   gameHas(game)      it can be opened here          gameLock(game)    its lock screen
+    //   premiumRead(reg)   what the gist says of this browser's games; every look at the gist passes here
+    const CROWN = '<svg class="game-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 3.700L12 4l4.4 7.200L21 7.5 19.2 18H4.800z" fill="#F2B632" stroke="#5E3F00" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 20.500h14" stroke="#F2B632" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    const gameHas = key => !GAME_FILES[key] || (gamesOpen() && !!gameKeys[key] && gameKeys[key].k === GAME_FILES[key].k);
+    const gameMac = async (secret, text) => new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', acctEnc(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), acctEnc(text)));
+    const gameBox = async (key, aad, box) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.subarray(0, 12), additionalData: acctEnc(aad) }, await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['decrypt']), box.subarray(12)));
+    async function gameUnseal(key, box) {
+        const K = gameKeys[key], aad = key + '|' + (K || {}).k; let own;
+        try { own = await gameBox(await gameMac(await plusProof(), 'atc-game-wrap:' + key + ':' + K.k), aad, Uint8Array.from(atob(K.d), c => c.charCodeAt(0))); } catch (_) { throw 'no key'; }
+        if (String.fromCharCode(...box.subarray(0, 4)) !== 'ATCG') throw 'not whole';
+        if (box[4] !== K.k) throw 'other version';
+        let gz; try { gz = await gameBox(own, aad, box.subarray(5)); } catch (_) { throw 'not whole'; }
+        return new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    }
+    async function premiumRead(reg) {
+        const tag = await gamesTag(), v = reg.gamesUnlock, gk = (v.tags[tag] && v.tags[tag].gk) || {}, id = (v.grants[tag] && v.grants[tag].clientId) || lbClientId, had = gameKeys, now = {};
+        for (const k in GAME_FILES) {
+            if (gk[k] && typeof gk[k].d === 'string') { now[k] = { k: gk[k].k, d: gk[k].d }; if (!had[k]) premium.at[k] = Date.now(); }
+            else if (had[k] && Date.now() - (premium.at[k] || 0) < 120000) now[k] = had[k];     // just given: this copy of the gist may be the older one
+        }
+        premium.own = reg.gameOwn[id] || {}; premium.asks = reg.gameAsks[id] || {}; premium.login = !!(reg.players.find(p => p.clientId === id) || {}).login;
+        const same = Object.keys(GAME_FILES).every(k => (had[k] || {}).d === (now[k] || {}).d); gameKeys = now;
+        if (!same) {
+            try { localStorage.setItem(GAME_KEPT, JSON.stringify(now)); } catch (_) {}
+            const sm = document.getElementById('attendance-settings-modal'); if (sm) showSettingsTab(sm, settingsTab);
+        }
+        if (GAME_FILES[currentGame] && document.getElementById('game-lock')) {
+            const shut = document.getElementById('game-lock').style.display !== 'none';
+            if (shut === gameHas(currentGame)) { if (!shut) { gameLeave(currentGame); delete gameMods[currentGame]; } initCurrentGame(); updateGameControls(); } else if (shut) gameLock(currentGame);
+        }
+        for (const k in gameMods) if (!gameHas(k)) { gameLeave(k); delete gameMods[k]; gameStyle(k, ''); }
+        updateGameSwitcher();
+    }
+    // What this browser asks the bot for a game: request, redeem (a code), key (a game you have, on this computer or after its lock changed).
+    async function premiumAsk(key, what, more) {
+        const P = premium.say[key] = { busy: 1, text: '' }, tag = await gamesTag(), k = GAME_FILES[key].k, tell = t => { P.text = t; const el = document.querySelector('#game-lock[data-game="' + key + '"] [role=status]'); if (el) el.textContent = t; };
+        const done = reg => (what === 'request' ? (reg.gameAsks[(reg.gamesUnlock.grants[tag] || {}).clientId || lbClientId] || {})[key] : ((((reg.gamesUnlock.tags[tag] || {}).gk || {})[key]) || {}).k === k);
+        gameLock(key);
+        const r = await botAsk('game-' + what, Object.assign({ game: key, k }, more), done, tell);
+        premium.say[key] = r.value ? null : { text: acctProblem(r), hot: !r.timeout };
+        if (r.timeout) acctWatch(done, () => { premium.say[key] = null; if (currentGame === key) gameLock(key); });
+        if (r.value && what !== 'request') showXPNotification(gameTitle(key) + ' is unlocked', 'game', GAME_PANELS[key].icon);
+        if (currentGame === key && !gameHas(key)) gameLock(key);
+    }
+    function gameLock(key) {
+        const root = document.getElementById('game-lock'); if (!root || currentGame !== key) return;
+        const g = GAME_PANELS[key], own = (premium.own.games || {})[key], pcs = Object.keys(premium.own.pcs || {}), ask = premium.asks[key], P = premium.say[key] || {}, old = gameKeys[key], typed = root.dataset.game === key ? (root.querySelector('input') || {}).value || '' : '';
+        const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), code = ask && Date.parse(ask.code) > Date.now();
+        // A game you have whose lock was changed: the new key comes by itself.
+        if (own && old && !P.busy && !P.text) { premiumAsk(key, 'key'); return; }
+        const join = !own && !ask && (!lbRegistered || !premium.login);
+        const [text, act] = own ? [pcs.length < GAME_PCS ? 'Your account has this game. ' + pcs.length + ' of ' + GAME_PCS + ' computers are in use.' : 'Your account has this game, but it is open on ' + GAME_PCS + ' computers already. Ask the admin to free one.', pcs.length < GAME_PCS ? 'Play on this computer' : '']
+            : ask ? [code ? 'Your request was approved. Enter the 6‑digit code from the admin.' : 'Request sent on ' + day(ask.at) + '. The admin will give you a 6‑digit code. Enter it here.', 'Unlock']
+            : join ? [lbRegistered ? 'Premium game. Set a password first, so the game can follow you to a new computer.' : 'Premium game. Join the leaderboard and set a password first, so the game can follow you to a new computer.', lbRegistered ? 'Set a password' : '']
+            : ['Premium game. Ask for access, and the admin will give you a code.', 'Request access'];
+        const sig = [key, text, act, P.busy, P.text].join('|'); if (root.dataset.sig === sig && root.style.display !== 'none') return;     // nothing new: whoever types a code types on
+        const on = root.contains(document.activeElement); root.dataset.sig = sig; root.dataset.game = key; root.style.setProperty('--still', 'url(' + GAME_STILLS[key] + ')');
+        root.innerHTML = `<i></i><div>${CROWN}<b>${escapeHtml(gameTitle(key))}</b><p>${text}</p><form novalidate>${ask && !own ? '<input inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" aria-label="6-digit code">' : ''}${act ? `<button type="submit">${act}</button>` : ''}</form><p role="status" aria-live="polite"${P.hot ? ' class="is-hot"' : ''}>${escapeHtml(P.text || '')}</p></div>`;
+        const form = root.querySelector('form'), box = form.querySelector('input'), btn = form.querySelector('button'), clean = () => { box.value = box.value.replace(/\D/g, '').slice(0, 6); if (btn) btn.disabled = !!P.busy || box.value.length < 6; };
+        if (box) { box.value = typed; box.disabled = !!P.busy; box.oninput = clean; clean(); if (on) box.focus({ preventScroll: true }); } else if (btn) btn.disabled = !!P.busy;
+        form.onsubmit = e => {
+            e.preventDefault(); if (P.busy || (btn && btn.disabled)) return;
+            if (own) premiumAsk(key, 'key'); else if (ask) premiumAsk(key, 'redeem', { code: box.value }); else if (join) atcAccountDialog('set'); else premiumAsk(key, 'request');
+        };
+        for (const k in GAME_PANELS) showById(GAME_PANELS[k].el, 'none');
+        showById('game-lock', 'block'); updateGameControls();
+        if (Date.now() - premium.looked > 60000) { premium.looked = Date.now(); fetchRegistry(); }   // approved, meanwhile?
+    }
+
     function initCurrentGame() {
         for (const k in GAME_PANELS) showById(GAME_PANELS[k].el, 'none');
+        showById('game-lock', 'none');
         const g = GAME_PANELS[currentGame];
         if (!g) return;
+        if (!gameHas(currentGame)) { gameLock(currentGame); return; }
         showById(g.el, g.show || 'block');
         g.start();
     }
@@ -6779,14 +4178,14 @@
     function updateGameSwitcher() {
         for (const k in GAME_PANELS) {
             const btn = document.getElementById('game-switch-' + k);
-            if (btn) btn.classList.toggle('active', currentGame === k);
+            if (btn) { btn.classList.toggle('active', currentGame === k); btn.classList.toggle('is-locked', !gameHas(k)); }
         }
     }
 
     function updateGameControls() {
         for (const k in GAME_PANELS) [k + '-controls', k + '-scoreboard', GAME_PANELS[k].stats].forEach(id => id && showById(id, 'none'));
         const g = GAME_PANELS[currentGame];
-        if (!g) return;
+        if (!g || !gameHas(currentGame)) return;
         if (!g.noControls) showById(currentGame + '-controls', 'flex');
         showById(currentGame + '-scoreboard', 'flex');
         if (g.stats) showById(g.stats, 'block');
@@ -7248,7 +4647,9 @@
     // Today's tasks: pays the ones that are done, and draws them. Done is what the count says; ds.done only keeps one from being paid twice.
     function showTasks($) {
         const tk = todayTasks(), ds = lsJSON('atcDaily', {});
-        if (ds.day !== tk.day || !Array.isArray(ds.done)) Object.assign(ds, { day: tk.day, base: tk.map(t => t[3] ? 0 : t[2]()), done: [0, 0, 0] });
+        const now = t => (t[3] ? 0 : t[2]());
+        if (ds.day !== tk.day || !Array.isArray(ds.done)) Object.assign(ds, { day: tk.day, base: tk.map(now), done: [0, 0, 0], pick: tk.pick });
+        else if (!Array.isArray(ds.pick)) Object.assign(ds, { pick: tk.pick, base: ds.base.map((b, i) => (tk.pick[i] === tk.plain[i] ? b : now(tk[i]))) });     // a day begun before games were premium: only a task that changed starts over
         const pr = tk.map((t, i) => t[3] && ds.done[i] ? t[0] : Math.min(t[0], Math.max(0, t[2]() - ds.base[i]))), dn = tk.map((t, i) => pr[i] >= t[0]);
         tk.forEach((t, i) => { if (pr[i] < t[0] || ds.done[i]) return; ds.done[i] = 1; localStorage.setItem('atcDaily', JSON.stringify(ds)); // saved first: never paid twice
             userXP.currentXP += TASK_XP[i]; userXP.totalXP += TASK_XP[i]; checkLevelUp(); saveUserXP(userXP); showXPNotification(`Task done: ${t[1]}! +${TASK_XP[i]} XP`, 'milestone', 'f-ach'); });
@@ -10084,264 +7485,6 @@
             }
             /* ═══ END CYBERPUNK HUD THEME ═══ */
 
-            /* ═══ KEYSTORM THEME — generated from typist-dev/typist-theme.css, do not edit here ═══ */
-            /* ═══ Keystorm: the widget's --att-* tokens (every theme sets them), then the compact panel, then Max. Design: typist-dev/ref/design ═══ */
-            .typist-root { width: 100%; }
-            .ks { --ks-panel: var(--att-panel, #24202F); --ks-bd: var(--att-border, rgba(255, 255, 255, 0.09)); --ks-in: var(--att-inner, rgba(255, 255, 255, 0.045)); --ks-inb: var(--att-inner-b, rgba(255, 255, 255, 0.09));
-                --ks-text: var(--att-text, #EEEAF6); --ks-mut: var(--att-muted, #A8A2B8); --ks-acc: var(--att-accent, #8B78F0); --ks-on: var(--att-on-accent, #14111F); --ks-ink: var(--att-ink, #B3A6FF);
-                --ks-ok: var(--att-ok, #5FD3A1); --ks-bad: var(--att-danger, #FF8A95); --ks-track: var(--att-track, #2E2A3B); --ks-gh: color-mix(in srgb, var(--ks-ink) 75%, transparent);
-                --ks-font: var(--att-display, 'Sora', system-ui, sans-serif); --ks-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace; --ks-r: 12px; --ks-r2: 18px;
-                position: relative; width: 100%; height: 480px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
-                background: var(--ks-panel); border: 1px solid var(--ks-bd); border-radius: var(--ks-r2); color: var(--ks-text); font-family: var(--ks-font); line-height: 1.3; text-align: left; }
-            .retro-theme .ks, .ks-max-frame.retro-theme .ks { --ks-r: 2px; --ks-r2: 2px; }
-            .ks button { font-family: var(--ks-font); cursor: pointer; }
-            .ks .ks-i { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-            /* Compact: one 56 px row, the chip before and after a run, the HUD in its place during one (the text never moves) */
-            .ks-top { height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
-            .ks-brand, .ks-best, .ks-xd, .ks-prac, .ks-mx .is-out, .ks-mx span, .ks-top .ks-seg, .ks-top .ks-tiers, .ks-top .ks-gh { display: none; }
-            .ks:not([data-layout="max"]).is-run .ks-top, .ks:not([data-layout="max"]):not(.is-run) .ks-hud { display: none; }
-            .ks:not([data-layout="max"]) .ks-top .ks-b { height: 56px; }
-            .ks-pick { flex: 1; min-width: 0; height: 56px; padding: 0 12px; display: flex; align-items: center; gap: 10px; box-sizing: border-box; text-align: left; border-radius: var(--ks-r); border: 1px solid var(--ks-inb); background: var(--ks-in); color: var(--ks-ink); }
-            .ks-pick-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-            .ks-pick-t b { font-size: 15px; font-weight: 700; color: var(--ks-text); }
-            .ks-pick-t i { font-style: normal; font-size: 12px; color: var(--ks-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .ks-pick .is-chev { color: var(--ks-mut); }
-            .ks-seg { flex: 1; display: flex; gap: 3px; padding: 3px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
-            .ks-seg button { flex: 1; height: 34px; border: 0; border-radius: calc(var(--ks-r) - 3px); background: transparent; color: var(--ks-mut); font-size: 14px; font-weight: 600; }
-            .ks-seg button[aria-pressed="true"] { background: var(--ks-acc); color: var(--ks-on); }
-            .ks-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-            .ks-tiers button { height: 36px; border-radius: var(--ks-r); border: 1.5px solid var(--ks-inb); background: transparent; color: var(--ks-mut); font-size: 13px; font-weight: 600; }
-            .ks-tiers button[aria-pressed="true"] { border-color: var(--ks-acc); background: var(--ks-in); color: var(--ks-text); }
-            .ks-rt { display: flex; align-items: center; gap: 8px; }
-            .ks-b { height: 42px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; border-radius: var(--ks-r); border: 1px solid var(--ks-inb); background: var(--ks-in); color: var(--ks-text); font-size: 14px; font-weight: 600; }
-            .ks-b.is-p { background: var(--ks-acc); border-color: transparent; color: var(--ks-on); font-weight: 700; }
-            .ks-b:disabled { opacity: 0.5; cursor: default; }
-            .ks-gh[aria-pressed="true"] { border: 1.5px solid var(--ks-acc); color: var(--ks-ink); }
-            .ks-mx { width: 56px; padding: 0; }
-            .ks.is-drill .ks-tiers, .ks.is-drill .ks-gh { display: none; }
-            .ks:not(.is-drill) .ks-xd { display: none; }
-            .ks[data-layout="max"].is-drill .ks-prac { height: 36px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ks-mut); }
-            .ks-prac b { padding: 5px 10px; border-radius: 999px; background: var(--ks-track); color: var(--ks-text); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
-            .ks-prac em { font: 700 13px var(--ks-mono); color: var(--ks-ink); }
-
-            /* HUD: live numbers are counters on --n (WPM, accuracy, ghost) and --m/--s (time) */
-            .ks-hud { height: 56px; flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-            .ks-tile { min-width: 0; padding: 6px 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
-            .ks-tile .l { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ks-mut); }
-            .ks-tile .v { display: flex; align-items: baseline; gap: 8px; font: 700 24px/1.1 var(--ks-font); font-variant-numeric: tabular-nums; }
-            .ks-tile u { text-decoration: none; font: 400 14px var(--ks-font); color: var(--ks-mut); }
-            .ks-tile.t-gh, .ks-tile u, .ks-bar { display: none; }
-            .ks-tile.t-wpm .v { color: var(--ks-ink); }
-            .ks .ks-n::after { counter-reset: n var(--n, 0); content: counter(n); }
-            .ks .t-acc .ks-n::after { content: counter(n) "%"; }
-            .ks .t-time .ks-n::after { counter-reset: m var(--m, 1) s var(--s, 0); content: counter(m) ":" counter(s, decimal-leading-zero); }
-            .ks .t-gh .ks-n::after { content: "+" counter(n); }
-            .ks .t-gh .ks-n.is-neg::after { content: "−" counter(n); }
-            .ks:not(.is-live) :is(.t-wpm, .t-gh) .ks-n::after, .ks:not(.is-run):not(.is-done) .t-acc .ks-n::after { content: "—"; }
-            .ks-tile.t-gh .v { color: var(--ks-ok); }
-            .ks.is-behind .ks-tile.t-gh .v { color: var(--ks-bad); }
-            .t-time u::after { content: "left"; }
-            .ks.is-fin .t-time u::after { content: "elapsed"; }
-            .t-gh u::after { content: "wpm ahead"; }
-            .ks.is-behind .t-gh u::after { content: "wpm behind"; }
-            .ks-bar i { display: block; height: 100%; background: var(--ks-acc); transform-origin: 0 0; transform: scaleX(0); }
-
-            /* Text window: monospace, so the caret and ghost sit by column and row (transform only) */
-            /* The info line keeps its height in every state; the text below it fills the rest (rows = its height ÷ --lh) */
-            .ks-box { position: relative; flex: 1; min-height: 0; padding: 14px; display: flex; flex-direction: column; overflow: hidden; cursor: text; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
-            .ks-info { flex-shrink: 0; height: 16px; margin-bottom: 10px; font-size: 12px; line-height: 16px; color: var(--ks-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .ks.is-code .ks-info { font-family: var(--ks-mono); }
-            /* Monospace (columns, indents) outranks the business theme's !important font on everything (0,3,1) */
-            .ks.ks .ks-txt.ks-txt, .ks.ks .ks-txt.ks-txt *, .ks.ks.is-code .ks-info.ks-info { font-family: var(--ks-mono) !important; }
-            .ks-txt { --lh: 42px; --ch: 28px; flex: 1; min-height: 0; position: relative; font: 400 20px/var(--lh) var(--ks-mono); white-space: pre; color: var(--ks-mut); }
-            .ks.is-code .ks-txt { --lh: 28px; --ch: 20px; font-size: 14px; }
-            .ks-l { height: var(--lh); overflow: hidden; }
-            .ks-w i { font-style: normal; }
-            .ks-w i.o { color: var(--ks-text); }
-            .ks-w i.b { color: var(--ks-bad); font-weight: 700; text-decoration: underline 2px; text-underline-offset: 5px; }
-            .ks-w i.x { color: var(--ks-bad); text-decoration: line-through; }
-            .ks-w i.m { text-decoration: underline dotted var(--ks-bad) 2px; text-underline-offset: 5px; }
-            .ks-ind { display: inline-block; width: 2ch; height: var(--lh); box-sizing: border-box; vertical-align: top; border-left: 1px solid color-mix(in srgb, var(--ks-mut) 35%, transparent); }
-            .ks-nl { margin-left: 6px; }
-            .ks-car, .ks-gc { position: absolute; left: -1px; top: calc((var(--lh) - var(--ch)) / 2); height: var(--ch); pointer-events: none; }
-            .ks-car { width: 2px; border-radius: 1px; background: var(--ks-acc); transition: transform 0.06s linear; }
-            .ks:not(.is-run) .ks-car { animation: ks-blink 1s step-end infinite; }
-            @keyframes ks-blink { 50% { opacity: 0; } }
-            .ks-gc { width: 0; border-left: 2px dashed var(--ks-gh); }
-            .ks-gc b { position: absolute; left: -10px; top: -14px; font: 700 10px/12px var(--ks-font); color: var(--ks-ink); }
-            .ks.is-code .ks-gc b { display: none; }
-            .ks-probe { position: absolute; visibility: hidden; white-space: pre; }
-            .ks-focus { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; text-align: center; }
-            .ks-focus span { font-size: 12px; color: var(--ks-mut); }
-            .ks.is-blur .ks-focus { display: flex; }
-            .ks.is-blur .ks-txt { filter: blur(4px); opacity: 0.6; }
-            .ks-in { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; }
-            @media (prefers-reduced-motion: reduce) { .ks-car { transition: none; } }
-
-            .ks-foot { height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ks-mut); white-space: nowrap; }
-            .ks-fl { overflow: hidden; text-overflow: ellipsis; }
-            .ks-fl kbd ~ kbd { margin-left: 10px; }
-            .ks-gl { display: none; align-items: center; gap: 5px; color: var(--ks-ok); }
-            .ks-gl i { font-style: normal; }
-            .ks-gl .z, .ks.is-behind .ks-gl .a { display: none; }
-            .ks.is-behind .ks-gl { color: var(--ks-bad); }
-            .ks.is-behind .ks-gl .z { display: inline; }
-            .ks.is-gh.is-live:not(.is-done) .ks-gl { display: flex; }
-            .ks.is-gh.is-live:not(.is-done) .ks-fl { display: none; }
-            .ks kbd { margin-right: 6px; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--ks-inb); background: var(--ks-in); font: 600 11px var(--ks-mono); color: var(--ks-text); }
-
-            /* Results: compact stacks one column (the heatmap is a sheet); Max splits left and right */
-            .ks-res { display: none; }
-            .ks.is-done :is(.ks-top, .ks-hud, .ks-box, .ks-foot) { display: none; }
-            .ks.is-done .ks-res { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-            .ks-rl, .ks-rr { display: contents; }
-            .ks-rh { order: 1; display: flex; justify-content: space-between; gap: 8px; }
-            .ks-score { order: 2; display: flex; align-items: baseline; gap: 8px; }
-            .ks-t4 { order: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-            .ks-chart { order: 4; }
-            .ks-chars { order: 5; font-size: 12px; color: var(--ks-mut); }
-            .ks-gv { order: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
-            .ks-res .ks-btns { order: 7; margin-top: auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-            .ks-res .ks-btns .ks-b { padding: 0 8px; white-space: nowrap; }
-            .ks-res .ks-heat, .ks-btns .is-mx, .ks-chart .c-m { display: none; }
-            .ks-chip, .ks-nb { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ks-mut); }
-            .ks-chip { background: var(--ks-in); border: 1px solid var(--ks-inb); }
-            .ks-nb { border: 1.5px solid currentColor; font-weight: 700; }
-            .ks .is-ok { color: var(--ks-ok); }
-            .ks .is-bad { color: var(--ks-bad); }
-            .ks-score b { font: 700 52px/1 var(--ks-font); font-variant-numeric: tabular-nums; }
-            .ks-score i { font-style: normal; font-size: 15px; font-weight: 600; color: var(--ks-mut); }
-            .ks-score em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 700; color: var(--ks-mut); }
-            .ks-t4 div { min-width: 0; padding: 8px 9px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
-            .ks-t4 span { display: block; font-size: 11px; font-weight: 600; color: var(--ks-mut); }
-            .ks-t4 b { display: block; margin-top: 2px; font: 700 20px/1.15 var(--ks-font); font-variant-numeric: tabular-nums; }
-            .ks-t4 .is-ink b { color: var(--ks-ink); }
-            .ks-chars b { color: var(--ks-text); }
-            .ks-gv > span { display: flex; align-items: center; gap: 6px; }
-            .ks-xp { padding: 5px 10px; border-radius: 999px; background: var(--ks-track); font-size: 12px; font-weight: 700; }
-            .ks-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-            .ks-btns .ks-b { height: 44px; }
-            .ks-card { padding: 10px; display: flex; flex-direction: column; gap: 6px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
-            .ks-lg { display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--ks-mut); }
-            .ks-lg b { margin-right: auto; font-weight: 600; color: var(--ks-text); }
-            .ks-lg span { display: flex; align-items: center; gap: 4px; }
-            .ks-lg :is(.y, .g, .e)::before { content: ""; width: 14px; height: 2px; background: var(--ks-acc); }
-            .ks-lg .g::before { height: 0; background: none; border-top: 2px dashed var(--ks-gh); }
-            .ks-lg .e::before { width: 6px; height: 6px; border-radius: 50%; background: var(--ks-bad); }
-            .ks-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-            .ks-chart line { stroke: var(--ks-track); }
-            .ks-chart text { fill: var(--ks-mut); font-size: 10px; }
-            .ks-chart polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-            .ks-chart polyline.y { stroke: var(--ks-acc); stroke-width: 2.5; }
-            .ks-chart polyline.g { stroke: var(--ks-gh); stroke-width: 2; stroke-dasharray: 5 4; }
-            .ks-chart circle { fill: var(--ks-bad); }
-
-            /* Weak keys: heat is the miss rate (--h) mixed into the danger colour */
-            .ks-kb { display: flex; flex-direction: column; gap: 4px; }
-            .ks-kb div { display: flex; gap: 4px; }
-            .ks-kb span { width: 30px; height: 38px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--ks-inb); background: color-mix(in srgb, var(--ks-bad) var(--h), transparent); font: 600 14px var(--ks-mono); }
-            .ks-kb span.is-w { border: 2px solid var(--ks-bad); }
-            .ks-kb.is-big, .ks-kb.is-big div { gap: 6px; }
-            .ks-kb.is-big span { width: 52px; height: 52px; border-radius: 9px; font-size: 18px; }
-            .ks-keys, .ks-menu { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; gap: 12px; padding: 14px; background: var(--ks-panel); }
-            .ks.is-sheet .ks-keys, .ks:not([data-layout="max"]).is-menu .ks-menu { display: flex; }
-            /* Some themes' panels are translucent (retro): what is under a sheet must not show through */
-            .ks.is-menu :is(.ks-top, .ks-hud, .ks-box, .ks-foot), .ks.is-sheet :is(.ks-top, .ks-hud, .ks-box, .ks-foot, .ks-res) { visibility: hidden; }
-            /* Menu: the mode switch, then one row per tier (radio, name, what it is · how long), the ghost switch, practice */
-            .ks-menu { gap: 10px; }
-            .ks-menu .ks-seg { flex: none; }
-            .ks-opts { display: flex; flex-direction: column; gap: 6px; }
-            .ks-opt { width: 100%; min-height: 48px; padding: 6px 12px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; text-align: left; border-radius: var(--ks-r); border: 1.5px solid var(--ks-inb); background: transparent; color: var(--ks-text); font-family: var(--ks-font); }
-            .ks-opt span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-            .ks-opt b { font-size: 14px; font-weight: 700; }
-            .ks-opt em { font-style: normal; font-size: 12px; line-height: 1.3; color: var(--ks-mut); }
-            .ks-opt > i { position: relative; width: 16px; height: 16px; flex: none; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ks-mut); }
-            .ks-opt[aria-pressed="true"] { border-color: var(--ks-acc); background: var(--ks-in); }
-            .ks-opt[aria-pressed="true"] > i { border: 5px solid var(--ks-acc); }
-            .ks-opt.is-tg > i { order: 2; width: 36px; height: 20px; border: 0; border-radius: 999px; background: var(--ks-track); }
-            .ks-opt.is-tg > i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ks-mut); transition: transform 0.15s; }
-            .ks-opt.is-tg[aria-pressed="true"] > i { border: 0; background: var(--ks-acc); }
-            .ks-opt.is-tg[aria-pressed="true"] > i::after { transform: translateX(16px); background: var(--ks-on); }
-            .ks-menu .ks-btns { margin-top: auto; }
-            .ks-menu .ks-btns .ks-b { padding: 0 8px; white-space: nowrap; }
-            .ks-kh { display: flex; align-items: flex-start; gap: 8px; }
-            .ks-kh div { flex: 1; }
-            .ks-kh b { display: block; font-size: 18px; }
-            .ks-kh span { font-size: 12px; color: var(--ks-mut); }
-            .ks-kh .ks-b { width: 36px; height: 36px; padding: 0; }
-            .ks-leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ks-mut); }
-            .ks-leg i { width: 20px; height: 10px; border-radius: 3px; border: 1px solid var(--ks-inb); background: color-mix(in srgb, var(--ks-bad) var(--h), transparent); }
-            .ks-wl { display: flex; flex-direction: column; gap: 6px; }
-            .ks-wl div { height: 38px; display: flex; align-items: center; gap: 12px; padding: 0 10px; background: var(--ks-in); border: 1px solid var(--ks-inb); border-radius: var(--ks-r); }
-            .ks-wl kbd { width: 26px; height: 26px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2px solid var(--ks-bad); border-radius: 6px; font-size: 14px; font-weight: 700; }
-            .ks-wl b { font-size: 13px; }
-            .ks-wl i { margin-left: auto; font-style: normal; font-size: 12px; color: var(--ks-mut); }
-            .ks-cap { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ks-mut); }
-            .ks-keys .ks-btns { margin-top: auto; grid-template-columns: 2fr 1fr; }
-
-            /* Max: 1280 × 800, scaled to fit by ksFitMax */
-            .pool-modal-panel.ks-max-panel { position: relative; width: auto; padding: 0; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-            .ks-max-frame { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; transform-origin: 0 0; overflow: hidden; border-radius: 14px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); }
-            .ks[data-layout="max"] { width: 1280px; height: 800px; padding: 40px 56px; gap: 28px; border: 0; border-radius: 0; }
-            .ks[data-layout="max"] .ks-top { height: 56px; flex-wrap: nowrap; gap: 16px; }
-            .ks[data-layout="max"] :is(.ks-brand, .ks-best) { display: flex; align-items: center; gap: 12px; }
-            .ks[data-layout="max"] .ks-brand { margin-right: 12px; font-size: 22px; }
-            .ks[data-layout="max"] .ks-brand i { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--ks-r); background: var(--ks-acc); color: var(--ks-on); }
-            .ks[data-layout="max"] .ks-brand .ks-i { width: 24px; height: 24px; }
-            .ks[data-layout="max"] .ks-seg { flex: 0 0 180px; display: flex; }
-            .ks[data-layout="max"] .ks-pick { display: none; }
-            .ks[data-layout="max"]:not(.is-drill) .ks-gh { display: inline-flex; }
-            .ks[data-layout="max"] .ks-seg button { height: 38px; font-size: 15px; }
-            .ks[data-layout="max"] .ks-tiers { display: flex; gap: 6px; }
-            .ks[data-layout="max"].is-drill .ks-tiers { display: none; }
-            .ks[data-layout="max"] .ks-tiers button { width: 84px; height: 44px; font-size: 14px; }
-            .ks[data-layout="max"] .ks-rt { margin-left: auto; gap: 10px; }
-            .ks[data-layout="max"] .ks-b { height: 44px; }
-            .ks[data-layout="max"] .ks-best { height: 44px; padding: 0 14px; gap: 8px; box-sizing: border-box; border-radius: var(--ks-r); background: var(--ks-in); border: 1px solid var(--ks-inb); color: var(--ks-ink); }
-            .ks[data-layout="max"] .ks-best b { font-size: 15px; color: var(--ks-text); font-variant-numeric: tabular-nums; }
-            .ks[data-layout="max"] .ks-best i { font-style: normal; font-size: 12px; color: var(--ks-mut); }
-            .ks[data-layout="max"] .ks-mx { width: auto; padding: 0 14px; }
-            .ks[data-layout="max"] .ks-mx .is-in { display: none; }
-            .ks[data-layout="max"] .ks-mx :is(.is-out, span) { display: inline; }
-            .ks[data-layout="max"] .ks-hud { height: auto; gap: 16px; }
-            .ks[data-layout="max"].is-gh .ks-hud { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-            .ks[data-layout="max"].is-gh .ks-tile.t-gh { display: flex; }
-            .ks[data-layout="max"] .t-time .ks-bar { display: block; }
-            .ks[data-layout="max"] .ks-tile { padding: 16px 20px; gap: 6px; }
-            .ks[data-layout="max"] .ks-tile .l { font-size: 12px; }
-            .ks[data-layout="max"] .ks-tile .v { font-size: 44px; line-height: 1; }
-            .ks[data-layout="max"] .ks-tile u { display: inline; }
-            .ks[data-layout="max"] .ks-bar { height: 6px; border-radius: 3px; background: var(--ks-track); overflow: hidden; }
-            .ks[data-layout="max"] .ks-box { padding: 40px 48px; border-radius: var(--ks-r2); }
-            .ks[data-layout="max"] .ks-info { height: 22px; margin-bottom: 16px; font-size: 16px; line-height: 22px; }
-            .ks[data-layout="max"] .ks-txt { --lh: 64px; --ch: 44px; font-size: 34px; }
-            .ks[data-layout="max"].is-code .ks-txt { --lh: 32px; --ch: 24px; font-size: 18px; }
-            .ks[data-layout="max"] .ks-car { width: 3px; }
-            .ks[data-layout="max"] .ks-gc { border-left-width: 3px; }
-            .ks[data-layout="max"] .ks-gc b { left: -12px; top: -20px; font-size: 13px; }
-            .ks[data-layout="max"] .ks-foot { height: 28px; font-size: 13px; }
-            .ks[data-layout="max"].is-done :is(.ks-top, .ks-foot) { display: flex; }
-            .ks[data-layout="max"].is-done .ks-res { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 32px; }
-            .ks[data-layout="max"] .ks-rl { display: flex; flex-direction: column; gap: 16px; }
-            .ks[data-layout="max"] .ks-rr { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-            .ks[data-layout="max"] :is(.ks-res .ks-heat, .ks-btns .is-mx) { display: flex; }
-            .ks[data-layout="max"] .ks-chart .c-m { display: block; }
-            .ks[data-layout="max"] :is(.ks-btns .is-cmp, .ks-chart .c-s) { display: none; }
-            .ks[data-layout="max"] .ks-card { padding: 20px; gap: 12px; }
-            .ks[data-layout="max"] .ks-lg { font-size: 13px; gap: 18px; }
-            .ks[data-layout="max"] .ks-lg b { font-size: 15px; font-weight: 700; }
-            .ks[data-layout="max"] .ks-score b { font-size: 96px; }
-            .ks[data-layout="max"] .ks-score { flex-wrap: wrap; }
-            .ks[data-layout="max"] .ks-score em { flex-basis: 100%; margin: 6px 0 0; font-size: 16px; }
-            .ks[data-layout="max"] .ks-t4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-            .ks[data-layout="max"] .ks-t4 div { padding: 14px 18px; }
-            .ks[data-layout="max"] .ks-t4 span { font-size: 13px; }
-            .ks[data-layout="max"] .ks-t4 b { font-size: 32px; }
-            .ks[data-layout="max"] :is(.ks-chars, .ks-gv) { font-size: 14px; }
-            .ks[data-layout="max"] .ks-btns .ks-b { height: 52px; font-size: 15px; }
-            .ks[data-layout="max"] .ks-chart text { font-size: 12px; }
-            /* ═══ END KEYSTORM THEME ═══ */
-
             .snake-game-container {
                 background: rgba(255, 255, 255, 0.08);
                 border: 1px solid rgba(255, 255, 255, 0.15);
@@ -10366,6 +7509,21 @@
             .game-wait i { position: relative; width: 120px; height: 3px; border-radius: 2px; background: var(--att-track); overflow: hidden; }
             .game-wait i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit; background: var(--att-accent); animation: game-wait-run 1.1s ease-in-out infinite; }
             .retro-theme .game-wait { border-radius: var(--rt-radius); }
+            /* A premium game not unlocked here: a small picture of it, blurred; white on it in every theme. */
+            .game-lock { position: relative; box-sizing: border-box; aspect-ratio: 368 / 480; max-width: 420px; width: 100%; margin: 0 auto; border-radius: 12px; overflow: hidden; isolation: isolate; background: #12141c; color: #fff; }
+            .retro-theme .game-lock { border-radius: var(--rt-radius); }
+            .game-lock > i { position: absolute; inset: -28px; z-index: -1; background: var(--still) center / cover no-repeat; filter: blur(5px) saturate(1.25) brightness(.44); }
+            .game-lock > div { height: 100%; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+            .game-lock .game-crown { position: static; width: 34px; height: 34px; margin-bottom: 4px; }
+            .game-lock b { font-size: 19px; font-weight: 700; } .game-lock p { max-width: 270px; margin: 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .94); text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+            .game-lock form { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; margin: 8px 0 0; }
+            .game-lock input { box-sizing: border-box; width: 190px; height: 46px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 10px; background: rgba(0, 0, 0, .45); color: #fff; font: 600 23px/1 ui-monospace, Consolas, monospace; letter-spacing: 5px; text-align: center; }
+            .game-lock input::placeholder { color: rgba(255, 255, 255, .35); } .game-lock input:focus-visible { outline: 2px solid #F2B632; outline-offset: 2px; }
+            #total-time-summary .game-lock button { flex: none; font-family: inherit; min-width: 190px; height: 40px; padding: 0 20px; border: 0; border-radius: 10px; background: #F2B632; color: #241a00; font-size: 14px; font-weight: 700; cursor: pointer; } #total-time-summary .game-lock button:disabled { opacity: .5; cursor: default; }
+            .game-lock [role=status] { min-height: 38px; } .game-lock .is-hot { color: #FFB4A8; }
+            #total-time-summary .game-switch-btn .game-crown { width: 14px; height: 14px; }
+            .game-crown { position: absolute; top: 1px; right: 1px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
+            .game-switch-btn.is-premium { position: relative; } .game-switch-btn.is-locked svg:not(.game-crown) { opacity: .5; }
             @keyframes game-wait { from { opacity: 0; } }
             @keyframes game-wait-run { from { transform: translateX(-100%); } to { transform: translateX(300px); } }
             @media (prefers-reduced-motion: reduce) { .game-wait i::after { width: 100%; animation: none; } }
@@ -12109,13 +9267,12 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
     // The ⚙️ modal's open group: 'general' | 'theme' | 'cue' | 'ludo'. The game tabs are Plus only.
     let settingsTab = 'general';
-    const SETTINGS_PLUS_TABS = ['cue', 'ludo'];
+    const SETTINGS_GAME_TABS = { cue: 'pool', ludo: 'ludo' }, settingsTabShut = key => !!SETTINGS_GAME_TABS[key] && !gameHas(SETTINGS_GAME_TABS[key]);
     function showSettingsTab(modal, key) {
-        const plus = gamesOpen();
-        if (!modal.querySelector('[data-settings-group="' + key + '"]') || (!plus && SETTINGS_PLUS_TABS.includes(key))) key = 'general';
+        if (!modal.querySelector('[data-settings-group="' + key + '"]') || settingsTabShut(key)) key = 'general';
         settingsTab = key;
         modal.querySelectorAll('.settings-tab').forEach(t => {
-            t.hidden = !plus && SETTINGS_PLUS_TABS.includes(t.getAttribute('data-settings-tab'));
+            t.hidden = settingsTabShut(t.getAttribute('data-settings-tab'));
             const on = t.getAttribute('data-settings-tab') === key;
             t.classList.toggle('is-active', on);
             t.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -12379,7 +9536,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                             <div class="toggle-switch ${userPreferences.ludoFreeRelease === true ? 'active' : ''}" data-pref="ludoFreeRelease"></div>
                         </div>
                         <div class="ludo-rule-row" style="border-top: 1px solid rgba(255,255,255,0.12); padding-top: 8px; margin-top: 2px;">
-                            <span>Sixes rolled <small style="opacity:0.6;">${typeof ludoDiceSummary === 'function' ? ludoDiceSummary() : ''} — a fair die lands 16.7%. <code>ludoDiceReset()</code> starts a fresh sample.</small></span>
+                            <span>Sixes rolled <small style="opacity:0.6;">${gameMods.ludo ? gameMods.ludo.dice() : 'open Ludo to see them'} — a fair die lands 16.7%. <code>ludoDiceReset()</code> starts a fresh sample.</small></span>
                         </div>
                     </div>
                 </div>
@@ -12962,7 +10119,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         applyGameMode();
         // The games' canvases cannot read CSS, so they keep the theme's colours; and their sound follows its settings.
         Object.values(gameMods).forEach(g => g.theme());
-        if (typeof ksOnThemeChange === 'function') ksOnThemeChange();
     }
 
     // Game Mode: show/hide left and right panels
@@ -13015,9 +10171,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 case 'snake': return snakeGameRunning && !snakeGamePaused;
                 case 'tetris': return tetS.on && !tetS.paused;
                 case 'breakout': return brkS.on && !brkS.paused;
-                case 'pool': case 'aim': return !!gameMods[currentGame] && gameMods[currentGame].live();
-                case 'typist': return ksS.phase === 'run' && !ksS.paused;
-                case 'ludo': return ludoStarted && !ludoGameOver;
+                case 'pool': case 'aim': case 'typist': case 'ludo': return !!gameMods[currentGame] && gameMods[currentGame].live();
             }
         } catch (_) {}
         return false;
@@ -13646,12 +10800,12 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 <div class="snake-game-container">
                     <div class="game-switcher">
                         <button id="game-switch-snake" class="game-switch-btn active" onclick="window.switchGame('snake')" title="Snake Game">${attIcon('g-snake')}</button>
-                        <button id="game-switch-typist" class="game-switch-btn" onclick="window.switchGame('typist')" title="Keystorm">${attIcon('g-typist')}</button>
+                        <button id="game-switch-typist" class="game-switch-btn is-premium" onclick="window.switchGame('typist')" title="Keystorm (premium)">${attIcon('g-typist')}${CROWN}</button>
                         <button id="game-switch-tetris" class="game-switch-btn" onclick="window.switchGame('tetris')" title="Tetris">${attIcon('g-tetris')}</button>
-                        <button id="game-switch-aim" class="game-switch-btn" onclick="window.switchGame('aim')" title="Shooting Range">${attIcon('g-aim')}</button>
+                        <button id="game-switch-aim" class="game-switch-btn is-premium" onclick="window.switchGame('aim')" title="Shooting Range (premium)">${attIcon('g-aim')}${CROWN}</button>
                         <button id="game-switch-breakout" class="game-switch-btn" onclick="window.switchGame('breakout')" title="Breakout">${attIcon('g-breakout')}</button>
-                        <button id="game-switch-pool" class="game-switch-btn" onclick="window.switchGame('pool')" title="8-Ball Pool">${attIcon('g-pool')}</button>
-                        <button id="game-switch-ludo" class="game-switch-btn" onclick="window.switchGame('ludo')" title="Ludo">${attIcon('g-ludo')}</button>
+                        <button id="game-switch-pool" class="game-switch-btn is-premium" onclick="window.switchGame('pool')" title="8-Ball Pool (premium)">${attIcon('g-pool')}${CROWN}</button>
+                        <button id="game-switch-ludo" class="game-switch-btn is-premium" onclick="window.switchGame('ludo')" title="Ludo (premium)">${attIcon('g-ludo')}${CROWN}</button>
                         <button id="game-switch-prayer" class="game-switch-btn" onclick="window.switchGame('prayer')" title="Prayer Counter">${attIcon('g-tasbih')}</button>
                     </div>
 
@@ -13695,29 +10849,15 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
 
                     <canvas id="snake-canvas" class="snake-canvas" width="368" height="368"></canvas>
 
-                    <!-- Keystorm: initKeystorm() builds the panel in here (typist-dev/). -->
+                    <!-- The premium games build their panels in their roots (GAME_FILES); until one is unlocked, its lock screen is here. -->
+                    <div id="game-lock" class="game-lock" style="display: none;"></div>
                     <div id="typist-root" class="typist-root" style="display: none;"></div>
 
                     <canvas id="tetris-canvas" class="snake-canvas" width="368" height="368" style="display:none;"></canvas>
                     <canvas id="breakout-canvas" class="snake-canvas" width="368" height="368" style="display:none;"></canvas>
-                    <!-- 8-Ball Pool: ATCPool.js builds the cards, the table and the footer in here. -->
                     <div id="pool-root" class="pool-root" style="display:none;"></div>
-                    <!-- Ludo: the board, its menu sheet, online reactions and buttons; ⛶ Max moves the lot. -->
-                    <div id="ludo-root" class="ludo-root" style="display:none;">
-                        <div class="ludo-stage">
-                            <canvas id="ludo-canvas" width="344" height="416"></canvas>
-                            <div id="ludo-sheet" class="ludo-sheet" role="dialog" aria-label="Ludo menu" style="display:none;"></div>
-                        </div>
-                        <div id="ludo-react" class="ludo-react" style="display:none;"></div>
-                        <div id="ludo-controls" class="snake-controls">
-                            <button class="snake-btn" id="ludo-mode-btn" onclick="window.openLudoMenuBtn()" title="Players, CPU level and online tables">${attIcon('swap')} Vs CPU</button>
-                            <button class="snake-btn is-primary" onclick="window.startLudoGameBtn()">${attIcon('play')} Play</button>
-                            <button class="snake-btn" onclick="window.resetLudoGameBtn()">${attIcon('reset')} Reset</button>
-                            <button class="snake-btn" id="ludo-max-btn" onclick="window.toggleLudoMaximizeBtn()">⛶ Max</button>
-                        </div>
-                    </div>
+                    <div id="ludo-root" class="ludo-root" style="display:none;"></div>
 
-                    <!-- The shooting range: ATCRange.js builds the panel in here (aim-dev/). -->
                     <div id="aim-root" class="aim-root" style="display: none;"></div>
 
                     <div id="prayer-panel" class="prayer-panel" style="display: none;">
@@ -13920,7 +11060,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                                 case 'snake': resetSnakeGame(); break;
                                 case 'tetris': resetTetrisGame(); break;
                                 case 'breakout': resetBreakoutGame(); break;
-                                case 'ludo': resetLudoGame(); break;
+                                case 'ludo': gameMods.ludo?.reset(); break;
                             }
                             break;
                     }
@@ -13978,19 +11118,19 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         window.resetTetrisGameBtn = () => { resetTetrisGame(); };
         window.startBreakoutGameBtn = () => { startBreakoutGame(); };
         window.resetBreakoutGameBtn = () => { resetBreakoutGame(); };
-        window.startLudoGameBtn = () => { startLudoGame(); };
-        window.resetLudoGameBtn = () => { resetLudoGame(); };
-        window.openLudoMenuBtn = () => { ludoMenuOpen(!ludoMenu.open); };
-        window.toggleLudoMaximizeBtn = () => { toggleLudoMaximize(); };
+        window.startLudoGameBtn = () => gameMods.ludo?.play();
+        window.resetLudoGameBtn = () => gameMods.ludo?.reset();
+        window.openLudoMenuBtn = () => gameMods.ludo?.menu();
+        window.toggleLudoMaximizeBtn = () => gameMods.ludo?.max();
         // Dice audit, for settling "is the CPU cheating?" with your own data:
         //   ludoDiceStats()  -> a table of every roll each colour has made
         //   ludoDiceReset()  -> start a fresh sample
         window.ludoDiceStats = () => {
-            const s = ludoDiceStats();
-            if (console.table) console.table(s); else console.log(s);
+            const s = gameMods.ludo ? gameMods.ludo.diceStats() : 'Open Ludo first';
+            if (console.table && typeof s === 'object') console.table(s); else console.log(s);
             return s;
         };
-        window.ludoDiceReset = () => ludoDiceReset();
+        window.ludoDiceReset = () => (gameMods.ludo ? gameMods.ludo.diceReset() : 'Open Ludo first');
         window.prayerIncrementBtn = step => prayerIncrement(step);
         window.prayerResetBtn = prayerReset;
         // Game Mode lock: every game entry point on window does nothing while locked.

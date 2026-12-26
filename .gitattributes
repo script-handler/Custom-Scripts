@@ -1,0 +1,4 @@
+# Locked game files: never a line end changed
+*.atc -text
+# Git Bash runs these
+tools/hooks/* text eol=lf
