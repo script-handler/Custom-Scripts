@@ -1460,7 +1460,7 @@
     let gamesGranted = gamesUnlocked;
     let gamesTagValue = null, gamesLastTry = 0, gamesTamperSent = false;
     // Premium games (gameHas, further down): this browser's wrapped keys { game: { k, d } }; what the gist last said of the account's games.
-    const GAME_KEPT = 'atc_game_keys', premium = { own: {}, asks: {}, login: false, say: {}, at: {}, looked: 0, out: false };
+    const GAME_KEPT = 'atc_game_keys', premium = { own: {}, asks: {}, login: false, say: {}, at: {}, looked: 0, looks: 0, out: false };
     let gameKeys = lsJSON(GAME_KEPT, {}); if (!gameKeys || typeof gameKeys !== 'object') gameKeys = {};
 
     const gamesHex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
@@ -1644,6 +1644,13 @@
             return res.ok;
         } catch (_) { return false; }
     }
+    // Each request is a run of the bot, and those are counted: a browser gets 12 in ten minutes and 60 a day.
+    function botMay() {
+        const now = Date.now(), l = lsJSON('atc_bot_asks', []), sent = (Array.isArray(l) ? l : []).filter(t => now - t < 864e5 && t <= now);
+        if (sent.length >= 60 || sent.filter(t => now - t < 600000).length >= 12) return false;
+        try { localStorage.setItem('atc_bot_asks', JSON.stringify(sent.concat(now))); } catch (_) {}
+        return true;
+    }
     const acctRid = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); return gamesHex(a); };
     const acctSleep = ms => new Promise(r => setTimeout(r, ms));
     // What the wait looks like, second by second.
@@ -1654,6 +1661,7 @@
     // id) or done(registry) seeing the change. Resolves { value, reg } | { error, msg } |
     // { offline } | { timeout }. Resends once after a minute in case GitHub dropped the run.
     async function botAsk(event, payload, done, step) {
+        if (!botMay()) return { error: 'slow' };
         const tag = await gamesTag(), started = Date.now();
         let rid = acctRid(), resent = false;
         const send = () => botDispatch(event, Object.assign({}, payload, { tag: payload.tag || tag, rid }));
@@ -1702,6 +1710,7 @@
             revoked: 'The admin revoked Plus on this computer. Ask the admin to restore it.',
             blocked: 'This account is blocked. Ask the admin.',
             malformed: 'Something in the request was off. Reload the page and try again.',
+            slow: 'That was a lot of requests. Wait ten minutes, then try again.',
             need_login: 'Join the leaderboard and set a password first, so the game can follow you to a new computer.',
             code_wrong: "That code didn't work." + (+r.msg > 0 ? ' ' + r.msg + (+r.msg === 1 ? ' try' : ' tries') + ' left.' : ''),
             code_dead: 'That was too many wrong tries, so the code is dead. Ask the admin for a new one.',
@@ -4136,12 +4145,15 @@
         for (const k in gameMods) if (!gameHas(k)) { gameLeave(k); delete gameMods[k]; gameStyle(k, ''); }
         updateGameSwitcher();
     }
+    const gameCodeOut = ask => !!ask && Date.parse(ask.code) > Date.now();
     // What this browser asks the bot for a game: request, redeem (a code), key (a game you have, new to this computer or with a new lock).
     async function premiumAsk(key, what, more) {
         const P = premium.say[key] = { busy: 1, text: '' }, tag = await gamesTag(), k = GAME_FILES[key].k, tell = t => { P.text = t; const el = document.querySelector('#game-lock[data-game="' + key + '"] [role=status]'); if (el) el.textContent = t; };
         const done = reg => (what === 'request' ? (reg.gameAsks[(reg.gamesUnlock.grants[tag] || {}).clientId || lbClientId] || {})[key] : ((((reg.gamesUnlock.tags[tag] || {}).gk || {})[key]) || {}).k === k);
         gameLock(key);
-        const r = await botAsk('game-' + what, Object.assign({ game: key, k }, more), done, tell);
+        // A code only once the admin has given one, a request only once: the gist says so, whatever the page was made to show.
+        const seen = what !== 'key' && await fetchRegistry(), no = what !== 'key' && (!seen ? { offline: true } : what === 'redeem' && !gameCodeOut(premium.asks[key]) ? { error: 'code_none' } : what === 'request' && premium.asks[key] ? { value: 1 } : null);
+        const r = no || await botAsk('game-' + what, Object.assign({ game: key, k }, more), done, tell);
         premium.say[key] = r.value ? null : { text: acctProblem(r), hot: !r.timeout };
         if (r.timeout) acctWatch(done, () => { premium.say[key] = null; if (currentGame === key) gameLock(key); });
         if (r.value && what !== 'request') showXPNotification(gameTitle(key) + ' is unlocked', 'game', GAME_PANELS[key].icon);
@@ -4150,21 +4162,23 @@
     function gameLock(key) {
         const root = document.getElementById('game-lock'); if (!root || currentGame !== key) return;
         const g = GAME_PANELS[key], own = (premium.own.games || {})[key], ask = premium.asks[key], P = premium.say[key] || {}, typed = root.dataset.game === key ? (root.querySelector('input') || {}).value || '' : '';
-        const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), code = ask && Date.parse(ask.code) > Date.now();
+        const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), code = gameCodeOut(ask), waits = !own && !!ask && !code;
         // A game you have: its key comes by itself.
         if (own && !P.busy && !P.text) { premiumAsk(key, 'key'); return; }
+        // Waiting for the admin: a look now and then, while somebody has it open. It costs no run.
+        clearTimeout(gameLock.t); if (waits && !P.busy) gameLock.t = setTimeout(() => { if (currentGame !== key || root.style.display === 'none') return; if (document.hidden) { gameLock(key); return; } premium.looks++; fetchRegistry().then(reg => { if (!reg) gameLock(key); }); }, premium.looks < 20 ? 30000 : 180000);
         const join = !own && !ask && (!lbRegistered || !premium.login);
         const [text, act] = own ? ['Your account has this game. Getting it ready for this computer.', P.busy ? '' : 'Try again']
-            : ask ? [code ? 'Your request was approved. Enter the 6‑digit code from the admin.' : 'Request sent on ' + day(ask.at) + '. The admin will give you a 6‑digit code. Enter it here.', 'Unlock']
+            : ask ? [code ? 'Your request was approved. Enter the 6‑digit code from the admin.' : 'Request sent on ' + day(ask.at) + '. You can enter your 6‑digit code here as soon as the admin has approved it.', 'Unlock']
             : join ? [lbRegistered ? 'Premium game. Set a password first, so the game can follow you to a new computer.' : 'Premium game. Join the leaderboard and set a password first, so the game can follow you to a new computer.', lbRegistered ? 'Set a password' : '']
             : ['Premium game. Ask for access, and the admin will give you a code.', 'Request access'];
         const sig = [key, text, act, P.busy, P.text].join('|'); if (root.dataset.sig === sig && root.style.display !== 'none') return;     // nothing new: whoever types a code types on
         const on = root.contains(document.activeElement); root.dataset.sig = sig; root.dataset.game = key; root.style.setProperty('--still', 'url(' + GAME_STILLS[key] + ')');
         root.innerHTML = `<i></i><div>${CROWN}<b>${escapeHtml(gameTitle(key))}</b><p>${text}</p><form novalidate>${ask && !own ? '<input inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" aria-label="6-digit code">' : ''}${act ? `<button type="submit">${act}</button>` : ''}</form><p role="status" aria-live="polite"${P.hot ? ' class="is-hot"' : ''}>${escapeHtml(P.text || '')}</p></div>`;
-        const form = root.querySelector('form'), box = form.querySelector('input'), btn = form.querySelector('button'), clean = () => { box.value = box.value.replace(/\D/g, '').slice(0, 6); if (btn) btn.disabled = !!P.busy || box.value.length < 6; };
-        if (box) { box.value = typed; box.disabled = !!P.busy; box.oninput = clean; clean(); if (on) box.focus({ preventScroll: true }); } else if (btn) btn.disabled = !!P.busy;
+        const form = root.querySelector('form'), box = form.querySelector('input'), btn = form.querySelector('button'), clean = () => { box.value = box.value.replace(/\D/g, '').slice(0, 6); if (btn) btn.disabled = !!P.busy || waits || box.value.length < 6; };
+        if (box) { box.value = waits ? '' : typed; box.disabled = !!P.busy || waits; box.oninput = clean; clean(); if (on) box.focus({ preventScroll: true }); } else if (btn) btn.disabled = !!P.busy;
         form.onsubmit = e => {
-            e.preventDefault(); if (P.busy || (btn && btn.disabled)) return;
+            e.preventDefault(); if (P.busy || waits || (btn && btn.disabled)) return;
             if (own) premiumAsk(key, 'key'); else if (ask) premiumAsk(key, 'redeem', { code: box.value }); else if (join) atcAccountDialog('set'); else premiumAsk(key, 'request');
         };
         for (const k in GAME_PANELS) showById(GAME_PANELS[k].el, 'none');
@@ -7525,7 +7539,7 @@
             .game-lock b { font-size: 19px; font-weight: 700; } .game-lock p { max-width: 270px; margin: 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .94); text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
             .game-lock form { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; margin: 8px 0 0; }
             .game-lock input { box-sizing: border-box; width: 190px; height: 46px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 10px; background: rgba(0, 0, 0, .45); color: #fff; font: 600 23px/1 ui-monospace, Consolas, monospace; letter-spacing: 5px; text-align: center; }
-            .game-lock input::placeholder { color: rgba(255, 255, 255, .35); } .game-lock input:focus-visible { outline: 2px solid #F2B632; outline-offset: 2px; }
+            .game-lock input::placeholder { color: rgba(255, 255, 255, .35); } .game-lock input:disabled { opacity: .55; cursor: default; } .game-lock input:focus-visible { outline: 2px solid #F2B632; outline-offset: 2px; }
             #total-time-summary .game-lock button { flex: none; font-family: inherit; min-width: 190px; height: 40px; padding: 0 20px; border: 0; border-radius: 10px; background: #F2B632; color: #241a00; font-size: 14px; font-weight: 700; cursor: pointer; } #total-time-summary .game-lock button:disabled { opacity: .5; cursor: default; }
             .game-lock [role=status] { min-height: 38px; } .game-lock .is-hot { color: #FFB4A8; }
             #total-time-summary .game-switch-btn .game-crown { width: 14px; height: 14px; }
