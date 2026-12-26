@@ -17,14 +17,15 @@
     // In a match the rounds come out of a bag (r.bag): keep: the most it holds for this gun, gets: how many you begin with. In the halls there is always more.
     const RG_GUNS = {
         pistol: { name: 'Pistol', mag: 15, gap: 0.13, reload: 1.25, auto: false, kick: 1.15, spread: 0.22, bloom: 0.55, hurt: 34, range: [14, 34, 0.55], draw: 0.28, pace: 1, keep: 150, gets: 45 },
-        // The other sidearm: seven of .50. One to the head, two or three elsewhere, and it rears up with each.
-        eagle:  { name: 'Desert Eagle', mag: 7, gap: 0.26, reload: 1.75, auto: false, kick: 4, back: 6.5, spread: 0.26, bloom: 1.2, tight: 0.12, sight: 12, hurt: 80, range: [18, 42, 0.6], through: 0.5, pierce: 0.5, draw: 0.42, pace: 0.97, keep: 70, gets: 28 },
+        // The other sidearm: seven of .50. One to the head, two in the body, and it rears up with each.
+        eagle:  { name: 'Desert Eagle', mag: 7, gap: 0.26, reload: 1.75, auto: false, kick: 4, back: 6.5, spread: 0.26, bloom: 1.2, tight: 0.12, sight: 12, hurt: 130, range: [18, 42, 0.6], through: 0.6, pierce: 0.5, draw: 0.42, pace: 0.97, keep: 70, gets: 28 },
         smg:    { name: 'SMG', mag: 30, gap: 0.08, reload: 1.7, auto: true, kick: 0.5, lean: [-0.75, 16], spread: 0.4, bloom: 0.3, hurt: 22, range: [16, 36, 0.5], draw: 0.4, pace: 0.98, keep: 400, gets: 150 },
         shotgun: { name: 'Shotgun', mag: 6, gap: 0.75, reload: 2.6, auto: false, kick: 4.4, spread: 2.6, bloom: 0, tight: 0.55, sight: 12, back: 6, pellets: 44, pump: true, shell: 0.46, hurt: 28, range: [5, 13, 0.15], through: 0.75, draw: 0.5, pace: 0.95, keep: 100, gets: 18 },
         rifle:  { name: 'Rifle', mag: 30, gap: 0.1, reload: 2.1, auto: true, kick: 0.82, lean: [0.85, 22], spread: 0.28, bloom: 0.2, tight: 0.1, sight: 11, hurt: 45, range: [34, 60, 0.75], through: 0.6, pierce: 0.5, draw: 0.5, pace: 0.94, keep: 350, gets: 90 },
         nade:   { name: 'Grenade', nade: true, mag: 1, gap: 0.3, reload: 0, auto: false, kick: 0, spread: 1.2, bloom: 0 },
         bolt:   { name: 'Bolt-action', mag: 5, gap: 1.2, reload: 2.3, auto: false, kick: 2.6, spread: 3.2, bloom: 0, tight: 0.002, sight: 10, sway: 0.075, bolt: true, hurt: 170, range: [90, 140, 0.8], through: 0.8, pierce: 0.8, draw: 0.6, pace: 0.9, keep: 50, gets: 15 },
-        lynx:   { name: 'Semi-auto .50', mag: 5, gap: 0.36, reload: 3.4, auto: false, kick: 5.4, spread: 4, bloom: 1.5, tight: 0.005, sight: 8, back: 5, sway: 0.105, hurt: 260, range: [110, 160, 0.85], through: 0.9, pierce: 1, draw: 0.8, pace: 0.86, keep: 50, gets: 10 },
+        // Made to stop engines: one is enough for anybody, wherever it hits, helmet and vest or not; a brute takes one to the head or two.
+        lynx:   { name: 'Anti-materiel .50', mag: 5, gap: 0.36, reload: 3.4, auto: false, kick: 5.4, spread: 4, bloom: 1.5, tight: 0.005, sight: 8, back: 5, sway: 0.105, hurt: 1200, range: [110, 160, 0.85], through: 0.9, pierce: 1, draw: 0.8, pace: 0.86, keep: 50, gets: 10 },
         // Out of an air drop only (special, as the two rifles above are in a match). belt: fed from a box of 100, its lid opened to load.
         saw:    { name: 'M249', mag: 100, gap: 0.072, reload: 5.2, auto: true, belt: true, kick: 0.6, lean: [0.65, 30], spread: 0.6, bloom: 0.13, tight: 0.16, sight: 8, hurt: 38, range: [32, 64, 0.7], through: 0.6, pierce: 0.45, draw: 0.85, pace: 0.82, keep: 500, gets: 200 }
     }, RG_SPECIAL = ['saw', 'bolt', 'lynx'], RG_HIPS = ['pistol', 'eagle'];    // RG_HIPS: what goes into a holster, one of them

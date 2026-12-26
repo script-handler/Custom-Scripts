@@ -2659,7 +2659,7 @@
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on.
     const GAME_FILES = {
         pool: { file: 'ATCPool.js', v: '806ff91bcf8f', fit: '97ebf811' },
-        aim: { file: 'ATCRange.js', v: 'efee1db323f7', fit: 'cdf9f2fe' }
+        aim: { file: 'ATCRange.js', v: '8ad2acdd360e', fit: '8776cb6b' }
     };
 
     // ═══════════════════════════════════════════════════════════════════
