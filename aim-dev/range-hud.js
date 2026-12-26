@@ -24,7 +24,7 @@
     function rgDotShow(c, u) {
         const S = rgS, r = S.run, g = S.gun; if (!g || S.away || !rgHold(r).dot || r.ads < 0.5) return;
         const [a, b, q] = g.r, turn = (t, x, y) => [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t)], spin = p => { let [x, y, z] = p; [y, z] = turn(a, y, z); [x, y] = turn(b, x, y); [x, z] = turn(q, x, z); return [x, y, z]; }, d = spin([0, 1, 0]), al = Math.min(1, (r.ads - 0.5) * 3) * Math.max(0, Math.min(1, (0.14 - Math.hypot(d[0], d[2])) * 14)); if (al <= 0) return;
-        c.save(); [-0.029, 0.017].forEach((y, i) => { c.beginPath(); rgClay.round(...(i ? [-0.0232, 0.0232, -0.0178, 0.018, 0.006] : [-0.0218, 0.0218, -0.0165, 0.0168, 0.0052])).forEach(([x, z], j) => { const p = spin([x, y, z + RG_SIGHT]).map((v, k) => v + g.o[k]), k = g.focal / Math.max(0.02, p[1]); c[j ? 'lineTo' : 'moveTo'](S.W / 2 + p[0] * k, S.H / 2 - p[2] * k); }); c.closePath(); c.clip(); });
+        const T = rgHold(r).dot; c.save(); (T.in ? T.y : [-0.029, 0.017]).forEach((y, i) => { c.beginPath(); (T.in || rgClay.round(...(i ? [-0.0232, 0.0232, -0.0178, 0.018, 0.006] : [-0.0218, 0.0218, -0.0165, 0.0168, 0.0052]))).forEach(([x, z], j) => { const p = spin([x, y, z + RG_SIGHT]).map((v, k) => v + g.o[k]), k = g.focal / Math.max(0.02, p[1]); c[j ? 'lineTo' : 'moveTo'](S.W / 2 + p[0] * k, S.H / 2 - p[2] * k); }); c.closePath(); c.clip(); });
         c.globalAlpha = al * 0.95; rgDot(c, S.W / 2, S.H / 2, S.set.dot, S.set.dotInk, Math.max(1, u) * 1.05); c.restore();
     }
     // Through the rifle's scope: a lit chevron, its point where the bullet goes, a fine post below it; what lies round the scope a little darker.

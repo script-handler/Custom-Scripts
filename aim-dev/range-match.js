@@ -304,14 +304,14 @@
     // What that does. gun: whose bullet, or the knife; left (0–1): what others before him have left of it. Tells it, answers whether it was a head.
     function rmHit(r, m, q, d, gun, left = 1) {
         const b = q.b, where = q.part[4], head = where === 2, f = [Math.sin(b.yaw), Math.cos(b.yaw)], ahead = d[0] * f[0] + d[1] * f[1], aside = d[0] * f[1] - d[1] * f[0], G = gun === 'knife' ? null : rgGun(r, gun), full = (G ? G.hurt * (head && !G.pellets ? 1 : rgForce(G, q.t)) * left : RM_KNIFE * (r.blade || 1)) * RM_WHERE[where] * (b.brute && G && G.pellets ? 0.4 : 1), shot = !!G && G.pellets > 1, big = gun === 'lynx' || gun === 'bolt'; let hurt = full, what = 'flesh';
-        // His helmet first, then the skull; the vest lets a third through, half of a rifle's.
-        if (head && b.hat > 0) { b.hat -= full; hurt = 0; what = 'hat'; if (b.hat < 1) { b.hat = 0; b.worn = 1; what = 'off'; rmFling(m, b, d); } } else if (head) { b.head -= full; hurt = b.head < 1 ? b.hp : 0; } else if (b.worn && where === 1) { hurt = full * (G && G.pierce || RM_VEST); what = 'vest'; }
+        // His helmet first, then the skull (a .50 goes through both); the vest lets a third through, half of a rifle's.
+        if (head && b.hat > 0) { b.hat -= full; hurt = 0; what = 'hat'; if (b.hat < 1) { const over = G && G.pierce >= 1 ? -b.hat : 0; b.hat = 0; b.worn = 1; what = 'off'; rmFling(m, b, d); if (over > 0) { b.head -= over; hurt = b.head < 1 ? b.hp : 0; } } } else if (head) { b.head -= full; hurt = b.head < 1 ? b.hp : 0; } else if (b.worn && where === 1) { hurt = full * (G && G.pierce || RM_VEST); what = 'vest'; }
         const k = Math.min(1.6, 0.35 + full / 70) * (shot ? 0.45 : 1); b.jolt[0] += 0.42 * ahead * k * (head ? 1.2 : where ? 1 : 0.4); b.jolt[1] += 0.34 * aside * k; b.jolt[2] += (where === 0 ? 0.5 : 0.25) * (m.rnd() - 0.5) * k; b.jolt = b.jolt.map(v => Math.max(-0.9, Math.min(0.9, v))); b.push[0] += d[0] * 0.55 * k; b.push[1] += d[1] * 0.55 * k;
         if (!b.fall) { b.hp -= hurt; b.sore += full; if (what !== 'hat') b.cuts.push([...q.rest, (what === 'vest' ? -0.011 : what === 'off' ? 0.012 : big ? 0.034 : 0.02)]); if (b.cuts.length > 3) b.cuts.shift(); }
         const dead = !b.fall && b.hp <= 0; if (dead) {
             rmKill(r, m, b, d, ahead, head, big); if (r.volley && r.volley.shot === r.shots) r.volley.down++; else r.volley = { shot: r.shots, down: 1, gun };
-            // Buckshot from close by takes a head clean off, a rifle or the knife now and then.
-            if (shot && q.t < 6) b.push = b.push.map((v, i) => v + d[i] * 2.4); if (!b.brute && (head && shot ? q.t < 6.5 : (head && gun === 'rifle' || gun === 'knife') && m.rnd() < 0.35)) rmTear(r, m, b, rmBits(4, 5), d, shot ? 0.55 : 0.25);
+            // Buckshot from close by takes a head clean off, the .50 always, a rifle or the knife now and then.
+            if (shot && q.t < 6) b.push = b.push.map((v, i) => v + d[i] * 2.4); if (!b.brute && (head && shot ? q.t < 6.5 : head && gun === 'lynx' || (head && gun === 'rifle' || gun === 'knife') && m.rnd() < 0.35)) rmTear(r, m, b, rmBits(4, 5), d, shot ? 0.55 : 0.25);
         } else if (!b.fall && (what === 'off' || b.sore > (b.brute ? 420 : b.kind === 'officer' ? 130 : 62) * (1 + b.rage))) { if (b.st === 'charge') b.charge = 4; b.st = 'stagger'; b.at = (what === 'off' ? 0.95 : 0.42) * (1 - 0.6 * b.rage); b.bite = 0; b.sore = 0; }
         rmSay(m, 'foe', { by: r.seat, b, what, head: head && what === 'flesh', dead, p: q.p, d, big });
         // Arms and legs take so much and come off, whoever it is alive or not: from where it was hit; a foot goes with its shin.

@@ -8,10 +8,10 @@
     const rgGroups = () => [['Range', RG_LIST], ...[...new Set(Object.values(RG_MORE).map(C => C.tag))].map(t => [t, Object.keys(RG_MORE).filter(k => RG_MORE[k].tag === t && !RG_MORE[k].soon)])].filter(g => g[1].length), rgAll = () => rgGroups().flatMap(g => g[1]), rgGroupOf = id => rgGroups().find(g => g[1].includes(id)) || rgGroups()[0];
     const RG_KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'reload', Space: 'jump', KeyC: 'duck', KeyG: 'roll', KeyF: 'melee', KeyQ: 'nade', KeyE: 'help', KeyI: 'look', KeyH: 'heal', Tab: 'list', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Numpad1: 'g0', Numpad2: 'g1', Numpad3: 'g2', Numpad4: 'g3', Numpad5: 'g4' };
     // Each gun (camera space, metres): held at the hip, sighted, where its muzzle is (forward, up), how much sights enlarge (a scope: to begin with; optic: a glass with a picture of its own), how far
-    // and how long (s) a shot moves its slide; dot: it has the red dot; big: its flash.
-    const RG_HOLD = { pistol: { hip: [0.1, 0.48, -0.094], aim: [0, 0.43, -0.0595], tip: [0.119, 0.0405], zoom: 1.22, slide: [0.027, 0.08], big: 1 }, eagle: { hip: [0.104, 0.49, -0.1], aim: [0, 0.44, -0.0726], tip: [0.151, 0.0465], zoom: 1.28, slide: [0.036, 0.13], big: 1.45 }, smg: { hip: [0.12, 0.35, -0.15], aim: [0, 0.215, -RG_SIGHT], tip: [0.268, 0.029], zoom: 1.32, slide: [0, 0.08], big: 0.85, dot: true },
-        shotgun: { hip: [0.12, 0.3, -0.146], aim: [0, 0.28, -0.0737], tip: [0.56, 0.036], zoom: 1.18, slide: [0, 0.08], big: 1.7 }, rifle: { hip: [0.122, 0.34, -0.152], aim: [0, 0.12, -RG_ACOG.z], tip: [0.45, 0.029], zoom: 1.1, slide: [0, 0.08], big: 1.1, optic: RG_ACOG },
-        bolt: { hip: [0.13, 0.37, -0.165], aim: [0, 0.31, -0.098], tip: [0.8, 0.036], zoom: 8, slide: [0.07, 1], big: 1.7 }, lynx: { hip: [0.145, 0.41, -0.185], aim: [0, 0.32, -0.112], tip: [0.855, 0.022], zoom: 6, slide: [0.105, 0.24], big: 1.7 },
+    // and how long (s) a shot moves its slide; dot: it has the red dot (an open window: RG_REFLEX); big: its flash, burn: how long that lasts (0.05 s); brake: it blows out to both sides (rgBang).
+    const RG_HOLD = { pistol: { hip: [0.1, 0.48, -0.094], aim: [0, 0.43, -0.0595], tip: [0.119, 0.0405], zoom: 1.22, slide: [0.027, 0.08], big: 1 }, eagle: { hip: [0.104, 0.49, -0.1], aim: [0, 0.44, -0.0726], tip: [0.151, 0.0465], zoom: 1.28, slide: [0.036, 0.13], big: 1.45 }, smg: { hip: [0.12, 0.30, -0.15], aim: [0, 0.155, -RG_SIGHT], tip: [0.3206, 0.008], zoom: 1.32, slide: [0, 0.08], big: 0.85, dot: RG_REFLEX },
+        shotgun: { hip: [0.12, 0.3, -0.146], aim: [0, 0.28, -0.0737], tip: [0.56, 0.036], zoom: 1.18, slide: [0, 0.08], big: 1.7 }, rifle: { hip: [0.122, 0.34, -0.152], aim: [0, 0.12, -RG_ACOG.z], tip: [0.548, 0.018], zoom: 1.1, slide: [0, 0.08], big: 1.1, optic: RG_ACOG },
+        bolt: { hip: [0.13, 0.37, -0.165], aim: [0, 0.31, -0.098], tip: [0.872, 0.036], zoom: 8, slide: [0.07, 1], big: 1.7 }, lynx: { hip: [0.145, 0.41, -0.185], aim: [0, 0.32, -0.112], tip: [0.698, 0.022], zoom: 6, slide: [0.15, 0.26], big: 1.05, burn: 0.1, brake: true },
         nade: { hip: [0.03, 0.4, -0.105], aim: [0.03, 0.4, -0.105], tip: [0.1, 0], zoom: 1, slide: [0, 0.08], big: 1, stiff: 0.35 } };
     // A hand with a grenade, moment by moment (s): where its wrist is, where its fingers point, where its back looks (all as your eyes have it), how open it is. In both hands;
     // the forefinger through the ring and the pin drawn; held back over the shoulder, or low by the hip, the other arm out to aim; thrown; the empty hands going down.
@@ -34,9 +34,9 @@
     const RG_LOAD = {
         pistol: { t: { go: 0.05, out: 0.13, gone: 0.4, come: 0.3, well: 0.47, home: 0.55, tug: 0.6, snap: 0.79, grip: 0.93 }, drop: true, pose: [-0.045, 0.06, 0.1, 0.12, 0.62, -0.4], way: [0, -0.278, -0.961], far: 0.07, low: 0.1 },
         eagle: { t: { go: 0.05, out: 0.13, gone: 0.4, come: 0.32, well: 0.49, home: 0.57, tug: 0.62, snap: 0.8, grip: 0.93 }, drop: true, pose: [-0.045, 0.06, 0.1, 0.12, 0.62, -0.4], way: [0, -0.17, -0.985], far: 0.07, low: 0.35 },
-        smg: { t: { go: 0.04, out: 0.12, gone: 0.34, come: 0.26, well: 0.42, home: 0.49, tug: 0.56, take: 0.68, back: 0.76, snap: 0.8, grip: 0.95 }, drop: true, pose: [-0.08, 0.05, 0.1, 0.2, 0.16, -0.62], way: [0, 0.12, -0.99], far: 0.09, knob: [-0.012, 0.028, 0.135], pull: 0.055, low: 0.4 },
+        smg: { t: { go: 0.04, out: 0.12, gone: 0.34, come: 0.26, well: 0.42, home: 0.49, tug: 0.56, take: 0.68, back: 0.76, snap: 0.8, grip: 0.95 }, drop: true, pose: [-0.08, 0.05, 0.1, 0.2, 0.16, -0.62], way: [0, 0.217, -0.976], far: 0.11, knob: [-0.012, 0.0205, 0.135], pull: 0.055, low: 0.4 },
         rifle: { t: { go: 0.03, out: 0.17, gone: 0.32, come: 0.38, well: 0.5, home: 0.56, tug: 0.62, take: 0.73, back: 0.8, snap: 0.84, grip: 0.96 }, pose: [-0.08, 0.06, 0.105, 0.17, 0.16, -0.62], way: [0, 0.3, -0.95], far: 0.1, knob: [-0.012, 0.022, 0.15], pull: 0.06, low: 0.6 },
-        lynx: { t: { go: 0.03, out: 0.16, gone: 0.33, come: 0.42, well: 0.56, home: 0.62, tug: 0.68, take: 0.79, back: 0.87, snap: 0.9, grip: 0.97 }, pose: [-0.08, 0.2, 0.11, 0.1, 0.12, -0.6], way: [0, 0.1, -0.99], far: 0.14, knob: [-0.03, 0.2, 0.135], pull: 0.12, low: 1 }
+        lynx: { t: { go: 0.03, out: 0.16, gone: 0.33, come: 0.42, well: 0.56, home: 0.62, tug: 0.68, take: 0.79, back: 0.87, snap: 0.9, grip: 0.97 }, pose: [-0.08, 0.2, 0.11, 0.1, 0.12, -0.6], way: [0, 0.1, -0.99], far: 0.16, knob: [-0.028, 0.21, 0.138], pull: 0.12, low: 1 }
     };
     // A slash of the knife, by seconds. The left arm (where its elbow is, how it is turned): up on the left, across, gone. The gun: aside in one
     // hand, down to be gripped again, up. Then your shoulders: a turn, a tip.
@@ -71,7 +71,7 @@
     // How much the sights enlarge just now. A scope: a little as the gun comes up, then all at once; more in a small panel, where all is small.
     const rgZoom = (r, a) => { const H = rgHold(r); if (!r.gun.sway) return 1 + (H.zoom - 1) * a; const q = rgLens(r), big = rgPower(r) * Math.max(1, Math.min(1.6, 800 / Math.sqrt(rgS.W * rgS.H || 1))) / 1.15; return Math.pow(1.15, a) * Math.pow(big, q * q * (3 - 2 * q)); };
     // What a shot does to the gun in your hands: harder than to your view, on a spring that swings over a little. [back (m), up, over, aside (radians)]: how fast each starts; a gun that fires on its own shakes about where that leaves it.
-    const RG_BUCK = { pistol: [1.0, 3.0, 0.7, 0.4], eagle: [1.7, 6.2, 1.5, 0.8], smg: [0.62, 0.9, 0.5, 0.35], rifle: [0.85, 1.15, 0.6, 0.4], saw: [0.7, 0.85, 0.55, 0.35], shotgun: [2.1, 3.4, 1.0, 0.5], bolt: [1.9, 2.6, 0.8, 0.5], lynx: [2.4, 2.4, 0.9, 0.6] };
+    const RG_BUCK = { pistol: [1.0, 3.0, 0.7, 0.4], eagle: [1.7, 6.2, 1.5, 0.8], smg: [0.62, 0.9, 0.5, 0.35], rifle: [0.85, 1.15, 0.6, 0.4], saw: [0.7, 0.85, 0.55, 0.35], shotgun: [2.1, 3.4, 1.0, 0.5], bolt: [1.9, 2.6, 0.8, 0.5], lynx: [3.1, 3.2, 1.2, 0.8] };
     function rgBuck(dt) { const S = rgS, B = S.buck, V = S.buckV; for (let n = Math.ceil(dt / 0.004), h = dt / Math.max(1, n); n > 0; n--) for (let i = 0; i < 4; i++) { V[i] += (-330 * B[i] - 23 * V[i]) * h; B[i] += V[i] * h; } }
     const rgPunch = r => { const S = rgS, P = RG_BUCK[r.arm] || RG_BUCK.smg, k = r.gun.kick / (RG_GUNS[r.arm] || r.gun).kick, s = Math.random() < 0.5 ? -1 : 1; P.forEach((v, i) => { S.buckV[i] += v * k * (i > 1 ? s * (0.5 + 0.5 * Math.random()) : 0.9 + 0.2 * Math.random()); }); };
     const rgDisc = (m, big) => '<i class="rg-m' + (big ? ' is-big' : '') + '" data-m="' + m + '" title="' + RG_RANK[m] + '"></i>';
@@ -310,6 +310,13 @@
     // Where a sound comes from: its side, how far, and how long it takes to arrive.
     function rgEar(p) { const r = rgS.run, x = p[0] - r.x, y = p[1] - r.y, d = Math.hypot(x, y); return { pan: 0.8 * (x * Math.cos(r.yaw) - y * Math.sin(r.yaw)) / Math.max(1, d), far: Math.min(1, d / 26), at: d / 0.343 }; }
     const rgPuff = o => { const S = rgS; S.fx.push(Object.assign({ v: [0, 0, 0], s: 0.1, grow: 0, a: 0, n: [0, 0, 0], k: 0, g: 0, t: 0, life: 0.4, turn: Math.random() * 0.99 }, o)); if (S.fx.length > (S.set.fast ? 70 : 220)) S.fx.shift(); };
+    // What a big brake does besides the flame: clouds swept out to both sides, one after the bullet, and the dust that jumps off the ground round it. p: its muzzle, d: where that points; sight: the shooter's eye is at the scope, so little hangs before it.
+    function rgBang(p, d, sight) {
+        const S = rgS, l = Math.hypot(d[0], d[1]) || 1, side = [d[1] / l, -d[0] / l, 0], n = S.set.fast ? 2 : 4, z = Math.max(0, rgStand(S.run.w, p[0], p[1], p[2])), day = S.G && S.G.hall && S.G.hall.day ? 1 : 0.34, ink = [0.66, 0.645, 0.62].map(v => v * day), dirt = [0.56, 0.49, 0.39].map(v => v * day);
+        [-1, 1].forEach(s => { for (let i = 0; i < n; i++) rgPuff({ p: rgOff(p, side, s * (0.12 + 0.2 * i), 0.04), v: side.map((v, j) => v * s * (0.7 + 2.4 * i / n) - d[j] * 0.45 + rgRnd(0.2) + (j === 2 ? 0.3 : 0)), s: 0.17 + 0.06 * i, grow: 0.62, c: ink, a: 0.74, life: 1.1 + 0.8 * Math.random() }); });
+        for (let i = 0; i < (sight ? 1 : n); i++) rgPuff({ p: rgOff(p, d, 0.3 + 0.4 * i, 0.05), v: d.map((v, j) => v * (1.4 + 1.1 * i) + rgRnd(0.25) + (j === 2 ? 0.25 : 0)), s: 0.14 + 0.07 * i, grow: 0.6, c: ink, a: sight ? 0.22 : 0.5, life: sight ? 0.4 : 0.8 + 0.6 * Math.random() });
+        if (p[2] - z < 2.3 && !(S.run.w.wet && S.run.w.at(Math.floor(p[0]), Math.floor(p[1])) === ' ')) for (let i = 0, m = S.set.fast ? 5 : 11; i < m; i++) { const a = 6.2832 * (i + Math.random()) / m, u = [Math.cos(a), Math.sin(a), 0]; rgPuff({ p: [p[0] + u[0] * 0.35, p[1] + u[1] * 0.35, z + 0.08], v: [u[0] * (1.3 + 1.3 * Math.random()), u[1] * (1.3 + 1.3 * Math.random()), 0.3 + 0.5 * Math.random()], s: 0.20, grow: 0.68, c: dirt, a: 0.6, life: 1.2 + 0.7 * Math.random() }); }
+    }
     const rgRnd = a => (Math.random() * 2 - 1) * a, rgOff = (p, n, k, j) => p.map((v, i) => v + n[i] * k + rgRnd(j || 0));
     // k: what was hit → its hole [colour, size] (or none), its dust, its chips, its sound.
     const RG_HIT = {
@@ -334,7 +341,7 @@
             else if (e.k === 'arm') {
                 if (r.gun.nade && !S.set.hold) S.ads = false;
                 // Down with the old one first, unless your hands are empty; then up with the new.
-                S.draw = r.cool || 0.4; S.away = S.held && S.held !== r.arm && S.raise > 0.3 && !(S.toss && S.toss.k === 'next') ? { arm: S.held, t: 0, ads: S.sight || 0, toss: S.toss } : null; if (!r.gun.nade) S.set.arm = r.arm; rgSave(); S.raise = S.slide = 0; S.toss = null; if (rgLive()) { sndPlay(r.gun.nade ? 'cloth' : 'pick', 1); if (r.gun.nade) sndPlay('grasp', 1, '', { at: 230 }); if (r.gun.nade && !S.set.threw) S.say = { text: 'Hold to aim, let go to throw', sub: 'With the right button too: a short toss', t: 0, life: 3.2 }; }
+                if (SND_KEEP[r.arm]) sndAhead([[r.arm, 1]]); S.draw = r.cool || 0.4; S.away = S.held && S.held !== r.arm && S.raise > 0.3 && !(S.toss && S.toss.k === 'next') ? { arm: S.held, t: 0, ads: S.sight || 0, toss: S.toss } : null; if (!r.gun.nade) S.set.arm = r.arm; rgSave(); S.raise = S.slide = 0; S.toss = null; if (rgLive()) { sndPlay(r.gun.nade ? 'cloth' : 'pick', 1); if (r.gun.nade) sndPlay('grasp', 1, '', { at: 230 }); if (r.gun.nade && !S.set.threw) S.say = { text: 'Hold to aim, let go to throw', sub: 'With the right button too: a short toss', t: 0, life: 3.2 }; }
             }
             else if (e.k === 'pin') sndPlay('pin', 1, '', { pan: -0.1 }); else if (e.k === 'toss') { if (!S.set.threw) { S.set.threw = true; rgSave(); } sndPlay('toss', e.low ? 0.5 : 1, '', { pan: 0.15 }); } else if (e.k === 'clink') sndPlay('clink', Math.min(1, e.v / 9), '', rgEar(e.p));
             else if (e.k === 'inhale') sndPlay('breath', 1); else if (e.k === 'exhale') sndPlay('breath', e.out ? 0.6 : 0.3);
@@ -345,6 +352,7 @@
                 const f = r.yaw, side = [Math.cos(f), -Math.sin(f), 0], fwd = [Math.sin(f), Math.cos(f), 0], eye = [r.x, r.y, rgEye(r)];
                 sndPlay(r.arm, 1, '', { pan: 0.06 * (1 - r.ads) }); if (r.gun.sway) { sndPlay('brass', 0.3, '', { pan: 0.5, at: (r.gun.bolt ? 1050 : 520) + 90 * Math.random() }); } else if (!r.gun.pump && (RG_HIPS.includes(r.arm) || r.ammo % 3 === 0)) sndPlay('brass', r.arm === 'eagle' ? 0.45 : 1, '', { pan: 0.55, at: 360 + 140 * Math.random() });
                 S.flash = S.kick = 1; rgPunch(r); if (!r.gun.bolt) S.slide = 1; S.turn = Math.random();
+                if (rgHold(r).brake) { const u = Math.cos(r.pitch), d = [fwd[0] * u, fwd[1] * u, Math.sin(r.pitch)]; rgBang(eye.map((v, j) => v + d[j] * 1.1 + side[j] * 0.145 * (1 - r.ads) - (j === 2 ? 0.05 + 0.11 * (1 - r.ads) : 0)), d, r.ads > 0.6); S.jolt = Math.max(S.jolt || 0, 1.5); sndHush(0.2, 0.5); }
                 // A rifle's bullet leaves a trail in the lamplight.
                 if (r.gun.sway) { const d = e.p.map((v, j) => (v - eye[j]) / e.d); for (let s = 3; s < e.d; s *= 1.28) rgPuff({ p: eye.map((v, j) => v + d[j] * s - (j === 2 ? 0.05 : 0)), v: [rgRnd(0.05), 0, 0.05], s: 0.012 + 0.0012 * s, grow: 0.05 + 0.002 * s, c: [0.55, 0.54, 0.56], a: 0.13, life: 0.75 }); }
                 if (!r.gun.sway && !r.gun.pump) rgPuff({ p: eye.map((v, j) => v + fwd[j] * 0.42 + side[j] * 0.13 * (1 - r.ads) + (j === 2 ? -0.07 : 0)), v: side.map((v, j) => v * (1.1 + 0.5 * Math.random()) + rgRnd(0.2) + (j === 2 ? 1.3 : 0)), s: 0.0048, c: [0.95, 0.58, 0.16], a: 1, k: 3, g: 9.8, life: 0.7 });
@@ -477,7 +485,7 @@
         // The slide: back with each shot, and it stays back on an empty magazine till the new one is in.
         S.slide = r.gun.bolt ? 0 : r.phase !== 'ready' && r.ammo === 0 && (!r.reload || r.reload > (1 - (RG_LOAD[r.arm] ? RG_LOAD[r.arm].t.snap : 1)) * r.gun.reload) && !r.gun.pump ? 1 : Math.max(0, S.slide - dt / rgHold(r).slide[1]);
         rgHands(dt);
-        S.flash = Math.max(0, S.flash - dt / 0.05);
+        S.flash = Math.max(0, S.flash - dt / (rgHold(r).burn || 0.05));
         // Off your feet the hands hang back a little; landing, your knees give.
         S.hang += (r.vz / RG_LEAP - S.hang) * Math.min(1, dt * 14); if (S.fall && (S.fall.t += dt) > 0.6) S.fall = null;
         // The hands trail the turn.
@@ -539,10 +547,12 @@
             const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), D = 0.95, ty = F.o[1] + H.tip[0], q = F.focal / cam.focal / ty * D, x = F.o[0] * q, z = (F.o[2] + H.tip[1] + F.r[0] * H.tip[0]) * q, f = S.flash, big = H.big;
             const at = [sy * cp * D + cy * x - sy * sp * z, cy * cp * D - sy * x - cy * sp * z, sp * D + cp * z].map((v, i) => cam.eye[i] + v), t = S.turn;
             puffs.push([...at, 0.36 * big, f, 0.42 * f, 0.1 * f, 0, 0, 0, 0, 1 + t * 0.99], [...at, 0.2 * big, f, 0.8 * f, 0.4 * f, 0, 0, 0, 0, 1 + (t * 7) % 0.99], [...at, 0.3 * big, 0.5 * f, 0.2 * f, 0.05 * f, 0, 0, 0, 0, 0]);
-            cam.flash = [...at, 3 * f];
+            // The brake's own: a jet to each side, swept back a little, and the ball that burns a step before the muzzle.
+            if (H.brake) { const c = [cy, -sy, 0], d = [sy * cp, cy * cp, sp], g = Math.sqrt(f), out = 1.5 - 0.5 * f; [-1, 1].forEach(s => [[0.13, 0.13, 1, 0.44, 0.10], [0.25, 0.16, 1, 0.34, 0.06], [0.39, 0.15, 0.85, 0.23, 0.03], [0.52, 0.11, 0.6, 0.13, 0.015]].forEach(([k, w, a, b, e], i) => puffs.push([...at.map((v, j) => v + s * k * out * c[j] - (0.08 + 0.05 * i) * d[j]), w * (1.3 - 0.3 * f), a * g, b * g, e * g, 0, 0, 0, 0, 0]))); puffs.push([...at.map((v, j) => v + (1.1 + 0.8 * (1 - f)) * d[j]), 0.34, 0.9 * f, 0.34 * f, 0.06 * f, 0, 0, 0, 0, 1 + ((t * 5) % 1) * 0.99], [...at.map((v, j) => v + (1.5 + 0.8 * (1 - f)) * d[j]), 0.42, 0.4 * f, 0.13 * f, 0.02 * f, 0, 0, 0, 0, 0]); }
+            cam.flash = [...at, (H.brake ? 5 : 3) * f];
             if (f === 1 || (r.gun.sway && f > 0.6)) rgPuff({ p: at, v: [sy * 0.4, cy * 0.4, 0.28], s: 0.09, grow: 0.5, c: [0.42, 0.41, 0.42], a: 0.16, life: 0.6 });
         }
-        else if (S.flash > 0) cam.flash = [r.x, r.y + 2.2, 1.7, 4 * S.flash];
+        else if (S.flash > 0) cam.flash = [r.x + 1.4 * Math.sin(r.yaw), r.y + 1.4 * Math.cos(r.yaw), 1.7, (H.brake ? 6 : 4) * S.flash];
         return rglDraw(S.G, { W: S.W, H: S.H, dpr: S.dpr * (S.set.fast ? 0.75 : 1), late, bodies, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) }, cam, boards, puffs, F && cam.gun ? (S.ledge ? 'nade' : S.away ? S.away.arm : r.arm) : '');
     }
 

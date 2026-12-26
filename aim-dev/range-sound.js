@@ -19,6 +19,8 @@
         const o = sndNew(ms); sndPush(o, 0.16, 0.9 * crack, 0); sndHiss(o, 1900, 12000, 5, 2.2 * crack, 0); sndHiss(o, 600, 5200, 17, 1.7 * crack, 0.3); sndRings(o, low[0], low[1], 0.4); sndRings(o, high[0], high[1], 0.2);
         for (let t = 13 + 9 * Math.random(), a = loose; t < ms - 40 && a > 0.03; t += 7 + 30 * Math.random(), a *= 0.55 + 0.25 * Math.random()) { sndHiss(o, 1500, 8000, 6 + 7 * Math.random(), 1.5 * a, t); sndRings(o, sndPanel(1500, 6500, 8, 0.03, 0.1), 0.16 * a, t); } return o;
     }
+    // After a big bang the room is gone for a moment: down to k of itself, back after s.
+    const sndHush = (k, s) => { const L = sndS.loop, ac = sndS.ac; if (!L || !ac) return; const t = ac.currentTime; L.g.gain.cancelScheduledValues(t); L.g.gain.setTargetAtTime(k, t, 0.01); L.g.gain.setTargetAtTime(1, t + s, 0.6); };
     const RG_WOOD = [[196, 62, 0.3], [334, 46, 0.34], [618, 30, 0.28], [1130, 16, 0.16], [2050, 8, 0.08]];
     Object.assign(SND_MAKE, {
         pistol() {
@@ -62,7 +64,7 @@
             return o;
         },
         // The rifles. The long one cracks: the muzzle, the bullet's own wave after it, then the whole tunnel. The .50 is a door slammed on
-        // your chest, its barrel running home behind it.
+        // your chest: two blows, the air sucked back, a rumble that rolls away and comes back off the walls, its barrel running home in it.
         bolt() {
             const o = sndNew(900);
             sndBlast(o, 0.5, 1.7, 0); sndBlast(o, 2.6, 0.9, 0.4); sndThump(o, 190, 48, 260, 1.25, 0.3); sndHiss(o, 260, 3400, 90, 2, 0.1); sndHiss(o, 2600, 10000, 10, 1.2, 0); sndHiss(o, 80, 640, 420, 1, 2);
@@ -70,10 +72,11 @@
             return o;
         },
         lynx() {
-            const o = sndNew(1300);
-            sndBlast(o, 0.8, 1.9, 0); sndBlast(o, 4.2, 1.5, 0.5); sndThump(o, 150, 31, 420, 1.8, 0.4); sndThump(o, 74, 28, 620, 0.9, 6); sndHiss(o, 160, 2400, 150, 2.3, 0.1); sndHiss(o, 2200, 9000, 12, 1.1, 0); sndHiss(o, 50, 420, 640, 1.5, 3);
-            sndBlast(o, 1.6, -0.6, 11 * sndVary(0.1)); sndBlast(o, 2, 0.4, 21 * sndVary(0.1));
-            sndClank(o, 0.3, 74, 0.44, 46); sndPush(o, 3, 0.5, 74); sndClank(o, 0.42, 212 * sndVary(0.04), 0.5, 54); sndPush(o, 2.4, 0.6, 212);
+            const o = sndNew(2300);
+            sndBlast(o, 0.6, 2.4, 0); sndBlast(o, 3.4, 2.4, 0.4); sndBlast(o, 9.5, 1.5, 1.4); sndThump(o, 128, 27, 560, 2.7, 0.4); sndThump(o, 60, 23, 950, 1.7, 7); sndHiss(o, 130, 2600, 230, 3.2, 0.1); sndHiss(o, 2200, 11000, 20, 1.7, 0); sndHiss(o, 38, 360, 1300, 2.6, 3);
+            sndBlast(o, 1.8, -0.9, 9.5 * sndVary(0.1)); sndBlast(o, 2.4, 0.7, 18 * sndVary(0.1)); sndBlast(o, 3.2, -0.45, 33 * sndVary(0.1));
+            [[142, 0.62], [318, 0.34], [560, 0.18]].forEach(([t, a]) => { t *= sndVary(0.08); sndHiss(o, 60, 900 - t, 460, 1.9 * a, t, true); sndThump(o, 78, 30, 380, 0.9 * a, t + 20); });
+            sndClank(o, 0.26, 88, 0.4, 46); sndPush(o, 3, 0.45, 88); sndClank(o, 0.4, 246 * sndVary(0.04), 0.46, 54); sndPush(o, 2.4, 0.55, 246);
             return o;
         },
         // A gun lifted off the bench, or brought up from its sling. A breath: 1 in, less let go, between them let go because you had to.
@@ -145,8 +148,8 @@
         // The bell on the wall: struck once for each medal's step.
         bell(k) { const o = sndNew(2600), n = Math.max(1, Math.round(k * 3)); for (let i = 0; i < n; i++) { sndPush(o, 0.5, 0.4, i * 260); sndRings(o, [[587, 2200, 0.3], [1180, 1500, 0.26], [1764, 1000, 0.18], [2950, 600, 0.12], [4400, 260, 0.08]], 0.9, i * 260, 1 + i * 0.122); } return o; }
     });
-    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], eagle: [1.18, 0.9], smg: [0.8, 0.55], shotgun: [1.15, 0.9], rifle: [0.92, 0.7], saw: [0.95, 0.7], bolt: [1.1, 0.95], lynx: [1.25, 1], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.46, 0.35], sheet: [0.48, 0.35], wall: [0.5, 0.45], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.2, 0.3], slash: [0.34, 0.6], cloth: [0.10, 0.25], grasp: [0.13, 0.25], catch: [0.16, 0.25], magout: [0.19, 0.25], magfall: [0.16, 0.5], magwell: [0.19, 0.25], magin: [0.22, 0.3], tug: [0.14, 0.2], rackback: [0.20, 0.3], rackhome: [0.20, 0.35], pin: [0.24, 0.3], toss: [0.26, 0.3], clink: [0.36, 0.55], fetch: [0.14, 0.2], shellin: [0.18, 0.25], shellhome: [0.19, 0.3], pumpback: [0.24, 0.4], pumphome: [0.24, 0.45], hull: [0.12, 0.5], boltup: [0.19, 0.3], boltback: [0.22, 0.35], press: [0.19, 0.25], bolthome: [0.22, 0.35], boltdown: [0.20, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
-    Object.assign(SND_KEEP, { clink: 4, smg: 6, rifle: 6, saw: 6, brass: 5, step: 5, sheet: 6, wall: 5, drum: 5 });
+    Object.assign(SND_LEVEL, { pistol: [1.05, 0.8], eagle: [1.18, 0.9], smg: [0.8, 0.55], shotgun: [1.15, 0.9], rifle: [0.92, 0.7], saw: [0.95, 0.7], bolt: [1.1, 0.95], lynx: [1.45, 1], pick: [0.24, 0.4], breath: [0.07, 0.1], brass: [0.05, 0.5], board: [0.5, 0.6], ply: [0.4, 0.6], drum: [0.46, 0.35], sheet: [0.48, 0.35], wall: [0.5, 0.45], stone: [0.34, 0.7], popup: [0.3, 0.6], step: [0.16, 0.45], jump: [0.17, 0.4], land: [0.13, 0.5], vault: [0.26, 0.5], duck: [0.1, 0.3], roll: [0.19, 0.45], swing: [0.2, 0.3], slash: [0.34, 0.6], cloth: [0.10, 0.25], grasp: [0.13, 0.25], catch: [0.16, 0.25], magout: [0.19, 0.25], magfall: [0.16, 0.5], magwell: [0.19, 0.25], magin: [0.22, 0.3], tug: [0.14, 0.2], rackback: [0.20, 0.3], rackhome: [0.20, 0.35], pin: [0.24, 0.3], toss: [0.26, 0.3], clink: [0.36, 0.55], fetch: [0.14, 0.2], shellin: [0.18, 0.25], shellhome: [0.19, 0.3], pumpback: [0.24, 0.4], pumphome: [0.24, 0.45], hull: [0.12, 0.5], boltup: [0.19, 0.3], boltback: [0.22, 0.35], press: [0.19, 0.25], bolthome: [0.22, 0.35], boltdown: [0.20, 0.3], dry: [0.2, 0.3], timer: [0.13, 0.8], nope: [0.26, 0.6], bell: [0.26, 0.9] });
+    Object.assign(SND_KEEP, { clink: 4, smg: 6, rifle: 6, saw: 6, lynx: 3, brass: 5, step: 5, sheet: 6, wall: 5, drum: 5 });
     SND_LOOPS.range = rgHall; SND_LOOPS.tunnel = () => rgHall(true);
     SND_ROOMS.tunnel = { size: [15, 118, 6], low: 2.9, high: 1.1, wet: 0.85 };
     // The hall, 24 s: air in the ducts, a lamp's hum, other lanes a wall away, and somebody's radio on a shelf: a slow synth

@@ -31,7 +31,7 @@
         const X = rgTurn(at.y, at.z).map(v => v * s); at.lines = lines.map(l => l.map(p => { const d = pcSub(p, at.w); return [X, at.y, at.z].map(a => pcDot(d, a)); })); return at;
     }
     // Where the hands are on each gun, in its own space: the right wrist lower than the player's and the left hand a little nearer, for his arms hang from shoulders, not from a camera.
-    const RS_GRIP = { w: [0.004, -0.1365, -0.0555], y: [0.33, 0.86, 0.36], z: [0.9, -0.40, 0.09] }, RS_NEAR = { rifle: -0.13, shotgun: -0.040 }, rsHeld = {};
+    const RS_GRIP = { w: [0.004, -0.1365, -0.0555], y: [0.33, 0.86, 0.36], z: [0.9, -0.40, 0.09] }, RS_NEAR = { smg: -0.050, rifle: -0.13, shotgun: -0.040 }, rsHeld = {};
     function rsHands(arm) {
         if (rsHeld[arm]) return rsHeld[arm]; const B = rgGunBody(arm), H = RG_GRASP[arm], pistol = RG_HIPS.includes(arm), w = H.w.slice(), thumb = H.thumb.map(p => p.slice()), d = RS_NEAR[arm] || 0; w[1] += d; thumb.forEach(p => { p[1] += d; });
         return (rsHeld[arm] = { r: rsHold(1, RS_GRIP.w.map((v, i) => v + (pistol && i === 2 ? 0.006 : 0)), RS_GRIP.y, RS_GRIP.z, B.near, { bend: { 0: [0.28, 0.62, 0.5] }, lean: { 0: -0.12 }, thumb: [[-0.0165, -0.098, 0.002], [-0.0245, -0.066, 0.0085], [-0.0235, -0.036, 0.0105]], nail: [-0.7, -0.3, 0.6] }), l: rsHold(-1, w, H.y, H.z, B.fore, { seat: H.seat, thumb, nail: H.nail || [-0.75, -0.2, 0.6] }) });
@@ -303,7 +303,7 @@ void paint(vec3 p,vec3 a,vec3 n,float ao,float dip,vec3 sd,float gore,vec2 u,out
     // g the gun [place, round, up, over], on how much each hand holds it, a the hands where they do not [wrist, to the knuckles, back of the hand, where the elbow goes], f the feet [ankle, heel up, round, where the knee goes].
     const rsMix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => rsMix(v, b[i], t)) : a + (b - a) * t), rsRamp = (t, a, b) => pcEase((t - a) / (b - a)), rsPeak = (t, a, b, c, d) => rsRamp(t, a, b) * (1 - rsRamp(t, c, d)), rsWrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rsClamp = (v, a, b) => Math.max(a, Math.min(b, v));
     // The guns: where the butt ends, how far along and how high over the barrel the sights are, how far he turns his left side forward to hold it, how far to the right the butt sits, how far the left hand may come back along it.
-    const RS_GUN = { smg: { butt: [0, -0.302, -0.012], eye: [-0.03, 0.0885], turn: 0.24, seat: 0.09, slide: 0.03 }, rifle: { butt: [0, -0.398, -0.012], eye: [-0.03, 0.0885], turn: 0.48, seat: 0.08, slide: 0.07 }, shotgun: { butt: [0, -0.384, -0.022], eye: [-0.09, 0.0737], turn: 0.66, seat: 0.07, slide: 0.08 }, pistol: { eye: [-0.08, 0.0572], turn: 0.06, slide: 0 }, eagle: { eye: [-0.09, 0.0700], turn: 0.06, slide: 0 } };
+    const RS_GUN = { smg: { butt: [0, -0.356, -0.014], eye: [-0.03, 0.0885], turn: 0.24, seat: 0.09, slide: 0.03 }, rifle: { butt: [0, -0.360, -0.014], eye: [-0.03, 0.0885], turn: 0.48, seat: 0.08, slide: 0.07 }, shotgun: { butt: [0, -0.384, -0.022], eye: [-0.09, 0.0737], turn: 0.66, seat: 0.07, slide: 0.08 }, pistol: { eye: [-0.08, 0.0572], turn: 0.06, slide: 0 }, eagle: { eye: [-0.09, 0.0700], turn: 0.06, slide: 0 } };
     // One man's own ways, kept from picture to picture (q.S): what follows what he does, a moment behind it, is in m.
     const rsStyle = seat => ({ seat, size: [1, 1.02, 0.985, 1.01][seat & 3], ph: seat * 1.9, m: null });
     // How far a double step takes him at that speed, and which share of it a foot is on the ground; shorter backwards.

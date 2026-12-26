@@ -6,7 +6,7 @@
     //   ivShow                    drawn again when something in it has changed, never under a drag
     //   ivDown                    a click or a drag
     //   ivCall, ivPrint           what the picture says of upgrades; what is left of the picture's print behind it
-    const IV_ROUND = { pistol: '9 mm', eagle: '.50 AE', smg: '9 mm', shotgun: '12 gauge', rifle: '5.56 mm', saw: '5.56 mm, belted', bolt: '.308', lynx: '.50 BMG' }, IV_INK = { pistol: '#D9A441', eagle: '#E07A3C', smg: '#D9A441', shotgun: '#C8453A', rifle: '#6FA85A', saw: '#6FA85A', bolt: '#B7BDC9', lynx: '#E07A3C' };
+    const IV_ROUND = { pistol: '9 mm', eagle: '.50 AE', smg: '.45', shotgun: '12 gauge', rifle: '5.56 mm', saw: '5.56 mm, belted', bolt: '.338', lynx: '.50 BMG' }, IV_INK = { pistol: '#D9A441', eagle: '#E07A3C', smg: '#D9A441', shotgun: '#C8453A', rifle: '#6FA85A', saw: '#6FA85A', bolt: '#B7BDC9', lynx: '#E07A3C' };
     const ivSay = op => { const r = rgS.run; if (r.match.net) rnAsk(op.map(v => (v === undefined ? null : v))); else rlDo(r.match, r, op); }, ivNear = r => (r.match.net ? (rnNet.run && rnNet.run.near) || [] : rlNear(r.match, r));
     const ivCan = () => { const r = rgS.run; return rgLive() && !!r.match && !!r.bag && r.phase === 'run' && r.state === 'up' && !r.dying && !r.over && !(r.wait > 0) && !r.match.players.some(q => q && q !== r && q.state === 'down' && Math.hypot(q.x - r.x, q.y - r.y) < RM_NEAR); };
     function ivOpen() {
