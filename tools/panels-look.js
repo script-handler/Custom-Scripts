@@ -1,14 +1,17 @@
-// Pictures of the small panels (Snake, Breakout, the tasbih) in the REAL widget, on one sheet: to judge the art, not a suite.
-//   node tools/panels-look.js [out.png] [--only=snake,breakout,tasbih] [--themes=glassmorphic,liquid,…] [--scheme=dark] [--scale=2] [--match=part of a scene's name]
+// Pictures of the small panels (Snake, Breakout, Tetris, the tasbih) in the REAL widget, on one sheet: to judge the art, not a suite.
+//   node tools/panels-look.js [out.png] [--only=snake,breakout,tetris,tasbih] [--themes=glassmorphic,liquid,…] [--scheme=dark] [--scale=2] [--match=part of a scene's name]
 // One hidden browser on the stand-in portal (aim-dev/host-run.js boot), lowest priority; anything thrown is printed.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { boot, sleep } = require('../aim-dev/host-run');
 try { os.setPriority(19); } catch (_) {}
 const arg = (k, d) => (process.argv.find(a => a.startsWith('--' + k + '=')) || '=' + d).split('=')[1];
 const OUT = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(os.tmpdir(), 'panels.png'));
-const ONLY = arg('only', 'snake,breakout,tasbih').split(','), THEMES = arg('themes', 'glassmorphic').split(','), SCALE = +arg('scale', 1), COLS = +arg('cols', 4);
+const ONLY = arg('only', 'snake,breakout,tetris,tasbih').split(','), THEMES = arg('themes', 'glassmorphic').split(','), SCALE = +arg('scale', 1), COLS = +arg('cols', 4);
 // Each scene: the panel, what to call it, what to do in the page (inside the widget's scope), ms to wait before the picture.
 const LEVEL = n => "resetBreakoutGame(); startBreakoutGame(); brkS.level = " + n + "; brkBuild(); brkS.born = 2;", HOLD = "cancelAnimationFrame(brkS.raf); brkDraw(0.016);";
+// A stack from rows of digits (the kind, . for none), a piece over it.
+const WELL = (rows, kind, more) => "resetTetrisGame(); startTetrisGame(); cancelAnimationFrame(tetS.raf); " + JSON.stringify(rows.split(' ')) + ".forEach((r, i, a) => { tetS.grid[20 - a.length + i] = [...r].map(c => c === '.' ? null : +c); }); tetNext(" + kind + "); tetS.next = [4, 0, 2, 5]; " + (more || '') + "; tetS.p && Object.assign(tetS.p, { X: tetS.p.x, Y: tetS.p.y }); for (let i = 0; i < 30; i++) { const q = tetS.p && [tetS.p.X, tetS.p.Y]; tetDraw(0.016); }";
+const STACK = '.......... 22......33 122....334 1100.5554. 11666.5440 0366622440 0336.22110 0035522110 0555.33440 6663322.44';
 const LAY = (mode, cells, dir, more) => "snakeSetMode('" + mode + "'); startSnakeGame(); cancelAnimationFrame(snakeAnimFrame); snakeMoving = snakeMoved = true; snakeSkinTime = 0.2; snakeFoodT = 1; const cells = " + cells + "; snakeBody = cells.slice(0, -1); snakeLeft = cells[cells.length - 1]; snakeDir = " + dir + "; " + (more || '') + "; drawSnakeGame(0.5, 0.001);";
 const LONG = "[[12,4],[12,5],[12,6],[11,6],[10,6],[9,6],[8,6],[7,6],[6,6],[6,7],[6,8],[6,9],[7,9],[8,9],[9,9],[10,9],[11,9],[12,9],[13,9],[14,9],[14,10],[14,11],[14,12],[13,12],[12,12],[11,12],[10,12],[10,13],[10,14],[9,14],[8,14],[7,14],[6,14]].map(([x, y]) => ({ x, y }))";
 const SCENES = [
@@ -26,6 +29,13 @@ const SCENES = [
     ['snake', 'hit the wall', "userPreferences.snakeSkin = 'emerald';" + LAY('walled', "[[19,9],[18,9],[17,9],[16,9],[15,9],[14,9],[13,9],[12,9],[11,9],[10,9]].map(([x, y]) => ({ x, y }))", '{ x: 1, y: 0 }', "snakeGameOver('wall'); snakeDeathT = 420; for (let i = 0; i < 12; i++) drawSnakeGame(1, 0.016)")],
     ['snake', 'game over', "snakeSetMode('walled'); startSnakeGame(); snakeScore = 23; snakeMaxLength = 27; snakeGameOver('wall');", 1300],
     ['snake', 'a new stage', "snakeSetMode('levels'); startSnakeGame(); snakeAdvanceStage(); snakeAdvanceStage();", 500],
+    ['tetris', 'before the start', '', 200],
+    ['tetris', 'level 1', WELL(STACK, 2, "tetS.p.x = 4; tetS.p.y = 4; tetS.lines = 4; tetBoard()")],
+    ['tetris', 'level 2, piece at the left', WELL(STACK, 0, "tetTurn(1); tetS.p.x = -1; tetS.p.y = 2; tetS.level = 2; tetS.lines = 17; tetS.kept = 6; tetS.score = 3400; tetBoard()")],
+    ['tetris', 'level 3, dropped', WELL('6......... 66.....33. 116.4.3322 1144455522 .144500022', 0, "tetS.level = 3; tetS.kept = 1; tetTurn(1); tetS.p.x = 5; tetS.p.y = 1; tetS.p.X = 5; tetDrop(); tetS.streak.t = -0.1; tetS.p = null; tetS.streak.t = -2.2")],
+    ['tetris', 'four rows', WELL('.......... ..2......1 .222.55311 .466655331 .466155331 .000066633 .223344551', 0, "tetS.level = 4; tetS.lines = 36; tetTurn(1); tetS.p.x = -2; tetDrop(); if (tetS.clear) { tetS.clear.t = 0.35; tetS.word.t = 0.18; } tetS.streak = null")],
+    ['tetris', 'full at the top', WELL(Array.from({ length: 19 }, (_, i) => '0123456012'.slice(i % 5) + '....'.slice(0, i % 5)).map(r => (r + '..........').slice(0, 10)).join(' '), 3, "tetS.over = 0.55; tetS.p = null")],
+    ['tetris', 'game over', WELL(STACK, 3, "tetS.score = 12600; tetS.lines = 34; tetEnd(); tetS.over = 1.4; tetS.on = false")], ['tetris', 'paused', WELL(STACK, 3, "tetPause(true)")],
     ['tasbih', '0', "prayerCount = 0; updatePrayerDisplay();", 700], ['tasbih', '12', "prayerCount = 12; updatePrayerDisplay();", 700], ['tasbih', '1,020, a bead on its way', "prayerCount = 1020; initPrayerCounter(); prayerCount = 1020; tsb.at = prayerSlot(1020) - 0.5; prayerDraw(); updatePrayerDisplay = updatePrayerDisplay; document.getElementById('prayer-count-display').textContent = '1,020'; document.getElementById('prayer-round').textContent = '30 of 33';", 100],
 ];
 

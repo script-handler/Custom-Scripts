@@ -1,6 +1,6 @@
-// Snake, Breakout and the tasbih in the REAL widget, played: real clicks and keys for the controls, then a bot at speed for the rules
+// Snake, Breakout, Tetris and the tasbih in the REAL widget, played: real clicks and keys for the controls, then a bot at speed for the rules
 // (no ball in a brick or lost off the board, no jump in the snake between ticks, scores and XP once, nothing running on after the end).
-//   node tools/panels-run.js [breakout|snake|tasbih]       without a name: all, two hidden browsers at a time, under a minute
+//   node tools/panels-run.js [breakout|tetris|snake|tasbih]       without a name: all, two hidden browsers at a time, under a minute
 // Pictures of the same panels: tools/panels-look.js. Snake's rules without a browser: snake-dev/snake-verify.js.
 const { boot, sleep } = require('../aim-dev/host-run'); try { require('os').setPriority(19); } catch (_) {}
 
@@ -87,9 +87,45 @@ const tasbih = async ({ ev, inside, click, ok, sleep }) => {
     c = await inside("const rec = v => { applyPlayerRecordToLocal({ prayerCount: v, gameBests: {}, gameModeBests: {}, totalXP: 0, achievements: [] }); return prayerCount; }; return [rec(30), rec(400)]"); ok('the cloud does not bring back what was reset, but does bring more', c[0] === 0 && c[1] === 400, c);
 };
 
-const PARTS = { breakout: ['Breakout', breakout], snake: ['Snake', snake], tasbih: ['Tasbih', tasbih] }, pick = PARTS[process.argv[2]];
+const tetris = async ({ send, ev, inside, click, key, ok, sleep }) => {
+    const cv = '#tetris-canvas', st = () => inside("return { on: tetS.on, paused: tetS.paused, x: tetS.p && tetS.p.x, y: tetS.p && tetS.p.y, k: tetS.p && tetS.p.k, cells: tetS.p && JSON.stringify(tetS.p.cells), kept: tetS.kept, next: tetS.next.slice(0, 3).join(), full: tetS.grid.flat().filter(c => c !== null).length, label: document.getElementById('tetris-play').textContent }");
+    const hold = (k, vk, type) => send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: vk }), still = "tetS.level = 1; tetS.fall = -60;";      // still: it does not fall meanwhile
+    await ev("window.switchGame('tetris')"); await sleep(150); await click(cv); await sleep(300); let s = await st(); ok('a click starts it, a piece is there and three to come', s.on && s.k !== null && s.next.split(',').length === 3 && s.label === 'Pause', s);
+    await inside("tetNext(2); " + still + " tetS.p.y = 8; return 1"); await key('ArrowLeft', 'ArrowLeft', 37); await sleep(60); s = await st(); ok('a tap is one cell', s.x === 2, s);
+    await hold('ArrowRight', 39, 'keyDown'); await sleep(120); const a = (await st()).x; await sleep(500); const b = (await st()).x; await hold('ArrowRight', 39, 'keyUp'); ok('held it waits, then runs to the wall', a === 3 && b === 7, [a, b]);
+    const c0 = (await st()).cells; await key('ArrowUp', 'ArrowUp', 38); await sleep(50); const c1 = (await st()).cells; await key('z', 'KeyZ', 90); await sleep(50); const c2 = (await st()).cells; ok('up turns it, Z turns it back', c0 !== c1 && c2 === c0, [c0, c1, c2]);
+    const k0 = (await st()).k, n0 = (await st()).next; await key('c', 'KeyC', 67); await sleep(60); const h = await st(); await key('c', 'KeyC', 67); await sleep(60); const h2 = await st(); ok('C holds it and brings the next, once a piece', h.kept === k0 && String(h.k) === n0[0] && h2.kept === k0 && h2.k === h.k, [h, h2]);
+    await key(' ', 'Space', 32); await sleep(60); s = await st(); ok('Space drops it at once', s.full === 4, s);
+    await key('p', 'KeyP', 80); await sleep(60); const p1 = await st(); await sleep(1100); const p2 = await st(); ok('P holds everything still', p1.paused && p1.y === p2.y && p1.label === 'Play', p2); await click(cv); await sleep(60); ok('a click goes on', !(await st()).paused);
+    const kept = await inside("const go = m => { const e = new KeyboardEvent('keydown', Object.assign({ key: 's', bubbles: true, cancelable: true }, m)); document.body.dispatchEvent(e); document.body.dispatchEvent(new KeyboardEvent('keyup', { key: 's', bubbles: true })); return e.defaultPrevented; }; return [go({}), go({ ctrlKey: true })]"); ok('S is ours, Ctrl+S stays the browser\'s', kept[0] && !kept[1], kept);
+    ok('a key let go while Ctrl is down stops it', (await inside("const go = (type, m) => document.body.dispatchEvent(new KeyboardEvent(type, Object.assign({ key: 'ArrowRight', bubbles: true }, m))); go('keydown'); const on = tetS.dir; go('keyup', { ctrlKey: true }); return [on, tetS.dir]")).join() === '1,0');
+    // Time on the floor, by steps of a sixtieth.
+    const t = await inside(`cancelAnimationFrame(tetS.raf); const D = 1 / 60, fresh = () => { tetS.grid = Array.from({ length: 20 }, () => Array(10).fill(null)); tetS.level = 1; tetNext(1); while (tetMove(0, 1)); return tetS.p; }, until = f => { let n = 0; const p = tetS.p; while (tetS.p === p && n < 3000) { f?.(n); tetStep(D); n++; } return n * D; };
+        fresh(); const plain = until(); fresh(); const nudged = until(n => { if (n % 20 === 0) tetMove(n % 40 ? 1 : -1, 0); }); fresh(); tetNext(0); tetTurn(1); while (tetMove(-1, 0)); const wall = tetS.p.x; tetTurn(1); const turned = tetS.p.cells.every(c => c[1] === tetS.p.cells[0][1]);
+        const row = level => { fresh(); tetNext(1); tetS.level = level; const y = tetS.p.y; let n = 0; while (tetS.p.y === y) { tetStep(D); n++; } return n * D; }; return { plain, nudged, wall, turned, rows: [1, 5, 10, 30].map(row) };`);
+    ok('on the floor it can be moved for half a second, moves give it more, not for ever', Math.abs(t.plain - 0.5) < 0.05 && t.nudged > 3 && t.nudged < 7, t); ok('a bar upright at the wall can lie down', t.wall === -2 && t.turned, t); ok('a row takes 0.9 s at first, 0.09 at the end', Math.abs(t.rows[0] - 0.9) < 0.04 && Math.abs(t.rows[3] - 0.09) < 0.02 && t.rows[1] > t.rows[2], t.rows);
+    const r = await inside(`const D = 1 / 60, out = { runs: [], full: 0, count: 0, bag: 0, score: 0, ms: 0, frames: 0, clears: [0, 0, 0, 0] }, deal = tetDeal, end = performance.now() + 14000; let seen = []; tetDeal = () => { const k = deal(); seen.push(k); return k; };
+        const best = clumsy => { const p = tetS.p; let top = null, cells = p.cells; for (let q = 0; q < 4; q++) { for (let x = -2; x < 10; x++) { const o = { x, y: p.y }; if (tetHits(o, 0, 0, cells)) continue; while (!tetHits(o, 0, 1, cells)) o.y++; const G = tetS.grid.map(r => r.slice()); cells.forEach(([a, b]) => { if (o.y + b >= 0) G[o.y + b][o.x + a] = 1; });
+            const lines = G.filter(r => r.every(c => c !== null)).length, H = Array.from({ length: 10 }, (_, c) => { const i = G.findIndex(r => r[c] !== null); return i < 0 ? 0 : 20 - i; }); let holes = 0; for (let c = 0; c < 10; c++) for (let i = 20 - H[c]; i < 20; i++) if (G[i][c] === null) holes++;
+            const v = -0.51 * H.reduce((s, h) => s + h, 0) + 0.76 * lines - 0.36 * 4 * holes - 0.18 * H.slice(1).reduce((s, h, i) => s + Math.abs(h - H[i]), 0) + Math.random() * clumsy; if (!top || v > top.v) top = { v, q, x }; } cells = cells.map(([a, b]) => [p.n - 1 - b, a]); } return top; };
+        for (let run = 0; performance.now() < end; run++) { resetTetrisGame(); seen = []; tetS.on = true; tetNext(); let put = 0, score = 0, lines = 0;
+            while (!tetS.over && put < 900 && performance.now() < end) { const go = best([2, 14, 40][run % 3]); if (go) { for (let q = 0; q < go.q; q++) tetTurn(1); while (tetS.p.x > go.x && tetMove(-1, 0)); while (tetS.p.x < go.x && tetMove(1, 0)); } if (put % 17 === 5) tetHold(); if (!tetS.p) break;
+                const level = tetS.level; tetDrop(); put++; if (tetS.lines > lines) { const n = tetS.lines - lines; score += [100, 300, 500, 800][n - 1] * level; lines = tetS.lines; out.clears[n - 1]++; } if (tetS.score !== score) out.score++;
+                if (put % 9 === 0) { const t0 = performance.now(); tetDraw(0.016); out.ms += performance.now() - t0; out.frames++; } for (let i = 0; tetS.clear && i < 60; i++) tetStep(D); if (tetS.over) break;
+                if (tetS.grid.some(r => r.every(c => c !== null))) out.full++; if (tetS.grid.flat().filter(c => c !== null).length !== 4 * put - 10 * lines) out.count++; }
+            for (let i = 0; i + 7 <= seen.length; i += 7) if (new Set(seen.slice(i, i + 7)).size !== 7) out.bag++; out.runs.push([tetS.level, tetS.lines, tetS.score, put, tetS.over ? 'over' : 'time']); }
+        tetDeal = deal; return out;`);
+    ok('no full row stays, and no block is lost or made', !r.full && !r.count, [r.full, r.count]); ok('each bag holds all seven', !r.bag, r.bag); ok('the points are the ones they always were', !r.score, r.score);
+    console.log('    runs [level, lines, score, pieces]: ' + JSON.stringify(r.runs.slice(0, 8)) + ' · rows at once ' + r.clears + ' · ' + (r.ms / r.frames).toFixed(2) + ' ms a drawing');
+    await inside("window.__xp.length = 0; resetTetrisGame(); startTetrisGame(); tetS.score = 999999; tetS.lines = 12; tetEnd(); return 1"); await sleep(2400);
+    const e = await inside("return { on: tetS.on, best: lsInt('tetrisHighScore'), xp: window.__xp, live: atcGamePlaying(), label: document.getElementById('tetris-play').textContent }"); ok('the end: best kept, XP once, nothing runs on', !e.on && e.best === 999999 && e.xp.length === 1 && e.xp[0][1].isHighScore && e.xp[0][1].lines === 12 && !e.live && e.label === 'Play', e);
+    await click(cv); await sleep(200); ok('a click is another run', (await st()).on); await key('Escape', 'Escape', 27); await sleep(60); ok('Escape resets', !(await st()).on);
+    await inside("startTetrisGame(); return 1"); await ev("window.switchGame('snake')"); await sleep(100); ok('leaving stops it', !(await inside('return tetS.on')));
+};
+
+const PARTS = { breakout: ['Breakout', breakout], tetris: ['Tetris', tetris], snake: ['Snake', snake], tasbih: ['Tasbih', tasbih] }, pick = PARTS[process.argv[2]];
 if (pick) play(...pick);
 else (async () => {
     const run = part => new Promise(done => require('child_process').execFile(process.execPath, [__filename, part], (e, out) => { process.stdout.write(out); done(e ? 1 : 0); }));
-    const bad = await Promise.all([run('breakout'), run('snake').then(async a => a + await run('tasbih'))]); process.exit(bad.some(Boolean) ? 1 : 0);
+    const bad = await Promise.all([run('breakout').then(async a => a + await run('tetris')), run('snake').then(async a => a + await run('tasbih'))]); process.exit(bad.some(Boolean) ? 1 : 0);
 })();

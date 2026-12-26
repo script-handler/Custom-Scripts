@@ -935,8 +935,7 @@ ok('the old "Best: …" label pairs are gone',
     ['gameMods', 'const'], ['RG_PAR', 'const'],
     // Keystorm (typist-dev/) keeps its state in ksS.
     ['ksS', 'const'],
-    ['tetrisScore', 'let'], ['tetrisLines', 'let'], ['tetrisLevel', 'let'],
-    ['tetrisHighScore', 'let'], ['brkS', 'const'], ['snakeMode', 'let'],
+    ['tetS', 'const'], ['brkS', 'const'], ['snakeMode', 'let'],
 ].forEach(([name]) => {
     ok('scoreboard state "' + name + '" is declared',
        new RegExp('(?:let|const|var)\\s+' + name + '\\b').test(src));
