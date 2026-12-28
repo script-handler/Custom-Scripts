@@ -206,7 +206,7 @@ function draw(toEnd) {
     S.el.querySelector('.cht-foot').hidden = !S.to;
     if (box.disabled !== off) { box.disabled = off; S.el.querySelectorAll('.cht-quick button').forEach(b => { b.disabled = off; }); fit(); }
     const wait = !S.key && !S.trouble && !why ? 'Getting chat ready on this computer. This takes about 30 seconds.' : '';
-    put('note', '.cht-note', esc(why || S.trouble || wait || 'Arrives in about 30 seconds, deleted after 7 days. The admin can read it.'));
+    put('note', '.cht-note', esc(why || S.trouble || wait || 'Arrives in about 30 seconds, deleted after 7 days.'));
     const log = S.el.querySelector('.cht-log'), low = log.scrollHeight - log.scrollTop - log.clientHeight < 60, here = S.to ? list.filter(m => other(m) === S.to) : [];
     let html = '', day = '', was = null;
     here.forEach((m, i) => {
