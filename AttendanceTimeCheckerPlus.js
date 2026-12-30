@@ -401,6 +401,7 @@
         snookerDifficulty: 'adaptive',
         gameFps: 60, // 30 or 60 — half or full vsync; 0: every frame the screen has
         gameSound: 'medium', // ⚙️ Game Sounds, every game's effects (sfxPlay): 'high' | 'medium' | 'low' | 'off'
+        voiceMode: 'hold',   // ⚙️ Voice Mic: 'hold' (T is held to talk) | 'open' (T mutes)
         voiceVolume: 'medium', // ⚙️ Voice Chat, how loud the others are (pool-voice.js): 'high' | 'medium' | 'low'
         gameAmbience: 'on',  // ⚙️ Room Sounds: the pub's music, the range (sndScene): 'on' | 'off'
         // Ludo rule toggles — flat, not nested: .toggle-switch writes
@@ -2783,8 +2784,8 @@
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.atc', v: '2fdfdc7d54d8', fit: '0e30be54', k: 1 },
-        aim: { file: 'ATCRange.atc', v: 'a786743878d4', fit: 'a43a0eb3', k: 1 },
+        pool: { file: 'ATCPool.atc', v: 'c69c4908167c', fit: '0e30be54', k: 1 },
+        aim: { file: 'ATCRange.atc', v: '5d57e1543957', fit: '62b44406', k: 1 },
         ludo: { file: 'ATCLudo.atc', v: '57561797cf2b', fit: 'c6785c3f', k: 1 },
         typist: { file: 'ATCKeystorm.atc', v: 'bf827e4f9d7d', fit: 'ee75f62f', k: 1 }
     };
@@ -3175,18 +3176,23 @@
     // ═══════════════════════════════════════════════════════════════════
     // VOICE — online Pool and the Shooting Range (stays in the widget, beside pool-net.js)
     // ═══════════════════════════════════════════════════════════════════
-    // Straight from browser to browser (WebRTC); mp-server/voice.js only introduces them. Off until turned on, heard while a key is held,
-    // the microphone as the browser has it, let go of when the room is left. Nothing is kept.
+    // Straight from browser to browser (WebRTC); mp-server/voice.js only introduces them. Off until turned on. Heard while a key is held, or, with ⚙️ Voice Mic on open, all the time
+    // while this window has the focus (the key then mutes); the microphone as the browser has it, let go of when the room is left. Nothing is kept.
     //   poolVoxOn, poolVoxOff     the button; on asks the browser for the microphone
     //   poolVoxTalk(yes)          the key, down and up
+    //   poolVoxMode(open)         an open microphone, or hold to talk
     //   poolVoxMute(name)         one of them, for you alone
     //   poolVoxTalking()          the seats that can be heard just now, your own too
     //   poolVox.near              the range's (range-voice.js): seat → { vol, pan, dull 0–1, send } or null, out of hearing
     //   poolVox.keys, .tell       the range's talk keys; called when something to show has changed
     const POOL_VOX_LEVEL = { high: 1.6, medium: 1, low: 0.5 }, POOL_VOX_PLAIN = { vol: 1, pan: 0, dull: 0, send: true }, POOL_VOX_TRIES = 3;
-    const poolVox = { on: false, busy: false, err: '', note: '', noteAt: 0, mic: null, track: null, talk: false, room: '', n: 0, seat: 0, peers: new Map(), muted: {}, ac: null, out: null, beat: 0, wait: 0, tail: 0, calls: 0, said: '', near: null, keys: null, tell: null };
+    const poolVox = { on: false, busy: false, err: '', note: '', noteAt: 0, mic: null, track: null, ear: null, loud: 0, shut: false, was: false, talk: false, room: '', n: 0, seat: 0, peers: new Map(), muted: {}, ac: null, out: null, beat: 0, wait: 0, tail: 0, calls: 0, said: '', near: null, keys: null, tell: null };
     const poolVoxBump = () => { poolNetBump(); if (poolVox.tell) poolVox.tell(); };
     const poolVoxSay = t => { poolVox.note = t; poolVox.noteAt = Date.now(); };
+    const poolVoxOpen = () => userPreferences.voiceMode === 'open';
+    // What the key does now, under its name.
+    const poolVoxHow = key => (!poolVoxOpen() ? 'Hold ' + key + ' to talk' : poolVox.shut ? 'Muted. ' + key + ' opens your mic' : 'Mic open. ' + key + ' mutes it'), poolVoxNote = key => (poolVox.note === 'how' ? poolVoxHow(key) : poolVox.note);
+    const poolVoxLoud = (an, buf) => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.sqrt(s / buf.length) > 0.006; };
     const poolVoxSend = (a, m) => poolNetRaw(Object.assign({ t: 'voice', a }, m));
 
     async function poolVoxOn() {
@@ -3200,11 +3206,11 @@
         V.busy = false;
         if (poolNet.state !== 'open') { if (mic) mic.getTracks().forEach(t => t.stop()); V.ac.close().catch(() => {}); V.ac = null; poolVoxBump(); return; }
         V.on = true; V.mic = mic; V.track = mic ? mic.getAudioTracks()[0] : null; V.talk = false;
-        if (V.track) { V.track.enabled = false; V.track.onended = () => { V.track = null; V.err = 'The microphone is gone. You can only listen'; poolVoxTalk(false, true); poolVoxBump(); }; }
+        V.shut = false; V.loud = 0; if (V.track) { const an = V.ac.createAnalyser(); an.fftSize = 1024; V.ac.createMediaStreamSource(mic).connect(an); V.ear = { an, buf: new Float32Array(1024) }; V.track.enabled = false; V.track.onended = () => { V.track = null; V.err = 'The microphone is gone. You can only listen'; poolVoxTalk(false, true); poolVoxBump(); }; }
         V.out = V.ac.createGain(); V.out.connect(V.ac.destination);
         [['keydown', poolVoxKey], ['keyup', poolVoxKey], ['blur', poolVoxAway], ['pagehide', poolVoxOff]].forEach(([t, f]) => window.addEventListener(t, f, true));
         V.beat = setInterval(poolVoxTick, 100);
-        poolVoxSay(V.err || 'Hold T to talk'); poolVoxJoin(); poolVoxBump();
+        poolVoxSay(V.err || 'how'); poolVoxJoin(); poolVoxBump();
     }
     function poolVoxOff() {
         const V = poolVox; if (!V.on) return;
@@ -3212,7 +3218,7 @@
         [['keydown', poolVoxKey], ['keyup', poolVoxKey], ['blur', poolVoxAway], ['pagehide', poolVoxOff]].forEach(([t, f]) => window.removeEventListener(t, f, true));
         poolVoxSend('off'); V.peers.forEach(poolVoxShut); V.peers.clear();
         if (V.track) V.track.onended = null; if (V.mic) V.mic.getTracks().forEach(t => t.stop());
-        V.ac.close().catch(() => {}); Object.assign(V, { mic: null, track: null, ac: null, out: null, room: '', said: '', err: '' }); poolVoxBump();
+        V.ac.close().catch(() => {}); Object.assign(V, { mic: null, track: null, ear: null, ac: null, out: null, room: '', said: '', err: '' }); poolVoxBump();
     }
     // To the server, at first and after a lost line; everybody is called anew.
     function poolVoxJoin() {
@@ -3223,10 +3229,10 @@
     // ── Talking ───────────────────────────────────────────────────────
     function poolVoxTalk(yes, now) {
         const V = poolVox; if (!V.on) return;
-        if (yes) { clearTimeout(V.tail); V.tail = 0; if (!V.track) { if (!V.talk) { poolVoxSay(V.err); poolVoxBump(); } return; } if (V.talk || document.hidden) return; V.talk = V.track.enabled = true; poolVoxTick(); return; }
+        if (yes) { clearTimeout(V.tail); V.tail = 0; if (!V.track) { if (!V.talk) { poolVoxSay(V.err); poolVoxBump(); } return; } if (poolVoxOpen()) { V.shut = !V.shut; poolVoxSay('how'); poolVoxTick(); poolVoxBump(); return; } if (V.talk || document.hidden) return; V.talk = V.track.enabled = true; poolVoxTick(); return; }
         // A moment longer than the key, or the last word is cut off.
         const stop = () => { V.tail = 0; V.talk = false; if (V.track) V.track.enabled = false; if (V.ac) poolVoxTick(); };
-        if (now) { clearTimeout(V.tail); stop(); } else if (V.talk && !V.tail) V.tail = setTimeout(stop, 180);
+        if (now) { clearTimeout(V.tail); stop(); } else if (poolVoxOpen()) return; else if (V.talk && !V.tail) V.tail = setTimeout(stop, 180);
     }
     function poolVoxKey(e) {
         const V = poolVox, t = e.target, keys = V.room === 'range' && V.keys ? V.keys() : ['KeyT']; if (!keys.includes(e.code)) return;
@@ -3235,23 +3241,28 @@
         poolVoxTalk(true);
     }
     const poolVoxAway = () => poolVoxTalk(false, true);
+    function poolVoxMode(open) { userPreferences.voiceMode = open ? 'open' : 'hold'; savePreferences(); poolVox.shut = false; if (poolVox.on) { poolVoxSay('how'); poolVoxTick(); } poolVoxBump(); }
     function poolVoxMute(name) { const V = poolVox; V.muted[name] = !V.muted[name]; if (V.ac) poolVoxTick(); poolVoxBump(); }
 
     // Ten times a second: to whom your voice goes, how each of the others sounds from here, and who is talking.
     function poolVoxTick() {
-        const V = poolVox, ac = V.ac; if (!V.on || !ac) return; const now = ac.currentTime, hid = document.hidden, t = Date.now(); if (hid && V.talk) { poolVoxTalk(false, true); return; }
+        const V = poolVox, ac = V.ac, open = poolVoxOpen(); if (!V.on || !ac) return;
+        // An open microphone closes with the tab or the window out of sight: elsewhere you are not playing. Set back to the key, it closes too.
+        if (V.track && (open || V.was)) V.talk = V.track.enabled = open && !V.shut && !document.hidden && document.hasFocus(); V.was = open;
+        const now = ac.currentTime, hid = document.hidden, t = Date.now(); if (hid && V.talk) { poolVoxTalk(false, true); return; }
         // While you talk the others are quieter: less of them comes back through your microphone.
-        V.out.gain.setTargetAtTime(hid ? 0 : (POOL_VOX_LEVEL[userPreferences.voiceVolume] || 1) * (V.talk ? 0.35 : 1), now, 0.05);
+        V.out.gain.setTargetAtTime(hid ? 0 : (POOL_VOX_LEVEL[userPreferences.voiceVolume] || 1) * (V.talk && !open ? 0.35 : 1), now, 0.05);
         V.peers.forEach(q => {
             const w = V.room === 'range' ? (V.near ? V.near(q.seat) : null) : POOL_VOX_PLAIN, vol = w && !V.muted[q.name] ? w.vol : 0, send = !!(V.talk && w && w.send);
             if (q.tx && send !== q.send) { q.send = send; q.tx.replaceTrack(send ? V.track : null).catch(() => { q.send = null; }); }
             if (!q.src) return;
             q.gain.gain.setTargetAtTime(vol, now, 0.06); q.pan.pan.setTargetAtTime(w ? w.pan : 0, now, 0.06); q.low.frequency.setTargetAtTime(w ? 18000 * Math.pow(0.045, w.dull) : 18000, now, 0.06);
-            q.an.getFloatTimeDomainData(q.buf); let s = 0; for (const v of q.buf) s += v * v; if (vol > 0 && !hid && Math.sqrt(s / q.buf.length) > 0.006) q.heard = t;
+            if (vol > 0 && !hid && poolVoxLoud(q.an, q.buf)) q.heard = t;
         });
+        if (V.talk && V.ear && poolVoxLoud(V.ear.an, V.ear.buf)) V.loud = t;
         const said = poolVoxTalking().join(); if (said !== V.said) { V.said = said; poolNetBump(); }
     }
-    const poolVoxTalking = () => { const V = poolVox, t = Date.now(), l = [...V.peers.values()].filter(q => t - q.heard < 350).map(q => q.seat); return V.on && V.talk ? [V.seat, ...l] : l; };
+    const poolVoxTalking = () => { const V = poolVox, t = Date.now(), l = [...V.peers.values()].filter(q => t - q.heard < 350).map(q => q.seat); return V.on && V.talk && (!poolVoxOpen() || t - V.loud < 350) ? [V.seat, ...l] : l; };
 
     // ── The others ────────────────────────────────────────────────────
     function poolVoxShut(q) { q.dead = true; clearTimeout(q.again); if (q.pc) { q.pc.ontrack = q.pc.onconnectionstatechange = null; q.pc.close(); } if (q.src) { q.src.disconnect(); q.pan.disconnect(); q.el.srcObject = null; } }
@@ -3308,10 +3319,10 @@
     // For a button: what it says, and how it stands.
     function poolVoxModel() {
         const V = poolVox, ups = [...V.peers.values()].filter(q => q.up).length;
-        return { on: V.on, busy: V.busy, talk: V.on && V.talk, err: V.err, text: V.busy ? 'The browser asks for your microphone. Allow this time is enough' : V.err || (!V.on ? 'Voice is off' : !V.peers.size ? 'Voice is on. Nobody else has it on yet' : ups < V.peers.size ? 'Voice is on. Connecting …' : 'Voice is on'), peers: [...V.peers.values()].map(q => ({ name: q.name, seat: q.seat, up: q.up, muted: !!V.muted[q.name] })) };
+        return { on: V.on, busy: V.busy, open: poolVoxOpen(), how: poolVoxHow('T'), talk: V.on && V.talk, err: V.err, text: V.busy ? 'The browser asks for your microphone. Allow this time is enough' : V.err || (!V.on ? 'Voice is off' : !V.peers.size ? 'Voice is on. Nobody else has it on yet' : ups < V.peers.size ? 'Voice is on. Connecting …' : 'Voice is on'), peers: [...V.peers.values()].map(q => ({ name: q.name, seat: q.seat, up: q.up, muted: !!V.muted[q.name] })) };
     }
     // Pool's bubbles: who talks, and a word on your own side when there is something to know.
-    const poolVoxBubble = seat => { const V = poolVox, own = poolNet.room && poolNet.room.seat === seat; return own && V.note && Date.now() - V.noteAt < 5000 ? V.note : V.on && V.room === 'pool' && poolVoxTalking().includes(seat) ? '🎤' : ''; };
+    const poolVoxBubble = seat => { const V = poolVox, own = poolNet.room && poolNet.room.seat === seat; return own && V.note && Date.now() - V.noteAt < 5000 ? poolVoxNote('T') : V.on && V.room === 'pool' && poolVoxTalking().includes(seat) ? '🎤' : ''; };
     Object.assign(poolNet.on, { voice: poolVoxHear, back: () => { if (poolVox.on) poolVoxJoin(); }, bubble: poolVoxBubble });
 
     // ═══════════════════════════════════════════════════════════════════
@@ -9643,6 +9654,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 </div>
                 ${sel('gameFps', 'VSync', [['0', 'Every frame of your screen'], ['60', 'Full (60 FPS)'], ['30', 'Half (30 FPS)']], { id: 'fps-selector', icon: 'monitor' })}
                 ${sel('gameSound', 'Game Sounds', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off']], { def: 'medium', icon: 'g-pool' })}
+                ${sel('voiceMode', 'Voice Mic', [['hold', 'Hold T to talk'], ['open', 'Open — T mutes']], { def: 'hold', icon: 'g-pool' })}
                 ${sel('voiceVolume', 'Voice Chat', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']], { def: 'medium', icon: 'g-pool' })}
                 ${sel('gameAmbience', 'Room Sounds', [['on', 'On — pub music, the range'], ['off', 'Off']], { def: 'on', icon: 'g-pool' })}
             </div>
