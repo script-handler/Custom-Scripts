@@ -2281,7 +2281,7 @@
 
     // PLAYER CARD: a row's hover, focus or click opens it beside the board: cover, who it is, the rarest medals, and Message, or on
     // your own the cover's menu. One for the page, on <body>: inside the panel its scroll boxes would cut it off.
-    const pcard = { el: null, row: null, id: '', t: 0, menu: '', say: '', busy: false, mine: null, pics: {} };
+    const pcard = { el: null, row: null, id: '', t: 0, menu: '', say: '', busy: false, mine: null, pics: {}, imgs: {} };
     // What the board's gist says of covers ({ id: { raw | url, at } }) and of the chat's own gist ({ id, at, cap }); chat's unread count.
     const atcSocial = { covers: {}, chat: null, unread: 0, needKey: false };
     const PC_CHAT_D = 'M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.9A8.5 8.5 0 1 1 21 11.5zM8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01';
@@ -2293,6 +2293,12 @@
         if (!/^https:\/\/gist\.githubusercontent\.com\//.test(c.raw || '')) return Promise.resolve('');
         return pcard.pics[c.raw] || (pcard.pics[c.raw] = fetch(c.raw).then(r => (r.ok ? r.text() : Promise.reject(r.status)))
             .then(t => (/^(UklG|\/9j\/)[A-Za-z0-9+/]+={0,2}$/.test(t) ? 'data:image/' + (t[0] === 'U' ? 'webp' : 'jpeg') + ';base64,' + t : '')).catch(() => { delete pcard.pics[c.raw]; return ''; }));
+    }
+    // One element per picture, kept: a redraw or a second visit shows it at once, without loading or fading in again.
+    function pcardImg(src) {
+        if (pcard.imgs[src]) return pcard.imgs[src];
+        const im = pcard.imgs[src] = Object.assign(new Image(), { alt: '', draggable: false, referrerPolicy: 'no-referrer', onload: () => im.classList.add('is-in'), onerror: () => { delete pcard.imgs[src]; im.remove(); } });
+        im.src = src; return im;
     }
     const pcardShut = () => !pcard.el || pcard.el.hidden;
     function showPlayerCard(row) {
@@ -2319,17 +2325,22 @@
         let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 9973;
         const has = !!(pcard.mine || atcSocial.covers[id]);
         el.setAttribute('aria-label', p.displayName || 'Player');
-        el.innerHTML = '<div class="pc-cover" style="--pc-x: ' + (8 + h % 84) + '%; --pc-y: ' + (h % 70) + '%"></div>' +
-            '<div class="pc-top"><em class="pc-av">' + escapeHtml(lbInitials(p.displayName)) + '</em>' + (me ? (gamesUnlocked ? btn('cover', DESK_D.image, 'Change cover', pcard.menu ? ' is-on' : '') : '') : btn('chat', PC_CHAT_D, 'Message', ' is-go')) + '</div>' +
+        // The cover stays in place; only what is under it is drawn anew.
+        let box = el.querySelector('.pc-cover');
+        if (!box) { box = Object.assign(document.createElement('div'), { className: 'pc-cover' }); el.appendChild(box); }
+        if (box.dataset.of !== id) { box.dataset.of = id; box.replaceChildren(); box.style.setProperty('--pc-x', 8 + h % 84 + '%'); box.style.setProperty('--pc-y', h % 70 + '%'); }
+        while (box.nextSibling) box.nextSibling.remove();
+        box.insertAdjacentHTML('afterend', '<div class="pc-top"><em class="pc-av">' + escapeHtml(lbInitials(p.displayName)) + '</em>' + (me ? (gamesUnlocked ? btn('cover', DESK_D.image, 'Change cover', pcard.menu ? ' is-on' : '') : '') : btn('chat', PC_CHAT_D, 'Message', ' is-go')) + '</div>' +
             '<div class="pc-who"><b>' + escapeHtml(p.displayName || '') + (me ? ' <small>You</small>' : '') + '</b><span>' + levelTitle(p.level) + ' · Level ' + (parseInt(p.level, 10) || 1) + '</span></div>' +
             (pcard.menu === 'open' ? '<div class="pc-menu">' + btn('file', DESK_D.image, 'Browse…') + btn('link', DESK_D.link, 'Use an image link…') + (has ? btn('none', DESK_D.trash, 'Remove', ' is-danger') : '') + '</div>'
                 : pcard.menu === 'link' ? '<form class="pc-link" novalidate><input type="url" placeholder="https://…" aria-label="Image link" autocomplete="off" spellcheck="false" maxlength="500"><button type="submit" class="pc-btn is-go">Use</button></form>'
                 : '<dl class="pc-stats">' + stat('#' + (i + 1), 'Rank') + stat((p.totalXP || 0).toLocaleString(), 'Total XP') + stat(keys.length + '<small> / ' + Object.keys(ACHIEVEMENTS).filter(k => achOn(k, keys)).length + '</small>', 'Achievements') + '</dl>' +
                     (keys.length ? '<div class="pc-medals" role="list" aria-label="Rarest achievements">' + keys.slice(0, 9).map(k => '<span role="listitem" title="' + ACHIEVEMENTS[k].name + '" aria-label="' + ACHIEVEMENTS[k].name + ', ' + ACH_TIER_NAME[achTier(k)] + '">' + achMedal(k, 24) + '</span>').join('') + (keys.length > 9 ? '<i>+' + (keys.length - 9) + '</i>' : '') + '</div>' : '')) +
-            '<div class="pc-say" role="status">' + escapeHtml(pcard.say) + '</div>';
-        pcardPic(id).then(src => {
-            const box = el.querySelector('.pc-cover'); if (!src || pcard.id !== id || !box || box.firstChild) return;
-            const im = Object.assign(new Image(), { alt: '', draggable: false, referrerPolicy: 'no-referrer', onload: () => im.classList.add('is-in'), onerror: () => im.remove() }); im.src = src; box.appendChild(im);
+            '<div class="pc-say" role="status">' + escapeHtml(pcard.say) + '</div>');
+        const want = pcard.want = pcardPic(id);
+        want.then(src => {
+            if (pcard.want !== want) return;
+            if (!src) box.replaceChildren(); else { const im = pcardImg(src); if (box.firstChild !== im) box.replaceChildren(im); }
         });
         pcardPlace();
     }
@@ -2419,7 +2430,7 @@
         lbCardInit = true;
         const rowOf = e => e.target.closest && e.target.closest('.ws-row[data-player]'), inCard = e => !!(pcard.el && pcard.el.contains(e.target));
         // A pointer only passing over the rows opens nothing, nor does it take an open menu away.
-        document.addEventListener('mouseover', (e) => { const row = rowOf(e); if (!row || pcard.menu || pcard.busy) return; clearTimeout(pcard.t); pcard.t = setTimeout(() => { if (row.isConnected) showPlayerCard(row); }, pcardShut() ? 90 : 160); });
+        document.addEventListener('mouseover', (e) => { const row = rowOf(e); if (!row || pcard.menu || pcard.busy) return; clearTimeout(pcard.t); pcard.t = setTimeout(() => { if (row.isConnected && (pcardShut() || pcard.row !== row)) showPlayerCard(row); }, pcardShut() ? 90 : 160); });
         document.addEventListener('mouseout', (e) => { const from = rowOf(e) || (inCard(e) && pcard.el); if (from && !from.contains(e.relatedTarget)) pcardLeave(); });
         document.addEventListener('focusin', (e) => { const row = rowOf(e); if (row && row.matches(':focus-visible')) showPlayerCard(row); });
         document.addEventListener('focusout', (e) => { if (rowOf(e) || inCard(e)) pcardLeave(); });
@@ -2785,7 +2796,7 @@
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
         pool: { file: 'ATCPool.atc', v: 'c69c4908167c', fit: '0e30be54', k: 1 },
-        aim: { file: 'ATCRange.atc', v: '21330a9f6c39', fit: '62b44406', k: 1 },
+        aim: { file: 'ATCRange.atc', v: '2b2131200591', fit: 'b2c0f63f', k: 1 },
         ludo: { file: 'ATCLudo.atc', v: '57561797cf2b', fit: 'c6785c3f', k: 1 },
         typist: { file: 'ATCKeystorm.atc', v: 'bf827e4f9d7d', fit: 'ee75f62f', k: 1 }
     };
