@@ -2800,7 +2800,7 @@
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
         pool: { file: 'ATCPool.atc', v: '2beba44b6fbc', fit: '0e30be54', k: 1 },
-        aim: { file: 'ATCRange.atc', v: 'ce1a94a4e92b', fit: '35603df4', k: 1 },
+        aim: { file: 'ATCRange.atc', v: 'f136369e28d6', fit: 'ad6c6a8a', k: 1 },
         ludo: { file: 'ATCLudo.atc', v: '57561797cf2b', fit: 'c6785c3f', k: 1 },
         typist: { file: 'ATCKeystorm.atc', v: 'bf827e4f9d7d', fit: 'ee75f62f', k: 1 }
     };
@@ -3475,6 +3475,7 @@
             overlay.addEventListener('click', function(e) {
                 if (e.target === overlay) { if (cfg.onToggle) cfg.onToggle(); else toggleGameMaxModal(cfg); }
             });
+            overlay.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });    // a click of the wheel would let the page behind drift with the mouse
             overlay._escHandler = function(e) {
                 if (e.key === 'Escape') { if (cfg.onToggle) cfg.onToggle(); else toggleGameMaxModal(cfg); }
             };
