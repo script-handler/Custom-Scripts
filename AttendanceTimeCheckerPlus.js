@@ -2799,8 +2799,8 @@
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.atc', v: '2beba44b6fbc', fit: '0e30be54', k: 1 },
-        aim: { file: 'ATCRange.atc', v: 'ea92e594c654', fit: '3062e38b', k: 1 },
+        pool: { file: 'ATCPool.atc', v: '818865464188', fit: '0e30be54', k: 1 },
+        aim: { file: 'ATCRange.atc', v: 'e4b1ba842b1d', fit: 'b902c3ed', k: 1 },
         ludo: { file: 'ATCLudo.atc', v: '57561797cf2b', fit: 'c6785c3f', k: 1 },
         typist: { file: 'ATCKeystorm.atc', v: 'bf827e4f9d7d', fit: 'ee75f62f', k: 1 }
     };
@@ -3466,6 +3466,11 @@
             const panel = document.createElement('div');
             panel.className = 'pool-modal-panel' + (cfg.panelClass ? ' ' + cfg.panelClass : '');
             overlay.appendChild(panel);
+            // The page behind stays where it was, whatever moves it: the wheel, a key, the portal itself.
+            const held = [document.scrollingElement || document.documentElement]; for (let n = canvas.parentElement; n; n = n.parentElement) if (!held.includes(n)) held.push(n);
+            const places = held.map(n => [n, n.scrollLeft, n.scrollTop]);
+            overlay._hold = () => places.forEach(([n, x, y]) => { if (n.scrollTop !== y || n.scrollLeft !== x) n.scrollTo({ left: x, top: y, behavior: 'instant' }); });
+            document.addEventListener('scroll', overlay._hold, true);
             document.body.appendChild(overlay);
             cfg.build(panel);
             requestAnimationFrame(() => {
@@ -3489,6 +3494,7 @@
         if (overlay._escHandler) {
             document.removeEventListener('keydown', overlay._escHandler);
         }
+        document.removeEventListener('scroll', overlay._hold, true);
         overlay.classList.remove('active');
         const panelEl = overlay.querySelector('.pool-modal-panel');
         if (panelEl) panelEl.classList.remove('active');
