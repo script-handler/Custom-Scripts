@@ -2800,7 +2800,7 @@
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
         pool: { file: 'ATCPool.atc', v: '2beba44b6fbc', fit: '0e30be54', k: 1 },
-        aim: { file: 'ATCRange.atc', v: 'f136369e28d6', fit: 'ad6c6a8a', k: 1 },
+        aim: { file: 'ATCRange.atc', v: 'ea92e594c654', fit: '3062e38b', k: 1 },
         ludo: { file: 'ATCLudo.atc', v: '57561797cf2b', fit: 'c6785c3f', k: 1 },
         typist: { file: 'ATCKeystorm.atc', v: 'bf827e4f9d7d', fit: 'ee75f62f', k: 1 }
     };
