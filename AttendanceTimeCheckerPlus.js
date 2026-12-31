@@ -361,6 +361,7 @@
         emojiSet: 'fun', // 'fun', 'none'
         displayTheme: 'glassmorphic', // 'glassmorphic' | 'retro-futuristic' | 'business' (Just Business) | 'material' (Material You) | 'liquid' (Liquid Glass)
         gameModeHidden: true, // true = Game Mode ON (panels visible); false = Game Mode OFF (panels hidden, widget shrinks)
+        lessBonus: false, lessBonusAt: 0.5, // Timeline shows this share of the full bonus as achieved, if it is less than the real one (ATCShell.js bnPaint); only for accounts granted 'bonus' in the admin page (atcPerms)
         webTheme: true, // Plus: Timeline and Attendance follow the Display Theme (ATCShell.js); off themes the widget only
         shiftDuration: 'auto', shiftV: 1, // 'auto' = the portal's shift (ATCShell, Plus; else 8h), '4h' = short leave, '8h' = standard, up to '15h' (SHIFT_DURATIONS)
         // ⚙️ Table Cloth: a preset ('green', 'red', 'blue', 'lightgrey', 'purple', 'teal', 'charcoal') or
@@ -726,7 +727,7 @@
     // The gist holds the board (REGISTRY_GIST_FILE) and, beside it, small files the sync bot writes
     // for accounts: plus-<tag>.json (a Plus browser, with its login grant), acct-<clientId>.json
     // (login, loginAt, name), keys.json (the key counter) and status-<tag>.json (the answer to a
-    // browser's last request), server-<addr>.json (a LAN game server), game-own.json and game-asks.json (premium games had and asked for), covers.json (the player cards' pictures) and chat.json (which gist the chat is in). This folds them into the shape the widget always read:
+    // browser's last request), server-<addr>.json (a LAN game server), game-own.json and game-asks.json (premium games had and asked for), perms.json (settings the admin granted), covers.json (the player cards' pictures) and chat.json (which gist the chat is in). This folds them into the shape the widget always read:
     // registry.gamesUnlock { n, tags, grants }, players with login / loginAt / displayName, and
     // registry.status { tag: answer }. Older data on the board itself still counts.
     function registryView(files) {
@@ -748,7 +749,7 @@
         reg.players = reg.players.map(p => { const a = p && accts[p.clientId]; return a ? Object.assign({}, p, { login: !!a.login }, a.loginAt ? { loginAt: a.loginAt } : {}, a.name ? { displayName: a.name } : {}) : p; });
         reg.gamesUnlock = { n, tags, grants, banned };
         const json = name => { const v = parse(files[name] && files[name].content); return v && typeof v === 'object' ? v : {}; };
-        reg.status = status; reg.servers = servers; reg.gameOwn = json('game-own.json'); reg.gameAsks = json('game-asks.json');
+        reg.status = status; reg.servers = servers; reg.gameOwn = json('game-own.json'); reg.gameAsks = json('game-asks.json'); reg.perms = json('perms.json');
         reg.covers = json('covers.json').who || {}; reg.chat = json('chat.json'); if (!/^[0-9a-f]{20,40}$/.test(reg.chat.id || '')) reg.chat = null;
         return reg;
     }
@@ -1469,6 +1470,9 @@
     let gamesTagValue = null, gamesLastTry = 0, gamesTamperSent = false;
     // Premium games (gameHas, further down): this browser's wrapped keys { game: { k, d } }; what the gist last said of the account's games.
     const GAME_KEPT = 'atc_game_keys', premium = { own: {}, asks: {}, login: false, say: {}, at: {}, looked: 0, looks: 0, out: false };
+    // Settings the admin grants per account (perms.json): { bonus: at }; the last answer is kept, for the pages that don't ask.
+    let atcPerms = lsJSON('atc_perms', {});
+    const permRows = () => document.querySelectorAll('[data-perm]').forEach(r => { r.style.display = atcPerms[r.dataset.perm] ? '' : 'none'; });
     let gameKeys = lsJSON(GAME_KEPT, {}); if (!gameKeys || typeof gameKeys !== 'object') gameKeys = {};
 
     const gamesHex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
@@ -2795,8 +2799,8 @@
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.atc', v: 'c69c4908167c', fit: '0e30be54', k: 1 },
-        aim: { file: 'ATCRange.atc', v: '2b2131200591', fit: 'b2c0f63f', k: 1 },
+        pool: { file: 'ATCPool.atc', v: '2beba44b6fbc', fit: '0e30be54', k: 1 },
+        aim: { file: 'ATCRange.atc', v: '184ca1af8d5a', fit: '785d3278', k: 1 },
         ludo: { file: 'ATCLudo.atc', v: '57561797cf2b', fit: 'c6785c3f', k: 1 },
         typist: { file: 'ATCKeystorm.atc', v: 'bf827e4f9d7d', fit: 'ee75f62f', k: 1 }
     };
@@ -3194,7 +3198,7 @@
     //   poolVoxMode(open)         an open microphone, or hold to talk
     //   poolVoxMute(name)         one of them, for you alone
     //   poolVoxTalking()          the seats that can be heard just now, your own too
-    //   poolVox.near              the range's (range-voice.js): seat → { vol, pan, dull 0–1, send } or null, out of hearing
+    //   poolVox.near              the range's (range-voice.js): seat → { vol, pan, dull 0–1, send } or null, out of hearing; in a match also { at [x, y, z], hz, model, via(ac) → a PannerNode }: from that place, instead of pan and dull
     //   poolVox.keys, .tell       the range's talk keys; called when something to show has changed
     const POOL_VOX_LEVEL = { high: 1.6, medium: 1, low: 0.5 }, POOL_VOX_PLAIN = { vol: 1, pan: 0, dull: 0, send: true }, POOL_VOX_TRIES = 3;
     const poolVox = { on: false, busy: false, err: '', note: '', noteAt: 0, mic: null, track: null, ear: null, loud: 0, shut: false, was: false, talk: false, room: '', n: 0, seat: 0, peers: new Map(), muted: {}, ac: null, out: null, beat: 0, wait: 0, tail: 0, calls: 0, said: '', near: null, keys: null, tell: null };
@@ -3267,25 +3271,31 @@
             const w = V.room === 'range' ? (V.near ? V.near(q.seat) : null) : POOL_VOX_PLAIN, vol = w && !V.muted[q.name] ? w.vol : 0, send = !!(V.talk && w && w.send);
             if (q.tx && send !== q.send) { q.send = send; q.tx.replaceTrack(send ? V.track : null).catch(() => { q.send = null; }); }
             if (!q.src) return;
-            q.gain.gain.setTargetAtTime(vol, now, 0.06); q.pan.pan.setTargetAtTime(w ? w.pan : 0, now, 0.06); q.low.frequency.setTargetAtTime(w ? 18000 * Math.pow(0.045, w.dull) : 18000, now, 0.06);
+            q.gain.gain.setTargetAtTime(vol, now, 0.06); if (w) poolVoxSpot(q, w, now); q.pan.pan.setTargetAtTime(w ? w.pan : 0, now, 0.06); q.low.frequency.setTargetAtTime(w ? w.hz || 18000 * Math.pow(0.045, w.dull) : 18000, now, 0.06);
             if (vol > 0 && !hid && poolVoxLoud(q.an, q.buf)) q.heard = t;
         });
         if (V.talk && V.ear && poolVoxLoud(V.ear.an, V.ear.buf)) V.loud = t;
         const said = poolVoxTalking().join(); if (said !== V.said) { V.said = said; poolNetBump(); }
     }
+    // At a place in the world, or (Pool, a table) only to a side. There in 0.15 s: nobody jumps from a doorway into the room.
+    function poolVoxSpot(q, w, now) {
+        if (w.at && !q.spot && (q.spot = w.via(poolVox.ac))) q.spot.connect(poolVox.out);
+        const P = q.spot, to = w.at && P || q.pan; if (to !== q.way) { q.gain.disconnect(); q.gain.connect(to); q.way = to; } if (to !== P) return;
+        if (P.panningModel !== w.model) P.panningModel = w.model; if (P.positionX) ['positionX', 'positionY', 'positionZ'].forEach((k, i) => P[k].setTargetAtTime(w.at[i], now, 0.05)); else P.setPosition(...w.at);
+    }
     const poolVoxTalking = () => { const V = poolVox, t = Date.now(), l = [...V.peers.values()].filter(q => t - q.heard < 350).map(q => q.seat); return V.on && V.talk && (!poolVoxOpen() || t - V.loud < 350) ? [V.seat, ...l] : l; };
 
     // ── The others ────────────────────────────────────────────────────
-    function poolVoxShut(q) { q.dead = true; clearTimeout(q.again); if (q.pc) { q.pc.ontrack = q.pc.onconnectionstatechange = null; q.pc.close(); } if (q.src) { q.src.disconnect(); q.pan.disconnect(); q.el.srcObject = null; } }
+    function poolVoxShut(q) { q.dead = true; clearTimeout(q.again); if (q.pc) { q.pc.ontrack = q.pc.onconnectionstatechange = null; q.pc.close(); } if (q.src) { q.src.disconnect(); q.pan.disconnect(); if (q.spot) q.spot.disconnect(); q.el.srcObject = null; } }
     function poolVoxPeer(p, tries) {
-        const V = poolVox, ac = V.ac, pc = new RTCPeerConnection(), q = { n: p.n, seat: p.seat, name: p.name, pc, k: 0, tx: null, send: false, src: null, heard: 0, tries: tries || 0, again: 0, dead: false, up: false };
+        const V = poolVox, ac = V.ac, pc = new RTCPeerConnection(), q = { n: p.n, seat: p.seat, name: p.name, pc, k: 0, tx: null, send: false, src: null, spot: null, way: null, heard: 0, tries: tries || 0, again: 0, dead: false, up: false };
         V.peers.set(p.n, q);
         pc.ontrack = e => {
             if (q.src || q.dead) return; const s = new MediaStream([e.track]);
             // Chrome lets a stream from outside into Web Audio only while an element plays it too.
             q.el = new Audio(); q.el.muted = true; q.el.srcObject = s; q.el.play().catch(() => {});
             q.src = ac.createMediaStreamSource(s); q.an = ac.createAnalyser(); q.an.fftSize = 1024; q.buf = new Float32Array(1024); q.low = ac.createBiquadFilter(); q.low.type = 'lowpass'; q.low.frequency.value = 18000; q.gain = ac.createGain(); q.gain.gain.value = 0; q.pan = ac.createStereoPanner();
-            q.src.connect(q.an); q.src.connect(q.low); q.low.connect(q.gain); q.gain.connect(q.pan); q.pan.connect(V.out);
+            q.src.connect(q.an); q.src.connect(q.low); q.low.connect(q.gain); q.gain.connect(q.pan); q.pan.connect(V.out); q.way = q.pan;
         };
         pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') { q.up = true; q.tries = 0; poolVoxBump(); } else if (pc.connectionState === 'failed') poolVoxLost(q); };
         return q;
@@ -4405,6 +4415,8 @@
         }
         if (gamesUnlocked && !v.tags[tag]) { if (premium.out) gamesOut(reg); premium.out = true; } else premium.out = false;     // twice in a row: one answer may be an old one
         premium.own = reg.gameOwn[id] || {}; premium.asks = reg.gameAsks[id] || {}; premium.login = !!(reg.players.find(p => p.clientId === id) || {}).login;
+        const may = reg.perms[id || lsJSON('atc_lb_profile', {}).clientId] || {};
+        if (JSON.stringify(may) !== JSON.stringify(atcPerms)) { atcPerms = may; try { localStorage.setItem('atc_perms', JSON.stringify(may)); } catch (_) {} permRows(); ATC.apply?.(); }
         const same = Object.keys(GAME_FILES).every(k => (had[k] || {}).d === (now[k] || {}).d); gameKeys = now;
         if (!same) {
             try { localStorage.setItem(GAME_KEPT, JSON.stringify(now)); } catch (_) {}
@@ -9663,6 +9675,14 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <span class="settings-option-label"> Game Mode <span style="font-size:0.62rem;font-weight:700;letter-spacing:0.08em;padding:1px 6px;border-radius:6px;background:var(--att-accent, #8B78F0);color:var(--att-on-accent, #14111F);vertical-align:1px;">PLUS</span> <small style="opacity:0.6;font-size:0.75rem;">${gamesUnlocked ? 'Hides side panels' : 'Free tier: click the face at the top to activate Plus'}</small></span>
                     <div class="toggle-switch ${userPreferences.gameModeHidden && gamesUnlocked ? 'active' : ''} ${gamesUnlocked ? '' : 'disabled'}" data-pref="gameModeHidden"></div>
                 </div>
+                <div class="settings-option" data-perm="bonus" style="${atcPerms.bonus ? '' : 'display:none;'}">
+                    <span class="settings-option-label"> Show Lower Bonus <small style="opacity:0.6;font-size:0.75rem;">On Timeline, on this screen only</small></span>
+                    <div class="toggle-switch ${userPreferences.lessBonus ? 'active' : ''}" data-pref="lessBonus"></div>
+                </div>
+                <div class="settings-option" data-perm="bonus" style="${atcPerms.bonus ? '' : 'display:none;'}">
+                    <span class="settings-option-label"> Achieved Bonus <small style="opacity:0.6;font-size:0.75rem;">The amount follows; never above your real one</small></span>
+                    <label class="cyber-bg-opacity-label"><input type="range" data-pref="lessBonusAt" aria-label="Achieved bonus shown" min="0.05" max="1" step="0.01" value="${userPreferences.lessBonusAt}"><span>${rngOut('lessBonusAt', userPreferences.lessBonusAt)}</span></label>
+                </div>
                 ${sel('gameFps', 'VSync', [['0', 'Every frame of your screen'], ['60', 'Full (60 FPS)'], ['30', 'Half (30 FPS)']], { id: 'fps-selector', icon: 'monitor' })}
                 ${sel('gameSound', 'Game Sounds', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off']], { def: 'medium', icon: 'g-pool' })}
                 ${sel('voiceMode', 'Voice Mic', [['hold', 'Hold T to talk'], ['open', 'Open — T mutes']], { def: 'hold', icon: 'g-pool' })}
@@ -11513,7 +11533,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
     }
 
     // ATCShell.js bridge: read-only views of widget state; the shell adds tick/apply and follows displayTheme.
-    Object.assign(ATC, { prefs: () => userPreferences, shift: getShiftSeconds, fmt: secondsToHHMMSS, att: () => ({ worked: lastTotalWorkedTime, live: lastAttLive }), onAtt, plus: gamesOpen, float: togglePictureInPicture, img: loadImageBlob, title: levelTitle, calc: insertAndCalculate, face: w => attMood(w, getShiftSeconds()).id, icon: attIcon });
+    Object.assign(ATC, { prefs: () => userPreferences, shift: getShiftSeconds, fmt: secondsToHHMMSS, att: () => ({ worked: lastTotalWorkedTime, live: lastAttLive }), onAtt, plus: gamesOpen, perm: k => !!atcPerms[k], float: togglePictureInPicture, img: loadImageBlob, title: levelTitle, calc: insertAndCalculate, face: w => attMood(w, getShiftSeconds()).id, icon: attIcon });
     // …and what ATCChat.js needs. gist: a gist if it changed since etag (an unchanged one is free of GitHub's limit).
     Object.assign(ATC, { social: atcSocial, me: () => lbClientId, players: () => leaderboardData, initials: lbInitials, esc: escapeHtml, svg: achSvg, bot: botDispatch, tag: gamesTag, proof: plusProof, reg: fetchRegistry, say: showXPNotification, problem: acctProblem, rid: acctRid, cover: pcardPic,
         gist: (id, etag) => fetch('https://api.github.com/gists/' + id, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + GH_DISPATCHER_PAT, ...(etag ? { 'If-None-Match': etag } : {}) } }) });
@@ -11535,9 +11555,9 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         // Delegated: the Attendance search button comes and goes with the route.
         document.addEventListener('click', e => { if (onAtt() && e.target.closest?.('.gp-btn.gp-btn-primary')) setTimeout(insertAndCalculate, 500); });
         // Theme changed in another tab (or by the gist restore there): every open portal page follows.
-        window.addEventListener('storage', e => { if (e.key === 'attendancePrefs') { loadPreferences(); applyPreferences(); } });
+        window.addEventListener('storage', e => { if (e.key === 'attendancePrefs' || e.key === 'atc_perms') { atcPerms = lsJSON('atc_perms', {}); permRows(); loadPreferences(); applyPreferences(); } });
         loadShell();
-        if (!onAtt()) prefsFromGist();
+        if (!onAtt()) { prefsFromGist(); if (userPreferences.lessBonus && atcPerms.bonus) fetchRegistry(); } // still granted?
         startUpdateLoop();
     }
     if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);

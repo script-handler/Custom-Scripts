@@ -1,7 +1,7 @@
 // ATCShell.js: portal-wide companion to AttendanceTimeCheckerPlus.js, run by its loadShell() as new Function('ATC', code).
 // Design: ATC Shell v2 (M3 Expressive). Navbar time chip + popover, the Timeline time card, the web theme (Plus, pref
 // webTheme: every page and the loader follow the widget's Display Theme) and Material You for the widget panel.
-// ATC is the widget's bridge: prefs() shift() fmt() att() onAtt() plus(); this file adds tick(att), apply() and target() (the portal shift, Plus).
+// ATC is the widget's bridge: prefs() shift() fmt() att() onAtt() plus() perm(); this file adds tick(att), apply() and target() (the portal shift, Plus).
 'use strict';
 const D = document, H = D.documentElement, P = () => ATC.prefs();
 const style = (id, css) => { let s = D.getElementById(id); if (css == null) { if (s) s.remove(); return; } if (!s) { s = D.createElement('style'); s.id = id; D.head.appendChild(s); } if (s.textContent !== css) s.textContent = css; };
@@ -3224,6 +3224,36 @@ function unstick() {
     stuck = locked && ![...D.querySelectorAll('.modal')].some(isOpen) ? stuck + 1 : 0; if (stuck < 2) return;
     D.querySelectorAll('.modal-backdrop').forEach(e => e.remove()); b.classList.remove('modal-open'); b.style.removeProperty('overflow'); b.style.removeProperty('padding-right'); stuck = 0;
 }
+// LOWER BONUS (prefs lessBonus, lessBonusAt; for accounts granted 'bonus'): the Timeline's bonus row and its popover show the chosen
+// percentage as achieved and the amount that goes with it, rounded down to a hundred; the real ones if those are not higher.
+// Only text is changed; an observer does it before the host's new text is painted.
+const bnWas = new WeakMap(), bnNum = s => +String(s).replace(/[^\d.]/g, '') || 0, bnFloor = v => Math.floor(v / 100) * 100 || Math.floor(v), bnRs = /Rs\.\s*(\d[\d,]*(?:\.\d+)?)/;
+const bnReal = n => { const w = bnWas.get(n); return w && w.shown === n.data ? w.real : n.data; };
+const bnSet = (n, v) => { const real = bnReal(n); if (v == null) bnWas.delete(n); else bnWas.set(n, { real, shown: v }); const t = v == null ? real : v; if (n.data !== t) n.data = t; };
+let bnObs = null, bnAt = 0;
+function bnPaint(on) {
+    D.querySelectorAll('app-evaluation-widget').forEach(w => {
+        let real = 0, line = null; const sums = [];
+        w.querySelectorAll('.emp-info small, .performance-metrics-popover').forEach(box => {
+            const it = D.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+            for (let n; (n = it.nextNode());) {
+                if (!on) { if (bnWas.has(n)) bnSet(n, null); continue; }
+                const m = bnRs.exec(bnReal(n)); if (m) { real = bnNum(m[1]); sums.push(n); } else if (/eligible for Rs/.test(n.data)) line = n.parentElement;
+            }
+        });
+        if (!real) return;
+        // "eligible for Rs <b>max</b> … achieved <b>69%</b>"; until that line is there, the share is taken of the bonus itself.
+        const [max, pct] = line ? [...line.querySelectorAll('b')].map(b => b.firstChild) : [], sum = bnFloor((max && bnNum(max.data) || real) * bnAt), less = sum < real;
+        sums.forEach(n => { const t = bnReal(n); bnSet(n, less ? t.replace(bnRs, (all, v) => all.replace(v, sum.toLocaleString('en-US'))) : null); });
+        if (pct) bnSet(pct, less ? Math.round(bnAt * 100) + '%' : null);
+    });
+}
+function lessBonus(tl) {
+    const on = tl && !!P().lessBonus && !!(ATC.perm && ATC.perm('bonus')), at = Math.min(1, Math.max(.05, +P().lessBonusAt || .5)); if (on === !!bnObs && at === bnAt) return;
+    bnAt = at; if (!on) { if (bnObs) { bnObs.disconnect(); bnObs = null; bnPaint(false); } return; }
+    if (!bnObs) { bnObs = new MutationObserver(() => { bnPaint(true); bnObs.takeRecords(); }); bnObs.observe(D.body, { subtree: true, childList: true, characterData: true }); }
+    bnPaint(true); bnObs.takeRecords();
+}
 // Each part runs on its own: one throwing on an unexpected page (the widget drops ATC.tick on any throw) leaves the rest.
 // later: beside a game the widget takes the parts one by one, a frame each.
 let later = null; const warned = {}, safe = (k, f) => { if (later) { later.push(() => safe(k, f)); return; } try { f(); } catch (e) { if (!warned[k]) { warned[k] = 1; console.warn('ATCShell ' + k + ':', e); } } };
@@ -3238,6 +3268,7 @@ const tickAll = att => {
     if (Date.now() >= due) { due = Date.now() + AGE; pull(); }
     safe('chip', () => mountChip(r !== 'att')); safe('srch', () => mountSearch(!!(ATC.plus && ATC.plus())));
     safe('time', () => mountTime(r === 'tl' && !!(snap && snap.act != null)));
+    safe('bonus', () => lessBonus(r === 'tl'));
     safe('panel', () => { const mat = p.displayTheme === 'material', tt = att && D.getElementById('total-time-summary');
         mountPanel(att && mat); mountMyPicker(mat); mySeedImg(); const cy = p.displayTheme === 'retro-futuristic'; mountCyPicker(cy); mountLgPicker(p.displayTheme === 'liquid'); cyBar(att && cy); if (tt) tt.classList.toggle('atc-live', mat && times().live); });
     safe('miss', () => paintMiss(r === 'att')); safe('req', () => paintReq(r === 'att')); safe('alerts', () => shiftAlerts(times())); safe('auto', autoLabel); if (r === 'tl') { safe('ls', lsOpen); safe('tlpop', tlClick); }
