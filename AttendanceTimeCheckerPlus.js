@@ -2805,7 +2805,7 @@
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.atc', v: 'd7651e3544dc', fit: 'e4a2130f', k: 1 },
+        pool: { file: 'ATCPool.atc', v: 'b06d3662befa', fit: 'e4a2130f', k: 1 },
         aim: { file: 'ATCRange.atc', v: '0d4ece6e381a', fit: 'c02ae5c1', k: 1 },
         ludo: { file: 'ATCLudo.atc', v: '57561797cf2b', fit: 'c6785c3f', k: 1 },
         typist: { file: 'ATCKeystorm.atc', v: 'bf827e4f9d7d', fit: 'ee75f62f', k: 1 }
