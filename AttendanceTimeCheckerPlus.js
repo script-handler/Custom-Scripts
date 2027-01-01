@@ -343,7 +343,9 @@
         meditative:   { name: 'Devoted',           desc: 'Reach 1000 on the prayer counter', d: 'M12 4.2a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM16.8 6.2a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM18.6 10.9a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM5.4 10.9a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM7.2 6.2a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM16.6 15.4a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM7.4 15.4a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM12 14.5v2.5M10 21.5l2-4.5 2 4.5' },
         teamPlayer:   { name: 'Team Player',       desc: 'Join the leaderboard', d: 'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.5a3.2 3.2 0 0 1 0 6.2M18 14.8c2 .6 3.2 2.4 3.5 5.2' }
     };
-    const achOn = (k, have) => !ACHIEVEMENTS[k].retired || have.includes(k); // a retired one counts only for those who hold it
+    const ACH_PREMIUM = { aim: /^(range|horde|teamUnder)/, pool: /^(poolShark|calledIt|snooker)/, typist: /^typist/, ludo: /^ludo/ };
+    // A retired one, or one of a premium game not shown here, counts only for those who hold it.
+    const achOn = (k, have) => have.includes(k) || (!ACHIEVEMENTS[k].retired && Object.keys(ACH_PREMIUM).every(g => !ACH_PREMIUM[g].test(k) || gameShown(g)));
 
     // What localStorage holds for the Image Box: a link, or IMAGE_BOX_IDB_REF for an uploaded
     // file, which lives in IndexedDB because a data: URL of a photo can outgrow localStorage.
@@ -4401,9 +4403,11 @@
     // code of six digits. The files are locked: the sync bot gives a game's key to one browser at a time, wrapped with that browser's own
     // secret (gk in plus-<tag>.json), so an edited copy of this script has nothing to open them with.
     //   gameHas(game)      it can be opened here          gameLock(game)    its lock screen
+    //   gameShown(game)    it is to be seen here: only who has it, or was given a code for it, learns that there is such a game
     //   premiumRead(reg)   what the gist says of this browser's games; every look at the gist passes here
     const CROWN = '<svg class="game-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 3.700L12 4l4.4 7.200L21 7.5 19.2 18H4.800z" fill="#F2B632" stroke="#5E3F00" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 20.500h14" stroke="#F2B632" stroke-width="2.2" stroke-linecap="round"/></svg>';
     const gameHas = key => !GAME_FILES[key] || (gamesOpen() && !!gameKeys[key] && gameKeys[key].k === GAME_FILES[key].k);
+    const gameShown = key => gameHas(key) || !!(premium.own.games || {})[key] || gameCodeOut(premium.asks[key]) || !!(premium.say[key] || {}).busy;
     const gameMac = async (secret, text) => new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', acctEnc(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), acctEnc(text)));
     const gameBox = async (key, aad, box) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.subarray(0, 12), additionalData: acctEnc(aad) }, await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['decrypt']), box.subarray(12)));
     async function gameUnseal(key, box) {
@@ -4434,6 +4438,7 @@
             if (shut === gameHas(currentGame)) { if (!shut) { gameLeave(currentGame); delete gameMods[currentGame]; } initCurrentGame(); updateGameControls(); } else if (shut) gameLock(currentGame);
         }
         for (const k in gameMods) if (!gameHas(k)) { gameLeave(k); delete gameMods[k]; gameStyle(k, ''); }
+        if (!gameShown(currentGame) && document.getElementById('game-lock')) window.switchGame('snake');
         updateGameSwitcher();
     }
     const gameCodeOut = ask => !!ask && Date.parse(ask.code) > Date.now();
@@ -4452,6 +4457,7 @@
     }
     function gameLock(key) {
         const root = document.getElementById('game-lock'); if (!root || currentGame !== key) return;
+        if (!gameShown(key)) { window.switchGame('snake'); return; }
         const g = GAME_PANELS[key], own = (premium.own.games || {})[key], ask = premium.asks[key], P = premium.say[key] || {}, typed = root.dataset.game === key ? (root.querySelector('input') || {}).value || '' : '';
         const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), code = gameCodeOut(ask), waits = !own && !!ask && !code;
         // A game you have: its key comes by itself.
@@ -4490,7 +4496,7 @@
     function updateGameSwitcher() {
         for (const k in GAME_PANELS) {
             const btn = document.getElementById('game-switch-' + k);
-            if (btn) { btn.classList.toggle('active', currentGame === k); btn.classList.toggle('is-locked', !gameHas(k)); }
+            if (btn) { btn.classList.toggle('active', currentGame === k); btn.classList.toggle('is-locked', !gameHas(k)); btn.hidden = !gameShown(k); }
         }
     }
 
@@ -7836,7 +7842,7 @@
             .game-lock [role=status] { min-height: 38px; } .game-lock .is-hot { color: #FFB4A8; }
             #total-time-summary .game-switch-btn .game-crown { width: 14px; height: 14px; }
             .game-crown { position: absolute; top: 1px; right: 1px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
-            .game-switch-btn.is-premium { position: relative; } .game-switch-btn.is-locked svg:not(.game-crown) { opacity: .5; }
+            .game-switch-btn[hidden] { display: none !important; } .game-switch-btn.is-premium { position: relative; } .game-switch-btn.is-locked svg:not(.game-crown) { opacity: .5; }
             @keyframes game-wait { from { opacity: 0; } }
             @keyframes game-wait-run { from { transform: translateX(-100%); } to { transform: translateX(300px); } }
             @media (prefers-reduced-motion: reduce) { .game-wait i::after { width: 100%; animation: none; } }
@@ -9508,7 +9514,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         if (document.querySelector('#attendance-settings-modal.active')) toggleSettingsModal(); else if (!ab.length) return; e.stopImmediatePropagation(); }, true);
 
     function addDeveloperInfo(container) {
-        const chips = [['f-xp', 'XP &amp; Levels'], ['f-ach', Object.keys(ACHIEVEMENTS).filter(k => !ACHIEVEMENTS[k].retired).length + ' Achievements'], ['f-cloud', 'Cloud Sync'], ['f-integrity', 'XP Integrity'],
+        const game = { 'g-pool': 'pool', 'g-typist': 'typist', 'g-aim': 'aim', 'g-ludo': 'ludo' }, seen = ([icon]) => gameShown(game[icon]);
+        const chips = [['f-xp', 'XP &amp; Levels'], ['f-ach', Object.keys(ACHIEVEMENTS).filter(k => achOn(k, [])).length + ' Achievements'], ['f-cloud', 'Cloud Sync'], ['f-integrity', 'XP Integrity'],
             ['f-skins', 'Snake Skins'], ['g-pool', '10 Pool Cues'], ['monitor', 'Workspace Layout'], ['hourglass', 'Day Timeline'],
             ['image', 'Desk Card'], ['f-quotes', 'Rotating Quotes'], ['f-pip', 'Float Window'], ['f-theme', 'Aurora / Liquid Glass / Material You / Cyberpunk / Business'], ['f-shifts', 'Auto (portal) or 4h – 15h Shifts'],
             ['hourglass', 'Portal Time Chip'], ['f-integrity', 'Plus: Game Mode'], ['monitor', 'Plus: Web Theme'], ['g-pool', 'Online 8-Ball, 9-Ball &amp; Snooker'], ['f-cloud', 'Log In Anywhere']];
@@ -9521,9 +9528,9 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <span class="att-about-ver">${BUILD_LABEL}</span>
                     <button type="button" class="att-about-x" aria-label="Close">${attIcon('u-close', 18)}</button>
                 </div>
-                <ul class="att-about-games" aria-label="Games and tools">${ATT_ABOUT_GAMES.map(([id, n, d]) =>
+                <ul class="att-about-games" aria-label="Games and tools">${ATT_ABOUT_GAMES.filter(seen).map(([id, n, d]) =>
                     `<li title="${n} · ${d}"><span class="att-about-tile">${attIcon(id, 20)}</span><span><b>${n}</b> &middot; ${d}</span></li>`).join('')}</ul>
-                <div class="att-about-chips">${chips.map(([id, n]) => `<span>${attIcon(id, 16)}${n}</span>`).join('')}</div>
+                <div class="att-about-chips">${chips.filter(seen).map(([id, n]) => `<span>${attIcon(id, 16)}${n}</span>`).join('')}</div>
                 <div class="att-about-foot">
                     <span>Build ${BUILD_LABEL}</span>
                     <span>${attIcon('u-tip', 16)}${gamesUnlocked ? 'Click the mood icon for Game Mode' : 'Game Mode is Plus: click the mood icon to activate'}</span>
@@ -9555,9 +9562,9 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         container.appendChild(settingsButton);
     }
 
-    // The ⚙️ modal's open group: 'general' | 'theme' | 'cue' | 'ludo'. The game tabs are Plus only.
+    // The ⚙️ modal's open group: 'general' | 'theme' | 'games' | 'cue' | 'ludo'. The last three are Plus only, cue and ludo with their game.
     let settingsTab = 'general';
-    const SETTINGS_GAME_TABS = { cue: 'pool', ludo: 'ludo' }, settingsTabShut = key => !!SETTINGS_GAME_TABS[key] && !gameHas(SETTINGS_GAME_TABS[key]);
+    const SETTINGS_GAME_TABS = { cue: 'pool', ludo: 'ludo' }, settingsTabShut = key => (key === 'games' && !gamesUnlocked) || (!!SETTINGS_GAME_TABS[key] && !gameHas(SETTINGS_GAME_TABS[key]));
     function showSettingsTab(modal, key) {
         if (!modal.querySelector('[data-settings-group="' + key + '"]') || settingsTabShut(key)) key = 'general';
         settingsTab = key;
@@ -9569,6 +9576,8 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             t.tabIndex = on ? 0 : -1;
         });
         modal.querySelectorAll('.settings-group').forEach(g => { g.hidden = g.getAttribute('data-settings-group') !== key; });
+        const talks = gameShown('pool') || gameShown('aim');
+        ['voiceMode', 'voiceVolume', 'gameAmbience'].forEach(k => { const row = (modal.querySelector('[data-pref="' + k + '"]') || modal).closest('.settings-option'); if (row) row.style.display = talks ? '' : 'none'; });
     }
 
     function toggleSettingsModal() {
@@ -9667,6 +9676,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             <div class="settings-tabs" role="tablist" aria-label="Settings">
                 <button type="button" role="tab" class="settings-tab" data-settings-tab="general" aria-selected="false">${attIcon('sparkle')} General</button>
                 <button type="button" role="tab" class="settings-tab" data-settings-tab="theme" aria-selected="false">${attIcon('f-theme')} Theme</button>
+                <button type="button" role="tab" class="settings-tab" data-settings-tab="games" aria-selected="false">${attIcon('play')} Games</button>
                 <button type="button" role="tab" class="settings-tab" data-settings-tab="cue" aria-selected="false">${attIcon('g-pool')} Cue Games</button>
                 <button type="button" role="tab" class="settings-tab" data-settings-tab="ludo" aria-selected="false">${attIcon('g-ludo')} Ludo</button>
             </div>
@@ -9690,11 +9700,6 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     <span class="settings-option-label"> Achieved Bonus <small style="opacity:0.6;font-size:0.75rem;">The amount follows; never above your real one</small></span>
                     <label class="cyber-bg-opacity-label"><input type="range" data-pref="lessBonusAt" aria-label="Achieved bonus shown" min="0.05" max="1" step="0.01" value="${userPreferences.lessBonusAt}"><span>${rngOut('lessBonusAt', userPreferences.lessBonusAt)}</span></label>
                 </div>
-                ${sel('gameFps', 'VSync', [['0', 'Every frame of your screen'], ['60', 'Full (60 FPS)'], ['30', 'Half (30 FPS)']], { id: 'fps-selector', icon: 'monitor' })}
-                ${sel('gameSound', 'Game Sounds', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off']], { def: 'medium', icon: 'g-pool' })}
-                ${sel('voiceMode', 'Voice Mic', [['hold', 'Hold T to talk'], ['open', 'Open — T mutes']], { def: 'hold', icon: 'g-pool' })}
-                ${sel('voiceVolume', 'Voice Chat', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']], { def: 'medium', icon: 'g-pool' })}
-                ${sel('gameAmbience', 'Room Sounds', [['on', 'On — pub music, the range'], ['off', 'Off']], { def: 'on', icon: 'g-pool' })}
             </div>
             <div class="settings-group" role="tabpanel" data-settings-group="theme" hidden>
                 <div class="settings-subhead">Look</div>${sel('displayTheme', 'Display Theme', [['glassmorphic', 'Glassmorphic Aurora'], ['liquid', 'Liquid Glass'], ['retro-futuristic', 'Cyberpunk HUD'], ['business', 'Just Business'], ['material', 'Material You']], { id: 'theme-selector', icon: 'f-theme' })}
@@ -9789,6 +9794,13 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                     </div>
                 </div>
                 ${bgRows('cy', 'retro-futuristic', [['grid', 'HUD grid'], ['image', 'My image — the URL or file below']], 'Portal Background')}
+            </div>
+            <div class="settings-group" role="tabpanel" data-settings-group="games" hidden>
+                ${sel('gameFps', 'VSync', [['0', 'Every frame of your screen'], ['60', 'Full (60 FPS)'], ['30', 'Half (30 FPS)']], { id: 'fps-selector', icon: 'monitor' })}
+                ${sel('gameSound', 'Game Sounds', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['off', 'Off']], { def: 'medium', icon: 'wave' })}
+                ${sel('voiceMode', 'Voice Mic', [['hold', 'Hold T to talk'], ['open', 'Open — T mutes']], { def: 'hold', icon: 'people' })}
+                ${sel('voiceVolume', 'Voice Chat', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']], { def: 'medium', icon: 'people' })}
+                ${sel('gameAmbience', 'Room Sounds', [['on', 'On — pub music, the range'], ['off', 'Off']], { def: 'on', icon: 'home' })}
             </div>
             <div class="settings-group" role="tabpanel" data-settings-group="cue" hidden>
                 <div class="settings-subhead">Both games</div>
@@ -11106,12 +11118,12 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
                 <div class="snake-game-container">
                     <div class="game-switcher">
                         <button id="game-switch-snake" class="game-switch-btn active" onclick="window.switchGame('snake')" title="Snake Game">${attIcon('g-snake')}</button>
-                        <button id="game-switch-typist" class="game-switch-btn is-premium" onclick="window.switchGame('typist')" title="Keystorm (premium)">${attIcon('g-typist')}${CROWN}</button>
+                        <button id="game-switch-typist" class="game-switch-btn is-premium"${gameShown('typist') ? '' : ' hidden'} onclick="window.switchGame('typist')" title="Keystorm">${attIcon('g-typist')}${CROWN}</button>
                         <button id="game-switch-tetris" class="game-switch-btn" onclick="window.switchGame('tetris')" title="Tetris">${attIcon('g-tetris')}</button>
-                        <button id="game-switch-aim" class="game-switch-btn is-premium" onclick="window.switchGame('aim')" title="Shooting Range (premium)">${attIcon('g-aim')}${CROWN}</button>
+                        <button id="game-switch-aim" class="game-switch-btn is-premium"${gameShown('aim') ? '' : ' hidden'} onclick="window.switchGame('aim')" title="Shooting Range">${attIcon('g-aim')}${CROWN}</button>
                         <button id="game-switch-breakout" class="game-switch-btn" onclick="window.switchGame('breakout')" title="Breakout">${attIcon('g-breakout')}</button>
-                        <button id="game-switch-pool" class="game-switch-btn is-premium" onclick="window.switchGame('pool')" title="8-Ball Pool (premium)">${attIcon('g-pool')}${CROWN}</button>
-                        <button id="game-switch-ludo" class="game-switch-btn is-premium" onclick="window.switchGame('ludo')" title="Ludo (premium)">${attIcon('g-ludo')}${CROWN}</button>
+                        <button id="game-switch-pool" class="game-switch-btn is-premium"${gameShown('pool') ? '' : ' hidden'} onclick="window.switchGame('pool')" title="8-Ball Pool">${attIcon('g-pool')}${CROWN}</button>
+                        <button id="game-switch-ludo" class="game-switch-btn is-premium"${gameShown('ludo') ? '' : ' hidden'} onclick="window.switchGame('ludo')" title="Ludo">${attIcon('g-ludo')}${CROWN}</button>
                         <button id="game-switch-prayer" class="game-switch-btn" onclick="window.switchGame('prayer')" title="Prayer Counter">${attIcon('g-tasbih')}</button>
                     </div>
 
@@ -11416,6 +11428,7 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
         };
 
         window.switchGame = (gameKey) => {
+            if (!gameShown(gameKey)) return;
             switchToGame(gameKey);
             updateGameTitle(gameKey);
         };
