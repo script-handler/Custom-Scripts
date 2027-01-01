@@ -378,6 +378,10 @@
         // While the balls run: 'overhead' eases up to the broadcast view; '3d' stands up
         // and stays in 3D, the whole table in view (POOL_V2_PLAN.md, gap decision 9).
         poolShotCam: 'overhead',
+        poolPotCam: 'on',        // a ball creeping into a pocket is filmed from close by, slowly: 'on' | 'off'
+        poolPlayers: 'on',       // two players at the table, who walk, chalk, lean and strike: 'on' | 'off'; what they look like (P): { me, other }
+        poolLooks: null,
+        poolStroke: 'drag',      // how a shot is played: 'drag' (pull back, let go) | 'free' (aim, spin, then the mouse is the arm)
         poolLockSpeed: 'medium', // mouse lock (L): how fast the aim turns, 'slow' | 'medium' | 'fast' (the unlocked rate)
         // 'adaptive' | 'easy' | 'normal' | 'hard' | 'pro'. Adaptive follows your record against
         // the CPU but never climbs to pro, which makes you call every shot too. Locked per frame.
@@ -2801,8 +2805,8 @@
     // ═══ GAMES IN THEIR OWN FILES: WHAT STAYS HERE — made by tools/games.js, do not edit here ═══
     // v names this very version of a file, so that no browser takes an older one for it; fit is what file and widget must agree on; k: which key opens it.
     const GAME_FILES = {
-        pool: { file: 'ATCPool.atc', v: 'c25792b6b1eb', fit: '0e30be54', k: 1 },
-        aim: { file: 'ATCRange.atc', v: '8f2dace439b3', fit: 'c02ae5c1', k: 1 },
+        pool: { file: 'ATCPool.atc', v: 'dcb9a54ac75f', fit: 'cc61f42c', k: 1 },
+        aim: { file: 'ATCRange.atc', v: '0e457243de2d', fit: 'c02ae5c1', k: 1 },
         ludo: { file: 'ATCLudo.atc', v: '57561797cf2b', fit: 'c6785c3f', k: 1 },
         typist: { file: 'ATCKeystorm.atc', v: 'bf827e4f9d7d', fit: 'ee75f62f', k: 1 }
     };
@@ -3344,8 +3348,8 @@
         const V = poolVox, ups = [...V.peers.values()].filter(q => q.up).length;
         return { on: V.on, busy: V.busy, open: poolVoxOpen(), how: poolVoxHow('T'), talk: V.on && V.talk, err: V.err, text: V.busy ? 'The browser asks for your microphone. Allow this time is enough' : V.err || (!V.on ? 'Voice is off' : !V.peers.size ? 'Voice is on. Nobody else has it on yet' : ups < V.peers.size ? 'Voice is on. Connecting …' : 'Voice is on'), peers: [...V.peers.values()].map(q => ({ name: q.name, seat: q.seat, up: q.up, muted: !!V.muted[q.name] })) };
     }
-    // Pool's bubbles: who talks, and a word on your own side when there is something to know.
-    const poolVoxBubble = seat => { const V = poolVox, own = poolNet.room && poolNet.room.seat === seat; return own && V.note && Date.now() - V.noteAt < 5000 ? poolVoxNote('T') : V.on && V.room === 'pool' && poolVoxTalking().includes(seat) ? '🎤' : ''; };
+    // Pool's bubbles: who talks (\uE000: the microphone, PH_TALKS in pool-hud.js), and a word on your own side when there is something to know.
+    const poolVoxBubble = seat => { const V = poolVox, own = poolNet.room && poolNet.room.seat === seat; return own && V.note && Date.now() - V.noteAt < 5000 ? poolVoxNote('T') : V.on && V.room === 'pool' && poolVoxTalking().includes(seat) ? '\uE000' : ''; };
     Object.assign(poolNet.on, { voice: poolVoxHear, back: () => { if (poolVox.on) poolVoxJoin(); }, bubble: poolVoxBubble });
 
     // ═══════════════════════════════════════════════════════════════════
@@ -9805,6 +9809,9 @@ ${BIZ_W},${BIZ_W}::before,${BIZ_W}::after,${BIZ_W} *,${BIZ_W} *::before,${BIZ_W}
             <div class="settings-group" role="tabpanel" data-settings-group="cue" hidden>
                 <div class="settings-subhead">Both games</div>
                 ${sel('poolShotCam', 'Shot Camera', [['overhead', 'Overhead — rise to the top view'], ['3d', 'Stay 3D — stand up, whole table']], { icon: 'g-pool' })}
+                ${sel('poolPlayers', 'Players', [['on', 'On — two at the table (P dresses them)'], ['off', 'Off — the cue alone']], { def: 'on', icon: 'g-pool' })}
+                ${sel('poolStroke', 'Shot Control', [['drag', 'Drag — pull back, let go'], ['free', 'Free stroke — set aim and spin, then swing the mouse']], { def: 'drag', icon: 'g-pool' })}
+                ${sel('poolPotCam', 'Pot Camera', [['on', 'On — close and slow as a ball creeps in'], ['off', 'Off']], { def: 'on', icon: 'g-pool' })}
                 ${sel('poolLockSpeed', 'Mouse Lock Aim (L)', [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast — as fast as unlocked']], { icon: 'g-pool' })}
                 ${sel('poolGuideLen', 'Guideline', [['full', 'Full'], ['none', 'None']], { icon: 'pro' })}
                 ${sel('poolMaxLayout', 'Max View', [['full', 'Full table — controls on it, between the pockets'], ['bars', 'Table between bars — nothing over the table']], { icon: 'g-pool' })}
